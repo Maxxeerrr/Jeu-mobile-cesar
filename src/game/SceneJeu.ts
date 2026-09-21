@@ -163,22 +163,32 @@ export class SceneJeu extends Phaser.Scene {
     this.apercu.placerLeTexte(this.scale.width / 2, HAUTEUR_BARRE + 48);
   }
 
-  /** Le joueur confirme : on construit ou on démolit pour de bon. */
+  /**
+   * Le joueur confirme : on construit ou on démolit pour de bon.
+   *
+   * On redemande à la simulation au lieu de croire l'aperçu : un mois a pu
+   * passer entre-temps et changer le trésor ou le blé. Si elle refuse, on
+   * montre la nouvelle raison plutôt que de ne rien faire en silence.
+   */
   private valider(): void {
     const cible = this.apercu.case;
     const outil = this.barre.outil;
 
-    if (cible === null || outil === null || !this.apercu.estPossible) {
+    if (cible === null || outil === null) {
       return;
     }
 
-    if (outil === 'demolir') {
-      demolir(this.ville, cible.x, cible.y);
+    const resultat =
+      outil === 'demolir'
+        ? demolir(this.ville, cible.x, cible.y)
+        : construire(this.ville, outil, cible.x, cible.y);
+
+    if (resultat.ok) {
+      this.abandonnerLApercu();
     } else {
-      construire(this.ville, outil, cible.x, cible.y);
+      this.viser(cible.x, cible.y);
     }
 
-    this.abandonnerLApercu();
     this.dessin.rafraichir();
     this.rafraichirLInterface();
   }
@@ -200,6 +210,14 @@ export class SceneJeu extends Phaser.Scene {
     passerUnMois(this.ville);
     this.dessin.rafraichir();
     this.rafraichirLInterface();
+
+    // Le trésor et le blé ont changé : un aperçu affiché peut être devenu
+    // faux, on le recalcule.
+    const cible = this.apercu.case;
+
+    if (cible !== null) {
+      this.viser(cible.x, cible.y);
+    }
   }
 
   private auRedimensionnement(): void {

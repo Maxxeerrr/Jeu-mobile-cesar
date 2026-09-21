@@ -15,6 +15,7 @@ export class Bouton {
   private readonly fond: Phaser.GameObjects.Rectangle;
   private readonly texte: Phaser.GameObjects.Text;
   private choisi = false;
+  private disponible = true;
 
   constructor(
     scene: Phaser.Scene,
@@ -45,14 +46,22 @@ export class Bouton {
 
     // On agit au relâchement et non à l'appui : le joueur peut ainsi glisser
     // le doigt hors du bouton pour changer d'avis.
-    this.fond.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, auClic);
+    this.fond.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+      if (this.disponible) {
+        auClic();
+      }
+    });
   }
 
-  /** Replace et redimensionne le bouton. */
+  /**
+   * Replace et redimensionne le bouton.
+   *
+   * On n'appelle pas `setInteractive` ici : la zone tactile suit déjà la
+   * taille, et le rappeler réactiverait un bouton volontairement caché.
+   */
   deplacer(x: number, y: number, largeur: number, hauteur: number): void {
     this.fond.setPosition(x, y);
     this.fond.setSize(largeur, hauteur);
-    this.fond.setInteractive({ useHandCursor: true });
     this.texte.setPosition(x + largeur / 2, y + hauteur / 2);
   }
 
@@ -66,11 +75,16 @@ export class Bouton {
     this.fond.setFillStyle(choisi ? COULEUR_BOUTON_CHOISI : COULEUR_BOUTON);
   }
 
-  /** Grise le bouton quand l'action est impossible. */
+  /**
+   * Grise le bouton quand l'action est impossible.
+   *
+   * Il reste à l'écoute du doigt : sinon le toucher traverserait le bouton
+   * et irait viser une case de la carte cachée derrière lui.
+   */
   rendreDisponible(disponible: boolean): void {
+    this.disponible = disponible;
     this.fond.setAlpha(disponible ? 1 : 0.4);
     this.texte.setColor(disponible ? COULEUR_TEXTE : COULEUR_TEXTE_DISCRET);
-    this.fond.input!.enabled = disponible;
   }
 
   montrer(visible: boolean): void {
