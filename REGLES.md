@@ -1,0 +1,62 @@
+# REGLES.md — Règles du jeu (V1)
+
+> Les chiffres ci-dessous sont des **exemples de départ** : ajuste-les.
+> Remplace chaque « À DÉCIDER » par ton choix.
+> **Tout ce qui n'est pas écrit ici n'existe pas dans la V1.**
+
+## 1. Carte
+- Taille : 32 × 32 cases
+- Terrains : herbe (constructible), eau (non constructible), rochers (non constructible)
+- Carte de départ : une rivière qui traverse, quelques rochers — À DÉCIDER : fixe ou aléatoire ?
+- Mesure des rayons : carré autour du bâtiment (une maison en diagonale compte) — À DÉCIDER : carré ou losange ?
+
+## 2. Départ
+- Trésor de départ : 3 000 deniers
+- Date de départ : an 1, mois 1
+
+## 3. Bâtiments
+Conseil : **tout en 1 × 1 case pour la V1**, c'est beaucoup plus simple à coder.
+
+| Bâtiment | Coût | Rayon | Effet |
+|---|---|---|---|
+| Route | 5 | — | Relie les bâtiments |
+| Parcelle d'habitation | 10 | — | Accueille une tente, qui peut évoluer |
+| Puits | 40 | 3 | Fournit l'eau |
+| Ferme de blé | 100 | — | Produit du blé chaque mois |
+| Grenier | 150 | — | Stocke le blé de toute la ville |
+| Marché | 120 | 5 | Fournit la nourriture si le grenier n'est pas vide |
+| Temple | 200 | 5 | Fournit la religion |
+| Théâtre | 250 | 6 | Fournit le divertissement |
+
+- Un bâtiment doit-il toucher une route pour fonctionner ? À DÉCIDER
+- Démolir rembourse : 0 % — À DÉCIDER
+- Entretien annuel des bâtiments : aucun en V1 — À DÉCIDER
+
+## 4. Maisons
+| Niveau | Habitants max | Conditions pour y monter |
+|---|---|---|
+| Tente | 5 | Toucher une route |
+| Maison | 12 | Eau + nourriture |
+| Villa | 25 | Eau + nourriture + religion + divertissement |
+
+- Délai avant de monter d'un niveau : 2 mois avec les conditions remplies
+- Descente : immédiate si une condition disparaît — À DÉCIDER : immédiate ou après un délai ?
+
+## 5. Économie (par mois)
+- Impôt : 1 denier par habitant
+- Production d'une ferme : 20 unités de blé
+- Capacité du grenier : 400 unités
+- Consommation : 1 unité de blé pour 10 habitants
+- Sans nourriture : les maisons perdent la condition « nourriture » (donc descendent)
+
+## 6. Temps
+- 1 tick = 1 mois
+- Durée d'un mois en vitesse x1 : 5 secondes
+- Vitesses : pause, x1, x2
+
+## 7. Scénario
+- Victoire : atteindre 500 habitants avant la fin de l'an 10
+- Défaite : trésor négatif pendant 6 mois d'affilée, ou an 10 terminé sans l'objectif
+
+## 8. Décisions en suspens
+*(Liste ici tout ce qui reste flou. La session 0 est terminée quand cette section est vide.)*

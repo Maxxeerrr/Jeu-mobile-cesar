@@ -1,0 +1,149 @@
+# ROADMAP — V1 du city-builder romain
+
+## Mode d'emploi
+- Avant chaque session : `/clear` dans Claude Code.
+- Message de lancement, toujours le même :
+  ```
+  Session X : [objectif]. Lis ROADMAP.md, CLAUDE.md et REGLES.md.
+  Fais UNIQUEMENT cette tâche. Montre-moi ton plan avant de coder.
+  Termine en me disant comment vérifier que ça marche.
+  ```
+- On ne passe **jamais** à la session suivante tant que « Terminé quand » n'est pas vrai.
+- Une idée en cours de route → `TODO.md`, pas dans la session.
+- Les **🔸 CHECKPOINTS FUN** ne sont pas des sessions de code : c'est toi qui joues et qui tranches. Tu remplis la ligne « Décision » **avant** de lancer la session suivante.
+
+---
+
+## Phase 0 — Fondations
+
+### [ ] S0 — Règles du jeu *(Max seul, sans Claude Code)*
+- **Objectif :** remplir `REGLES.md`.
+- **Terminé quand :** chaque bâtiment a son coût, son rayon et son effet ; chaque niveau de maison a ses conditions ; l'objectif du scénario est fixé ; plus aucune case « à décider ».
+
+### [x] S1 — Installation du projet
+- **Objectif :** projet Vite + TypeScript + Phaser + Vitest ; dossiers `src/sim`, `src/data`, `src/game` ; git initialisé ; `TODO.md` vide créé ; une scène Phaser plein écran en paysage qui affiche un fond uni et un texte.
+- **Hors périmètre :** toute logique de jeu, tout graphisme.
+- **Terminé quand :** `npm run dev` affiche la scène sur PC **et** sur le téléphone (même Wi-Fi) ; `npm test` passe avec un test d'exemple ; premier commit fait.
+
+---
+
+## Phase 1 — Simulation (zéro graphisme, uniquement `src/sim` et `src/data`)
+
+### [ ] S2 — Grille et terrain
+- **Objectif :** structure de données de la carte (taille, terrain de chaque case, bâtiment éventuel) et création d'une carte de départ selon `REGLES.md`.
+- **Hors périmètre :** construction, affichage.
+- **Terminé quand :** les tests vérifient la taille de la carte, la lecture d'une case, et le refus des coordonnées hors carte.
+
+### [ ] S3 — Construire, détruire, trésor
+- **Objectif :** valeurs des bâtiments dans `src/data/` ; fonctions construire / détruire ; refus si case occupée, terrain interdit ou fonds insuffisants, avec la raison du refus ; trésor débité.
+- **Hors périmètre :** rayons, évolution, affichage.
+- **Terminé quand :** les tests couvrent chaque cas de refus et chaque mouvement d'argent.
+
+### [ ] S4 — Rayons d'influence
+- **Objectif :** pour chaque maison, calculer quels services la couvrent (eau, nourriture, religion, divertissement) selon les rayons de `REGLES.md` ; recalcul après chaque construction ou destruction.
+- **Hors périmètre :** évolution des maisons, affichage.
+- **Terminé quand :** les tests prouvent qu'une maison pile à la limite du rayon est couverte, et qu'une case plus loin ne l'est pas.
+
+### [ ] S5 — Évolution des maisons et population
+- **Objectif :** niveaux tente → maison → villa ; montée si les conditions sont remplies, descente si un service disparaît ; capacité en habitants par niveau.
+- **Hors périmètre :** écoulement du temps (l'évolution est déclenchée par une fonction appelée à la main).
+- **Terminé quand :** les tests couvrent une montée, une descente et le calcul de la population totale.
+
+### [ ] S6 — Temps, impôts, blé
+- **Objectif :** un « tick » = un mois ; à chaque tick : production des fermes, stockage au grenier, distribution par les marchés, consommation, impôts, évolution des maisons.
+- **Hors périmètre :** affichage, sauvegarde, horloge en temps réel.
+- **Terminé quand :** un test simule 12 mois sur une petite ville et vérifie trésor, stock de blé et population selon `REGLES.md`.
+
+---
+
+## Phase 2 — Affichage et contrôles (`src/game`)
+
+### [ ] S7 — Afficher la grille et faire tourner le temps
+- **Objectif :** Phaser dessine la carte en carrés de couleur (une couleur par terrain, un carré coloré + une lettre par bâtiment, une teinte par niveau de maison) ; l'affichage se met à jour quand l'état change. Le temps s'écoule tout seul (durée d'un mois selon `REGLES.md`), avec date, trésor et population en texte brut dans un coin. Au lancement, une ville de test préremplie.
+- **Hors périmètre :** caméra, construction au doigt, boutons de vitesse.
+- **Terminé quand :** la ville de test s'affiche sur PC et sur le téléphone, et on voit les maisons évoluer au fil des mois.
+
+### [ ] S8 — Caméra
+- **Objectif :** déplacer la carte au doigt et à la souris, zoomer en pinçant et à la molette ; limites de zoom et de bord de carte.
+- **Hors périmètre :** construction.
+- **Terminé quand :** la navigation est fluide sur le téléphone, sans jamais perdre la carte hors de l'écran.
+
+### [ ] S9 — Poser un bâtiment au doigt
+- **Objectif :** choisir un bâtiment (boutons provisoires) ; toucher une case → aperçu vert si possible, rouge sinon avec la raison ; boutons Valider / Annuler ; bouton Défaire la dernière action ; mode démolition. Un toucher bref = sélection, un glissé = caméra.
+- **Hors périmètre :** design de l'interface.
+- **Terminé quand :** on construit une petite ville au doigt sans erreur de manipulation.
+
+### 🔸 CHECKPOINT FUN n°1 — Toi seul *(pas une session Claude Code)*
+Premier moment où le jeu est jouable : on construit au doigt et les maisons évoluent. **Les graphismes ne rendront jamais fun un jeu qui ne l'est pas en carrés gris.**
+- Nouvelle partie, **20 minutes chrono**, sans toucher au code.
+- Réponds par écrit, oui ou non :
+  1. Quand le chrono a sonné, j'avais envie de continuer.
+  2. J'ai fait de vrais choix (où placer le temple, quoi construire avec peu d'argent), pas juste rempli des cases.
+  3. J'ai ressenti un petit plaisir quand une maison est montée d'un niveau.
+  4. J'ai eu au moins un moment de tension (argent qui manque, blé qui s'épuise).
+- **3 ou 4 oui → Go**, passe à S10.
+- **2 oui → Ajustement** : une session qui ne modifie **que** `REGLES.md` et `src/data/` (coûts, rayons, délais), puis tu rejoues 20 minutes. Deux ajustements maximum ; toujours 2 oui après → Stop.
+- **0 ou 1 oui → Stop.** Le cœur du jeu ne fonctionne pas. On ne continue pas en espérant que l'habillage le sauve : on revoit le concept ici.
+- **Décision (à remplir) :** ______
+
+### [ ] S10 — Interface
+- **Objectif :** barre du haut (deniers, habitants, date) ; menu de construction en bas, par catégories ; fiche d'info au toucher d'un bâtiment (pour une maison : services présents et **manquants**) ; boutons pause / vitesse x1 / x2.
+- **Hors périmètre :** graphismes définitifs.
+- **Terminé quand :** une partie se joue entièrement à l'écran, et on comprend seul pourquoi une maison n'évolue pas.
+
+---
+
+## Phase 3 — Le jeu
+
+### [ ] S11 — Sauvegarde automatique
+- **Objectif :** état complet en JSON, sauvegardé après chaque action et à chaque changement de mois ; restauré au lancement ; bouton Nouvelle partie. Le stockage passe par une seule petite fonction (elle sera remplacée en S16).
+- **Hors périmètre :** plusieurs emplacements de sauvegarde.
+- **Terminé quand :** on ferme l'onglet, on rouvre, la ville est identique.
+
+### [ ] S12 — Scénario, victoire, défaite
+- **Objectif :** objectif et condition de défaite selon `REGLES.md` ; écrans de victoire et de défaite.
+- **Hors périmètre :** plusieurs scénarios.
+- **Terminé quand :** une partie complète se joue du début à la fin.
+
+### 🔸 CHECKPOINT FUN n°2 — Test à 5 personnes *(pas une session Claude Code)*
+Le jeu est complet du début à la fin, toujours en carrés gris. **Dernier moment pour s'arrêter avant d'investir dans l'habillage.**
+- 5 personnes, sur **leur** téléphone, 10 minutes, **aucune explication**.
+- Tu observes en silence et tu notes. **Ne demande jamais « tu as aimé ? »** : les gens sont polis, seul ce qu'ils font compte.
+- Pour chaque testeur, trois cases :
+  1. Il a compris seul comment faire évoluer une maison.
+  2. Il a continué après les 10 minutes, ou relancé une partie sans qu'on le lui propose.
+  3. Il a posé une question sur le jeu (« comment on a des villas ? »).
+- **Au moins 3 testeurs sur 5 cochent la case 2 → Go**, Phase 4.
+- **1 ou 2 sur 5 → Ajustement** des règles ou des contrôles, puis nouveau test avec 5 **autres** personnes.
+- **0 sur 5 → Stop.** Publie-le tel quel sur itch.io pour avoir fini et publié un jeu, et n'y investis plus une heure.
+- **Décision (à remplir) :** ______
+
+---
+
+## Phase 4 — Habillage
+
+### [ ] S13 — Graphismes
+- **Objectif :** remplacer les carrés par des sprites en vue de dessus (pack libre de droits) ; un visuel par bâtiment et par niveau de maison ; licences notées dans `CREDITS.md`.
+- **Hors périmètre :** animations, sons.
+- **Terminé quand :** plus aucun carré de couleur à l'écran.
+
+### [ ] S14 — Sons et retours visuels
+- **Objectif :** sons de pose, de démolition, d'évolution ; petite animation quand une maison évolue ; musique d'ambiance libre de droits ; bouton couper le son.
+- **Terminé quand :** chaque action importante a un retour visuel ou sonore.
+
+### [ ] S15 — Écran titre et tutoriel
+- **Objectif :** menu (Continuer / Nouvelle partie / Options) ; tutoriel guidé sur les premières actions (route, maison, puits, première évolution).
+- **Terminé quand :** un nouveau joueur fait évoluer sa première maison sans aide extérieure.
+
+---
+
+## Phase 5 — Mobile
+
+### [ ] S16 — Appli Android
+- **Objectif :** emballage Capacitor ; orientation paysage verrouillée ; icône ; stockage de sauvegarde fiable sur téléphone ; génération de l'APK.
+- **Terminé quand :** l'APK installé tourne sur le téléphone et la sauvegarde survit à la fermeture de l'appli.
+
+---
+
+## Après la V1 — interdit d'y toucher avant
+Vue isométrique · walkers · commerce · dieux · armée · incendies et effondrements · plusieurs scénarios / carrière · publication Play Store
