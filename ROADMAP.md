@@ -29,7 +29,7 @@
 
 ## Phase 1 — Simulation (zéro graphisme, uniquement `src/sim` et `src/data`)
 
-### [ ] S2 — Grille et terrain
+### [x] S2 — Grille et terrain
 - **Objectif :** structure de données de la carte (taille, terrain de chaque case, bâtiment éventuel) et création d'une carte de départ selon `REGLES.md`.
 - **Hors périmètre :** construction, affichage.
 - **Terminé quand :** les tests vérifient la taille de la carte, la lecture d'une case, et le refus des coordonnées hors carte.

@@ -8,7 +8,7 @@
 - Taille : 32 × 32 cases
 - Terrains : herbe (constructible), eau (non constructible), rochers (non constructible)
 - Carte de départ : **fixe** — toujours la même carte 32 × 32, avec une rivière qui traverse et quelques rochers.
-- Mesure des rayons : carré autour du bâtiment (une maison en diagonale compte) — À DÉCIDER : carré ou losange ?
+- Mesure des rayons : **carré** autour du bâtiment — une case en diagonale compte comme une case de distance.
 
 ## 2. Départ
 - Trésor de départ : 3 000 deniers
