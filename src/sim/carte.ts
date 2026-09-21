@@ -1,3 +1,4 @@
+import { type IdentifiantBatiment } from '../data/batiments';
 import {
   DESSIN_CARTE_DE_DEPART,
   HAUTEUR_CARTE,
@@ -11,11 +12,8 @@ import {
  */
 export interface Case {
   readonly terrain: Terrain;
-  /**
-   * Le bâtiment posé sur la case, ou `null` si elle est vide.
-   * Pour l'instant toujours `null` : construire arrive à la session 3.
-   */
-  batiment: string | null;
+  /** Le bâtiment posé sur la case, ou `null` si elle est vide. */
+  batiment: IdentifiantBatiment | null;
 }
 
 /**

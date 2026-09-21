@@ -34,7 +34,7 @@
 - **Hors périmètre :** construction, affichage.
 - **Terminé quand :** les tests vérifient la taille de la carte, la lecture d'une case, et le refus des coordonnées hors carte.
 
-### [ ] S3 — Construire, détruire, trésor
+### [x] S3 — Construire, détruire, trésor
 - **Objectif :** valeurs des bâtiments dans `src/data/` ; fonctions construire / détruire ; refus si case occupée, terrain interdit ou fonds insuffisants, avec la raison du refus ; trésor débité.
 - **Hors périmètre :** rayons, évolution, affichage.
 - **Terminé quand :** les tests couvrent chaque cas de refus et chaque mouvement d'argent.

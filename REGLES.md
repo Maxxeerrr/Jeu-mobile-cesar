@@ -28,9 +28,10 @@ Conseil : **tout en 1 × 1 case pour la V1**, c'est beaucoup plus simple à code
 | Temple | 200 | 5 | Fournit la religion |
 | Théâtre | 250 | 6 | Fournit le divertissement |
 
-- Un bâtiment doit-il toucher une route pour fonctionner ? À DÉCIDER
-- Démolir rembourse : 0 % — À DÉCIDER
-- Entretien annuel des bâtiments : aucun en V1 — À DÉCIDER
+- Un bâtiment doit-il toucher une route pour fonctionner ? **Non.**
+  (Attention : les maisons, elles, ont besoin d'une route pour devenir une tente — voir section 4.)
+- Démolir rembourse : **0 %**. On ne récupère rien.
+- Entretien annuel des bâtiments : **aucun** en V1.
 
 ## 4. Maisons
 | Niveau | Habitants max | Conditions pour y monter |

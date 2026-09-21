@@ -107,7 +107,7 @@ describe('carte de départ', () => {
     const premiere = creerCarteDeDepart();
     const seconde = creerCarteDeDepart();
 
-    lireCase(premiere, 20, 20).batiment = 'test';
+    lireCase(premiere, 20, 20).batiment = 'route';
 
     expect(lireCase(seconde, 20, 20).batiment).toBeNull();
   });
