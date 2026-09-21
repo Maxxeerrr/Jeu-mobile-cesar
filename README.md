@@ -17,8 +17,8 @@ Tout est en français : le code, les tests et les règles.
 - [x] **S1** — Installation du projet
 - [x] **S2** — Grille et terrain
 - [x] **S3** — Construire, détruire, trésor
-- [ ] **S4** — Rayons d'influence ← prochaine
-- [ ] S5 — Évolution des maisons et population
+- [x] **S4** — Rayons d'influence
+- [ ] **S5** — Évolution des maisons et population ← prochaine
 - [ ] S6 — Temps, impôts, blé
 - [ ] S7 à S9 — Affichage, caméra, construction au doigt
 - [ ] S10 à S12 — Interface, sauvegarde, victoire et défaite
@@ -65,6 +65,10 @@ src/
 La règle qui tient tout : **la simulation ne sait pas qu'elle est affichée, et
 l'affichage ne décide rien.** Aucun chiffre de jeu n'est écrit en dur ailleurs
 que dans `src/data/`.
+
+Ce rangement est **vérifié automatiquement** par `src/architecture.test.ts` à
+chaque `npm test` : un import de Phaser qui se glisse dans `src/sim/`, ou un
+fichier de simulation sans tests, font échouer la suite.
 
 ## Les fichiers à connaître
 

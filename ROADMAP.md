@@ -16,7 +16,7 @@
 
 ## Phase 0 — Fondations
 
-### [ ] S0 — Règles du jeu *(Max seul, sans Claude Code)*
+### [x] S0 — Règles du jeu *(Max seul, sans Claude Code)*
 - **Objectif :** remplir `REGLES.md`.
 - **Terminé quand :** chaque bâtiment a son coût, son rayon et son effet ; chaque niveau de maison a ses conditions ; l'objectif du scénario est fixé ; plus aucune case « à décider ».
 
@@ -39,7 +39,7 @@
 - **Hors périmètre :** rayons, évolution, affichage.
 - **Terminé quand :** les tests couvrent chaque cas de refus et chaque mouvement d'argent.
 
-### [ ] S4 — Rayons d'influence
+### [x] S4 — Rayons d'influence
 - **Objectif :** pour chaque maison, calculer quels services la couvrent (eau, nourriture, religion, divertissement) selon les rayons de `REGLES.md` ; recalcul après chaque construction ou destruction.
 - **Hors périmètre :** évolution des maisons, affichage.
 - **Terminé quand :** les tests prouvent qu'une maison pile à la limite du rayon est couverte, et qu'une case plus loin ne l'est pas.

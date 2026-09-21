@@ -1,0 +1,76 @@
+import { describe, expect, it } from 'vitest';
+
+/**
+ * Ce test ne vérifie pas le jeu : il vérifie que le **rangement** du projet
+ * tient, comme décrit dans CLAUDE.md.
+ *
+ * Il tourne à chaque `npm test`. Si un jour un import part au mauvais endroit,
+ * il sonne tout de suite — sans quoi les dossiers finissent mélangés au bout
+ * de quelques mois, et plus rien n'est testable sans Phaser.
+ */
+
+// Vite nous donne le contenu de chaque fichier du projet sous forme de texte.
+const FICHIERS: Record<string, string> = import.meta.glob('./**/*.ts', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+function fichiersDe(dossier: string): string[] {
+  return Object.keys(FICHIERS).filter((chemin) => chemin.startsWith(`./${dossier}/`));
+}
+
+function importsDe(fichier: string): string[] {
+  return [...FICHIERS[fichier]!.matchAll(/from\s+'([^']+)'/g)].map((m) => m[1]!);
+}
+
+describe('rangement du projet (CLAUDE.md)', () => {
+  it('trouve bien les fichiers du projet', () => {
+    // Garde-fou du garde-fou : si la lecture des fichiers cassait,
+    // tous les tests ci-dessous passeraient sans rien vérifier.
+    expect(fichiersDe('sim').length).toBeGreaterThan(0);
+    expect(fichiersDe('data').length).toBeGreaterThan(0);
+    expect(fichiersDe('game').length).toBeGreaterThan(0);
+  });
+
+  it('src/sim/ n’importe jamais Phaser', () => {
+    for (const fichier of fichiersDe('sim')) {
+      expect(importsDe(fichier), `${fichier} importe Phaser`).not.toContain('phaser');
+    }
+  });
+
+  it('src/data/ n’importe jamais Phaser', () => {
+    for (const fichier of fichiersDe('data')) {
+      expect(importsDe(fichier), `${fichier} importe Phaser`).not.toContain('phaser');
+    }
+  });
+
+  it('src/sim/ et src/data/ ne remontent jamais vers src/game/', () => {
+    for (const dossier of ['sim', 'data']) {
+      for (const fichier of fichiersDe(dossier)) {
+        const fautifs = importsDe(fichier).filter((i) => i.includes('game/'));
+
+        expect(fautifs, `${fichier} va chercher dans game/`).toEqual([]);
+      }
+    }
+  });
+
+  it('src/data/ ne dépend de rien d’autre que de src/data/', () => {
+    for (const fichier of fichiersDe('data')) {
+      const externes = importsDe(fichier).filter((i) => i.startsWith('..'));
+
+      expect(externes, `${fichier} sort du dossier data/`).toEqual([]);
+    }
+  });
+
+  it('chaque fichier de src/sim/ a son fichier de tests', () => {
+    const fichiers = fichiersDe('sim');
+    const sources = fichiers.filter((f) => !f.endsWith('.test.ts'));
+
+    for (const source of sources) {
+      const attendu = source.replace(/\.ts$/, '.test.ts');
+
+      expect(fichiers, `il manque ${attendu.replace('./', 'src/')}`).toContain(attendu);
+    }
+  });
+});

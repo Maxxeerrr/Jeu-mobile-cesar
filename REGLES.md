@@ -41,7 +41,7 @@ Conseil : **tout en 1 × 1 case pour la V1**, c'est beaucoup plus simple à code
 | Villa | 25 | Eau + nourriture + religion + divertissement |
 
 - Délai avant de monter d'un niveau : 2 mois avec les conditions remplies
-- Descente : immédiate si une condition disparaît — À DÉCIDER : immédiate ou après un délai ?
+- Descente : **immédiate** dès qu'une condition disparaît. Aucun sursis.
 
 ## 5. Économie (par mois)
 - Impôt : 1 denier par habitant
