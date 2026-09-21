@@ -5,16 +5,28 @@ import {
   TRESOR_DE_DEPART,
 } from '../data/batiments';
 import { TERRAIN_CONSTRUCTIBLE } from '../data/carte';
+import { AN_DE_DEPART, MOIS_DE_DEPART } from '../data/temps';
 import { BATIMENT_HABITATION } from '../data/maisons';
 import { type Carte, creerCarteDeDepart, estDansLaCarte, lireCase } from './carte';
 
+/** La date du jeu : un an, un mois. */
+export interface Date {
+  an: number;
+  mois: number;
+}
+
 /**
- * L'état de la ville : sa carte et son argent.
- * Les habitants, le blé et la date arriveront aux sessions suivantes.
+ * L'état complet de la ville.
+ *
+ * La population n'est pas rangée ici : elle se déduit des habitations,
+ * donc elle ne peut pas être fausse. Voir `population()` dans maisons.ts.
  */
 export interface Ville {
   readonly carte: Carte;
   tresor: number;
+  /** Le blé stocké dans les greniers de la ville. */
+  ble: number;
+  date: Date;
 }
 
 /** Pourquoi une action a été refusée. */
@@ -45,9 +57,14 @@ function refus(raison: RaisonDeRefus): Resultat {
   return { ok: false, raison, message: MESSAGES[raison] };
 }
 
-/** Crée une ville neuve : la carte de départ et le trésor de départ. */
+/** Crée une ville neuve : la carte de départ, le trésor de départ, an 1 mois 1. */
 export function creerVille(): Ville {
-  return { carte: creerCarteDeDepart(), tresor: TRESOR_DE_DEPART };
+  return {
+    carte: creerCarteDeDepart(),
+    tresor: TRESOR_DE_DEPART,
+    ble: 0,
+    date: { an: AN_DE_DEPART, mois: MOIS_DE_DEPART },
+  };
 }
 
 /** Le coût d'un bâtiment, en deniers. */

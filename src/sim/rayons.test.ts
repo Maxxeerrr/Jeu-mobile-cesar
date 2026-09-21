@@ -165,6 +165,22 @@ describe('cas limites', () => {
     });
   });
 
+  it('un marché ne nourrit personne si le grenier est vide (REGLES.md)', () => {
+    construire(ville, 'marche', CENTRE, CENTRE);
+    expect(estCouvertPar(ville, 'nourriture', CENTRE, CENTRE)).toBe(true);
+
+    ville.ble = 0;
+
+    expect(estCouvertPar(ville, 'nourriture', CENTRE, CENTRE)).toBe(false);
+  });
+
+  it('le grenier vide ne coupe que la nourriture, pas les autres services', () => {
+    construire(ville, 'puits', CENTRE, CENTRE);
+    ville.ble = 0;
+
+    expect(estCouvertPar(ville, 'eau', CENTRE, CENTRE)).toBe(true);
+  });
+
   it('une ville sans aucun bâtiment ne couvre rien', () => {
     expect(servicesManquants(ville, CENTRE, CENTRE)).toEqual([...SERVICES]);
   });

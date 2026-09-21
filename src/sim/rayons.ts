@@ -60,6 +60,14 @@ function unBatimentCouvre(
 }
 
 /**
+ * Un marché ne nourrit personne si le grenier de la ville est vide
+ * (REGLES.md, section 3). Les autres services n'ont pas de condition de ce type.
+ */
+function leServiceEstApprovisionne(ville: Ville, service: Service): boolean {
+  return service !== 'nourriture' || ville.ble > 0;
+}
+
+/**
  * Les services qui couvrent la case (x, y), calculés à l'instant où on
  * les demande.
  *
@@ -73,6 +81,7 @@ export function servicesQuiCouvrent(ville: Ville, x: number, y: number): Couvert
   for (const service of SERVICES) {
     couverture[service] =
       estDansLaCarte(ville.carte, x, y) &&
+      leServiceEstApprovisionne(ville, service) &&
       unBatimentCouvre(ville, BATIMENT_QUI_FOURNIT[service], RAYON_DU_SERVICE[service], x, y);
   }
 

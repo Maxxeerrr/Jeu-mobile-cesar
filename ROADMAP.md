@@ -49,7 +49,7 @@
 - **Hors périmètre :** écoulement du temps (l'évolution est déclenchée par une fonction appelée à la main).
 - **Terminé quand :** les tests couvrent une montée, une descente et le calcul de la population totale.
 
-### [ ] S6 — Temps, impôts, blé
+### [x] S6 — Temps, impôts, blé
 - **Objectif :** un « tick » = un mois ; à chaque tick : production des fermes, stockage au grenier, distribution par les marchés, consommation, impôts, évolution des maisons.
 - **Hors périmètre :** affichage, sauvegarde, horloge en temps réel.
 - **Terminé quand :** un test simule 12 mois sur une petite ville et vérifie trésor, stock de blé et population selon `REGLES.md`.

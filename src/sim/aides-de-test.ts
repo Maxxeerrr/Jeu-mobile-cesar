@@ -5,6 +5,7 @@
  * l'importer : `architecture.test.ts` vérifie les deux.
  */
 
+import { AN_DE_DEPART, MOIS_DE_DEPART } from '../data/temps';
 import { creerCarteDepuisDessin } from './carte';
 import { type Ville } from './ville';
 
@@ -15,12 +16,17 @@ export const COTE_ESSAI = 15;
 export const CENTRE_ESSAI = 7;
 
 /**
- * Une ville d'essai : carte carrée toute en herbe, et un trésor confortable
- * pour que l'argent ne vienne pas perturber le test.
+ * Une ville d'essai : carte carrée toute en herbe, un trésor confortable, et
+ * un grenier garni — sinon les marchés ne nourrissent personne et la plupart
+ * des tests parleraient d'autre chose que de ce qu'ils vérifient.
+ *
+ * Les tests qui portent sur le blé lui-même règlent `ble` eux-mêmes.
  */
 export function villeDEssai(cote: number = COTE_ESSAI): Ville {
   return {
     carte: creerCarteDepuisDessin(Array.from({ length: cote }, () => '.'.repeat(cote))),
     tresor: 100000,
+    ble: 1000,
+    date: { an: AN_DE_DEPART, mois: MOIS_DE_DEPART },
   };
 }
