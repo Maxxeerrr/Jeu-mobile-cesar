@@ -10,8 +10,17 @@ import { type IdentifiantBatiment } from '../data/batiments';
 import { type Terrain } from '../data/carte';
 import { type NiveauMaison } from '../data/maisons';
 
-/** Côté d'une case à l'écran, en pixels. */
+/** Côté d'une case à l'écran, en pixels, au zoom 1. */
 export const TAILLE_CASE = 24;
+
+/** Marge laissée autour de la carte quand on la cadre entière. */
+export const MARGE = 12;
+
+/**
+ * Zoom maximal : à 2,5 une case fait 60 pixels, soit un bon gros bouton
+ * sous le doigt pour construire à la session 9.
+ */
+export const ZOOM_MAXIMUM = 2.5;
 
 export const COULEUR_FOND = 0x1b1b1b;
 

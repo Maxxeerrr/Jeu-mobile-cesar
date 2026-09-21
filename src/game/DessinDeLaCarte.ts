@@ -10,7 +10,7 @@ import {
   LETTRE_BATIMENT,
   LETTRE_NIVEAU_MAISON,
   TAILLE_CASE,
-} from './couleurs';
+} from './affichage';
 
 /**
  * Dessine la carte en carrés de couleur.

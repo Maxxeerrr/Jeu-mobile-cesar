@@ -4,12 +4,10 @@ import { DUREE_DUN_MOIS_MS } from '../data/temps';
 import { population } from '../sim/maisons';
 import { passerUnMois } from '../sim/temps';
 import { type Ville } from '../sim/ville';
-import { COULEUR_TEXTE, COULEUR_TEXTE_DISCRET } from './couleurs';
+import { COULEUR_TEXTE, COULEUR_TEXTE_DISCRET, MARGE } from './affichage';
+import { CommandesDeCamera } from './CommandesDeCamera';
 import { DessinDeLaCarte } from './DessinDeLaCarte';
 import { creerVilleDeTest } from './villeDeTest';
-
-/** Marge laissée autour de la carte à l'écran, en pixels. */
-const MARGE = 12;
 
 /**
  * La scène principale : elle affiche la carte et fait tourner le temps.
@@ -23,6 +21,7 @@ export class SceneJeu extends Phaser.Scene {
   private monde!: Phaser.GameObjects.Layer;
   private interface!: Phaser.GameObjects.Layer;
   private cameraInterface!: Phaser.Cameras.Scene2D.Camera;
+  private commandes!: CommandesDeCamera;
   private compteurs!: Phaser.GameObjects.Text;
   private horloge?: Phaser.Time.TimerEvent;
 
@@ -59,7 +58,8 @@ export class SceneJeu extends Phaser.Scene {
     this.cameraInterface.ignore(this.monde);
     this.cameras.main.ignore(this.interface);
 
-    this.cadrerLaCarte();
+    this.commandes = new CommandesDeCamera(this, this.dessin.largeur, this.dessin.hauteur);
+    this.commandes.cadrerLaCarteEntiere();
     this.afficherLesCompteurs();
 
     this.horloge = this.time.addEvent({
@@ -69,10 +69,10 @@ export class SceneJeu extends Phaser.Scene {
       callbackScope: this,
     });
 
-    this.scale.on(Phaser.Scale.Events.RESIZE, this.cadrerLaCarte, this);
+    this.scale.on(Phaser.Scale.Events.RESIZE, this.auRedimensionnement, this);
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.scale.off(Phaser.Scale.Events.RESIZE, this.cadrerLaCarte, this);
+      this.scale.off(Phaser.Scale.Events.RESIZE, this.auRedimensionnement, this);
       this.horloge?.remove();
       this.dessin.detruire();
     });
@@ -85,20 +85,13 @@ export class SceneJeu extends Phaser.Scene {
     this.afficherLesCompteurs();
   }
 
-  /** Montre la carte entière, centrée, quelle que soit la taille de l'écran. */
-  private cadrerLaCarte(): void {
-    const { width, height } = this.scale;
-    const camera = this.cameras.main;
-
-    const zoom = Math.min(
-      (width - MARGE * 2) / this.dessin.largeur,
-      (height - MARGE * 2) / this.dessin.hauteur,
-    );
-
-    camera.setZoom(zoom);
-    camera.centerOn(this.dessin.largeur / 2, this.dessin.hauteur / 2);
-
-    this.cameraInterface?.setSize(width, height);
+  /**
+   * L'écran a changé de taille : on remet le texte à la bonne dimension et
+   * on s'assure que la carte tient toujours à l'écran.
+   */
+  private auRedimensionnement(): void {
+    this.cameraInterface.setSize(this.scale.width, this.scale.height);
+    this.commandes.recalculerLesLimites();
   }
 
   private afficherLesCompteurs(): void {
