@@ -18,9 +18,19 @@ export const MARGE = 12;
 
 /**
  * Zoom maximal : à 2,5 une case fait 60 pixels, soit un bon gros bouton
- * sous le doigt pour construire à la session 9.
+ * sous le doigt pour construire.
  */
 export const ZOOM_MAXIMUM = 2.5;
+
+/**
+ * Taille visée d'une case au démarrage, en pixels d'écran.
+ *
+ * En dessous de 40 pixels environ, un doigt ne vise plus une case avec
+ * certitude. C'est ce qui fixe le zoom de départ : la carte entière tiendrait
+ * à l'écran, mais chaque case ne ferait alors que 10 pixels de côté, et le
+ * glissé n'aurait nulle part où aller.
+ */
+export const TAILLE_CASE_CONFORTABLE = 44;
 
 export const COULEUR_FOND = 0x1b1b1b;
 

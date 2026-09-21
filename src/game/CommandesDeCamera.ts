@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 
-import { MARGE, ZOOM_MAXIMUM } from './affichage';
+import { MARGE, TAILLE_CASE, TAILLE_CASE_CONFORTABLE, ZOOM_MAXIMUM } from './affichage';
 
 /** Au-delà de cette distance, on considère que le doigt a glissé. */
 const GLISSEMENT_MINIMAL = 8;
@@ -55,10 +55,37 @@ export class CommandesDeCamera {
     return this.aGlisse;
   }
 
-  /** Cadre la carte entière : c'est la vue de départ. */
+  /**
+   * Vue de départ : assez zoomée pour qu'une case se touche au doigt.
+   *
+   * On ne part pas sur la carte entière : sur un écran de téléphone en
+   * paysage, elle tiendrait avec des cases de 10 pixels, impossibles à viser,
+   * et le glissé n'aurait aucun effet puisque tout serait déjà visible.
+   */
+  cadrerAuDepart(): void {
+    this.recalculerLeZoomMinimal();
+
+    const zoomConfortable = TAILLE_CASE_CONFORTABLE / TAILLE_CASE;
+
+    this.camera.setZoom(
+      Phaser.Math.Clamp(zoomConfortable, this.zoomMinimal, ZOOM_MAXIMUM),
+    );
+    this.centrerSurLaCarte();
+  }
+
+  /** Cadre la carte entière : ce que fait un dézoom complet. */
   cadrerLaCarteEntiere(): void {
     this.recalculerLeZoomMinimal();
     this.camera.setZoom(this.zoomMinimal);
+    this.centrerSurLaCarte();
+  }
+
+  /** Place la vue au milieu de la carte. */
+  private centrerSurLaCarte(): void {
+    this.camera.setScroll(
+      this.largeurMonde / 2 - this.camera.width / 2,
+      this.hauteurMonde / 2 - this.camera.height / 2,
+    );
     this.ramenerLaVueDansLaCarte();
   }
 

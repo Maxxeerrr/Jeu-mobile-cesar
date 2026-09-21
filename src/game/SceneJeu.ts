@@ -90,7 +90,7 @@ export class SceneJeu extends Phaser.Scene {
     this.commandes = new CommandesDeCamera(this, this.dessin.largeur, this.dessin.hauteur);
 
     this.ranger();
-    this.commandes.cadrerLaCarteEntiere();
+    this.commandes.cadrerAuDepart();
     this.rafraichirLInterface();
 
     this.input.on(Phaser.Input.Events.POINTER_UP, this.auRelachement, this);
