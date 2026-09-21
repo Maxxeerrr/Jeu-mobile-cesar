@@ -1,5 +1,11 @@
 import { type IdentifiantBatiment } from '../data/batiments';
-import { BATIMENT_QUI_FOURNIT, RAYON_DU_SERVICE, type Service, SERVICES } from '../data/services';
+import {
+  BATIMENT_QUI_FOURNIT,
+  RAYON_DU_SERVICE,
+  SERVICE_NOURRITURE,
+  type Service,
+  SERVICES,
+} from '../data/services';
 import { estDansLaCarte, lireCase } from './carte';
 import { type Ville } from './ville';
 
@@ -64,7 +70,7 @@ function unBatimentCouvre(
  * (REGLES.md, section 3). Les autres services n'ont pas de condition de ce type.
  */
 function leServiceEstApprovisionne(ville: Ville, service: Service): boolean {
-  return service !== 'nourriture' || ville.ble > 0;
+  return service !== SERVICE_NOURRITURE || ville.ble > 0;
 }
 
 /**

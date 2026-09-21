@@ -1,4 +1,8 @@
-import { type IdentifiantBatiment } from '../data/batiments';
+import {
+  BATIMENT_FERME,
+  BATIMENT_GRENIER,
+  type IdentifiantBatiment,
+} from '../data/batiments';
 import {
   CAPACITE_DUN_GRENIER,
   HABITANTS_NOURRIS_PAR_UNITE,
@@ -32,12 +36,12 @@ export function compterBatiments(ville: Ville, batiment: IdentifiantBatiment): n
 
 /** Ce que la ville peut stocker en tout, d'après ses greniers. */
 export function capaciteDeStockage(ville: Ville): number {
-  return compterBatiments(ville, 'grenier') * CAPACITE_DUN_GRENIER;
+  return compterBatiments(ville, BATIMENT_GRENIER) * CAPACITE_DUN_GRENIER;
 }
 
 /** Ce que les fermes produisent en un mois. */
 export function productionDuMois(ville: Ville): number {
-  return compterBatiments(ville, 'ferme') * PRODUCTION_DUNE_FERME;
+  return compterBatiments(ville, BATIMENT_FERME) * PRODUCTION_DUNE_FERME;
 }
 
 /** Ce que mangent en un mois un nombre donné d'habitants. */

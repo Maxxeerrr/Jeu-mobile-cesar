@@ -66,6 +66,24 @@ describe('rangement du projet (CLAUDE.md)', () => {
     }
   });
 
+  it('src/sim/ ne nomme jamais un bâtiment, un service ou un niveau en dur', () => {
+    // Sans cette règle, ajouter un bâtiment ou un niveau d'habitation
+    // obligerait à retoucher la simulation. Tout doit passer par src/data/.
+    const interdits =
+      /'(eau|nourriture|religion|divertissement|parcelle|tente|villa|route|puits|marche|temple|theatre|ferme|grenier)'/;
+
+    for (const fichier of fichiersDe('sim')) {
+      if (fichier.endsWith('.test.ts') || fichier === AIDES_DE_TEST) {
+        continue;
+      }
+
+      expect(
+        FICHIERS[fichier]!.match(interdits)?.[0] ?? null,
+        `${fichier} nomme du contenu de jeu en dur`,
+      ).toBeNull();
+    }
+  });
+
   it('chaque fichier de src/sim/ a son fichier de tests', () => {
     const fichiers = fichiersDe('sim');
     const sources = fichiers.filter((f) => !f.endsWith('.test.ts') && f !== AIDES_DE_TEST);

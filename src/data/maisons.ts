@@ -10,6 +10,9 @@ export const NIVEAUX_MAISON = ['parcelle', 'tente', 'maison', 'villa'] as const;
 
 export type NiveauMaison = (typeof NIVEAUX_MAISON)[number];
 
+/** Le niveau le plus bas : celui d'une habitation qui vient d'être posée. */
+export const NIVEAU_LE_PLUS_BAS: NiveauMaison = NIVEAUX_MAISON[0];
+
 /** Le bâtiment qui porte une habitation. */
 export const BATIMENT_HABITATION: IdentifiantBatiment = 'parcelle';
 

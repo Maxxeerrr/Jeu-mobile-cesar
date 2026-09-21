@@ -1,8 +1,10 @@
+import { BATIMENT_ROUTE } from '../data/batiments';
 import {
   CONTACT_ROUTE_EN_DIAGONALE,
   HABITANTS_PAR_NIVEAU,
   MOIS_POUR_MONTER_DUN_NIVEAU,
   type NiveauMaison,
+  NIVEAU_LE_PLUS_BAS,
   NIVEAUX_MAISON,
   ROUTE_EXIGEE,
   SERVICES_EXIGES,
@@ -48,7 +50,7 @@ export function toucheUneRoute(ville: Ville, x: number, y: number): boolean {
     const vy = y + dy;
 
     return (
-      estDansLaCarte(ville.carte, vx, vy) && lireCase(ville.carte, vx, vy).batiment === 'route'
+      estDansLaCarte(ville.carte, vx, vy) && lireCase(ville.carte, vx, vy).batiment === BATIMENT_ROUTE
     );
   });
 }
@@ -75,7 +77,7 @@ export function niveauAtteignable(ville: Ville, x: number, y: number): NiveauMai
     }
   }
 
-  return 'parcelle';
+  return NIVEAU_LE_PLUS_BAS;
 }
 
 /** Toutes les habitations de la ville, avec leur position. */

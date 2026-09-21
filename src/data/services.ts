@@ -18,6 +18,12 @@ export const BATIMENT_QUI_FOURNIT: Record<Service, IdentifiantBatiment> = {
 };
 
 /**
+ * Le service que le grenier alimente : un marché ne nourrit personne si le
+ * grenier de la ville est vide (REGLES.md, section 3).
+ */
+export const SERVICE_NOURRITURE: Service = 'nourriture';
+
+/**
  * Le rayon d'action de chaque service, en cases.
  * Il vient du bâtiment qui le fournit : on ne réécrit pas le chiffre ici.
  */

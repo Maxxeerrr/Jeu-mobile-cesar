@@ -36,6 +36,15 @@ export const BATIMENTS: Record<IdentifiantBatiment, DefinitionBatiment> = {
   theatre: { nom: 'Théâtre', cout: 250, rayon: 6 },
 };
 
+/**
+ * Les bâtiments auxquels une règle du jeu fait directement appel.
+ * Les nommer ici évite de les écrire en dur dans la simulation : ajouter un
+ * bâtiment reste alors un simple ajout de valeurs.
+ */
+export const BATIMENT_ROUTE: IdentifiantBatiment = 'route';
+export const BATIMENT_GRENIER: IdentifiantBatiment = 'grenier';
+export const BATIMENT_FERME: IdentifiantBatiment = 'ferme';
+
 /** Trésor au début d'une partie (REGLES.md, section 2). */
 export const TRESOR_DE_DEPART = 3000;
 

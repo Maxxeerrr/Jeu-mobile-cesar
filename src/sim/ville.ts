@@ -6,7 +6,7 @@ import {
 } from '../data/batiments';
 import { TERRAIN_CONSTRUCTIBLE } from '../data/carte';
 import { AN_DE_DEPART, MOIS_DE_DEPART } from '../data/temps';
-import { BATIMENT_HABITATION } from '../data/maisons';
+import { BATIMENT_HABITATION, NIVEAU_LE_PLUS_BAS } from '../data/maisons';
 import { type Carte, type Case, creerCarteDeDepart, estDansLaCarte, lireCase } from './carte';
 
 /**
@@ -147,7 +147,7 @@ export function construire(
   // Une parcelle d'habitation démarre nue : elle deviendra une tente
   // dès qu'elle touchera une route.
   caseVisee.maison =
-    batiment === BATIMENT_HABITATION ? { niveau: 'parcelle', moisDePatience: 0 } : null;
+    batiment === BATIMENT_HABITATION ? { niveau: NIVEAU_LE_PLUS_BAS, moisDePatience: 0 } : null;
   ville.tresor -= coutDe(batiment);
 
   return { ok: true };
