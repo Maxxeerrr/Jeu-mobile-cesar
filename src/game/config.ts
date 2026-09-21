@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 
-import { SceneTest } from './SceneTest';
+import { SceneJeu } from './SceneJeu';
 
 /**
  * Réglages du moteur Phaser.
@@ -19,5 +19,5 @@ export const configurationDuJeu: Phaser.Types.Core.GameConfig = {
   },
   // Arrondit la taille du canvas à des pixels entiers : évite les bords flous.
   autoRound: true,
-  scene: [SceneTest],
+  scene: [SceneJeu],
 };
