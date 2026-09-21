@@ -64,6 +64,7 @@ export class SceneJeu extends Phaser.Scene {
       MARGE,
       MARGE + 22,
       'Touche un bâtiment puis une case · glisse pour déplacer, pince pour zoomer\n' +
+        '« Démolir » détruit la case visée · « ↩ Retour » annule ta dernière action\n' +
         'E eau · M marché · T temple · D théâtre · F ferme · G grenier · 1·2·3 niveau',
       {
         fontFamily: 'system-ui, sans-serif',
