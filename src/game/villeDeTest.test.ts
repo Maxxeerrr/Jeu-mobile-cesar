@@ -32,6 +32,10 @@ describe('ville de test', () => {
     expect(population(ville)).toBe(0);
   });
 
+  it('ne laisse rien à défaire : la ville de départ n’est pas une action du joueur', () => {
+    expect(creerVilleDeTest().historique).toEqual([]);
+  });
+
   it('a encore de l’argent pour jouer', () => {
     expect(creerVilleDeTest().tresor).toBeGreaterThan(1000);
   });

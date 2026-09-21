@@ -8,9 +8,9 @@ nourriture, et les habitations montent en niveau. Objectif d'une partie :
 Projet solo, construit session par session en suivant [`ROADMAP.md`](ROADMAP.md).
 Tout est en français : le code, les tests et les règles.
 
-> ⚠️ **Le jeu ne s'affiche pas encore.** Les sessions 1 à 3 posent les
-> fondations et la logique. L'écran arrive à la session 7.
-> Pour l'instant, ce qui marche se vérifie avec `npm test`.
+> 🎮 **Le jeu est jouable.** On construit au doigt, le temps passe tout seul,
+> les habitations montent en niveau. Les graphismes sont encore des carrés
+> de couleur : c'est volontaire, ils arrivent en session 13.
 
 ## Avancement
 
@@ -18,9 +18,12 @@ Tout est en français : le code, les tests et les règles.
 - [x] **S2** — Grille et terrain
 - [x] **S3** — Construire, détruire, trésor
 - [x] **S4** — Rayons d'influence
-- [ ] **S5** — Évolution des maisons et population ← prochaine
-- [ ] S6 — Temps, impôts, blé
-- [ ] S7 à S9 — Affichage, caméra, construction au doigt
+- [x] **S5** — Évolution des maisons et population
+- [x] **S6** — Temps, impôts, blé
+- [x] **S7** — Afficher la grille et faire tourner le temps
+- [x] **S8** — Caméra
+- [x] **S9** — Poser un bâtiment au doigt
+- [ ] 🔸 **CHECKPOINT FUN n°1** — à toi de jouer 20 minutes et de trancher
 - [ ] S10 à S12 — Interface, sauvegarde, victoire et défaite
 - [ ] S13 à S15 — Graphismes, sons, écran titre
 - [ ] S16 — Application Android

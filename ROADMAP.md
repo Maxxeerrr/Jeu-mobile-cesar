@@ -68,7 +68,7 @@
 - **Hors périmètre :** construction.
 - **Terminé quand :** la navigation est fluide sur le téléphone, sans jamais perdre la carte hors de l'écran.
 
-### [ ] S9 — Poser un bâtiment au doigt
+### [x] S9 — Poser un bâtiment au doigt
 - **Objectif :** choisir un bâtiment (boutons provisoires) ; toucher une case → aperçu vert si possible, rouge sinon avec la raison ; boutons Valider / Annuler ; bouton Défaire la dernière action ; mode démolition. Un toucher bref = sélection, un glissé = caméra.
 - **Hors périmètre :** design de l'interface.
 - **Terminé quand :** on construit une petite ville au doigt sans erreur de manipulation.

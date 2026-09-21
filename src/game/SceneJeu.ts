@@ -3,17 +3,28 @@ import Phaser from 'phaser';
 import { DUREE_DUN_MOIS_MS } from '../data/temps';
 import { population } from '../sim/maisons';
 import { passerUnMois } from '../sim/temps';
-import { type Ville } from '../sim/ville';
-import { COULEUR_TEXTE, COULEUR_TEXTE_DISCRET, MARGE } from './affichage';
+import {
+  annulerLaDerniereAction,
+  construire,
+  demolir,
+  peutAnnuler,
+  peutConstruire,
+  peutDemolir,
+  type Ville,
+} from '../sim/ville';
+import { COULEUR_TEXTE, COULEUR_TEXTE_DISCRET, MARGE, TAILLE_CASE } from './affichage';
+import { ApercuDeConstruction } from './ApercuDeConstruction';
+import { BarreDeConstruction, HAUTEUR_BARRE } from './BarreDeConstruction';
 import { CommandesDeCamera } from './CommandesDeCamera';
 import { DessinDeLaCarte } from './DessinDeLaCarte';
 import { creerVilleDeTest } from './villeDeTest';
 
 /**
- * La scène principale : elle affiche la carte et fait tourner le temps.
+ * La scène principale : elle affiche la carte, fait tourner le temps et
+ * laisse construire au doigt.
  *
- * Elle ne contient aucune règle de jeu. Elle appelle `passerUnMois()` et
- * redessine ce que la simulation a décidé.
+ * Elle ne contient aucune règle de jeu : elle demande à la simulation ce qui
+ * est possible, et se contente de montrer sa réponse.
  */
 export class SceneJeu extends Phaser.Scene {
   private ville!: Ville;
@@ -22,6 +33,8 @@ export class SceneJeu extends Phaser.Scene {
   private interface!: Phaser.GameObjects.Layer;
   private cameraInterface!: Phaser.Cameras.Scene2D.Camera;
   private commandes!: CommandesDeCamera;
+  private barre!: BarreDeConstruction;
+  private apercu!: ApercuDeConstruction;
   private compteurs!: Phaser.GameObjects.Text;
   private horloge?: Phaser.Time.TimerEvent;
 
@@ -38,6 +51,8 @@ export class SceneJeu extends Phaser.Scene {
     this.dessin = new DessinDeLaCarte(this, this.ville, this.monde);
     this.dessin.rafraichir();
 
+    this.apercu = new ApercuDeConstruction(this, this.monde, this.interface, () => this.scale.height);
+
     this.compteurs = this.add.text(MARGE, MARGE, '', {
       fontFamily: 'system-ui, sans-serif',
       fontSize: '16px',
@@ -45,22 +60,34 @@ export class SceneJeu extends Phaser.Scene {
     });
     this.interface.add(this.compteurs);
 
-    const aide = this.add.text(MARGE, MARGE + 22, 'E eau · M marché · T temple · D théâtre · F ferme · G grenier · 1·2·3 niveau', {
-      fontFamily: 'system-ui, sans-serif',
-      fontSize: '12px',
-      color: COULEUR_TEXTE_DISCRET,
-    });
+    const aide = this.add.text(
+      MARGE,
+      MARGE + 22,
+      'Touche un bâtiment, puis une case. Glisse pour déplacer la carte.',
+      { fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: COULEUR_TEXTE_DISCRET },
+    );
     this.interface.add(aide);
 
+    this.barre = new BarreDeConstruction(this, this.interface, {
+      auChangementDOutil: () => this.abandonnerLApercu(),
+      aLaValidation: () => this.valider(),
+      aLAnnulation: () => this.abandonnerLApercu(),
+      auDefaire: () => this.defaire(),
+    });
+
     // Deux caméras : l'une montre la carte et peut être déplacée ou zoomée,
-    // l'autre garde le texte à taille fixe dans le coin.
+    // l'autre garde les textes et les boutons à taille fixe.
     this.cameraInterface = this.cameras.add(0, 0, this.scale.width, this.scale.height);
     this.cameraInterface.ignore(this.monde);
     this.cameras.main.ignore(this.interface);
 
     this.commandes = new CommandesDeCamera(this, this.dessin.largeur, this.dessin.hauteur);
+
+    this.ranger();
     this.commandes.cadrerLaCarteEntiere();
-    this.afficherLesCompteurs();
+    this.rafraichirLInterface();
+
+    this.input.on(Phaser.Input.Events.POINTER_UP, this.auRelachement, this);
 
     this.horloge = this.time.addEvent({
       delay: DUREE_DUN_MOIS_MS,
@@ -73,33 +100,130 @@ export class SceneJeu extends Phaser.Scene {
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.auRedimensionnement, this);
+      this.input.off(Phaser.Input.Events.POINTER_UP, this.auRelachement, this);
       this.horloge?.remove();
       this.dessin.detruire();
+      this.barre.detruire();
+      this.apercu.detruire();
     });
+  }
+
+  /**
+   * Un doigt se lève : si c'était un toucher bref sur la carte, on vise la
+   * case touchée. Si le doigt a glissé, c'était la caméra, on ne fait rien.
+   */
+  private auRelachement(pointeur: Phaser.Input.Pointer, survoles: unknown[]): void {
+    if (this.commandes.leDernierGesteEtaitUnGlissement) {
+      return;
+    }
+
+    // Le doigt était sur un bouton : c'est le bouton qui a déjà agi.
+    if (survoles.length > 0) {
+      return;
+    }
+
+    // Le doigt était sur la barre du bas, entre deux boutons : pas sur la carte.
+    if (pointeur.y > this.cameras.main.height) {
+      return;
+    }
+
+    if (this.barre.outil === null) {
+      this.abandonnerLApercu();
+
+      return;
+    }
+
+    const monde = this.cameras.main.getWorldPoint(pointeur.x, pointeur.y);
+    const x = Math.floor(monde.x / TAILLE_CASE);
+    const y = Math.floor(monde.y / TAILLE_CASE);
+
+    this.viser(x, y);
+  }
+
+  /** Montre l'aperçu vert ou rouge sur la case touchée. */
+  private viser(x: number, y: number): void {
+    const outil = this.barre.outil;
+
+    if (outil === null) {
+      return;
+    }
+
+    const verdict =
+      outil === 'demolir' ? peutDemolir(this.ville, x, y) : peutConstruire(this.ville, outil, x, y);
+
+    this.apercu.montrer(x, y, verdict, outil === 'demolir' ? null : outil);
+    this.barre.montrerLesActions(true);
+    this.barre.rendreLaValidationDisponible(verdict.ok);
+    this.apercu.placerLeTexte(this.scale.width / 2, HAUTEUR_BARRE + 48);
+  }
+
+  /** Le joueur confirme : on construit ou on démolit pour de bon. */
+  private valider(): void {
+    const cible = this.apercu.case;
+    const outil = this.barre.outil;
+
+    if (cible === null || outil === null || !this.apercu.estPossible) {
+      return;
+    }
+
+    if (outil === 'demolir') {
+      demolir(this.ville, cible.x, cible.y);
+    } else {
+      construire(this.ville, outil, cible.x, cible.y);
+    }
+
+    this.abandonnerLApercu();
+    this.dessin.rafraichir();
+    this.rafraichirLInterface();
+  }
+
+  private defaire(): void {
+    annulerLaDerniereAction(this.ville);
+    this.abandonnerLApercu();
+    this.dessin.rafraichir();
+    this.rafraichirLInterface();
+  }
+
+  private abandonnerLApercu(): void {
+    this.apercu.cacher();
+    this.barre.montrerLesActions(false);
   }
 
   /** Un mois passe : la simulation avance, l'écran suit. */
   private passerUnMois(): void {
     passerUnMois(this.ville);
     this.dessin.rafraichir();
-    this.afficherLesCompteurs();
+    this.rafraichirLInterface();
   }
 
-  /**
-   * L'écran a changé de taille : on remet le texte à la bonne dimension et
-   * on s'assure que la carte tient toujours à l'écran.
-   */
   private auRedimensionnement(): void {
-    this.cameraInterface.setSize(this.scale.width, this.scale.height);
+    this.ranger();
     this.commandes.recalculerLesLimites();
   }
 
-  private afficherLesCompteurs(): void {
+  /**
+   * Range l'interface pour la taille d'écran actuelle.
+   *
+   * La caméra de la carte s'arrête au-dessus de la barre de boutons : sans
+   * cela, les dernières rangées de la carte seraient cachées dessous et on ne
+   * pourrait pas y construire.
+   */
+  private ranger(): void {
+    const { width, height } = this.scale;
+
+    this.cameras.main.setSize(width, height - HAUTEUR_BARRE);
+    this.cameraInterface.setSize(width, height);
+    this.barre.placer();
+    this.apercu.placerLeTexte(width / 2, HAUTEUR_BARRE + 48);
+  }
+
+  private rafraichirLInterface(): void {
     const { an, mois } = this.ville.date;
 
     this.compteurs.setText(
       `An ${an}, mois ${mois}   ·   ${this.ville.tresor} deniers   ·   ` +
         `${population(this.ville)} habitants   ·   ${this.ville.ble} blé`,
     );
+    this.barre.rendreLeDefaireDisponible(peutAnnuler(this.ville));
   }
 }

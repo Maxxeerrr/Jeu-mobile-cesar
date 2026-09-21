@@ -7,7 +7,25 @@ import {
 import { TERRAIN_CONSTRUCTIBLE } from '../data/carte';
 import { AN_DE_DEPART, MOIS_DE_DEPART } from '../data/temps';
 import { BATIMENT_HABITATION } from '../data/maisons';
-import { type Carte, creerCarteDeDepart, estDansLaCarte, lireCase } from './carte';
+import { type Carte, type Case, creerCarteDeDepart, estDansLaCarte, lireCase } from './carte';
+
+/**
+ * Ce qu'il faut retenir pour défaire une action : l'état de la case et le
+ * trésor **avant** qu'elle ait lieu.
+ *
+ * On garde une copie plutôt que l'inverse de l'action : c'est plus court, et
+ * surtout ça remet le niveau d'une habitation démolie, ce qu'un simple
+ * « reconstruire » perdrait.
+ */
+export interface ActionAnnulable {
+  readonly x: number;
+  readonly y: number;
+  readonly caseAvant: Case;
+  readonly tresorAvant: number;
+}
+
+/** Nombre d'actions qu'on peut défaire d'affilée. */
+export const ACTIONS_ANNULABLES_GARDEES = 50;
 
 /** La date du jeu : un an, un mois. */
 export interface Date {
@@ -27,6 +45,8 @@ export interface Ville {
   /** Le blé stocké dans les greniers de la ville. */
   ble: number;
   date: Date;
+  /** Les dernières actions, de la plus ancienne à la plus récente. */
+  historique: ActionAnnulable[];
 }
 
 /** Pourquoi une action a été refusée. */
@@ -64,6 +84,7 @@ export function creerVille(): Ville {
     tresor: TRESOR_DE_DEPART,
     ble: 0,
     date: { an: AN_DE_DEPART, mois: MOIS_DE_DEPART },
+    historique: [],
   };
 }
 
@@ -121,6 +142,7 @@ export function construire(
 
   const caseVisee = lireCase(ville.carte, x, y);
 
+  noterLAction(ville, x, y);
   caseVisee.batiment = batiment;
   // Une parcelle d'habitation démarre nue : elle deviendra une tente
   // dès qu'elle touchera une route.
@@ -158,9 +180,60 @@ export function demolir(ville: Ville, x: number, y: number): Resultat {
   const caseVisee = lireCase(ville.carte, x, y);
   const batiment = caseVisee.batiment!;
 
+  noterLAction(ville, x, y);
   caseVisee.batiment = null;
   caseVisee.maison = null;
   ville.tresor += Math.floor(coutDe(batiment) * PART_REMBOURSEE_A_LA_DEMOLITION);
 
   return { ok: true };
+}
+
+/** Copie une case, pour pouvoir la remettre telle quelle plus tard. */
+function copierLaCase(caseAcopier: Case): Case {
+  return {
+    terrain: caseAcopier.terrain,
+    batiment: caseAcopier.batiment,
+    maison: caseAcopier.maison === null ? null : { ...caseAcopier.maison },
+  };
+}
+
+/** Retient l'état d'une case avant de la modifier. */
+function noterLAction(ville: Ville, x: number, y: number): void {
+  ville.historique.push({
+    x,
+    y,
+    caseAvant: copierLaCase(lireCase(ville.carte, x, y)),
+    tresorAvant: ville.tresor,
+  });
+
+  if (ville.historique.length > ACTIONS_ANNULABLES_GARDEES) {
+    ville.historique.shift();
+  }
+}
+
+/** Y a-t-il quelque chose à défaire ? */
+export function peutAnnuler(ville: Ville): boolean {
+  return ville.historique.length > 0;
+}
+
+/**
+ * Défait la dernière construction ou démolition : la case et le trésor
+ * redeviennent ce qu'ils étaient juste avant.
+ *
+ * Renvoie `false` s'il n'y avait rien à défaire.
+ */
+export function annulerLaDerniereAction(ville: Ville): boolean {
+  const action = ville.historique.pop();
+
+  if (action === undefined) {
+    return false;
+  }
+
+  const caseVisee = lireCase(ville.carte, action.x, action.y);
+
+  caseVisee.batiment = action.caseAvant.batiment;
+  caseVisee.maison = action.caseAvant.maison === null ? null : { ...action.caseAvant.maison };
+  ville.tresor = action.tresorAvant;
+
+  return true;
 }

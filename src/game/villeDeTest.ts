@@ -38,5 +38,9 @@ export function creerVilleDeTest(): Ville {
   construire(ville, 'grenier', x0 + 4, y0 + 3);
   ville.ble = 60;
 
+  // La ville de départ n'est pas une action du joueur : il ne doit pas
+  // pouvoir la défaire.
+  ville.historique.length = 0;
+
   return ville;
 }

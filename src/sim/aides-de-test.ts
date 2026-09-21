@@ -28,5 +28,6 @@ export function villeDEssai(cote: number = COTE_ESSAI): Ville {
     tresor: 100000,
     ble: 1000,
     date: { an: AN_DE_DEPART, mois: MOIS_DE_DEPART },
+    historique: [],
   };
 }

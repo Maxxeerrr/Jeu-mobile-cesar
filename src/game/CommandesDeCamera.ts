@@ -81,7 +81,9 @@ export class CommandesDeCamera {
    * on ne peut donc jamais dézoomer au point de perdre la carte.
    */
   private recalculerLeZoomMinimal(): void {
-    const { width, height } = this.scene.scale;
+    // On lit la taille de la caméra, et non celle de l'écran : la caméra
+    // s'arrête au-dessus de la barre de boutons.
+    const { width, height } = this.camera;
 
     this.zoomMinimal = Math.min(
       (width - MARGE * 2) / this.largeurMonde,
