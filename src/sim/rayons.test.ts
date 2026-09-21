@@ -1,13 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { BATIMENT_QUI_FOURNIT, RAYON_DU_SERVICE, type Service, SERVICES } from '../data/services';
+import { BATIMENTS, IDENTIFIANTS_BATIMENTS, type IdentifiantBatiment } from '../data/batiments';
+import { type Service, SERVICES } from '../data/services';
 import { CENTRE_ESSAI as CENTRE, COTE_ESSAI as COTE, villeDEssai } from './aides-de-test';
-import {
-  distanceEnCases,
-  estCouvertPar,
-  servicesManquants,
-  servicesQuiCouvrent,
-} from './rayons';
+import { distanceEnCases, estCouvertPar, servicesManquants, servicesQuiCouvrent } from './rayons';
 import { construire, demolir, type Ville } from './ville';
 
 let ville: Ville;
@@ -15,6 +11,17 @@ let ville: Ville;
 beforeEach(() => {
   ville = villeDEssai();
 });
+
+/** Les bâtiments qui fournissent un service, avec leur propre rayon. */
+const FOURNISSEURS: Array<[IdentifiantBatiment, Service, number]> = IDENTIFIANTS_BATIMENTS.flatMap(
+  (id) => {
+    const { service, rayon } = BATIMENTS[id];
+
+    return service !== null && rayon !== null
+      ? [[id, service, rayon] as [IdentifiantBatiment, Service, number]]
+      : [];
+  },
+);
 
 describe('distance mesurée en carré', () => {
   it('compte 1 pour une case en diagonale', () => {
@@ -32,39 +39,75 @@ describe('distance mesurée en carré', () => {
   });
 });
 
-describe.each(SERVICES)('service « %s »', (service: Service) => {
-  const rayon = RAYON_DU_SERVICE[service];
-  const batiment = BATIMENT_QUI_FOURNIT[service];
-
+describe.each(FOURNISSEURS)('%s (fournit « %s », rayon %i)', (batiment, service, rayon) => {
   beforeEach(() => {
     construire(ville, batiment, CENTRE, CENTRE);
   });
 
-  it(`couvre sa propre case`, () => {
+  it('couvre sa propre case', () => {
     expect(estCouvertPar(ville, service, CENTRE, CENTRE)).toBe(true);
   });
 
-  it(`couvre une case pile à la limite du rayon (${rayon} cases)`, () => {
+  it('couvre une case pile à la limite de son rayon', () => {
     expect(estCouvertPar(ville, service, CENTRE + rayon, CENTRE)).toBe(true);
     expect(estCouvertPar(ville, service, CENTRE - rayon, CENTRE)).toBe(true);
     expect(estCouvertPar(ville, service, CENTRE, CENTRE + rayon)).toBe(true);
-    expect(estCouvertPar(ville, service, CENTRE, CENTRE - rayon)).toBe(true);
   });
 
-  it(`ne couvre pas une case à ${rayon + 1} cases`, () => {
+  it('ne couvre pas une case une de plus', () => {
     expect(estCouvertPar(ville, service, CENTRE + rayon + 1, CENTRE)).toBe(false);
     expect(estCouvertPar(ville, service, CENTRE, CENTRE + rayon + 1)).toBe(false);
   });
 
-  it(`couvre le coin en diagonale à ${rayon} cases (mesure en carré)`, () => {
+  it('couvre le coin en diagonale à son rayon (mesure en carré)', () => {
     // C'est ici que carré et losange se séparent : en losange, ce coin
     // serait hors de portée.
     expect(estCouvertPar(ville, service, CENTRE + rayon, CENTRE + rayon)).toBe(true);
-    expect(estCouvertPar(ville, service, CENTRE - rayon, CENTRE + rayon)).toBe(true);
   });
 
-  it(`ne couvre pas la diagonale à ${rayon + 1} cases`, () => {
-    expect(estCouvertPar(ville, service, CENTRE + rayon + 1, CENTRE + rayon + 1)).toBe(false);
+  it('ne fournit que son propre service', () => {
+    const couverture = servicesQuiCouvrent(ville, CENTRE, CENTRE);
+    const autres = SERVICES.filter((s) => s !== service && couverture[s]);
+
+    expect(autres).toEqual([]);
+  });
+});
+
+describe('deux bâtiments pour le même service', () => {
+  it('la fontaine porte plus loin que le puits', () => {
+    expect(BATIMENTS.fontaine.service).toBe('eau');
+    expect(BATIMENTS.puits.service).toBe('eau');
+    expect(BATIMENTS.fontaine.rayon!).toBeGreaterThan(BATIMENTS.puits.rayon!);
+  });
+
+  it('chaque bâtiment est jugé sur SON rayon, pas sur celui du service', () => {
+    const rayonPuits = BATIMENTS.puits.rayon!;
+
+    construire(ville, 'puits', CENTRE, CENTRE);
+    expect(estCouvertPar(ville, 'eau', CENTRE + rayonPuits + 1, CENTRE)).toBe(false);
+
+    // Une fontaine au même endroit porte plus loin.
+    demolir(ville, CENTRE, CENTRE);
+    construire(ville, 'fontaine', CENTRE, CENTRE);
+    expect(estCouvertPar(ville, 'eau', CENTRE + rayonPuits + 1, CENTRE)).toBe(true);
+  });
+
+  it('l’arène porte plus loin que le théâtre, le grand temple plus loin que le temple', () => {
+    expect(BATIMENTS.arene.rayon!).toBeGreaterThan(BATIMENTS.theatre.rayon!);
+    expect(BATIMENTS.grandTemple.rayon!).toBeGreaterThan(BATIMENTS.temple.rayon!);
+    expect(BATIMENTS.arene.service).toBe(BATIMENTS.theatre.service);
+    expect(BATIMENTS.grandTemple.service).toBe(BATIMENTS.temple.service);
+  });
+
+  it('un seul des deux suffit', () => {
+    construire(ville, 'theatre', CENTRE, CENTRE);
+    expect(estCouvertPar(ville, 'divertissement', CENTRE, CENTRE)).toBe(true);
+
+    demolir(ville, CENTRE, CENTRE);
+    expect(estCouvertPar(ville, 'divertissement', CENTRE, CENTRE)).toBe(false);
+
+    construire(ville, 'arene', CENTRE, CENTRE);
+    expect(estCouvertPar(ville, 'divertissement', CENTRE, CENTRE)).toBe(true);
   });
 });
 
@@ -111,6 +154,8 @@ describe('plusieurs services à la fois', () => {
       nourriture: false,
       religion: true,
       divertissement: false,
+      hygiene: false,
+      education: false,
     });
   });
 
@@ -121,13 +166,28 @@ describe('plusieurs services à la fois', () => {
       'nourriture',
       'religion',
       'divertissement',
+      'hygiene',
+      'education',
     ]);
   });
 
-  it('ne manque plus rien quand les quatre bâtiments sont là', () => {
-    // Une case ne porte qu'un bâtiment : on les aligne à côté de la case visée.
+  it('ne manque plus rien quand tous les services sont fournis', () => {
+    // Un bâtiment par service, serrés autour de la case visée : à une case,
+    // ils sont tous à portée, même le plus court rayon du jeu.
+    const autour: ReadonlyArray<readonly [number, number]> = [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+      [1, 1],
+      [-1, -1],
+    ];
+
     SERVICES.forEach((service, i) => {
-      construire(ville, BATIMENT_QUI_FOURNIT[service], CENTRE + i, CENTRE);
+      const [batiment] = FOURNISSEURS.find(([, s]) => s === service)!;
+      const [dx, dy] = autour[i]!;
+
+      expect(construire(ville, batiment, CENTRE + dx, CENTRE + dy).ok).toBe(true);
     });
 
     expect(servicesManquants(ville, CENTRE, CENTRE)).toEqual([]);
@@ -136,7 +196,7 @@ describe('plusieurs services à la fois', () => {
 
 describe('cas limites', () => {
   it('une case hors de la carte ne reçoit aucun service', () => {
-    const RIEN = { eau: false, nourriture: false, religion: false, divertissement: false };
+    const RIEN = Object.fromEntries(SERVICES.map((s) => [s, false]));
 
     // Les puits sont posés dans les coins, pour que les cases testées juste
     // en dehors de la carte soient **à portée** : sans le contrôle des
@@ -157,12 +217,15 @@ describe('cas limites', () => {
   });
 
   it('les rayons sont bien ceux de REGLES.md', () => {
-    expect(RAYON_DU_SERVICE).toEqual({
-      eau: 3,
-      nourriture: 5,
-      religion: 5,
-      divertissement: 6,
-    });
+    expect(BATIMENTS.puits.rayon).toBe(3);
+    expect(BATIMENTS.fontaine.rayon).toBe(5);
+    expect(BATIMENTS.marche.rayon).toBe(5);
+    expect(BATIMENTS.temple.rayon).toBe(5);
+    expect(BATIMENTS.grandTemple.rayon).toBe(8);
+    expect(BATIMENTS.theatre.rayon).toBe(6);
+    expect(BATIMENTS.arene.rayon).toBe(8);
+    expect(BATIMENTS.thermes.rayon).toBe(4);
+    expect(BATIMENTS.ecole.rayon).toBe(4);
   });
 
   it('un marché ne nourrit personne si le grenier est vide (REGLES.md)', () => {

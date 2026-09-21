@@ -9,11 +9,16 @@ import { AN_DE_DEPART, MOIS_DE_DEPART } from '../data/temps';
 import { creerCarteDepuisDessin } from './carte';
 import { type Ville } from './ville';
 
-/** Côté de la carte d'essai : assez grand pour le plus long rayon (théâtre, 6). */
-export const COTE_ESSAI = 15;
+/**
+ * Côté de la carte d'essai.
+ *
+ * Assez grand pour que le plus long rayon du jeu (l'arène et le grand temple,
+ * 8 cases) tienne entièrement de part et d'autre du centre.
+ */
+export const COTE_ESSAI = 21;
 
 /** Le centre de la carte d'essai. */
-export const CENTRE_ESSAI = 7;
+export const CENTRE_ESSAI = 10;
 
 /**
  * Une ville d'essai : carte carrée toute en herbe, un trésor confortable, et

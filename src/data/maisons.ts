@@ -6,7 +6,7 @@ import { type IdentifiantBatiment } from './batiments';
 import { type Service } from './services';
 
 /** Du plus bas au plus haut. L'ordre compte : il sert à monter et à descendre. */
-export const NIVEAUX_MAISON = ['parcelle', 'tente', 'maison', 'villa'] as const;
+export const NIVEAUX_MAISON = ['parcelle', 'tente', 'maison', 'villa', 'domus', 'palais'] as const;
 
 export type NiveauMaison = (typeof NIVEAUX_MAISON)[number];
 
@@ -25,6 +25,18 @@ export const HABITANTS_PAR_NIVEAU: Record<NiveauMaison, number> = {
   tente: 5,
   maison: 12,
   villa: 25,
+  domus: 40,
+  palais: 60,
+};
+
+/** Le nom à montrer au joueur. */
+export const NOM_DU_NIVEAU: Record<NiveauMaison, string> = {
+  parcelle: 'Parcelle',
+  tente: 'Tente',
+  maison: 'Maison',
+  villa: 'Villa',
+  domus: 'Domus',
+  palais: 'Palais',
 };
 
 /** Il faut tenir les conditions ce nombre de mois avant de monter d'un niveau. */
@@ -41,6 +53,8 @@ export const SERVICES_EXIGES: Record<NiveauMaison, readonly Service[]> = {
   tente: [],
   maison: ['eau', 'nourriture'],
   villa: ['eau', 'nourriture', 'religion', 'divertissement'],
+  domus: ['eau', 'nourriture', 'religion', 'divertissement', 'hygiene'],
+  palais: ['eau', 'nourriture', 'religion', 'divertissement', 'hygiene', 'education'],
 };
 
 /**
@@ -52,6 +66,8 @@ export const ROUTE_EXIGEE: Record<NiveauMaison, boolean> = {
   tente: true,
   maison: true,
   villa: true,
+  domus: true,
+  palais: true,
 };
 
 /**

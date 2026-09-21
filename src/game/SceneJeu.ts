@@ -15,7 +15,7 @@ import {
 } from '../sim/ville';
 import { COULEUR_TEXTE, COULEUR_TEXTE_DISCRET, MARGE, TAILLE_CASE } from './affichage';
 import { ApercuDeConstruction } from './ApercuDeConstruction';
-import { BarreDeConstruction, HAUTEUR_BARRE } from './BarreDeConstruction';
+import { BarreDeConstruction } from './BarreDeConstruction';
 import { CommandesDeCamera } from './CommandesDeCamera';
 import { DessinDeLaCarte } from './DessinDeLaCarte';
 
@@ -63,9 +63,8 @@ export class SceneJeu extends Phaser.Scene {
     const aide = this.add.text(
       MARGE,
       MARGE + 22,
-      'Touche un bâtiment puis une case · glisse pour déplacer, pince pour zoomer\n' +
-        '« Démolir » détruit la case visée · « ↩ Retour » annule ta dernière action\n' +
-        'E eau · M marché · T temple · D théâtre · F ferme · G grenier · 1·2·3 niveau',
+      'Touche une catégorie, puis un bâtiment, puis une case · glisse pour déplacer, pince pour zoomer\n' +
+        '« Démolir » détruit la case visée · « ↩ Retour » annule ta dernière action · 1 à 5 = niveau d’une habitation',
       {
         fontFamily: 'system-ui, sans-serif',
         fontSize: '12px',
@@ -76,7 +75,12 @@ export class SceneJeu extends Phaser.Scene {
     this.interface.add(aide);
 
     this.barre = new BarreDeConstruction(this, this.interface, {
-      auChangementDOutil: () => this.abandonnerLApercu(),
+      auChangementDOutil: () => {
+        this.abandonnerLApercu();
+        // Ouvrir une catégorie ajoute une rangée de boutons : la carte doit
+        // se replier pour ne pas passer dessous.
+        this.ranger();
+      },
       aLaValidation: () => this.valider(),
       aLAnnulation: () => this.abandonnerLApercu(),
       auDefaire: () => this.defaire(),
@@ -161,7 +165,7 @@ export class SceneJeu extends Phaser.Scene {
     this.apercu.montrer(x, y, verdict, outil === 'demolir' ? null : outil);
     this.barre.montrerLesActions(true);
     this.barre.rendreLaValidationDisponible(verdict.ok);
-    this.apercu.placerLeTexte(this.scale.width / 2, HAUTEUR_BARRE + 48);
+    this.apercu.placerLeTexte(this.scale.width / 2, this.barre.hauteurOccupee + 48);
   }
 
   /**
@@ -223,7 +227,6 @@ export class SceneJeu extends Phaser.Scene {
 
   private auRedimensionnement(): void {
     this.ranger();
-    this.commandes.recalculerLesLimites();
   }
 
   /**
@@ -231,15 +234,20 @@ export class SceneJeu extends Phaser.Scene {
    *
    * La caméra de la carte s'arrête au-dessus de la barre de boutons : sans
    * cela, les dernières rangées de la carte seraient cachées dessous et on ne
-   * pourrait pas y construire.
+   * pourrait pas y construire. La barre grandit quand une catégorie est
+   * ouverte, donc on relit sa hauteur à chaque fois.
    */
   private ranger(): void {
     const { width, height } = this.scale;
 
-    this.cameras.main.setSize(width, height - HAUTEUR_BARRE);
-    this.cameraInterface.setSize(width, height);
     this.barre.placer();
-    this.apercu.placerLeTexte(width / 2, HAUTEUR_BARRE + 48);
+
+    const hauteurBarre = this.barre.hauteurOccupee;
+
+    this.cameras.main.setSize(width, height - hauteurBarre);
+    this.cameraInterface.setSize(width, height);
+    this.commandes?.recalculerLesLimites();
+    this.apercu.placerLeTexte(width / 2, hauteurBarre + 48);
   }
 
   private rafraichirLInterface(): void {

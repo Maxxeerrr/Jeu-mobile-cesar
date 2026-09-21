@@ -8,3 +8,9 @@
 - Idée : des évènements aléatoires en cours de partie. **Hors V1** — la ROADMAP
   range déjà « incendies et effondrements » dans l'après-V1. À rediscuter une
   fois la V1 finie et jouable. (décidé en S1)
+- L'objectif de victoire (500 habitants avant l'an 10) est devenu beaucoup plus
+  facile depuis que le palais loge 60 habitants : 9 palais suffisent. À revoir
+  à la session 12, quand la victoire sera vraiment jouable et mesurable.
+- Les lettres des bâtiments à l'écran sont devenues nombreuses (13 bâtiments).
+  La fiche d'information au toucher, prévue en session 10, remplacera
+  avantageusement la légende écrite.

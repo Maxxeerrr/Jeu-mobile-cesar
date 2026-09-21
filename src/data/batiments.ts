@@ -3,37 +3,79 @@
  * En V1, tous les bâtiments occupent 1 case.
  */
 
+import { type Service } from './services';
+
 export const IDENTIFIANTS_BATIMENTS = [
   'route',
   'parcelle',
-  'puits',
   'ferme',
   'grenier',
   'marche',
+  'puits',
+  'fontaine',
+  'thermes',
   'temple',
+  'grandTemple',
+  'ecole',
   'theatre',
+  'arene',
 ] as const;
 
 export type IdentifiantBatiment = (typeof IDENTIFIANTS_BATIMENTS)[number];
 
+/** Les familles de bâtiments, pour ranger le menu de construction. */
+export const CATEGORIES = ['base', 'vivres', 'sante', 'culture'] as const;
+
+export type CategorieBatiment = (typeof CATEGORIES)[number];
+
+export const NOM_DE_LA_CATEGORIE: Record<CategorieBatiment, string> = {
+  base: 'Base',
+  vivres: 'Vivres',
+  sante: 'Santé',
+  culture: 'Culture',
+};
+
 export interface DefinitionBatiment {
   /** Nom affiché au joueur. */
   readonly nom: string;
+  readonly categorie: CategorieBatiment;
   /** Coût en deniers. */
   readonly cout: number;
   /** Rayon d'influence en cases, ou `null` si le bâtiment n'en a pas. */
   readonly rayon: number | null;
+  /** Le service que ce bâtiment fournit aux habitations à portée. */
+  readonly service: Service | null;
 }
 
 export const BATIMENTS: Record<IdentifiantBatiment, DefinitionBatiment> = {
-  route: { nom: 'Route', cout: 5, rayon: null },
-  parcelle: { nom: "Parcelle d'habitation", cout: 10, rayon: null },
-  puits: { nom: 'Puits', cout: 40, rayon: 3 },
-  ferme: { nom: 'Ferme de blé', cout: 100, rayon: null },
-  grenier: { nom: 'Grenier', cout: 150, rayon: null },
-  marche: { nom: 'Marché', cout: 120, rayon: 5 },
-  temple: { nom: 'Temple', cout: 200, rayon: 5 },
-  theatre: { nom: 'Théâtre', cout: 250, rayon: 6 },
+  route: { nom: 'Route', categorie: 'base', cout: 5, rayon: null, service: null },
+  parcelle: { nom: 'Maison', categorie: 'base', cout: 10, rayon: null, service: null },
+
+  ferme: { nom: 'Ferme', categorie: 'vivres', cout: 100, rayon: null, service: null },
+  grenier: { nom: 'Grenier', categorie: 'vivres', cout: 150, rayon: null, service: null },
+  marche: { nom: 'Marché', categorie: 'vivres', cout: 120, rayon: 5, service: 'nourriture' },
+
+  puits: { nom: 'Puits', categorie: 'sante', cout: 40, rayon: 3, service: 'eau' },
+  fontaine: { nom: 'Fontaine', categorie: 'sante', cout: 90, rayon: 5, service: 'eau' },
+  thermes: { nom: 'Thermes', categorie: 'sante', cout: 180, rayon: 4, service: 'hygiene' },
+
+  temple: { nom: 'Temple', categorie: 'culture', cout: 200, rayon: 5, service: 'religion' },
+  grandTemple: {
+    nom: 'Grand temple',
+    categorie: 'culture',
+    cout: 450,
+    rayon: 8,
+    service: 'religion',
+  },
+  ecole: { nom: 'École', categorie: 'culture', cout: 160, rayon: 4, service: 'education' },
+  theatre: {
+    nom: 'Théâtre',
+    categorie: 'culture',
+    cout: 250,
+    rayon: 6,
+    service: 'divertissement',
+  },
+  arene: { nom: 'Arène', categorie: 'culture', cout: 500, rayon: 8, service: 'divertissement' },
 };
 
 /**
@@ -44,6 +86,11 @@ export const BATIMENTS: Record<IdentifiantBatiment, DefinitionBatiment> = {
 export const BATIMENT_ROUTE: IdentifiantBatiment = 'route';
 export const BATIMENT_GRENIER: IdentifiantBatiment = 'grenier';
 export const BATIMENT_FERME: IdentifiantBatiment = 'ferme';
+
+/** Les bâtiments d'une catégorie, dans l'ordre du catalogue. */
+export function batimentsDeLaCategorie(categorie: CategorieBatiment): IdentifiantBatiment[] {
+  return IDENTIFIANTS_BATIMENTS.filter((id) => BATIMENTS[id].categorie === categorie);
+}
 
 /** Trésor au début d'une partie (REGLES.md, section 2). */
 export const TRESOR_DE_DEPART = 3000;

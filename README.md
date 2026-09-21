@@ -23,7 +23,7 @@ Tout est en français : le code, les tests et les règles.
 - [x] **S7** — Afficher la grille et faire tourner le temps
 - [x] **S8** — Caméra
 - [x] **S9** — Poser un bâtiment au doigt
-- [ ] 🔸 **CHECKPOINT FUN n°1** — à toi de jouer 20 minutes et de trancher
+- [ ] 🔸 **CHECKPOINT FUN n°1** — à rejouer 20 minutes après l'ajout de contenu
 - [ ] S10 à S12 — Interface, sauvegarde, victoire et défaite
 - [ ] S13 à S15 — Graphismes, sons, écran titre
 - [ ] S16 — Application Android

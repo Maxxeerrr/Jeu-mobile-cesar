@@ -44,12 +44,17 @@ export const COULEUR_TERRAIN: Record<Terrain, number> = {
 export const COULEUR_BATIMENT: Record<IdentifiantBatiment, number> = {
   route: 0x9a8d73,
   parcelle: 0x8a6a44,
-  puits: 0x4aa3c7,
   ferme: 0xc7b24a,
   grenier: 0xa8762f,
   marche: 0xd08a3e,
+  puits: 0x4aa3c7,
+  fontaine: 0x2f7fa8,
+  thermes: 0x3fc2c2,
   temple: 0xc9c2b0,
+  grandTemple: 0xf0e6c8,
+  ecole: 0x7a8fd0,
   theatre: 0xa05ba0,
+  arene: 0xd04a7a,
 };
 
 /**
@@ -59,12 +64,17 @@ export const COULEUR_BATIMENT: Record<IdentifiantBatiment, number> = {
 export const LETTRE_BATIMENT: Record<IdentifiantBatiment, string> = {
   route: '',
   parcelle: '',
-  puits: 'E',
   ferme: 'F',
   grenier: 'G',
   marche: 'M',
+  puits: 'E',
+  fontaine: 'e',
+  thermes: 'B',
   temple: 'T',
+  grandTemple: 't',
+  ecole: 'S',
   theatre: 'D',
+  arene: 'A',
 };
 
 /** Le niveau d'une habitation, en chiffre : plus lisible que des initiales. */
@@ -73,6 +83,8 @@ export const LETTRE_NIVEAU_MAISON: Record<NiveauMaison, string> = {
   tente: '1',
   maison: '2',
   villa: '3',
+  domus: '4',
+  palais: '5',
 };
 
 /** Une teinte par niveau d'habitation : plus c'est clair, plus c'est riche. */
@@ -81,6 +93,8 @@ export const COULEUR_NIVEAU_MAISON: Record<NiveauMaison, number> = {
   tente: 0x8a6a44,
   maison: 0xb08d5c,
   villa: 0xe0c48a,
+  domus: 0xf0d9a8,
+  palais: 0xfff0cc,
 };
 
 export const COULEUR_TEXTE = '#e8e0cf';

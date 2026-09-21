@@ -1,11 +1,5 @@
-import { type IdentifiantBatiment } from '../data/batiments';
-import {
-  BATIMENT_QUI_FOURNIT,
-  RAYON_DU_SERVICE,
-  SERVICE_NOURRITURE,
-  type Service,
-  SERVICES,
-} from '../data/services';
+import { BATIMENTS } from '../data/batiments';
+import { SERVICE_NOURRITURE, type Service, SERVICES } from '../data/services';
 import { estDansLaCarte, lireCase } from './carte';
 import { type Ville } from './ville';
 
@@ -36,41 +30,22 @@ export function estDansLeRayon(
 }
 
 /**
- * Dit si un bâtiment de ce type couvre la case (x, y).
- *
- * On parcourt toute la carte : elle fait 1 024 cases, c'est instantané,
- * et surtout le résultat ne peut jamais être périmé.
- */
-function unBatimentCouvre(
-  ville: Ville,
-  batiment: IdentifiantBatiment,
-  rayon: number,
-  x: number,
-  y: number,
-): boolean {
-  const { largeur, hauteur } = ville.carte;
-
-  for (let yB = 0; yB < hauteur; yB += 1) {
-    for (let xB = 0; xB < largeur; xB += 1) {
-      if (lireCase(ville.carte, xB, yB).batiment !== batiment) {
-        continue;
-      }
-
-      if (estDansLeRayon(xB, yB, x, y, rayon)) {
-        return true;
-      }
-    }
-  }
-
-  return false;
-}
-
-/**
  * Un marché ne nourrit personne si le grenier de la ville est vide
  * (REGLES.md, section 3). Les autres services n'ont pas de condition de ce type.
  */
 function leServiceEstApprovisionne(ville: Ville, service: Service): boolean {
   return service !== SERVICE_NOURRITURE || ville.ble > 0;
+}
+
+/** Une couverture où rien n'est fourni. */
+function aucunService(): Couverture {
+  const couverture = {} as Couverture;
+
+  for (const service of SERVICES) {
+    couverture[service] = false;
+  }
+
+  return couverture;
 }
 
 /**
@@ -80,15 +55,38 @@ function leServiceEstApprovisionne(ville: Ville, service: Service): boolean {
  * C'est volontaire : rien n'est mis en mémoire, donc le résultat est
  * toujours à jour après une construction comme après une démolition.
  * Il n'y a aucun recalcul à déclencher, donc aucun oubli possible.
+ *
+ * On parcourt toute la carte une fois et on regarde chaque bâtiment : c'est
+ * **son** rayon qui compte, pas celui du service. Deux bâtiments peuvent donc
+ * fournir la même chose de plus ou moins loin, comme le puits et la fontaine.
  */
 export function servicesQuiCouvrent(ville: Ville, x: number, y: number): Couverture {
-  const couverture = {} as Couverture;
+  const couverture = aucunService();
 
-  for (const service of SERVICES) {
-    couverture[service] =
-      estDansLaCarte(ville.carte, x, y) &&
-      leServiceEstApprovisionne(ville, service) &&
-      unBatimentCouvre(ville, BATIMENT_QUI_FOURNIT[service], RAYON_DU_SERVICE[service], x, y);
+  if (!estDansLaCarte(ville.carte, x, y)) {
+    return couverture;
+  }
+
+  const { largeur, hauteur } = ville.carte;
+
+  for (let yB = 0; yB < hauteur; yB += 1) {
+    for (let xB = 0; xB < largeur; xB += 1) {
+      const batiment = lireCase(ville.carte, xB, yB).batiment;
+
+      if (batiment === null) {
+        continue;
+      }
+
+      const { service, rayon } = BATIMENTS[batiment];
+
+      if (service === null || rayon === null || couverture[service]) {
+        continue;
+      }
+
+      if (estDansLeRayon(xB, yB, x, y, rayon) && leServiceEstApprovisionne(ville, service)) {
+        couverture[service] = true;
+      }
+    }
   }
 
   return couverture;

@@ -58,20 +58,25 @@ describe('coût des bâtiments', () => {
   const couts: Array<[IdentifiantBatiment, number]> = [
     ['route', 5],
     ['parcelle', 10],
-    ['puits', 40],
     ['ferme', 100],
     ['grenier', 150],
     ['marche', 120],
+    ['puits', 40],
+    ['fontaine', 90],
+    ['thermes', 180],
     ['temple', 200],
+    ['grandTemple', 450],
+    ['ecole', 160],
     ['theatre', 250],
+    ['arene', 500],
   ];
 
   it.each(couts)('%s coûte %i deniers', (batiment, cout) => {
     expect(coutDe(batiment)).toBe(cout);
   });
 
-  it('couvre les huit bâtiments de REGLES.md', () => {
-    expect(Object.keys(BATIMENTS)).toHaveLength(8);
+  it('couvre les treize bâtiments de REGLES.md', () => {
+    expect(Object.keys(BATIMENTS)).toHaveLength(13);
   });
 });
 

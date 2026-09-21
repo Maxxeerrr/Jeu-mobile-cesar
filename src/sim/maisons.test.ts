@@ -226,7 +226,14 @@ describe('population', () => {
   });
 
   it('suit les habitants de chaque niveau (REGLES.md)', () => {
-    expect(HABITANTS_PAR_NIVEAU).toEqual({ parcelle: 0, tente: 5, maison: 12, villa: 25 });
+    expect(HABITANTS_PAR_NIVEAU).toEqual({
+      parcelle: 0,
+      tente: 5,
+      maison: 12,
+      villa: 25,
+      domus: 40,
+      palais: 60,
+    });
   });
 
   it('additionne toutes les habitations', () => {
@@ -279,5 +286,89 @@ describe('position des habitations', () => {
     construire(ville, 'parcelle', 3, 9);
 
     expect(maisonsDeLaVille(ville).map(({ x, y }) => [x, y])).toEqual([[3, 9]]);
+  });
+});
+
+describe('les niveaux ajoutés : domus et palais', () => {
+  /** Tout ce qu'il faut pour un palais, serré autour de (C, C). */
+  function poserToutPourUnPalais(): void {
+    construire(ville, 'route', C, C - 1);
+    construire(ville, 'puits', C + 1, C);
+    construire(ville, 'marche', C + 2, C);
+    construire(ville, 'temple', C + 3, C);
+    construire(ville, 'theatre', C + 4, C);
+    construire(ville, 'thermes', C - 1, C);
+    construire(ville, 'ecole', C - 2, C);
+  }
+
+  beforeEach(() => {
+    construire(ville, 'parcelle', C, C);
+  });
+
+  it('s’arrête à la villa sans thermes', () => {
+    construire(ville, 'route', C, C - 1);
+    construire(ville, 'puits', C + 1, C);
+    construire(ville, 'marche', C + 2, C);
+    construire(ville, 'temple', C + 3, C);
+    construire(ville, 'theatre', C + 4, C);
+
+    passerDesMois(20);
+
+    expect(niveau(C, C)).toBe('villa');
+  });
+
+  it('atteint la domus avec les thermes', () => {
+    poserToutPourUnPalais();
+    demolir(ville, C - 2, C); // on retire l'école
+
+    passerDesMois(20);
+
+    expect(niveau(C, C)).toBe('domus');
+  });
+
+  it('atteint le palais avec l’école en plus', () => {
+    poserToutPourUnPalais();
+
+    passerDesMois(20);
+
+    expect(niveau(C, C)).toBe('palais');
+    expect(population(ville)).toBe(60);
+  });
+
+  it('monte un niveau à la fois, jusqu’en haut', () => {
+    poserToutPourUnPalais();
+
+    const attendus = ['tente', 'maison', 'villa', 'domus', 'palais'];
+
+    for (const attendu of attendus) {
+      passerDesMois(MOIS_POUR_MONTER_DUN_NIVEAU);
+      expect(niveau(C, C)).toBe(attendu);
+    }
+  });
+
+  it('un palais privé de thermes retombe en villa, pas en domus', () => {
+    poserToutPourUnPalais();
+    passerDesMois(20);
+    expect(niveau(C, C)).toBe('palais');
+
+    demolir(ville, C - 1, C); // les thermes
+
+    passerDesMois(1);
+
+    // Sans hygiène, ni la domus ni le palais ne tiennent : on redescend
+    // directement au plus haut niveau tenable.
+    expect(niveau(C, C)).toBe('villa');
+  });
+
+  it('une fontaine remplace le puits pour tenir le palais', () => {
+    poserToutPourUnPalais();
+    passerDesMois(20);
+
+    demolir(ville, C + 1, C); // le puits
+    construire(ville, 'fontaine', C + 1, C);
+
+    passerDesMois(2);
+
+    expect(niveau(C, C)).toBe('palais');
   });
 });

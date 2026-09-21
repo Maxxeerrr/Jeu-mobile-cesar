@@ -1,6 +1,13 @@
 import Phaser from 'phaser';
 
-import { BATIMENTS, IDENTIFIANTS_BATIMENTS, type IdentifiantBatiment } from '../data/batiments';
+import {
+  BATIMENTS,
+  batimentsDeLaCategorie,
+  CATEGORIES,
+  type CategorieBatiment,
+  type IdentifiantBatiment,
+  NOM_DE_LA_CATEGORIE,
+} from '../data/batiments';
 import { Bouton } from './Bouton';
 
 /** L'outil en main : un bâtiment à poser, la démolition, ou rien. */
@@ -11,7 +18,14 @@ const HAUTEUR_BOUTON_ACTION = 36;
 const ECART = 4;
 
 /**
- * Les boutons du bas : un par bâtiment, plus la démolition.
+ * Le menu de construction, rangé par catégories.
+ *
+ * En bas : une rangée de catégories (Base, Vivres, Santé, Culture) et le
+ * bouton Démolir. Toucher une catégorie ouvre ses bâtiments juste au-dessus.
+ *
+ * Ce rangement n'est pas décoratif : avec treize bâtiments, une seule rangée
+ * donnerait des boutons de 60 pixels, trop serrés pour un doigt.
+ *
  * Au-dessus, quand une case est visée : Valider et Annuler.
  * En haut à droite : « ↩ Retour », qui défait la dernière action.
  *
@@ -22,10 +36,13 @@ const ECART = 4;
  * **Provisoire** : le design de l'interface est la session 10.
  */
 export class BarreDeConstruction {
-  private readonly outils = new Map<IdentifiantBatiment | 'demolir', Bouton>();
+  private readonly boutonsCategorie = new Map<CategorieBatiment, Bouton>();
+  private readonly boutonsBatiment = new Map<IdentifiantBatiment, Bouton>();
+  private readonly boutonDemolir: Bouton;
   private readonly boutonValider: Bouton;
   private readonly boutonAnnuler: Bouton;
   private readonly boutonDefaire: Bouton;
+  private categorieOuverte: CategorieBatiment | null = null;
   private outilChoisi: Outil = null;
 
   constructor(
@@ -38,20 +55,26 @@ export class BarreDeConstruction {
       auDefaire: () => void;
     },
   ) {
-    for (const batiment of IDENTIFIANTS_BATIMENTS) {
-      const { nom, cout } = BATIMENTS[batiment];
-
-      this.outils.set(
-        batiment,
-        new Bouton(scene, calque, 0, 0, 10, 10, `${nomCourt(nom)}\n${cout}`, () =>
-          this.choisir(batiment),
+    for (const categorie of CATEGORIES) {
+      this.boutonsCategorie.set(
+        categorie,
+        new Bouton(scene, calque, 0, 0, 10, 10, NOM_DE_LA_CATEGORIE[categorie], () =>
+          this.ouvrirLaCategorie(categorie),
         ),
       );
+
+      for (const batiment of batimentsDeLaCategorie(categorie)) {
+        const { nom, cout } = BATIMENTS[batiment];
+
+        this.boutonsBatiment.set(
+          batiment,
+          new Bouton(scene, calque, 0, 0, 10, 10, `${nom}\n${cout}`, () => this.choisir(batiment)),
+        );
+      }
     }
 
-    this.outils.set(
-      'demolir',
-      new Bouton(scene, calque, 0, 0, 10, 10, 'Démolir', () => this.choisir('demolir')),
+    this.boutonDemolir = new Bouton(scene, calque, 0, 0, 10, 10, 'Démolir', () =>
+      this.choisir('demolir'),
     );
 
     this.boutonValider = new Bouton(scene, calque, 0, 0, 10, 10, 'Valider', actions.aLaValidation);
@@ -59,28 +82,38 @@ export class BarreDeConstruction {
     this.boutonDefaire = new Bouton(scene, calque, 0, 0, 10, 10, '↩ Retour', actions.auDefaire);
 
     this.montrerLesActions(false);
+    this.montrerLesBatiments();
   }
 
   get outil(): Outil {
     return this.outilChoisi;
   }
 
+  /** Hauteur occupée en bas de l'écran : une rangée, ou deux si une catégorie est ouverte. */
+  get hauteurOccupee(): number {
+    return this.categorieOuverte === null ? HAUTEUR_BARRE : HAUTEUR_BARRE * 2;
+  }
+
   /** Range les boutons pour la taille d'écran actuelle. */
   placer(): void {
     const { width, height } = this.scene.scale;
-    const nombre = this.outils.size;
-    const largeur = (width - ECART * (nombre + 1)) / nombre;
-    const hautBarre = height - HAUTEUR_BARRE;
 
-    let x = ECART;
+    this.placerUneRangee(
+      [...this.boutonsCategorie.values(), this.boutonDemolir],
+      width,
+      height - HAUTEUR_BARRE,
+    );
 
-    for (const bouton of this.outils.values()) {
-      bouton.deplacer(x, hautBarre + ECART, largeur, HAUTEUR_BARRE - ECART * 2);
-      x += largeur + ECART;
+    if (this.categorieOuverte !== null) {
+      const batiments = batimentsDeLaCategorie(this.categorieOuverte).map(
+        (id) => this.boutonsBatiment.get(id)!,
+      );
+
+      this.placerUneRangee(batiments, width, height - HAUTEUR_BARRE * 2);
     }
 
     const largeurAction = 100;
-    const hautActions = hautBarre - HAUTEUR_BOUTON_ACTION - ECART * 2;
+    const hautActions = height - this.hauteurOccupee - HAUTEUR_BOUTON_ACTION - ECART * 2;
 
     this.boutonAnnuler.deplacer(
       width - largeurAction - ECART,
@@ -114,22 +147,68 @@ export class BarreDeConstruction {
   }
 
   detruire(): void {
-    this.outils.forEach((bouton) => bouton.detruire());
+    this.boutonsCategorie.forEach((bouton) => bouton.detruire());
+    this.boutonsBatiment.forEach((bouton) => bouton.detruire());
+    this.boutonDemolir.detruire();
     this.boutonValider.detruire();
     this.boutonAnnuler.detruire();
     this.boutonDefaire.detruire();
   }
 
-  /** Choisir un outil, ou le reposer si on retouche le même. */
+  private placerUneRangee(boutons: Bouton[], largeurEcran: number, haut: number): void {
+    const largeur = (largeurEcran - ECART * (boutons.length + 1)) / boutons.length;
+
+    boutons.forEach((bouton, i) => {
+      bouton.deplacer(
+        ECART + i * (largeur + ECART),
+        haut + ECART,
+        largeur,
+        HAUTEUR_BARRE - ECART * 2,
+      );
+    });
+  }
+
+  /** Ouvre une catégorie, ou la referme si on retouche la même. */
+  private ouvrirLaCategorie(categorie: CategorieBatiment): void {
+    this.categorieOuverte = this.categorieOuverte === categorie ? null : categorie;
+
+    // Changer ou refermer une catégorie repose le bâtiment en main : sinon on
+    // le garderait sans voir son bouton, et on poserait un temple en croyant
+    // poser un puits.
+    if (this.outilChoisi !== 'demolir') {
+      this.outilChoisi = null;
+      this.boutonsBatiment.forEach((bouton) => bouton.marquerChoisi(false));
+    }
+
+    this.boutonsCategorie.forEach((bouton, cle) =>
+      bouton.marquerChoisi(cle === this.categorieOuverte),
+    );
+    this.montrerLesBatiments();
+    this.placer();
+    this.actions.auChangementDOutil();
+  }
+
+  /** Choisir un bâtiment, ou le reposer si on retouche le même. */
   private choisir(outil: IdentifiantBatiment | 'demolir'): void {
     this.outilChoisi = this.outilChoisi === outil ? null : outil;
 
-    this.outils.forEach((bouton, cle) => bouton.marquerChoisi(cle === this.outilChoisi));
+    if (this.outilChoisi === 'demolir') {
+      this.categorieOuverte = null;
+      this.boutonsCategorie.forEach((bouton) => bouton.marquerChoisi(false));
+      this.montrerLesBatiments();
+      this.placer();
+    }
+
+    this.boutonDemolir.marquerChoisi(this.outilChoisi === 'demolir');
+    this.boutonsBatiment.forEach((bouton, cle) => bouton.marquerChoisi(cle === this.outilChoisi));
     this.actions.auChangementDOutil();
   }
-}
 
-/** Raccourcit les noms trop longs pour tenir dans un bouton. */
-function nomCourt(nom: string): string {
-  return nom.startsWith('Parcelle') ? 'Maison' : nom.replace('Ferme de blé', 'Ferme');
+  /** N'affiche que les bâtiments de la catégorie ouverte. */
+  private montrerLesBatiments(): void {
+    const visibles =
+      this.categorieOuverte === null ? [] : batimentsDeLaCategorie(this.categorieOuverte);
+
+    this.boutonsBatiment.forEach((bouton, cle) => bouton.montrer(visibles.includes(cle)));
+  }
 }
