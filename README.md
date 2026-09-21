@@ -1,7 +1,31 @@
 # Jeu mobile — city-builder romain
 
-Un city-builder romain pour téléphone (Android d'abord), en parties courtes.
-Projet solo, développé session par session en suivant `ROADMAP.md`.
+Un petit city-builder romain qui se joue **sur téléphone, à l'horizontale**, en
+parties courtes : on pose des routes et des maisons, on amène l'eau et la
+nourriture, et les habitations montent en niveau. Objectif d'une partie :
+500 habitants avant la fin de l'an 10.
+
+Projet solo, construit session par session en suivant [`ROADMAP.md`](ROADMAP.md).
+Tout est en français : le code, les tests et les règles.
+
+> ⚠️ **Le jeu ne s'affiche pas encore.** Les sessions 1 à 3 posent les
+> fondations et la logique. L'écran arrive à la session 7.
+> Pour l'instant, ce qui marche se vérifie avec `npm test`.
+
+## Avancement
+
+- [x] **S1** — Installation du projet
+- [x] **S2** — Grille et terrain
+- [x] **S3** — Construire, détruire, trésor
+- [ ] **S4** — Rayons d'influence ← prochaine
+- [ ] S5 — Évolution des maisons et population
+- [ ] S6 — Temps, impôts, blé
+- [ ] S7 à S9 — Affichage, caméra, construction au doigt
+- [ ] S10 à S12 — Interface, sauvegarde, victoire et défaite
+- [ ] S13 à S15 — Graphismes, sons, écran titre
+- [ ] S16 — Application Android
+
+Le détail de chaque session est dans [`ROADMAP.md`](ROADMAP.md).
 
 ## Démarrer
 
@@ -13,29 +37,49 @@ npm run dev      # lance le jeu
 Le terminal affiche deux adresses :
 
 - **Local** → à ouvrir sur l'ordinateur ;
-- **Network** (par exemple `http://192.168.1.20:5173/`) → à taper dans le
+- **Network**, par exemple `http://192.168.1.20:5173/` → à taper dans le
   navigateur du téléphone, à condition qu'il soit sur le **même Wi-Fi**.
 
-Le jeu se joue **à l'horizontale** : en portrait, un message demande de tourner
-le téléphone.
+Le jeu se joue à l'horizontale : tenu à la verticale, un message demande de
+tourner le téléphone.
 
-## Les autres commandes
+## Les commandes
 
-| Commande        | Ce qu'elle fait                                         |
-| --------------- | ------------------------------------------------------- |
-| `npm test`      | lance les tests une fois                                 |
-| `npm run test:watch` | relance les tests à chaque modification             |
-| `npm run build` | vérifie les types puis fabrique la version finale        |
-| `npm run preview` | ouvre la version finale, comme un vrai site            |
+| Commande | Ce qu'elle fait |
+| --- | --- |
+| `npm run dev` | lance le jeu, accessible depuis le téléphone |
+| `npm test` | lance les tests une fois |
+| `npm run test:watch` | relance les tests à chaque modification |
+| `npm run build` | vérifie les types puis fabrique la version finale |
+| `npm run preview` | ouvre la version finale, comme un vrai site |
 
-## Les fichiers importants
+## Comment le projet est rangé
 
-| Fichier / dossier | Contenu                                                  |
-| ----------------- | -------------------------------------------------------- |
-| `REGLES.md`       | les règles du jeu : la seule source des chiffres          |
-| `ROADMAP.md`      | le plan des sessions, dans l'ordre                        |
-| `CLAUDE.md`       | les règles de travail du projet                           |
-| `TODO.md`         | les idées et bugs repérés hors sujet, à traiter plus tard |
-| `src/sim/`        | la logique du jeu (sans Phaser, testée)                   |
-| `src/data/`       | les valeurs recopiées de `REGLES.md`                      |
-| `src/game/`       | l'affichage Phaser                                        |
+```
+src/
+  sim/    logique pure du jeu — aucun Phaser ici, tout est testé
+  data/   les chiffres du jeu, recopiés de REGLES.md
+  game/   l'affichage Phaser — il lit sim/ et le dessine, il ne décide rien
+```
+
+La règle qui tient tout : **la simulation ne sait pas qu'elle est affichée, et
+l'affichage ne décide rien.** Aucun chiffre de jeu n'est écrit en dur ailleurs
+que dans `src/data/`.
+
+## Les fichiers à connaître
+
+| Fichier | Contenu |
+| --- | --- |
+| [`REPRISE.md`](REPRISE.md) | **à lire en premier** : où on en est, et les décisions en attente |
+| [`REGLES.md`](REGLES.md) | les règles du jeu — la seule source des chiffres |
+| [`ROADMAP.md`](ROADMAP.md) | le plan des sessions, dans l'ordre |
+| [`CLAUDE.md`](CLAUDE.md) | les règles de travail du projet |
+| [`TODO.md`](TODO.md) | les idées et bugs repérés hors sujet, gardés pour plus tard |
+
+## Fabriqué avec
+
+[Vite](https://vite.dev) · [TypeScript](https://www.typescriptlang.org) ·
+[Phaser 4](https://phaser.io) · [Vitest](https://vitest.dev) — et
+[Capacitor](https://capacitorjs.com) pour l'application Android, à la session 16.
+
+Aucun nom, aucune image et aucun son ne provient d'un jeu existant.
