@@ -10,6 +10,7 @@ import {
   capaciteDeStockage,
   compterBatiments,
   consommationDuMois,
+  consommationPour,
   moisEcoules,
   passerUnMois,
   productionDuMois,
@@ -261,5 +262,40 @@ describe('compter les bâtiments', () => {
     demolir(ville, C, C);
 
     expect(compterBatiments(ville, 'ferme')).toBe(1);
+  });
+});
+
+describe('cohérence du rapport du mois', () => {
+  it('l’impôt et la consommation comptent les mêmes habitants', () => {
+    construire(ville, 'parcelle', C, C);
+    lireCase(ville.carte, C, C).maison!.niveau = 'villa';
+    construire(ville, 'parcelle', C + 2, C);
+    lireCase(ville.carte, C + 2, C).maison!.niveau = 'tente';
+    ville.ble = 100;
+
+    const rapport = passerUnMois(ville);
+
+    expect(rapport.population).toBe(30);
+    expect(rapport.impots).toBe(30);
+    expect(rapport.bleConsomme).toBe(consommationPour(30));
+    expect(rapport.bleConsomme).toBe(3);
+  });
+
+  it('consommationPour arrondit toujours au supérieur', () => {
+    expect(consommationPour(0)).toBe(0);
+    expect(consommationPour(1)).toBe(1);
+    expect(consommationPour(10)).toBe(1);
+    expect(consommationPour(11)).toBe(2);
+    expect(consommationPour(120)).toBe(12);
+  });
+
+  it('le blé perdu plus le blé stocké font le blé produit', () => {
+    construire(ville, 'ferme', C, C);
+    construire(ville, 'grenier', C + 1, C);
+    ville.ble = 395;
+
+    const rapport = passerUnMois(ville);
+
+    expect(rapport.bleStocke + rapport.blePerdu).toBe(rapport.bleProduit);
   });
 });

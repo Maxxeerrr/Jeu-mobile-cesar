@@ -1,10 +1,10 @@
+import { type IdentifiantBatiment } from '../data/batiments';
 import {
   CAPACITE_DUN_GRENIER,
   HABITANTS_NOURRIS_PAR_UNITE,
   IMPOT_PAR_HABITANT,
   PRODUCTION_DUNE_FERME,
 } from '../data/economie';
-import { type IdentifiantBatiment } from '../data/batiments';
 import { MOIS_PAR_AN } from '../data/temps';
 import { fairEvoluerLesMaisons, population } from './maisons';
 import { type Ville } from './ville';
@@ -40,10 +40,15 @@ export function productionDuMois(ville: Ville): number {
   return compterBatiments(ville, 'ferme') * PRODUCTION_DUNE_FERME;
 }
 
+/** Ce que mangent en un mois un nombre donné d'habitants. */
+export function consommationPour(habitants: number): number {
+  // 1 unité pour 10 habitants : 25 habitants mangent 3 unités, pas 2,5.
+  return Math.ceil(habitants / HABITANTS_NOURRIS_PAR_UNITE);
+}
+
 /** Ce que la ville mange en un mois, d'après sa population. */
 export function consommationDuMois(ville: Ville): number {
-  // 1 unité pour 10 habitants : 25 habitants mangent 3 unités, pas 2,5.
-  return Math.ceil(population(ville) / HABITANTS_NOURRIS_PAR_UNITE);
+  return consommationPour(population(ville));
 }
 
 /**
@@ -65,7 +70,9 @@ export function passerUnMois(ville: Ville): RapportDuMois {
 
   ville.ble += bleStocke;
 
-  const voulu = consommationDuMois(ville);
+  // On repart du même nombre d'habitants que l'impôt : le rapport du mois
+  // serait incohérent si les deux comptaient la ville à deux moments.
+  const voulu = consommationPour(habitants);
   const bleConsomme = Math.min(voulu, ville.ble);
 
   ville.ble -= bleConsomme;
