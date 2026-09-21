@@ -56,10 +56,11 @@ Attention : sans grenier, le blé récolté est perdu.
 
 ---
 
-## Décisions que j'ai prises seul — à confirmer ou corriger
+## Décisions prises en autonomie — **toutes validées par Max**
 
-Tu m'as laissé avancer en autonomie. Voici **tout** ce que j'ai tranché sans
-toi. Rien n'est définitif : dis-moi ce que tu veux changer.
+Relues et acceptées telles quelles. Elles font désormais foi.
+Une seule mérite d'être regardée pendant la partie : **toute la ville mange**,
+même les maisons hors de portée d'un marché.
 
 ### Règles du jeu (écrites dans `REGLES.md`)
 
