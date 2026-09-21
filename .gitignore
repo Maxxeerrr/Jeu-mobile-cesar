@@ -1,0 +1,23 @@
+# Dépendances
+node_modules/
+
+# Résultat du build
+dist/
+
+# Fichiers temporaires des outils
+.vite/
+*.local
+coverage/
+
+# Système
+.DS_Store
+Thumbs.db
+
+# Éditeurs
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Journaux
+*.log
+npm-debug.log*
