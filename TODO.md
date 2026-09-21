@@ -5,3 +5,6 @@
 
 - Le fichier JavaScript final pèse environ 1,4 Mo (c'est Phaser en entier).
   À regarder plus tard seulement si le chargement sur téléphone est trop lent. (repéré en S1)
+- Idée : des évènements aléatoires en cours de partie. **Hors V1** — la ROADMAP
+  range déjà « incendies et effondrements » dans l'après-V1. À rediscuter une
+  fois la V1 finie et jouable. (décidé en S1)

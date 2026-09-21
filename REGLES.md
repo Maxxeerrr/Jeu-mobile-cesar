@@ -7,7 +7,7 @@
 ## 1. Carte
 - Taille : 32 × 32 cases
 - Terrains : herbe (constructible), eau (non constructible), rochers (non constructible)
-- Carte de départ : une rivière qui traverse, quelques rochers — À DÉCIDER : fixe ou aléatoire ?
+- Carte de départ : **fixe** — toujours la même carte 32 × 32, avec une rivière qui traverse et quelques rochers.
 - Mesure des rayons : carré autour du bâtiment (une maison en diagonale compte) — À DÉCIDER : carré ou losange ?
 
 ## 2. Départ
