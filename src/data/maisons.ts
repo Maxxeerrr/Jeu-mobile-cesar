@@ -1,0 +1,58 @@
+/**
+ * Niveaux d'habitation, recopiés de REGLES.md (section 4).
+ */
+
+import { type IdentifiantBatiment } from './batiments';
+import { type Service } from './services';
+
+/** Du plus bas au plus haut. L'ordre compte : il sert à monter et à descendre. */
+export const NIVEAUX_MAISON = ['parcelle', 'tente', 'maison', 'villa'] as const;
+
+export type NiveauMaison = (typeof NIVEAUX_MAISON)[number];
+
+/** Le bâtiment qui porte une habitation. */
+export const BATIMENT_HABITATION: IdentifiantBatiment = 'parcelle';
+
+/**
+ * Habitants par niveau.
+ * Une parcelle nue n'abrite personne : elle attend une route pour devenir tente.
+ */
+export const HABITANTS_PAR_NIVEAU: Record<NiveauMaison, number> = {
+  parcelle: 0,
+  tente: 5,
+  maison: 12,
+  villa: 25,
+};
+
+/** Il faut tenir les conditions ce nombre de mois avant de monter d'un niveau. */
+export const MOIS_POUR_MONTER_DUN_NIVEAU = 2;
+
+/**
+ * Les services exigés par chaque niveau.
+ *
+ * Les conditions sont **cumulatives** : une villa doit toujours avoir l'eau et
+ * la nourriture, en plus de la religion et du divertissement.
+ */
+export const SERVICES_EXIGES: Record<NiveauMaison, readonly Service[]> = {
+  parcelle: [],
+  tente: [],
+  maison: ['eau', 'nourriture'],
+  villa: ['eau', 'nourriture', 'religion', 'divertissement'],
+};
+
+/**
+ * À partir de la tente, l'habitation doit toucher une route.
+ * Là encore c'est cumulatif : une villa sans route redescend.
+ */
+export const ROUTE_EXIGEE: Record<NiveauMaison, boolean> = {
+  parcelle: false,
+  tente: true,
+  maison: true,
+  villa: true,
+};
+
+/**
+ * Une route posée en diagonale ne compte pas comme « touchée » :
+ * seuls les quatre côtés comptent (haut, bas, gauche, droite).
+ */
+export const CONTACT_ROUTE_EN_DIAGONALE = false;

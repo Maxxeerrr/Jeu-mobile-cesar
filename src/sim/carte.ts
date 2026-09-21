@@ -1,4 +1,5 @@
 import { type IdentifiantBatiment } from '../data/batiments';
+import { type NiveauMaison } from '../data/maisons';
 import {
   DESSIN_CARTE_DE_DEPART,
   HAUTEUR_CARTE,
@@ -8,12 +9,26 @@ import {
 } from '../data/carte';
 
 /**
+ * L'état d'une habitation posée sur une case.
+ */
+export interface EtatMaison {
+  niveau: NiveauMaison;
+  /** Mois d'affilée où les conditions du niveau suivant sont réunies. */
+  moisDePatience: number;
+}
+
+/**
  * Une case de la carte.
  */
 export interface Case {
   readonly terrain: Terrain;
   /** Le bâtiment posé sur la case, ou `null` si elle est vide. */
   batiment: IdentifiantBatiment | null;
+  /**
+   * L'habitation portée par la case, ou `null`.
+   * Seules les parcelles d'habitation en ont une.
+   */
+  maison: EtatMaison | null;
 }
 
 /**
@@ -98,7 +113,7 @@ export function creerCarteDepuisDessin(dessin: readonly string[]): Carte {
         throw new Error(`Symbole inconnu « ${symbole} » dans le dessin de la carte, ligne ${y}.`);
       }
 
-      cases.push({ terrain, batiment: null });
+      cases.push({ terrain, batiment: null, maison: null });
     }
   });
 

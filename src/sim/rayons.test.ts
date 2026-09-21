@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { BATIMENT_QUI_FOURNIT, RAYON_DU_SERVICE, type Service, SERVICES } from '../data/services';
-import { creerCarteDepuisDessin } from './carte';
+import { CENTRE_ESSAI as CENTRE, COTE_ESSAI as COTE, villeDEssai } from './aides-de-test';
 import {
   distanceEnCases,
   estCouvertPar,
@@ -9,20 +9,6 @@ import {
   servicesQuiCouvrent,
 } from './rayons';
 import { construire, demolir, type Ville } from './ville';
-
-/**
- * Une carte d'essai toute en herbe, 15 × 15, avec son centre en (7, 7).
- * Assez grande pour le plus grand rayon du jeu (le théâtre, 6 cases).
- */
-const COTE = 15;
-const CENTRE = 7;
-
-function villeDEssai(): Ville {
-  return {
-    carte: creerCarteDepuisDessin(Array.from({ length: COTE }, () => '.'.repeat(COTE))),
-    tresor: 100000,
-  };
-}
 
 let ville: Ville;
 

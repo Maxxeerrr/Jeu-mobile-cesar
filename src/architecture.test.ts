@@ -16,6 +16,9 @@ const FICHIERS: Record<string, string> = import.meta.glob('./**/*.ts', {
   eager: true,
 });
 
+/** Le seul fichier de src/sim/ qui n'a pas de tests à lui : il sert aux tests. */
+const AIDES_DE_TEST = './sim/aides-de-test.ts';
+
 function fichiersDe(dossier: string): string[] {
   return Object.keys(FICHIERS).filter((chemin) => chemin.startsWith(`./${dossier}/`));
 }
@@ -65,12 +68,23 @@ describe('rangement du projet (CLAUDE.md)', () => {
 
   it('chaque fichier de src/sim/ a son fichier de tests', () => {
     const fichiers = fichiersDe('sim');
-    const sources = fichiers.filter((f) => !f.endsWith('.test.ts'));
+    const sources = fichiers.filter((f) => !f.endsWith('.test.ts') && f !== AIDES_DE_TEST);
 
     for (const source of sources) {
       const attendu = source.replace(/\.ts$/, '.test.ts');
 
       expect(fichiers, `il manque ${attendu.replace('./', 'src/')}`).toContain(attendu);
     }
+  });
+
+  it('les aides de test ne servent qu’aux tests', () => {
+    const utilisateurs = Object.keys(FICHIERS).filter(
+      (fichier) =>
+        fichier !== AIDES_DE_TEST &&
+        !fichier.endsWith('.test.ts') &&
+        importsDe(fichier).some((i) => i.includes('aides-de-test')),
+    );
+
+    expect(utilisateurs, 'du code du jeu importe les aides de test').toEqual([]);
   });
 });

@@ -44,7 +44,7 @@
 - **Hors périmètre :** évolution des maisons, affichage.
 - **Terminé quand :** les tests prouvent qu'une maison pile à la limite du rayon est couverte, et qu'une case plus loin ne l'est pas.
 
-### [ ] S5 — Évolution des maisons et population
+### [x] S5 — Évolution des maisons et population
 - **Objectif :** niveaux tente → maison → villa ; montée si les conditions sont remplies, descente si un service disparaît ; capacité en habitants par niveau.
 - **Hors périmètre :** écoulement du temps (l'évolution est déclenchée par une fonction appelée à la main).
 - **Terminé quand :** les tests couvrent une montée, une descente et le calcul de la population totale.
