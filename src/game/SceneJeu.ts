@@ -6,6 +6,7 @@ import { passerUnMois } from '../sim/temps';
 import {
   annulerLaDerniereAction,
   construire,
+  creerVille,
   demolir,
   peutAnnuler,
   peutConstruire,
@@ -17,7 +18,6 @@ import { ApercuDeConstruction } from './ApercuDeConstruction';
 import { BarreDeConstruction, HAUTEUR_BARRE } from './BarreDeConstruction';
 import { CommandesDeCamera } from './CommandesDeCamera';
 import { DessinDeLaCarte } from './DessinDeLaCarte';
-import { creerVilleDeTest } from './villeDeTest';
 
 /**
  * La scène principale : elle affiche la carte, fait tourner le temps et
@@ -43,7 +43,7 @@ export class SceneJeu extends Phaser.Scene {
   }
 
   create(): void {
-    this.ville = creerVilleDeTest();
+    this.ville = creerVille();
 
     this.monde = this.add.layer();
     this.interface = this.add.layer();
@@ -63,8 +63,14 @@ export class SceneJeu extends Phaser.Scene {
     const aide = this.add.text(
       MARGE,
       MARGE + 22,
-      'Touche un bâtiment, puis une case. Glisse pour déplacer la carte.',
-      { fontFamily: 'system-ui, sans-serif', fontSize: '12px', color: COULEUR_TEXTE_DISCRET },
+      'Touche un bâtiment puis une case · glisse pour déplacer, pince pour zoomer\n' +
+        'E eau · M marché · T temple · D théâtre · F ferme · G grenier · 1·2·3 niveau',
+      {
+        fontFamily: 'system-ui, sans-serif',
+        fontSize: '12px',
+        color: COULEUR_TEXTE_DISCRET,
+        lineSpacing: 2,
+      },
     );
     this.interface.add(aide);
 
