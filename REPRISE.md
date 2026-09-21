@@ -1,7 +1,7 @@
 # REPRISE — où on en est, et ce que j'attends de toi
 
 > Fichier à lire en premier quand on reprend le projet.
-> Dernière mise à jour : fin de la session 9.
+> Dernière mise à jour : fin de la session 9, après relecture du code.
 
 ## 🔸 On est arrivés au CHECKPOINT FUN n°1 — c'est à toi de jouer
 
@@ -24,9 +24,14 @@ Ce qu'il faut faire :
 
 Écris ta réponse dans `ROADMAP.md`, à la ligne « Décision ».
 
-⚠️ Une chose fausse ce test : le jeu démarre sur une **ville déjà construite**
-(la ville de test de la session 7). Pour juger honnêtement, démolis-la, ou
-dis-moi de la retirer d'abord — c'est deux minutes de travail.
+✅ Le jeu démarre bien sur une **carte vide**, 3 000 deniers, an 1 mois 1 :
+c'est une vraie nouvelle partie. J'ai retiré la ville de test préremplie de
+la session 7, qui aurait faussé la mesure.
+
+Pour t'en sortir sans aide : commence par une **route**, pose des **maisons**
+qui la touchent, puis un **puits** ; ajoute une **ferme**, un **grenier** et un
+**marché** pour la nourriture. Le temple et le théâtre servent aux villas.
+Attention : sans grenier, le blé récolté est perdu.
 
 ---
 
@@ -85,6 +90,21 @@ toi. Rien n'est définitif : dis-moi ce que tu veux changer.
 1. **Les évènements aléatoires.** Rangés dans `TODO.md`, hors V1. À rediscuter
    maintenant, justement, si le checkpoint te donne envie de plus de tension.
 2. **Phaser 4 ou 3 ?** On est en 4. Sans effet sur `src/sim/`.
+3. **Un outil de mise en forme du code ?** Il n'y a ni ESLint ni Prettier. Ce
+   sont deux dépendances npm en plus, je ne les ai donc pas ajoutées sans ton
+   accord. Utile quand le projet grossit ; pas indispensable aujourd'hui.
+
+### Défauts que j'ai trouvés en relisant mon propre code, et corrigés
+
+- Un toucher sur un bouton grisé traversait le bouton et allait viser une case
+  cachée derrière lui.
+- « Valider » se fiait au verdict calculé à l'affichage de l'aperçu, qu'un mois
+  écoulé pouvait avoir rendu faux.
+- Replacer un bouton lors d'un changement de taille d'écran le réactivait, même
+  caché.
+- Les limites de caméra de Phaser collaient la carte dans le coin haut-gauche.
+- La barre de boutons cachait les dernières rangées de la carte, qu'on ne
+  pouvait donc pas bâtir.
 
 ---
 
