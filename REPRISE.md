@@ -41,6 +41,35 @@ jamais fun un jeu qui ne l'est pas en carrés gris.
 Je ne démarrerai pas la session 10 tant que cette ligne est vide : c'est la
 règle n°9 de `CLAUDE.md`, et elle existe pour te protéger.
 
+## Après le chrono : 5 points que je n'ai pas pu vérifier
+
+Je teste dans un navigateur, sur un serveur — pas sur un vrai téléphone.
+Ces cinq points-là, toi seul peux me les dire. **À regarder après les
+20 minutes**, pas pendant : le chrono sert à savoir si le jeu est amusant,
+pas à chasser les bugs.
+
+1. **Pincement réel** : ça zoome sans à-coups, avec de vrais doigts ?
+2. **Rotation** : tourne le téléphone en cours de partie, les boutons se
+   replacent-ils correctement ?
+3. **Lisibilité** : dézoomé au maximum, distingues-tu les lettres et les
+   couleurs ?
+4. **Bas de l'écran** : les boutons masquent le bas de la carte. Arrives-tu
+   quand même à construire où tu veux ?
+5. **Fluidité** : ça rame, ou c'est fluide quand tu déplaces la carte ?
+
+Et le piège classique : **un toucher bref pose, un glissé déplace**. Si tu
+poses des bâtiments par accident en voulant déplacer la carte (ou l'inverse),
+dis-le-moi : c'est un réglage à deux valeurs dans `src/data/tactile.ts`.
+
+## Ce qui est normal, et pas un bug
+
+- Pas de pause ni d'accélération : c'est la session 10.
+- Pas de victoire ni de défaite : session 12. Après 20 minutes tu seras vers
+  l'an 20, c'est normal.
+- Une ville est déjà posée au lancement, il te reste 1 870 deniers.
+- Démolir ne rembourse rien : c'est la règle que tu as fixée.
+- Rien n'est sauvegardé : recharger la page repart de zéro. Session 11.
+
 ## Comment on joue
 
 - **Déplacer la carte** : un doigt qui glisse (ou la souris qui tire).
