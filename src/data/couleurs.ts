@@ -60,6 +60,15 @@ export const LETTRE_NIVEAU_MAISON: Record<NiveauMaison, string> = {
   villa: 'V',
 };
 
+/** L'aperçu qui suit le doigt avant de construire : vert si c'est possible. */
+export const COULEUR_APERCU_POSSIBLE = 0x5ad46a;
+export const COULEUR_APERCU_REFUSE = 0xe05a45;
+
+/** Les boutons provisoires (la vraie interface, c'est la session 10). */
+export const COULEUR_FOND_BOUTON = '#3a3a34';
+export const COULEUR_FOND_BOUTON_CHOISI = '#7a6a2a';
+export const COULEUR_TEXTE_BOUTON = '#f0e8d5';
+
 /** Couleurs de l'écran : le fond autour de la carte et les textes. */
 export const COULEUR_FOND = 0x1b1b1b;
 export const COULEUR_TEXTE = '#f0e8d5';

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { TRESOR_DE_DEPART } from '../data/batiments';
 import { CAPACITE_PAR_GRENIER, PRODUCTION_PAR_FERME } from '../data/economie';
 import { carteDHerbe, enlever, poser } from './aide-de-test';
-import { type Carte } from './carte';
+import { type Carte, lireCase } from './carte';
 import { habitantsDe, niveauDeLaCase, populationTotale } from './maisons';
 import {
   capaciteDeStockage,
@@ -14,7 +14,16 @@ import {
   passerUnMois,
   recolteDuMois,
 } from './temps';
-import { creerVille, creerVilleSurCarte, demolir, type Ville } from './ville';
+import {
+  construire,
+  coutDe,
+  creerVille,
+  creerVilleSurCarte,
+  defaireLaDerniereAction,
+  demolir,
+  peutDefaire,
+  type Ville,
+} from './ville';
 
 const TAILLE = 24;
 
@@ -258,5 +267,45 @@ describe('la famine', () => {
     passerDesMois(ville, 2);
 
     expect(niveauDeLaCase(ville.carte, PARCELLE.x, PARCELLE.y)).toBe('maison');
+  });
+});
+
+describe('l’historique', () => {
+  it('survit au changement de mois : on peut encore défaire', () => {
+    const ville = petiteVille();
+
+    construire(ville, 'route', 20, 20);
+    passerUnMois(ville);
+
+    expect(peutDefaire(ville)).toBe(true);
+  });
+
+  it('ne rembobine que le bâtiment, pas les impôts du mois', () => {
+    const ville = petiteVille();
+
+    passerDesMois(ville, 4);
+    construire(ville, 'route', 20, 20);
+    passerUnMois(ville);
+
+    const tresorAvantDeDefaire = ville.tresor;
+
+    expect(defaireLaDerniereAction(ville).ok).toBe(true);
+
+    // On récupère les 5 deniers de la route, et rien d'autre ne bouge.
+    expect(ville.tresor).toBe(tresorAvantDeDefaire + coutDe('route'));
+    expect(lireCase(ville.carte, 20, 20).batiment).toBeNull();
+  });
+
+  it('remet le blé détruit avec un grenier, même un mois plus tard', () => {
+    const ville = creerVilleSurCarte(carteAvec('ferme', 'grenier'));
+
+    passerDesMois(ville, 3);
+    const bleAvant = ville.ble;
+
+    demolir(ville, 1, 0);
+    expect(ville.ble).toBe(0);
+
+    expect(defaireLaDerniereAction(ville).ok).toBe(true);
+    expect(ville.ble).toBe(bleAvant);
   });
 });

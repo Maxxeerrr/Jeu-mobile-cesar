@@ -1,7 +1,7 @@
 # REPRISE — où on en est, et ce que j'attends de toi
 
 > Fichier à lire en premier quand on reprend le projet.
-> Dernière mise à jour : fin de la session 7.
+> Dernière mise à jour : fin de la session 9.
 
 ## Où on en est
 
@@ -15,15 +15,44 @@
 | S5 — Évolution des maisons et population | ✅ faite |
 | S6 — Temps, impôts, blé | ✅ faite |
 | S7 — Afficher la grille et faire tourner le temps | ✅ faite |
-| **S8 — Caméra (déplacer et zoomer au doigt)** | ⏭️ **prochaine session** |
+| S8 — Caméra (déplacer et zoomer au doigt) | ✅ faite |
+| S9 — Poser un bâtiment au doigt | ✅ faite |
+| 🔸 **CHECKPOINT FUN n°1** | ⏭️ **c'est à toi de jouer** |
 
-**Le jeu s'affiche et tourne tout seul.** `npm run dev` montre une ville de
-démonstration en carrés de couleur : 14 parcelles desservies par tous les
-services, qui deviennent des tentes en 2 mois, des maisons en 4 et des villas
-en 6. Un mois passe toutes les 5 secondes.
+**Le jeu est jouable.** `npm run dev`, et tu construis au doigt sur une carte
+qu'on déplace et qu'on zoome. Une ville de démonstration est déjà posée au
+lancement, et il te reste 1 870 deniers pour l'agrandir.
 
-Ce qu'on ne peut pas encore faire : déplacer la carte (S8), construire au
-doigt (S9), changer la vitesse (S10). 141 tests couvrent la simulation.
+Ce qu'on ne peut pas encore faire : mettre en pause ou accélérer, voir la
+fiche d'un bâtiment, sauvegarder, gagner ou perdre (sessions 10 à 12).
+151 tests couvrent la simulation.
+
+## ⏱️ Ce soir : le checkpoint fun n°1
+
+**C'est le moment le plus important du projet.** Les graphismes ne rendront
+jamais fun un jeu qui ne l'est pas en carrés gris.
+
+1. `git pull` puis `npm install` puis `npm run dev`.
+2. Ouvre l'adresse **Network** sur ton téléphone (même Wi-Fi), en paysage.
+3. **20 minutes chrono**, sans toucher au code.
+4. Réponds par écrit, oui ou non, aux 4 questions du checkpoint dans
+   `ROADMAP.md` — puis remplis la ligne « Décision ».
+
+Je ne démarrerai pas la session 10 tant que cette ligne est vide : c'est la
+règle n°9 de `CLAUDE.md`, et elle existe pour te protéger.
+
+## Comment on joue
+
+- **Déplacer la carte** : un doigt qui glisse (ou la souris qui tire).
+- **Zoomer** : deux doigts qui s'écartent (ou la molette).
+- **Construire** : touche un bouton en bas (« Puits 40 »), puis touche une
+  case. Vert = possible, rouge = impossible avec la raison écrite juste
+  au-dessus. Puis « Valider » ou « Annuler ».
+- **Démolir** : bouton « Démolir », puis la case, puis « Valider ».
+  On ne récupère aucun denier.
+- **Se tromper** : bouton « Défaire », qui annule la dernière action et rend
+  son coût. Il remonte jusqu'à 50 actions en arrière.
+- Retoucher le bouton d'un bâtiment déjà choisi le repose.
 
 ## Ce que la simulation sait faire
 
@@ -40,10 +69,11 @@ Dans `src/sim/` :
   rapport (récolte, blé perdu, blé manquant, impôts) que l'affichage pourra lire.
 - `demonstration.ts` — la ville de démonstration affichée au lancement.
 
-Dans `src/game/` : `SceneVille.ts` dessine tout ça. Elle ne décide rien, elle
-lit la simulation. Les couleurs et les lettres sont dans `src/data/couleurs.ts`,
-la ville de démonstration se redessine à la main dans
-`src/data/ville-de-demonstration.ts`.
+Dans `src/game/` : `SceneVille.ts` dessine tout ça, déplace la caméra et
+transmet à la simulation ce que le joueur demande. Elle ne décide aucune
+règle. `bouton.ts` fabrique les boutons provisoires. Les couleurs et les
+lettres sont dans `src/data/couleurs.ts`, la ville de démonstration se
+redessine à la main dans `src/data/ville-de-demonstration.ts`.
 
 ## Lire l'écran
 

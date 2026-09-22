@@ -7,8 +7,10 @@ import {
   construire,
   coutDe,
   creerVille,
+  defaireLaDerniereAction,
   demolir,
   peutConstruire,
+  peutDefaire,
   peutDemolir,
   type Ville,
 } from './ville';
@@ -226,5 +228,81 @@ describe('peutConstruire et peutDemolir ne changent rien', () => {
 
     expect(verdict.ok).toBe(true);
     expect(lireCase(ville.carte, herbe.x, herbe.y).batiment).toBe('puits');
+  });
+});
+
+describe('défaire la dernière action', () => {
+  it('refuse quand il n’y a rien à défaire', () => {
+    expect(peutDefaire(ville)).toBe(false);
+
+    const resultat = defaireLaDerniereAction(ville);
+
+    expect(resultat.ok).toBe(false);
+    expect(resultat.ok === false && resultat.raison).toBe('rien-a-defaire');
+  });
+
+  it('annule une construction et rend l’argent', () => {
+    construire(ville, 'temple', herbe.x, herbe.y);
+    expect(ville.tresor).toBe(TRESOR_DE_DEPART - coutDe('temple'));
+
+    expect(defaireLaDerniereAction(ville).ok).toBe(true);
+
+    expect(lireCase(ville.carte, herbe.x, herbe.y).batiment).toBeNull();
+    expect(ville.tresor).toBe(TRESOR_DE_DEPART);
+    expect(peutDefaire(ville)).toBe(false);
+  });
+
+  it('annule une démolition et remet le bâtiment', () => {
+    construire(ville, 'puits', herbe.x, herbe.y);
+    const tresorApresConstruction = ville.tresor;
+
+    demolir(ville, herbe.x, herbe.y);
+    expect(defaireLaDerniereAction(ville).ok).toBe(true);
+
+    expect(lireCase(ville.carte, herbe.x, herbe.y).batiment).toBe('puits');
+    expect(ville.tresor).toBe(tresorApresConstruction);
+  });
+
+  it('remet l’habitation comme elle était', () => {
+    construire(ville, 'parcelle', herbe.x, herbe.y);
+    const maison = lireCase(ville.carte, herbe.x, herbe.y).maison!;
+    maison.niveau = 'villa';
+
+    demolir(ville, herbe.x, herbe.y);
+    expect(defaireLaDerniereAction(ville).ok).toBe(true);
+
+    expect(lireCase(ville.carte, herbe.x, herbe.y).maison?.niveau).toBe('villa');
+  });
+
+  it('ne garde pas de lien vers l’habitation d’origine', () => {
+    construire(ville, 'parcelle', herbe.x, herbe.y);
+    lireCase(ville.carte, herbe.x, herbe.y).maison!.niveau = 'tente';
+
+    demolir(ville, herbe.x, herbe.y);
+    defaireLaDerniereAction(ville);
+    lireCase(ville.carte, herbe.x, herbe.y).maison!.niveau = 'villa';
+
+    // Défaire à nouveau doit revenir à la case vide, pas à un état bricolé.
+    expect(defaireLaDerniereAction(ville).ok).toBe(true);
+    expect(lireCase(ville.carte, herbe.x, herbe.y).batiment).toBeNull();
+  });
+
+  it('se défait action par action, en remontant le temps', () => {
+    construire(ville, 'route', herbe.x, herbe.y);
+    construire(ville, 'puits', herbe.x + 1, herbe.y);
+
+    expect(defaireLaDerniereAction(ville).ok).toBe(true);
+    expect(lireCase(ville.carte, herbe.x + 1, herbe.y).batiment).toBeNull();
+    expect(lireCase(ville.carte, herbe.x, herbe.y).batiment).toBe('route');
+
+    expect(defaireLaDerniereAction(ville).ok).toBe(true);
+    expect(lireCase(ville.carte, herbe.x, herbe.y).batiment).toBeNull();
+    expect(ville.tresor).toBe(TRESOR_DE_DEPART);
+  });
+
+  it('ne retient rien quand l’action a été refusée', () => {
+    expect(construire(ville, 'temple', -1, 0).ok).toBe(false);
+
+    expect(peutDefaire(ville)).toBe(false);
   });
 });

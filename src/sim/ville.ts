@@ -1,4 +1,5 @@
 import {
+  ACTIONS_MEMORISEES,
   BATIMENTS,
   type IdentifiantBatiment,
   PART_REMBOURSEE_A_LA_DEMOLITION,
@@ -9,6 +10,7 @@ import { BLE_DE_DEPART } from '../data/economie';
 import { ANNEE_DE_DEPART, MOIS_DE_DEPART } from '../data/temps';
 import {
   type Carte,
+  type EtatMaison,
   creerCarteDeDepart,
   estDansLaCarte,
   etatMaisonNeuve,
@@ -23,6 +25,24 @@ export interface DateDuJeu {
 }
 
 /**
+ * Ce qu'il faut retenir d'une action pour pouvoir la défaire.
+ *
+ * On ne garde **pas** une photo du trésor : sinon, défaire après un
+ * changement de mois effacerait aussi les impôts rentrés entre-temps.
+ * On note seulement ce que l'action a coûté ou rapporté.
+ */
+export interface ActionAnnulable {
+  readonly x: number;
+  readonly y: number;
+  readonly batimentAvant: IdentifiantBatiment | null;
+  readonly maisonAvant: EtatMaison | null;
+  /** Deniers à rendre en défaisant (négatif si l'action avait remboursé). */
+  readonly deniersARendre: number;
+  /** Blé à remettre, quand l'action en a détruit (grenier démoli). */
+  readonly bleARemettre: number | null;
+}
+
+/**
  * L'état de la ville : sa carte, son argent, son blé et sa date.
  * Les habitants ne sont pas rangés ici : ils se comptent à partir des
  * maisons de la carte (voir `populationTotale` dans maisons.ts).
@@ -33,6 +53,8 @@ export interface Ville {
   /** Blé en réserve dans les greniers de la ville. */
   ble: number;
   date: DateDuJeu;
+  /** Les dernières actions du joueur, de la plus ancienne à la plus récente. */
+  historique: ActionAnnulable[];
 }
 
 /** Pourquoi une action a été refusée. */
@@ -41,7 +63,8 @@ export type RaisonDeRefus =
   | 'terrain-interdit'
   | 'case-occupee'
   | 'fonds-insuffisants'
-  | 'case-vide';
+  | 'case-vide'
+  | 'rien-a-defaire';
 
 /**
  * Le résultat d'une construction ou d'une démolition.
@@ -57,6 +80,7 @@ const MESSAGES: Record<RaisonDeRefus, string> = {
   'case-occupee': 'Il y a déjà un bâtiment sur cette case.',
   'fonds-insuffisants': 'Pas assez de deniers.',
   'case-vide': 'Il n’y a rien à démolir sur cette case.',
+  'rien-a-defaire': 'Il n’y a rien à défaire.',
 };
 
 function refus(raison: RaisonDeRefus): Resultat {
@@ -73,6 +97,7 @@ export function creerVilleSurCarte(carte: Carte): Ville {
     tresor: TRESOR_DE_DEPART,
     ble: BLE_DE_DEPART,
     date: { annee: ANNEE_DE_DEPART, mois: MOIS_DE_DEPART },
+    historique: [],
   };
 }
 
@@ -135,6 +160,15 @@ export function construire(
 
   const caseVisee = lireCase(ville.carte, x, y);
 
+  noterLAction(ville, {
+    x,
+    y,
+    batimentAvant: caseVisee.batiment,
+    maisonAvant: copierLaMaison(caseVisee.maison),
+    deniersARendre: coutDe(batiment),
+    bleARemettre: null,
+  });
+
   caseVisee.batiment = batiment;
   // Une parcelle d'habitation démarre vide : elle deviendra une tente
   // dès qu'elle touchera une route (voir src/sim/maisons.ts).
@@ -170,6 +204,8 @@ export function demolir(ville: Ville, x: number, y: number): Resultat {
 
   const caseVisee = lireCase(ville.carte, x, y);
   const batiment = caseVisee.batiment!;
+  const maisonAvant = copierLaMaison(caseVisee.maison);
+  const bleAvant = ville.ble;
 
   caseVisee.batiment = null;
   caseVisee.maison = null;
@@ -178,7 +214,64 @@ export function demolir(ville: Ville, x: number, y: number): Resultat {
   // greniers restants peuvent contenir (REGLES.md section 5).
   ville.ble = Math.min(ville.ble, capaciteDeStockage(ville.carte));
 
-  ville.tresor += Math.floor(coutDe(batiment) * PART_REMBOURSEE_A_LA_DEMOLITION);
+  const rembourse = Math.floor(coutDe(batiment) * PART_REMBOURSEE_A_LA_DEMOLITION);
+
+  ville.tresor += rembourse;
+
+  noterLAction(ville, {
+    x,
+    y,
+    batimentAvant: batiment,
+    maisonAvant,
+    deniersARendre: -rembourse,
+    bleARemettre: ville.ble === bleAvant ? null : bleAvant,
+  });
+
+  return { ok: true };
+}
+
+/**
+ * On recopie l'habitation : sinon on garderait un lien vers un objet
+ * qui va être modifié juste après.
+ */
+function copierLaMaison(maison: EtatMaison | null): EtatMaison | null {
+  return maison === null ? null : { ...maison };
+}
+
+/** Range une action dans l'historique, sans le laisser grossir sans fin. */
+function noterLAction(ville: Ville, action: ActionAnnulable): void {
+  ville.historique.push(action);
+
+  if (ville.historique.length > ACTIONS_MEMORISEES) {
+    ville.historique.shift();
+  }
+}
+
+/** Dit s'il y a quelque chose à défaire. */
+export function peutDefaire(ville: Ville): boolean {
+  return ville.historique.length > 0;
+}
+
+/**
+ * Défait la dernière construction ou démolition : la case redevient ce
+ * qu'elle était, et l'argent du bâtiment revient dans la caisse.
+ */
+export function defaireLaDerniereAction(ville: Ville): Resultat {
+  const action = ville.historique.pop();
+
+  if (action === undefined) {
+    return refus('rien-a-defaire');
+  }
+
+  const caseVisee = lireCase(ville.carte, action.x, action.y);
+
+  caseVisee.batiment = action.batimentAvant;
+  caseVisee.maison = action.maisonAvant;
+  ville.tresor += action.deniersARendre;
+
+  if (action.bleARemettre !== null) {
+    ville.ble = Math.min(action.bleARemettre, capaciteDeStockage(ville.carte));
+  }
 
   return { ok: true };
 }
