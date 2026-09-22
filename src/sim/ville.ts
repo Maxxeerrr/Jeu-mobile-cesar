@@ -5,15 +5,34 @@ import {
   TRESOR_DE_DEPART,
 } from '../data/batiments';
 import { TERRAIN_CONSTRUCTIBLE } from '../data/carte';
-import { type Carte, creerCarteDeDepart, estDansLaCarte, lireCase } from './carte';
+import { BLE_DE_DEPART } from '../data/economie';
+import { ANNEE_DE_DEPART, MOIS_DE_DEPART } from '../data/temps';
+import {
+  type Carte,
+  creerCarteDeDepart,
+  estDansLaCarte,
+  etatMaisonNeuve,
+  lireCase,
+} from './carte';
+import { capaciteDeStockage } from './temps';
+
+/** La date du jeu : un mois de 1 à 12, dans une année. */
+export interface DateDuJeu {
+  annee: number;
+  mois: number;
+}
 
 /**
- * L'état de la ville : sa carte et son argent.
- * Les habitants, le blé et la date arriveront aux sessions suivantes.
+ * L'état de la ville : sa carte, son argent, son blé et sa date.
+ * Les habitants ne sont pas rangés ici : ils se comptent à partir des
+ * maisons de la carte (voir `populationTotale` dans maisons.ts).
  */
 export interface Ville {
   readonly carte: Carte;
   tresor: number;
+  /** Blé en réserve dans les greniers de la ville. */
+  ble: number;
+  date: DateDuJeu;
 }
 
 /** Pourquoi une action a été refusée. */
@@ -44,9 +63,22 @@ function refus(raison: RaisonDeRefus): Resultat {
   return { ok: false, raison, message: MESSAGES[raison] };
 }
 
-/** Crée une ville neuve : la carte de départ et le trésor de départ. */
+/**
+ * Crée une ville neuve sur la carte donnée.
+ * Pratique pour les tests et, plus tard, pour la ville de démonstration.
+ */
+export function creerVilleSurCarte(carte: Carte): Ville {
+  return {
+    carte,
+    tresor: TRESOR_DE_DEPART,
+    ble: BLE_DE_DEPART,
+    date: { annee: ANNEE_DE_DEPART, mois: MOIS_DE_DEPART },
+  };
+}
+
+/** Crée une ville neuve : la carte de départ et les valeurs de départ. */
 export function creerVille(): Ville {
-  return { carte: creerCarteDeDepart(), tresor: TRESOR_DE_DEPART };
+  return creerVilleSurCarte(creerCarteDeDepart());
 }
 
 /** Le coût d'un bâtiment, en deniers. */
@@ -101,7 +133,12 @@ export function construire(
     return verdict;
   }
 
-  lireCase(ville.carte, x, y).batiment = batiment;
+  const caseVisee = lireCase(ville.carte, x, y);
+
+  caseVisee.batiment = batiment;
+  // Une parcelle d'habitation démarre vide : elle deviendra une tente
+  // dès qu'elle touchera une route (voir src/sim/maisons.ts).
+  caseVisee.maison = batiment === 'parcelle' ? etatMaisonNeuve() : null;
   ville.tresor -= coutDe(batiment);
 
   return { ok: true };
@@ -135,6 +172,12 @@ export function demolir(ville: Ville, x: number, y: number): Resultat {
   const batiment = caseVisee.batiment!;
 
   caseVisee.batiment = null;
+  caseVisee.maison = null;
+
+  // Le blé disparaît avec son grenier : la ville ne garde que ce que ses
+  // greniers restants peuvent contenir (REGLES.md section 5).
+  ville.ble = Math.min(ville.ble, capaciteDeStockage(ville.carte));
+
   ville.tresor += Math.floor(coutDe(batiment) * PART_REMBOURSEE_A_LA_DEMOLITION);
 
   return { ok: true };

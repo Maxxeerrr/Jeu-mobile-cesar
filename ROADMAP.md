@@ -39,17 +39,17 @@
 - **Hors périmètre :** rayons, évolution, affichage.
 - **Terminé quand :** les tests couvrent chaque cas de refus et chaque mouvement d'argent.
 
-### [ ] S4 — Rayons d'influence
+### [x] S4 — Rayons d'influence
 - **Objectif :** pour chaque maison, calculer quels services la couvrent (eau, nourriture, religion, divertissement) selon les rayons de `REGLES.md` ; recalcul après chaque construction ou destruction.
 - **Hors périmètre :** évolution des maisons, affichage.
 - **Terminé quand :** les tests prouvent qu'une maison pile à la limite du rayon est couverte, et qu'une case plus loin ne l'est pas.
 
-### [ ] S5 — Évolution des maisons et population
+### [x] S5 — Évolution des maisons et population
 - **Objectif :** niveaux tente → maison → villa ; montée si les conditions sont remplies, descente si un service disparaît ; capacité en habitants par niveau.
 - **Hors périmètre :** écoulement du temps (l'évolution est déclenchée par une fonction appelée à la main).
 - **Terminé quand :** les tests couvrent une montée, une descente et le calcul de la population totale.
 
-### [ ] S6 — Temps, impôts, blé
+### [x] S6 — Temps, impôts, blé
 - **Objectif :** un « tick » = un mois ; à chaque tick : production des fermes, stockage au grenier, distribution par les marchés, consommation, impôts, évolution des maisons.
 - **Hors périmètre :** affichage, sauvegarde, horloge en temps réel.
 - **Terminé quand :** un test simule 12 mois sur une petite ville et vérifie trésor, stock de blé et population selon `REGLES.md`.
@@ -123,7 +123,7 @@ Le jeu est complet du début à la fin, toujours en carrés gris. **Dernier mome
 ## Phase 4 — Habillage
 
 ### [ ] S13 — Graphismes
-- **Objectif :** remplacer les carrés par des sprites en vue de dessus (pack libre de droits) ; un visuel par bâtiment et par niveau de maison ; licences notées dans `CREDITS.md`.
+- **Objectif :** remplacer les carrés par des sprites en vue de dessus **générés avec PixelLab** (choix fait avant la S4) ; un visuel par bâtiment et par niveau de maison ; une seule taille de case pour tous les sprites ; outil et licence notés dans `CREDITS.md`.
 - **Hors périmètre :** animations, sons.
 - **Terminé quand :** plus aucun carré de couleur à l'écran.
 
