@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { type IdentifiantBatiment } from '../data/batiments';
 import { BATIMENT_DU_SERVICE, SERVICES, type Service } from '../data/services';
-import { type Carte, CoordonneesHorsCarte, creerCarteDepuisDessin, lireCase } from './carte';
+import { carteDHerbe, poser } from './aide-de-test';
+import { type Carte, CoordonneesHorsCarte, lireCase } from './carte';
 import {
   batimentAProximite,
   couvertureDeLaCase,
@@ -13,18 +13,6 @@ import {
   toucheUneRoute,
 } from './rayons';
 import { construire, creerVille, demolir, type Ville } from './ville';
-
-/** Une carte carrée entièrement en herbe, pratique pour des tests courts. */
-function carteDHerbe(taille: number): Carte {
-  const ligne = '.'.repeat(taille);
-
-  return creerCarteDepuisDessin(Array.from({ length: taille }, () => ligne));
-}
-
-/** Pose un bâtiment sans passer par le trésor : on ne teste ici que la géométrie. */
-function poser(carte: Carte, batiment: IdentifiantBatiment, x: number, y: number): void {
-  lireCase(carte, x, y).batiment = batiment;
-}
 
 /**
  * Le plus grand rayon du jeu vaut 6 : une carte de 24 cases avec le centre

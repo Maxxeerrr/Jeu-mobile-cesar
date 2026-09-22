@@ -36,12 +36,21 @@ Conseil : **tout en 1 × 1 case pour la V1**, c'est beaucoup plus simple à code
 ## 4. Maisons
 | Niveau | Habitants max | Conditions pour y monter |
 |---|---|---|
+| Parcelle vide | 0 | — (une parcelle sans route reste vide) |
 | Tente | 5 | Toucher une route |
 | Maison | 12 | Eau + nourriture |
 | Villa | 25 | Eau + nourriture + religion + divertissement |
 
-- Délai avant de monter d'un niveau : 2 mois avec les conditions remplies
-- Descente : immédiate si une condition disparaît — À DÉCIDER : immédiate ou après un délai ?
+- Les conditions se **cumulent** : une maison a toujours besoin de sa route,
+  une villa a toujours besoin d'eau et de nourriture. *(précisé en S5)*
+- « Toucher une route » se mesure comme les rayons, **en carré** : une route
+  posée en diagonale touche la parcelle. *(précisé en S5)*
+- Délai avant de monter d'un niveau : 2 mois avec les conditions remplies.
+  On monte **un seul niveau à la fois**. *(précisé en S5)*
+- Descente : **immédiate** dès qu'une condition disparaît. La maison retombe
+  directement au niveau qu'elle mérite encore. *(décidé en S5)*
+- Habitants : en V1 une maison est toujours pleine — elle compte autant
+  d'habitants que son maximum. *(précisé en S5)*
 
 ## 5. Économie (par mois)
 - Impôt : 1 denier par habitant

@@ -6,6 +6,24 @@ import {
   SYMBOLE_TERRAIN,
   type Terrain,
 } from '../data/carte';
+import { type NiveauMaison } from '../data/maisons';
+
+/**
+ * L'état d'habitation d'une parcelle : son niveau, et sa patience.
+ * Les deux compteurs servent aux délais de REGLES.md (section 4).
+ */
+export interface EtatMaison {
+  niveau: NiveauMaison;
+  /** Mois de suite où le niveau du dessus est mérité. */
+  moisPrets: number;
+  /** Mois de suite où le niveau actuel n'est plus mérité. */
+  moisEnManque: number;
+}
+
+/** Une parcelle neuve : encore vide, et sans aucun mois d'attente derrière elle. */
+export function etatMaisonNeuve(): EtatMaison {
+  return { niveau: 'vide', moisPrets: 0, moisEnManque: 0 };
+}
 
 /**
  * Une case de la carte.
@@ -14,6 +32,8 @@ export interface Case {
   readonly terrain: Terrain;
   /** Le bâtiment posé sur la case, ou `null` si elle est vide. */
   batiment: IdentifiantBatiment | null;
+  /** L'habitation, sur une parcelle d'habitation seulement ; `null` ailleurs. */
+  maison: EtatMaison | null;
 }
 
 /**
@@ -98,7 +118,7 @@ export function creerCarteDepuisDessin(dessin: readonly string[]): Carte {
         throw new Error(`Symbole inconnu « ${symbole} » dans le dessin de la carte, ligne ${y}.`);
       }
 
-      cases.push({ terrain, batiment: null });
+      cases.push({ terrain, batiment: null, maison: null });
     }
   });
 

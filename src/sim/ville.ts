@@ -5,7 +5,13 @@ import {
   TRESOR_DE_DEPART,
 } from '../data/batiments';
 import { TERRAIN_CONSTRUCTIBLE } from '../data/carte';
-import { type Carte, creerCarteDeDepart, estDansLaCarte, lireCase } from './carte';
+import {
+  type Carte,
+  creerCarteDeDepart,
+  estDansLaCarte,
+  etatMaisonNeuve,
+  lireCase,
+} from './carte';
 
 /**
  * L'état de la ville : sa carte et son argent.
@@ -101,7 +107,12 @@ export function construire(
     return verdict;
   }
 
-  lireCase(ville.carte, x, y).batiment = batiment;
+  const caseVisee = lireCase(ville.carte, x, y);
+
+  caseVisee.batiment = batiment;
+  // Une parcelle d'habitation démarre vide : elle deviendra une tente
+  // dès qu'elle touchera une route (voir src/sim/maisons.ts).
+  caseVisee.maison = batiment === 'parcelle' ? etatMaisonNeuve() : null;
   ville.tresor -= coutDe(batiment);
 
   return { ok: true };
@@ -135,6 +146,7 @@ export function demolir(ville: Ville, x: number, y: number): Resultat {
   const batiment = caseVisee.batiment!;
 
   caseVisee.batiment = null;
+  caseVisee.maison = null;
   ville.tresor += Math.floor(coutDe(batiment) * PART_REMBOURSEE_A_LA_DEMOLITION);
 
   return { ok: true };
