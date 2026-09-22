@@ -21,7 +21,7 @@ construite, les maisons se couvrent en services, montent, descendent, et les
 mois passent avec récolte, impôts et famine.
 
 Le jeu **ne s'affiche toujours pas** : l'affichage commence à la S7. Pour
-l'instant tout se vérifie avec `npm test` (132 tests).
+l'instant tout se vérifie avec `npm test` (135 tests).
 
 ## Ce que la simulation sait faire
 
@@ -39,23 +39,20 @@ Dans `src/sim/` :
 
 ## Questions en attente de ta réponse
 
-### 1. Les détails que j'ai tranchés à ta place — à relire
-Pour ne pas te bloquer pendant que tu n'étais pas là, j'ai écrit dans
-`REGLES.md` quelques précisions qui manquaient. Elles sont toutes marquées
-*(précisé en S5)* ou *(précisé en S6)*. Les quatre qui changent le jeu :
+### 1. Les quatre gros choix : validés ✅
+Les quatre détails que j'avais tranchés à ta place sont maintenant validés par
+toi, et portent la mention *(validé par Max)* dans `REGLES.md` :
 
-1. **Une maison est toujours pleine** : elle compte autant d'habitants que son
-   maximum (pas de remplissage progressif). Sinon il fallait inventer une
-   vitesse d'arrivée des habitants.
-2. **On monte un seul niveau à la fois**, 2 mois par niveau. Une parcelle qui a
-   tout dès le départ met donc 6 mois pour devenir une villa.
-3. **Sans grenier, tout le blé récolté est perdu**, et la capacité est de
-   400 unités **par** grenier.
+1. **Une maison est pleine dès qu'elle atteint son niveau** (5, 12 ou 25).
+2. **On monte un seul niveau à la fois**, 2 mois par niveau.
+3. **Le blé meurt avec son grenier** : démolir un grenier détruit aussitôt le
+   blé qu'il gardait, et sans grenier la récolte est perdue.
 4. **Les marchés distribuent dès qu'il reste du blé** après la récolte du mois.
-   Une ville peut donc manger sa dernière unité sans descendre tout de suite.
 
-Si l'une de ces quatre ne te plaît pas, c'est une session d'ajustement
-(`REGLES.md` + `src/data/` seulement), pas un gros chantier.
+Il reste des détails plus petits, encore marqués *(précisé en S5/S6)* : arrondi
+de la consommation vers le haut, route en diagonale qui compte, conditions des
+niveaux qui se cumulent, ordre des étapes du mois, blé de départ à 0. Ils sont
+listés dans `TODO.md` pour le checkpoint fun n°1.
 
 ### 2. Organisation — Pull Request sur GitHub ?
 Toujours pas de Pull Request ouverte. Tout est poussé sur la branche

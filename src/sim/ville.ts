@@ -14,6 +14,7 @@ import {
   etatMaisonNeuve,
   lireCase,
 } from './carte';
+import { capaciteDeStockage } from './temps';
 
 /** La date du jeu : un mois de 1 à 12, dans une année. */
 export interface DateDuJeu {
@@ -172,6 +173,11 @@ export function demolir(ville: Ville, x: number, y: number): Resultat {
 
   caseVisee.batiment = null;
   caseVisee.maison = null;
+
+  // Le blé disparaît avec son grenier : la ville ne garde que ce que ses
+  // greniers restants peuvent contenir (REGLES.md section 5).
+  ville.ble = Math.min(ville.ble, capaciteDeStockage(ville.carte));
+
   ville.tresor += Math.floor(coutDe(batiment) * PART_REMBOURSEE_A_LA_DEMOLITION);
 
   return { ok: true };

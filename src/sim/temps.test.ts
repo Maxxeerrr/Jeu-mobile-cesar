@@ -14,7 +14,7 @@ import {
   passerUnMois,
   recolteDuMois,
 } from './temps';
-import { creerVille, creerVilleSurCarte, type Ville } from './ville';
+import { creerVille, creerVilleSurCarte, demolir, type Ville } from './ville';
 
 const TAILLE = 24;
 
@@ -134,6 +134,33 @@ describe('le blé', () => {
 
     expect(ville.ble).toBe(CAPACITE_PAR_GRENIER);
     expect(rapport.blePerdu).toBe(PRODUCTION_PAR_FERME - 5);
+  });
+
+  it('disparaît quand on démolit le grenier qui le gardait', () => {
+    const ville = creerVilleSurCarte(carteAvec('ferme', 'grenier'));
+    ville.ble = 100;
+
+    demolir(ville, 1, 0);
+
+    expect(ville.ble).toBe(0);
+  });
+
+  it('ne garde que ce que les greniers restants peuvent contenir', () => {
+    const ville = creerVilleSurCarte(carteAvec('grenier', 'grenier'));
+    ville.ble = CAPACITE_PAR_GRENIER + 100;
+
+    demolir(ville, 1, 0);
+
+    expect(ville.ble).toBe(CAPACITE_PAR_GRENIER);
+  });
+
+  it('ne bouge pas quand on démolit autre chose qu’un grenier', () => {
+    const ville = creerVilleSurCarte(carteAvec('ferme', 'grenier'));
+    ville.ble = 100;
+
+    demolir(ville, 0, 0);
+
+    expect(ville.ble).toBe(100);
   });
 
   it('se remplit mois après mois quand personne ne mange', () => {
