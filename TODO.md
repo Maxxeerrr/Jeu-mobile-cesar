@@ -8,3 +8,7 @@
 - Idée : des évènements aléatoires en cours de partie. **Hors V1** — la ROADMAP
   range déjà « incendies et effondrements » dans l'après-V1. À rediscuter une
   fois la V1 finie et jouable. (décidé en S1)
+- Les lignes marquées *(précisé en S5)* et *(précisé en S6)* dans `REGLES.md`
+  sont des détails que j'ai tranchés à ta place pour ne pas te bloquer
+  (arrondi de la consommation, blé perdu sans grenier, maison toujours pleine…).
+  À relire calmement au checkpoint fun n°1. (repéré en S6)

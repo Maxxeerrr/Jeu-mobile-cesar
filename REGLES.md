@@ -13,6 +13,7 @@
 ## 2. Départ
 - Trésor de départ : 3 000 deniers
 - Date de départ : an 1, mois 1
+- Blé en réserve au départ : 0 *(précisé en S6)*
 
 ## 3. Bâtiments
 Conseil : **tout en 1 × 1 case pour la V1**, c'est beaucoup plus simple à coder.
@@ -58,6 +59,17 @@ Conseil : **tout en 1 × 1 case pour la V1**, c'est beaucoup plus simple à code
 - Capacité du grenier : 400 unités
 - Consommation : 1 unité de blé pour 10 habitants
 - Sans nourriture : les maisons perdent la condition « nourriture » (donc descendent)
+- Ordre des étapes d'un mois : récolte des fermes → stockage au grenier →
+  distribution des marchés → consommation → impôts → évolution des maisons.
+  *(précisé en S6)*
+- Capacité de stockage de la ville : 400 unités **par grenier**. Le blé récolté
+  au-delà est perdu, et sans grenier tout le blé est perdu. *(précisé en S6)*
+- « Le grenier n'est pas vide » se juge juste après la récolte du mois, avant la
+  consommation : les marchés distribuent donc dès qu'il reste du blé.
+  *(précisé en S6)*
+- La consommation est arrondie à l'unité supérieure : 12 habitants mangent
+  2 unités. Si le stock ne suffit pas, la ville mange ce qu'elle a et le
+  grenier tombe à zéro. *(précisé en S6)*
 
 ## 6. Temps
 - 1 tick = 1 mois

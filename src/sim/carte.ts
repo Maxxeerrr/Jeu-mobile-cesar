@@ -85,6 +85,19 @@ export function lireCase(carte: Carte, x: number, y: number): Case {
   return carte.cases[y * carte.largeur + x]!;
 }
 
+/** Compte les bâtiments de ce type posés sur la carte. */
+export function compterBatiments(carte: Carte, batiment: IdentifiantBatiment): number {
+  let total = 0;
+
+  for (const caseCourante of carte.cases) {
+    if (caseCourante.batiment === batiment) {
+      total += 1;
+    }
+  }
+
+  return total;
+}
+
 /** Renvoie le terrain de la case (x, y). */
 export function lireTerrain(carte: Carte, x: number, y: number): Terrain {
   return lireCase(carte, x, y).terrain;

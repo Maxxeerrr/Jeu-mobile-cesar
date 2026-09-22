@@ -49,7 +49,7 @@
 - **Hors périmètre :** écoulement du temps (l'évolution est déclenchée par une fonction appelée à la main).
 - **Terminé quand :** les tests couvrent une montée, une descente et le calcul de la population totale.
 
-### [ ] S6 — Temps, impôts, blé
+### [x] S6 — Temps, impôts, blé
 - **Objectif :** un « tick » = un mois ; à chaque tick : production des fermes, stockage au grenier, distribution par les marchés, consommation, impôts, évolution des maisons.
 - **Hors périmètre :** affichage, sauvegarde, horloge en temps réel.
 - **Terminé quand :** un test simule 12 mois sur une petite ville et vérifie trésor, stock de blé et population selon `REGLES.md`.
@@ -123,7 +123,7 @@ Le jeu est complet du début à la fin, toujours en carrés gris. **Dernier mome
 ## Phase 4 — Habillage
 
 ### [ ] S13 — Graphismes
-- **Objectif :** remplacer les carrés par des sprites en vue de dessus (pack libre de droits) ; un visuel par bâtiment et par niveau de maison ; licences notées dans `CREDITS.md`.
+- **Objectif :** remplacer les carrés par des sprites en vue de dessus **générés avec PixelLab** (choix fait avant la S4) ; un visuel par bâtiment et par niveau de maison ; une seule taille de case pour tous les sprites ; outil et licence notés dans `CREDITS.md`.
 - **Hors périmètre :** animations, sons.
 - **Terminé quand :** plus aucun carré de couleur à l'écran.
 
