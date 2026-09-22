@@ -10,8 +10,8 @@ Tout est en français : le code, les tests et les règles.
 
 > 👀 **Le jeu s'affiche depuis la session 7**, en carrés de couleur : une ville
 > de démonstration qui évolue toute seule, un mois toutes les 5 secondes.
-> On ne peut pas encore la déplacer ni construire : c'est pour les sessions
-> 8 et 9.
+> On peut la déplacer au doigt et zoomer en pinçant. Construire arrive à la
+> session 9.
 
 ## Avancement
 
@@ -22,8 +22,8 @@ Tout est en français : le code, les tests et les règles.
 - [x] **S5** — Évolution des maisons et population
 - [x] **S6** — Temps, impôts, blé
 - [x] **S7** — Afficher la grille et faire tourner le temps
-- [ ] **S8** — Caméra (déplacer et zoomer au doigt) ← prochaine
-- [ ] S9 — Poser un bâtiment au doigt
+- [x] **S8** — Caméra (déplacer et zoomer au doigt)
+- [ ] **S9** — Poser un bâtiment au doigt ← prochaine
 - [ ] S10 à S12 — Interface, sauvegarde, victoire et défaite
 - [ ] S13 à S15 — Graphismes, sons, écran titre
 - [ ] S16 — Application Android

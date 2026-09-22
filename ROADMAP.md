@@ -63,7 +63,7 @@
 - **Hors périmètre :** caméra, construction au doigt, boutons de vitesse.
 - **Terminé quand :** la ville de test s'affiche sur PC et sur le téléphone, et on voit les maisons évoluer au fil des mois.
 
-### [ ] S8 — Caméra
+### [x] S8 — Caméra
 - **Objectif :** déplacer la carte au doigt et à la souris, zoomer en pinçant et à la molette ; limites de zoom et de bord de carte.
 - **Hors périmètre :** construction.
 - **Terminé quand :** la navigation est fluide sur le téléphone, sans jamais perdre la carte hors de l'écran.
