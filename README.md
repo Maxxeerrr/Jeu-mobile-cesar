@@ -8,9 +8,10 @@ nourriture, et les habitations montent en niveau. Objectif d'une partie :
 Projet solo, construit session par session en suivant [`ROADMAP.md`](ROADMAP.md).
 Tout est en français : le code, les tests et les règles.
 
-> ⚠️ **Le jeu ne s'affiche pas encore.** Les sessions 1 à 6 posent les
-> fondations et toute la logique du jeu. L'écran arrive à la session 7.
-> Pour l'instant, ce qui marche se vérifie avec `npm test`.
+> 👀 **Le jeu s'affiche depuis la session 7**, en carrés de couleur : une ville
+> de démonstration qui évolue toute seule, un mois toutes les 5 secondes.
+> On ne peut pas encore la déplacer ni construire : c'est pour les sessions
+> 8 et 9.
 
 ## Avancement
 
@@ -20,8 +21,9 @@ Tout est en français : le code, les tests et les règles.
 - [x] **S4** — Rayons d'influence
 - [x] **S5** — Évolution des maisons et population
 - [x] **S6** — Temps, impôts, blé
-- [ ] **S7** — Afficher la grille et faire tourner le temps ← prochaine
-- [ ] S8 et S9 — Caméra, construction au doigt
+- [x] **S7** — Afficher la grille et faire tourner le temps
+- [ ] **S8** — Caméra (déplacer et zoomer au doigt) ← prochaine
+- [ ] S9 — Poser un bâtiment au doigt
 - [ ] S10 à S12 — Interface, sauvegarde, victoire et défaite
 - [ ] S13 à S15 — Graphismes, sons, écran titre
 - [ ] S16 — Application Android
@@ -43,6 +45,10 @@ Le terminal affiche deux adresses :
 
 Le jeu se joue à l'horizontale : tenu à la verticale, un message demande de
 tourner le téléphone.
+
+> Si l'antivirus demande une autorisation réseau pour Node au premier
+> `npm run dev`, c'est normal : c'est ce petit serveur local qui permet
+> d'ouvrir le jeu sur le téléphone. Autoriser sur le réseau **privé** suffit.
 
 ## Les commandes
 

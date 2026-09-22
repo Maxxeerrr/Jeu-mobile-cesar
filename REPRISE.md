@@ -1,7 +1,7 @@
 # REPRISE — où on en est, et ce que j'attends de toi
 
 > Fichier à lire en premier quand on reprend le projet.
-> Dernière mise à jour : fin de la session 6.
+> Dernière mise à jour : fin de la session 7.
 
 ## Où on en est
 
@@ -14,14 +14,16 @@
 | S4 — Rayons d'influence | ✅ faite |
 | S5 — Évolution des maisons et population | ✅ faite |
 | S6 — Temps, impôts, blé | ✅ faite |
-| **S7 — Afficher la grille et faire tourner le temps** | ⏭️ **prochaine session** |
+| S7 — Afficher la grille et faire tourner le temps | ✅ faite |
+| **S8 — Caméra (déplacer et zoomer au doigt)** | ⏭️ **prochaine session** |
 
-**La Phase 1 est terminée : tout le cœur du jeu tourne.** Une ville peut être
-construite, les maisons se couvrent en services, montent, descendent, et les
-mois passent avec récolte, impôts et famine.
+**Le jeu s'affiche et tourne tout seul.** `npm run dev` montre une ville de
+démonstration en carrés de couleur : 14 parcelles desservies par tous les
+services, qui deviennent des tentes en 2 mois, des maisons en 4 et des villas
+en 6. Un mois passe toutes les 5 secondes.
 
-Le jeu **ne s'affiche toujours pas** : l'affichage commence à la S7. Pour
-l'instant tout se vérifie avec `npm test` (135 tests).
+Ce qu'on ne peut pas encore faire : déplacer la carte (S8), construire au
+doigt (S9), changer la vitesse (S10). 141 tests couvrent la simulation.
 
 ## Ce que la simulation sait faire
 
@@ -36,6 +38,20 @@ Dans `src/sim/` :
 - `temps.ts` — `passerUnMois(ville)` : récolte → grenier → marchés →
   consommation → impôts → évolution → mois suivant. Chaque mois rend un petit
   rapport (récolte, blé perdu, blé manquant, impôts) que l'affichage pourra lire.
+- `demonstration.ts` — la ville de démonstration affichée au lancement.
+
+Dans `src/game/` : `SceneVille.ts` dessine tout ça. Elle ne décide rien, elle
+lit la simulation. Les couleurs et les lettres sont dans `src/data/couleurs.ts`,
+la ville de démonstration se redessine à la main dans
+`src/data/ville-de-demonstration.ts`.
+
+## Lire l'écran
+
+- **Terrains** : vert = herbe, bleu = rivière, gris = rochers.
+- **Bâtiments** : `R` route, `E` puits, `F` ferme, `G` grenier, `M` marché,
+  `T` temple, `S` théâtre (spectacle).
+- **Habitations** : `·` parcelle vide, `t` tente, `m` maison, `V` villa.
+  Plus le carré est clair, plus la maison est montée.
 
 ## Questions en attente de ta réponse
 

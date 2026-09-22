@@ -58,7 +58,7 @@
 
 ## Phase 2 — Affichage et contrôles (`src/game`)
 
-### [ ] S7 — Afficher la grille et faire tourner le temps
+### [x] S7 — Afficher la grille et faire tourner le temps
 - **Objectif :** Phaser dessine la carte en carrés de couleur (une couleur par terrain, un carré coloré + une lettre par bâtiment, une teinte par niveau de maison) ; l'affichage se met à jour quand l'état change. Le temps s'écoule tout seul (durée d'un mois selon `REGLES.md`), avec date, trésor et population en texte brut dans un coin. Au lancement, une ville de test préremplie.
 - **Hors périmètre :** caméra, construction au doigt, boutons de vitesse.
 - **Terminé quand :** la ville de test s'affiche sur PC et sur le téléphone, et on voit les maisons évoluer au fil des mois.
