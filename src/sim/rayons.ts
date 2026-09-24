@@ -30,11 +30,25 @@ export function estDansLeRayon(
 }
 
 /**
- * Un marché ne nourrit personne si le grenier de la ville est vide
- * (REGLES.md, section 3). Les autres services n'ont pas de condition de ce type.
+ * Les marchés peuvent-ils distribuer ? Un marché ne nourrit personne si le
+ * grenier de la ville est vide (REGLES.md, section 3).
+ *
+ * C'est un paramètre, et non une lecture directe du stock, parce que le
+ * moment compte : pendant un mois, REGLES.md juge le grenier **juste après la
+ * récolte**, avant que la ville mange. `passerUnMois` fournit donc sa propre
+ * réponse ; partout ailleurs, on regarde le stock du moment.
  */
-function leServiceEstApprovisionne(ville: Ville, service: Service): boolean {
-  return service !== SERVICE_NOURRITURE || ville.ble > 0;
+export interface Approvisionnement {
+  readonly marchesApprovisionnes: boolean;
+}
+
+/** L'approvisionnement d'après le stock actuel du grenier. */
+export function approvisionnementActuel(ville: Ville): Approvisionnement {
+  return { marchesApprovisionnes: ville.ble > 0 };
+}
+
+function leServiceEstApprovisionne(service: Service, approvisionnement: Approvisionnement): boolean {
+  return service !== SERVICE_NOURRITURE || approvisionnement.marchesApprovisionnes;
 }
 
 /** Une couverture où rien n'est fourni. */
@@ -60,7 +74,12 @@ function aucunService(): Couverture {
  * **son** rayon qui compte, pas celui du service. Deux bâtiments peuvent donc
  * fournir la même chose de plus ou moins loin, comme le puits et la fontaine.
  */
-export function servicesQuiCouvrent(ville: Ville, x: number, y: number): Couverture {
+export function servicesQuiCouvrent(
+  ville: Ville,
+  x: number,
+  y: number,
+  approvisionnement: Approvisionnement = approvisionnementActuel(ville),
+): Couverture {
   const couverture = aucunService();
 
   if (!estDansLaCarte(ville.carte, x, y)) {
@@ -83,7 +102,7 @@ export function servicesQuiCouvrent(ville: Ville, x: number, y: number): Couvert
         continue;
       }
 
-      if (estDansLeRayon(xB, yB, x, y, rayon) && leServiceEstApprovisionne(ville, service)) {
+      if (estDansLeRayon(xB, yB, x, y, rayon) && leServiceEstApprovisionne(service, approvisionnement)) {
         couverture[service] = true;
       }
     }

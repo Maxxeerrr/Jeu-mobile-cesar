@@ -331,3 +331,101 @@ describe('défaire la dernière action', () => {
     expect(lireCase(ville.carte, herbe.x, herbe.y).maison!.niveau).toBe('villa');
   });
 });
+
+describe('le blé meurt avec son grenier (REGLES.md, section 5)', () => {
+  /** Des cases d'herbe libres, dans l'ordre de la carte. */
+  function casesDHerbe(nombre: number): Array<{ x: number; y: number }> {
+    return ville.carte.cases
+      .map((c, i) => ({ c, x: i % ville.carte.largeur, y: Math.floor(i / ville.carte.largeur) }))
+      .filter(({ c }) => c.terrain === 'herbe' && c.batiment === null)
+      .slice(0, nombre);
+  }
+
+  it('démolir le seul grenier détruit tout le blé', () => {
+    const [g] = casesDHerbe(1);
+
+    construire(ville, 'grenier', g!.x, g!.y);
+    ville.ble = 300;
+
+    demolir(ville, g!.x, g!.y);
+
+    expect(ville.ble).toBe(0);
+  });
+
+  it('avec deux greniers, on ne garde que ce que le dernier peut contenir', () => {
+    const [g1, g2] = casesDHerbe(2);
+
+    construire(ville, 'grenier', g1!.x, g1!.y);
+    construire(ville, 'grenier', g2!.x, g2!.y);
+    ville.ble = 700;
+
+    demolir(ville, g1!.x, g1!.y);
+
+    expect(ville.ble).toBe(400);
+  });
+
+  it('si le blé tient dans les greniers restants, rien n’est perdu', () => {
+    const [g1, g2] = casesDHerbe(2);
+
+    construire(ville, 'grenier', g1!.x, g1!.y);
+    construire(ville, 'grenier', g2!.x, g2!.y);
+    ville.ble = 250;
+
+    demolir(ville, g1!.x, g1!.y);
+
+    expect(ville.ble).toBe(250);
+  });
+
+  it('démolir autre chose qu’un grenier ne touche pas au blé', () => {
+    const [g, t] = casesDHerbe(2);
+
+    construire(ville, 'grenier', g!.x, g!.y);
+    construire(ville, 'temple', t!.x, t!.y);
+    ville.ble = 300;
+
+    demolir(ville, t!.x, t!.y);
+
+    expect(ville.ble).toBe(300);
+  });
+
+  it('↩ Retour rend le grenier ET le blé qu’il gardait', () => {
+    const [g] = casesDHerbe(1);
+
+    construire(ville, 'grenier', g!.x, g!.y);
+    ville.ble = 300;
+    demolir(ville, g!.x, g!.y);
+    expect(ville.ble).toBe(0);
+
+    annulerLaDerniereAction(ville);
+
+    expect(lireCase(ville.carte, g!.x, g!.y).batiment).toBe('grenier');
+    expect(ville.ble).toBe(300);
+  });
+});
+
+describe('↩ Retour après que des mois ont passé', () => {
+  it('rend le prix du bâtiment sans effacer les impôts gagnés depuis', () => {
+    // Défaut trouvé en fusionnant main : le trésor était remis à sa valeur
+    // d'avant l'action, ce qui effaçait tous les revenus des mois écoulés.
+    construire(ville, 'route', herbe.x, herbe.y);
+    const apresRoute = ville.tresor;
+
+    // Des mois passent et rapportent 120 deniers.
+    ville.tresor += 120;
+
+    annulerLaDerniereAction(ville);
+
+    expect(ville.tresor).toBe(apresRoute + 120 + 5);
+  });
+
+  it('défaire une démolition ne reprend rien : démolir n’avait rien rendu', () => {
+    construire(ville, 'temple', herbe.x, herbe.y);
+    demolir(ville, herbe.x, herbe.y);
+    ville.tresor += 50;
+    const avantRetour = ville.tresor;
+
+    annulerLaDerniereAction(ville);
+
+    expect(ville.tresor).toBe(avantRetour);
+  });
+});

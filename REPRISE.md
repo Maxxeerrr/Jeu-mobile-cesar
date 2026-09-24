@@ -86,9 +86,28 @@ même les maisons hors de portée d'un marché.
 | Lettres sur les carrés | E eau · M marché · T temple · D théâtre · F ferme · G grenier · 1·2·3 niveau d'habitation |
 | Barre de boutons | La caméra s'arrête au-dessus : la carte ne passe jamais sous les boutons |
 
-### Décision reprise de la session parallèle
+### Fusion avec la session parallèle (PR #3)
 
-- Les graphismes de la session 13 seront **générés avec PixelLab** (ton choix).
+Une autre session avait codé S4 à S6 de son côté, et elle a été fusionnée
+dans `main`. Les deux versions ont été réconciliées : le code de cette branche
+est gardé (tout S7 à S9 repose dessus), et **tes décisions validées là-bas ont
+été reprises** :
+
+- **Le blé meurt avec son grenier** : démolir un grenier détruit le blé qu'il
+  gardait ; la ville ne garde que ce que ses greniers restants contiennent.
+- **Les marchés distribuent juste après la récolte**, avant le repas : la
+  ville qui mange sa dernière unité ce mois-ci a quand même été nourrie ;
+  la famine ne frappe que le mois suivant.
+- Les graphismes de la session 13 seront **générés avec PixelLab**.
+
+Un seul point se contredisait : l'autre session comptait une route posée **en
+diagonale** comme touchant la parcelle ; ici, tu as validé **les quatre côtés
+seulement**. C'est ta validation qui a été gardée — dis-le si c'est l'inverse.
+
+En fusionnant, j'ai trouvé et corrigé un défaut de « ↩ Retour » : défaire une
+action après plusieurs mois remettait le trésor à son ancienne valeur, ce qui
+**effaçait tous les impôts gagnés entre-temps**. Il rend maintenant seulement
+le prix du bâtiment.
 
 ### Questions encore ouvertes
 

@@ -1,17 +1,12 @@
+import { BATIMENT_FERME } from '../data/batiments';
 import {
-  BATIMENT_FERME,
-  BATIMENT_GRENIER,
-  type IdentifiantBatiment,
-} from '../data/batiments';
-import {
-  CAPACITE_DUN_GRENIER,
   HABITANTS_NOURRIS_PAR_UNITE,
   IMPOT_PAR_HABITANT,
   PRODUCTION_DUNE_FERME,
 } from '../data/economie';
 import { MOIS_PAR_AN } from '../data/temps';
 import { fairEvoluerLesMaisons, population } from './maisons';
-import { type Ville } from './ville';
+import { capaciteDeStockage, compterBatiments, type Ville } from './ville';
 
 /**
  * Ce qui s'est passé pendant le mois écoulé.
@@ -23,20 +18,12 @@ export interface RapportDuMois {
   readonly bleStocke: number;
   /** Blé produit mais jeté faute de place dans les greniers. */
   readonly blePerdu: number;
+  /** Les marchés ont-ils pu distribuer ce mois-ci ? */
+  readonly nourritureDistribuee: boolean;
   readonly bleConsomme: number;
   /** Ce qu'il aurait fallu en plus pour nourrir tout le monde. */
   readonly bleManquant: number;
   readonly impots: number;
-}
-
-/** Compte les bâtiments d'un type donné. */
-export function compterBatiments(ville: Ville, batiment: IdentifiantBatiment): number {
-  return ville.carte.cases.filter((c) => c.batiment === batiment).length;
-}
-
-/** Ce que la ville peut stocker en tout, d'après ses greniers. */
-export function capaciteDeStockage(ville: Ville): number {
-  return compterBatiments(ville, BATIMENT_GRENIER) * CAPACITE_DUN_GRENIER;
 }
 
 /** Ce que les fermes produisent en un mois. */
@@ -56,14 +43,18 @@ export function consommationDuMois(ville: Ville): number {
 }
 
 /**
- * Fait passer **un mois** à la ville, dans cet ordre :
+ * Fait passer **un mois** à la ville, dans l'ordre de REGLES.md (section 5) :
  *
- * 1. les fermes produisent, et le blé entre au grenier (le surplus est perdu) ;
- * 2. les habitants mangent ;
- * 3. l'impôt rentre ;
- * 4. les habitations évoluent — c'est donc le blé d'**après** le repas qui
- *    décide si les marchés nourrissent encore ;
- * 5. la date avance.
+ * 1. les fermes récoltent, et le blé entre au grenier (le surplus est perdu) ;
+ * 2. les marchés distribuent s'il reste du blé — jugé **maintenant**, juste
+ *    après la récolte ;
+ * 3. les habitants mangent ;
+ * 4. l'impôt rentre ;
+ * 5. les habitations évoluent, en sachant si les marchés ont distribué ;
+ * 6. la date avance.
+ *
+ * Conséquence voulue : la ville qui mange ses dernières unités ce mois-ci a
+ * quand même été nourrie ce mois-ci. La famine ne frappe que le mois suivant.
  */
 export function passerUnMois(ville: Ville): RapportDuMois {
   const habitants = population(ville);
@@ -73,6 +64,8 @@ export function passerUnMois(ville: Ville): RapportDuMois {
   const bleStocke = Math.min(bleProduit, place);
 
   ville.ble += bleStocke;
+
+  const nourritureDistribuee = ville.ble > 0;
 
   // On repart du même nombre d'habitants que l'impôt : le rapport du mois
   // serait incohérent si les deux comptaient la ville à deux moments.
@@ -85,7 +78,7 @@ export function passerUnMois(ville: Ville): RapportDuMois {
 
   ville.tresor += impots;
 
-  fairEvoluerLesMaisons(ville);
+  fairEvoluerLesMaisons(ville, { marchesApprovisionnes: nourritureDistribuee });
   avancerLaDate(ville);
 
   return {
@@ -93,6 +86,7 @@ export function passerUnMois(ville: Ville): RapportDuMois {
     bleProduit,
     bleStocke,
     blePerdu: bleProduit - bleStocke,
+    nourritureDistribuee,
     bleConsomme,
     bleManquant: voulu - bleConsomme,
     impots,

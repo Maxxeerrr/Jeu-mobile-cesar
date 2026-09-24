@@ -7,15 +7,13 @@ import { lireCase } from './carte';
 import { population } from './maisons';
 import {
   avancerLaDate,
-  capaciteDeStockage,
-  compterBatiments,
   consommationDuMois,
   consommationPour,
   moisEcoules,
   passerUnMois,
   productionDuMois,
 } from './temps';
-import { construire, demolir, type Ville } from './ville';
+import { capaciteDeStockage, compterBatiments, construire, demolir, type Ville } from './ville';
 
 let ville: Ville;
 
@@ -183,11 +181,19 @@ describe('la famine fait redescendre les maisons', () => {
     expect(lireCase(ville.carte, C, C).maison!.niveau).toBe('maison');
     expect(ville.ble).toBe(8);
 
-    // Les 12 habitants mangent 2 unités par mois : le grenier se vide en 4 mois,
-    // et le marché cesse aussitôt de nourrir.
+    // Les 12 habitants mangent 2 unités par mois : au bout de 4 mois, ils
+    // viennent de manger les 2 dernières unités.
     passerDesMois(4);
 
     expect(ville.ble).toBe(0);
+    // Mais ce mois-là, les marchés ont distribué juste après la récolte, avant
+    // le repas (REGLES.md, section 5) : la maison a été nourrie et tient.
+    expect(lireCase(ville.carte, C, C).maison!.niveau).toBe('maison');
+
+    // Le mois suivant, le grenier est vide dès la récolte : c'est la famine.
+    const rapport = passerUnMois(ville);
+
+    expect(rapport.nourritureDistribuee).toBe(false);
     expect(lireCase(ville.carte, C, C).maison!.niveau).toBe('tente');
   });
 });
@@ -297,5 +303,45 @@ describe('cohérence du rapport du mois', () => {
     const rapport = passerUnMois(ville);
 
     expect(rapport.bleStocke + rapport.blePerdu).toBe(rapport.bleProduit);
+  });
+});
+
+describe('les marchés distribuent juste après la récolte (REGLES.md, section 5)', () => {
+  beforeEach(() => {
+    construire(ville, 'route', C, C - 1);
+    construire(ville, 'parcelle', C, C);
+    construire(ville, 'puits', C + 1, C);
+    construire(ville, 'marche', C + 2, C);
+    lireCase(ville.carte, C, C).maison!.niveau = 'maison';
+  });
+
+  it('la récolte du mois suffit à nourrir, même si le grenier était vide avant', () => {
+    construire(ville, 'ferme', C + 3, C);
+    construire(ville, 'grenier', C + 4, C);
+    ville.ble = 0;
+
+    const rapport = passerUnMois(ville);
+
+    expect(rapport.nourritureDistribuee).toBe(true);
+    expect(lireCase(ville.carte, C, C).maison!.niveau).toBe('maison');
+  });
+
+  it('le mois où l’on mange la dernière unité, la maison tient encore', () => {
+    ville.ble = 2; // pile ce que mangent 12 habitants
+
+    const rapport = passerUnMois(ville);
+
+    expect(ville.ble).toBe(0);
+    expect(rapport.nourritureDistribuee).toBe(true);
+    expect(lireCase(ville.carte, C, C).maison!.niveau).toBe('maison');
+  });
+
+  it('grenier vide dès la récolte : pas de distribution, la maison redescend', () => {
+    ville.ble = 0;
+
+    const rapport = passerUnMois(ville);
+
+    expect(rapport.nourritureDistribuee).toBe(false);
+    expect(lireCase(ville.carte, C, C).maison!.niveau).toBe('tente');
   });
 });

@@ -11,7 +11,7 @@ import {
 } from '../data/maisons';
 import { type Service } from '../data/services';
 import { type EtatMaison, estDansLaCarte, lireCase } from './carte';
-import { servicesQuiCouvrent } from './rayons';
+import { type Approvisionnement, approvisionnementActuel, servicesQuiCouvrent } from './rayons';
 import { type Ville } from './ville';
 
 /** Une habitation et l'endroit où elle se trouve. */
@@ -61,8 +61,13 @@ export function toucheUneRoute(ville: Ville, x: number, y: number): boolean {
  * On part du haut de l'échelle et on descend jusqu'à trouver un niveau dont
  * toutes les conditions sont réunies.
  */
-export function niveauAtteignable(ville: Ville, x: number, y: number): NiveauMaison {
-  const couverture = servicesQuiCouvrent(ville, x, y);
+export function niveauAtteignable(
+  ville: Ville,
+  x: number,
+  y: number,
+  approvisionnement: Approvisionnement = approvisionnementActuel(ville),
+): NiveauMaison {
+  const couverture = servicesQuiCouvrent(ville, x, y, approvisionnement);
   const route = toucheUneRoute(ville, x, y);
 
   for (let rang = NIVEAUX_MAISON.length - 1; rang >= 0; rang -= 1) {
@@ -104,9 +109,12 @@ export function maisonsDeLaVille(ville: Ville): MaisonPlacee[] {
  * En session 5 cette fonction s'appelle à la main ; à partir de la session 6
  * elle est appelée par le passage du temps.
  */
-export function fairEvoluerLesMaisons(ville: Ville): void {
+export function fairEvoluerLesMaisons(
+  ville: Ville,
+  approvisionnement: Approvisionnement = approvisionnementActuel(ville),
+): void {
   for (const { x, y, etat } of maisonsDeLaVille(ville)) {
-    const possible = niveauAtteignable(ville, x, y);
+    const possible = niveauAtteignable(ville, x, y, approvisionnement);
     const rangPossible = rangDe(possible);
     const rangActuel = rangDe(etat.niveau);
 
