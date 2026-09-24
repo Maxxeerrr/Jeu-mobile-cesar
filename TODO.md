@@ -14,3 +14,7 @@
 - Les lettres des bâtiments à l'écran sont devenues nombreuses (13 bâtiments).
   La fiche d'information au toucher, prévue en session 10, remplacera
   avantageusement la légende écrite.
+- Il reste dans `REGLES.md` trois petits détails marqués *(précisé en S6)*,
+  tranchés sans te demander : consommation arrondie vers le haut, ordre des
+  étapes du mois, blé de départ à 0. À relire au checkpoint fun n°1. Tout le
+  reste porte la mention *(validé par Max)*.

@@ -86,6 +86,10 @@ même les maisons hors de portée d'un marché.
 | Lettres sur les carrés | E eau · M marché · T temple · D théâtre · F ferme · G grenier · 1·2·3 niveau d'habitation |
 | Barre de boutons | La caméra s'arrête au-dessus : la carte ne passe jamais sous les boutons |
 
+### Décision reprise de la session parallèle
+
+- Les graphismes de la session 13 seront **générés avec PixelLab** (ton choix).
+
 ### Questions encore ouvertes
 
 1. **Les évènements aléatoires.** Rangés dans `TODO.md`, hors V1. À rediscuter

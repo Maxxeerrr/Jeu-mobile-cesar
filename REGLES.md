@@ -13,6 +13,7 @@
 ## 2. Départ
 - Trésor de départ : 3 000 deniers
 - Date de départ : an 1, mois 1
+- Blé en réserve au départ : 0 *(précisé en S6)*
 
 ## 3. Bâtiments
 Conseil : **tout en 1 × 1 case pour la V1**, c'est beaucoup plus simple à coder.
@@ -47,14 +48,22 @@ les précédents, plus ce qui est écrit dans sa ligne.
 
 | Niveau | Habitants max | Ce qu'il faut **en plus** du niveau précédent |
 |---|---|---|
+| Parcelle vide | 0 | — (une parcelle sans route reste vide) |
 | Tente | 5 | Toucher une route |
 | Maison | 12 | Eau + nourriture |
 | Villa | 25 | Religion + divertissement |
 | Domus | 40 | Hygiène |
 | Palais | 60 | Éducation |
 
-- Délai avant de monter d'un niveau : 2 mois avec les conditions remplies
-- Descente : **immédiate** dès qu'une condition disparaît. Aucun sursis.
+- « Toucher une route » : seuls les **quatre côtés** comptent (haut, bas,
+  gauche, droite). Une route posée en diagonale ne touche pas la parcelle.
+  *(validé par Max)*
+- Délai avant de monter d'un niveau : 2 mois avec les conditions remplies.
+  On monte **un seul niveau à la fois**. *(validé par Max)*
+- Descente : **immédiate** dès qu'une condition disparaît. La maison retombe
+  directement au niveau qu'elle mérite encore. Aucun sursis. *(validé par Max)*
+- Habitants : une maison est **pleine dès qu'elle atteint son niveau** — elle
+  compte toujours autant d'habitants que son maximum. *(validé par Max)*
 
 ## 5. Économie (par mois)
 - Impôt : 1 denier par habitant
@@ -62,6 +71,19 @@ les précédents, plus ce qui est écrit dans sa ligne.
 - Capacité du grenier : 400 unités
 - Consommation : 1 unité de blé pour 10 habitants
 - Sans nourriture : les maisons perdent la condition « nourriture » (donc descendent)
+- Ordre des étapes d'un mois : récolte des fermes → stockage au grenier →
+  distribution des marchés → consommation → impôts → évolution des maisons.
+  *(précisé en S6)*
+- Capacité de stockage de la ville : 400 unités **par grenier**. Le blé récolté
+  au-delà est perdu, et sans grenier tout le blé est perdu. *(validé par Max)*
+- Démolir un grenier **détruit aussitôt** le blé qu'il gardait : la ville ne
+  conserve que ce que ses greniers restants peuvent contenir. *(validé par Max)*
+- « Le grenier n'est pas vide » se juge juste après la récolte du mois, avant la
+  consommation : les marchés distribuent donc dès qu'il reste du blé.
+  *(validé par Max)*
+- La consommation est arrondie à l'unité supérieure : 12 habitants mangent
+  2 unités. Si le stock ne suffit pas, la ville mange ce qu'elle a et le
+  grenier tombe à zéro. *(précisé en S6)*
 
 ## 6. Temps
 - 1 tick = 1 mois

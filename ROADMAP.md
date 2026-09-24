@@ -127,7 +127,7 @@ Le jeu est complet du début à la fin, toujours en carrés gris. **Dernier mome
 ## Phase 4 — Habillage
 
 ### [ ] S13 — Graphismes
-- **Objectif :** remplacer les carrés par des sprites en vue de dessus (pack libre de droits) ; un visuel par bâtiment et par niveau de maison ; licences notées dans `CREDITS.md`.
+- **Objectif :** remplacer les carrés par des sprites en vue de dessus **générés avec PixelLab** (choix fait avant la S4) ; un visuel par bâtiment et par niveau de maison ; une seule taille de case pour tous les sprites ; outil et licence notés dans `CREDITS.md`.
 - **Hors périmètre :** animations, sons.
 - **Terminé quand :** plus aucun carré de couleur à l'écran.
 
