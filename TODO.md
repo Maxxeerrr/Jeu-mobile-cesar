@@ -14,3 +14,6 @@
   niveaux qui se cumulent, ordre des étapes du mois, blé de départ à 0.
   À relire calmement au checkpoint fun n°1. Les quatre gros points, eux, sont
   validés — ils portent la mention *(validé par Max)*. (repéré en S6)
+- Sur le téléphone, la carte entière tient dans la hauteur de l'écran : les
+  cases font ~11 pixels et les lettres sont petites. Ça devrait se régler
+  avec le zoom de la caméra (S8) ; à vérifier à ce moment-là. (repéré en S7)
