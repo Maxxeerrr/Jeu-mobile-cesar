@@ -95,6 +95,64 @@ Premier moment où le jeu est jouable : on construit au doigt et les maisons év
 - **Hors périmètre :** graphismes définitifs.
 - **Terminé quand :** une partie se joue entièrement à l'écran, et on comprend seul pourquoi une maison n'évolue pas.
 
+### 🎲 Les trois sessions de défi (ajoutées par Max après S9)
+Sans elles, le jeu n'est que de la construction qui s'améliore : l'argent ne fait
+que monter, le blé est vite réglé, rien d'imprévu n'arrive. Elles se placent
+**après l'interface** (S10), pour que la fiche d'info puisse montrer les
+nouveaux problèmes, et **avant la sauvegarde** (S11), pour que tout soit
+sauvegardé d'un coup.
+- **Avant chaque session : Max écrit les valeurs dans `REGLES.md`** (coûts,
+  seuils, probabilités, rayons). Claude n'invente aucun chiffre ; s'il en
+  manque un, la session ne démarre pas.
+- Une session = une seule des trois. Si une idée ne rentre pas, elle va dans `TODO.md`.
+
+### [ ] S10.1 — Dépenses, famine et révolte
+- **Objectif :**
+  - **Dépenses prévues** : entretien mensuel de chaque bâtiment ; tribut annuel
+    exigé par Rome, avec une date limite et une pénalité si on ne paie pas ;
+    taux d'impôt réglable (plus haut = plus d'argent, mais des habitants mécontents).
+  - Le trésor peut désormais **passer sous zéro** : la défaite « trésor négatif
+    pendant 6 mois » devient enfin possible (voir le bug noté dans `TODO.md`).
+  - **Famine** : après plusieurs mois sans nourriture, des maisons sont abandonnées.
+  - **Mécontentement** de la ville (famine, impôts trop hauts, services
+    manquants) ; au-delà d'un seuil, **révolte** : bâtiments détruits ou impôts non payés.
+  - Tout est visible à l'écran : dépenses du mois, niveau de mécontentement.
+- **Hors périmètre :** évènements aléatoires (S10.2), nuisances et main-d'œuvre (S10.3).
+- **Terminé quand :** les tests couvrent chaque dépense, la famine et la révolte ;
+  en jouant, on peut perdre par manque d'argent et on sent venir la révolte.
+
+### [ ] S10.2 — Imprévus
+- **Objectif :**
+  - **Incendies** : chaque bâtiment a un risque d'incendie. Un puits, une
+    fontaine ou la **rivière** à proximité réduit ce risque. Nouveau bâtiment
+    **poste de vigiles** qui éteint les feux dans son rayon. Un feu non éteint
+    détruit le bâtiment et peut s'étendre aux voisins.
+  - **Crue de la rivière** : les fermes au bord de l'eau produisent plus, mais
+    une crue peut les inonder (choix risque / récompense).
+  - **Mauvaise récolte / sécheresse** : une année où les fermes produisent
+    moins ; les réserves du grenier servent à tenir.
+  - **Épidémie** dans un quartier dense sans thermes.
+  - **Effondrement** des bâtiments trop vieux ou mal entretenus.
+  - Le hasard passe par une seule petite fonction, pour que les tests soient
+    reproductibles.
+  - Chaque imprévu est annoncé à l'écran (message + case mise en évidence).
+- **Hors périmètre :** animations et sons de feu (S14).
+- **Terminé quand :** les tests couvrent chaque imprévu avec un hasard fixé ;
+  en jouant, on a au moins une fois dû réagir à un incendie ou à une crue.
+
+### [ ] S10.3 — Nuisances et main-d'œuvre
+- **Objectif :**
+  - **Nuisances** : une ferme, un grenier ou un marché trop près d'une
+    habitation l'empêche de monter au-delà d'un certain niveau ; il faut séparer
+    quartiers riches et quartiers de travail.
+  - **Main-d'œuvre** : chaque bâtiment a besoin de travailleurs pour
+    fonctionner ; trop de services pour trop peu d'habitants = services à l'arrêt.
+  - La fiche d'info d'un bâtiment dit pourquoi il ne fonctionne pas ; celle
+    d'une maison dit quelle nuisance la bloque.
+- **Hors périmètre :** walkers, commerce (après la V1).
+- **Terminé quand :** les tests couvrent les nuisances et le manque de
+  travailleurs ; en jouant, on doit réfléchir à où placer les fermes et les marchés.
+
 ---
 
 ## Phase 3 — Le jeu
@@ -105,7 +163,7 @@ Premier moment où le jeu est jouable : on construit au doigt et les maisons év
 - **Terminé quand :** on ferme l'onglet, on rouvre, la ville est identique.
 
 ### [ ] S12 — Scénario, victoire, défaite
-- **Objectif :** objectif et condition de défaite selon `REGLES.md` ; écrans de victoire et de défaite.
+- **Objectif :** objectif et condition de défaite selon `REGLES.md` ; écrans de victoire et de défaite. Revoir l'objectif (500 habitants est devenu trop facile, voir `TODO.md`) et vérifier que chaque défaite est vraiment possible depuis S10.1.
 - **Hors périmètre :** plusieurs scénarios.
 - **Terminé quand :** une partie complète se joue du début à la fin.
 
@@ -150,4 +208,6 @@ Le jeu est complet du début à la fin, toujours en carrés gris. **Dernier mome
 ---
 
 ## Après la V1 — interdit d'y toucher avant
-Vue isométrique · walkers · commerce · dieux · armée · incendies et effondrements · plusieurs scénarios / carrière · publication Play Store
+Vue isométrique · walkers · commerce · dieux · armée · plusieurs scénarios / carrière · publication Play Store
+
+*(Les incendies et effondrements ont été remontés dans la V1, en S10.2, par décision de Max après S9.)*

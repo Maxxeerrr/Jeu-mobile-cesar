@@ -24,7 +24,9 @@ Tout est en français : le code, les tests et les règles.
 - [x] **S8** — Caméra
 - [x] **S9** — Poser un bâtiment au doigt
 - [ ] 🔸 **CHECKPOINT FUN n°1** — à rejouer 20 minutes après l'ajout de contenu
-- [ ] S10 à S12 — Interface, sauvegarde, victoire et défaite
+- [ ] S10 — Interface
+- [ ] S10.1 à S10.3 — Défi : dépenses et révolte, imprévus (incendies, crues…), nuisances
+- [ ] S11 et S12 — Sauvegarde, victoire et défaite
 - [ ] S13 à S15 — Graphismes, sons, écran titre
 - [ ] S16 — Application Android
 
