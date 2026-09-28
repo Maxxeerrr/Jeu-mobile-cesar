@@ -1,143 +1,124 @@
-import { BATIMENTS, type IdentifiantBatiment } from '../data/batiments';
-import {
-  BATIMENT_DU_SERVICE,
-  DISTANCE_POUR_TOUCHER_UNE_ROUTE,
-  SERVICES,
-  type Service,
-} from '../data/services';
-import { type Carte, estDansLaCarte, lireCase } from './carte';
+import { BATIMENTS } from '../data/batiments';
+import { SERVICE_NOURRITURE, type Service, SERVICES } from '../data/services';
+import { estDansLaCarte, lireCase } from './carte';
+import { type Ville } from './ville';
 
 /**
- * Pour une case : quels services l'atteignent.
- * `true` = un bâtiment de ce service est assez près.
+ * Ce que reçoit une case : pour chaque service, oui ou non.
  */
-export type Couverture = Readonly<Record<Service, boolean>>;
+export type Couverture = Record<Service, boolean>;
 
-/** Une parcelle d'habitation, avec tout ce que la carte lui apporte. */
-export interface ParcelleCouverte {
-  readonly x: number;
-  readonly y: number;
-  readonly couverture: Couverture;
-  readonly toucheUneRoute: boolean;
+/**
+ * Distance entre deux cases, **mesurée en carré** (REGLES.md, section 1) :
+ * une case en diagonale compte pour une seule case.
+ *
+ * Exemple : de (0, 0) à (2, 2), la distance vaut 2, pas 4.
+ */
+export function distanceEnCases(x1: number, y1: number, x2: number, y2: number): number {
+  return Math.max(Math.abs(x1 - x2), Math.abs(y1 - y2));
 }
 
-/**
- * Distance « en carré » entre deux cases (REGLES.md section 1) :
- * on garde le plus grand des deux écarts, donc une case en diagonale
- * compte pour **une seule** case de distance.
- */
-export function distanceEnCarre(ax: number, ay: number, bx: number, by: number): number {
-  return Math.max(Math.abs(ax - bx), Math.abs(ay - by));
-}
-
-/**
- * Dit s'il y a au moins un bâtiment de ce type à `distanceMax` cases ou moins
- * de la case (x, y). On regarde le carré autour de la case, en ignorant
- * ce qui tombe en dehors de la carte.
- */
-export function batimentAProximite(
-  carte: Carte,
-  batiment: IdentifiantBatiment,
+/** Dit si la case (x, y) tombe dans le rayon d'un bâtiment posé en (xB, yB). */
+export function estDansLeRayon(
+  xB: number,
+  yB: number,
   x: number,
   y: number,
-  distanceMax: number,
+  rayon: number,
 ): boolean {
-  for (let dy = -distanceMax; dy <= distanceMax; dy += 1) {
-    for (let dx = -distanceMax; dx <= distanceMax; dx += 1) {
-      const vx = x + dx;
-      const vy = y + dy;
-
-      if (!estDansLaCarte(carte, vx, vy)) {
-        continue;
-      }
-
-      if (lireCase(carte, vx, vy).batiment === batiment) {
-        return true;
-      }
-    }
-  }
-
-  return false;
-}
-
-/** Le rayon d'influence du bâtiment qui fournit ce service. */
-export function rayonDuService(service: Service): number {
-  const batiment = BATIMENT_DU_SERVICE[service];
-  const rayon = BATIMENTS[batiment].rayon;
-
-  if (rayon === null) {
-    throw new Error(`Le bâtiment « ${batiment} » n'a pas de rayon dans src/data/batiments.ts.`);
-  }
-
-  return rayon;
-}
-
-/** Dit si ce service atteint la case (x, y). */
-export function serviceCouvreLaCase(
-  carte: Carte,
-  service: Service,
-  x: number,
-  y: number,
-): boolean {
-  return batimentAProximite(carte, BATIMENT_DU_SERVICE[service], x, y, rayonDuService(service));
+  return distanceEnCases(xB, yB, x, y) <= rayon;
 }
 
 /**
- * Les quatre services de la case (x, y).
- * Lève une erreur si les coordonnées sortent de la carte.
+ * Les marchés peuvent-ils distribuer ? Un marché ne nourrit personne si le
+ * grenier de la ville est vide (REGLES.md, section 3).
+ *
+ * C'est un paramètre, et non une lecture directe du stock, parce que le
+ * moment compte : pendant un mois, REGLES.md juge le grenier **juste après la
+ * récolte**, avant que la ville mange. `passerUnMois` fournit donc sa propre
+ * réponse ; partout ailleurs, on regarde le stock du moment.
  */
-export function couvertureDeLaCase(carte: Carte, x: number, y: number): Couverture {
-  lireCase(carte, x, y);
+export interface Approvisionnement {
+  readonly marchesApprovisionnes: boolean;
+}
 
-  const couverture: Record<Service, boolean> = {
-    eau: false,
-    nourriture: false,
-    religion: false,
-    divertissement: false,
-  };
+/** L'approvisionnement d'après le stock actuel du grenier. */
+export function approvisionnementActuel(ville: Ville): Approvisionnement {
+  return { marchesApprovisionnes: ville.ble > 0 };
+}
+
+function leServiceEstApprovisionne(service: Service, approvisionnement: Approvisionnement): boolean {
+  return service !== SERVICE_NOURRITURE || approvisionnement.marchesApprovisionnes;
+}
+
+/** Une couverture où rien n'est fourni. */
+function aucunService(): Couverture {
+  const couverture = {} as Couverture;
 
   for (const service of SERVICES) {
-    couverture[service] = serviceCouvreLaCase(carte, service, x, y);
+    couverture[service] = false;
   }
 
   return couverture;
 }
 
 /**
- * Dit si la case (x, y) touche une route (REGLES.md section 4 :
- * c'est la condition pour qu'une parcelle devienne une tente).
- */
-export function toucheUneRoute(carte: Carte, x: number, y: number): boolean {
-  lireCase(carte, x, y);
-
-  return batimentAProximite(carte, 'route', x, y, DISTANCE_POUR_TOUCHER_UNE_ROUTE);
-}
-
-/**
- * Passe toute la carte en revue et renvoie, pour chaque parcelle d'habitation,
- * ce dont elle dispose.
+ * Les services qui couvrent la case (x, y), calculés à l'instant où on
+ * les demande.
  *
- * La fonction relit la carte à chaque appel : il n'y a donc rien à « mettre à
- * jour » après une construction ou une démolition, le prochain calcul tient
- * compte du changement tout seul.
+ * C'est volontaire : rien n'est mis en mémoire, donc le résultat est
+ * toujours à jour après une construction comme après une démolition.
+ * Il n'y a aucun recalcul à déclencher, donc aucun oubli possible.
+ *
+ * On parcourt toute la carte une fois et on regarde chaque bâtiment : c'est
+ * **son** rayon qui compte, pas celui du service. Deux bâtiments peuvent donc
+ * fournir la même chose de plus ou moins loin, comme le puits et la fontaine.
  */
-export function couverturesDesParcelles(carte: Carte): ParcelleCouverte[] {
-  const parcelles: ParcelleCouverte[] = [];
+export function servicesQuiCouvrent(
+  ville: Ville,
+  x: number,
+  y: number,
+  approvisionnement: Approvisionnement = approvisionnementActuel(ville),
+): Couverture {
+  const couverture = aucunService();
 
-  for (let y = 0; y < carte.hauteur; y += 1) {
-    for (let x = 0; x < carte.largeur; x += 1) {
-      if (lireCase(carte, x, y).batiment !== 'parcelle') {
+  if (!estDansLaCarte(ville.carte, x, y)) {
+    return couverture;
+  }
+
+  const { largeur, hauteur } = ville.carte;
+
+  for (let yB = 0; yB < hauteur; yB += 1) {
+    for (let xB = 0; xB < largeur; xB += 1) {
+      const batiment = lireCase(ville.carte, xB, yB).batiment;
+
+      if (batiment === null) {
         continue;
       }
 
-      parcelles.push({
-        x,
-        y,
-        couverture: couvertureDeLaCase(carte, x, y),
-        toucheUneRoute: toucheUneRoute(carte, x, y),
-      });
+      const { service, rayon } = BATIMENTS[batiment];
+
+      if (service === null || rayon === null || couverture[service]) {
+        continue;
+      }
+
+      if (estDansLeRayon(xB, yB, x, y, rayon) && leServiceEstApprovisionne(service, approvisionnement)) {
+        couverture[service] = true;
+      }
     }
   }
 
-  return parcelles;
+  return couverture;
+}
+
+/** Dit si la case (x, y) reçoit ce service. */
+export function estCouvertPar(ville: Ville, service: Service, x: number, y: number): boolean {
+  return servicesQuiCouvrent(ville, x, y)[service];
+}
+
+/** La liste des services qui manquent à la case (x, y). */
+export function servicesManquants(ville: Ville, x: number, y: number): Service[] {
+  const couverture = servicesQuiCouvrent(ville, x, y);
+
+  return SERVICES.filter((service) => !couverture[service]);
 }

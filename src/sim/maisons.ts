@@ -1,169 +1,149 @@
+import { BATIMENT_ROUTE } from '../data/batiments';
 import {
-  MAISONS,
-  MOIS_AVANT_DE_DESCENDRE,
-  MOIS_AVANT_DE_MONTER,
-  NIVEAUX_MAISON,
+  CONTACT_ROUTE_EN_DIAGONALE,
+  HABITANTS_PAR_NIVEAU,
+  MOIS_POUR_MONTER_DUN_NIVEAU,
   type NiveauMaison,
+  NIVEAU_LE_PLUS_BAS,
+  NIVEAUX_MAISON,
+  ROUTE_EXIGEE,
+  SERVICES_EXIGES,
 } from '../data/maisons';
-import { type Carte, type EtatMaison, etatMaisonNeuve, lireCase } from './carte';
-import { type Couverture, couverturesDesParcelles } from './rayons';
+import { type Service } from '../data/services';
+import { type EtatMaison, estDansLaCarte, lireCase } from './carte';
+import { type Approvisionnement, approvisionnementActuel, servicesQuiCouvrent } from './rayons';
+import { type Ville } from './ville';
 
-/**
- * Ce qui, en dehors de la carte, peut manquer à une maison.
- * En V1 il n'y a qu'un cas : le blé. Un marché voisin ne sert à rien
- * quand les greniers sont vides (REGLES.md section 5).
- */
-export interface ContexteEvolution {
-  readonly nourritureDisponible: boolean;
+/** Une habitation et l'endroit où elle se trouve. */
+export interface MaisonPlacee {
+  readonly x: number;
+  readonly y: number;
+  readonly etat: EtatMaison;
 }
 
-/** Par défaut on suppose qu'il y a du blé : la session 6 dira la vérité. */
-export const CONTEXTE_PAR_DEFAUT: ContexteEvolution = { nourritureDisponible: true };
-
-/** La place du niveau dans la hiérarchie : 0 pour « vide », 3 pour « villa ». */
-export function rangDuNiveau(niveau: NiveauMaison): number {
+/** Le rang d'un niveau dans l'échelle : parcelle 0, tente 1, maison 2, villa 3. */
+function rangDe(niveau: NiveauMaison): number {
   return NIVEAUX_MAISON.indexOf(niveau);
 }
 
-/** Le niveau juste au-dessus, ou `null` si on est déjà au sommet. */
-export function niveauSuivant(niveau: NiveauMaison): NiveauMaison | null {
-  return NIVEAUX_MAISON[rangDuNiveau(niveau) + 1] ?? null;
-}
+/** Les quatre côtés d'une case, et les diagonales si la règle les compte. */
+const COTES: ReadonlyArray<readonly [number, number]> = [
+  [0, -1],
+  [0, 1],
+  [-1, 0],
+  [1, 0],
+];
 
-/** Nombre d'habitants d'un niveau. */
-export function habitantsDe(niveau: NiveauMaison): number {
-  return MAISONS[niveau].habitants;
-}
+const DIAGONALES: ReadonlyArray<readonly [number, number]> = [
+  [-1, -1],
+  [1, -1],
+  [-1, 1],
+  [1, 1],
+];
 
-/**
- * Applique le contexte à la couverture de la carte : sans blé, la nourriture
- * n'arrive pas, même avec un marché à côté.
- */
-export function couvertureEffective(
-  couverture: Couverture,
-  contexte: ContexteEvolution,
-): Couverture {
-  return {
-    ...couverture,
-    nourriture: couverture.nourriture && contexte.nourritureDisponible,
-  };
-}
+/** Dit si la case (x, y) touche une route. */
+export function toucheUneRoute(ville: Ville, x: number, y: number): boolean {
+  const voisins = CONTACT_ROUTE_EN_DIAGONALE ? [...COTES, ...DIAGONALES] : COTES;
 
-/** Dit si une parcelle remplit toutes les conditions de ce niveau. */
-export function conditionsRemplies(
-  niveau: NiveauMaison,
-  couverture: Couverture,
-  toucheUneRoute: boolean,
-): boolean {
-  const definition = MAISONS[niveau];
+  return voisins.some(([dx, dy]) => {
+    const vx = x + dx;
+    const vy = y + dy;
 
-  if (definition.routeObligatoire && !toucheUneRoute) {
-    return false;
-  }
-
-  return definition.services.every((service) => couverture[service]);
+    return (
+      estDansLaCarte(ville.carte, vx, vy) && lireCase(ville.carte, vx, vy).batiment === BATIMENT_ROUTE
+    );
+  });
 }
 
 /**
- * Le meilleur niveau que la parcelle mérite en ce moment.
- * On part du plus haut et on descend jusqu'à trouver un niveau tenable
- * (« vide » n'a aucune condition : on finit toujours par l'atteindre).
+ * Le plus haut niveau que la case (x, y) peut tenir **en ce moment**.
+ *
+ * On part du haut de l'échelle et on descend jusqu'à trouver un niveau dont
+ * toutes les conditions sont réunies.
  */
-export function niveauMerite(couverture: Couverture, toucheUneRoute: boolean): NiveauMaison {
+export function niveauAtteignable(
+  ville: Ville,
+  x: number,
+  y: number,
+  approvisionnement: Approvisionnement = approvisionnementActuel(ville),
+): NiveauMaison {
+  const couverture = servicesQuiCouvrent(ville, x, y, approvisionnement);
+  const route = toucheUneRoute(ville, x, y);
+
   for (let rang = NIVEAUX_MAISON.length - 1; rang >= 0; rang -= 1) {
     const niveau = NIVEAUX_MAISON[rang]!;
 
-    if (conditionsRemplies(niveau, couverture, toucheUneRoute)) {
+    if (ROUTE_EXIGEE[niveau] && !route) {
+      continue;
+    }
+
+    if (SERVICES_EXIGES[niveau].every((service: Service) => couverture[service])) {
       return niveau;
     }
   }
 
-  return 'vide';
+  return NIVEAU_LE_PLUS_BAS;
+}
+
+/** Toutes les habitations de la ville, avec leur position. */
+export function maisonsDeLaVille(ville: Ville): MaisonPlacee[] {
+  const { largeur, cases } = ville.carte;
+  const trouvees: MaisonPlacee[] = [];
+
+  cases.forEach((c, index) => {
+    if (c.maison !== null) {
+      trouvees.push({ x: index % largeur, y: Math.floor(index / largeur), etat: c.maison });
+    }
+  });
+
+  return trouvees;
 }
 
 /**
- * Fait évoluer **une** maison d'un mois. Modifie l'état reçu.
+ * Fait passer **un mois** d'évolution à toutes les habitations.
  *
- * - le niveau du dessus est mérité → on patiente `MOIS_AVANT_DE_MONTER` mois,
- *   puis on monte d'un seul cran ;
- * - le niveau actuel n'est plus mérité → on retombe directement au niveau
- *   mérité, après `MOIS_AVANT_DE_DESCENDRE` mois (0 = tout de suite) ;
- * - pile au bon niveau → les compteurs repartent de zéro.
- */
-export function fairEvoluerUneMaison(
-  etat: EtatMaison,
-  couverture: Couverture,
-  toucheUneRoute: boolean,
-): void {
-  const merite = niveauMerite(couverture, toucheUneRoute);
-  const rangMerite = rangDuNiveau(merite);
-  const rangActuel = rangDuNiveau(etat.niveau);
-
-  if (rangMerite > rangActuel) {
-    etat.moisEnManque = 0;
-    etat.moisPrets += 1;
-
-    if (etat.moisPrets >= MOIS_AVANT_DE_MONTER) {
-      etat.niveau = niveauSuivant(etat.niveau) ?? etat.niveau;
-      etat.moisPrets = 0;
-    }
-
-    return;
-  }
-
-  if (rangMerite < rangActuel) {
-    etat.moisPrets = 0;
-    etat.moisEnManque += 1;
-
-    if (etat.moisEnManque >= MOIS_AVANT_DE_DESCENDRE) {
-      etat.niveau = merite;
-      etat.moisEnManque = 0;
-    }
-
-    return;
-  }
-
-  etat.moisPrets = 0;
-  etat.moisEnManque = 0;
-}
-
-/**
- * Fait passer un mois à toutes les maisons de la carte.
- * Appelée à la main pour l'instant ; la session 6 l'appellera à chaque mois.
+ * - Montée : il faut tenir les conditions 2 mois, et on ne monte que
+ *   d'un seul niveau à la fois.
+ * - Descente : immédiate, et directement au niveau que la case peut tenir.
+ *
+ * En session 5 cette fonction s'appelle à la main ; à partir de la session 6
+ * elle est appelée par le passage du temps.
  */
 export function fairEvoluerLesMaisons(
-  carte: Carte,
-  contexte: ContexteEvolution = CONTEXTE_PAR_DEFAUT,
+  ville: Ville,
+  approvisionnement: Approvisionnement = approvisionnementActuel(ville),
 ): void {
-  for (const parcelle of couverturesDesParcelles(carte)) {
-    const caseParcelle = lireCase(carte, parcelle.x, parcelle.y);
+  for (const { x, y, etat } of maisonsDeLaVille(ville)) {
+    const possible = niveauAtteignable(ville, x, y, approvisionnement);
+    const rangPossible = rangDe(possible);
+    const rangActuel = rangDe(etat.niveau);
 
-    if (caseParcelle.maison === null) {
-      caseParcelle.maison = etatMaisonNeuve();
+    if (rangPossible < rangActuel) {
+      etat.niveau = possible;
+      etat.moisDePatience = 0;
+      continue;
     }
 
-    fairEvoluerUneMaison(
-      caseParcelle.maison,
-      couvertureEffective(parcelle.couverture, contexte),
-      parcelle.toucheUneRoute,
-    );
+    if (rangPossible === rangActuel) {
+      etat.moisDePatience = 0;
+      continue;
+    }
+
+    etat.moisDePatience += 1;
+
+    if (etat.moisDePatience >= MOIS_POUR_MONTER_DUN_NIVEAU) {
+      etat.niveau = NIVEAUX_MAISON[rangActuel + 1]!;
+      etat.moisDePatience = 0;
+    }
   }
 }
 
-/** Le niveau de la maison posée sur la case, ou `null` s'il n'y a pas de maison. */
-export function niveauDeLaCase(carte: Carte, x: number, y: number): NiveauMaison | null {
-  return lireCase(carte, x, y).maison?.niveau ?? null;
+/** Le nombre d'habitants d'une habitation, d'après son niveau. */
+export function habitantsDe(etat: EtatMaison): number {
+  return HABITANTS_PAR_NIVEAU[etat.niveau];
 }
 
-/** Tous les habitants de la ville. */
-export function populationTotale(carte: Carte): number {
-  let total = 0;
-
-  for (const caseCourante of carte.cases) {
-    if (caseCourante.maison !== null) {
-      total += habitantsDe(caseCourante.maison.niveau);
-    }
-  }
-
-  return total;
+/** La population de toute la ville. */
+export function population(ville: Ville): number {
+  return maisonsDeLaVille(ville).reduce((total, { etat }) => total + habitantsDe(etat), 0);
 }

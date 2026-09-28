@@ -1,122 +1,111 @@
+import { BATIMENT_FERME } from '../data/batiments';
 import {
-  CAPACITE_PAR_GRENIER,
-  HABITANTS_PAR_UNITE_DE_BLE,
+  HABITANTS_NOURRIS_PAR_UNITE,
   IMPOT_PAR_HABITANT,
-  PRODUCTION_PAR_FERME,
+  PRODUCTION_DUNE_FERME,
 } from '../data/economie';
 import { MOIS_PAR_AN } from '../data/temps';
-import { type Carte, compterBatiments } from './carte';
-import { fairEvoluerLesMaisons, populationTotale } from './maisons';
-import { type DateDuJeu, type Ville } from './ville';
+import { fairEvoluerLesMaisons, population } from './maisons';
+import { capaciteDeStockage, compterBatiments, type Ville } from './ville';
 
 /**
  * Ce qui s'est passé pendant le mois écoulé.
- * La simulation n'affiche rien : elle raconte, et l'affichage lira ce récit.
+ * Sert aux tests, et servira à l'affichage pour expliquer au joueur.
  */
 export interface RapportDuMois {
-  /** Le mois qui vient de s'écouler. */
-  readonly date: DateDuJeu;
-  /** Habitants au début du mois : ils paient l'impôt et mangent. */
   readonly population: number;
-  /** Blé récolté par les fermes. */
-  readonly recolte: number;
-  /** Blé perdu faute de place dans les greniers. */
+  readonly bleProduit: number;
+  readonly bleStocke: number;
+  /** Blé produit mais jeté faute de place dans les greniers. */
   readonly blePerdu: number;
-  /** Les marchés ont-ils pu distribuer de la nourriture ? */
+  /** Les marchés ont-ils pu distribuer ce mois-ci ? */
   readonly nourritureDistribuee: boolean;
-  /** Blé qu'il fallait manger. */
-  readonly consommation: number;
-  /** Blé qui a manqué à table. */
+  readonly bleConsomme: number;
+  /** Ce qu'il aurait fallu en plus pour nourrir tout le monde. */
   readonly bleManquant: number;
-  /** Deniers rentrés grâce à l'impôt. */
   readonly impots: number;
 }
 
-/** La capacité de stockage de la ville : 400 unités par grenier. */
-export function capaciteDeStockage(carte: Carte): number {
-  return compterBatiments(carte, 'grenier') * CAPACITE_PAR_GRENIER;
+/** Ce que les fermes produisent en un mois. */
+export function productionDuMois(ville: Ville): number {
+  return compterBatiments(ville, BATIMENT_FERME) * PRODUCTION_DUNE_FERME;
 }
 
-/** Le blé récolté en un mois par toutes les fermes. */
-export function recolteDuMois(carte: Carte): number {
-  return compterBatiments(carte, 'ferme') * PRODUCTION_PAR_FERME;
+/** Ce que mangent en un mois un nombre donné d'habitants. */
+export function consommationPour(habitants: number): number {
+  // 1 unité pour 10 habitants : 25 habitants mangent 3 unités, pas 2,5.
+  return Math.ceil(habitants / HABITANTS_NOURRIS_PAR_UNITE);
 }
 
-/** Le blé qu'il faut pour nourrir la ville pendant un mois. */
-export function consommationDuMois(population: number): number {
-  return Math.ceil(population / HABITANTS_PAR_UNITE_DE_BLE);
-}
-
-/** Les deniers que l'impôt rapporte en un mois. */
-export function impotsDuMois(population: number): number {
-  return population * IMPOT_PAR_HABITANT;
-}
-
-/** La date du mois suivant : après le mois 12 vient l'an d'après. */
-export function moisSuivant(date: DateDuJeu): DateDuJeu {
-  if (date.mois >= MOIS_PAR_AN) {
-    return { annee: date.annee + 1, mois: 1 };
-  }
-
-  return { annee: date.annee, mois: date.mois + 1 };
+/** Ce que la ville mange en un mois, d'après sa population. */
+export function consommationDuMois(ville: Ville): number {
+  return consommationPour(population(ville));
 }
 
 /**
- * Fait passer un mois à la ville, dans l'ordre de REGLES.md (section 5) :
- * récolte, stockage, distribution des marchés, consommation, impôts,
- * évolution des maisons, puis changement de date.
+ * Fait passer **un mois** à la ville, dans l'ordre de REGLES.md (section 5) :
+ *
+ * 1. les fermes récoltent, et le blé entre au grenier (le surplus est perdu) ;
+ * 2. les marchés distribuent s'il reste du blé — jugé **maintenant**, juste
+ *    après la récolte ;
+ * 3. les habitants mangent ;
+ * 4. l'impôt rentre ;
+ * 5. les habitations évoluent, en sachant si les marchés ont distribué ;
+ * 6. la date avance.
+ *
+ * Conséquence voulue : la ville qui mange ses dernières unités ce mois-ci a
+ * quand même été nourrie ce mois-ci. La famine ne frappe que le mois suivant.
  */
 export function passerUnMois(ville: Ville): RapportDuMois {
-  const date = ville.date;
-  const population = populationTotale(ville.carte);
+  const habitants = population(ville);
 
-  // 1 et 2. les fermes récoltent, les greniers gardent ce qu'ils peuvent.
-  const recolte = recolteDuMois(ville.carte);
-  const stockVoulu = ville.ble + recolte;
-  const stockGarde = Math.min(stockVoulu, capaciteDeStockage(ville.carte));
-  const blePerdu = stockVoulu - stockGarde;
+  const bleProduit = productionDuMois(ville);
+  const place = Math.max(0, capaciteDeStockage(ville) - ville.ble);
+  const bleStocke = Math.min(bleProduit, place);
 
-  ville.ble = stockGarde;
+  ville.ble += bleStocke;
 
-  // 3. les marchés distribuent, à condition qu'il reste du blé.
   const nourritureDistribuee = ville.ble > 0;
 
-  // 4. la ville mange ce qu'elle peut.
-  const consommation = consommationDuMois(population);
-  const bleMange = Math.min(consommation, ville.ble);
+  // On repart du même nombre d'habitants que l'impôt : le rapport du mois
+  // serait incohérent si les deux comptaient la ville à deux moments.
+  const voulu = consommationPour(habitants);
+  const bleConsomme = Math.min(voulu, ville.ble);
 
-  ville.ble -= bleMange;
+  ville.ble -= bleConsomme;
 
-  // 5. l'impôt rentre.
-  const impots = impotsDuMois(population);
+  const impots = habitants * IMPOT_PAR_HABITANT;
 
   ville.tresor += impots;
 
-  // 6. les maisons évoluent, en sachant si elles ont mangé.
-  fairEvoluerLesMaisons(ville.carte, { nourritureDisponible: nourritureDistribuee });
-
-  // 7. on tourne la page du calendrier.
-  ville.date = moisSuivant(date);
+  fairEvoluerLesMaisons(ville, { marchesApprovisionnes: nourritureDistribuee });
+  avancerLaDate(ville);
 
   return {
-    date,
-    population,
-    recolte,
-    blePerdu,
+    population: habitants,
+    bleProduit,
+    bleStocke,
+    blePerdu: bleProduit - bleStocke,
     nourritureDistribuee,
-    consommation,
-    bleManquant: consommation - bleMange,
+    bleConsomme,
+    bleManquant: voulu - bleConsomme,
     impots,
   };
 }
 
-/** Fait passer plusieurs mois d'affilée, et renvoie un rapport par mois. */
-export function passerDesMois(ville: Ville, nombre: number): RapportDuMois[] {
-  const rapports: RapportDuMois[] = [];
+/** Avance la date d'un mois, en changeant d'année après le douzième. */
+export function avancerLaDate(ville: Ville): void {
+  if (ville.date.mois < MOIS_PAR_AN) {
+    ville.date.mois += 1;
 
-  for (let mois = 0; mois < nombre; mois += 1) {
-    rapports.push(passerUnMois(ville));
+    return;
   }
 
-  return rapports;
+  ville.date.mois = 1;
+  ville.date.an += 1;
+}
+
+/** Le nombre de mois écoulés depuis le début de la partie. */
+export function moisEcoules(ville: Ville, depuis: { an: number; mois: number }): number {
+  return (ville.date.an - depuis.an) * MOIS_PAR_AN + (ville.date.mois - depuis.mois);
 }

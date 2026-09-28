@@ -1,38 +1,59 @@
 import {
+  BATIMENT_GRENIER,
   BATIMENTS,
   type IdentifiantBatiment,
   PART_REMBOURSEE_A_LA_DEMOLITION,
   TRESOR_DE_DEPART,
 } from '../data/batiments';
+import { CAPACITE_DUN_GRENIER } from '../data/economie';
 import { TERRAIN_CONSTRUCTIBLE } from '../data/carte';
-import { BLE_DE_DEPART } from '../data/economie';
-import { ANNEE_DE_DEPART, MOIS_DE_DEPART } from '../data/temps';
-import {
-  type Carte,
-  creerCarteDeDepart,
-  estDansLaCarte,
-  etatMaisonNeuve,
-  lireCase,
-} from './carte';
-import { capaciteDeStockage } from './temps';
+import { AN_DE_DEPART, MOIS_DE_DEPART } from '../data/temps';
+import { BATIMENT_HABITATION, NIVEAU_LE_PLUS_BAS } from '../data/maisons';
+import { type Carte, type Case, creerCarteDeDepart, estDansLaCarte, lireCase } from './carte';
 
-/** La date du jeu : un mois de 1 à 12, dans une année. */
-export interface DateDuJeu {
-  annee: number;
+/**
+ * Ce qu'il faut retenir pour défaire une action.
+ *
+ * Pour la case, on garde une copie de son état d'avant : cela remet le niveau
+ * d'une habitation démolie, ce qu'un simple « reconstruire » perdrait.
+ *
+ * Pour l'argent et le blé, on garde au contraire **ce que l'action a changé**,
+ * pas leur valeur d'avant. Des mois ont pu passer depuis : remettre l'ancien
+ * trésor effacerait tous les impôts gagnés entre-temps.
+ */
+export interface ActionAnnulable {
+  readonly x: number;
+  readonly y: number;
+  readonly caseAvant: Case;
+  /** Ce que l'action a fait gagner (positif) ou coûter (négatif) au trésor. */
+  readonly ecartTresor: number;
+  /** Le blé que l'action a détruit, en démolissant un grenier. */
+  readonly bleDetruit: number;
+}
+
+/** Nombre d'actions qu'on peut défaire d'affilée. */
+export const ACTIONS_ANNULABLES_GARDEES = 50;
+
+/** La date du jeu : un an, un mois. */
+export interface Date {
+  an: number;
   mois: number;
 }
 
 /**
- * L'état de la ville : sa carte, son argent, son blé et sa date.
- * Les habitants ne sont pas rangés ici : ils se comptent à partir des
- * maisons de la carte (voir `populationTotale` dans maisons.ts).
+ * L'état complet de la ville.
+ *
+ * La population n'est pas rangée ici : elle se déduit des habitations,
+ * donc elle ne peut pas être fausse. Voir `population()` dans maisons.ts.
  */
 export interface Ville {
   readonly carte: Carte;
   tresor: number;
-  /** Blé en réserve dans les greniers de la ville. */
+  /** Le blé stocké dans les greniers de la ville. */
   ble: number;
-  date: DateDuJeu;
+  date: Date;
+  /** Les dernières actions, de la plus ancienne à la plus récente. */
+  historique: ActionAnnulable[];
 }
 
 /** Pourquoi une action a été refusée. */
@@ -63,22 +84,15 @@ function refus(raison: RaisonDeRefus): Resultat {
   return { ok: false, raison, message: MESSAGES[raison] };
 }
 
-/**
- * Crée une ville neuve sur la carte donnée.
- * Pratique pour les tests et, plus tard, pour la ville de démonstration.
- */
-export function creerVilleSurCarte(carte: Carte): Ville {
-  return {
-    carte,
-    tresor: TRESOR_DE_DEPART,
-    ble: BLE_DE_DEPART,
-    date: { annee: ANNEE_DE_DEPART, mois: MOIS_DE_DEPART },
-  };
-}
-
-/** Crée une ville neuve : la carte de départ et les valeurs de départ. */
+/** Crée une ville neuve : la carte de départ, le trésor de départ, an 1 mois 1. */
 export function creerVille(): Ville {
-  return creerVilleSurCarte(creerCarteDeDepart());
+  return {
+    carte: creerCarteDeDepart(),
+    tresor: TRESOR_DE_DEPART,
+    ble: 0,
+    date: { an: AN_DE_DEPART, mois: MOIS_DE_DEPART },
+    historique: [],
+  };
 }
 
 /** Le coût d'un bâtiment, en deniers. */
@@ -134,12 +148,16 @@ export function construire(
   }
 
   const caseVisee = lireCase(ville.carte, x, y);
+  const avant = photographier(ville, x, y);
 
   caseVisee.batiment = batiment;
-  // Une parcelle d'habitation démarre vide : elle deviendra une tente
-  // dès qu'elle touchera une route (voir src/sim/maisons.ts).
-  caseVisee.maison = batiment === 'parcelle' ? etatMaisonNeuve() : null;
+  // Une parcelle d'habitation démarre nue : elle deviendra une tente
+  // dès qu'elle touchera une route.
+  caseVisee.maison =
+    batiment === BATIMENT_HABITATION ? { niveau: NIVEAU_LE_PLUS_BAS, moisDePatience: 0 } : null;
   ville.tresor -= coutDe(batiment);
+
+  retenir(ville, avant);
 
   return { ok: true };
 }
@@ -170,15 +188,105 @@ export function demolir(ville: Ville, x: number, y: number): Resultat {
 
   const caseVisee = lireCase(ville.carte, x, y);
   const batiment = caseVisee.batiment!;
+  const avant = photographier(ville, x, y);
 
   caseVisee.batiment = null;
   caseVisee.maison = null;
-
-  // Le blé disparaît avec son grenier : la ville ne garde que ce que ses
-  // greniers restants peuvent contenir (REGLES.md section 5).
-  ville.ble = Math.min(ville.ble, capaciteDeStockage(ville.carte));
-
   ville.tresor += Math.floor(coutDe(batiment) * PART_REMBOURSEE_A_LA_DEMOLITION);
 
+  // Le blé meurt avec son grenier : la ville ne garde que ce que ses greniers
+  // restants peuvent contenir (REGLES.md, section 5). Démolir autre chose ne
+  // touche pas au blé.
+  if (batiment === BATIMENT_GRENIER) {
+    ville.ble = Math.min(ville.ble, capaciteDeStockage(ville));
+  }
+
+  retenir(ville, avant);
+
   return { ok: true };
+}
+
+/** Copie une case, pour pouvoir la remettre telle quelle plus tard. */
+function copierLaCase(caseAcopier: Case): Case {
+  return {
+    terrain: caseAcopier.terrain,
+    batiment: caseAcopier.batiment,
+    maison: caseAcopier.maison === null ? null : { ...caseAcopier.maison },
+  };
+}
+
+/** Ce qu'il faut savoir d'une case et de la ville juste avant une action. */
+interface Photo {
+  readonly x: number;
+  readonly y: number;
+  readonly caseAvant: Case;
+  readonly tresorAvant: number;
+  readonly bleAvant: number;
+}
+
+function photographier(ville: Ville, x: number, y: number): Photo {
+  return {
+    x,
+    y,
+    caseAvant: copierLaCase(lireCase(ville.carte, x, y)),
+    tresorAvant: ville.tresor,
+    bleAvant: ville.ble,
+  };
+}
+
+/** Range l'action dans l'historique, avec ce qu'elle a changé. */
+function retenir(ville: Ville, avant: Photo): void {
+  ville.historique.push({
+    x: avant.x,
+    y: avant.y,
+    caseAvant: avant.caseAvant,
+    ecartTresor: ville.tresor - avant.tresorAvant,
+    bleDetruit: avant.bleAvant - ville.ble,
+  });
+
+  if (ville.historique.length > ACTIONS_ANNULABLES_GARDEES) {
+    ville.historique.shift();
+  }
+}
+
+/** Y a-t-il quelque chose à défaire ? */
+export function peutAnnuler(ville: Ville): boolean {
+  return ville.historique.length > 0;
+}
+
+/**
+ * Défait la dernière construction ou démolition.
+ *
+ * La case redevient ce qu'elle était ; l'argent dépensé est rendu (ou l'argent
+ * gagné repris) ; le blé détruit avec un grenier revient, dans la limite de ce
+ * que les greniers peuvent contenir. Ce qui s'est passé depuis — les impôts
+ * des mois écoulés, par exemple — n'est pas touché.
+ *
+ * Renvoie `false` s'il n'y avait rien à défaire.
+ */
+export function annulerLaDerniereAction(ville: Ville): boolean {
+  const action = ville.historique.pop();
+
+  if (action === undefined) {
+    return false;
+  }
+
+  const caseVisee = lireCase(ville.carte, action.x, action.y);
+
+  caseVisee.batiment = action.caseAvant.batiment;
+  caseVisee.maison = action.caseAvant.maison === null ? null : { ...action.caseAvant.maison };
+  ville.tresor -= action.ecartTresor;
+  ville.ble = Math.min(ville.ble + action.bleDetruit, capaciteDeStockage(ville));
+
+  return true;
+}
+
+/** Compte les bâtiments d'un type donné. */
+export function compterBatiments(ville: Ville, batiment: IdentifiantBatiment): number {
+  return ville.carte.cases.filter((c) => c.batiment === batiment).length;
+}
+
+/** Ce que la ville peut stocker en tout, d'après ses greniers. */
+export function capaciteDeStockage(ville: Ville): number {
+  return compterBatiments(ville, BATIMENT_GRENIER) * CAPACITE_DUN_GRENIER;
 }

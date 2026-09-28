@@ -4,10 +4,13 @@ import { BATIMENTS, type IdentifiantBatiment, TRESOR_DE_DEPART } from '../data/b
 import { type Terrain } from '../data/carte';
 import { lireCase, lireTerrain } from './carte';
 import {
+  ACTIONS_ANNULABLES_GARDEES,
+  annulerLaDerniereAction,
   construire,
   coutDe,
   creerVille,
   demolir,
+  peutAnnuler,
   peutConstruire,
   peutDemolir,
   type Ville,
@@ -55,20 +58,25 @@ describe('coût des bâtiments', () => {
   const couts: Array<[IdentifiantBatiment, number]> = [
     ['route', 5],
     ['parcelle', 10],
-    ['puits', 40],
     ['ferme', 100],
     ['grenier', 150],
     ['marche', 120],
+    ['puits', 40],
+    ['fontaine', 90],
+    ['thermes', 180],
     ['temple', 200],
+    ['grandTemple', 450],
+    ['ecole', 160],
     ['theatre', 250],
+    ['arene', 500],
   ];
 
   it.each(couts)('%s coûte %i deniers', (batiment, cout) => {
     expect(coutDe(batiment)).toBe(cout);
   });
 
-  it('couvre les huit bâtiments de REGLES.md', () => {
-    expect(Object.keys(BATIMENTS)).toHaveLength(8);
+  it('couvre les treize bâtiments de REGLES.md', () => {
+    expect(Object.keys(BATIMENTS)).toHaveLength(13);
   });
 });
 
@@ -226,5 +234,198 @@ describe('peutConstruire et peutDemolir ne changent rien', () => {
 
     expect(verdict.ok).toBe(true);
     expect(lireCase(ville.carte, herbe.x, herbe.y).batiment).toBe('puits');
+  });
+});
+
+describe('défaire la dernière action', () => {
+  it('ne défait rien sur une ville neuve', () => {
+    expect(peutAnnuler(ville)).toBe(false);
+    expect(annulerLaDerniereAction(ville)).toBe(false);
+  });
+
+  it('enlève le bâtiment et rend l’argent', () => {
+    construire(ville, 'temple', herbe.x, herbe.y);
+    expect(ville.tresor).toBe(3000 - 200);
+
+    expect(annulerLaDerniereAction(ville)).toBe(true);
+
+    expect(lireCase(ville.carte, herbe.x, herbe.y).batiment).toBeNull();
+    expect(ville.tresor).toBe(3000);
+  });
+
+  it('remet le bâtiment démoli et reprend l’argent', () => {
+    construire(ville, 'temple', herbe.x, herbe.y);
+    demolir(ville, herbe.x, herbe.y);
+    const tresorApresDemolition = ville.tresor;
+
+    annulerLaDerniereAction(ville);
+
+    expect(lireCase(ville.carte, herbe.x, herbe.y).batiment).toBe('temple');
+    expect(ville.tresor).toBe(tresorApresDemolition);
+  });
+
+  it('remet une habitation démolie à son niveau, pas à zéro', () => {
+    construire(ville, 'parcelle', herbe.x, herbe.y);
+    lireCase(ville.carte, herbe.x, herbe.y).maison!.niveau = 'villa';
+    lireCase(ville.carte, herbe.x, herbe.y).maison!.moisDePatience = 1;
+
+    demolir(ville, herbe.x, herbe.y);
+    annulerLaDerniereAction(ville);
+
+    expect(lireCase(ville.carte, herbe.x, herbe.y).maison).toEqual({
+      niveau: 'villa',
+      moisDePatience: 1,
+    });
+  });
+
+  it('défait plusieurs actions, de la plus récente à la plus ancienne', () => {
+    const a = premiereCase(ville, 'herbe');
+    const autres = ville.carte.cases
+      .map((c, i) => ({ c, x: i % ville.carte.largeur, y: Math.floor(i / ville.carte.largeur) }))
+      .filter(({ c }) => c.terrain === 'herbe')
+      .slice(1, 3);
+
+    construire(ville, 'route', a.x, a.y);
+    construire(ville, 'puits', autres[0]!.x, autres[0]!.y);
+    construire(ville, 'temple', autres[1]!.x, autres[1]!.y);
+
+    annulerLaDerniereAction(ville);
+    expect(lireCase(ville.carte, autres[1]!.x, autres[1]!.y).batiment).toBeNull();
+    expect(lireCase(ville.carte, autres[0]!.x, autres[0]!.y).batiment).toBe('puits');
+
+    annulerLaDerniereAction(ville);
+    annulerLaDerniereAction(ville);
+
+    expect(ville.tresor).toBe(3000);
+    expect(peutAnnuler(ville)).toBe(false);
+  });
+
+  it('ne retient pas une action refusée', () => {
+    const eau = premiereCase(ville, 'eau');
+
+    construire(ville, 'route', eau.x, eau.y);
+
+    expect(peutAnnuler(ville)).toBe(false);
+  });
+
+  it('ne garde que les 50 dernières actions', () => {
+    const cases = ville.carte.cases
+      .map((c, i) => ({ c, x: i % ville.carte.largeur, y: Math.floor(i / ville.carte.largeur) }))
+      .filter(({ c }) => c.terrain === 'herbe')
+      .slice(0, ACTIONS_ANNULABLES_GARDEES + 10);
+
+    for (const { x, y } of cases) {
+      construire(ville, 'route', x, y);
+    }
+
+    expect(ville.historique).toHaveLength(ACTIONS_ANNULABLES_GARDEES);
+  });
+
+  it('la copie gardée est indépendante : modifier la case ne la change pas', () => {
+    construire(ville, 'parcelle', herbe.x, herbe.y);
+    construire(ville, 'route', herbe.x + 1, herbe.y);
+
+    lireCase(ville.carte, herbe.x, herbe.y).maison!.niveau = 'villa';
+    annulerLaDerniereAction(ville); // défait la route
+
+    expect(lireCase(ville.carte, herbe.x, herbe.y).maison!.niveau).toBe('villa');
+  });
+});
+
+describe('le blé meurt avec son grenier (REGLES.md, section 5)', () => {
+  /** Des cases d'herbe libres, dans l'ordre de la carte. */
+  function casesDHerbe(nombre: number): Array<{ x: number; y: number }> {
+    return ville.carte.cases
+      .map((c, i) => ({ c, x: i % ville.carte.largeur, y: Math.floor(i / ville.carte.largeur) }))
+      .filter(({ c }) => c.terrain === 'herbe' && c.batiment === null)
+      .slice(0, nombre);
+  }
+
+  it('démolir le seul grenier détruit tout le blé', () => {
+    const [g] = casesDHerbe(1);
+
+    construire(ville, 'grenier', g!.x, g!.y);
+    ville.ble = 300;
+
+    demolir(ville, g!.x, g!.y);
+
+    expect(ville.ble).toBe(0);
+  });
+
+  it('avec deux greniers, on ne garde que ce que le dernier peut contenir', () => {
+    const [g1, g2] = casesDHerbe(2);
+
+    construire(ville, 'grenier', g1!.x, g1!.y);
+    construire(ville, 'grenier', g2!.x, g2!.y);
+    ville.ble = 700;
+
+    demolir(ville, g1!.x, g1!.y);
+
+    expect(ville.ble).toBe(400);
+  });
+
+  it('si le blé tient dans les greniers restants, rien n’est perdu', () => {
+    const [g1, g2] = casesDHerbe(2);
+
+    construire(ville, 'grenier', g1!.x, g1!.y);
+    construire(ville, 'grenier', g2!.x, g2!.y);
+    ville.ble = 250;
+
+    demolir(ville, g1!.x, g1!.y);
+
+    expect(ville.ble).toBe(250);
+  });
+
+  it('démolir autre chose qu’un grenier ne touche pas au blé', () => {
+    const [g, t] = casesDHerbe(2);
+
+    construire(ville, 'grenier', g!.x, g!.y);
+    construire(ville, 'temple', t!.x, t!.y);
+    ville.ble = 300;
+
+    demolir(ville, t!.x, t!.y);
+
+    expect(ville.ble).toBe(300);
+  });
+
+  it('↩ Retour rend le grenier ET le blé qu’il gardait', () => {
+    const [g] = casesDHerbe(1);
+
+    construire(ville, 'grenier', g!.x, g!.y);
+    ville.ble = 300;
+    demolir(ville, g!.x, g!.y);
+    expect(ville.ble).toBe(0);
+
+    annulerLaDerniereAction(ville);
+
+    expect(lireCase(ville.carte, g!.x, g!.y).batiment).toBe('grenier');
+    expect(ville.ble).toBe(300);
+  });
+});
+
+describe('↩ Retour après que des mois ont passé', () => {
+  it('rend le prix du bâtiment sans effacer les impôts gagnés depuis', () => {
+    // Défaut trouvé en fusionnant main : le trésor était remis à sa valeur
+    // d'avant l'action, ce qui effaçait tous les revenus des mois écoulés.
+    construire(ville, 'route', herbe.x, herbe.y);
+    const apresRoute = ville.tresor;
+
+    // Des mois passent et rapportent 120 deniers.
+    ville.tresor += 120;
+
+    annulerLaDerniereAction(ville);
+
+    expect(ville.tresor).toBe(apresRoute + 120 + 5);
+  });
+
+  it('défaire une démolition ne reprend rien : démolir n’avait rien rendu', () => {
+    construire(ville, 'temple', herbe.x, herbe.y);
+    demolir(ville, herbe.x, herbe.y);
+    ville.tresor += 50;
+    const avantRetour = ville.tresor;
+
+    annulerLaDerniereAction(ville);
+
+    expect(ville.tresor).toBe(avantRetour);
   });
 });

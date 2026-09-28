@@ -1,249 +1,250 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
-import { BATIMENT_DU_SERVICE, SERVICES, type Service } from '../data/services';
-import { carteDHerbe, poser } from './aide-de-test';
-import { type Carte, CoordonneesHorsCarte, lireCase } from './carte';
-import {
-  batimentAProximite,
-  couvertureDeLaCase,
-  couverturesDesParcelles,
-  distanceEnCarre,
-  rayonDuService,
-  serviceCouvreLaCase,
-  toucheUneRoute,
-} from './rayons';
-import { construire, creerVille, demolir, type Ville } from './ville';
+import { BATIMENTS, IDENTIFIANTS_BATIMENTS, type IdentifiantBatiment } from '../data/batiments';
+import { type Service, SERVICES } from '../data/services';
+import { CENTRE_ESSAI as CENTRE, COTE_ESSAI as COTE, villeDEssai } from './aides-de-test';
+import { distanceEnCases, estCouvertPar, servicesManquants, servicesQuiCouvrent } from './rayons';
+import { construire, demolir, type Ville } from './ville';
 
-/**
- * Le plus grand rayon du jeu vaut 6 : une carte de 24 cases avec le centre
- * en (12, 12) laisse toujours de la place pour tester « une case trop loin ».
- */
-const TAILLE = 24;
-const CENTRE = 12;
+let ville: Ville;
 
-describe('distanceEnCarre', () => {
-  it('compte une case en diagonale comme une seule case', () => {
-    expect(distanceEnCarre(0, 0, 3, 3)).toBe(3);
+beforeEach(() => {
+  ville = villeDEssai();
+});
+
+/** Les bâtiments qui fournissent un service, avec leur propre rayon. */
+const FOURNISSEURS: Array<[IdentifiantBatiment, Service, number]> = IDENTIFIANTS_BATIMENTS.flatMap(
+  (id) => {
+    const { service, rayon } = BATIMENTS[id];
+
+    return service !== null && rayon !== null
+      ? [[id, service, rayon] as [IdentifiantBatiment, Service, number]]
+      : [];
+  },
+);
+
+describe('distance mesurée en carré', () => {
+  it('compte 1 pour une case en diagonale', () => {
+    expect(distanceEnCases(0, 0, 1, 1)).toBe(1);
   });
 
-  it('garde le plus grand des deux écarts', () => {
-    expect(distanceEnCarre(10, 10, 14, 11)).toBe(4);
-    expect(distanceEnCarre(10, 10, 11, 14)).toBe(4);
+  it('compte le plus grand des deux écarts, pas leur somme', () => {
+    // En losange cette distance vaudrait 5 ; en carré elle vaut 3.
+    expect(distanceEnCases(0, 0, 3, 2)).toBe(3);
   });
 
-  it('vaut 0 sur la case elle-même, et ne dépend pas du sens', () => {
-    expect(distanceEnCarre(7, 7, 7, 7)).toBe(0);
-    expect(distanceEnCarre(2, 5, 6, 9)).toBe(distanceEnCarre(6, 9, 2, 5));
+  it('vaut 0 sur place, et ne dépend pas du sens', () => {
+    expect(distanceEnCases(4, 9, 4, 9)).toBe(0);
+    expect(distanceEnCases(2, 1, 5, 7)).toBe(distanceEnCases(5, 7, 2, 1));
   });
 });
 
-describe.each(SERVICES)('le service « %s »', (service: Service) => {
-  const rayon = rayonDuService(service);
-  const batiment = BATIMENT_DU_SERVICE[service];
-
-  function carteAvecLeBatiment(): Carte {
-    const carte = carteDHerbe(TAILLE);
-    poser(carte, batiment, CENTRE, CENTRE);
-
-    return carte;
-  }
-
-  it(`couvre une case pile à ${rayon} cases (la limite est comprise)`, () => {
-    expect(serviceCouvreLaCase(carteAvecLeBatiment(), service, CENTRE + rayon, CENTRE)).toBe(true);
+describe.each(FOURNISSEURS)('%s (fournit « %s », rayon %i)', (batiment, service, rayon) => {
+  beforeEach(() => {
+    construire(ville, batiment, CENTRE, CENTRE);
   });
 
-  it(`ne couvre plus une case à ${rayon + 1} cases`, () => {
-    expect(serviceCouvreLaCase(carteAvecLeBatiment(), service, CENTRE + rayon + 1, CENTRE)).toBe(
-      false,
-    );
+  it('couvre sa propre case', () => {
+    expect(estCouvertPar(ville, service, CENTRE, CENTRE)).toBe(true);
   });
 
-  it(`couvre une case en diagonale à ${rayon} cases (mesure en carré)`, () => {
-    expect(
-      serviceCouvreLaCase(carteAvecLeBatiment(), service, CENTRE + rayon, CENTRE + rayon),
-    ).toBe(true);
+  it('couvre une case pile à la limite de son rayon', () => {
+    expect(estCouvertPar(ville, service, CENTRE + rayon, CENTRE)).toBe(true);
+    expect(estCouvertPar(ville, service, CENTRE - rayon, CENTRE)).toBe(true);
+    expect(estCouvertPar(ville, service, CENTRE, CENTRE + rayon)).toBe(true);
   });
 
-  it(`ne couvre plus la diagonale à ${rayon + 1} cases`, () => {
-    expect(
-      serviceCouvreLaCase(carteAvecLeBatiment(), service, CENTRE + rayon + 1, CENTRE + rayon + 1),
-    ).toBe(false);
+  it('ne couvre pas une case une de plus', () => {
+    expect(estCouvertPar(ville, service, CENTRE + rayon + 1, CENTRE)).toBe(false);
+    expect(estCouvertPar(ville, service, CENTRE, CENTRE + rayon + 1)).toBe(false);
   });
 
-  it('couvre aussi dans les quatre directions', () => {
-    const carte = carteAvecLeBatiment();
-
-    expect(serviceCouvreLaCase(carte, service, CENTRE - rayon, CENTRE)).toBe(true);
-    expect(serviceCouvreLaCase(carte, service, CENTRE, CENTRE - rayon)).toBe(true);
-    expect(serviceCouvreLaCase(carte, service, CENTRE, CENTRE + rayon)).toBe(true);
+  it('couvre le coin en diagonale à son rayon (mesure en carré)', () => {
+    // C'est ici que carré et losange se séparent : en losange, ce coin
+    // serait hors de portée.
+    expect(estCouvertPar(ville, service, CENTRE + rayon, CENTRE + rayon)).toBe(true);
   });
 
-  it("n'est pas fourni quand le bâtiment n'existe pas sur la carte", () => {
-    expect(serviceCouvreLaCase(carteDHerbe(TAILLE), service, CENTRE, CENTRE)).toBe(false);
+  it('ne fournit que son propre service', () => {
+    const couverture = servicesQuiCouvrent(ville, CENTRE, CENTRE);
+    const autres = SERVICES.filter((s) => s !== service && couverture[s]);
+
+    expect(autres).toEqual([]);
   });
 });
 
-describe('couvertureDeLaCase', () => {
-  it('ne donne que le service du bâtiment posé', () => {
-    const carte = carteDHerbe(TAILLE);
-    poser(carte, 'puits', CENTRE, CENTRE);
+describe('deux bâtiments pour le même service', () => {
+  it('la fontaine porte plus loin que le puits', () => {
+    expect(BATIMENTS.fontaine.service).toBe('eau');
+    expect(BATIMENTS.puits.service).toBe('eau');
+    expect(BATIMENTS.fontaine.rayon!).toBeGreaterThan(BATIMENTS.puits.rayon!);
+  });
 
-    expect(couvertureDeLaCase(carte, CENTRE + 1, CENTRE)).toEqual({
+  it('chaque bâtiment est jugé sur SON rayon, pas sur celui du service', () => {
+    const rayonPuits = BATIMENTS.puits.rayon!;
+
+    construire(ville, 'puits', CENTRE, CENTRE);
+    expect(estCouvertPar(ville, 'eau', CENTRE + rayonPuits + 1, CENTRE)).toBe(false);
+
+    // Une fontaine au même endroit porte plus loin.
+    demolir(ville, CENTRE, CENTRE);
+    construire(ville, 'fontaine', CENTRE, CENTRE);
+    expect(estCouvertPar(ville, 'eau', CENTRE + rayonPuits + 1, CENTRE)).toBe(true);
+  });
+
+  it('l’arène porte plus loin que le théâtre, le grand temple plus loin que le temple', () => {
+    expect(BATIMENTS.arene.rayon!).toBeGreaterThan(BATIMENTS.theatre.rayon!);
+    expect(BATIMENTS.grandTemple.rayon!).toBeGreaterThan(BATIMENTS.temple.rayon!);
+    expect(BATIMENTS.arene.service).toBe(BATIMENTS.theatre.service);
+    expect(BATIMENTS.grandTemple.service).toBe(BATIMENTS.temple.service);
+  });
+
+  it('un seul des deux suffit', () => {
+    construire(ville, 'theatre', CENTRE, CENTRE);
+    expect(estCouvertPar(ville, 'divertissement', CENTRE, CENTRE)).toBe(true);
+
+    demolir(ville, CENTRE, CENTRE);
+    expect(estCouvertPar(ville, 'divertissement', CENTRE, CENTRE)).toBe(false);
+
+    construire(ville, 'arene', CENTRE, CENTRE);
+    expect(estCouvertPar(ville, 'divertissement', CENTRE, CENTRE)).toBe(true);
+  });
+});
+
+describe('la couverture suit les constructions et les démolitions', () => {
+  it('une case non couverte le devient dès qu’on bâtit le puits', () => {
+    expect(estCouvertPar(ville, 'eau', CENTRE, CENTRE)).toBe(false);
+
+    construire(ville, 'puits', CENTRE, CENTRE);
+
+    expect(estCouvertPar(ville, 'eau', CENTRE, CENTRE)).toBe(true);
+  });
+
+  it('elle retombe dès qu’on démolit le puits', () => {
+    construire(ville, 'puits', CENTRE, CENTRE);
+    demolir(ville, CENTRE, CENTRE);
+
+    expect(estCouvertPar(ville, 'eau', CENTRE, CENTRE)).toBe(false);
+  });
+
+  it('un deuxième puits garde la case couverte quand le premier tombe', () => {
+    construire(ville, 'puits', CENTRE, CENTRE);
+    construire(ville, 'puits', CENTRE + 1, CENTRE);
+
+    demolir(ville, CENTRE, CENTRE);
+
+    expect(estCouvertPar(ville, 'eau', CENTRE, CENTRE)).toBe(true);
+  });
+
+  it('un bâtiment refusé ne couvre rien', () => {
+    ville.tresor = 0;
+
+    expect(construire(ville, 'puits', CENTRE, CENTRE).ok).toBe(false);
+    expect(estCouvertPar(ville, 'eau', CENTRE, CENTRE)).toBe(false);
+  });
+});
+
+describe('plusieurs services à la fois', () => {
+  it('additionne les services des bâtiments posés', () => {
+    construire(ville, 'puits', CENTRE, CENTRE);
+    construire(ville, 'temple', CENTRE + 1, CENTRE);
+
+    expect(servicesQuiCouvrent(ville, CENTRE, CENTRE)).toEqual({
       eau: true,
       nourriture: false,
-      religion: false,
-      divertissement: false,
-    });
-  });
-
-  it('cumule les services de plusieurs bâtiments', () => {
-    const carte = carteDHerbe(TAILLE);
-    poser(carte, 'puits', CENTRE - 1, CENTRE);
-    poser(carte, 'marche', CENTRE + 1, CENTRE);
-    poser(carte, 'temple', CENTRE, CENTRE - 1);
-    poser(carte, 'theatre', CENTRE, CENTRE + 1);
-
-    expect(couvertureDeLaCase(carte, CENTRE, CENTRE)).toEqual({
-      eau: true,
-      nourriture: true,
       religion: true,
-      divertissement: true,
+      divertissement: false,
+      hygiene: false,
+      education: false,
     });
   });
 
-  it("fonctionne au bord de la carte, sans sortir de la carte", () => {
-    const carte = carteDHerbe(TAILLE);
-    poser(carte, 'puits', 2, 2);
+  it('dit ce qui manque, ce qui servira à expliquer au joueur', () => {
+    construire(ville, 'puits', CENTRE, CENTRE);
 
-    expect(couvertureDeLaCase(carte, 0, 0).eau).toBe(true);
+    expect(servicesManquants(ville, CENTRE, CENTRE)).toEqual([
+      'nourriture',
+      'religion',
+      'divertissement',
+      'hygiene',
+      'education',
+    ]);
   });
 
-  it('refuse une case en dehors de la carte', () => {
-    const carte = carteDHerbe(TAILLE);
+  it('ne manque plus rien quand tous les services sont fournis', () => {
+    // Un bâtiment par service, serrés autour de la case visée : à une case,
+    // ils sont tous à portée, même le plus court rayon du jeu.
+    const autour: ReadonlyArray<readonly [number, number]> = [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+      [1, 1],
+      [-1, -1],
+    ];
 
-    expect(() => couvertureDeLaCase(carte, -1, 0)).toThrow(CoordonneesHorsCarte);
-    expect(() => couvertureDeLaCase(carte, TAILLE, 0)).toThrow(CoordonneesHorsCarte);
-  });
-});
+    SERVICES.forEach((service, i) => {
+      const [batiment] = FOURNISSEURS.find(([, s]) => s === service)!;
+      const [dx, dy] = autour[i]!;
 
-describe('toucheUneRoute', () => {
-  it('voit une route juste à côté', () => {
-    const carte = carteDHerbe(TAILLE);
-    poser(carte, 'route', CENTRE + 1, CENTRE);
+      expect(construire(ville, batiment, CENTRE + dx, CENTRE + dy).ok).toBe(true);
+    });
 
-    expect(toucheUneRoute(carte, CENTRE, CENTRE)).toBe(true);
-  });
-
-  it('voit une route en diagonale (la mesure est en carré)', () => {
-    const carte = carteDHerbe(TAILLE);
-    poser(carte, 'route', CENTRE + 1, CENTRE + 1);
-
-    expect(toucheUneRoute(carte, CENTRE, CENTRE)).toBe(true);
-  });
-
-  it('ne voit pas une route à deux cases', () => {
-    const carte = carteDHerbe(TAILLE);
-    poser(carte, 'route', CENTRE + 2, CENTRE);
-
-    expect(toucheUneRoute(carte, CENTRE, CENTRE)).toBe(false);
-  });
-
-  it('ne confond pas la route avec un autre bâtiment', () => {
-    const carte = carteDHerbe(TAILLE);
-    poser(carte, 'marche', CENTRE + 1, CENTRE);
-
-    expect(toucheUneRoute(carte, CENTRE, CENTRE)).toBe(false);
+    expect(servicesManquants(ville, CENTRE, CENTRE)).toEqual([]);
   });
 });
 
-describe('batimentAProximite', () => {
-  it('trouve un bâtiment posé sur la case elle-même', () => {
-    const carte = carteDHerbe(TAILLE);
-    poser(carte, 'route', CENTRE, CENTRE);
+describe('cas limites', () => {
+  it('une case hors de la carte ne reçoit aucun service', () => {
+    const RIEN = Object.fromEntries(SERVICES.map((s) => [s, false]));
 
-    expect(batimentAProximite(carte, 'route', CENTRE, CENTRE, 0)).toBe(true);
+    // Les puits sont posés dans les coins, pour que les cases testées juste
+    // en dehors de la carte soient **à portée** : sans le contrôle des
+    // limites, elles passeraient pour couvertes.
+    construire(ville, 'puits', 0, 0);
+    construire(ville, 'puits', COTE - 1, COTE - 1);
+
+    expect(servicesQuiCouvrent(ville, -1, 0)).toEqual(RIEN);
+    expect(servicesQuiCouvrent(ville, 0, -1)).toEqual(RIEN);
+    expect(servicesQuiCouvrent(ville, COTE, COTE - 1)).toEqual(RIEN);
+    expect(servicesQuiCouvrent(ville, COTE - 1, COTE)).toEqual(RIEN);
   });
 
-  it('ne trouve rien sur une carte vide', () => {
-    expect(batimentAProximite(carteDHerbe(TAILLE), 'puits', CENTRE, CENTRE, 6)).toBe(false);
-  });
-});
+  it('une case décimale ne reçoit aucun service', () => {
+    construire(ville, 'puits', CENTRE, CENTRE);
 
-describe('couverturesDesParcelles', () => {
-  it('ne liste que les parcelles d’habitation', () => {
-    const carte = carteDHerbe(TAILLE);
-    poser(carte, 'parcelle', 3, 3);
-    poser(carte, 'parcelle', 5, 5);
-    poser(carte, 'temple', 4, 4);
-    poser(carte, 'route', 3, 4);
-
-    const parcelles = couverturesDesParcelles(carte);
-
-    expect(parcelles.map(({ x, y }) => `${x},${y}`)).toEqual(['3,3', '5,5']);
+    expect(servicesQuiCouvrent(ville, CENTRE + 0.5, CENTRE).eau).toBe(false);
   });
 
-  it('donne à chaque parcelle ce qui la concerne', () => {
-    const carte = carteDHerbe(TAILLE);
-    poser(carte, 'parcelle', 3, 3);
-    poser(carte, 'parcelle', 20, 20);
-    poser(carte, 'puits', 4, 3);
-    poser(carte, 'route', 3, 4);
-
-    const [proche, loin] = couverturesDesParcelles(carte);
-
-    expect(proche!.couverture.eau).toBe(true);
-    expect(proche!.toucheUneRoute).toBe(true);
-    expect(loin!.couverture.eau).toBe(false);
-    expect(loin!.toucheUneRoute).toBe(false);
+  it('les rayons sont bien ceux de REGLES.md', () => {
+    expect(BATIMENTS.puits.rayon).toBe(3);
+    expect(BATIMENTS.fontaine.rayon).toBe(5);
+    expect(BATIMENTS.marche.rayon).toBe(5);
+    expect(BATIMENTS.temple.rayon).toBe(5);
+    expect(BATIMENTS.grandTemple.rayon).toBe(8);
+    expect(BATIMENTS.theatre.rayon).toBe(6);
+    expect(BATIMENTS.arene.rayon).toBe(8);
+    expect(BATIMENTS.thermes.rayon).toBe(4);
+    expect(BATIMENTS.ecole.rayon).toBe(4);
   });
 
-  it('renvoie une liste vide quand il n’y a aucune parcelle', () => {
-    expect(couverturesDesParcelles(carteDHerbe(TAILLE))).toEqual([]);
-  });
-});
+  it('un marché ne nourrit personne si le grenier est vide (REGLES.md)', () => {
+    construire(ville, 'marche', CENTRE, CENTRE);
+    expect(estCouvertPar(ville, 'nourriture', CENTRE, CENTRE)).toBe(true);
 
-describe('recalcul après une construction ou une démolition', () => {
-  /** Cherche deux cases d'herbe côte à côte sur la vraie carte de départ. */
-  function deuxCasesHerbeCoteACote(ville: Ville): { x: number; y: number } {
-    for (let y = 0; y < ville.carte.hauteur; y += 1) {
-      for (let x = 0; x < ville.carte.largeur - 1; x += 1) {
-        if (
-          lireCase(ville.carte, x, y).terrain === 'herbe' &&
-          lireCase(ville.carte, x + 1, y).terrain === 'herbe'
-        ) {
-          return { x, y };
-        }
-      }
-    }
+    ville.ble = 0;
 
-    throw new Error('Aucune paire de cases d’herbe côte à côte sur la carte de départ.');
-  }
-
-  it('un puits construit puis démoli fait apparaître puis disparaître l’eau', () => {
-    const ville = creerVille();
-    const { x, y } = deuxCasesHerbeCoteACote(ville);
-
-    expect(construire(ville, 'parcelle', x, y).ok).toBe(true);
-    expect(couverturesDesParcelles(ville.carte)[0]!.couverture.eau).toBe(false);
-
-    expect(construire(ville, 'puits', x + 1, y).ok).toBe(true);
-    expect(couverturesDesParcelles(ville.carte)[0]!.couverture.eau).toBe(true);
-
-    expect(demolir(ville, x + 1, y).ok).toBe(true);
-    expect(couverturesDesParcelles(ville.carte)[0]!.couverture.eau).toBe(false);
+    expect(estCouvertPar(ville, 'nourriture', CENTRE, CENTRE)).toBe(false);
   });
 
-  it('une route construite puis démolie change « touche une route »', () => {
-    const ville = creerVille();
-    const { x, y } = deuxCasesHerbeCoteACote(ville);
+  it('le grenier vide ne coupe que la nourriture, pas les autres services', () => {
+    construire(ville, 'puits', CENTRE, CENTRE);
+    ville.ble = 0;
 
-    construire(ville, 'parcelle', x, y);
-    expect(toucheUneRoute(ville.carte, x, y)).toBe(false);
+    expect(estCouvertPar(ville, 'eau', CENTRE, CENTRE)).toBe(true);
+  });
 
-    construire(ville, 'route', x + 1, y);
-    expect(toucheUneRoute(ville.carte, x, y)).toBe(true);
-
-    demolir(ville, x + 1, y);
-    expect(toucheUneRoute(ville.carte, x, y)).toBe(false);
+  it('une ville sans aucun bâtiment ne couvre rien', () => {
+    expect(servicesManquants(ville, CENTRE, CENTRE)).toEqual([...SERVICES]);
   });
 });

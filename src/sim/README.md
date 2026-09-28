@@ -8,6 +8,7 @@ Deux règles absolues :
 
 La simulation ne sait pas qu'elle est affichée.
 
-`aide-de-test.ts` n'est pas du jeu : ce sont des petits outils partagés par
-les fichiers de test (fabriquer une carte d'herbe, poser un bâtiment sans
-payer).
+`aides-de-test.ts` n'est pas du jeu : ce sont des petits outils partagés par
+les fichiers de test (une ville d'essai toute en herbe, avec de l'argent et du
+blé). Aucun fichier du jeu n'a le droit de l'importer — `architecture.test.ts`
+le vérifie.

@@ -16,7 +16,7 @@
 
 ## Phase 0 — Fondations
 
-### [ ] S0 — Règles du jeu *(Max seul, sans Claude Code)*
+### [x] S0 — Règles du jeu *(Max seul, sans Claude Code)*
 - **Objectif :** remplir `REGLES.md`.
 - **Terminé quand :** chaque bâtiment a son coût, son rayon et son effet ; chaque niveau de maison a ses conditions ; l'objectif du scénario est fixé ; plus aucune case « à décider ».
 
@@ -63,12 +63,12 @@
 - **Hors périmètre :** caméra, construction au doigt, boutons de vitesse.
 - **Terminé quand :** la ville de test s'affiche sur PC et sur le téléphone, et on voit les maisons évoluer au fil des mois.
 
-### [ ] S8 — Caméra
+### [x] S8 — Caméra
 - **Objectif :** déplacer la carte au doigt et à la souris, zoomer en pinçant et à la molette ; limites de zoom et de bord de carte.
 - **Hors périmètre :** construction.
 - **Terminé quand :** la navigation est fluide sur le téléphone, sans jamais perdre la carte hors de l'écran.
 
-### [ ] S9 — Poser un bâtiment au doigt
+### [x] S9 — Poser un bâtiment au doigt
 - **Objectif :** choisir un bâtiment (boutons provisoires) ; toucher une case → aperçu vert si possible, rouge sinon avec la raison ; boutons Valider / Annuler ; bouton Défaire la dernière action ; mode démolition. Un toucher bref = sélection, un glissé = caméra.
 - **Hors périmètre :** design de l'interface.
 - **Terminé quand :** on construit une petite ville au doigt sans erreur de manipulation.
@@ -84,7 +84,11 @@ Premier moment où le jeu est jouable : on construit au doigt et les maisons év
 - **3 ou 4 oui → Go**, passe à S10.
 - **2 oui → Ajustement** : une session qui ne modifie **que** `REGLES.md` et `src/data/` (coûts, rayons, délais), puis tu rejoues 20 minutes. Deux ajustements maximum ; toujours 2 oui après → Stop.
 - **0 ou 1 oui → Stop.** Le cœur du jeu ne fonctionne pas. On ne continue pas en espérant que l'habillage le sauve : on revoit le concept ici.
-- **Décision (à remplir) :** ______
+- **Décision (à remplir) :** *premier essai fait — deux problèmes bloquants relevés avant
+  d'avoir pu juger : la carte ne se déplaçait pas (cases de 10 pixels au démarrage) et
+  le contenu était trop maigre. Les deux sont corrigés, et treize bâtiments plus deux
+  niveaux d'habitation ont été ajoutés. **Il reste à rejouer 20 minutes et à répondre aux
+  quatre questions ci-dessus.***
 
 ### [ ] S10 — Interface
 - **Objectif :** barre du haut (deniers, habitants, date) ; menu de construction en bas, par catégories ; fiche d'info au toucher d'un bâtiment (pour une maison : services présents et **manquants**) ; boutons pause / vitesse x1 / x2.

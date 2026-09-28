@@ -1,348 +1,374 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
-import { MOIS_AVANT_DE_MONTER } from '../data/maisons';
-import { type Service } from '../data/services';
-import { carteDHerbe, enlever, poser } from './aide-de-test';
-import { type Carte, type EtatMaison, lireCase } from './carte';
+import { HABITANTS_PAR_NIVEAU, MOIS_POUR_MONTER_DUN_NIVEAU } from '../data/maisons';
+import { CENTRE_ESSAI as C, villeDEssai } from './aides-de-test';
+import { lireCase } from './carte';
 import {
-  type ContexteEvolution,
-  conditionsRemplies,
   fairEvoluerLesMaisons,
   habitantsDe,
-  niveauDeLaCase,
-  niveauMerite,
-  niveauSuivant,
-  populationTotale,
-  rangDuNiveau,
+  maisonsDeLaVille,
+  niveauAtteignable,
+  population,
+  toucheUneRoute,
 } from './maisons';
-import { type Couverture } from './rayons';
-import { construire, creerVille, demolir } from './ville';
+import { construire, demolir, type Ville } from './ville';
 
-const TAILLE = 24;
-const CENTRE = 12;
+let ville: Ville;
 
-const AVEC_BLE: ContexteEvolution = { nourritureDisponible: true };
-const SANS_BLE: ContexteEvolution = { nourritureDisponible: false };
-
-/** Une couverture où seuls les services cités sont présents. */
-function couvertureAvec(...services: readonly Service[]): Couverture {
-  const couverture: Record<Service, boolean> = {
-    eau: false,
-    nourriture: false,
-    religion: false,
-    divertissement: false,
-  };
-
-  for (const service of services) {
-    couverture[service] = true;
-  }
-
-  return couverture;
+/** Le niveau de l'habitation posée en (x, y). */
+function niveau(x: number, y: number): string {
+  return lireCase(ville.carte, x, y).maison!.niveau;
 }
 
-/** Une parcelle au centre, et tout autour ce qu'on veut lui donner. */
-function carteAvecUneParcelle(): Carte {
-  const carte = carteDHerbe(TAILLE);
-  poser(carte, 'parcelle', CENTRE, CENTRE);
-
-  return carte;
-}
-
-function toutFournir(carte: Carte): void {
-  poser(carte, 'route', CENTRE + 1, CENTRE);
-  poser(carte, 'puits', CENTRE - 1, CENTRE);
-  poser(carte, 'marche', CENTRE, CENTRE - 1);
-  poser(carte, 'temple', CENTRE, CENTRE + 1);
-  poser(carte, 'theatre', CENTRE + 1, CENTRE + 1);
-}
-
-function maisonDuCentre(carte: Carte): EtatMaison {
-  const maison = lireCase(carte, CENTRE, CENTRE).maison;
-
-  if (maison === null) {
-    throw new Error('La case du centre n’a pas de maison.');
-  }
-
-  return maison;
-}
-
-function passerDesMois(carte: Carte, nombre: number, contexte: ContexteEvolution = AVEC_BLE): void {
-  for (let mois = 0; mois < nombre; mois += 1) {
-    fairEvoluerLesMaisons(carte, contexte);
+/** Fait passer plusieurs mois d'évolution d'affilée. */
+function passerDesMois(nombre: number): void {
+  for (let i = 0; i < nombre; i += 1) {
+    fairEvoluerLesMaisons(ville);
   }
 }
 
-describe('la hiérarchie des niveaux', () => {
-  it('va de la parcelle vide à la villa', () => {
-    expect(rangDuNiveau('vide')).toBe(0);
-    expect(rangDuNiveau('tente')).toBeLessThan(rangDuNiveau('maison'));
-    expect(rangDuNiveau('maison')).toBeLessThan(rangDuNiveau('villa'));
-  });
+/** Pose tout ce qu'il faut pour qu'une habitation en (C, C) puisse devenir villa. */
+function poserTousLesServices(): void {
+  construire(ville, 'route', C, C - 1);
+  construire(ville, 'puits', C + 1, C);
+  construire(ville, 'marche', C + 2, C);
+  construire(ville, 'temple', C + 3, C);
+  construire(ville, 'theatre', C + 4, C);
+}
 
-  it("s'arrête à la villa", () => {
-    expect(niveauSuivant('tente')).toBe('maison');
-    expect(niveauSuivant('villa')).toBeNull();
-  });
-
-  it('donne les habitants de REGLES.md', () => {
-    expect(habitantsDe('vide')).toBe(0);
-    expect(habitantsDe('tente')).toBe(5);
-    expect(habitantsDe('maison')).toBe(12);
-    expect(habitantsDe('villa')).toBe(25);
-  });
+beforeEach(() => {
+  ville = villeDEssai();
 });
 
-describe('conditionsRemplies', () => {
-  it('demande une route pour la tente', () => {
-    expect(conditionsRemplies('tente', couvertureAvec(), true)).toBe(true);
-    expect(conditionsRemplies('tente', couvertureAvec(), false)).toBe(false);
-  });
+describe('toucher une route', () => {
+  it('compte les quatre côtés', () => {
+    for (const [dx, dy] of [
+      [0, -1],
+      [0, 1],
+      [-1, 0],
+      [1, 0],
+    ]) {
+      ville = villeDEssai();
+      construire(ville, 'route', C + dx!, C + dy!);
 
-  it('demande eau + nourriture pour la maison', () => {
-    expect(conditionsRemplies('maison', couvertureAvec('eau', 'nourriture'), true)).toBe(true);
-    expect(conditionsRemplies('maison', couvertureAvec('eau'), true)).toBe(false);
-  });
-
-  it('cumule les conditions : une villa a encore besoin de sa route', () => {
-    const tout = couvertureAvec('eau', 'nourriture', 'religion', 'divertissement');
-
-    expect(conditionsRemplies('villa', tout, true)).toBe(true);
-    expect(conditionsRemplies('villa', tout, false)).toBe(false);
-  });
-});
-
-describe('niveauMerite', () => {
-  it('reste vide sans rien', () => {
-    expect(niveauMerite(couvertureAvec(), false)).toBe('vide');
-  });
-
-  it('reste vide avec tous les services mais sans route', () => {
-    const tout = couvertureAvec('eau', 'nourriture', 'religion', 'divertissement');
-
-    expect(niveauMerite(tout, false)).toBe('vide');
-  });
-
-  it('donne une tente avec la route seule', () => {
-    expect(niveauMerite(couvertureAvec(), true)).toBe('tente');
-    expect(niveauMerite(couvertureAvec('eau'), true)).toBe('tente');
-  });
-
-  it('donne une maison avec eau + nourriture', () => {
-    expect(niveauMerite(couvertureAvec('eau', 'nourriture'), true)).toBe('maison');
-    expect(niveauMerite(couvertureAvec('eau', 'nourriture', 'religion'), true)).toBe('maison');
-  });
-
-  it('donne une villa avec les quatre services', () => {
-    const tout = couvertureAvec('eau', 'nourriture', 'religion', 'divertissement');
-
-    expect(niveauMerite(tout, true)).toBe('villa');
-  });
-});
-
-describe('la montée des maisons', () => {
-  it('démarre sur une parcelle vide', () => {
-    const carte = carteAvecUneParcelle();
-
-    expect(niveauDeLaCase(carte, CENTRE, CENTRE)).toBe('vide');
-  });
-
-  it(`demande ${MOIS_AVANT_DE_MONTER} mois de route pour devenir une tente`, () => {
-    const carte = carteAvecUneParcelle();
-    poser(carte, 'route', CENTRE + 1, CENTRE);
-
-    passerDesMois(carte, MOIS_AVANT_DE_MONTER - 1);
-    expect(niveauDeLaCase(carte, CENTRE, CENTRE)).toBe('vide');
-
-    passerDesMois(carte, 1);
-    expect(niveauDeLaCase(carte, CENTRE, CENTRE)).toBe('tente');
-  });
-
-  it('monte un seul niveau à la fois, même si tout est déjà là', () => {
-    const carte = carteAvecUneParcelle();
-    toutFournir(carte);
-
-    passerDesMois(carte, 2);
-    expect(niveauDeLaCase(carte, CENTRE, CENTRE)).toBe('tente');
-
-    passerDesMois(carte, 2);
-    expect(niveauDeLaCase(carte, CENTRE, CENTRE)).toBe('maison');
-
-    passerDesMois(carte, 2);
-    expect(niveauDeLaCase(carte, CENTRE, CENTRE)).toBe('villa');
-  });
-
-  it('ne monte pas plus haut que la villa', () => {
-    const carte = carteAvecUneParcelle();
-    toutFournir(carte);
-
-    passerDesMois(carte, 20);
-    expect(niveauDeLaCase(carte, CENTRE, CENTRE)).toBe('villa');
-  });
-
-  it('ne monte pas si le niveau du dessus n’est pas mérité', () => {
-    const carte = carteAvecUneParcelle();
-    poser(carte, 'route', CENTRE + 1, CENTRE);
-
-    passerDesMois(carte, 12);
-    expect(niveauDeLaCase(carte, CENTRE, CENTRE)).toBe('tente');
-    expect(maisonDuCentre(carte).moisPrets).toBe(0);
-  });
-
-  it('remet le compteur à zéro si la condition disparaît en route', () => {
-    const carte = carteAvecUneParcelle();
-    poser(carte, 'route', CENTRE + 1, CENTRE);
-
-    passerDesMois(carte, 1);
-    expect(maisonDuCentre(carte).moisPrets).toBe(1);
-
-    enlever(carte, CENTRE + 1, CENTRE);
-    passerDesMois(carte, 1);
-    expect(maisonDuCentre(carte).moisPrets).toBe(0);
-    expect(niveauDeLaCase(carte, CENTRE, CENTRE)).toBe('vide');
-  });
-});
-
-describe('la descente des maisons (immédiate)', () => {
-  function villaPrete(): Carte {
-    const carte = carteAvecUneParcelle();
-    toutFournir(carte);
-    passerDesMois(carte, 6);
-
-    expect(niveauDeLaCase(carte, CENTRE, CENTRE)).toBe('villa');
-
-    return carte;
-  }
-
-  it('fait retomber la villa dès le mois où le puits disparaît', () => {
-    const carte = villaPrete();
-
-    enlever(carte, CENTRE - 1, CENTRE);
-    passerDesMois(carte, 1);
-
-    // Sans eau, ni la villa ni la maison ne tiennent : il reste la tente.
-    expect(niveauDeLaCase(carte, CENTRE, CENTRE)).toBe('tente');
-  });
-
-  it('ne fait descendre que d’un cran si un seul service de villa manque', () => {
-    const carte = villaPrete();
-
-    enlever(carte, CENTRE + 1, CENTRE + 1);
-    passerDesMois(carte, 1);
-
-    expect(niveauDeLaCase(carte, CENTRE, CENTRE)).toBe('maison');
-  });
-
-  it('vide la parcelle quand la route disparaît', () => {
-    const carte = villaPrete();
-
-    enlever(carte, CENTRE + 1, CENTRE);
-    passerDesMois(carte, 1);
-
-    expect(niveauDeLaCase(carte, CENTRE, CENTRE)).toBe('vide');
-  });
-
-  it('fait descendre quand il n’y a plus de blé, marché ou pas', () => {
-    const carte = villaPrete();
-
-    passerDesMois(carte, 1, SANS_BLE);
-
-    expect(niveauDeLaCase(carte, CENTRE, CENTRE)).toBe('tente');
-  });
-
-  it('laisse remonter une fois le service revenu', () => {
-    const carte = villaPrete();
-
-    enlever(carte, CENTRE - 1, CENTRE);
-    passerDesMois(carte, 1);
-    expect(niveauDeLaCase(carte, CENTRE, CENTRE)).toBe('tente');
-
-    poser(carte, 'puits', CENTRE - 1, CENTRE);
-    passerDesMois(carte, 2);
-    expect(niveauDeLaCase(carte, CENTRE, CENTRE)).toBe('maison');
-  });
-});
-
-describe('populationTotale', () => {
-  it('vaut 0 sur une carte sans parcelle', () => {
-    expect(populationTotale(carteDHerbe(TAILLE))).toBe(0);
-  });
-
-  it('ne compte rien pour une parcelle vide', () => {
-    expect(populationTotale(carteAvecUneParcelle())).toBe(0);
-  });
-
-  it('additionne les habitants de chaque niveau', () => {
-    const carte = carteDHerbe(TAILLE);
-
-    // Une tente : une parcelle collée à une route, rien d'autre.
-    poser(carte, 'parcelle', 2, 2);
-    poser(carte, 'route', 3, 2);
-
-    // Une future maison : route, eau et nourriture.
-    poser(carte, 'parcelle', 16, 16);
-    poser(carte, 'route', 17, 16);
-    poser(carte, 'puits', 15, 16);
-    poser(carte, 'marche', 16, 15);
-
-    passerDesMois(carte, 2);
-    expect(populationTotale(carte)).toBe(habitantsDe('tente') * 2);
-
-    passerDesMois(carte, 2);
-    expect(populationTotale(carte)).toBe(habitantsDe('tente') + habitantsDe('maison'));
-  });
-});
-
-describe('avec construire et demolir', () => {
-  /** Cherche deux cases d'herbe côte à côte sur la vraie carte de départ. */
-  function deuxCasesHerbeCoteACote(carte: Carte): { x: number; y: number } {
-    for (let y = 0; y < carte.hauteur; y += 1) {
-      for (let x = 0; x < carte.largeur - 1; x += 1) {
-        if (
-          lireCase(carte, x, y).terrain === 'herbe' &&
-          lireCase(carte, x + 1, y).terrain === 'herbe'
-        ) {
-          return { x, y };
-        }
-      }
+      expect(toucheUneRoute(ville, C, C)).toBe(true);
     }
+  });
 
-    throw new Error('Aucune paire de cases d’herbe côte à côte sur la carte de départ.');
+  it('ne compte pas une route posée en diagonale', () => {
+    construire(ville, 'route', C + 1, C + 1);
+
+    expect(toucheUneRoute(ville, C, C)).toBe(false);
+  });
+
+  it('ne compte pas une route à deux cases', () => {
+    construire(ville, 'route', C + 2, C);
+
+    expect(toucheUneRoute(ville, C, C)).toBe(false);
+  });
+
+  it('ne confond pas la route avec un autre bâtiment', () => {
+    construire(ville, 'temple', C, C - 1);
+
+    expect(toucheUneRoute(ville, C, C)).toBe(false);
+  });
+});
+
+describe('niveau atteignable', () => {
+  it('reste une parcelle sans route', () => {
+    expect(niveauAtteignable(ville, C, C)).toBe('parcelle');
+  });
+
+  it('atteint la tente avec une route seule', () => {
+    construire(ville, 'route', C, C - 1);
+
+    expect(niveauAtteignable(ville, C, C)).toBe('tente');
+  });
+
+  it('atteint la maison avec route + eau + nourriture', () => {
+    construire(ville, 'route', C, C - 1);
+    construire(ville, 'puits', C + 1, C);
+    construire(ville, 'marche', C + 2, C);
+
+    expect(niveauAtteignable(ville, C, C)).toBe('maison');
+  });
+
+  it('atteint la villa avec les quatre services', () => {
+    poserTousLesServices();
+
+    expect(niveauAtteignable(ville, C, C)).toBe('villa');
+  });
+
+  it('retombe à la tente si la nourriture manque', () => {
+    poserTousLesServices();
+    demolir(ville, C + 2, C);
+
+    expect(niveauAtteignable(ville, C, C)).toBe('tente');
+  });
+
+  it('retombe à la parcelle sans route, même avec tous les services', () => {
+    poserTousLesServices();
+    demolir(ville, C, C - 1);
+
+    expect(niveauAtteignable(ville, C, C)).toBe('parcelle');
+  });
+});
+
+describe('montée d’un niveau', () => {
+  beforeEach(() => {
+    construire(ville, 'parcelle', C, C);
+  });
+
+  it('commence en parcelle, sans habitant', () => {
+    expect(niveau(C, C)).toBe('parcelle');
+    expect(population(ville)).toBe(0);
+  });
+
+  it(`met ${MOIS_POUR_MONTER_DUN_NIVEAU} mois à devenir une tente`, () => {
+    construire(ville, 'route', C, C - 1);
+
+    passerDesMois(MOIS_POUR_MONTER_DUN_NIVEAU - 1);
+    expect(niveau(C, C)).toBe('parcelle');
+
+    passerDesMois(1);
+    expect(niveau(C, C)).toBe('tente');
+  });
+
+  it('ne monte que d’un seul niveau à la fois', () => {
+    poserTousLesServices();
+
+    passerDesMois(MOIS_POUR_MONTER_DUN_NIVEAU);
+    expect(niveau(C, C)).toBe('tente');
+
+    passerDesMois(MOIS_POUR_MONTER_DUN_NIVEAU);
+    expect(niveau(C, C)).toBe('maison');
+
+    passerDesMois(MOIS_POUR_MONTER_DUN_NIVEAU);
+    expect(niveau(C, C)).toBe('villa');
+  });
+
+  it('ne monte plus une fois au sommet', () => {
+    poserTousLesServices();
+    passerDesMois(20);
+
+    expect(niveau(C, C)).toBe('villa');
+  });
+
+  it('remet le compteur à zéro si les conditions sont perdues en route', () => {
+    construire(ville, 'route', C, C - 1);
+    passerDesMois(MOIS_POUR_MONTER_DUN_NIVEAU - 1);
+
+    demolir(ville, C, C - 1);
+    passerDesMois(1);
+    expect(niveau(C, C)).toBe('parcelle');
+
+    // On remet la route : il faut de nouveau attendre le délai complet.
+    construire(ville, 'route', C, C - 1);
+    passerDesMois(MOIS_POUR_MONTER_DUN_NIVEAU - 1);
+    expect(niveau(C, C)).toBe('parcelle');
+
+    passerDesMois(1);
+    expect(niveau(C, C)).toBe('tente');
+  });
+});
+
+describe('descente', () => {
+  beforeEach(() => {
+    construire(ville, 'parcelle', C, C);
+    poserTousLesServices();
+    passerDesMois(3 * MOIS_POUR_MONTER_DUN_NIVEAU);
+  });
+
+  it('part bien d’une villa', () => {
+    expect(niveau(C, C)).toBe('villa');
+  });
+
+  it('descend dès le mois suivant, sans sursis', () => {
+    demolir(ville, C + 3, C); // le temple
+
+    passerDesMois(1);
+
+    expect(niveau(C, C)).toBe('maison');
+  });
+
+  it('descend de plusieurs niveaux d’un coup si tout disparaît', () => {
+    demolir(ville, C + 1, C); // le puits
+    demolir(ville, C + 2, C); // le marché
+
+    passerDesMois(1);
+
+    expect(niveau(C, C)).toBe('tente');
+  });
+
+  it('retombe en parcelle si la route disparaît', () => {
+    demolir(ville, C, C - 1);
+
+    passerDesMois(1);
+
+    expect(niveau(C, C)).toBe('parcelle');
+  });
+
+  it('peut remonter ensuite, après le délai', () => {
+    demolir(ville, C + 3, C);
+    passerDesMois(1);
+    expect(niveau(C, C)).toBe('maison');
+
+    construire(ville, 'temple', C + 3, C);
+    passerDesMois(MOIS_POUR_MONTER_DUN_NIVEAU);
+
+    expect(niveau(C, C)).toBe('villa');
+  });
+});
+
+describe('population', () => {
+  it('vaut zéro sur une ville vide', () => {
+    expect(population(ville)).toBe(0);
+  });
+
+  it('suit les habitants de chaque niveau (REGLES.md)', () => {
+    expect(HABITANTS_PAR_NIVEAU).toEqual({
+      parcelle: 0,
+      tente: 5,
+      maison: 12,
+      villa: 25,
+      domus: 40,
+      palais: 60,
+    });
+  });
+
+  it('additionne toutes les habitations', () => {
+    construire(ville, 'route', C, C - 1);
+    construire(ville, 'parcelle', C - 1, C - 1);
+    construire(ville, 'parcelle', C + 1, C - 1);
+    passerDesMois(MOIS_POUR_MONTER_DUN_NIVEAU);
+
+    // Deux tentes de 5 habitants.
+    expect(population(ville)).toBe(10);
+  });
+
+  it('compte une villa pour 25', () => {
+    construire(ville, 'parcelle', C, C);
+    poserTousLesServices();
+    passerDesMois(3 * MOIS_POUR_MONTER_DUN_NIVEAU);
+
+    expect(population(ville)).toBe(25);
+  });
+
+  it('retombe quand une habitation est démolie', () => {
+    construire(ville, 'route', C, C - 1);
+    construire(ville, 'parcelle', C, C);
+    passerDesMois(MOIS_POUR_MONTER_DUN_NIVEAU);
+    expect(population(ville)).toBe(5);
+
+    demolir(ville, C, C);
+
+    expect(population(ville)).toBe(0);
+    expect(maisonsDeLaVille(ville)).toEqual([]);
+  });
+
+  it('ne compte pas les bâtiments qui ne sont pas des habitations', () => {
+    construire(ville, 'temple', C, C);
+
+    expect(maisonsDeLaVille(ville)).toEqual([]);
+    expect(population(ville)).toBe(0);
+  });
+});
+
+describe('habitants d’une habitation', () => {
+  it('donne le nombre du niveau', () => {
+    expect(habitantsDe({ niveau: 'tente', moisDePatience: 0 })).toBe(5);
+    expect(habitantsDe({ niveau: 'villa', moisDePatience: 0 })).toBe(25);
+  });
+});
+
+describe('position des habitations', () => {
+  it('donne les bonnes coordonnées, sans confondre x et y', () => {
+    construire(ville, 'parcelle', 3, 9);
+
+    expect(maisonsDeLaVille(ville).map(({ x, y }) => [x, y])).toEqual([[3, 9]]);
+  });
+});
+
+describe('les niveaux ajoutés : domus et palais', () => {
+  /** Tout ce qu'il faut pour un palais, serré autour de (C, C). */
+  function poserToutPourUnPalais(): void {
+    construire(ville, 'route', C, C - 1);
+    construire(ville, 'puits', C + 1, C);
+    construire(ville, 'marche', C + 2, C);
+    construire(ville, 'temple', C + 3, C);
+    construire(ville, 'theatre', C + 4, C);
+    construire(ville, 'thermes', C - 1, C);
+    construire(ville, 'ecole', C - 2, C);
   }
 
-  it('une parcelle construite devient une tente une fois la route posée', () => {
-    const ville = creerVille();
-    const { x, y } = deuxCasesHerbeCoteACote(ville.carte);
-
-    construire(ville, 'parcelle', x, y);
-    expect(niveauDeLaCase(ville.carte, x, y)).toBe('vide');
-
-    construire(ville, 'route', x + 1, y);
-    passerDesMois(ville.carte, 2);
-
-    expect(niveauDeLaCase(ville.carte, x, y)).toBe('tente');
-    expect(populationTotale(ville.carte)).toBe(habitantsDe('tente'));
+  beforeEach(() => {
+    construire(ville, 'parcelle', C, C);
   });
 
-  it('démolir la parcelle fait disparaître ses habitants', () => {
-    const ville = creerVille();
-    const { x, y } = deuxCasesHerbeCoteACote(ville.carte);
+  it('s’arrête à la villa sans thermes', () => {
+    construire(ville, 'route', C, C - 1);
+    construire(ville, 'puits', C + 1, C);
+    construire(ville, 'marche', C + 2, C);
+    construire(ville, 'temple', C + 3, C);
+    construire(ville, 'theatre', C + 4, C);
 
-    construire(ville, 'parcelle', x, y);
-    construire(ville, 'route', x + 1, y);
-    passerDesMois(ville.carte, 2);
+    passerDesMois(20);
 
-    demolir(ville, x, y);
-
-    expect(niveauDeLaCase(ville.carte, x, y)).toBeNull();
-    expect(populationTotale(ville.carte)).toBe(0);
+    expect(niveau(C, C)).toBe('villa');
   });
 
-  it('remplit tout seul l’habitation d’une parcelle qui n’en avait pas', () => {
-    const carte = carteAvecUneParcelle();
-    lireCase(carte, CENTRE, CENTRE).maison = null;
+  it('atteint la domus avec les thermes', () => {
+    poserToutPourUnPalais();
+    demolir(ville, C - 2, C); // on retire l'école
 
-    fairEvoluerLesMaisons(carte);
+    passerDesMois(20);
 
-    expect(niveauDeLaCase(carte, CENTRE, CENTRE)).toBe('vide');
+    expect(niveau(C, C)).toBe('domus');
+  });
+
+  it('atteint le palais avec l’école en plus', () => {
+    poserToutPourUnPalais();
+
+    passerDesMois(20);
+
+    expect(niveau(C, C)).toBe('palais');
+    expect(population(ville)).toBe(60);
+  });
+
+  it('monte un niveau à la fois, jusqu’en haut', () => {
+    poserToutPourUnPalais();
+
+    const attendus = ['tente', 'maison', 'villa', 'domus', 'palais'];
+
+    for (const attendu of attendus) {
+      passerDesMois(MOIS_POUR_MONTER_DUN_NIVEAU);
+      expect(niveau(C, C)).toBe(attendu);
+    }
+  });
+
+  it('un palais privé de thermes retombe en villa, pas en domus', () => {
+    poserToutPourUnPalais();
+    passerDesMois(20);
+    expect(niveau(C, C)).toBe('palais');
+
+    demolir(ville, C - 1, C); // les thermes
+
+    passerDesMois(1);
+
+    // Sans hygiène, ni la domus ni le palais ne tiennent : on redescend
+    // directement au plus haut niveau tenable.
+    expect(niveau(C, C)).toBe('villa');
+  });
+
+  it('une fontaine remplace le puits pour tenir le palais', () => {
+    poserToutPourUnPalais();
+    passerDesMois(20);
+
+    demolir(ville, C + 1, C); // le puits
+    construire(ville, 'fontaine', C + 1, C);
+
+    passerDesMois(2);
+
+    expect(niveau(C, C)).toBe('palais');
   });
 });

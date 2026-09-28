@@ -1,262 +1,347 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
-import { TRESOR_DE_DEPART } from '../data/batiments';
-import { CAPACITE_PAR_GRENIER, PRODUCTION_PAR_FERME } from '../data/economie';
-import { carteDHerbe, enlever, poser } from './aide-de-test';
-import { type Carte } from './carte';
-import { habitantsDe, niveauDeLaCase, populationTotale } from './maisons';
+import { CAPACITE_DUN_GRENIER, PRODUCTION_DUNE_FERME } from '../data/economie';
+import { AN_DE_DEPART, MOIS_DE_DEPART, MOIS_PAR_AN } from '../data/temps';
+import { CENTRE_ESSAI as C, villeDEssai } from './aides-de-test';
+import { lireCase } from './carte';
+import { population } from './maisons';
 import {
-  capaciteDeStockage,
+  avancerLaDate,
   consommationDuMois,
-  impotsDuMois,
-  moisSuivant,
-  passerDesMois,
+  consommationPour,
+  moisEcoules,
   passerUnMois,
-  recolteDuMois,
+  productionDuMois,
 } from './temps';
-import { creerVille, creerVilleSurCarte, demolir, type Ville } from './ville';
+import { capaciteDeStockage, compterBatiments, construire, demolir, type Ville } from './ville';
 
-const TAILLE = 24;
+let ville: Ville;
 
-/** La parcelle de la petite ville de test, et les cases autour d'elle. */
-const PARCELLE = { x: 5, y: 5 };
+beforeEach(() => {
+  ville = villeDEssai();
+  ville.ble = 0;
+});
 
-/**
- * Une petite ville complète : une parcelle desservie en eau et en nourriture,
- * une ferme et un grenier. Son meilleur niveau possible est « maison »
- * (il n'y a ni temple ni théâtre).
- */
-function petiteVille(): Ville {
-  const carte = carteDHerbe(TAILLE);
-
-  poser(carte, 'parcelle', PARCELLE.x, PARCELLE.y);
-  poser(carte, 'route', PARCELLE.x + 1, PARCELLE.y);
-  poser(carte, 'puits', PARCELLE.x - 1, PARCELLE.y);
-  poser(carte, 'marche', PARCELLE.x, PARCELLE.y - 1);
-  poser(carte, 'ferme', 10, 10);
-  poser(carte, 'grenier', 11, 10);
-
-  return creerVilleSurCarte(carte);
+function passerDesMois(nombre: number): void {
+  for (let i = 0; i < nombre; i += 1) {
+    passerUnMois(ville);
+  }
 }
 
-function carteAvec(...batiments: readonly ('ferme' | 'grenier')[]): Carte {
-  const carte = carteDHerbe(TAILLE);
-
-  batiments.forEach((batiment, index) => {
-    poser(carte, batiment, index, 0);
+describe('production des fermes', () => {
+  it('ne produit rien sans ferme', () => {
+    expect(productionDuMois(ville)).toBe(0);
   });
 
-  return carte;
-}
+  it('produit 20 unités par ferme (REGLES.md)', () => {
+    expect(PRODUCTION_DUNE_FERME).toBe(20);
 
-describe('les calculs du mois', () => {
-  it('compte 400 unités de place par grenier', () => {
-    expect(capaciteDeStockage(carteAvec())).toBe(0);
-    expect(capaciteDeStockage(carteAvec('grenier'))).toBe(CAPACITE_PAR_GRENIER);
-    expect(capaciteDeStockage(carteAvec('grenier', 'grenier'))).toBe(CAPACITE_PAR_GRENIER * 2);
-  });
+    construire(ville, 'ferme', C, C);
+    expect(productionDuMois(ville)).toBe(20);
 
-  it('compte 20 unités de récolte par ferme', () => {
-    expect(recolteDuMois(carteAvec())).toBe(0);
-    expect(recolteDuMois(carteAvec('ferme', 'ferme'))).toBe(PRODUCTION_PAR_FERME * 2);
-  });
-
-  it('nourrit 10 habitants avec une unité, en arrondissant vers le haut', () => {
-    expect(consommationDuMois(0)).toBe(0);
-    expect(consommationDuMois(5)).toBe(1);
-    expect(consommationDuMois(10)).toBe(1);
-    expect(consommationDuMois(11)).toBe(2);
-    expect(consommationDuMois(12)).toBe(2);
-  });
-
-  it('prend 1 denier d’impôt par habitant', () => {
-    expect(impotsDuMois(0)).toBe(0);
-    expect(impotsDuMois(12)).toBe(12);
+    construire(ville, 'ferme', C + 1, C);
+    construire(ville, 'ferme', C + 2, C);
+    expect(productionDuMois(ville)).toBe(60);
   });
 });
 
-describe('le calendrier', () => {
-  it('passe du mois 12 au mois 1 de l’année suivante', () => {
-    expect(moisSuivant({ annee: 1, mois: 1 })).toEqual({ annee: 1, mois: 2 });
-    expect(moisSuivant({ annee: 1, mois: 12 })).toEqual({ annee: 2, mois: 1 });
+describe('stockage au grenier', () => {
+  it('sans grenier, tout le blé produit est perdu', () => {
+    construire(ville, 'ferme', C, C);
+
+    const rapport = passerUnMois(ville);
+
+    expect(capaciteDeStockage(ville)).toBe(0);
+    expect(rapport.bleProduit).toBe(20);
+    expect(rapport.bleStocke).toBe(0);
+    expect(rapport.blePerdu).toBe(20);
+    expect(ville.ble).toBe(0);
   });
 
-  it('démarre une partie en an 1, mois 1, sans blé', () => {
-    const ville = creerVille();
+  it('un grenier stocke 400 unités (REGLES.md)', () => {
+    expect(CAPACITE_DUN_GRENIER).toBe(400);
 
-    expect(ville.date).toEqual({ annee: 1, mois: 1 });
+    construire(ville, 'grenier', C, C);
+    expect(capaciteDeStockage(ville)).toBe(400);
+
+    construire(ville, 'grenier', C + 1, C);
+    expect(capaciteDeStockage(ville)).toBe(800);
+  });
+
+  it('jette le surplus quand le grenier est plein', () => {
+    construire(ville, 'grenier', C, C);
+    construire(ville, 'ferme', C + 1, C);
+    ville.ble = 395;
+
+    const rapport = passerUnMois(ville);
+
+    expect(rapport.bleStocke).toBe(5);
+    expect(rapport.blePerdu).toBe(15);
+    expect(ville.ble).toBe(400);
+  });
+});
+
+describe('consommation', () => {
+  it('ne mange rien sans habitant', () => {
+    expect(consommationDuMois(ville)).toBe(0);
+  });
+
+  it('arrondit au supérieur : 25 habitants mangent 3 unités, pas 2,5', () => {
+    // On fabrique la villa à la main pour ne dépendre que du calcul.
+    construire(ville, 'parcelle', C, C);
+    lireCase(ville.carte, C, C).maison!.niveau = 'villa';
+
+    expect(population(ville)).toBe(25);
+    expect(consommationDuMois(ville)).toBe(3);
+  });
+
+  it('mange 1 unité pour 10 habitants', () => {
+    construire(ville, 'parcelle', C, C);
+    lireCase(ville.carte, C, C).maison!.niveau = 'maison';
+    construire(ville, 'parcelle', C + 2, C);
+    lireCase(ville.carte, C + 2, C).maison!.niveau = 'maison';
+
+    expect(population(ville)).toBe(24);
+    expect(consommationDuMois(ville)).toBe(3);
+  });
+
+  it('vide le grenier sans descendre sous zéro, et signale ce qui manque', () => {
+    construire(ville, 'parcelle', C, C);
+    lireCase(ville.carte, C, C).maison!.niveau = 'villa';
+    ville.ble = 1;
+
+    const rapport = passerUnMois(ville);
+
+    expect(rapport.bleConsomme).toBe(1);
+    expect(rapport.bleManquant).toBe(2);
     expect(ville.ble).toBe(0);
-    expect(ville.tresor).toBe(TRESOR_DE_DEPART);
+  });
+});
+
+describe('impôts', () => {
+  it('rapportent 1 denier par habitant (REGLES.md)', () => {
+    construire(ville, 'parcelle', C, C);
+    lireCase(ville.carte, C, C).maison!.niveau = 'villa';
+    ville.tresor = 0;
+
+    const rapport = passerUnMois(ville);
+
+    expect(rapport.impots).toBe(25);
+    expect(ville.tresor).toBe(25);
+  });
+
+  it('ne rapportent rien sans habitant', () => {
+    ville.tresor = 0;
+
+    passerUnMois(ville);
+
+    expect(ville.tresor).toBe(0);
+  });
+});
+
+describe('la date', () => {
+  it('commence en an 1, mois 1', () => {
+    expect(ville.date).toEqual({ an: AN_DE_DEPART, mois: MOIS_DE_DEPART });
+    expect(ville.date).toEqual({ an: 1, mois: 1 });
   });
 
   it('avance d’un mois à chaque tick', () => {
-    const ville = creerVille();
-
     passerUnMois(ville);
-    expect(ville.date).toEqual({ annee: 1, mois: 2 });
 
-    passerDesMois(ville, 11);
-    expect(ville.date).toEqual({ annee: 2, mois: 1 });
-
-    passerDesMois(ville, 12);
-    expect(ville.date).toEqual({ annee: 3, mois: 1 });
+    expect(ville.date).toEqual({ an: 1, mois: 2 });
   });
 
-  it('raconte le mois qui vient de s’écouler, pas le suivant', () => {
-    const ville = creerVille();
-    const rapport = passerUnMois(ville);
+  it('change d’année après le douzième mois', () => {
+    ville.date = { an: 1, mois: MOIS_PAR_AN };
 
-    expect(rapport.date).toEqual({ annee: 1, mois: 1 });
-    expect(ville.date).toEqual({ annee: 1, mois: 2 });
+    avancerLaDate(ville);
+
+    expect(ville.date).toEqual({ an: 2, mois: 1 });
   });
 
-  it('rend un rapport par mois demandé', () => {
-    expect(passerDesMois(creerVille(), 12)).toHaveLength(12);
+  it('compte les mois écoulés depuis le départ', () => {
+    passerDesMois(14);
+
+    expect(ville.date).toEqual({ an: 2, mois: 3 });
+    expect(moisEcoules(ville, { an: 1, mois: 1 })).toBe(14);
   });
 });
 
-describe('le blé', () => {
-  it('est perdu quand il n’y a pas de grenier', () => {
-    const ville = creerVilleSurCarte(carteAvec('ferme'));
+describe('la famine fait redescendre les maisons', () => {
+  it('une maison retombe en tente quand le blé s’épuise', () => {
+    construire(ville, 'route', C, C - 1);
+    construire(ville, 'parcelle', C, C);
+    construire(ville, 'puits', C + 1, C);
+    construire(ville, 'marche', C + 2, C);
+    // Un petit stock, et aucune ferme pour le renouveler.
+    ville.ble = 10;
+
+    // Deux mois pour la tente, deux de plus pour la maison.
+    passerDesMois(4);
+    expect(lireCase(ville.carte, C, C).maison!.niveau).toBe('maison');
+    expect(ville.ble).toBe(8);
+
+    // Les 12 habitants mangent 2 unités par mois : au bout de 4 mois, ils
+    // viennent de manger les 2 dernières unités.
+    passerDesMois(4);
+
+    expect(ville.ble).toBe(0);
+    // Mais ce mois-là, les marchés ont distribué juste après la récolte, avant
+    // le repas (REGLES.md, section 5) : la maison a été nourrie et tient.
+    expect(lireCase(ville.carte, C, C).maison!.niveau).toBe('maison');
+
+    // Le mois suivant, le grenier est vide dès la récolte : c'est la famine.
     const rapport = passerUnMois(ville);
 
-    expect(rapport.recolte).toBe(PRODUCTION_PAR_FERME);
-    expect(rapport.blePerdu).toBe(PRODUCTION_PAR_FERME);
     expect(rapport.nourritureDistribuee).toBe(false);
-    expect(ville.ble).toBe(0);
-  });
-
-  it('s’arrête à la capacité des greniers, le reste est perdu', () => {
-    const ville = creerVilleSurCarte(carteAvec('ferme', 'grenier'));
-    ville.ble = CAPACITE_PAR_GRENIER - 5;
-
-    const rapport = passerUnMois(ville);
-
-    expect(ville.ble).toBe(CAPACITE_PAR_GRENIER);
-    expect(rapport.blePerdu).toBe(PRODUCTION_PAR_FERME - 5);
-  });
-
-  it('disparaît quand on démolit le grenier qui le gardait', () => {
-    const ville = creerVilleSurCarte(carteAvec('ferme', 'grenier'));
-    ville.ble = 100;
-
-    demolir(ville, 1, 0);
-
-    expect(ville.ble).toBe(0);
-  });
-
-  it('ne garde que ce que les greniers restants peuvent contenir', () => {
-    const ville = creerVilleSurCarte(carteAvec('grenier', 'grenier'));
-    ville.ble = CAPACITE_PAR_GRENIER + 100;
-
-    demolir(ville, 1, 0);
-
-    expect(ville.ble).toBe(CAPACITE_PAR_GRENIER);
-  });
-
-  it('ne bouge pas quand on démolit autre chose qu’un grenier', () => {
-    const ville = creerVilleSurCarte(carteAvec('ferme', 'grenier'));
-    ville.ble = 100;
-
-    demolir(ville, 0, 0);
-
-    expect(ville.ble).toBe(100);
-  });
-
-  it('se remplit mois après mois quand personne ne mange', () => {
-    const ville = creerVilleSurCarte(carteAvec('ferme', 'grenier'));
-
-    passerDesMois(ville, 3);
-
-    expect(ville.ble).toBe(PRODUCTION_PAR_FERME * 3);
+    expect(lireCase(ville.carte, C, C).maison!.niveau).toBe('tente');
   });
 });
 
-describe('les 12 premiers mois d’une petite ville', () => {
-  it('suit pas à pas la montée de la parcelle', () => {
-    const ville = petiteVille();
-    const niveau = () => niveauDeLaCase(ville.carte, PARCELLE.x, PARCELLE.y);
+describe('douze mois sur une petite ville', () => {
+  /**
+   * La ville : une route, une parcelle, un puits, un marché, une ferme et un
+   * grenier, tous alignés. Pas de temple ni de théâtre : l'habitation peut
+   * donc monter jusqu'à « maison », pas jusqu'à « villa ».
+   */
+  beforeEach(() => {
+    ville.tresor = 3000;
+    ville.ble = 0;
 
-    // Mois 1 : personne encore, la parcelle commence à patienter.
-    expect(passerUnMois(ville).population).toBe(0);
-    expect(niveau()).toBe('vide');
-
-    // Mois 2 : ses 2 mois d'attente sont faits, elle devient une tente.
-    expect(passerUnMois(ville).population).toBe(0);
-    expect(niveau()).toBe('tente');
-
-    // Mois 3 : 5 habitants, 5 deniers d'impôt, 1 unité de blé mangée.
-    const mois3 = passerUnMois(ville);
-    expect(mois3.population).toBe(habitantsDe('tente'));
-    expect(mois3.impots).toBe(5);
-    expect(mois3.consommation).toBe(1);
-
-    // Mois 4 : toujours une tente, elle patiente pour devenir une maison.
-    expect(passerUnMois(ville).population).toBe(habitantsDe('tente'));
-    expect(niveau()).toBe('maison');
-
-    // Mois 5 : 12 habitants, qui mangent maintenant 2 unités.
-    const mois5 = passerUnMois(ville);
-    expect(mois5.population).toBe(habitantsDe('maison'));
-    expect(mois5.consommation).toBe(2);
-    expect(mois5.impots).toBe(12);
+    construire(ville, 'route', C, C - 1);
+    construire(ville, 'parcelle', C, C);
+    construire(ville, 'puits', C + 1, C);
+    construire(ville, 'marche', C + 2, C);
+    construire(ville, 'ferme', C + 3, C);
+    construire(ville, 'grenier', C + 4, C);
   });
 
-  it('arrive à 12 habitants, 222 unités de blé et 3 106 deniers', () => {
-    const ville = petiteVille();
+  it('a bien payé ses six bâtiments au départ', () => {
+    // 5 + 10 + 40 + 120 + 100 + 150 = 425
+    expect(ville.tresor).toBe(3000 - 425);
+    expect(population(ville)).toBe(0);
+  });
 
-    passerDesMois(ville, 12);
+  it('monte en tente au 2e mois, puis en maison au 4e', () => {
+    passerDesMois(2);
+    expect(lireCase(ville.carte, C, C).maison!.niveau).toBe('tente');
+    expect(population(ville)).toBe(5);
 
-    expect(ville.date).toEqual({ annee: 2, mois: 1 });
-    expect(populationTotale(ville.carte)).toBe(habitantsDe('maison'));
-    // 12 récoltes de 20 unités, moins 18 unités mangées en 12 mois.
+    passerDesMois(2);
+    expect(lireCase(ville.carte, C, C).maison!.niveau).toBe('maison');
+    expect(population(ville)).toBe(12);
+  });
+
+  it('arrive à l’an 2 mois 1 avec les bons compteurs', () => {
+    passerDesMois(12);
+
+    expect(ville.date).toEqual({ an: 2, mois: 1 });
+    expect(population(ville)).toBe(12);
+    // 8 mois d'impôts à 12 habitants, 2 mois à 5 : 2575 + 96 + 10
+    expect(ville.tresor).toBe(2681);
+    // 12 × 20 produits, moins ce qui a été mangé
     expect(ville.ble).toBe(222);
-    // 3 000 deniers de départ + 106 deniers d'impôts.
-    expect(ville.tresor).toBe(TRESOR_DE_DEPART + 106);
   });
 
-  it('ne perd jamais de blé : le grenier n’est pas plein', () => {
-    const ville = petiteVille();
+  it('ne perd rien : le grenier n’est jamais plein en 12 mois', () => {
+    let perdu = 0;
 
-    for (const rapport of passerDesMois(ville, 12)) {
-      expect(rapport.blePerdu).toBe(0);
-      expect(rapport.bleManquant).toBe(0);
-      expect(rapport.nourritureDistribuee).toBe(true);
+    for (let i = 0; i < 12; i += 1) {
+      perdu += passerUnMois(ville).blePerdu;
     }
+
+    expect(perdu).toBe(0);
   });
 });
 
-describe('la famine', () => {
-  it('fait redescendre la maison quand le grenier est vide', () => {
-    const ville = petiteVille();
+describe('compter les bâtiments', () => {
+  it('compte ce qui est posé, et rien d’autre', () => {
+    expect(compterBatiments(ville, 'ferme')).toBe(0);
 
-    passerDesMois(ville, 4);
-    expect(niveauDeLaCase(ville.carte, PARCELLE.x, PARCELLE.y)).toBe('maison');
+    construire(ville, 'ferme', C, C);
+    construire(ville, 'ferme', C + 1, C);
+    construire(ville, 'grenier', C + 2, C);
 
-    // Plus de ferme, plus de réserve : le marché n'a plus rien à distribuer.
-    enlever(ville.carte, 10, 10);
+    expect(compterBatiments(ville, 'ferme')).toBe(2);
+    expect(compterBatiments(ville, 'grenier')).toBe(1);
+
+    demolir(ville, C, C);
+
+    expect(compterBatiments(ville, 'ferme')).toBe(1);
+  });
+});
+
+describe('cohérence du rapport du mois', () => {
+  it('l’impôt et la consommation comptent les mêmes habitants', () => {
+    construire(ville, 'parcelle', C, C);
+    lireCase(ville.carte, C, C).maison!.niveau = 'villa';
+    construire(ville, 'parcelle', C + 2, C);
+    lireCase(ville.carte, C + 2, C).maison!.niveau = 'tente';
+    ville.ble = 100;
+
+    const rapport = passerUnMois(ville);
+
+    expect(rapport.population).toBe(30);
+    expect(rapport.impots).toBe(30);
+    expect(rapport.bleConsomme).toBe(consommationPour(30));
+    expect(rapport.bleConsomme).toBe(3);
+  });
+
+  it('consommationPour arrondit toujours au supérieur', () => {
+    expect(consommationPour(0)).toBe(0);
+    expect(consommationPour(1)).toBe(1);
+    expect(consommationPour(10)).toBe(1);
+    expect(consommationPour(11)).toBe(2);
+    expect(consommationPour(120)).toBe(12);
+  });
+
+  it('le blé perdu plus le blé stocké font le blé produit', () => {
+    construire(ville, 'ferme', C, C);
+    construire(ville, 'grenier', C + 1, C);
+    ville.ble = 395;
+
+    const rapport = passerUnMois(ville);
+
+    expect(rapport.bleStocke + rapport.blePerdu).toBe(rapport.bleProduit);
+  });
+});
+
+describe('les marchés distribuent juste après la récolte (REGLES.md, section 5)', () => {
+  beforeEach(() => {
+    construire(ville, 'route', C, C - 1);
+    construire(ville, 'parcelle', C, C);
+    construire(ville, 'puits', C + 1, C);
+    construire(ville, 'marche', C + 2, C);
+    lireCase(ville.carte, C, C).maison!.niveau = 'maison';
+  });
+
+  it('la récolte du mois suffit à nourrir, même si le grenier était vide avant', () => {
+    construire(ville, 'ferme', C + 3, C);
+    construire(ville, 'grenier', C + 4, C);
+    ville.ble = 0;
+
+    const rapport = passerUnMois(ville);
+
+    expect(rapport.nourritureDistribuee).toBe(true);
+    expect(lireCase(ville.carte, C, C).maison!.niveau).toBe('maison');
+  });
+
+  it('le mois où l’on mange la dernière unité, la maison tient encore', () => {
+    ville.ble = 2; // pile ce que mangent 12 habitants
+
+    const rapport = passerUnMois(ville);
+
+    expect(ville.ble).toBe(0);
+    expect(rapport.nourritureDistribuee).toBe(true);
+    expect(lireCase(ville.carte, C, C).maison!.niveau).toBe('maison');
+  });
+
+  it('grenier vide dès la récolte : pas de distribution, la maison redescend', () => {
     ville.ble = 0;
 
     const rapport = passerUnMois(ville);
 
     expect(rapport.nourritureDistribuee).toBe(false);
-    expect(rapport.bleManquant).toBe(2);
-    expect(niveauDeLaCase(ville.carte, PARCELLE.x, PARCELLE.y)).toBe('tente');
-    expect(populationTotale(ville.carte)).toBe(habitantsDe('tente'));
-  });
-
-  it('laisse la ville remonter quand la ferme revient', () => {
-    const ville = petiteVille();
-
-    passerDesMois(ville, 4);
-    enlever(ville.carte, 10, 10);
-    ville.ble = 0;
-    passerUnMois(ville);
-    expect(niveauDeLaCase(ville.carte, PARCELLE.x, PARCELLE.y)).toBe('tente');
-
-    poser(ville.carte, 'ferme', 10, 10);
-    passerDesMois(ville, 2);
-
-    expect(niveauDeLaCase(ville.carte, PARCELLE.x, PARCELLE.y)).toBe('maison');
+    expect(lireCase(ville.carte, C, C).maison!.niveau).toBe('tente');
   });
 });

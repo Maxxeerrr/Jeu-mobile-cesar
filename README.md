@@ -8,9 +8,9 @@ nourriture, et les habitations montent en niveau. Objectif d'une partie :
 Projet solo, construit session par session en suivant [`ROADMAP.md`](ROADMAP.md).
 Tout est en français : le code, les tests et les règles.
 
-> ⚠️ **Le jeu ne s'affiche pas encore.** Les sessions 1 à 6 posent les
-> fondations et toute la logique du jeu. L'écran arrive à la session 7.
-> Pour l'instant, ce qui marche se vérifie avec `npm test`.
+> 🎮 **Le jeu est jouable.** On construit au doigt, le temps passe tout seul,
+> les habitations montent en niveau. Les graphismes sont encore des carrés
+> de couleur : c'est volontaire, ils arrivent en session 13.
 
 ## Avancement
 
@@ -20,8 +20,10 @@ Tout est en français : le code, les tests et les règles.
 - [x] **S4** — Rayons d'influence
 - [x] **S5** — Évolution des maisons et population
 - [x] **S6** — Temps, impôts, blé
-- [ ] **S7** — Afficher la grille et faire tourner le temps ← prochaine
-- [ ] S8 et S9 — Caméra, construction au doigt
+- [x] **S7** — Afficher la grille et faire tourner le temps
+- [x] **S8** — Caméra
+- [x] **S9** — Poser un bâtiment au doigt
+- [ ] 🔸 **CHECKPOINT FUN n°1** — à rejouer 20 minutes après l'ajout de contenu
 - [ ] S10 à S12 — Interface, sauvegarde, victoire et défaite
 - [ ] S13 à S15 — Graphismes, sons, écran titre
 - [ ] S16 — Application Android
@@ -66,6 +68,10 @@ src/
 La règle qui tient tout : **la simulation ne sait pas qu'elle est affichée, et
 l'affichage ne décide rien.** Aucun chiffre de jeu n'est écrit en dur ailleurs
 que dans `src/data/`.
+
+Ce rangement est **vérifié automatiquement** par `src/architecture.test.ts` à
+chaque `npm test` : un import de Phaser qui se glisse dans `src/sim/`, ou un
+fichier de simulation sans tests, font échouer la suite.
 
 ## Les fichiers à connaître
 

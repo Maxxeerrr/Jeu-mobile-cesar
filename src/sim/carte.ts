@@ -1,4 +1,5 @@
 import { type IdentifiantBatiment } from '../data/batiments';
+import { type NiveauMaison } from '../data/maisons';
 import {
   DESSIN_CARTE_DE_DEPART,
   HAUTEUR_CARTE,
@@ -6,23 +7,14 @@ import {
   SYMBOLE_TERRAIN,
   type Terrain,
 } from '../data/carte';
-import { type NiveauMaison } from '../data/maisons';
 
 /**
- * L'état d'habitation d'une parcelle : son niveau, et sa patience.
- * Les deux compteurs servent aux délais de REGLES.md (section 4).
+ * L'état d'une habitation posée sur une case.
  */
 export interface EtatMaison {
   niveau: NiveauMaison;
-  /** Mois de suite où le niveau du dessus est mérité. */
-  moisPrets: number;
-  /** Mois de suite où le niveau actuel n'est plus mérité. */
-  moisEnManque: number;
-}
-
-/** Une parcelle neuve : encore vide, et sans aucun mois d'attente derrière elle. */
-export function etatMaisonNeuve(): EtatMaison {
-  return { niveau: 'vide', moisPrets: 0, moisEnManque: 0 };
+  /** Mois d'affilée où les conditions du niveau suivant sont réunies. */
+  moisDePatience: number;
 }
 
 /**
@@ -32,7 +24,10 @@ export interface Case {
   readonly terrain: Terrain;
   /** Le bâtiment posé sur la case, ou `null` si elle est vide. */
   batiment: IdentifiantBatiment | null;
-  /** L'habitation, sur une parcelle d'habitation seulement ; `null` ailleurs. */
+  /**
+   * L'habitation portée par la case, ou `null`.
+   * Seules les parcelles d'habitation en ont une.
+   */
   maison: EtatMaison | null;
 }
 
@@ -83,19 +78,6 @@ export function lireCase(carte: Carte, x: number, y: number): Case {
   }
 
   return carte.cases[y * carte.largeur + x]!;
-}
-
-/** Compte les bâtiments de ce type posés sur la carte. */
-export function compterBatiments(carte: Carte, batiment: IdentifiantBatiment): number {
-  let total = 0;
-
-  for (const caseCourante of carte.cases) {
-    if (caseCourante.batiment === batiment) {
-      total += 1;
-    }
-  }
-
-  return total;
 }
 
 /** Renvoie le terrain de la case (x, y). */

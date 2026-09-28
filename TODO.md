@@ -8,12 +8,13 @@
 - Idée : des évènements aléatoires en cours de partie. **Hors V1** — la ROADMAP
   range déjà « incendies et effondrements » dans l'après-V1. À rediscuter une
   fois la V1 finie et jouable. (décidé en S1)
-- Il reste dans `REGLES.md` quelques petits détails marqués *(précisé en S5)*
-  ou *(précisé en S6)* que j'ai tranchés sans te demander : arrondi de la
-  consommation vers le haut, route en diagonale qui compte, conditions des
-  niveaux qui se cumulent, ordre des étapes du mois, blé de départ à 0.
-  À relire calmement au checkpoint fun n°1. Les quatre gros points, eux, sont
-  validés — ils portent la mention *(validé par Max)*. (repéré en S6)
-- Sur le téléphone, la carte entière tient dans la hauteur de l'écran : les
-  cases font ~11 pixels et les lettres sont petites. Ça devrait se régler
-  avec le zoom de la caméra (S8) ; à vérifier à ce moment-là. (repéré en S7)
+- L'objectif de victoire (500 habitants avant l'an 10) est devenu beaucoup plus
+  facile depuis que le palais loge 60 habitants : 9 palais suffisent. À revoir
+  à la session 12, quand la victoire sera vraiment jouable et mesurable.
+- Les lettres des bâtiments à l'écran sont devenues nombreuses (13 bâtiments).
+  La fiche d'information au toucher, prévue en session 10, remplacera
+  avantageusement la légende écrite.
+- Il reste dans `REGLES.md` trois petits détails marqués *(précisé en S6)*,
+  tranchés sans te demander : consommation arrondie vers le haut, ordre des
+  étapes du mois, blé de départ à 0. À relire au checkpoint fun n°1. Tout le
+  reste porte la mention *(validé par Max)*.
