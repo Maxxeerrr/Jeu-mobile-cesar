@@ -30,3 +30,10 @@ révolte, incendies, crues, mauvaises récoltes, épidémies, effondrements,
 nuisances, main-d'œuvre) sont maintenant dans `ROADMAP.md`, sessions
 **S10.1**, **S10.2** et **S10.3**. Avant chacune, Max doit écrire les valeurs
 dans `REGLES.md`.
+
+- Images préparées pour la S13 dans `public/sprites/` (32 × 32, générées avec
+  PixelLab) : herbe, route, parcelle, tente, maison. Elles ne sont pas encore
+  utilisées par le jeu. Retouches déjà faites : bords transparents remplis
+  (herbe, route), couleurs adoucies (parcelle). Reste à faire : villa, domus,
+  palais, eau, rocher et les 11 autres bâtiments. Vérifier la licence PixelLab
+  pour `CREDITS.md`. (noté avant S10, hors session)
