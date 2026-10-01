@@ -37,3 +37,14 @@ dans `REGLES.md`.
   (herbe, route), couleurs adoucies (parcelle). Reste à faire : villa, domus,
   palais, eau, rocher et les 11 autres bâtiments. Vérifier la licence PixelLab
   pour `CREDITS.md`. (noté avant S10, hors session)
+
+- Le navigateur cherche une icône d'onglet (`favicon.ico`) qui n'existe pas :
+  une erreur 404 sans gravité dans la console. (repéré en S10)
+- La fiche d'une maison qui va redescendre dit seulement « un service du niveau
+  actuel manque », sans dire lequel. À voir après le checkpoint fun n°1 si les
+  joueurs s'y perdent. (repéré en S10)
+- Le bouton « Pause » est écrit en toutes lettres faute de savoir si le symbole
+  ⏸ s'affiche sur tous les téléphones ; à remplacer par une icône en S13.
+  (repéré en S10)
+- S10 a été lancée **avant** que la ligne « Décision » du checkpoint fun n°1
+  soit remplie, à la demande de Max. Le checkpoint reste à jouer. (noté en S10)

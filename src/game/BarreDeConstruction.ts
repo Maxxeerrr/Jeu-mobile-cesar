@@ -27,11 +27,10 @@ const ECART = 4;
  * donnerait des boutons de 60 pixels, trop serrés pour un doigt.
  *
  * Au-dessus, quand une case est visée : Valider et Annuler.
- * En haut à droite : « ↩ Retour », qui défait la dernière action.
- *
- * Les trois noms sont volontairement sans rapport les uns avec les autres.
- * « Défaire » et « Démolir » se ressemblaient trop : on confondait le bouton
- * qui annule la dernière pose avec l'outil qui détruit la case visée.
+ * Le bouton « ↩ Retour », qui défait la dernière action, est dans la barre du
+ * haut. Son nom est volontairement sans rapport avec « Démolir » : les deux se
+ * ressemblaient trop, on confondait le bouton qui annule la dernière pose avec
+ * l'outil qui détruit la case visée.
  *
  * **Provisoire** : le design de l'interface est la session 10.
  */
@@ -41,7 +40,6 @@ export class BarreDeConstruction {
   private readonly boutonDemolir: Bouton;
   private readonly boutonValider: Bouton;
   private readonly boutonAnnuler: Bouton;
-  private readonly boutonDefaire: Bouton;
   private categorieOuverte: CategorieBatiment | null = null;
   private outilChoisi: Outil = null;
 
@@ -52,7 +50,6 @@ export class BarreDeConstruction {
       auChangementDOutil: () => void;
       aLaValidation: () => void;
       aLAnnulation: () => void;
-      auDefaire: () => void;
     },
   ) {
     for (const categorie of CATEGORIES) {
@@ -79,7 +76,6 @@ export class BarreDeConstruction {
 
     this.boutonValider = new Bouton(scene, calque, 0, 0, 10, 10, 'Valider', actions.aLaValidation);
     this.boutonAnnuler = new Bouton(scene, calque, 0, 0, 10, 10, 'Annuler', actions.aLAnnulation);
-    this.boutonDefaire = new Bouton(scene, calque, 0, 0, 10, 10, '↩ Retour', actions.auDefaire);
 
     this.montrerLesActions(false);
     this.montrerLesBatiments();
@@ -127,7 +123,6 @@ export class BarreDeConstruction {
       largeurAction,
       HAUTEUR_BOUTON_ACTION,
     );
-    this.boutonDefaire.deplacer(width - 104 - ECART, ECART, 104, HAUTEUR_BOUTON_ACTION);
   }
 
   /** Montre ou cache les boutons Valider et Annuler. */
@@ -141,18 +136,12 @@ export class BarreDeConstruction {
     this.boutonValider.rendreDisponible(disponible);
   }
 
-  /** Grise « ↩ Retour » quand il n'y a rien à défaire. */
-  rendreLeDefaireDisponible(disponible: boolean): void {
-    this.boutonDefaire.rendreDisponible(disponible);
-  }
-
   detruire(): void {
     this.boutonsCategorie.forEach((bouton) => bouton.detruire());
     this.boutonsBatiment.forEach((bouton) => bouton.detruire());
     this.boutonDemolir.detruire();
     this.boutonValider.detruire();
     this.boutonAnnuler.detruire();
-    this.boutonDefaire.detruire();
   }
 
   private placerUneRangee(boutons: Bouton[], largeurEcran: number, haut: number): void {
