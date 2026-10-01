@@ -41,6 +41,8 @@ rayon qui compte, pas celui du service.
   (Attention : les maisons, elles, ont besoin d'une route pour devenir une tente — voir section 4.)
 - Démolir rembourse : **0 %**. On ne récupère rien.
 - Entretien annuel des bâtiments : **aucun** en V1.
+  *(⚠ la section 10 propose de remplacer cette ligne par un entretien mensuel ;
+  tant que tu n'as pas validé la section 10, cette ligne reste vraie)*
 
 ## 4. Maisons
 Les conditions sont **cumulatives** : chaque niveau exige tout ce qu'exigeaient
@@ -110,3 +112,111 @@ de son rayon. Les services de la V1 :
 
 ## 9. Décisions en suspens
 *(Liste ici tout ce qui reste flou. La session 0 est terminée quand cette section est vide.)*
+
+- **Section 10 (dépenses, famine, révolte) : brouillon de Claude, à valider ou
+  corriger par Max avant la session S10.1.**
+
+## 10. Dépenses, famine et révolte (session S10.1)
+
+> ⚠ **BROUILLON DE CLAUDE — rien ici n'est validé.**
+> Chaque valeur est une **proposition** calée sur l'économie actuelle
+> (1 denier par habitant et par mois, objectif de 500 habitants).
+> Corrige ce que tu veux. Une ligne n'est valable que quand elle porte
+> *(validé par Max)*. Aucun chiffre de cette section ne sera codé avant.
+
+### 10.1 Entretien mensuel des bâtiments
+Chaque bâtiment coûte une petite somme **chaque mois**, environ 2 % de son prix.
+Les routes et les parcelles ne coûtent rien.
+
+| Bâtiment | Entretien par mois |
+|---|---|
+| Route, parcelle d'habitation | 0 |
+| Ferme | 2 |
+| Grenier | 3 |
+| Marché | 2 |
+| Puits | 1 |
+| Fontaine | 2 |
+| Thermes | 4 |
+| Temple | 4 |
+| Grand temple | 9 |
+| École | 3 |
+| Théâtre | 5 |
+| Arène | 10 |
+
+- L'entretien est prélevé à chaque mois, **même si le trésor ne suffit pas** :
+  le trésor peut alors passer sous zéro.
+- Les habitations (tente, maison, villa…) ne coûtent rien.
+- Ordre du mois : l'entretien se paie juste après les impôts.
+
+### 10.2 Trésor négatif
+- Le trésor **peut** descendre sous zéro (dette).
+- Construire reste refusé si l'argent manque : la dette ne vient que de
+  l'entretien et du tribut.
+- Défaite : **6 mois d'affilée** avec un trésor négatif (déjà écrit en section 7).
+  Le compteur repart à zéro dès que le trésor est positif ou nul.
+
+### 10.3 Tribut annuel à Rome
+- Échéance : **au mois 12** de chaque année, **à partir de l'an 2** (l'an 1 est
+  exempté, le temps de s'installer).
+- Montant : **3 deniers par habitant**, comptés au moment de l'échéance.
+- Le tribut est **prélevé automatiquement** sur le trésor (il peut le faire
+  passer sous zéro).
+- Un avertissement s'affiche **3 mois avant** l'échéance, avec le montant prévu.
+- Pénalité : si le trésor est **insuffisant** au moment du prélèvement, le
+  mécontentement augmente de **20** une fois.
+
+### 10.4 Taux d'impôt (réglable par le joueur)
+| Taux | Impôt par habitant et par mois | Effet sur le mécontentement |
+|---|---|---|
+| Bas | 0,5 denier (arrondi vers le bas pour la ville entière) | −5 par mois |
+| Normal *(valeur actuelle)* | 1 denier | 0 |
+| Haut | 2 deniers | +5 par mois |
+
+- Le taux de départ est **Normal**. On peut en changer à tout moment.
+
+### 10.5 Famine
+- On parle de famine quand la ville **n'a pas pu manger à sa faim** ce mois-ci
+  (le blé manquait, voir `bleManquant`).
+- Après **3 mois d'affilée** de famine, chaque mois de famine suivant fait
+  **abandonner 10 % des habitations** (arrondi vers le haut, au moins 1) :
+  elles redeviennent des **parcelles vides**.
+- Le compteur de famine repart à zéro dès qu'un mois se passe sans manque.
+
+### 10.6 Mécontentement
+Une jauge pour toute la ville, de **0 à 100**, qui part à **0**.
+Chaque mois, on additionne ce qui s'applique :
+
+| Cause | Effet par mois |
+|---|---|
+| Famine ce mois-ci | +10 |
+| Taux d'impôt haut | +5 |
+| Taux d'impôt bas | −5 |
+| Trésor négatif | +5 |
+| Habitations sans eau (tente et plus) | +1 par habitation, **au plus +10** |
+| Tribut impayé | +20, une seule fois (voir 10.3) |
+| **Aucune cause positive ce mois-ci** | −3 (la ville se calme) |
+
+La jauge reste toujours entre 0 et 100.
+
+### 10.7 Révolte
+- **À partir de 80** : les habitants refusent de payer. **Aucun impôt n'est
+  encaissé** ce mois-ci (l'entretien, lui, reste dû).
+- **À 100** : émeute. Chaque mois, **les 2 bâtiments les plus chers** de la
+  ville (hors routes et habitations) sont **détruits**, et la jauge retombe à
+  **60**.
+- Le choix est **sans hasard** exprès : le hasard n'arrive qu'avec les
+  imprévus de la session S10.2.
+
+### 10.8 Ce que le joueur doit voir à l'écran
+- Les **dépenses du mois** (entretien, et tribut quand il tombe).
+- La **jauge de mécontentement**, avec son niveau d'alerte (avant 80 / à partir de 80).
+- Le **taux d'impôt** choisi, avec un bouton pour le changer.
+- Le **compte à rebours** du tribut.
+
+### Questions pour toi, Max (tes réponses guident la session)
+1. L'entretien à ~2 % te semble-t-il **trop dur** ou **trop doux** pour une
+   ville qui démarre avec 3 000 deniers ?
+2. Le tribut à **3 deniers par habitant** (le quart environ des impôts d'une
+   année) : on le garde, ou on le veut plus violent ?
+3. L'émeute détruit les bâtiments **les plus chers** : c'est cruel mais lisible.
+   Tu préfères plutôt **les derniers construits** ?
