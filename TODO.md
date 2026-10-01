@@ -32,11 +32,13 @@ nuisances, main-d'œuvre) sont maintenant dans `ROADMAP.md`, sessions
 dans `REGLES.md`.
 
 - Images préparées pour la S13 dans `public/sprites/` (32 × 32, générées avec
-  PixelLab) : herbe, route, parcelle, tente, maison. Elles ne sont pas encore
-  utilisées par le jeu. Retouches déjà faites : bords transparents remplis
-  (herbe, route), couleurs adoucies (parcelle). Reste à faire : villa, domus,
-  palais, eau, rocher et les 11 autres bâtiments. Vérifier la licence PixelLab
-  pour `CREDITS.md`. (noté avant S10, hors session)
+  PixelLab) : herbe, route, parcelle, tente, maison, villa, domus, palais,
+  ferme, grenier, marché. Elles ne sont pas encore utilisées par le jeu.
+  Retouches déjà faites : bords transparents remplis (herbe, route), couleurs
+  adoucies (parcelle), fond blanc rendu transparent (grenier). Reste à faire :
+  puits, fontaine, thermes, temple, grand temple, école, théâtre, arène, eau,
+  rocher. Vérifier la licence PixelLab pour `CREDITS.md`.
+  (noté avant S10, hors session)
 
 - Le navigateur cherche une icône d'onglet (`favicon.ico`) qui n'existe pas :
   une erreur 404 sans gravité dans la console. (repéré en S10)
