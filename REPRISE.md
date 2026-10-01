@@ -50,7 +50,7 @@ Attention : sans grenier, le blé récolté est perdu.
 | S8 — Caméra | ✅ |
 | S9 — Construction au doigt | ✅ |
 | 🔸 **CHECKPOINT FUN n°1** | ⏸️ **bloqué : en attente de ta décision** |
-| S10 — Interface | ⏭️ après le checkpoint |
+| S10 — Interface | ✅ faite (lancée avant la décision du checkpoint, à la demande de Max) |
 
 151 tests passent. Le jeu tourne sur PC, téléphone et tablette.
 

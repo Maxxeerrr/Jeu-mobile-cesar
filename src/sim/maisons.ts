@@ -147,3 +147,103 @@ export function habitantsDe(etat: EtatMaison): number {
 export function population(ville: Ville): number {
   return maisonsDeLaVille(ville).reduce((total, { etat }) => total + habitantsDe(etat), 0);
 }
+
+/** Un besoin du niveau suivant, et s'il est satisfait en ce moment. */
+export interface BesoinDeLaMaison {
+  readonly service: Service;
+  readonly couvert: boolean;
+  /**
+   * Le service est à portée, mais ne fonctionne pas : un marché ne nourrit
+   * personne quand le grenier est vide.
+   */
+  readonly arreteParLeGrenier: boolean;
+}
+
+/**
+ * Pourquoi une habitation monte, reste où elle est, ou redescend.
+ *
+ * C'est de la **lecture** : les règles sont celles de `niveauAtteignable`, on
+ * les détaille ici pour que l'affichage puisse les expliquer au joueur sans
+ * les connaître.
+ */
+export interface DiagnosticDeLaMaison {
+  readonly niveau: NiveauMaison;
+  readonly habitants: number;
+  /** `null` quand l'habitation est déjà au niveau maximum. */
+  readonly niveauSuivant: NiveauMaison | null;
+  /** Le niveau suivant exige-t-il une route ? */
+  readonly routeExigee: boolean;
+  readonly toucheUneRoute: boolean;
+  /** Les services exigés par le niveau suivant, un par un. */
+  readonly besoins: readonly BesoinDeLaMaison[];
+  /** Tout ce que le niveau suivant exige est réuni. */
+  readonly pretePourMonter: boolean;
+  /** Mois qu'il faut encore tenir avant de monter (0 si elle ne monte pas). */
+  readonly moisAvantMontee: number;
+  /** Un service du niveau actuel manque : elle redescendra au prochain mois. */
+  readonly vaRedescendre: boolean;
+}
+
+/**
+ * Le diagnostic de l'habitation en (x, y), ou `null` s'il n'y en a pas.
+ */
+export function diagnosticDeLaMaison(
+  ville: Ville,
+  x: number,
+  y: number,
+): DiagnosticDeLaMaison | null {
+  if (!estDansLaCarte(ville.carte, x, y)) {
+    return null;
+  }
+
+  const etat = lireCase(ville.carte, x, y).maison;
+
+  if (etat === null) {
+    return null;
+  }
+
+  const couverture = servicesQuiCouvrent(ville, x, y);
+  const couvertureSiGrenierGarni = servicesQuiCouvrent(ville, x, y, {
+    marchesApprovisionnes: true,
+  });
+  const route = toucheUneRoute(ville, x, y);
+  const rang = rangDe(etat.niveau);
+  const niveauSuivant = NIVEAUX_MAISON[rang + 1] ?? null;
+  const vaRedescendre = rangDe(niveauAtteignable(ville, x, y)) < rang;
+
+  if (niveauSuivant === null) {
+    return {
+      niveau: etat.niveau,
+      habitants: habitantsDe(etat),
+      niveauSuivant,
+      routeExigee: false,
+      toucheUneRoute: route,
+      besoins: [],
+      pretePourMonter: false,
+      moisAvantMontee: 0,
+      vaRedescendre,
+    };
+  }
+
+  const besoins = SERVICES_EXIGES[niveauSuivant].map((service: Service) => ({
+    service,
+    couvert: couverture[service],
+    arreteParLeGrenier: !couverture[service] && couvertureSiGrenierGarni[service],
+  }));
+  const routeExigee = ROUTE_EXIGEE[niveauSuivant];
+  const pretePourMonter = (!routeExigee || route) && besoins.every((besoin) => besoin.couvert);
+
+  return {
+    niveau: etat.niveau,
+    habitants: habitantsDe(etat),
+    niveauSuivant,
+    routeExigee,
+    toucheUneRoute: route,
+    besoins,
+    pretePourMonter,
+    moisAvantMontee: pretePourMonter
+      ? Math.max(1, MOIS_POUR_MONTER_DUN_NIVEAU - etat.moisDePatience)
+      : 0,
+    vaRedescendre,
+  };
+}

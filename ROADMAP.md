@@ -90,7 +90,7 @@ Premier moment où le jeu est jouable : on construit au doigt et les maisons év
   niveaux d'habitation ont été ajoutés. **Il reste à rejouer 20 minutes et à répondre aux
   quatre questions ci-dessus.***
 
-### [ ] S10 — Interface
+### [x] S10 — Interface
 - **Objectif :** barre du haut (deniers, habitants, date) ; menu de construction en bas, par catégories ; fiche d'info au toucher d'un bâtiment (pour une maison : services présents et **manquants**) ; boutons pause / vitesse x1 / x2.
 - **Hors périmètre :** graphismes définitifs.
 - **Terminé quand :** une partie se joue entièrement à l'écran, et on comprend seul pourquoi une maison n'évolue pas.

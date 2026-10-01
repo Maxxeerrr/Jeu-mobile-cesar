@@ -4,6 +4,7 @@ import { HABITANTS_PAR_NIVEAU, MOIS_POUR_MONTER_DUN_NIVEAU } from '../data/maiso
 import { CENTRE_ESSAI as C, villeDEssai } from './aides-de-test';
 import { lireCase } from './carte';
 import {
+  diagnosticDeLaMaison,
   fairEvoluerLesMaisons,
   habitantsDe,
   maisonsDeLaVille,
@@ -370,5 +371,116 @@ describe('les niveaux ajoutés : domus et palais', () => {
     passerDesMois(2);
 
     expect(niveau(C, C)).toBe('palais');
+  });
+});
+
+describe('diagnostic d\'une habitation', () => {
+  it('ne répond rien sur une case sans habitation', () => {
+    expect(diagnosticDeLaMaison(ville, C, C)).toBeNull();
+
+    construire(ville, 'route', C, C);
+
+    expect(diagnosticDeLaMaison(ville, C, C)).toBeNull();
+  });
+
+  it('ne répond rien hors de la carte', () => {
+    expect(diagnosticDeLaMaison(ville, -1, 0)).toBeNull();
+  });
+
+  it('dit qu\'une parcelle sans route a besoin d\'une route pour devenir tente', () => {
+    construire(ville, 'parcelle', C, C);
+
+    const diagnostic = diagnosticDeLaMaison(ville, C, C)!;
+
+    expect(diagnostic.niveau).toBe('parcelle');
+    expect(diagnostic.niveauSuivant).toBe('tente');
+    expect(diagnostic.routeExigee).toBe(true);
+    expect(diagnostic.toucheUneRoute).toBe(false);
+    expect(diagnostic.pretePourMonter).toBe(false);
+    expect(diagnostic.moisAvantMontee).toBe(0);
+  });
+
+  it('compte les mois restants une fois les conditions réunies', () => {
+    construire(ville, 'parcelle', C, C);
+    construire(ville, 'route', C, C - 1);
+
+    expect(diagnosticDeLaMaison(ville, C, C)!.pretePourMonter).toBe(true);
+    expect(diagnosticDeLaMaison(ville, C, C)!.moisAvantMontee).toBe(MOIS_POUR_MONTER_DUN_NIVEAU);
+
+    fairEvoluerLesMaisons(ville);
+
+    expect(diagnosticDeLaMaison(ville, C, C)!.moisAvantMontee).toBe(
+      MOIS_POUR_MONTER_DUN_NIVEAU - 1,
+    );
+  });
+
+  it('liste les services du niveau suivant, présents ou manquants', () => {
+    construire(ville, 'parcelle', C, C);
+    construire(ville, 'route', C, C - 1);
+    passerDesMois(MOIS_POUR_MONTER_DUN_NIVEAU);
+    construire(ville, 'puits', C + 1, C);
+
+    const diagnostic = diagnosticDeLaMaison(ville, C, C)!;
+
+    expect(diagnostic.niveau).toBe('tente');
+    expect(diagnostic.niveauSuivant).toBe('maison');
+    expect(diagnostic.besoins).toEqual([
+      { service: 'eau', couvert: true, arreteParLeGrenier: false },
+      { service: 'nourriture', couvert: false, arreteParLeGrenier: false },
+    ]);
+    expect(diagnostic.pretePourMonter).toBe(false);
+  });
+
+  it('distingue « pas de marché » de « marché arrêté par un grenier vide »', () => {
+    construire(ville, 'parcelle', C, C);
+    construire(ville, 'route', C, C - 1);
+    passerDesMois(MOIS_POUR_MONTER_DUN_NIVEAU);
+    construire(ville, 'marche', C + 2, C);
+
+    expect(diagnosticDeLaMaison(ville, C, C)!.besoins[1]).toEqual({
+      service: 'nourriture',
+      couvert: true,
+      arreteParLeGrenier: false,
+    });
+
+    ville.ble = 0;
+
+    expect(diagnosticDeLaMaison(ville, C, C)!.besoins[1]).toEqual({
+      service: 'nourriture',
+      couvert: false,
+      arreteParLeGrenier: true,
+    });
+  });
+
+  it('annonce qu\'une habitation va redescendre quand un service disparaît', () => {
+    poserTousLesServices();
+    construire(ville, 'parcelle', C, C);
+    passerDesMois(MOIS_POUR_MONTER_DUN_NIVEAU * 3);
+
+    expect(niveau(C, C)).toBe('villa');
+    expect(diagnosticDeLaMaison(ville, C, C)!.vaRedescendre).toBe(false);
+
+    demolir(ville, C + 1, C);
+
+    expect(diagnosticDeLaMaison(ville, C, C)!.vaRedescendre).toBe(true);
+  });
+
+  it('ne propose plus de niveau suivant au niveau maximum', () => {
+    construire(ville, 'parcelle', C, C);
+    lireCase(ville.carte, C, C).maison!.niveau = 'palais';
+
+    const diagnostic = diagnosticDeLaMaison(ville, C, C)!;
+
+    expect(diagnostic.niveauSuivant).toBeNull();
+    expect(diagnostic.besoins).toEqual([]);
+    expect(diagnostic.pretePourMonter).toBe(false);
+  });
+
+  it('donne les habitants du niveau actuel', () => {
+    construire(ville, 'parcelle', C, C);
+    construire(ville, 'route', C, C - 1);
+    passerDesMois(MOIS_POUR_MONTER_DUN_NIVEAU);
+
+    expect(diagnosticDeLaMaison(ville, C, C)!.habitants).toBe(HABITANTS_PAR_NIVEAU.tente);
   });
 });

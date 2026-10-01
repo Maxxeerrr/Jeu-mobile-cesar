@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 
-import { DUREE_DUN_MOIS_MS } from '../data/temps';
+import { DUREE_DUN_MOIS_MS, type Vitesse, VITESSES } from '../data/temps';
+import { estDansLaCarte } from '../sim/carte';
 import { population } from '../sim/maisons';
 import { passerUnMois } from '../sim/temps';
 import {
@@ -13,15 +14,17 @@ import {
   peutDemolir,
   type Ville,
 } from '../sim/ville';
-import { COULEUR_TEXTE, COULEUR_TEXTE_DISCRET, MARGE, TAILLE_CASE } from './affichage';
+import { HAUTEUR_BARRE_HAUT, TAILLE_CASE } from './affichage';
 import { ApercuDeConstruction } from './ApercuDeConstruction';
 import { BarreDeConstruction } from './BarreDeConstruction';
+import { BarreDuHaut } from './BarreDuHaut';
 import { CommandesDeCamera } from './CommandesDeCamera';
 import { DessinDeLaCarte } from './DessinDeLaCarte';
+import { FicheDInformation } from './FicheDInformation';
 
 /**
- * La scène principale : elle affiche la carte, fait tourner le temps et
- * laisse construire au doigt.
+ * La scène principale : elle affiche la carte, fait tourner le temps,
+ * laisse construire au doigt et explique ce qu'on touche.
  *
  * Elle ne contient aucune règle de jeu : elle demande à la simulation ce qui
  * est possible, et se contente de montrer sa réponse.
@@ -35,8 +38,10 @@ export class SceneJeu extends Phaser.Scene {
   private commandes!: CommandesDeCamera;
   private barre!: BarreDeConstruction;
   private apercu!: ApercuDeConstruction;
-  private compteurs!: Phaser.GameObjects.Text;
+  private barreHaut!: BarreDuHaut;
+  private fiche!: FicheDInformation;
   private horloge?: Phaser.Time.TimerEvent;
+  private vitesse: Vitesse = 'x1';
 
   constructor() {
     super('SceneJeu');
@@ -53,37 +58,23 @@ export class SceneJeu extends Phaser.Scene {
 
     this.apercu = new ApercuDeConstruction(this, this.monde, this.interface, () => this.scale.height);
 
-    this.compteurs = this.add.text(MARGE, MARGE, '', {
-      fontFamily: 'system-ui, sans-serif',
-      fontSize: '16px',
-      color: COULEUR_TEXTE,
-    });
-    this.interface.add(this.compteurs);
+    this.fiche = new FicheDInformation(this, this.monde, this.interface, this.ville);
 
-    const aide = this.add.text(
-      MARGE,
-      MARGE + 22,
-      'Touche une catégorie, puis un bâtiment, puis une case · glisse pour déplacer, pince pour zoomer\n' +
-        '« Démolir » détruit la case visée · « ↩ Retour » annule ta dernière action · 1 à 5 = niveau d’une habitation',
-      {
-        fontFamily: 'system-ui, sans-serif',
-        fontSize: '12px',
-        color: COULEUR_TEXTE_DISCRET,
-        lineSpacing: 2,
-      },
-    );
-    this.interface.add(aide);
+    this.barreHaut = new BarreDuHaut(this, this.interface, {
+      auChangementDeVitesse: (vitesse) => this.changerLaVitesse(vitesse),
+      auDefaire: () => this.defaire(),
+    });
 
     this.barre = new BarreDeConstruction(this, this.interface, {
       auChangementDOutil: () => {
         this.abandonnerLApercu();
+        this.fiche.cacher();
         // Ouvrir une catégorie ajoute une rangée de boutons : la carte doit
         // se replier pour ne pas passer dessous.
         this.ranger();
       },
       aLaValidation: () => this.valider(),
       aLAnnulation: () => this.abandonnerLApercu(),
-      auDefaire: () => this.defaire(),
     });
 
     // Deux caméras : l'une montre la carte et peut être déplacée ou zoomée,
@@ -96,6 +87,7 @@ export class SceneJeu extends Phaser.Scene {
 
     this.ranger();
     this.commandes.cadrerAuDepart();
+    this.barreHaut.marquerLaVitesse(this.vitesse);
     this.rafraichirLInterface();
 
     this.input.on(Phaser.Input.Events.POINTER_UP, this.auRelachement, this);
@@ -103,7 +95,7 @@ export class SceneJeu extends Phaser.Scene {
     this.horloge = this.time.addEvent({
       delay: DUREE_DUN_MOIS_MS,
       loop: true,
-      callback: this.passerUnMois,
+      callback: this.auTopDHorloge,
       callbackScope: this,
     });
 
@@ -115,6 +107,8 @@ export class SceneJeu extends Phaser.Scene {
       this.horloge?.remove();
       this.dessin.detruire();
       this.barre.detruire();
+      this.barreHaut.detruire();
+      this.fiche.detruire();
       this.apercu.detruire();
     });
   }
@@ -133,20 +127,28 @@ export class SceneJeu extends Phaser.Scene {
       return;
     }
 
-    // Le doigt était sur la barre du bas, entre deux boutons : pas sur la carte.
-    if (pointeur.y > this.cameras.main.height) {
+    // Le doigt était sur une barre, entre deux boutons : pas sur la carte.
+    const camera = this.cameras.main;
+
+    if (pointeur.y < camera.y || pointeur.y > camera.y + camera.height) {
       return;
     }
 
-    if (this.barre.outil === null) {
-      this.abandonnerLApercu();
-
-      return;
-    }
-
-    const monde = this.cameras.main.getWorldPoint(pointeur.x, pointeur.y);
+    const monde = camera.getWorldPoint(pointeur.x, pointeur.y);
     const x = Math.floor(monde.x / TAILLE_CASE);
     const y = Math.floor(monde.y / TAILLE_CASE);
+
+    // Sans outil en main, toucher la carte ouvre la fiche d'info.
+    if (this.barre.outil === null) {
+      this.abandonnerLApercu();
+      this.fiche.montrer(x, y);
+
+      return;
+    }
+
+    if (!estDansLaCarte(this.ville.carte, x, y)) {
+      return;
+    }
 
     this.viser(x, y);
   }
@@ -210,6 +212,22 @@ export class SceneJeu extends Phaser.Scene {
     this.barre.montrerLesActions(false);
   }
 
+  private changerLaVitesse(vitesse: Vitesse): void {
+    this.vitesse = vitesse;
+    this.barreHaut.marquerLaVitesse(vitesse);
+
+    if (this.horloge !== undefined) {
+      this.horloge.paused = vitesse === 'pause';
+    }
+  }
+
+  /** Un tour d'horloge : à ×2, deux mois passent d'un coup. */
+  private auTopDHorloge(): void {
+    for (let i = 0; i < VITESSES[this.vitesse]; i += 1) {
+      this.passerUnMois();
+    }
+  }
+
   /** Un mois passe : la simulation avance, l'écran suit. */
   private passerUnMois(): void {
     passerUnMois(this.ville);
@@ -240,11 +258,15 @@ export class SceneJeu extends Phaser.Scene {
   private ranger(): void {
     const { width, height } = this.scale;
 
+    this.barreHaut.placer();
+    this.fiche.placer(HAUTEUR_BARRE_HAUT);
     this.barre.placer();
 
     const hauteurBarre = this.barre.hauteurOccupee;
 
-    this.cameras.main.setSize(width, height - hauteurBarre);
+    // La carte occupe l'espace entre les deux barres.
+    this.cameras.main.setPosition(0, HAUTEUR_BARRE_HAUT);
+    this.cameras.main.setSize(width, height - HAUTEUR_BARRE_HAUT - hauteurBarre);
     this.cameraInterface.setSize(width, height);
     this.commandes?.recalculerLesLimites();
     this.apercu.placerLeTexte(width / 2, hauteurBarre + 48);
@@ -253,10 +275,11 @@ export class SceneJeu extends Phaser.Scene {
   private rafraichirLInterface(): void {
     const { an, mois } = this.ville.date;
 
-    this.compteurs.setText(
-      `An ${an}, mois ${mois}   ·   ${this.ville.tresor} deniers   ·   ` +
-        `${population(this.ville)} habitants   ·   ${this.ville.ble} blé`,
+    this.barreHaut.ecrire(
+      `An ${an}, mois ${mois}  ·  ${this.ville.tresor} deniers  ·  ` +
+        `${population(this.ville)} hab.  ·  ${this.ville.ble} blé`,
     );
-    this.barre.rendreLeDefaireDisponible(peutAnnuler(this.ville));
+    this.barreHaut.rendreLeDefaireDisponible(peutAnnuler(this.ville));
+    this.fiche.rafraichir();
   }
 }
