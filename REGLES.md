@@ -121,16 +121,12 @@ de son rayon. Les services de la V1 :
 ## 9. Décisions en suspens
 *(Liste ici tout ce qui reste flou. La session 0 est terminée quand cette section est vide.)*
 
-- **Section 10 (dépenses, famine, révolte) : brouillon de Claude, à valider ou
-  corriger par Max avant la session S10.1.**
+- Section 10 : validée par Max, prête pour S10.1.
 
 ## 10. Dépenses, famine et révolte (session S10.1)
 
-> ⚠ **BROUILLON DE CLAUDE — rien ici n'est validé.**
-> Chaque valeur est une **proposition** calée sur l'économie actuelle
-> (1 denier par habitant et par mois, objectif de 500 habitants).
-> Corrige ce que tu veux. Une ligne n'est valable que quand elle porte
-> *(validé par Max)*. Aucun chiffre de cette section ne sera codé avant.
+> **Section validée par Max** (*validé par Max*, tout le contenu ci-dessous) : entretien,
+> dette, tribut, taux d'impôt, famine, mécontentement, révolte.
 
 ### 10.1 Entretien mensuel des bâtiments
 Chaque bâtiment coûte une petite somme **chaque mois**, environ 2 % de son prix.
@@ -150,6 +146,13 @@ Les routes et les parcelles ne coûtent rien.
 | École | 3 |
 | Théâtre | 5 |
 | Arène | 10 |
+| Petit autel | 2 |
+| Bassin public | 1 |
+| Bains publics | 9 |
+| Forum | 13 |
+| Odéon | 3 |
+
+*(les 5 derniers : environ 2 % du prix, proposés par Claude, acceptés par Max)*
 
 - L'entretien est prélevé à chaque mois, **même si le trésor ne suffit pas** :
   le trésor peut alors passer sous zéro.
