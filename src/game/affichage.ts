@@ -61,6 +61,11 @@ export const COULEUR_BATIMENT: Record<IdentifiantBatiment, number> = {
   ecole: 0x7a8fd0,
   theatre: 0xa05ba0,
   arene: 0xd04a7a,
+  petitAutel: 0xa89f8a,
+  bassin: 0x6fc0d9,
+  bains: 0x2a9d8f,
+  forum: 0x5c6fb8,
+  odeon: 0xc27fc2,
 };
 
 /**
@@ -81,6 +86,11 @@ export const LETTRE_BATIMENT: Record<IdentifiantBatiment, string> = {
   ecole: 'S',
   theatre: 'D',
   arene: 'A',
+  petitAutel: 'a',
+  bassin: 'b',
+  bains: 'N',
+  forum: 'U',
+  odeon: 'o',
 };
 
 /** Le niveau d'une habitation, en chiffre : plus lisible que des initiales. */

@@ -33,15 +33,15 @@ describe('production des fermes', () => {
     expect(productionDuMois(ville)).toBe(0);
   });
 
-  it('produit 20 unités par ferme (REGLES.md)', () => {
-    expect(PRODUCTION_DUNE_FERME).toBe(20);
+  it('produit 15 unités par ferme (REGLES.md)', () => {
+    expect(PRODUCTION_DUNE_FERME).toBe(15);
 
     construire(ville, 'ferme', C, C);
-    expect(productionDuMois(ville)).toBe(20);
+    expect(productionDuMois(ville)).toBe(15);
 
     construire(ville, 'ferme', C + 1, C);
     construire(ville, 'ferme', C + 2, C);
-    expect(productionDuMois(ville)).toBe(60);
+    expect(productionDuMois(ville)).toBe(45);
   });
 });
 
@@ -52,9 +52,9 @@ describe('stockage au grenier', () => {
     const rapport = passerUnMois(ville);
 
     expect(capaciteDeStockage(ville)).toBe(0);
-    expect(rapport.bleProduit).toBe(20);
+    expect(rapport.bleProduit).toBe(15);
     expect(rapport.bleStocke).toBe(0);
-    expect(rapport.blePerdu).toBe(20);
+    expect(rapport.blePerdu).toBe(15);
     expect(ville.ble).toBe(0);
   });
 
@@ -76,7 +76,7 @@ describe('stockage au grenier', () => {
     const rapport = passerUnMois(ville);
 
     expect(rapport.bleStocke).toBe(5);
-    expect(rapport.blePerdu).toBe(15);
+    expect(rapport.blePerdu).toBe(10);
     expect(ville.ble).toBe(400);
   });
 });
@@ -205,7 +205,7 @@ describe('douze mois sur une petite ville', () => {
    * donc monter jusqu'à « maison », pas jusqu'à « villa ».
    */
   beforeEach(() => {
-    ville.tresor = 3000;
+    ville.tresor = 1500;
     ville.ble = 0;
 
     construire(ville, 'route', C, C - 1);
@@ -217,8 +217,8 @@ describe('douze mois sur une petite ville', () => {
   });
 
   it('a bien payé ses six bâtiments au départ', () => {
-    // 5 + 10 + 40 + 120 + 100 + 150 = 425
-    expect(ville.tresor).toBe(3000 - 425);
+    // 5 + 10 + 60 + 180 + 150 + 220 = 625
+    expect(ville.tresor).toBe(1500 - 625);
     expect(population(ville)).toBe(0);
   });
 
@@ -237,10 +237,10 @@ describe('douze mois sur une petite ville', () => {
 
     expect(ville.date).toEqual({ an: 2, mois: 1 });
     expect(population(ville)).toBe(12);
-    // 8 mois d'impôts à 12 habitants, 2 mois à 5 : 2575 + 96 + 10
-    expect(ville.tresor).toBe(2681);
-    // 12 × 20 produits, moins ce qui a été mangé
-    expect(ville.ble).toBe(222);
+    // 8 mois d'impôts à 12 habitants, 2 mois à 5 : 875 + 96 + 10
+    expect(ville.tresor).toBe(981);
+    // 12 × 15 produits, moins ce qui a été mangé
+    expect(ville.ble).toBe(162);
   });
 
   it('ne perd rien : le grenier n’est jamais plein en 12 mois', () => {

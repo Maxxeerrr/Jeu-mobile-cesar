@@ -6,7 +6,7 @@
 export const IMPOT_PAR_HABITANT = 1;
 
 /** Ce que produit une ferme chaque mois, en unités de blé. */
-export const PRODUCTION_DUNE_FERME = 20;
+export const PRODUCTION_DUNE_FERME = 15;
 
 /** Ce que peut stocker **un** grenier. Sans grenier, le blé produit est perdu. */
 export const CAPACITE_DUN_GRENIER = 400;
