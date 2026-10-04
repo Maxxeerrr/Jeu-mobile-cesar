@@ -50,3 +50,19 @@ dans `REGLES.md`.
   (repéré en S10)
 - S10 a été lancée **avant** que la ligne « Décision » du checkpoint fun n°1
   soit remplie, à la demande de Max. Le checkpoint reste à jouer. (noté en S10)
+
+## Retours du test du checkpoint fun n°1 (Max, 20 minutes de jeu)
+
+- **Argent en pièces d'or** : afficher le trésor avec une icône de pièce d'or
+  au lieu d'un simple nombre. (affichage → plutôt S13)
+- **Blé : mieux informer le joueur.** Afficher la quantité de blé consommée par
+  mois pour nourrir toute la population, et la place restante dans les greniers
+  (exemple vu : 150 blé sur 1500 places). (interface → à voir avec S10.1 / famine)
+- **Pas assez de difficulté** : on construit tout sans problème et on « finit le
+  jeu » trop facilement. Piste : plus de bâtiments, des coûts plus serrés
+  (→ session d'ajustement `REGLES.md` / `src/data/` si décidé au checkpoint).
+- **Les aléas doivent vraiment embêter** : aujourd'hui aucune raison de lancer
+  la partie. À garder en tête pour S10.1 et S10.2 : des évènements assez
+  gênants pour forcer à réagir.
+- **Tracer les routes en glissant le doigt** pour en poser plusieurs d'un coup,
+  au lieu d'une case à la fois. (contrôles, hors S10 → session à créer)
