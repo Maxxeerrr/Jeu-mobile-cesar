@@ -29,6 +29,24 @@ export interface Case {
    * Seules les parcelles d'habitation en ont une.
    */
   maison: EtatMaison | null;
+  /** L'âge du bâtiment en mois, depuis sa construction (REGLES.md, 11.5). */
+  age: number;
+  /** Le bâtiment brûle : il sera sauvé ou détruit au début du mois prochain. */
+  enFeu: boolean;
+  /** Mois pendant lesquels la ferme, inondée, ne produit plus rien. */
+  moisDInondation: number;
+}
+
+/**
+ * Remet une case à vide : plus de bâtiment, plus d'habitation, plus de feu.
+ * Le terrain, lui, ne change jamais.
+ */
+export function viderLaCase(caseAVider: Case): void {
+  caseAVider.batiment = null;
+  caseAVider.maison = null;
+  caseAVider.age = 0;
+  caseAVider.enFeu = false;
+  caseAVider.moisDInondation = 0;
 }
 
 /**
@@ -113,7 +131,7 @@ export function creerCarteDepuisDessin(dessin: readonly string[]): Carte {
         throw new Error(`Symbole inconnu « ${symbole} » dans le dessin de la carte, ligne ${y}.`);
       }
 
-      cases.push({ terrain, batiment: null, maison: null });
+      cases.push({ terrain, batiment: null, maison: null, age: 0, enFeu: false, moisDInondation: 0 });
     }
   });
 

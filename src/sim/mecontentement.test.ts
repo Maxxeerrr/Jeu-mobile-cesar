@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { CENTRE_ESSAI as C, villeDEssai } from './aides-de-test';
+import { jamais } from './hasard';
 import { lireCase } from './carte';
 import { population } from './maisons';
 import {
@@ -87,10 +88,10 @@ describe('famine (REGLES.md, 10.5)', () => {
     ville.ble = 0;
 
     for (let i = 0; i < 3; i += 1) {
-      expect(passerUnMois(ville).habitationsAbandonnees).toBe(0);
+      expect(passerUnMois(ville, jamais).habitationsAbandonnees).toBe(0);
     }
 
-    const rapport = passerUnMois(ville);
+    const rapport = passerUnMois(ville, jamais);
 
     expect(rapport.famine).toBe(true);
     expect(rapport.habitationsAbandonnees).toBe(1);
@@ -179,7 +180,7 @@ describe('révolte (REGLES.md, 10.7)', () => {
 
     expect(refusDeLImpot(ville)).toBe(true);
 
-    const rapport = passerUnMois(ville);
+    const rapport = passerUnMois(ville, jamais);
 
     expect(rapport.impotRefuse).toBe(true);
     expect(rapport.impots).toBe(0);
@@ -263,7 +264,7 @@ describe('révolte (REGLES.md, 10.7)', () => {
     ville.mecontentement = 95;
     ville.tauxDImpot = 'haut';
 
-    const rapport = passerUnMois(ville);
+    const rapport = passerUnMois(ville, jamais);
 
     expect(rapport.emeute.map((cible) => cible.batiment)).toEqual(['arene']);
     expect(rapport.mecontentement).toBe(60);
@@ -276,10 +277,10 @@ describe('dette et défaite (REGLES.md, 10.2)', () => {
     ville.tresor = 0;
 
     for (let i = 0; i < 5; i += 1) {
-      expect(passerUnMois(ville).defaite).toBe(false);
+      expect(passerUnMois(ville, jamais).defaite).toBe(false);
     }
 
-    const rapport = passerUnMois(ville);
+    const rapport = passerUnMois(ville, jamais);
 
     expect(rapport.moisDeDette).toBe(6);
     expect(rapport.defaite).toBe(true);
@@ -290,12 +291,12 @@ describe('dette et défaite (REGLES.md, 10.2)', () => {
     construire(ville, 'arene', 3, 0);
     ville.tresor = 0;
 
-    passerUnMois(ville);
-    passerUnMois(ville);
+    passerUnMois(ville, jamais);
+    passerUnMois(ville, jamais);
     expect(ville.moisDeDette).toBe(2);
 
     ville.tresor = 20;
-    passerUnMois(ville);
+    passerUnMois(ville, jamais);
 
     expect(ville.tresor).toBe(10);
     expect(ville.moisDeDette).toBe(0);

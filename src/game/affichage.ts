@@ -75,6 +75,7 @@ export const COULEUR_BATIMENT: Record<IdentifiantBatiment, number> = {
   bains: 0x2a9d8f,
   forum: 0x5c6fb8,
   odeon: 0xc27fc2,
+  vigiles: 0xb84a3a,
 };
 
 /**
@@ -100,6 +101,7 @@ export const LETTRE_BATIMENT: Record<IdentifiantBatiment, string> = {
   bains: 'N',
   forum: 'U',
   odeon: 'o',
+  vigiles: 'V',
 };
 
 /** Le niveau d'une habitation, en chiffre : plus lisible que des initiales. */
@@ -123,4 +125,13 @@ export const COULEUR_NIVEAU_MAISON: Record<NiveauMaison, number> = {
 };
 
 export const COULEUR_TEXTE = '#e8e0cf';
+
+/** Contour d'un bâtiment en feu. */
+export const COULEUR_FEU = 0xff7a1a;
+
+/** Contour d'une ferme inondée. */
+export const COULEUR_INONDATION = 0x5fb8ff;
+
+/** Contour des cases touchées par un imprévu le mois dernier. */
+export const COULEUR_IMPREVU = 0xffe14a;
 export const COULEUR_TEXTE_DISCRET = '#9c8f74';

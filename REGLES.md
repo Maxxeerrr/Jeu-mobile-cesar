@@ -122,6 +122,7 @@ de son rayon. Les services de la V1 :
 *(Liste ici tout ce qui reste flou. La session 0 est terminée quand cette section est vide.)*
 
 - Section 10 : validée par Max, prête pour S10.1.
+- Section 11 : validée par Max, prête pour S10.2.
 
 ## 10. Dépenses, famine et révolte (session S10.1)
 
@@ -231,3 +232,94 @@ La jauge reste toujours entre 0 et 100.
    année) : on le garde, ou on le veut plus violent ?
 3. L'émeute détruit les bâtiments **les plus chers** : c'est cruel mais lisible.
    Tu préfères plutôt **les derniers construits** ?
+
+## 11. Imprévus (session S10.2)
+
+> **Section validée par Max** (*validé par Max*, tout le contenu ci-dessous) :
+> incendies, poste de vigiles, crue, mauvaise récolte, épidémie, effondrement.
+> Chiffres proposés par Claude, corrigés puis acceptés par Max.
+
+Rappel : 1 mois = 5 secondes en ×1, une partie dure au plus 10 ans (120 mois).
+Les chances sont données **par mois**, sauf mention contraire.
+
+### 11.1 Incendies
+- Chaque mois, chaque bâtiment (habitations occupées comprises, **hors routes
+  et parcelles vides**) a **1 %** de chance de prendre feu.
+  *(une ville de 50 bâtiments : environ 6 départs de feu par an ; relevé
+  depuis 0,5 %, jugé trop rare par Max)*
+- **Protection par l'eau** : ce risque est **divisé par 2** si le bâtiment est
+  dans le rayon d'un puits, d'une fontaine ou d'un bassin public, **ou** à
+  **2 cases ou moins** d'une case d'eau (la rivière). Les deux ne se cumulent pas.
+- **Un feu dure 1 mois** : le bâtiment en feu est marqué à l'écran. À la fin
+  du mois suivant :
+  - s'il est dans le rayon d'un **poste de vigiles**, le feu est éteint, le
+    bâtiment est sauvé ;
+  - sinon il est **détruit** (la case redevient vide, comme une démolition
+    sans remboursement), et chacun de ses **4 voisins** (haut, bas, gauche,
+    droite) a **25 %** de chance de prendre feu à son tour.
+- Le joueur a donc **un mois pour réagir** : poser un poste de vigiles à portée.
+
+**Nouveau bâtiment :**
+
+| Bâtiment | Catégorie | Coût | Rayon | Entretien par mois | Effet |
+|---|---|---|---|---|---|
+| Poste de vigiles | Sécurité *(nouvelle catégorie du menu, choix de Max)* | 100 | 4 | 2 | Éteint les feux dans son rayon |
+
+### 11.2 Crue de la rivière
+- Une ferme **au bord de l'eau** (qui touche une case d'eau par l'un de ses
+  4 côtés) produit **20** unités de blé par mois au lieu de 15.
+- Chaque année, au **mois 4**, **20 %** de chance de crue.
+- Pendant une crue, chaque ferme au bord de l'eau est **inondée** : elle ne
+  produit **rien pendant 3 mois**. Elle n'est pas détruite.
+- La crue est annoncée à l'écran, avec les fermes inondées mises en évidence.
+
+### 11.3 Mauvaise récolte
+- Chaque année, au **mois 1**, **15 %** de chance de mauvaise récolte.
+- Pendant **toute l'année**, chaque ferme produit **moitié moins** (arrondi
+  vers le bas : 15 → 7, 20 → 10).
+- Annoncée dès le mois 1 : le joueur sait qu'il devra puiser dans ses greniers.
+- Une crue et une mauvaise récolte peuvent tomber la même année.
+
+### 11.4 Épidémie
+- Une habitation est **dans un quartier dense** quand il y a au moins
+  **8 autres habitations occupées** à **2 cases ou moins** d'elle (carré de
+  5 × 5 autour d'elle).
+- Chaque mois, chaque habitation **dense et sans hygiène** (aucun thermes ni
+  bains publics à portée) a **2 %** de chance de déclencher une épidémie.
+- Épidémie : cette habitation et **toutes les habitations occupées sans
+  hygiène à 2 cases ou moins** sont **abandonnées** (elles redeviennent des
+  parcelles vides, comme pour la famine).
+- Une habitation avec l'hygiène n'est jamais touchée.
+
+### 11.5 Effondrement
+- Concerne tous les bâtiments **hors routes et habitations**.
+- Chaque bâtiment a un **âge** en mois, qui part de 0 à sa construction et
+  augmente de 1 chaque mois. *(âge suivi : choix de Max)*
+- **Durée de vie : 60 mois** (5 ans), la même pour tous. Au-delà, le bâtiment
+  est **vieux** : il a **2 %** de chance par mois de s'effondrer.
+- **Mal entretenu** : tant que le **trésor est négatif**, ce risque est
+  **doublé** pour les vieux bâtiments (4 %), et les bâtiments **jeunes** ont
+  aussi **2 %** de chance par mois de s'effondrer.
+- Un bâtiment effondré est **détruit** (case vide, aucun remboursement).
+- Pas de réparation en V1 : pour rajeunir un bâtiment, on le démolit et on le
+  reconstruit (à plein prix).
+- La fiche d'info d'un bâtiment affiche son âge, et « vieux » quand il a
+  dépassé sa durée de vie.
+
+### 11.6 Hasard et annonces
+- Tout le hasard passe par **une seule petite fonction** ; dans les tests, on
+  lui donne des tirages fixés pour que tout soit reproductible.
+- Ordre du mois : les imprévus arrivent **au début du mois**, avant la récolte
+  (pour qu'une crue ou une mauvaise récolte compte dès ce mois-ci). Les
+  incendies à éteindre ou détruire sont réglés au même moment.
+- Chaque imprévu est **annoncé** à l'écran (message) et ses cases sont **mises
+  en évidence** sur la carte.
+
+### Réponses de Max (premier tour)
+1. Feu à 0,5 % : trop rare → **relevé à 1 %**.
+2. Effondrement : **suivre l'âge** → durée de vie de 60 mois ajoutée.
+3. Poste de vigiles : nouvelle catégorie **« Sécurité »**.
+4. Épidémie : **on garde** l'abandon des voisines sans hygiène.
+
+Les deux chiffres ajoutés ensuite (**1 %** de feu, **60 mois** de durée de vie)
+ont été validés par Max.

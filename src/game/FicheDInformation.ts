@@ -1,9 +1,11 @@
 import Phaser from 'phaser';
 
 import { BATIMENTS, BATIMENT_GRENIER } from '../data/batiments';
+import { DUREE_DE_VIE_EN_MOIS } from '../data/imprevus';
 import { NOM_DU_NIVEAU } from '../data/maisons';
 import { NOM_DU_SERVICE } from '../data/services';
-import { estDansLaCarte, lireCase } from '../sim/carte';
+import { type Case, estDansLaCarte, lireCase } from '../sim/carte';
+import { estVieux } from '../sim/imprevus';
 import { type DiagnosticDeLaMaison, diagnosticDeLaMaison } from '../sim/maisons';
 import { capaciteDeStockage, type Ville } from '../sim/ville';
 import { COULEUR_FOND_BARRE, COULEUR_TEXTE, TAILLE_CASE } from './affichage';
@@ -104,11 +106,15 @@ export class FicheDInformation {
 
     const diagnostic = diagnosticDeLaMaison(this.ville, x, y);
 
-    this.texte.setText(
+    const description =
       diagnostic !== null
         ? this.decrireUneHabitation(diagnostic)
-        : this.decrireUnBatiment(case_.batiment),
-    );
+        : this.decrireUnBatiment(case_.batiment, case_);
+    const alerte = case_.enFeu
+      ? '\n🔥 EN FEU : posez des vigiles à portée avant le mois prochain !'
+      : '';
+
+    this.texte.setText(description + alerte);
     this.fond.setVisible(true);
     this.texte.setVisible(true);
     this.boutonFermer.montrer(true);
@@ -182,13 +188,28 @@ export class FicheDInformation {
     return lignes.join('\n');
   }
 
-  private decrireUnBatiment(batiment: keyof typeof BATIMENTS): string {
+  private decrireUnBatiment(batiment: keyof typeof BATIMENTS, case_: Case): string {
     const { nom, service, rayon } = BATIMENTS[batiment];
     const lignes = [nom];
 
     if (service !== null && rayon !== null) {
       lignes.push(`Service : ${NOM_DU_SERVICE[service]}`);
+    }
+
+    if (rayon !== null) {
       lignes.push(`Rayon : ${rayon} cases`);
+    }
+
+    // Les routes ne vieillissent pas : leur âge n'intéresse personne.
+    if (BATIMENTS[batiment].entretien > 0) {
+      lignes.push(
+        `Âge : ${case_.age} mois` +
+          (estVieux(case_) ? ` — vieux (plus de ${DUREE_DE_VIE_EN_MOIS}), il peut s'effondrer` : ''),
+      );
+    }
+
+    if (case_.moisDInondation > 0) {
+      lignes.push(`Inondée : ne produit rien pendant encore ${case_.moisDInondation} mois`);
     }
 
     if (batiment === BATIMENT_GRENIER) {

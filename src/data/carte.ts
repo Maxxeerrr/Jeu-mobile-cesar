@@ -7,6 +7,9 @@ export const TERRAINS = ['herbe', 'eau', 'rocher'] as const;
 
 export type Terrain = (typeof TERRAINS)[number];
 
+/** La rivière : elle protège du feu et nourrit les fermes au bord (section 11). */
+export const TERRAIN_EAU: Terrain = 'eau';
+
 /** Taille de la carte : 32 × 32 cases. */
 export const LARGEUR_CARTE = 32;
 export const HAUTEUR_CARTE = 32;

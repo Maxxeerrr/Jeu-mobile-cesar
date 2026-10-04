@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { BATIMENTS, IDENTIFIANTS_BATIMENTS } from '../data/batiments';
 import { CENTRE_ESSAI as C, villeDEssai } from './aides-de-test';
+import { jamais } from './hasard';
 import { lireCase } from './carte';
 import {
   changerLeTauxDImpot,
@@ -50,6 +51,7 @@ describe('entretien mensuel (REGLES.md, 10.1)', () => {
       bains: 9,
       forum: 13,
       odeon: 3,
+      vigiles: 2,
     });
   });
 
@@ -66,7 +68,7 @@ describe('entretien mensuel (REGLES.md, 10.1)', () => {
     construire(ville, 'arene', C, C);
     ville.tresor = 3;
 
-    const rapport = passerUnMois(ville);
+    const rapport = passerUnMois(ville, jamais);
 
     expect(rapport.entretien).toBe(10);
     expect(ville.tresor).toBe(-7);
@@ -93,7 +95,7 @@ describe('taux d’impôt (REGLES.md, 10.4)', () => {
     ville.tresor = 0;
     changerLeTauxDImpot(ville, 'haut');
 
-    const rapport = passerUnMois(ville);
+    const rapport = passerUnMois(ville, jamais);
 
     expect(rapport.impots).toBe(50);
     expect(ville.tresor).toBe(50);
@@ -134,7 +136,7 @@ describe('tribut à Rome (REGLES.md, 10.3)', () => {
     ville.date = { an: 2, mois: 12 };
     ville.tresor = 1000;
 
-    const rapport = passerUnMois(ville);
+    const rapport = passerUnMois(ville, jamais);
 
     expect(rapport.tribut).toBe(75);
     expect(rapport.tributImpaye).toBe(false);
@@ -146,7 +148,7 @@ describe('tribut à Rome (REGLES.md, 10.3)', () => {
     poserUneVilla(C, C);
     ville.date = { an: 1, mois: 12 };
 
-    expect(passerUnMois(ville).tribut).toBe(0);
+    expect(passerUnMois(ville, jamais).tribut).toBe(0);
   });
 
   it('trésor insuffisant : prélevé quand même, et +20 de mécontentement', () => {
@@ -155,7 +157,7 @@ describe('tribut à Rome (REGLES.md, 10.3)', () => {
     ville.date = { an: 2, mois: 12 };
     ville.tresor = 0;
 
-    const rapport = passerUnMois(ville);
+    const rapport = passerUnMois(ville, jamais);
 
     expect(rapport.tributImpaye).toBe(true);
     // + 25 d'impôt, − 1 d'entretien, − 75 de tribut

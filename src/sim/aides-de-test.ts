@@ -38,6 +38,7 @@ export function villeDEssai(cote: number = COTE_ESSAI): Ville {
     mecontentement: MECONTENTEMENT_DE_DEPART,
     moisDeFamine: 0,
     moisDeDette: 0,
+    mauvaiseRecolte: false,
     historique: [],
   };
 }
