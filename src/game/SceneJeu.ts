@@ -13,6 +13,7 @@ import {
 } from '../sim/depenses';
 import { population } from '../sim/maisons';
 import { refusDeLImpot } from '../sim/mecontentement';
+import { hasardDuJeu } from '../sim/hasard';
 import { estVaincueParLaDette, passerUnMois, type RapportDuMois } from '../sim/temps';
 import {
   annulerLaDerniereAction,
@@ -258,7 +259,17 @@ export class SceneJeu extends Phaser.Scene {
       return;
     }
 
-    this.dernierRapport = passerUnMois(this.ville);
+    this.dernierRapport = passerUnMois(this.ville, hasardDuJeu);
+
+    const { imprevus } = this.dernierRapport;
+
+    this.dessin.montrerLesCases([
+      ...imprevus.batimentsBrules,
+      ...imprevus.feuxEteints,
+      ...imprevus.fermesInondees,
+      ...imprevus.epidemie,
+      ...imprevus.effondrements,
+    ]);
 
     if (this.dernierRapport.defaite) {
       this.changerLaVitesse('pause');
@@ -350,6 +361,8 @@ export class SceneJeu extends Phaser.Scene {
         );
       }
 
+      morceaux.push(...this.decrireLesImprevus(rapport));
+
       if (rapport.emeute.length > 0) {
         morceaux.push(
           `ÉMEUTE : ${rapport.emeute.map(({ batiment }) => BATIMENTS[batiment].nom).join(', ')} détruit(s)`,
@@ -366,8 +379,48 @@ export class SceneJeu extends Phaser.Scene {
       revolte ||
         tributProche ||
         ville.moisDeDette > 0 ||
-        (rapport !== null && (rapport.famine || rapport.emeute.length > 0)),
+        (rapport !== null &&
+          (rapport.famine || rapport.emeute.length > 0 || this.decrireLesImprevus(rapport).length > 0)),
     );
+  }
+
+  /** Les imprévus du mois, en quelques mots chacun. */
+  private decrireLesImprevus(rapport: RapportDuMois): string[] {
+    const imprevus = rapport.imprevus;
+    const enFeu = this.ville.carte.cases.filter((c) => c.enFeu).length;
+    const messages: string[] = [];
+    const noms = (perdus: ReadonlyArray<{ batiment: keyof typeof BATIMENTS }>): string =>
+      perdus.map(({ batiment }) => BATIMENTS[batiment].nom).join(', ');
+
+    if (enFeu > 0) {
+      messages.push(`🔥 ${enFeu} bâtiment(s) en feu : vigiles !`);
+    }
+
+    if (imprevus.batimentsBrules.length > 0) {
+      messages.push(`Incendie : ${noms(imprevus.batimentsBrules)} détruit(s)`);
+    }
+
+    if (imprevus.feuxEteints.length > 0) {
+      messages.push(`${imprevus.feuxEteints.length} feu(x) éteint(s) par les vigiles`);
+    }
+
+    if (imprevus.crue) {
+      messages.push(`CRUE : ${imprevus.fermesInondees.length} ferme(s) inondée(s)`);
+    }
+
+    if (this.ville.mauvaiseRecolte) {
+      messages.push(imprevus.mauvaiseRecolteAnnoncee ? 'MAUVAISE RÉCOLTE cette année !' : 'Mauvaise récolte');
+    }
+
+    if (imprevus.epidemie.length > 0) {
+      messages.push(`ÉPIDÉMIE : ${imprevus.epidemie.length} habitation(s) abandonnée(s)`);
+    }
+
+    if (imprevus.effondrements.length > 0) {
+      messages.push(`Effondrement : ${noms(imprevus.effondrements)}`);
+    }
+
+    return messages;
   }
 
   private rafraichirLInterface(): void {

@@ -1,11 +1,13 @@
-import { BATIMENT_FERME } from '../data/batiments';
-import {
-  HABITANTS_NOURRIS_PAR_UNITE,
-  MOIS_DE_DETTE_AVANT_DEFAITE,
-  PRODUCTION_DUNE_FERME,
-} from '../data/economie';
+import { HABITANTS_NOURRIS_PAR_UNITE, MOIS_DE_DETTE_AVANT_DEFAITE } from '../data/economie';
 import { MOIS_PAR_AN } from '../data/temps';
 import { entretienDuMois, estLeMoisDuTribut, impotPour, tributPrevu } from './depenses';
+import { type Hasard } from './hasard';
+import {
+  type ImprevusDuMois,
+  productionDesFermes,
+  subirLesImprevus,
+  vieillirLaVille,
+} from './imprevus';
 import { fairEvoluerLesMaisons, population } from './maisons';
 import {
   type BatimentDetruit,
@@ -14,7 +16,7 @@ import {
   mettreAJourLeMecontentement,
   refusDeLImpot,
 } from './mecontentement';
-import { capaciteDeStockage, compterBatiments, type Ville } from './ville';
+import { capaciteDeStockage, type Ville } from './ville';
 
 /**
  * Ce qui s'est passé pendant le mois écoulé.
@@ -50,11 +52,16 @@ export interface RapportDuMois {
   readonly moisDeDette: number;
   /** La ville a perdu : trop longtemps endettée. */
   readonly defaite: boolean;
+  /** Les imprévus du début de mois (REGLES.md, section 11). */
+  readonly imprevus: ImprevusDuMois;
 }
 
-/** Ce que les fermes produisent en un mois. */
+/**
+ * Ce que les fermes produisent en un mois : plus au bord de l'eau, rien
+ * pendant une inondation, moitié moins une année de mauvaise récolte.
+ */
 export function productionDuMois(ville: Ville): number {
-  return compterBatiments(ville, BATIMENT_FERME) * PRODUCTION_DUNE_FERME;
+  return productionDesFermes(ville);
 }
 
 /** Ce que mangent en un mois un nombre donné d'habitants. */
@@ -69,8 +76,11 @@ export function consommationDuMois(ville: Ville): number {
 }
 
 /**
- * Fait passer **un mois** à la ville, dans l'ordre de REGLES.md (sections 5 et 10) :
+ * Fait passer **un mois** à la ville, dans l'ordre de REGLES.md (sections 5,
+ * 10 et 11) :
  *
+ * 0. les imprévus arrivent (feux, crue, mauvaise récolte, épidémie,
+ *    effondrement) — tout le hasard passe par `hasard` ;
  * 1. les fermes récoltent, et le blé entre au grenier (le surplus est perdu) ;
  * 2. les marchés distribuent s'il reste du blé — jugé **maintenant**, juste
  *    après la récolte ;
@@ -82,12 +92,13 @@ export function consommationDuMois(ville: Ville): number {
  *    (le trésor peut passer sous zéro) ;
  * 6. le mécontentement bouge ; à 100, c'est l'émeute ;
  * 7. les habitations évoluent, en sachant si les marchés ont distribué ;
- * 8. la date avance, et on compte les mois de dette.
+ * 8. les bâtiments vieillissent, la date avance, et on compte les mois de dette.
  *
  * Conséquence voulue : la ville qui mange ses dernières unités ce mois-ci a
  * quand même été nourrie ce mois-ci. La famine ne frappe que le mois suivant.
  */
-export function passerUnMois(ville: Ville): RapportDuMois {
+export function passerUnMois(ville: Ville, hasard: Hasard): RapportDuMois {
+  const imprevus = subirLesImprevus(ville, hasard);
   const habitants = population(ville);
 
   const bleProduit = productionDuMois(ville);
@@ -130,6 +141,7 @@ export function passerUnMois(ville: Ville): RapportDuMois {
   const emeute = declencherLEmeute(ville);
 
   fairEvoluerLesMaisons(ville, { marchesApprovisionnes: nourritureDistribuee });
+  vieillirLaVille(ville);
   avancerLaDate(ville);
 
   ville.moisDeDette = ville.tresor < 0 ? ville.moisDeDette + 1 : 0;
@@ -153,6 +165,7 @@ export function passerUnMois(ville: Ville): RapportDuMois {
     emeute,
     moisDeDette: ville.moisDeDette,
     defaite: estVaincueParLaDette(ville),
+    imprevus,
   };
 }
 

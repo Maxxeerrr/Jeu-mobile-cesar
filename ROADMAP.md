@@ -119,7 +119,7 @@ sauvegardé d'un coup.
 - **Terminé quand :** les tests couvrent chaque dépense, la famine et la révolte ;
   en jouant, on peut perdre par manque d'argent et on sent venir la révolte.
 
-### [ ] S10.2 — Imprévus
+### [x] S10.2 — Imprévus
 - **Objectif :**
   - **Incendies** : chaque bâtiment a un risque d'incendie. Un puits, une
     fontaine ou la **rivière** à proximité réduit ce risque. Nouveau bâtiment

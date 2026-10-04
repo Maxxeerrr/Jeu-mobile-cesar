@@ -38,6 +38,18 @@
   (noté en S10.1)
 - Un bâtiment rasé par une émeute disparaît de l'historique « ↩ Retour » (sinon
   on récupérerait son prix). (noté en S10.1)
+- Détails tranchés en S10.2 sans te demander (REGLES.md ne les précisait pas) :
+  « au-delà de 60 mois » = à partir de 61 mois ; une habitation qui brûle ou
+  s'effondre laisse une case **vide** (la parcelle disparaît, comme une
+  démolition) ; le poste de vigiles peut lui-même brûler ; les tirages se font
+  dans l'ordre de lecture de la carte ; la fiche n'affiche pas l'âge des routes
+  et des habitations. À relire. (noté en S10.2)
+- « Terminé quand » de S10.2 demande aussi qu'**en jouant**, tu aies dû réagir
+  au moins une fois à un incendie ou une crue : à vérifier par toi (les tests
+  automatiques, eux, passent). (noté en S10.2)
+- Le tableau des bâtiments de `REGLES.md` section 3 ne liste pas le poste de
+  vigiles (il est décrit en section 11.1). À ajouter lors d'une session
+  d'ajustement, pour n'avoir qu'un seul tableau. (repéré en S10.2)
 
 ## Idées pour donner du défi → déplacées dans la ROADMAP
 

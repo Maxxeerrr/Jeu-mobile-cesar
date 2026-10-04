@@ -24,12 +24,13 @@ export const IDENTIFIANTS_BATIMENTS = [
   'bains',
   'forum',
   'odeon',
+  'vigiles',
 ] as const;
 
 export type IdentifiantBatiment = (typeof IDENTIFIANTS_BATIMENTS)[number];
 
 /** Les familles de bâtiments, pour ranger le menu de construction. */
-export const CATEGORIES = ['base', 'vivres', 'sante', 'culture'] as const;
+export const CATEGORIES = ['base', 'vivres', 'sante', 'culture', 'securite'] as const;
 
 export type CategorieBatiment = (typeof CATEGORIES)[number];
 
@@ -38,6 +39,7 @@ export const NOM_DE_LA_CATEGORIE: Record<CategorieBatiment, string> = {
   vivres: 'Vivres',
   sante: 'Santé',
   culture: 'Culture',
+  securite: 'Sécurité',
 };
 
 export interface DefinitionBatiment {
@@ -50,7 +52,10 @@ export interface DefinitionBatiment {
   readonly entretien: number;
   /** Rayon d'influence en cases, ou `null` si le bâtiment n'en a pas. */
   readonly rayon: number | null;
-  /** Le service que ce bâtiment fournit aux habitations à portée. */
+  /**
+   * Le service que ce bâtiment fournit aux habitations à portée. Le poste de
+   * vigiles n'en fournit aucun : son rayon sert à éteindre les feux.
+   */
   readonly service: Service | null;
 }
 
@@ -90,6 +95,15 @@ export const BATIMENTS: Record<IdentifiantBatiment, DefinitionBatiment> = {
   bains: { nom: 'Bains publics', categorie: 'sante', cout: 450, entretien: 9, rayon: 7, service: 'hygiene' },
   forum: { nom: 'Forum', categorie: 'culture', cout: 650, entretien: 13, rayon: 10, service: 'education' },
   odeon: { nom: 'Odéon', categorie: 'culture', cout: 140, entretien: 3, rayon: 3, service: 'divertissement' },
+
+  vigiles: {
+    nom: 'Poste de vigiles',
+    categorie: 'securite',
+    cout: 100,
+    entretien: 2,
+    rayon: 4,
+    service: null,
+  },
 };
 
 /**
@@ -100,6 +114,8 @@ export const BATIMENTS: Record<IdentifiantBatiment, DefinitionBatiment> = {
 export const BATIMENT_ROUTE: IdentifiantBatiment = 'route';
 export const BATIMENT_GRENIER: IdentifiantBatiment = 'grenier';
 export const BATIMENT_FERME: IdentifiantBatiment = 'ferme';
+/** Éteint les feux dans son rayon (REGLES.md, section 11.1). */
+export const BATIMENT_VIGILES: IdentifiantBatiment = 'vigiles';
 
 /** Les bâtiments d'une catégorie, dans l'ordre du catalogue. */
 export function batimentsDeLaCategorie(categorie: CategorieBatiment): IdentifiantBatiment[] {

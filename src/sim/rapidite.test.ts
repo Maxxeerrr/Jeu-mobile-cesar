@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { jamais } from './hasard';
 import { population } from './maisons';
 import { passerUnMois } from './temps';
 import { construire, creerVille } from './ville';
@@ -37,13 +38,13 @@ describe('rapidité de la simulation', () => {
     ville.ble = 100000;
 
     for (let i = 0; i < 24; i += 1) {
-      passerUnMois(ville);
+      passerUnMois(ville, jamais);
     }
 
     const debut = performance.now();
 
     for (let i = 0; i < 20; i += 1) {
-      passerUnMois(ville);
+      passerUnMois(ville, jamais);
     }
 
     const parMois = (performance.now() - debut) / 20;

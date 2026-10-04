@@ -14,7 +14,14 @@ import {
 import { TERRAIN_CONSTRUCTIBLE } from '../data/carte';
 import { AN_DE_DEPART, MOIS_DE_DEPART } from '../data/temps';
 import { BATIMENT_HABITATION, NIVEAU_LE_PLUS_BAS } from '../data/maisons';
-import { type Carte, type Case, creerCarteDeDepart, estDansLaCarte, lireCase } from './carte';
+import {
+  type Carte,
+  type Case,
+  creerCarteDeDepart,
+  estDansLaCarte,
+  lireCase,
+  viderLaCase,
+} from './carte';
 
 /**
  * Ce qu'il faut retenir pour défaire une action.
@@ -65,6 +72,8 @@ export interface Ville {
   moisDeFamine: number;
   /** Mois d'affilée terminés avec un trésor négatif. */
   moisDeDette: number;
+  /** L'année en cours est une mauvaise récolte (REGLES.md, 11.3). */
+  mauvaiseRecolte: boolean;
   /** Les dernières actions, de la plus ancienne à la plus récente. */
   historique: ActionAnnulable[];
 }
@@ -108,6 +117,7 @@ export function creerVille(): Ville {
     mecontentement: MECONTENTEMENT_DE_DEPART,
     moisDeFamine: 0,
     moisDeDette: 0,
+    mauvaiseRecolte: false,
     historique: [],
   };
 }
@@ -167,6 +177,7 @@ export function construire(
   const caseVisee = lireCase(ville.carte, x, y);
   const avant = photographier(ville, x, y);
 
+  viderLaCase(caseVisee);
   caseVisee.batiment = batiment;
   // Une parcelle d'habitation démarre nue : elle deviendra une tente
   // dès qu'elle touchera une route.
@@ -207,8 +218,7 @@ export function demolir(ville: Ville, x: number, y: number): Resultat {
   const batiment = caseVisee.batiment!;
   const avant = photographier(ville, x, y);
 
-  caseVisee.batiment = null;
-  caseVisee.maison = null;
+  viderLaCase(caseVisee);
   ville.tresor += Math.floor(coutDe(batiment) * PART_REMBOURSEE_A_LA_DEMOLITION);
 
   // Le blé meurt avec son grenier : la ville ne garde que ce que ses greniers
@@ -224,7 +234,8 @@ export function demolir(ville: Ville, x: number, y: number): Resultat {
 }
 
 /**
- * Détruit le bâtiment d'une case **sans que le joueur l'ait voulu** (émeute) :
+ * Détruit le bâtiment d'une case **sans que le joueur l'ait voulu** (émeute,
+ * incendie, effondrement) :
  * aucun remboursement, et ce n'est pas une action qu'on peut défaire.
  *
  * Les actions passées sur cette case sont oubliées : sinon « ↩ Retour » sur
@@ -234,8 +245,7 @@ export function raser(ville: Ville, x: number, y: number): void {
   const caseVisee = lireCase(ville.carte, x, y);
   const batiment = caseVisee.batiment;
 
-  caseVisee.batiment = null;
-  caseVisee.maison = null;
+  viderLaCase(caseVisee);
 
   if (batiment === BATIMENT_GRENIER) {
     ville.ble = Math.min(ville.ble, capaciteDeStockage(ville));
@@ -250,6 +260,9 @@ function copierLaCase(caseAcopier: Case): Case {
     terrain: caseAcopier.terrain,
     batiment: caseAcopier.batiment,
     maison: caseAcopier.maison === null ? null : { ...caseAcopier.maison },
+    age: caseAcopier.age,
+    enFeu: caseAcopier.enFeu,
+    moisDInondation: caseAcopier.moisDInondation,
   };
 }
 
@@ -313,6 +326,9 @@ export function annulerLaDerniereAction(ville: Ville): boolean {
 
   caseVisee.batiment = action.caseAvant.batiment;
   caseVisee.maison = action.caseAvant.maison === null ? null : { ...action.caseAvant.maison };
+  caseVisee.age = action.caseAvant.age;
+  caseVisee.enFeu = action.caseAvant.enFeu;
+  caseVisee.moisDInondation = action.caseAvant.moisDInondation;
   ville.tresor -= action.ecartTresor;
   ville.ble = Math.min(ville.ble + action.bleDetruit, capaciteDeStockage(ville));
 

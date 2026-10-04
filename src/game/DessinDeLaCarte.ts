@@ -4,6 +4,9 @@ import { lireCase } from '../sim/carte';
 import { type Ville } from '../sim/ville';
 import {
   COULEUR_BATIMENT,
+  COULEUR_FEU,
+  COULEUR_IMPREVU,
+  COULEUR_INONDATION,
   COULEUR_NIVEAU_MAISON,
   COULEUR_TERRAIN,
   COULEUR_TEXTE,
@@ -21,6 +24,8 @@ import {
 export class DessinDeLaCarte {
   private readonly carres: Phaser.GameObjects.Graphics;
   private readonly lettres = new Map<string, Phaser.GameObjects.Text>();
+  /** Les cases touchées par un imprévu, à entourer pour attirer l'œil. */
+  private casesAMontrer: ReadonlyArray<{ x: number; y: number }> = [];
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -76,6 +81,14 @@ export class DessinDeLaCarte {
         this.carres.fillStyle(couleur, 1);
         this.carres.fillRect(gauche + 2, haut + 2, TAILLE_CASE - 4, TAILLE_CASE - 4);
 
+        if (caseVisee.enFeu) {
+          this.carres.lineStyle(3, COULEUR_FEU, 1);
+          this.carres.strokeRect(gauche + 2, haut + 2, TAILLE_CASE - 4, TAILLE_CASE - 4);
+        } else if (caseVisee.moisDInondation > 0) {
+          this.carres.lineStyle(3, COULEUR_INONDATION, 1);
+          this.carres.strokeRect(gauche + 2, haut + 2, TAILLE_CASE - 4, TAILLE_CASE - 4);
+        }
+
         const texte =
           caseVisee.maison !== null
             ? LETTRE_NIVEAU_MAISON[caseVisee.maison.niveau]
@@ -90,7 +103,20 @@ export class DessinDeLaCarte {
       }
     }
 
+    // Les cases des imprévus, par-dessus tout le reste : un bâtiment détruit
+    // laisse une case vide, mais le joueur doit voir où c'était.
+    this.carres.lineStyle(2, COULEUR_IMPREVU, 1);
+
+    for (const { x, y } of this.casesAMontrer) {
+      this.carres.strokeRect(x * TAILLE_CASE, y * TAILLE_CASE, TAILLE_CASE, TAILLE_CASE);
+    }
+
     this.rangerLesLettresInutiles(lettresAGarder);
+  }
+
+  /** Entoure ces cases jusqu'au prochain appel (les imprévus du mois). */
+  montrerLesCases(cases: ReadonlyArray<{ x: number; y: number }>): void {
+    this.casesAMontrer = cases;
   }
 
   /** Enlève tout de l'écran. */

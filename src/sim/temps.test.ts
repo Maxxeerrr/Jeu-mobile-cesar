@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { CAPACITE_DUN_GRENIER, PRODUCTION_DUNE_FERME } from '../data/economie';
 import { AN_DE_DEPART, MOIS_DE_DEPART, MOIS_PAR_AN } from '../data/temps';
 import { CENTRE_ESSAI as C, villeDEssai } from './aides-de-test';
+import { jamais } from './hasard';
 import { lireCase } from './carte';
 import { population } from './maisons';
 import {
@@ -24,7 +25,7 @@ beforeEach(() => {
 
 function passerDesMois(nombre: number): void {
   for (let i = 0; i < nombre; i += 1) {
-    passerUnMois(ville);
+    passerUnMois(ville, jamais);
   }
 }
 
@@ -49,7 +50,7 @@ describe('stockage au grenier', () => {
   it('sans grenier, tout le blé produit est perdu', () => {
     construire(ville, 'ferme', C, C);
 
-    const rapport = passerUnMois(ville);
+    const rapport = passerUnMois(ville, jamais);
 
     expect(capaciteDeStockage(ville)).toBe(0);
     expect(rapport.bleProduit).toBe(15);
@@ -73,7 +74,7 @@ describe('stockage au grenier', () => {
     construire(ville, 'ferme', C + 1, C);
     ville.ble = 395;
 
-    const rapport = passerUnMois(ville);
+    const rapport = passerUnMois(ville, jamais);
 
     expect(rapport.bleStocke).toBe(5);
     expect(rapport.blePerdu).toBe(10);
@@ -110,7 +111,7 @@ describe('consommation', () => {
     lireCase(ville.carte, C, C).maison!.niveau = 'villa';
     ville.ble = 1;
 
-    const rapport = passerUnMois(ville);
+    const rapport = passerUnMois(ville, jamais);
 
     expect(rapport.bleConsomme).toBe(1);
     expect(rapport.bleManquant).toBe(2);
@@ -124,7 +125,7 @@ describe('impôts', () => {
     lireCase(ville.carte, C, C).maison!.niveau = 'villa';
     ville.tresor = 0;
 
-    const rapport = passerUnMois(ville);
+    const rapport = passerUnMois(ville, jamais);
 
     expect(rapport.impots).toBe(25);
     expect(ville.tresor).toBe(25);
@@ -133,7 +134,7 @@ describe('impôts', () => {
   it('ne rapportent rien sans habitant', () => {
     ville.tresor = 0;
 
-    passerUnMois(ville);
+    passerUnMois(ville, jamais);
 
     expect(ville.tresor).toBe(0);
   });
@@ -146,7 +147,7 @@ describe('la date', () => {
   });
 
   it('avance d’un mois à chaque tick', () => {
-    passerUnMois(ville);
+    passerUnMois(ville, jamais);
 
     expect(ville.date).toEqual({ an: 1, mois: 2 });
   });
@@ -191,7 +192,7 @@ describe('la famine fait redescendre les maisons', () => {
     expect(lireCase(ville.carte, C, C).maison!.niveau).toBe('maison');
 
     // Le mois suivant, le grenier est vide dès la récolte : c'est la famine.
-    const rapport = passerUnMois(ville);
+    const rapport = passerUnMois(ville, jamais);
 
     expect(rapport.nourritureDistribuee).toBe(false);
     expect(lireCase(ville.carte, C, C).maison!.niveau).toBe('tente');
@@ -248,7 +249,7 @@ describe('douze mois sur une petite ville', () => {
     let perdu = 0;
 
     for (let i = 0; i < 12; i += 1) {
-      perdu += passerUnMois(ville).blePerdu;
+      perdu += passerUnMois(ville, jamais).blePerdu;
     }
 
     expect(perdu).toBe(0);
@@ -280,7 +281,7 @@ describe('cohérence du rapport du mois', () => {
     lireCase(ville.carte, C + 2, C).maison!.niveau = 'tente';
     ville.ble = 100;
 
-    const rapport = passerUnMois(ville);
+    const rapport = passerUnMois(ville, jamais);
 
     expect(rapport.population).toBe(30);
     expect(rapport.impots).toBe(30);
@@ -301,7 +302,7 @@ describe('cohérence du rapport du mois', () => {
     construire(ville, 'grenier', C + 1, C);
     ville.ble = 395;
 
-    const rapport = passerUnMois(ville);
+    const rapport = passerUnMois(ville, jamais);
 
     expect(rapport.bleStocke + rapport.blePerdu).toBe(rapport.bleProduit);
   });
@@ -321,7 +322,7 @@ describe('les marchés distribuent juste après la récolte (REGLES.md, section 
     construire(ville, 'grenier', C + 4, C);
     ville.ble = 0;
 
-    const rapport = passerUnMois(ville);
+    const rapport = passerUnMois(ville, jamais);
 
     expect(rapport.nourritureDistribuee).toBe(true);
     expect(lireCase(ville.carte, C, C).maison!.niveau).toBe('maison');
@@ -330,7 +331,7 @@ describe('les marchés distribuent juste après la récolte (REGLES.md, section 
   it('le mois où l’on mange la dernière unité, la maison tient encore', () => {
     ville.ble = 2; // pile ce que mangent 12 habitants
 
-    const rapport = passerUnMois(ville);
+    const rapport = passerUnMois(ville, jamais);
 
     expect(ville.ble).toBe(0);
     expect(rapport.nourritureDistribuee).toBe(true);
@@ -340,7 +341,7 @@ describe('les marchés distribuent juste après la récolte (REGLES.md, section 
   it('grenier vide dès la récolte : pas de distribution, la maison redescend', () => {
     ville.ble = 0;
 
-    const rapport = passerUnMois(ville);
+    const rapport = passerUnMois(ville, jamais);
 
     expect(rapport.nourritureDistribuee).toBe(false);
     expect(lireCase(ville.carte, C, C).maison!.niveau).toBe('tente');

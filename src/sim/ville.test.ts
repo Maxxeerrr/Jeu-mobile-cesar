@@ -53,7 +53,7 @@ describe('nouvelle ville', () => {
 });
 
 describe('coût des bâtiments', () => {
-  // Recopié de REGLES.md, section 3. Si ce tableau et REGLES.md divergent,
+  // Recopié de REGLES.md, sections 3 et 11. Si ce tableau et REGLES.md divergent,
   // c'est le test qui doit sonner.
   const couts: Array<[IdentifiantBatiment, number]> = [
     ['route', 5],
@@ -74,14 +74,15 @@ describe('coût des bâtiments', () => {
     ['bains', 450],
     ['forum', 650],
     ['odeon', 140],
+    ['vigiles', 100],
   ];
 
   it.each(couts)('%s coûte %i deniers', (batiment, cout) => {
     expect(coutDe(batiment)).toBe(cout);
   });
 
-  it('couvre les dix-huit bâtiments de REGLES.md', () => {
-    expect(Object.keys(BATIMENTS)).toHaveLength(18);
+  it('couvre les dix-neuf bâtiments de REGLES.md', () => {
+    expect(Object.keys(BATIMENTS)).toHaveLength(19);
   });
 });
 
