@@ -66,3 +66,17 @@ dans `REGLES.md`.
   gênants pour forcer à réagir.
 - **Tracer les routes en glissant le doigt** pour en poser plusieurs d'un coup,
   au lieu d'une case à la fois. (contrôles, hors S10 → session à créer)
+
+## Nouvelles idées de Max (après le test du checkpoint n°1)
+
+- **Cartes différentes à chaque partie** : générateur de carte à « graine »
+  (même graine = même carte, pour tester et sauvegarder). À faire **après S12**,
+  une fois les aléas équilibrés sur la carte actuelle. Garder une carte fixe
+  pour le checkpoint fun n°2 (comparer les 5 testeurs).
+- **Poisson et accès à la rivière** : version simple sans walkers = bâtiment
+  « pêcherie » posé sur la berge, qui produit du poisson ; le marché n'est à
+  100 % d'efficacité que s'il distribue blé **et** poisson. Max doit écrire les
+  valeurs dans `REGLES.md` (coût, production, rayon, effet sur le marché) avant
+  la session. Place possible : autour de S10.3.
+- **Constat chiffré du test** : an 18, 48 919 deniers pour 300 habitants — sans
+  dépenses ni aléas, l'argent ne sert plus à rien. Confirme le besoin de S10.1.
