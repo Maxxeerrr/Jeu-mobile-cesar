@@ -19,6 +19,11 @@ export const IDENTIFIANTS_BATIMENTS = [
   'ecole',
   'theatre',
   'arene',
+  'petitAutel',
+  'bassin',
+  'bains',
+  'forum',
+  'odeon',
 ] as const;
 
 export type IdentifiantBatiment = (typeof IDENTIFIANTS_BATIMENTS)[number];
@@ -41,6 +46,8 @@ export interface DefinitionBatiment {
   readonly categorie: CategorieBatiment;
   /** Coût en deniers. */
   readonly cout: number;
+  /** Ce qu'il coûte chaque mois, en deniers (REGLES.md, section 10.1). */
+  readonly entretien: number;
   /** Rayon d'influence en cases, ou `null` si le bâtiment n'en a pas. */
   readonly rayon: number | null;
   /** Le service que ce bâtiment fournit aux habitations à portée. */
@@ -48,34 +55,41 @@ export interface DefinitionBatiment {
 }
 
 export const BATIMENTS: Record<IdentifiantBatiment, DefinitionBatiment> = {
-  route: { nom: 'Route', categorie: 'base', cout: 5, rayon: null, service: null },
-  parcelle: { nom: 'Maison', categorie: 'base', cout: 10, rayon: null, service: null },
+  route: { nom: 'Route', categorie: 'base', cout: 5, entretien: 0, rayon: null, service: null },
+  parcelle: { nom: 'Maison', categorie: 'base', cout: 10, entretien: 0, rayon: null, service: null },
 
-  ferme: { nom: 'Ferme', categorie: 'vivres', cout: 100, rayon: null, service: null },
-  grenier: { nom: 'Grenier', categorie: 'vivres', cout: 150, rayon: null, service: null },
-  marche: { nom: 'Marché', categorie: 'vivres', cout: 120, rayon: 5, service: 'nourriture' },
+  ferme: { nom: 'Ferme', categorie: 'vivres', cout: 150, entretien: 2, rayon: null, service: null },
+  grenier: { nom: 'Grenier', categorie: 'vivres', cout: 220, entretien: 3, rayon: null, service: null },
+  marche: { nom: 'Marché', categorie: 'vivres', cout: 180, entretien: 2, rayon: 5, service: 'nourriture' },
 
-  puits: { nom: 'Puits', categorie: 'sante', cout: 40, rayon: 3, service: 'eau' },
-  fontaine: { nom: 'Fontaine', categorie: 'sante', cout: 90, rayon: 5, service: 'eau' },
-  thermes: { nom: 'Thermes', categorie: 'sante', cout: 180, rayon: 4, service: 'hygiene' },
+  puits: { nom: 'Puits', categorie: 'sante', cout: 60, entretien: 1, rayon: 3, service: 'eau' },
+  fontaine: { nom: 'Fontaine', categorie: 'sante', cout: 130, entretien: 2, rayon: 5, service: 'eau' },
+  thermes: { nom: 'Thermes', categorie: 'sante', cout: 280, entretien: 4, rayon: 4, service: 'hygiene' },
 
-  temple: { nom: 'Temple', categorie: 'culture', cout: 200, rayon: 5, service: 'religion' },
+  temple: { nom: 'Temple', categorie: 'culture', cout: 300, entretien: 4, rayon: 5, service: 'religion' },
   grandTemple: {
     nom: 'Grand temple',
     categorie: 'culture',
-    cout: 450,
+    cout: 700,
+    entretien: 9,
     rayon: 8,
     service: 'religion',
   },
-  ecole: { nom: 'École', categorie: 'culture', cout: 160, rayon: 4, service: 'education' },
+  ecole: { nom: 'École', categorie: 'culture', cout: 250, entretien: 3, rayon: 4, service: 'education' },
   theatre: {
     nom: 'Théâtre',
     categorie: 'culture',
-    cout: 250,
+    cout: 380,
+    entretien: 5,
     rayon: 6,
     service: 'divertissement',
   },
-  arene: { nom: 'Arène', categorie: 'culture', cout: 500, rayon: 8, service: 'divertissement' },
+  arene: { nom: 'Arène', categorie: 'culture', cout: 800, entretien: 10, rayon: 8, service: 'divertissement' },
+  petitAutel: { nom: 'Petit autel', categorie: 'culture', cout: 90, entretien: 2, rayon: 3, service: 'religion' },
+  bassin: { nom: 'Bassin public', categorie: 'sante', cout: 70, entretien: 1, rayon: 2, service: 'eau' },
+  bains: { nom: 'Bains publics', categorie: 'sante', cout: 450, entretien: 9, rayon: 7, service: 'hygiene' },
+  forum: { nom: 'Forum', categorie: 'culture', cout: 650, entretien: 13, rayon: 10, service: 'education' },
+  odeon: { nom: 'Odéon', categorie: 'culture', cout: 140, entretien: 3, rayon: 3, service: 'divertissement' },
 };
 
 /**
@@ -93,7 +107,7 @@ export function batimentsDeLaCategorie(categorie: CategorieBatiment): Identifian
 }
 
 /** Trésor au début d'une partie (REGLES.md, section 2). */
-export const TRESOR_DE_DEPART = 3000;
+export const TRESOR_DE_DEPART = 1500;
 
 /** Part du coût rendue quand on démolit : 0 %, on ne récupère rien. */
 export const PART_REMBOURSEE_A_LA_DEMOLITION = 0;

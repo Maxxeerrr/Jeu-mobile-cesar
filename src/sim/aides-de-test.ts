@@ -5,6 +5,7 @@
  * l'importer : `architecture.test.ts` vérifie les deux.
  */
 
+import { MECONTENTEMENT_DE_DEPART, TAUX_DE_DEPART } from '../data/economie';
 import { AN_DE_DEPART, MOIS_DE_DEPART } from '../data/temps';
 import { creerCarteDepuisDessin } from './carte';
 import { type Ville } from './ville';
@@ -33,6 +34,10 @@ export function villeDEssai(cote: number = COTE_ESSAI): Ville {
     tresor: 100000,
     ble: 1000,
     date: { an: AN_DE_DEPART, mois: MOIS_DE_DEPART },
+    tauxDImpot: TAUX_DE_DEPART,
+    mecontentement: MECONTENTEMENT_DE_DEPART,
+    moisDeFamine: 0,
+    moisDeDette: 0,
     historique: [],
   };
 }

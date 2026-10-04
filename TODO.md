@@ -22,6 +22,22 @@
   quand l'argent manque, et rien d'autre ne coûte (pas d'entretien) : le trésor
   ne descend jamais sous zéro. Il faut une dépense régulière (entretien…) pour
   que cette défaite existe. À trancher avant la session 12. (repéré après S9)
+  → **Corrigé en S10.1** : l'entretien et le tribut peuvent rendre le trésor
+  négatif, et la défaite après 6 mois de dette existe (le jeu se met en pause ;
+  l'écran de défaite viendra en S12).
+- `REGLES.md` section 3 dit encore « Entretien annuel des bâtiments : aucun »,
+  alors que la section 10 (validée) a mis un entretien mensuel. À corriger lors
+  d'une session d'ajustement. Idem : les « Questions pour toi, Max » en bas de la
+  section 10 sont déjà tranchées et peuvent être retirées. (repéré en S10.1)
+- Détails tranchés en S10.1 sans te demander (REGLES.md ne les précisait pas) :
+  ordre exact du mois (famine → impôt → entretien → tribut → mécontentement →
+  émeute → évolution) ; les habitations abandonnées par la famine sont prises
+  dans l'ordre de lecture de la carte (haut-gauche d'abord) ; à prix égal,
+  l'émeute vise aussi le premier bâtiment dans l'ordre de lecture ; le
+  mécontentement « −3 si aucune cause » s'ajoute au −5 du taux bas. À relire.
+  (noté en S10.1)
+- Un bâtiment rasé par une émeute disparaît de l'historique « ↩ Retour » (sinon
+  on récupérerait son prix). (noté en S10.1)
 
 ## Idées pour donner du défi → déplacées dans la ROADMAP
 
@@ -50,3 +66,33 @@ dans `REGLES.md`.
   (repéré en S10)
 - S10 a été lancée **avant** que la ligne « Décision » du checkpoint fun n°1
   soit remplie, à la demande de Max. Le checkpoint reste à jouer. (noté en S10)
+
+## Retours du test du checkpoint fun n°1 (Max, 20 minutes de jeu)
+
+- **Argent en pièces d'or** : afficher le trésor avec une icône de pièce d'or
+  au lieu d'un simple nombre. (affichage → plutôt S13)
+- **Blé : mieux informer le joueur.** Afficher la quantité de blé consommée par
+  mois pour nourrir toute la population, et la place restante dans les greniers
+  (exemple vu : 150 blé sur 1500 places). (interface → à voir avec S10.1 / famine)
+- **Pas assez de difficulté** : on construit tout sans problème et on « finit le
+  jeu » trop facilement. Piste : plus de bâtiments, des coûts plus serrés
+  (→ session d'ajustement `REGLES.md` / `src/data/` si décidé au checkpoint).
+- **Les aléas doivent vraiment embêter** : aujourd'hui aucune raison de lancer
+  la partie. À garder en tête pour S10.1 et S10.2 : des évènements assez
+  gênants pour forcer à réagir.
+- **Tracer les routes en glissant le doigt** pour en poser plusieurs d'un coup,
+  au lieu d'une case à la fois. (contrôles, hors S10 → session à créer)
+
+## Nouvelles idées de Max (après le test du checkpoint n°1)
+
+- **Cartes différentes à chaque partie** : générateur de carte à « graine »
+  (même graine = même carte, pour tester et sauvegarder). À faire **après S12**,
+  une fois les aléas équilibrés sur la carte actuelle. Garder une carte fixe
+  pour le checkpoint fun n°2 (comparer les 5 testeurs).
+- **Poisson et accès à la rivière** : version simple sans walkers = bâtiment
+  « pêcherie » posé sur la berge, qui produit du poisson ; le marché n'est à
+  100 % d'efficacité que s'il distribue blé **et** poisson. Max doit écrire les
+  valeurs dans `REGLES.md` (coût, production, rayon, effet sur le marché) avant
+  la session. Place possible : autour de S10.3.
+- **Constat chiffré du test** : an 18, 48 919 deniers pour 300 habitants — sans
+  dépenses ni aléas, l'argent ne sert plus à rien. Confirme le besoin de S10.1.

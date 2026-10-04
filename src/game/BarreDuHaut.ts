@@ -1,13 +1,21 @@
 import Phaser from 'phaser';
 
 import { type Vitesse } from '../data/temps';
-import { COULEUR_FOND_BARRE, COULEUR_TEXTE, HAUTEUR_BARRE_HAUT } from './affichage';
+import {
+  COULEUR_FOND_BARRE,
+  COULEUR_TEXTE,
+  COULEUR_TEXTE_ALERTE,
+  HAUTEUR_BARRE_HAUT,
+  HAUTEUR_LIGNE_BOUTONS,
+  HAUTEUR_LIGNE_FINANCES,
+} from './affichage';
 import { Bouton } from './Bouton';
 
 const ECART = 4;
-const HAUTEUR_BOUTON = HAUTEUR_BARRE_HAUT - ECART * 2;
+const HAUTEUR_BOUTON = HAUTEUR_LIGNE_BOUTONS - ECART * 2;
 const LARGEUR_VITESSE = 48;
 const LARGEUR_RETOUR = 96;
+const LARGEUR_IMPOT = 120;
 
 const VITESSES_AFFICHEES: ReadonlyArray<{ vitesse: Vitesse; libelle: string }> = [
   { vitesse: 'pause', libelle: 'Pause' },
@@ -16,8 +24,12 @@ const VITESSES_AFFICHEES: ReadonlyArray<{ vitesse: Vitesse; libelle: string }> =
 ];
 
 /**
- * La barre du haut : date, deniers, habitants et blé à gauche ; pause, vitesses
- * et « ↩ Retour » à droite.
+ * La barre du haut, sur deux lignes.
+ *
+ * - En haut : date, deniers, habitants et blé à gauche ; taux d'impôt, pause,
+ *   vitesses et « ↩ Retour » à droite.
+ * - En dessous : mécontentement, dépenses du mois et tribut, qui passent en
+ *   couleur d'alerte quand la ville est en danger.
  *
  * Elle ne décide rien : on lui donne le texte à écrire, elle prévient quand un
  * bouton est touché.
@@ -27,6 +39,8 @@ const VITESSES_AFFICHEES: ReadonlyArray<{ vitesse: Vitesse; libelle: string }> =
 export class BarreDuHaut {
   private readonly fond: Phaser.GameObjects.Rectangle;
   private readonly texte: Phaser.GameObjects.Text;
+  private readonly texteFinances: Phaser.GameObjects.Text;
+  private readonly boutonImpot: Bouton;
   private readonly boutonsVitesse = new Map<Vitesse, Bouton>();
   private readonly boutonDefaire: Bouton;
 
@@ -36,6 +50,7 @@ export class BarreDuHaut {
     actions: {
       auChangementDeVitesse: (vitesse: Vitesse) => void;
       auDefaire: () => void;
+      auChangementDImpot: () => void;
     },
   ) {
     // Le fond écoute le doigt : un toucher dans la barre ne doit pas
@@ -47,13 +62,24 @@ export class BarreDuHaut {
     calque.add(this.fond);
 
     this.texte = scene.add
-      .text(ECART * 3, HAUTEUR_BARRE_HAUT / 2, '', {
+      .text(ECART * 3, HAUTEUR_LIGNE_BOUTONS / 2, '', {
         fontFamily: 'system-ui, sans-serif',
         fontSize: '15px',
         color: COULEUR_TEXTE,
       })
       .setOrigin(0, 0.5);
     calque.add(this.texte);
+
+    this.texteFinances = scene.add
+      .text(ECART * 3, HAUTEUR_LIGNE_BOUTONS + HAUTEUR_LIGNE_FINANCES / 2, '', {
+        fontFamily: 'system-ui, sans-serif',
+        fontSize: '13px',
+        color: COULEUR_TEXTE,
+      })
+      .setOrigin(0, 0.5);
+    calque.add(this.texteFinances);
+
+    this.boutonImpot = new Bouton(scene, calque, 0, 0, 10, 10, '', actions.auChangementDImpot);
 
     for (const { vitesse, libelle } of VITESSES_AFFICHEES) {
       this.boutonsVitesse.set(
@@ -84,10 +110,24 @@ export class BarreDuHaut {
       this.boutonsVitesse.get(vitesse)!.deplacer(droite, ECART, LARGEUR_VITESSE, HAUTEUR_BOUTON);
       droite -= ECART;
     }
+
+    droite -= ECART * 2 + LARGEUR_IMPOT;
+    this.boutonImpot.deplacer(droite, ECART, LARGEUR_IMPOT, HAUTEUR_BOUTON);
   }
 
   ecrire(texte: string): void {
     this.texte.setText(texte);
+  }
+
+  /** La deuxième ligne, en couleur d'alerte si la ville est en danger. */
+  ecrireLesFinances(texte: string, alerte: boolean): void {
+    this.texteFinances.setText(texte);
+    this.texteFinances.setColor(alerte ? COULEUR_TEXTE_ALERTE : COULEUR_TEXTE);
+  }
+
+  /** Le libellé du bouton d'impôt, par exemple « Impôt : Normal ». */
+  ecrireLImpot(libelle: string): void {
+    this.boutonImpot.changerLeLibelle(libelle);
   }
 
   /** Met en évidence la vitesse en cours. */
@@ -103,6 +143,8 @@ export class BarreDuHaut {
   detruire(): void {
     this.fond.destroy();
     this.texte.destroy();
+    this.texteFinances.destroy();
+    this.boutonImpot.detruire();
     this.boutonsVitesse.forEach((bouton) => bouton.detruire());
     this.boutonDefaire.detruire();
   }

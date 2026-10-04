@@ -84,11 +84,9 @@ Premier moment où le jeu est jouable : on construit au doigt et les maisons év
 - **3 ou 4 oui → Go**, passe à S10.
 - **2 oui → Ajustement** : une session qui ne modifie **que** `REGLES.md` et `src/data/` (coûts, rayons, délais), puis tu rejoues 20 minutes. Deux ajustements maximum ; toujours 2 oui après → Stop.
 - **0 ou 1 oui → Stop.** Le cœur du jeu ne fonctionne pas. On ne continue pas en espérant que l'habillage le sauve : on revoit le concept ici.
-- **Décision (à remplir) :** *premier essai fait — deux problèmes bloquants relevés avant
-  d'avoir pu juger : la carte ne se déplaçait pas (cases de 10 pixels au démarrage) et
-  le contenu était trop maigre. Les deux sont corrigés, et treize bâtiments plus deux
-  niveaux d'habitation ont été ajoutés. **Il reste à rejouer 20 minutes et à répondre aux
-  quatre questions ci-dessus.***
+- **Décision :** *Go.* Après l'ajustement n°1 (coûts resserrés, 5 bâtiments, trésor à
+  1 500), Max valide la tension du début de partie (question 4 : oui), en plus des
+  questions 1 et 3 : 3 oui → on passe à S10.1. Pas de rejeu.
 
 ### [x] S10 — Interface
 - **Objectif :** barre du haut (deniers, habitants, date) ; menu de construction en bas, par catégories ; fiche d'info au toucher d'un bâtiment (pour une maison : services présents et **manquants**) ; boutons pause / vitesse x1 / x2.
@@ -106,7 +104,7 @@ sauvegardé d'un coup.
   manque un, la session ne démarre pas.
 - Une session = une seule des trois. Si une idée ne rentre pas, elle va dans `TODO.md`.
 
-### [ ] S10.1 — Dépenses, famine et révolte
+### [x] S10.1 — Dépenses, famine et révolte
 - **Objectif :**
   - **Dépenses prévues** : entretien mensuel de chaque bâtiment ; tribut annuel
     exigé par Rome, avec une date limite et une pénalité si on ne paie pas ;

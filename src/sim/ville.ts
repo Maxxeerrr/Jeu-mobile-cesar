@@ -5,7 +5,12 @@ import {
   PART_REMBOURSEE_A_LA_DEMOLITION,
   TRESOR_DE_DEPART,
 } from '../data/batiments';
-import { CAPACITE_DUN_GRENIER } from '../data/economie';
+import {
+  CAPACITE_DUN_GRENIER,
+  MECONTENTEMENT_DE_DEPART,
+  TAUX_DE_DEPART,
+  type TauxDImpot,
+} from '../data/economie';
 import { TERRAIN_CONSTRUCTIBLE } from '../data/carte';
 import { AN_DE_DEPART, MOIS_DE_DEPART } from '../data/temps';
 import { BATIMENT_HABITATION, NIVEAU_LE_PLUS_BAS } from '../data/maisons';
@@ -52,6 +57,14 @@ export interface Ville {
   /** Le blé stocké dans les greniers de la ville. */
   ble: number;
   date: Date;
+  /** Le taux d'impôt choisi par le joueur. */
+  tauxDImpot: TauxDImpot;
+  /** La jauge de mécontentement de toute la ville, de 0 à 100. */
+  mecontentement: number;
+  /** Mois de famine d'affilée. */
+  moisDeFamine: number;
+  /** Mois d'affilée terminés avec un trésor négatif. */
+  moisDeDette: number;
   /** Les dernières actions, de la plus ancienne à la plus récente. */
   historique: ActionAnnulable[];
 }
@@ -91,6 +104,10 @@ export function creerVille(): Ville {
     tresor: TRESOR_DE_DEPART,
     ble: 0,
     date: { an: AN_DE_DEPART, mois: MOIS_DE_DEPART },
+    tauxDImpot: TAUX_DE_DEPART,
+    mecontentement: MECONTENTEMENT_DE_DEPART,
+    moisDeFamine: 0,
+    moisDeDette: 0,
     historique: [],
   };
 }
@@ -204,6 +221,27 @@ export function demolir(ville: Ville, x: number, y: number): Resultat {
   retenir(ville, avant);
 
   return { ok: true };
+}
+
+/**
+ * Détruit le bâtiment d'une case **sans que le joueur l'ait voulu** (émeute) :
+ * aucun remboursement, et ce n'est pas une action qu'on peut défaire.
+ *
+ * Les actions passées sur cette case sont oubliées : sinon « ↩ Retour » sur
+ * la construction du bâtiment rasé rendrait son prix au joueur.
+ */
+export function raser(ville: Ville, x: number, y: number): void {
+  const caseVisee = lireCase(ville.carte, x, y);
+  const batiment = caseVisee.batiment;
+
+  caseVisee.batiment = null;
+  caseVisee.maison = null;
+
+  if (batiment === BATIMENT_GRENIER) {
+    ville.ble = Math.min(ville.ble, capaciteDeStockage(ville));
+  }
+
+  ville.historique = ville.historique.filter((action) => action.x !== x || action.y !== y);
 }
 
 /** Copie une case, pour pouvoir la remettre telle quelle plus tard. */

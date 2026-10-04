@@ -42,9 +42,9 @@ beforeEach(() => {
 });
 
 describe('nouvelle ville', () => {
-  it('commence avec 3 000 deniers, comme dans REGLES.md', () => {
+  it('commence avec 1 500 deniers, comme dans REGLES.md', () => {
     expect(ville.tresor).toBe(TRESOR_DE_DEPART);
-    expect(ville.tresor).toBe(3000);
+    expect(ville.tresor).toBe(1500);
   });
 
   it('commence sans aucun bâtiment', () => {
@@ -58,25 +58,30 @@ describe('coût des bâtiments', () => {
   const couts: Array<[IdentifiantBatiment, number]> = [
     ['route', 5],
     ['parcelle', 10],
-    ['ferme', 100],
-    ['grenier', 150],
-    ['marche', 120],
-    ['puits', 40],
-    ['fontaine', 90],
-    ['thermes', 180],
-    ['temple', 200],
-    ['grandTemple', 450],
-    ['ecole', 160],
-    ['theatre', 250],
-    ['arene', 500],
+    ['ferme', 150],
+    ['grenier', 220],
+    ['marche', 180],
+    ['puits', 60],
+    ['fontaine', 130],
+    ['thermes', 280],
+    ['temple', 300],
+    ['grandTemple', 700],
+    ['ecole', 250],
+    ['theatre', 380],
+    ['arene', 800],
+    ['petitAutel', 90],
+    ['bassin', 70],
+    ['bains', 450],
+    ['forum', 650],
+    ['odeon', 140],
   ];
 
   it.each(couts)('%s coûte %i deniers', (batiment, cout) => {
     expect(coutDe(batiment)).toBe(cout);
   });
 
-  it('couvre les treize bâtiments de REGLES.md', () => {
-    expect(Object.keys(BATIMENTS)).toHaveLength(13);
+  it('couvre les dix-huit bâtiments de REGLES.md', () => {
+    expect(Object.keys(BATIMENTS)).toHaveLength(18);
   });
 });
 
@@ -91,7 +96,7 @@ describe('construire', () => {
   it('débite le trésor du coût exact', () => {
     construire(ville, 'puits', herbe.x, herbe.y);
 
-    expect(ville.tresor).toBe(3000 - 40);
+    expect(ville.tresor).toBe(1500 - 60);
   });
 
   it('débite à chaque construction', () => {
@@ -104,7 +109,7 @@ describe('construire', () => {
     construire(ville, 'temple', cases[1]!.x, cases[1]!.y);
     construire(ville, 'ferme', cases[2]!.x, cases[2]!.y);
 
-    expect(ville.tresor).toBe(3000 - 5 - 200 - 100);
+    expect(ville.tresor).toBe(1500 - 5 - 300 - 150);
   });
 
   it('accepte quand le trésor vaut exactement le coût', () => {
@@ -129,7 +134,7 @@ describe('refus de construire', () => {
       expect(resultat.ok === false && resultat.raison).toBe('hors-carte');
     }
 
-    expect(ville.tresor).toBe(3000);
+    expect(ville.tresor).toBe(1500);
   });
 
   it('refuse sur l’eau', () => {
@@ -138,7 +143,7 @@ describe('refus de construire', () => {
 
     expect(resultat.ok === false && resultat.raison).toBe('terrain-interdit');
     expect(lireCase(ville.carte, eau.x, eau.y).batiment).toBeNull();
-    expect(ville.tresor).toBe(3000);
+    expect(ville.tresor).toBe(1500);
   });
 
   it('refuse sur un rocher', () => {
@@ -146,7 +151,7 @@ describe('refus de construire', () => {
     const resultat = construire(ville, 'route', rocher.x, rocher.y);
 
     expect(resultat.ok === false && resultat.raison).toBe('terrain-interdit');
-    expect(ville.tresor).toBe(3000);
+    expect(ville.tresor).toBe(1500);
   });
 
   it('refuse sur une case déjà occupée, et ne remplace pas le bâtiment', () => {
@@ -194,7 +199,7 @@ describe('démolir', () => {
     demolir(ville, herbe.x, herbe.y);
 
     expect(ville.tresor).toBe(tresorApresConstruction);
-    expect(ville.tresor).toBe(3000 - 250);
+    expect(ville.tresor).toBe(1500 - 380);
   });
 
   it('libère la case : on peut reconstruire dessus', () => {
@@ -208,7 +213,7 @@ describe('démolir', () => {
     const resultat = demolir(ville, herbe.x, herbe.y);
 
     expect(resultat.ok === false && resultat.raison).toBe('case-vide');
-    expect(ville.tresor).toBe(3000);
+    expect(ville.tresor).toBe(1500);
   });
 
   it('refuse en dehors de la carte', () => {
@@ -223,7 +228,7 @@ describe('peutConstruire et peutDemolir ne changent rien', () => {
     const verdict = peutConstruire(ville, 'puits', herbe.x, herbe.y);
 
     expect(verdict.ok).toBe(true);
-    expect(ville.tresor).toBe(3000);
+    expect(ville.tresor).toBe(1500);
     expect(lireCase(ville.carte, herbe.x, herbe.y).batiment).toBeNull();
   });
 
@@ -245,12 +250,12 @@ describe('défaire la dernière action', () => {
 
   it('enlève le bâtiment et rend l’argent', () => {
     construire(ville, 'temple', herbe.x, herbe.y);
-    expect(ville.tresor).toBe(3000 - 200);
+    expect(ville.tresor).toBe(1500 - 300);
 
     expect(annulerLaDerniereAction(ville)).toBe(true);
 
     expect(lireCase(ville.carte, herbe.x, herbe.y).batiment).toBeNull();
-    expect(ville.tresor).toBe(3000);
+    expect(ville.tresor).toBe(1500);
   });
 
   it('remet le bâtiment démoli et reprend l’argent', () => {
@@ -296,7 +301,7 @@ describe('défaire la dernière action', () => {
     annulerLaDerniereAction(ville);
     annulerLaDerniereAction(ville);
 
-    expect(ville.tresor).toBe(3000);
+    expect(ville.tresor).toBe(1500);
     expect(peutAnnuler(ville)).toBe(false);
   });
 
