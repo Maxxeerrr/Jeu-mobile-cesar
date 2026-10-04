@@ -1,9 +1,19 @@
 import Phaser from 'phaser';
 
+import { BATIMENTS } from '../data/batiments';
+import { NOM_DU_TAUX, TAUX_D_IMPOT } from '../data/economie';
 import { DUREE_DUN_MOIS_MS, type Vitesse, VITESSES } from '../data/temps';
 import { estDansLaCarte } from '../sim/carte';
+import {
+  changerLeTauxDImpot,
+  entretienDuMois,
+  moisAvantLeTribut,
+  tributEnApproche,
+  tributPrevu,
+} from '../sim/depenses';
 import { population } from '../sim/maisons';
-import { passerUnMois } from '../sim/temps';
+import { refusDeLImpot } from '../sim/mecontentement';
+import { estVaincueParLaDette, passerUnMois, type RapportDuMois } from '../sim/temps';
 import {
   annulerLaDerniereAction,
   construire,
@@ -42,6 +52,8 @@ export class SceneJeu extends Phaser.Scene {
   private fiche!: FicheDInformation;
   private horloge?: Phaser.Time.TimerEvent;
   private vitesse: Vitesse = 'x1';
+  /** Ce qui s'est passé le mois dernier, pour l'expliquer au joueur. */
+  private dernierRapport: RapportDuMois | null = null;
 
   constructor() {
     super('SceneJeu');
@@ -63,6 +75,7 @@ export class SceneJeu extends Phaser.Scene {
     this.barreHaut = new BarreDuHaut(this, this.interface, {
       auChangementDeVitesse: (vitesse) => this.changerLaVitesse(vitesse),
       auDefaire: () => this.defaire(),
+      auChangementDImpot: () => this.changerLImpot(),
     });
 
     this.barre = new BarreDeConstruction(this, this.interface, {
@@ -221,6 +234,14 @@ export class SceneJeu extends Phaser.Scene {
     }
   }
 
+  /** Le bouton d'impôt fait tourner les taux : bas, normal, haut, bas… */
+  private changerLImpot(): void {
+    const rang = TAUX_D_IMPOT.indexOf(this.ville.tauxDImpot);
+
+    changerLeTauxDImpot(this.ville, TAUX_D_IMPOT[(rang + 1) % TAUX_D_IMPOT.length]!);
+    this.rafraichirLInterface();
+  }
+
   /** Un tour d'horloge : à ×2, deux mois passent d'un coup. */
   private auTopDHorloge(): void {
     for (let i = 0; i < VITESSES[this.vitesse]; i += 1) {
@@ -230,7 +251,19 @@ export class SceneJeu extends Phaser.Scene {
 
   /** Un mois passe : la simulation avance, l'écran suit. */
   private passerUnMois(): void {
-    passerUnMois(this.ville);
+    // La partie est perdue : le temps s'arrête (l'écran de défaite viendra en S12).
+    if (estVaincueParLaDette(this.ville)) {
+      this.changerLaVitesse('pause');
+
+      return;
+    }
+
+    this.dernierRapport = passerUnMois(this.ville);
+
+    if (this.dernierRapport.defaite) {
+      this.changerLaVitesse('pause');
+    }
+
     this.dessin.rafraichir();
     this.rafraichirLInterface();
 
@@ -272,6 +305,71 @@ export class SceneJeu extends Phaser.Scene {
     this.apercu.placerLeTexte(width / 2, hauteurBarre + 48);
   }
 
+  /**
+   * La deuxième ligne de la barre du haut : mécontentement, dépenses, tribut,
+   * dette, et ce qui a frappé la ville le mois dernier.
+   */
+  private ecrireLesFinances(): void {
+    const ville = this.ville;
+    const rapport = this.dernierRapport;
+    const morceaux: string[] = [];
+    const revolte = refusDeLImpot(ville);
+    const tributProche = tributEnApproche(ville.date);
+
+    morceaux.push(
+      `Mécontentement ${ville.mecontentement}/100` + (revolte ? ' — RÉVOLTE : impôt refusé' : ''),
+    );
+
+    let depenses = `Entretien ${entretienDuMois(ville)}/mois`;
+
+    if (rapport !== null && rapport.tribut > 0) {
+      depenses += ` · Tribut payé : ${rapport.tribut}` + (rapport.tributImpaye ? ' (impayé !)' : '');
+    }
+
+    morceaux.push(depenses);
+
+    const mois = moisAvantLeTribut(ville.date);
+
+    morceaux.push(
+      tributProche
+        ? `⚠ Tribut à Rome ${mois === 0 ? 'ce mois-ci' : `dans ${mois} mois`} : ${tributPrevu(ville)}`
+        : `Tribut dans ${mois} mois`,
+    );
+
+    if (ville.moisDeDette > 0) {
+      morceaux.push(`Dette depuis ${ville.moisDeDette} mois`);
+    }
+
+    if (rapport !== null) {
+      if (rapport.famine) {
+        morceaux.push(
+          `Famine (${ville.moisDeFamine} mois)` +
+            (rapport.habitationsAbandonnees > 0
+              ? ` : ${rapport.habitationsAbandonnees} habitation(s) abandonnée(s)`
+              : ''),
+        );
+      }
+
+      if (rapport.emeute.length > 0) {
+        morceaux.push(
+          `ÉMEUTE : ${rapport.emeute.map(({ batiment }) => BATIMENTS[batiment].nom).join(', ')} détruit(s)`,
+        );
+      }
+    }
+
+    if (estVaincueParLaDette(ville)) {
+      morceaux.unshift('DÉFAITE : trésor négatif trop longtemps');
+    }
+
+    this.barreHaut.ecrireLesFinances(
+      morceaux.join('  ·  '),
+      revolte ||
+        tributProche ||
+        ville.moisDeDette > 0 ||
+        (rapport !== null && (rapport.famine || rapport.emeute.length > 0)),
+    );
+  }
+
   private rafraichirLInterface(): void {
     const { an, mois } = this.ville.date;
 
@@ -279,6 +377,8 @@ export class SceneJeu extends Phaser.Scene {
       `An ${an}, mois ${mois}  ·  ${this.ville.tresor} deniers  ·  ` +
         `${population(this.ville)} hab.  ·  ${this.ville.ble} blé`,
     );
+    this.barreHaut.ecrireLImpot(`Impôt : ${NOM_DU_TAUX[this.ville.tauxDImpot]}`);
+    this.ecrireLesFinances();
     this.barreHaut.rendreLeDefaireDisponible(peutAnnuler(this.ville));
     this.fiche.rafraichir();
   }

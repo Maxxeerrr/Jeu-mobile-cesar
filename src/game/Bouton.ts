@@ -65,6 +65,10 @@ export class Bouton {
     this.texte.setPosition(x + largeur / 2, y + hauteur / 2);
   }
 
+  changerLeLibelle(libelle: string): void {
+    this.texte.setText(libelle);
+  }
+
   /** Met le bouton en évidence quand c'est lui qui est choisi. */
   marquerChoisi(choisi: boolean): void {
     if (choisi === this.choisi) {

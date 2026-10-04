@@ -22,6 +22,22 @@
   quand l'argent manque, et rien d'autre ne coûte (pas d'entretien) : le trésor
   ne descend jamais sous zéro. Il faut une dépense régulière (entretien…) pour
   que cette défaite existe. À trancher avant la session 12. (repéré après S9)
+  → **Corrigé en S10.1** : l'entretien et le tribut peuvent rendre le trésor
+  négatif, et la défaite après 6 mois de dette existe (le jeu se met en pause ;
+  l'écran de défaite viendra en S12).
+- `REGLES.md` section 3 dit encore « Entretien annuel des bâtiments : aucun »,
+  alors que la section 10 (validée) a mis un entretien mensuel. À corriger lors
+  d'une session d'ajustement. Idem : les « Questions pour toi, Max » en bas de la
+  section 10 sont déjà tranchées et peuvent être retirées. (repéré en S10.1)
+- Détails tranchés en S10.1 sans te demander (REGLES.md ne les précisait pas) :
+  ordre exact du mois (famine → impôt → entretien → tribut → mécontentement →
+  émeute → évolution) ; les habitations abandonnées par la famine sont prises
+  dans l'ordre de lecture de la carte (haut-gauche d'abord) ; à prix égal,
+  l'émeute vise aussi le premier bâtiment dans l'ordre de lecture ; le
+  mécontentement « −3 si aucune cause » s'ajoute au −5 du taux bas. À relire.
+  (noté en S10.1)
+- Un bâtiment rasé par une émeute disparaît de l'historique « ↩ Retour » (sinon
+  on récupérerait son prix). (noté en S10.1)
 
 ## Idées pour donner du défi → déplacées dans la ROADMAP
 

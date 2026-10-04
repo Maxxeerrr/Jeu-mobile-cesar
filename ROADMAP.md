@@ -104,7 +104,7 @@ sauvegardé d'un coup.
   manque un, la session ne démarre pas.
 - Une session = une seule des trois. Si une idée ne rentre pas, elle va dans `TODO.md`.
 
-### [ ] S10.1 — Dépenses, famine et révolte
+### [x] S10.1 — Dépenses, famine et révolte
 - **Objectif :**
   - **Dépenses prévues** : entretien mensuel de chaque bâtiment ; tribut annuel
     exigé par Rome, avec une date limite et une pénalité si on ne paie pas ;

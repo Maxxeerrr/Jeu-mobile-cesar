@@ -119,7 +119,7 @@ describe('consommation', () => {
 });
 
 describe('impôts', () => {
-  it('rapportent 1 denier par habitant (REGLES.md)', () => {
+  it('rapportent 1 denier par habitant au taux normal (REGLES.md)', () => {
     construire(ville, 'parcelle', C, C);
     lireCase(ville.carte, C, C).maison!.niveau = 'villa';
     ville.tresor = 0;
@@ -237,8 +237,9 @@ describe('douze mois sur une petite ville', () => {
 
     expect(ville.date).toEqual({ an: 2, mois: 1 });
     expect(population(ville)).toBe(12);
-    // 8 mois d'impôts à 12 habitants, 2 mois à 5 : 875 + 96 + 10
-    expect(ville.tresor).toBe(981);
+    // 8 mois d'impôts à 12 habitants, 2 mois à 5 : 875 + 96 + 10,
+    // moins 12 mois d'entretien (puits 1 + marché 2 + ferme 2 + grenier 3 = 8)
+    expect(ville.tresor).toBe(981 - 12 * 8);
     // 12 × 15 produits, moins ce qui a été mangé
     expect(ville.ble).toBe(162);
   });

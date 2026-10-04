@@ -34,8 +34,17 @@ export const TAILLE_CASE_CONFORTABLE = 44;
 
 export const COULEUR_FOND = 0x1b1b1b;
 
-/** Hauteur de la barre du haut : un bouton de 36 pixels et un peu d'air. */
-export const HAUTEUR_BARRE_HAUT = 44;
+/** Première ligne de la barre du haut : un bouton de 36 pixels et un peu d'air. */
+export const HAUTEUR_LIGNE_BOUTONS = 44;
+
+/** Deuxième ligne : mécontentement, dépenses du mois, tribut. */
+export const HAUTEUR_LIGNE_FINANCES = 24;
+
+/** Hauteur totale de la barre du haut. */
+export const HAUTEUR_BARRE_HAUT = HAUTEUR_LIGNE_BOUTONS + HAUTEUR_LIGNE_FINANCES;
+
+/** Couleur du texte quand la ville est en danger (révolte, dette, tribut proche). */
+export const COULEUR_TEXTE_ALERTE = '#ff8a6a';
 
 /** Fond des barres et de la fiche d'info. */
 export const COULEUR_FOND_BARRE = 0x26261f;
