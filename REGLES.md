@@ -123,6 +123,7 @@ de son rayon. Les services de la V1 :
 
 - Section 10 : validée par Max, prête pour S10.1.
 - Section 11 : validée par Max, prête pour S10.2.
+- Section 12 : **brouillon**, à valider par Max avant S10.3.
 
 ## 10. Dépenses, famine et révolte (session S10.1)
 
@@ -323,3 +324,58 @@ Les chances sont données **par mois**, sauf mention contraire.
 
 Les deux chiffres ajoutés ensuite (**1 %** de feu, **60 mois** de durée de vie)
 ont été validés par Max.
+
+## 12. Nuisances et main-d'œuvre (session S10.3)
+
+> **⚠ BROUILLON proposé par Claude — pas encore validé par Max.**
+> Tant que cette ligne est là, la session S10.3 ne démarre pas.
+
+### 12.1 Nuisances
+Certains bâtiments de travail gênent les habitations proches : une habitation
+dans leur **rayon de nuisance** ne peut pas monter au-delà d'un niveau plafond.
+Si elle est déjà plus haut, elle **redescend** (comme quand un service manque).
+
+| Bâtiment gênant | Rayon de nuisance | Niveau maximum des habitations dans ce rayon |
+|---|---|---|
+| Ferme | 2 | Maison |
+| Grenier | 2 | Maison |
+| Marché | 1 | Villa |
+
+- Plusieurs nuisances : c'est le plafond **le plus bas** qui compte.
+- Le rayon se mesure en carré, comme les autres (section 1).
+- La fiche d'info d'une habitation dit **quel bâtiment** la bloque.
+
+### 12.2 Main-d'œuvre
+- **Travailleurs disponibles** = la moitié des habitants (arrondi vers le bas).
+- Chaque bâtiment a besoin d'un nombre de travailleurs pour fonctionner :
+
+| Bâtiment | Travailleurs |
+|---|---|
+| Route, parcelle, puits, bassin public | 0 |
+| Fontaine, petit autel | 1 |
+| Grenier, odéon, poste de vigiles | 2 |
+| Ferme, marché, temple, école | 3 |
+| Thermes, théâtre | 4 |
+| Bains publics, grand temple | 6 |
+| Arène, forum | 8 |
+
+- **Répartition** quand il n'y a pas assez de travailleurs, sans hasard :
+  d'abord les **Vivres**, puis la **Santé**, puis la **Sécurité**, puis la
+  **Culture** ; dans une même catégorie, dans l'ordre de lecture de la carte
+  (haut-gauche d'abord). Un bâtiment est servi **en entier ou pas du tout**.
+- Un bâtiment sans ses travailleurs est **à l'arrêt** :
+  - il ne fournit plus son service (eau, religion…) ;
+  - une ferme ne produit rien ; un grenier ne reçoit plus la récolte (il garde
+    son stock) ; un poste de vigiles n'éteint plus les feux ;
+  - il paie quand même son entretien.
+- La fiche d'info d'un bâtiment à l'arrêt dit **pourquoi** (« manque 3
+  travailleurs »). La barre du haut montre les travailleurs : utilisés / disponibles.
+
+*(Exemple de départ : 5 tentes = 25 habitants = 12 travailleurs ; une ferme, un
+grenier et un marché en demandent 8.)*
+
+### Questions pour toi, Max
+1. Les plafonds de nuisance (ferme et grenier → Maison, marché → Villa) te vont ?
+2. La moitié des habitants qui travaille : trop ou pas assez ?
+3. L'ordre de priorité (Vivres, Santé, Sécurité, Culture) te va, ou tu veux
+   pouvoir le choisir en jeu (ce serait plus de travail) ?
