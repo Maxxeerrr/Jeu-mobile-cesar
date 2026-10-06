@@ -23,6 +23,20 @@ var mois_de_dette: int = 0
 var mauvaise_recolte: bool = false
 ## Les dernières actions, de la plus ancienne à la plus récente.
 var historique: Array[ActionAnnulable] = []
+## Comment la partie s'est terminée (REGLES.md, section 13) : DonneesScenario.FIN_*,
+## et pourquoi (RAISON_*, vide en cas de victoire). Une partie terminée n'avance plus.
+var fin: String = DonneesScenario.FIN_AUCUNE
+var raison_de_la_fin: String = ""
+## Le mois de la fin (le dernier mois joué).
+var fin_an: int = 0
+var fin_mois: int = 0
+## Le joueur a choisi « Continuer à jouer » après la victoire : plus d'objectif
+## ni de date limite.
+var partie_libre: bool = false
+## Le plus grand nombre d'habitants jamais atteint (pour « ville vidée » et l'écran de fin).
+var population_max: int = 0
+## Mois d'affilée où la ville est vidée de ses habitants.
+var mois_de_ville_videe: int = 0
 ## Réservé à la ville d'essai des tests (jamais utilisé par le jeu) : tous les
 ## bâtiments tournent, quelle que soit la population. Ainsi, les tests qui
 ## portent sur autre chose (le blé, les impôts, les crues…) ne dépendent pas

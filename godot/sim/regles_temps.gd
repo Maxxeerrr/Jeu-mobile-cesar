@@ -47,8 +47,10 @@ static func consommation_du_mois(ville: Ville) -> int:
 ## ble_stocke, ble_perdu, nourriture_distribuee, ble_consomme, ble_manquant,
 ## impots, impot_refuse, entretien, tribut, tribut_impaye, famine,
 ## habitations_abandonnees, mecontentement, emeute, mois_de_dette, defaite,
-## imprevus, travail (voir ReglesMainDOeuvre.repartir).
+## imprevus, travail (voir ReglesMainDOeuvre.repartir), fin (voir ReglesScenario).
 static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
+	# Le mois qui va se terminer (la date avance à la fin).
+	var date_du_mois := DateJeu.new(ville.date.an, ville.date.mois)
 	var imprevus := ReglesImprevus.subir_les_imprevus(ville, hasard)
 	var travail := ReglesMainDOeuvre.repartir(ville)
 	var habitants := ReglesMaisons.population(ville)
@@ -100,6 +102,9 @@ static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
 
 	ville.mois_de_dette = ville.mois_de_dette + 1 if ville.tresor < 0 else 0
 
+	# La partie est-elle gagnée ou perdue ? (REGLES.md, section 13)
+	ReglesScenario.verifier_la_fin(ville, date_du_mois)
+
 	return {
 		"population": habitants,
 		"ble_produit": ble_produit,
@@ -121,6 +126,7 @@ static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
 		"defaite": est_vaincue_par_la_dette(ville),
 		"imprevus": imprevus,
 		"travail": travail,
+		"fin": ville.fin,
 	}
 
 

@@ -7,9 +7,11 @@
   → sans objet depuis le passage à Godot (M10).
 - ~~Idée : des évènements aléatoires en cours de partie.~~ → **Ajoutée à la
   ROADMAP** en session S10.2 « Imprévus » (décidé par Max après S9).
-- L'objectif de victoire (500 habitants avant l'an 10) est devenu beaucoup plus
-  facile depuis que le palais loge 60 habitants : 9 palais suffisent. À revoir
-  à la session 12, quand la victoire sera vraiment jouable et mesurable.
+- ~~L'objectif de victoire (500 habitants avant l'an 10) est devenu beaucoup plus
+  facile depuis que le palais loge 60 habitants.~~ → **réglé en S12** : objectif
+  de 1 500 habitants (REGLES.md, section 13).
+- À surveiller au checkpoint n°2 : la défaite « ville vidée » (100 / 10 / 6 mois),
+  validée par Max « on testera ».
 - Les lettres des bâtiments à l'écran sont devenues nombreuses (13 bâtiments).
   La fiche d'information au toucher, prévue en session 10, remplacera
   avantageusement la légende écrite.

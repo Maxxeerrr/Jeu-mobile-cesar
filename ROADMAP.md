@@ -213,7 +213,9 @@ sauvegardé d'un coup.
 - **Hors périmètre :** plusieurs emplacements de sauvegarde.
 - **Terminé quand :** on ferme le jeu, on le relance, la ville est identique.
 
-### [ ] S12 — Scénario, victoire, défaite
+### [x] S12 — Scénario, victoire, défaite
+- **Fait :** valeurs dans `REGLES.md` section 13 (mesurées avec un joueur automatique, puis validées par Max) : victoire à **1 500 habitants** (vérifiée à la fin de chaque mois), défaites par la dette, par le temps (fin de l'an 10) et **ville vidée** (nouveau) ; la victoire passe en premier ; « Continuer à jouer » (partie libre) ; `ReglesScenario`, `DonneesScenario`, écran de fin (`game/fin_de_partie.gd`), objectif dans la barre du haut (alerte les 12 derniers mois), rubrique dans l'Aide ; la fin est sauvegardée (l'écran réapparaît au relancement ; les anciennes sauvegardes restent lisibles) ; 32 nouveaux tests (317 en tout), dont une vraie partie qui monte jusqu'à la victoire ; `outils/simuler_partie.gd` (équilibrage).
+- **Titres Consul / Préteur / Édile :** abandonnés (Max : pas utile).
 - **Objectif :** objectif et condition de défaite selon `REGLES.md` ; écrans de victoire et de défaite. Revoir l'objectif (500 habitants est devenu trop facile, voir `TODO.md`) et vérifier que chaque défaite est vraiment possible depuis S10.1.
 - **Hors périmètre :** plusieurs scénarios.
 - **Terminé quand :** une partie complète se joue du début à la fin.

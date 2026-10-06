@@ -170,6 +170,15 @@ Pour des villas et des palais : gardez les fermes et les greniers à l'écart, e
 			b_nuisance["marche"]["rayon"], DonneesMaisons.NOM_DU_NIVEAU[b_nuisance["marche"]["niveau_max"]],
 			b["marche"]["rayon"]],
 
+		"""L'OBJECTIF ET LA FIN DE PARTIE
+Victoire : atteindre %d habitants, à la fin de n'importe quel mois, avant la fin de l'an %d. Vous pouvez alors « Continuer à jouer » (partie libre, sans objectif ni limite de temps) ou recommencer.
+Défaite : le trésor reste négatif %d mois d'affilée, ou l'an %d se termine sans l'objectif, ou la ville se vide (moins de %d habitants pendant %d mois après avoir dépassé %d).
+La barre du haut montre votre avancée, et passe en couleur d'alerte pendant les %d derniers mois.""" % [
+			DonneesScenario.OBJECTIF_DE_POPULATION, DonneesScenario.AN_LIMITE, eco.MOIS_DE_DETTE_AVANT_DEFAITE,
+			DonneesScenario.AN_LIMITE, DonneesScenario.SEUIL_DE_VILLE_VIDE,
+			DonneesScenario.MOIS_DE_VILLE_VIDE_AVANT_DEFAITE, DonneesScenario.SEUIL_DE_VILLE_PEUPLEE,
+			DonneesScenario.MOIS_D_ALERTE_AVANT_LA_LIMITE],
+
 		"""LE TRIBUT ET LA DETTE
 À partir de l'an %d, Rome prend chaque mois %d un tribut de %d deniers par habitant. La barre du haut prévient %d mois avant.
 Chaque bâtiment coûte aussi un entretien tous les mois. Le trésor peut passer sous zéro, mais après %d mois d'affilée en dette, la partie est perdue.

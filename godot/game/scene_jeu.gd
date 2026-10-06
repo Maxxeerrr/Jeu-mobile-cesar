@@ -22,6 +22,7 @@ var barre_haut: BarreDuHaut
 var barre: BarreDeConstruction
 var fiche: FicheDInformation
 var aide: Aide
+var fin_de_partie: FinDePartie
 ## La vitesse d'avant l'ouverture de l'aide, remise à sa fermeture.
 var _vitesse_avant_l_aide: String = ""
 var _raison_apercu: Label
@@ -78,11 +79,17 @@ func _ready() -> void:
 	aide.nouvelle_partie_demandee.connect(nouvelle_partie)
 	interface.add_child(aide)
 
+	# L'écran de fin passe par-dessus tout le reste.
+	fin_de_partie = FinDePartie.new()
+	fin_de_partie.continuer_demande.connect(continuer_a_jouer)
+	fin_de_partie.nouvelle_partie_demandee.connect(nouvelle_partie)
+
 	_raison_apercu = Affichage.texte(14)
 	_raison_apercu.add_theme_stylebox_override("normal", Affichage.boite(Color(0, 0, 0, 0.6)))
 	_raison_apercu.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_raison_apercu.visible = false
 	interface.add_child(_raison_apercu)
+	interface.add_child(fin_de_partie)
 
 	commandes = CommandesDeCamera.new(dessin, dessin.largeur(), dessin.hauteur())
 
@@ -98,6 +105,10 @@ func _ready() -> void:
 	_horloge.start()
 
 	get_viewport().size_changed.connect(ranger)
+
+	# Une partie déjà terminée (sauvegardée sur l'écran de fin) le montre de nouveau.
+	if ville.fin != DonneesScenario.FIN_AUCUNE:
+		_montrer_la_fin()
 
 
 # ─── Le doigt et la souris ───
@@ -142,7 +153,7 @@ func _doigt(doigt: int, appuye: bool, position_ecran: Vector2) -> void:
 func _est_sur_la_carte(position_ecran: Vector2) -> bool:
 	if not commandes.est_dans_la_zone(position_ecran):
 		return false
-	if aide.visible:
+	if aide.visible or fin_de_partie.visible:
 		return false
 	if fiche.visible and fiche.get_global_rect().has_point(position_ecran):
 		return false
@@ -239,6 +250,28 @@ func abandonner_l_apercu() -> void:
 	barre.montrer_les_actions(false)
 
 
+# ─── La fin de partie ───
+
+## Montre l'écran de victoire ou de défaite, et arrête le temps.
+func _montrer_la_fin() -> void:
+	changer_la_vitesse("pause")
+	abandonner_l_apercu()
+	fiche.cacher()
+	if aide.visible:
+		_vitesse_avant_l_aide = ""
+		aide.cacher()
+	fin_de_partie.montrer(ville, get_viewport().get_visible_rect().size)
+
+
+## « Continuer à jouer » après la victoire : partie libre, sans objectif.
+func continuer_a_jouer() -> void:
+	if ReglesScenario.continuer_en_partie_libre(ville):
+		sauvegarder()
+		fin_de_partie.cacher()
+		changer_la_vitesse("x1")
+		rafraichir_l_interface()
+
+
 # ─── La sauvegarde ───
 
 ## Range la partie dans le fichier. Appelé après chaque action du joueur et
@@ -309,8 +342,8 @@ func _au_top_d_horloge() -> void:
 
 ## Un mois passe : la simulation avance, l'écran suit.
 func passer_un_mois() -> void:
-	# La partie est perdue : le temps s'arrête (l'écran de défaite viendra en S12).
-	if ReglesTemps.est_vaincue_par_la_dette(ville):
+	# La partie est finie (gagnée ou perdue) : le temps s'arrête.
+	if ville.fin != DonneesScenario.FIN_AUCUNE:
 		changer_la_vitesse("pause")
 		return
 
@@ -329,8 +362,8 @@ func passer_un_mois() -> void:
 	a_montrer.append_array(imprevus["epidemie"])
 	dessin.montrer_les_cases(a_montrer)
 
-	if _dernier_rapport["defaite"]:
-		changer_la_vitesse("pause")
+	if ville.fin != DonneesScenario.FIN_AUCUNE:
+		_montrer_la_fin()
 
 	dessin.rafraichir()
 	rafraichir_l_interface()
@@ -360,6 +393,8 @@ func ranger() -> void:
 	var zone := Rect2(0, haut, ecran.x, ecran.y - haut - barre.hauteur_occupee())
 	commandes.definir_la_zone(zone)
 	aide.placer(zone)
+	if fin_de_partie.visible:
+		fin_de_partie.placer(ecran)
 	_placer_la_raison()
 
 
@@ -396,6 +431,14 @@ func _ecrire_les_finances() -> void:
 	var revolte := ReglesMecontentement.refus_de_l_impot(ville)
 	var tribut_proche := ReglesDepenses.tribut_en_approche(ville.date)
 
+	# L'objectif, et le temps qu'il reste pour l'atteindre.
+	var habitants := ReglesMaisons.population(ville)
+	if ville.partie_libre:
+		morceaux.append("Partie libre : %d hab." % habitants)
+	else:
+		morceaux.append("Objectif %d/%d hab. (avant la fin de l'an %d)" % [
+			habitants, DonneesScenario.OBJECTIF_DE_POPULATION, DonneesScenario.AN_LIMITE])
+
 	morceaux.append("Mécontentement %d/100%s" % [ville.mecontentement, " — RÉVOLTE : impôt refusé" if revolte else ""])
 
 	var travail := ReglesMainDOeuvre.bilan(ville)
@@ -429,10 +472,7 @@ func _ecrire_les_finances() -> void:
 		if not rapport["emeute"].is_empty():
 			morceaux.append("ÉMEUTE : %s détruit(s)" % _noms(rapport["emeute"]))
 
-	if ReglesTemps.est_vaincue_par_la_dette(ville):
-		morceaux.push_front("DÉFAITE : trésor négatif trop longtemps")
-
-	var alerte: bool = revolte or tribut_proche or manque_de_bras or ville.mois_de_dette > 0 \
+	var alerte: bool = ReglesScenario.objectif_en_alerte(ville) or revolte or tribut_proche or manque_de_bras or ville.mois_de_dette > 0 \
 			or (not rapport.is_empty() and (rapport["famine"] or not rapport["emeute"].is_empty() or not imprevus_decrits.is_empty()))
 
 	barre_haut.ecrire_les_finances("  ·  ".join(morceaux), alerte)

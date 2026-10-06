@@ -57,6 +57,13 @@ func _initialize() -> void:
 		func() -> void: _capturer("aide_confirmation"),
 		func() -> void: _glisser(Vector2(300, 280), Vector2(300, 120)),
 		func() -> void: _capturer("aide_defilee"),
+		func() -> void: _scene.fin_de_partie.cacher(),
+		func() -> void: _provoquer_la_fin(DonneesScenario.FIN_VICTOIRE, ""),
+		func() -> void: _capturer("ecran_victoire"),
+		func() -> void: _toucher_bouton(_scene.fin_de_partie._bouton_continuer),
+		func() -> void: _capturer("partie_libre"),
+		func() -> void: _provoquer_la_fin(DonneesScenario.FIN_DEFAITE, DonneesScenario.RAISON_DETTE),
+		func() -> void: _capturer("ecran_defaite_dette"),
 		func() -> void: quit(),
 	]
 
@@ -179,3 +186,14 @@ func _inonder(case_visee: Vector2i) -> void:
 	c.mois_d_inondation = 2
 	_scene.fiche.cacher()
 	_scene.dessin.rafraichir()
+
+
+## Termine la partie comme si le dernier mois venait de la gagner ou de la perdre.
+func _provoquer_la_fin(fin: String, raison: String) -> void:
+	var v := _scene.ville
+	v.fin = fin
+	v.raison_de_la_fin = raison
+	v.fin_an = v.date.an
+	v.fin_mois = v.date.mois
+	v.population_max = maxi(v.population_max, ReglesMaisons.population(v))
+	_scene._montrer_la_fin()

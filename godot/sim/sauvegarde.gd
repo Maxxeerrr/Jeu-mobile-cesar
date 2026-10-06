@@ -81,6 +81,15 @@ static func vers_dictionnaire(ville: Ville) -> Dictionary:
 		"mois_de_famine": ville.mois_de_famine,
 		"mois_de_dette": ville.mois_de_dette,
 		"mauvaise_recolte": ville.mauvaise_recolte,
+		# La fin de partie (S12). Facultatif à la lecture : une sauvegarde
+		# d'avant S12 reste lisible (partie en cours, sans fin).
+		"fin": ville.fin,
+		"raison_de_la_fin": ville.raison_de_la_fin,
+		"fin_an": ville.fin_an,
+		"fin_mois": ville.fin_mois,
+		"partie_libre": ville.partie_libre,
+		"population_max": ville.population_max,
+		"mois_de_ville_videe": ville.mois_de_ville_videe,
 	}
 
 
@@ -105,6 +114,13 @@ static func depuis_dictionnaire(donnees: Dictionary) -> Ville:
 	ville.mois_de_famine = int(donnees["mois_de_famine"])
 	ville.mois_de_dette = int(donnees["mois_de_dette"])
 	ville.mauvaise_recolte = bool(donnees["mauvaise_recolte"])
+	ville.fin = donnees.get("fin", DonneesScenario.FIN_AUCUNE)
+	ville.raison_de_la_fin = donnees.get("raison_de_la_fin", "")
+	ville.fin_an = int(donnees.get("fin_an", 0))
+	ville.fin_mois = int(donnees.get("fin_mois", 0))
+	ville.partie_libre = bool(donnees.get("partie_libre", false))
+	ville.population_max = int(donnees.get("population_max", 0))
+	ville.mois_de_ville_videe = int(donnees.get("mois_de_ville_videe", 0))
 
 	for entree in donnees["cases"]:
 		var c := ReglesCarte.lire_case(carte, int(entree["x"]), int(entree["y"]))
@@ -139,6 +155,18 @@ static func _verifier(donnees: Dictionary) -> String:
 		return "taux d'impôt inconnu"
 	if int(donnees["mois"]) < 1 or int(donnees["mois"]) > DonneesTemps.MOIS_PAR_AN or int(donnees["an"]) < 1:
 		return "date impossible"
+
+	# La fin de partie (facultative : absente des sauvegardes d'avant S12).
+	if donnees.has("fin"):
+		if not (donnees["fin"] is String) or not [DonneesScenario.FIN_AUCUNE, DonneesScenario.FIN_VICTOIRE, DonneesScenario.FIN_DEFAITE].has(donnees["fin"]):
+			return "fin de partie inconnue"
+		if not (donnees.get("raison_de_la_fin", "") is String):
+			return "raison de la fin illisible"
+		for cle in ["fin_an", "fin_mois", "population_max", "mois_de_ville_videe"]:
+			if donnees.has(cle) and not (donnees[cle] is float or donnees[cle] is int):
+				return "« %s » n'est pas un nombre" % cle
+		if donnees.has("partie_libre") and not (donnees["partie_libre"] is bool):
+			return "« partie_libre » n'est pas vrai/faux"
 
 	# La carte.
 	var terrain: Variant = donnees["terrain"]
