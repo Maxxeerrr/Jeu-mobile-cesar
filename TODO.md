@@ -127,9 +127,9 @@ dans `REGLES.md`.
 
 ## Remarques de la migration Godot (2026-10-06)
 
-- **Images à fond blanc** : puits, fontaine, thermes, temple, théâtre et école ont
-  un fond blanc opaque au lieu d'être transparents (on voit un carré blanc sur
-  l'herbe). À refaire ou détourer en S13.
+- ~~**Images à fond blanc**~~ → **corrigé** : le blanc relié au bord des 8 images
+  (arène, école, fontaine, grand temple, puits, temple, théâtre, thermes) a été
+  rendu transparent, à la demande de Max.
 - **Six bâtiments sans image** : petit autel, bassin, bains, forum, odéon, poste
   de vigiles (carré de couleur + lettre pour l'instant). S13.
 - **Barre du haut à l'étroit sur un écran 16:9** (PC) : la première ligne est
