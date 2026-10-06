@@ -1,0 +1,246 @@
+class_name EffetsDeLaCarte
+extends Node2D
+## Les animations de la carte : flammes et fumée des bâtiments en feu, ruines
+## fumantes, poussière des constructions, étincelles des montées de niveau.
+##
+## Il ne décide rien : à chaque rafraîchissement, il compare l'état de la
+## ville à celui qu'il avait vu la fois d'avant, et anime ce qui a changé.
+
+## Combien de temps (en secondes) une ruine reste noircie et fumante.
+const DUREE_DES_RUINES: float = 20.0
+## Durée d'un rebond de montée de niveau, en secondes.
+const DUREE_DU_REBOND: float = 0.45
+
+var _ville: Ville
+## Ce qu'on a vu la dernière fois : case → [bâtiment, rang du niveau].
+var _vu: Dictionary = {}
+var _premiere_fois := true
+## Les feux en cours : case → [flammes, fumée].
+var _feux: Dictionary = {}
+## Les ruines : case → instant de la destruction (secondes).
+var _ruines: Dictionary = {}
+## Les rebonds : case → instant du début (secondes).
+var _rebonds: Dictionary = {}
+## Les cases détruites par un imprévu ce mois-ci (pas de poussière en plus).
+var _detruites_par_un_imprevu: Dictionary = {}
+
+
+func _init(ville: Ville) -> void:
+	_ville = ville
+
+
+func _maintenant() -> float:
+	return Time.get_ticks_msec() / 1000.0
+
+
+## Un incendie ou un effondrement vient de détruire ces cases.
+func signaler_des_destructions(cases: Array[Vector2i]) -> void:
+	for p in cases:
+		_ruines[p] = _maintenant()
+		_detruites_par_un_imprevu[p] = true
+		_lancer(_fumee_de_ruine(), _haut_du_batiment(p))
+
+
+## Compare la ville à la dernière fois et anime ce qui a changé.
+func synchroniser() -> void:
+	var feux_actuels := {}
+
+	for y in _ville.carte.hauteur:
+		for x in _ville.carte.largeur:
+			var p := Vector2i(x, y)
+			var c := ReglesCarte.lire_case(_ville.carte, x, y)
+			var rang := -1 if c.maison == null else ReglesMaisons.rang_de(c.maison.niveau)
+			var avant: Array = _vu.get(p, [Case.AUCUN_BATIMENT, -1])
+
+			if c.en_feu:
+				feux_actuels[p] = true
+
+			# Une ruine disparaît dès qu'on reconstruit dessus.
+			if c.batiment != Case.AUCUN_BATIMENT:
+				_ruines.erase(p)
+
+			if not _premiere_fois:
+				var change_de_batiment: bool = avant[0] != c.batiment
+				if change_de_batiment and not _detruites_par_un_imprevu.has(p):
+					_lancer(_poussiere(), Affichage.centre_sol(x, y))
+				elif rang > avant[1] and avant[1] >= 0 and rang > 0:
+					_rebonds[p] = _maintenant()
+					_lancer(_etincelles(), _haut_du_batiment(p))
+
+			_vu[p] = [c.batiment, rang]
+
+	_premiere_fois = false
+	_detruites_par_un_imprevu.clear()
+
+	# Les feux : on allume ceux qui démarrent, on éteint ceux qui sont finis.
+	for p in feux_actuels:
+		if not _feux.has(p):
+			var flammes := _flammes()
+			var fumee := _fumee()
+			flammes.position = _haut_du_batiment(p) + Vector2(0, Affichage.TAILLE_CASE * 0.25)
+			fumee.position = _haut_du_batiment(p)
+			add_child(fumee)
+			add_child(flammes)
+			_feux[p] = [flammes, fumee]
+	for p in _feux.keys():
+		if not feux_actuels.has(p):
+			for emetteur in _feux[p]:
+				_eteindre(emetteur)
+			_feux.erase(p)
+
+	queue_redraw()
+
+
+## Y a-t-il un bâtiment à redessiner à chaque image (feu, rebond) ?
+func a_des_batiments_animes() -> bool:
+	if not _feux.is_empty():
+		return true
+	for p in _rebonds.keys():
+		if _maintenant() - float(_rebonds[p]) > DUREE_DU_REBOND:
+			_rebonds.erase(p)
+	return not _rebonds.is_empty()
+
+
+## L'échelle du bâtiment de cette case : plus de 1 pendant un rebond.
+func echelle_de_rebond(p: Vector2i) -> float:
+	if not _rebonds.has(p):
+		return 1.0
+	var avancement := (_maintenant() - float(_rebonds[p])) / DUREE_DU_REBOND
+	if avancement >= 1.0:
+		return 1.0
+	return 1.0 + 0.22 * sin(PI * avancement) * (1.0 - avancement * 0.5)
+
+
+func _process(_delta: float) -> void:
+	if not _ruines.is_empty():
+		queue_redraw()
+
+
+## Les ruines : la case noircie, qui s'efface doucement.
+func _draw() -> void:
+	var maintenant := _maintenant()
+	for p in _ruines.keys():
+		var age := maintenant - float(_ruines[p])
+		if age > DUREE_DES_RUINES:
+			_ruines.erase(p)
+			continue
+		var force := 1.0 - age / DUREE_DES_RUINES
+		var sol := Affichage.rect_sol(p.x, p.y)
+		draw_rect(sol.grow(-2), Color(0.12, 0.1, 0.08, 0.75 * force))
+		# Quelques débris et braises.
+		for i in 6:
+			var graine := float(p.x * 31 + p.y * 17 + i * 7)
+			var point := sol.position + Vector2(fposmod(graine * 3.7, sol.size.x - 4) + 2, fposmod(graine * 5.3, sol.size.y - 4) + 2)
+			var braise := 0.5 + 0.5 * sin(maintenant * 4.0 + graine)
+			var couleur := Color(0.95, 0.4, 0.1, force * braise) if i % 2 == 0 else Color(0.35, 0.3, 0.27, force)
+			draw_rect(Rect2(point, Vector2(2, 2)), couleur)
+
+
+# ─── Les émetteurs de particules (des petits carrés, style pixel art) ───
+
+## Le haut d'un bâtiment debout sur la case.
+func _haut_du_batiment(p: Vector2i) -> Vector2:
+	var rect := Affichage.rect_debout(p.x, p.y)
+	return Vector2(rect.get_center().x, rect.position.y + rect.size.y * 0.35)
+
+
+func _emetteur(nombre: int, duree: float) -> CPUParticles2D:
+	var emetteur := CPUParticles2D.new()
+	emetteur.amount = nombre
+	emetteur.lifetime = duree
+	emetteur.direction = Vector2(0, -1)
+	emetteur.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	return emetteur
+
+
+func _degrade(couleurs: Array[Color]) -> Gradient:
+	# Un dégradé neuf a déjà deux points (début et fin) : on les colore, puis
+	# on ajoute ceux du milieu.
+	var degrade := Gradient.new()
+	degrade.set_color(0, couleurs[0])
+	degrade.set_color(1, couleurs[couleurs.size() - 1])
+	for i in range(1, couleurs.size() - 1):
+		degrade.add_point(float(i) / (couleurs.size() - 1), couleurs[i])
+	return degrade
+
+
+func _flammes() -> CPUParticles2D:
+	var e := _emetteur(56, 0.9)
+	e.emission_rect_extents = Vector2(11, 5)
+	e.spread = 12.0
+	e.gravity = Vector2(0, -60)
+	e.initial_velocity_min = 25.0
+	e.initial_velocity_max = 45.0
+	e.scale_amount_min = 3.0
+	e.scale_amount_max = 6.0
+	e.color_ramp = _degrade([Color(1, 0.95, 0.55), Color(1, 0.6, 0.12), Color(0.85, 0.2, 0.05, 0.8), Color(0.3, 0.05, 0.0, 0.0)])
+	return e
+
+
+func _fumee() -> CPUParticles2D:
+	var e := _emetteur(16, 2.4)
+	e.emission_rect_extents = Vector2(8, 3)
+	e.spread = 22.0
+	e.gravity = Vector2(4, -12)
+	e.initial_velocity_min = 8.0
+	e.initial_velocity_max = 16.0
+	e.scale_amount_min = 4.0
+	e.scale_amount_max = 8.0
+	e.initial_velocity_min = 15.0
+	e.initial_velocity_max = 25.0
+	e.color_ramp = _degrade([Color(0.2, 0.18, 0.16, 0.35), Color(0.28, 0.26, 0.24, 0.8), Color(0.45, 0.45, 0.45, 0.0)])
+	return e
+
+
+func _fumee_de_ruine() -> CPUParticles2D:
+	var e := _fumee()
+	e.amount = 18
+	e.lifetime = 3.0
+	e.one_shot = true
+	e.explosiveness = 0.6
+	e.emission_rect_extents = Vector2(12, 4)
+	return e
+
+
+func _poussiere() -> CPUParticles2D:
+	var e := _emetteur(16, 0.7)
+	e.one_shot = true
+	e.explosiveness = 0.9
+	e.emission_rect_extents = Vector2(12, 4)
+	e.spread = 80.0
+	e.gravity = Vector2(0, 20)
+	e.initial_velocity_min = 15.0
+	e.initial_velocity_max = 35.0
+	e.scale_amount_min = 2.0
+	e.scale_amount_max = 4.0
+	e.color_ramp = _degrade([Color(0.85, 0.78, 0.6, 0.9), Color(0.75, 0.68, 0.52, 0.0)])
+	return e
+
+
+func _etincelles() -> CPUParticles2D:
+	var e := _emetteur(8, 0.7)
+	e.one_shot = true
+	e.explosiveness = 0.8
+	e.emission_rect_extents = Vector2(8, 5)
+	e.spread = 40.0
+	e.gravity = Vector2(0, -10)
+	e.initial_velocity_min = 10.0
+	e.initial_velocity_max = 25.0
+	e.scale_amount_min = 1.0
+	e.scale_amount_max = 2.0
+	e.color_ramp = _degrade([Color(1, 1, 0.75), Color(1, 0.85, 0.3), Color(1, 0.75, 0.2, 0.0)])
+	return e
+
+
+## Lance un effet ponctuel, qui se range tout seul quand il est fini.
+func _lancer(emetteur: CPUParticles2D, position_monde: Vector2) -> void:
+	emetteur.position = position_monde
+	add_child(emetteur)
+	emetteur.emitting = true
+	emetteur.finished.connect(emetteur.queue_free)
+
+
+## Un feu éteint : les dernières flammes finissent leur vie, puis disparaissent.
+func _eteindre(emetteur: CPUParticles2D) -> void:
+	emetteur.emitting = false
+	get_tree().create_timer(emetteur.lifetime + 0.2).timeout.connect(emetteur.queue_free)

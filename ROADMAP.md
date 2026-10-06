@@ -52,6 +52,17 @@
 
 ---
 
+## Habillage avancé (décidé par Max le 2026-10-06, après la migration)
+
+Max trouve le jeu « figé » et « trop vu du dessus ». Pas de crédits PixelLab
+pour refaire les images : on fait avec les images actuelles.
+
+### [x] S13.0 — Animations et vue plongée (sans nouvelles images)
+- **Fait :** vue plongée (« fausse 3/4 ») : sol aplati à 75 %, bâtiments debout qui dépassent sur la rangée de derrière, avec une ombre ; eau qui ondule ; vraies flammes et fumée sur les bâtiments en feu ; ruines noircies et fumantes après un incendie, un effondrement ou une émeute ; fermes inondées les pieds dans l'eau ; poussière à chaque construction ou démolition ; rebond et étincelles quand une maison monte de niveau ; bouton « Aide » (mini tuto « Que faire quand… ») ; fonds blancs des images retirés.
+- **Toujours après la V1 :** la vraie vue isométrique (il faudrait refaire toutes les images).
+
+---
+
 ## Phase 0 — Fondations
 
 ### [x] S0 — Règles du jeu *(Max seul, sans Claude Code)*

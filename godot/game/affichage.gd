@@ -9,8 +9,18 @@ extends RefCounted
 ## et Godot l'agrandit pour remplir le téléphone (comme les pixels CSS de la
 ## version web).
 
-## Côté d'une case dans le monde : celui des images (32 × 32).
+## Largeur d'une case dans le monde : celle des images (32 × 32).
 const TAILLE_CASE: float = 32.0
+
+## Vue en plongée (« fausse 3/4 ») : le sol est aplati, comme vu par une
+## caméra inclinée, mais les bâtiments restent debout à leur taille. Ils
+## dépassent donc sur la rangée de derrière, ce qui donne l'impression de
+## hauteur. Mettre 1.0 ici redonne la vue de dessus.
+const APLATISSEMENT_DU_SOL: float = 0.75
+const HAUTEUR_CASE: float = TAILLE_CASE * APLATISSEMENT_DU_SOL
+
+## Les bâtiments posés à plat sur le sol (pas de hauteur, pas d'ombre).
+const POSES_A_PLAT: Array[String] = ["route", "parcelle"]
 
 ## Marge laissée autour de la carte quand on la cadre entière.
 const MARGE: float = 12.0
@@ -90,6 +100,27 @@ const LETTRE_BATIMENT: Dictionary = {
 	"odeon": "o",
 	"vigiles": "V",
 }
+
+
+## Le rectangle de sol de la case (x, y), dans le monde.
+static func rect_sol(x: int, y: int) -> Rect2:
+	return Rect2(x * TAILLE_CASE, y * HAUTEUR_CASE, TAILLE_CASE, HAUTEUR_CASE)
+
+
+## Le rectangle d'un bâtiment debout sur la case (x, y) : il garde sa taille
+## d'image et pose sa base sur le bas de la case.
+static func rect_debout(x: int, y: int) -> Rect2:
+	return Rect2(x * TAILLE_CASE, (y + 1) * HAUTEUR_CASE - TAILLE_CASE, TAILLE_CASE, TAILLE_CASE)
+
+
+## Le milieu du sol de la case (x, y).
+static func centre_sol(x: int, y: int) -> Vector2:
+	return rect_sol(x, y).get_center()
+
+
+## La case qui se trouve sous ce point du monde.
+static func case_sous(point_monde: Vector2) -> Vector2i:
+	return Vector2i(floori(point_monde.x / TAILLE_CASE), floori(point_monde.y / HAUTEUR_CASE))
 
 
 ## Charge une image du dossier des sprites, ou null si elle n'existe pas.

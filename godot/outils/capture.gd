@@ -42,6 +42,10 @@ func _initialize() -> void:
 		func() -> void: _capturer("fiche_maison"),
 		func() -> void: _mettre_le_feu(Vector2i(15, 18)),
 		func() -> void: _capturer("feu_sur_la_ferme"),
+		func() -> void: _bruler(Vector2i(17, 17)),
+		func() -> void: _capturer("ruine_fumante"),
+		func() -> void: _inonder(Vector2i(15, 18)),
+		func() -> void: _capturer("ferme_inondee"),
 		func() -> void: _glisser(Vector2(320, 200), Vector2(200, 150)),
 		func() -> void: _capturer("apres_glisse"),
 		func() -> void: _pincer(Vector2(320, 200), 120.0, 40.0),
@@ -107,8 +111,7 @@ func _toucher_bouton(bouton: Control) -> void:
 
 ## Touche le milieu d'une case de la carte.
 func _toucher_case(case_visee: Vector2i) -> void:
-	var monde := (Vector2(case_visee) + Vector2(0.5, 0.5)) * Affichage.TAILLE_CASE
-	_toucher(_scene.dessin.get_global_transform() * monde)
+	_toucher(_scene.dessin.get_global_transform() * Affichage.centre_sol(case_visee.x, case_visee.y))
 
 
 func _glisser(depart: Vector2, arrivee: Vector2) -> void:
@@ -156,3 +159,20 @@ func _mettre_le_feu(case_visee: Vector2i) -> void:
 	ReglesCarte.lire_case(_scene.ville.carte, case_visee.x, case_visee.y).en_feu = true
 	_scene.dessin.rafraichir()
 	_toucher_case(case_visee)
+
+
+## Un bâtiment brûle pour de bon : il disparaît et laisse une ruine fumante.
+func _bruler(case_visee: Vector2i) -> void:
+	var cases: Array[Vector2i] = [case_visee]
+	_scene.dessin.effets.signaler_des_destructions(cases)
+	ReglesVille.raser(_scene.ville, case_visee.x, case_visee.y)
+	_scene.dessin.rafraichir()
+
+
+## Une ferme inondée (et le feu éteint, pour y voir clair).
+func _inonder(case_visee: Vector2i) -> void:
+	var c := ReglesCarte.lire_case(_scene.ville.carte, case_visee.x, case_visee.y)
+	c.en_feu = false
+	c.mois_d_inondation = 2
+	_scene.fiche.cacher()
+	_scene.dessin.rafraichir()

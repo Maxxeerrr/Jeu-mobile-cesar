@@ -1,11 +1,38 @@
 class_name DessinDeLaCarte
 extends Node2D
-## Dessine la carte avec les images (traduction de src/game/DessinDeLaCarte.ts).
+## Dessine la carte avec les images, en vue plongée, et l'anime
+## (traduction enrichie de src/game/DessinDeLaCarte.ts).
 ##
 ## Il ne décide rien : il regarde l'état de la ville et le recopie à l'écran.
+##
+## Le dessin est fait de calques, du bas vers le haut :
+##   sol → eau (qui ondule) → bâtiments debout → eau des crues → effets
+##   (flammes, fumée, poussière…) → marques (sélection, aperçu, imprévus).
+
+const SHADER_EAU := """
+shader_type canvas_item;
+// L'eau ondule : on décale doucement l'image avec des vagues, et on ajoute
+// des reflets qui passent. Rien ne bouge dans la simulation.
+uniform float opacite = 1.0;
+void fragment() {
+	vec2 uv = UV;
+	uv.x += sin(TIME * 1.3 + UV.y * 6.2832 + FRAGCOORD.y * 0.015) * 0.035;
+	uv.y += cos(TIME * 0.9 + UV.x * 6.2832) * 0.025;
+	vec4 c = texture(TEXTURE, fract(uv));
+	float reflet = 0.07 * sin(TIME * 2.0 + FRAGCOORD.x * 0.04 + FRAGCOORD.y * 0.025);
+	COLOR = vec4(c.rgb + reflet, c.a * opacite);
+}
+"""
 
 var _ville: Ville
 var _images: Dictionary = {}
+var _sol: Node2D
+var _eau: Node2D
+var _batiments: Node2D
+var _inondation: Node2D
+var effets: EffetsDeLaCarte
+var _marques: Node2D
+
 ## Les cases touchées par un imprévu, à entourer pour attirer l'œil.
 var _cases_a_montrer: Array[Vector2i] = []
 ## La case dont la fiche d'info est ouverte (ou (-1, -1)).
@@ -23,6 +50,36 @@ func _init(ville: Ville) -> void:
 		if texture != null:
 			_images[nom] = texture
 
+	var shader := Shader.new()
+	shader.code = SHADER_EAU
+
+	_sol = _calque(_dessiner_le_sol)
+	_eau = _calque(_dessiner_l_eau)
+	_eau.material = _materiau_eau(shader, 1.0)
+	_batiments = _calque(_dessiner_les_batiments)
+	_inondation = _calque(_dessiner_les_inondations)
+	_inondation.material = _materiau_eau(shader, 0.7)
+
+	effets = EffetsDeLaCarte.new(ville)
+	add_child(effets)
+
+	_marques = _calque(_dessiner_les_marques)
+
+
+func _calque(dessiner: Callable) -> Node2D:
+	var calque := Node2D.new()
+	calque.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	calque.draw.connect(dessiner.bind(calque))
+	add_child(calque)
+	return calque
+
+
+func _materiau_eau(shader: Shader, opacite: float) -> ShaderMaterial:
+	var materiau := ShaderMaterial.new()
+	materiau.shader = shader
+	materiau.set_shader_parameter("opacite", opacite)
+	return materiau
+
 
 ## Largeur du dessin, dans le monde.
 func largeur() -> float:
@@ -31,13 +88,15 @@ func largeur() -> float:
 
 ## Hauteur du dessin, dans le monde.
 func hauteur() -> float:
-	return _ville.carte.hauteur * Affichage.TAILLE_CASE
+	return _ville.carte.hauteur * Affichage.HAUTEUR_CASE
 
 
-## Redessine tout, d'après l'état actuel de la ville.
-## C'est plus simple à suivre qu'un dessin partiel, et assez rapide pour 1 024 cases.
+## Redessine tout, d'après l'état actuel de la ville, et lance les animations
+## de ce qui a changé (construction, montée de niveau, feu…).
 func rafraichir() -> void:
-	queue_redraw()
+	effets.synchroniser()
+	for calque in [_sol, _eau, _batiments, _inondation, _marques]:
+		(calque as Node2D).queue_redraw()
 
 
 ## Entoure ces cases jusqu'au prochain appel (les imprévus du mois).
@@ -45,46 +104,112 @@ func montrer_les_cases(cases: Array[Vector2i]) -> void:
 	_cases_a_montrer = cases
 
 
-func _draw() -> void:
-	var t := Affichage.TAILLE_CASE
-	var police := ThemeDB.fallback_font
+## Seules les marques (sélection, aperçu) ont changé.
+func rafraichir_les_marques() -> void:
+	_marques.queue_redraw()
 
+
+func _process(_delta: float) -> void:
+	# Les bâtiments en feu vacillent et ceux qui montent de niveau rebondissent :
+	# il faut alors les redessiner à chaque image.
+	if effets.a_des_batiments_animes():
+		_batiments.queue_redraw()
+
+
+func _dessiner_le_sol(calque: Node2D) -> void:
 	for y in _ville.carte.hauteur:
 		for x in _ville.carte.largeur:
 			var c := ReglesCarte.lire_case(_ville.carte, x, y)
-			var rect := Rect2(x * t, y * t, t, t)
+			var rect := Affichage.rect_sol(x, y)
 
-			draw_texture_rect(_images[c.terrain], rect, false)
+			# L'eau a son propre calque, qui ondule ; dessous, de l'herbe.
+			var terrain := "herbe" if c.terrain == DonneesCarte.TERRAIN_EAU else c.terrain
+			calque.draw_texture_rect(_images[terrain], rect, false)
 
+			# Les routes et les parcelles vides sont posées à plat sur le sol.
+			var nom_image := _nom_de_l_image(c)
+			if nom_image in Affichage.POSES_A_PLAT and _images.has(nom_image):
+				calque.draw_texture_rect(_images[nom_image], rect, false)
+
+
+func _dessiner_l_eau(calque: Node2D) -> void:
+	for y in _ville.carte.hauteur:
+		for x in _ville.carte.largeur:
+			if ReglesCarte.lire_case(_ville.carte, x, y).terrain == DonneesCarte.TERRAIN_EAU:
+				calque.draw_texture_rect(_images["eau"], Affichage.rect_sol(x, y), false)
+
+
+func _dessiner_les_batiments(calque: Node2D) -> void:
+	var police := ThemeDB.fallback_font
+	var t := Affichage.TAILLE_CASE
+	var maintenant := Time.get_ticks_msec() / 1000.0
+
+	# Rangée par rangée, de l'arrière vers l'avant : ceux de devant cachent
+	# le haut de ceux de derrière.
+	for y in _ville.carte.hauteur:
+		for x in _ville.carte.largeur:
+			var c := ReglesCarte.lire_case(_ville.carte, x, y)
 			if c.batiment == Case.AUCUN_BATIMENT:
 				continue
+			var nom_image := _nom_de_l_image(c)
+			if nom_image in Affichage.POSES_A_PLAT:
+				continue
 
-			var nom_image := c.maison.niveau if c.maison != null else c.batiment
+			var rect := Affichage.rect_debout(x, y)
+
+			# Un rebond quand l'habitation vient de monter de niveau.
+			var echelle := effets.echelle_de_rebond(Vector2i(x, y))
+			if echelle != 1.0:
+				var base := Vector2(rect.get_center().x, rect.end.y)
+				rect = Rect2(base - Vector2(t * echelle / 2.0, t * echelle), Vector2(t, t) * echelle)
+
+			# L'ombre au sol, sous le bâtiment.
+			var sol := Affichage.rect_sol(x, y)
+			calque.draw_set_transform(Vector2(sol.get_center().x, sol.end.y - Affichage.HAUTEUR_CASE * 0.22), 0.0, Vector2(1.0, 0.32))
+			calque.draw_circle(Vector2.ZERO, t * 0.46, Color(0, 0, 0, 0.28))
+			calque.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+			# Un bâtiment en feu vacille, teinté d'orange.
+			var teinte := Color.WHITE
+			if c.en_feu:
+				var vacillement := 0.5 + 0.5 * sin(maintenant * 13.0 + x * 1.7 + y * 2.3)
+				teinte = Color(1.0, 0.62 + 0.18 * vacillement, 0.45 + 0.1 * vacillement)
 
 			if _images.has(nom_image):
-				draw_texture_rect(_images[nom_image], rect, false)
+				calque.draw_texture_rect(_images[nom_image], rect, false, teinte)
 			else:
-				# Pas encore d'image : un carré de couleur et une lettre.
-				var interieur := rect.grow(-2)
-				draw_rect(interieur, Affichage.COULEUR_BATIMENT.get(c.batiment, Color.GRAY))
+				# Pas encore d'image : un bloc de couleur avec une lettre.
+				var bloc := rect.grow(-3)
+				calque.draw_rect(bloc, Color(Affichage.COULEUR_BATIMENT.get(c.batiment, Color.GRAY)) * teinte)
+				calque.draw_rect(Rect2(bloc.position, Vector2(bloc.size.x, 4)), Color(1, 1, 1, 0.18))
 				var lettre: String = Affichage.LETTRE_BATIMENT.get(c.batiment, "?")
-				draw_string(police, Vector2(x * t, y * t + t * 0.72), lettre,
+				calque.draw_string(police, Vector2(rect.position.x, rect.position.y + t * 0.72), lettre,
 						HORIZONTAL_ALIGNMENT_CENTER, t, int(t * 0.6), Affichage.COULEUR_TEXTE)
 
-			if c.en_feu:
-				draw_rect(rect.grow(-2), Affichage.COULEUR_FEU, false, 3.0)
-			elif c.mois_d_inondation > 0:
-				draw_rect(rect.grow(-2), Affichage.COULEUR_INONDATION, false, 3.0)
 
-	# Les cases des imprévus, par-dessus tout le reste : un bâtiment détruit
-	# laisse une case vide, mais le joueur doit voir où c'était.
+func _dessiner_les_inondations(calque: Node2D) -> void:
+	# Une ferme inondée a les pieds dans l'eau (qui ondule elle aussi).
+	for y in _ville.carte.hauteur:
+		for x in _ville.carte.largeur:
+			if ReglesCarte.lire_case(_ville.carte, x, y).mois_d_inondation > 0:
+				calque.draw_texture_rect(_images["eau"], Affichage.rect_sol(x, y), false)
+
+
+func _dessiner_les_marques(calque: Node2D) -> void:
+	# Les cases des imprévus : un bâtiment détruit laisse une case vide, mais
+	# le joueur doit voir où c'était.
 	for p in _cases_a_montrer:
-		draw_rect(Rect2(p.x * t, p.y * t, t, t), Affichage.COULEUR_IMPREVU, false, 2.0)
+		calque.draw_rect(Affichage.rect_sol(p.x, p.y), Affichage.COULEUR_IMPREVU, false, 1.5)
 
 	if case_choisie.x >= 0:
-		draw_rect(Rect2(case_choisie.x * t, case_choisie.y * t, t, t), Affichage.COULEUR_SELECTION, false, 2.0)
+		calque.draw_rect(Affichage.rect_sol(case_choisie.x, case_choisie.y), Affichage.COULEUR_SELECTION, false, 2.0)
 
 	if case_visee.x >= 0:
-		var rect_apercu := Rect2(case_visee.x * t, case_visee.y * t, t, t)
-		draw_rect(rect_apercu, Color(couleur_apercu, 0.55))
-		draw_rect(rect_apercu, couleur_apercu, false, 2.0)
+		var rect_apercu := Affichage.rect_sol(case_visee.x, case_visee.y)
+		calque.draw_rect(rect_apercu, Color(couleur_apercu, 0.55))
+		calque.draw_rect(rect_apercu, couleur_apercu, false, 2.0)
+
+
+## L'image d'une case : le niveau pour une habitation, sinon le bâtiment.
+func _nom_de_l_image(c: Case) -> String:
+	return c.maison.niveau if c.maison != null else c.batiment

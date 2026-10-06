@@ -35,6 +35,8 @@ func _ready() -> void:
 
 	dessin = DessinDeLaCarte.new(ville)
 	add_child(dessin)
+	# Première photo de la ville : les animations partent de là.
+	dessin.rafraichir()
 
 	var interface := CanvasLayer.new()
 	add_child(interface)
@@ -142,9 +144,9 @@ func _est_sur_la_carte(position_ecran: Vector2) -> bool:
 
 ## Un toucher bref sur la carte, à cet endroit de l'écran.
 func toucher_la_carte(position_ecran: Vector2) -> void:
-	var monde := commandes.ecran_vers_monde(position_ecran)
-	var x := floori(monde.x / Affichage.TAILLE_CASE)
-	var y := floori(monde.y / Affichage.TAILLE_CASE)
+	var case_touchee := Affichage.case_sous(commandes.ecran_vers_monde(position_ecran))
+	var x := case_touchee.x
+	var y := case_touchee.y
 
 	# Sans outil en main, toucher la carte ouvre la fiche d'info.
 	if barre.outil == BarreDeConstruction.AUCUN_OUTIL:
@@ -173,7 +175,7 @@ func viser(x: int, y: int) -> void:
 
 	dessin.case_visee = Vector2i(x, y)
 	dessin.couleur_apercu = Affichage.COULEUR_APERCU_POSSIBLE if verdict.ok else Affichage.COULEUR_APERCU_REFUSE
-	dessin.rafraichir()
+	dessin.rafraichir_les_marques()
 
 	if verdict.ok:
 		_raison_apercu.text = "Démolir ici ?" if outil == BarreDeConstruction.DEMOLIR else "Construire ici ?"
@@ -219,7 +221,7 @@ func defaire() -> void:
 
 func abandonner_l_apercu() -> void:
 	dessin.case_visee = Vector2i(-1, -1)
-	dessin.rafraichir()
+	dessin.rafraichir_les_marques()
 	_raison_apercu.visible = false
 	barre.montrer_les_actions(false)
 
@@ -277,14 +279,15 @@ func passer_un_mois() -> void:
 	_dernier_rapport = ReglesTemps.passer_un_mois(ville, hasard)
 
 	var imprevus: Dictionary = _dernier_rapport["imprevus"]
-	var a_montrer: Array[Vector2i] = []
-	for perdu in imprevus["batiments_brules"]:
-		a_montrer.append(Vector2i(perdu["x"], perdu["y"]))
+	var detruites: Array[Vector2i] = []
+	for perdu in imprevus["batiments_brules"] + imprevus["effondrements"] + _dernier_rapport["emeute"]:
+		detruites.append(Vector2i(perdu["x"], perdu["y"]))
+	dessin.effets.signaler_des_destructions(detruites)
+
+	var a_montrer: Array[Vector2i] = detruites.duplicate()
 	a_montrer.append_array(imprevus["feux_eteints"])
 	a_montrer.append_array(imprevus["fermes_inondees"])
 	a_montrer.append_array(imprevus["epidemie"])
-	for perdu in imprevus["effondrements"]:
-		a_montrer.append(Vector2i(perdu["x"], perdu["y"]))
 	dessin.montrer_les_cases(a_montrer)
 
 	if _dernier_rapport["defaite"]:
@@ -332,7 +335,7 @@ func _placer_la_raison() -> void:
 
 func _rafraichir_la_selection() -> void:
 	dessin.case_choisie = fiche.case_choisie
-	dessin.rafraichir()
+	dessin.rafraichir_les_marques()
 
 
 func rafraichir_l_interface() -> void:
