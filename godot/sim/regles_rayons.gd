@@ -1,0 +1,104 @@
+class_name ReglesRayons
+extends RefCounted
+## Les rayons d'influence (traduction de src/sim/rayons.ts).
+##
+## Une « couverture » est un dictionnaire { service: bool } : pour chaque
+## service, la case le reçoit-elle ?
+##
+## L'« approvisionnement » dit si les marchés peuvent distribuer. Un marché ne
+## nourrit personne si le grenier de la ville est vide (REGLES.md, section 3).
+## C'est un paramètre, et non une lecture directe du stock, parce que le moment
+## compte : pendant un mois, REGLES.md juge le grenier **juste après la
+## récolte**, avant que la ville mange. Le passage du mois fournit donc sa
+## propre réponse ; partout ailleurs (valeur null), on regarde le stock du moment.
+
+
+## Distance entre deux cases, **mesurée en carré** (REGLES.md, section 1) :
+## une case en diagonale compte pour une seule case.
+##
+## Exemple : de (0, 0) à (2, 2), la distance vaut 2, pas 4.
+static func distance_en_cases(x1: int, y1: int, x2: int, y2: int) -> int:
+	return maxi(absi(x1 - x2), absi(y1 - y2))
+
+
+## Dit si la case (x, y) tombe dans le rayon d'un bâtiment posé en (xb, yb).
+static func est_dans_le_rayon(xb: int, yb: int, x: int, y: int, rayon: int) -> bool:
+	return distance_en_cases(xb, yb, x, y) <= rayon
+
+
+## L'approvisionnement d'après le stock actuel du grenier.
+static func approvisionnement_actuel(ville: Ville) -> bool:
+	return ville.ble > 0
+
+
+## null = « selon le stock actuel ».
+static func _approvisionnement(ville: Ville, approvisionnement: Variant) -> bool:
+	return approvisionnement_actuel(ville) if approvisionnement == null else bool(approvisionnement)
+
+
+static func _le_service_est_approvisionne(service: String, marches_approvisionnes: bool) -> bool:
+	return service != DonneesServices.SERVICE_NOURRITURE or marches_approvisionnes
+
+
+## Une couverture où rien n'est fourni.
+static func aucun_service() -> Dictionary:
+	var couverture := {}
+	for service in DonneesServices.SERVICES:
+		couverture[service] = false
+	return couverture
+
+
+## Les services qui couvrent la case (x, y), calculés à l'instant où on
+## les demande.
+##
+## C'est volontaire : rien n'est mis en mémoire, donc le résultat est
+## toujours à jour après une construction comme après une démolition.
+##
+## On parcourt toute la carte une fois et on regarde chaque bâtiment : c'est
+## **son** rayon qui compte, pas celui du service. Deux bâtiments peuvent donc
+## fournir la même chose de plus ou moins loin, comme le puits et la fontaine.
+static func services_qui_couvrent(ville: Ville, x: int, y: int, approvisionnement: Variant = null) -> Dictionary:
+	var couverture := aucun_service()
+
+	if not ReglesCarte.est_dans_la_carte(ville.carte, x, y):
+		return couverture
+
+	var marches_approvisionnes := _approvisionnement(ville, approvisionnement)
+	var largeur := ville.carte.largeur
+
+	for index in ville.carte.cases.size():
+		var batiment := ville.carte.cases[index].batiment
+
+		if batiment == Case.AUCUN_BATIMENT:
+			continue
+
+		var definition: Dictionary = DonneesBatiments.BATIMENTS[batiment]
+		var service: Variant = definition["service"]
+		var rayon: Variant = definition["rayon"]
+
+		if service == null or rayon == null or couverture[service]:
+			continue
+
+		@warning_ignore("integer_division")
+		var yb: int = index / largeur
+		var xb: int = index % largeur
+
+		if est_dans_le_rayon(xb, yb, x, y, rayon) and _le_service_est_approvisionne(service, marches_approvisionnes):
+			couverture[service] = true
+
+	return couverture
+
+
+## Dit si la case (x, y) reçoit ce service.
+static func est_couvert_par(ville: Ville, service: String, x: int, y: int) -> bool:
+	return services_qui_couvrent(ville, x, y)[service]
+
+
+## La liste des services qui manquent à la case (x, y).
+static func services_manquants(ville: Ville, x: int, y: int) -> Array[String]:
+	var couverture := services_qui_couvrent(ville, x, y)
+	var manquants: Array[String] = []
+	for service in DonneesServices.SERVICES:
+		if not couverture[service]:
+			manquants.append(service)
+	return manquants

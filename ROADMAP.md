@@ -26,7 +26,8 @@
 ### [x] M2 — `data/` + carte + construire / détruire / trésor (S2, S3) — Opus / élevé
 - **Fait :** les 7 fichiers de `data/` recopiés ; `sim/` : fiches (`Case`, `Carte`, `Ville`…) + `ReglesCarte`, `ReglesVille` ; tests `carte` (16) et `ville` (36) passent.
 - **Écart avec le TypeScript :** case vide = `""` au lieu de `null` ; hors carte → `push_error` + `null` au lieu d'une erreur levée ; test « coordonnées non entières » retiré (impossible en GDScript typé).
-### [ ] M3 — Rayons d'influence + évolution des maisons (S4, S5) — Opus / élevé
+### [x] M3 — Rayons d'influence + évolution des maisons (S4, S5) — Opus / élevé
+- **Fait :** `ReglesRayons`, `ReglesMaisons` (évolution, population, diagnostic) ; tests `rayons` et `maisons` recopiés (test « case décimale » retiré, impossible en GDScript typé).
 ### [ ] M4 — Temps, impôts, blé ; 12 mois identiques au TypeScript (S6) — Opus / élevé
 ### [ ] M5 — Dépenses, famine, révolte ; 24 mois identiques (S10.1) — Opus / élevé
 ### [ ] M6 — Afficher la carte (sprites) et faire tourner le temps (S7) — Sonnet / élevé
