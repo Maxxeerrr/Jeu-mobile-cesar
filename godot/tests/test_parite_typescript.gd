@@ -4,7 +4,9 @@ extends GutTest
 ## La même petite ville joue 24 mois dans les deux versions du jeu, avec le
 ## même hasard reproductible et les mêmes actions du joueur. Les chiffres
 ## attendus ci-dessous ont été produits par la version TypeScript (le
-## « corrigé ») le 2026-10-06. S'ils divergent, la traduction a dérivé.
+## « corrigé ») le 2026-10-06, avant sa suppression en M10. Ils restent la
+## référence : si un changement des règles les modifie exprès, on les met à
+## jour ; sinon, une divergence veut dire qu'un calcul a dérivé.
 ##
 ## Le scénario touche presque tout : impôts aux trois taux, entretien,
 ## récolte, crue, épidémies, feux (dont un éteint par des vigiles),

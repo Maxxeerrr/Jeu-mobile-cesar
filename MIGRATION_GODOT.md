@@ -1,8 +1,7 @@
 # MIGRATION_GODOT.md — Plan de passage de Phaser à Godot
 
-> Statut : **proposition, en attente de ta validation.**
-> Tant que tu n'as pas validé, rien ne change : `CLAUDE.md`, `ROADMAP.md` et le code
-> TypeScript restent la référence.
+> Statut : **terminée** (M0 à M10, le 2026-10-06). Document gardé pour l'historique :
+> la référence est désormais `CLAUDE.md` et `ROADMAP.md`.
 
 ---
 

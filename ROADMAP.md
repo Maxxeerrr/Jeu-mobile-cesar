@@ -40,8 +40,12 @@
 - **Fait (M6 à M9 ensemble) :** `godot/game/` : carte dessinée avec les sprites (carré + lettre pour les 6 bâtiments sans image), temps qui passe (pause, ×1, ×2), caméra (glisser, pincer à deux doigts, molette, limites), construction au doigt (aperçu vert/rouge, Valider, Annuler, Retour, Démolir), barre du haut sur deux lignes (finances, tribut, imprévus), menu par catégories, fiche d'info, taux d'impôt.
 - **Vérifié par Claude :** `godot/outils/capture.gd` joue des gestes au doigt et prend des captures d'écran ; APK de debug régénérée.
 - **Écarts :** les coches ✓ ✗ et les symboles ⚠ 🔥 ↩ sont remplacés par des mots (absents de la police de Godot).
-### [ ] M10 — Contrôle de parité, suppression de l'ancien code Phaser — Sonnet / moyen
-- **À faire par Max d'abord :** rejouer 20 min sur l'APK (`builds/jeu.apk`) et comparer avec la version web. Ensuite seulement : suppression de `src/`, `public/`, `index.html`, `package.json`, etc.
+### [x] M10 — Contrôle de parité, suppression de l'ancien code Phaser — Sonnet / moyen
+- **Fait :** Max a rejoué sur l'APK : tout marche. Supprimés : `src/`, `public/`, `index.html`, `package.json`, `package-lock.json`, `tsconfig.json`, `vite.config.ts`. `CLAUDE.md`, `README.md`, `REPRISE.md` et cette ROADMAP passés à Godot pour de bon.
+
+> **Note :** les sessions S1 à S10.2 ci-dessous ont été faites en TypeScript puis
+> refaites dans Godot (M0 à M9). Leurs textes parlent encore de `src/`, Phaser
+> ou `npm` : c'est l'historique. À partir de S10.3, tout se fait dans `godot/`.
 
 *(Détails : `MIGRATION_GODOT.md` §5. Les sessions S10.2 et suivantes se feront dans Godot, après M10.)*
 
@@ -116,7 +120,7 @@ Premier moment où le jeu est jouable : on construit au doigt et les maisons év
   3. J'ai ressenti un petit plaisir quand une maison est montée d'un niveau.
   4. J'ai eu au moins un moment de tension (argent qui manque, blé qui s'épuise).
 - **3 ou 4 oui → Go**, passe à S10.
-- **2 oui → Ajustement** : une session qui ne modifie **que** `REGLES.md` et `src/data/` (coûts, rayons, délais), puis tu rejoues 20 minutes. Deux ajustements maximum ; toujours 2 oui après → Stop.
+- **2 oui → Ajustement** : une session qui ne modifie **que** `REGLES.md` et `godot/data/` (coûts, rayons, délais), puis tu rejoues 20 minutes. Deux ajustements maximum ; toujours 2 oui après → Stop.
 - **0 ou 1 oui → Stop.** Le cœur du jeu ne fonctionne pas. On ne continue pas en espérant que l'habillage le sauve : on revoit le concept ici.
 - **Décision :** *Go.* Après l'ajustement n°1 (coûts resserrés, 5 bâtiments, trésor à
   1 500), Max valide la tension du début de partie (question 4 : oui), en plus des
@@ -190,9 +194,9 @@ sauvegardé d'un coup.
 ## Phase 3 — Le jeu
 
 ### [ ] S11 — Sauvegarde automatique
-- **Objectif :** état complet en JSON, sauvegardé après chaque action et à chaque changement de mois ; restauré au lancement ; bouton Nouvelle partie. Le stockage passe par une seule petite fonction (elle sera remplacée en S16).
+- **Objectif :** état complet en JSON, sauvegardé après chaque action et à chaque changement de mois ; restauré au lancement ; bouton Nouvelle partie. Le stockage passe par une seule petite fonction (fichier dans `user://`, qui marche aussi sur le téléphone).
 - **Hors périmètre :** plusieurs emplacements de sauvegarde.
-- **Terminé quand :** on ferme l'onglet, on rouvre, la ville est identique.
+- **Terminé quand :** on ferme le jeu, on le relance, la ville est identique.
 
 ### [ ] S12 — Scénario, victoire, défaite
 - **Objectif :** objectif et condition de défaite selon `REGLES.md` ; écrans de victoire et de défaite. Revoir l'objectif (500 habitants est devenu trop facile, voir `TODO.md`) et vérifier que chaque défaite est vraiment possible depuis S10.1.
@@ -234,7 +238,7 @@ Le jeu est complet du début à la fin, toujours en carrés gris. **Dernier mome
 ## Phase 5 — Mobile
 
 ### [ ] S16 — Appli Android
-- **Objectif :** emballage Capacitor ; orientation paysage verrouillée ; icône ; stockage de sauvegarde fiable sur téléphone ; génération de l'APK.
+- **Objectif :** (l'export Android est déjà rodé depuis M1) icône de l'appli ; orientation paysage verrouillée ; vérifier que la sauvegarde survit sur le téléphone ; APK finale signée.
 - **Terminé quand :** l'APK installé tourne sur le téléphone et la sauvegarde survit à la fermeture de l'appli.
 
 ---

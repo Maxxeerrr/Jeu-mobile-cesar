@@ -3,7 +3,7 @@
 > Document de travail, hors session de code. Rien ici n'est lu par le jeu.
 > Les prompts sont en **anglais** (PixelLab comprend mieux), les explications en français.
 
-## Ce qui existe déjà (dans `public/sprites/`, 32 × 32)
+## Ce qui existe déjà (dans `godot/assets/sprites/`, 32 × 32)
 herbe · route · parcelle · tente · maison
 
 ## Ce qu'il reste à faire : 16 images
@@ -180,7 +180,7 @@ of the set
 1. Télécharge en **PNG**, nom exact comme ci-dessus (ex. `villa.png`).
 2. Vérifie la taille : **32 × 32 pixels**.
 3. Vérifie le fond : **transparent** autour des bâtiments (sauf `eau`, `rocher`).
-4. Mets les fichiers dans `public/sprites/` (même dossier que `maison.png`).
+4. Mets les fichiers dans `godot/assets/sprites/` (même dossier que `maison.png`).
 5. Note dans `CREDITS.md` : outil = PixelLab, et **la licence / les conditions
    d'usage commercial** de ton abonnement (à vérifier sur leur site).
 

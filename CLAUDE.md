@@ -9,8 +9,8 @@ Réponds toujours en français.
 - **Godot 4.7.1 (version standard, pas .NET)** + **GDScript typé** (`var tresor: int = 0`)
 - **GUT 9.7.1** (tests, dans `godot/addons/gut/`)
 - Export Android natif par Godot (APK dans `builds/`, ignoré par git)
-- L'ancien code TypeScript / Phaser (`src/`, `public/`) reste **gelé comme référence**
-  jusqu'à la session M10, puis il est supprimé. Ne pas y ajouter de fonctionnalité.
+- L'ancienne version TypeScript / Phaser a été supprimée en M10 (elle reste dans
+  l'historique git, avant le commit de M10).
 
 ## Architecture — règle n°1
 ```
@@ -36,7 +36,7 @@ godot/
    et attends ma validation.
 4. **Les règles du jeu viennent de `REGLES.md`.** N'invente aucune valeur ni mécanique.
    S'il manque une info, pose la question.
-5. **Pas de nouvelle dépendance** (module Godot, addon, paquet npm) sans me demander.
+5. **Pas de nouvelle dépendance** (module Godot, addon…) sans me demander.
 6. **Tests obligatoires** pour tout ce qui est dans `godot/sim/`.
 7. **Mobile d'abord** : écran paysage, contrôles tactiles, aucune action qui dépend du survol souris.
 8. **Aucun nom, image ou son issu de Caesar III** ou d'un autre jeu existant.
@@ -58,4 +58,3 @@ Godot : `C:\Godot\Godot_v4.7.1-stable_win64_console.exe` (noté `$G` ci-dessous)
 - APK de debug : `$G --headless --export-debug Android ../builds/jeu.apk`
 - Captures d'écran de contrôle (gestes au doigt simulés, avec une fenêtre) :
   `$G -s outils/capture.gd -- <dossier>`
-- Ancien jeu Phaser (référence) : `npm run dev` / `npm test` à la racine

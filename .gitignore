@@ -1,13 +1,8 @@
-# Dépendances
-node_modules/
+# APK fabriquées par Godot
+builds/
 
-# Résultat du build
-dist/
-
-# Fichiers temporaires des outils
-.vite/
-*.local
-coverage/
+# Fichiers internes de Godot (recréés automatiquement)
+godot/.godot/
 
 # Système
 .DS_Store
@@ -20,7 +15,3 @@ Thumbs.db
 
 # Journaux
 *.log
-npm-debug.log*
-
-builds/
-godot/.godot/

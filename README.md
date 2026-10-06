@@ -2,84 +2,59 @@
 
 Un petit city-builder romain qui se joue **sur téléphone, à l'horizontale**, en
 parties courtes : on pose des routes et des maisons, on amène l'eau et la
-nourriture, et les habitations montent en niveau. Objectif d'une partie :
-500 habitants avant la fin de l'an 10.
+nourriture, et les habitations montent en niveau, de la tente au palais. Il
+faut aussi payer l'entretien et le tribut à Rome, garder la ville contente, et
+réagir aux imprévus : incendies, crues, mauvaises récoltes, épidémies.
 
 Projet solo, construit session par session en suivant [`ROADMAP.md`](ROADMAP.md).
 Tout est en français : le code, les tests et les règles.
 
-> 🎮 **Le jeu est jouable.** On construit au doigt, le temps passe tout seul,
-> les habitations montent en niveau. Les graphismes sont encore des carrés
-> de couleur : c'est volontaire, ils arrivent en session 13.
+> 🎮 **Le jeu est jouable** sur PC et en appli Android. Il tourne sous
+> **Godot 4.7.1** depuis la migration (sessions M0 à M10).
 
 ## Avancement
 
-- [x] **S1** — Installation du projet
-- [x] **S2** — Grille et terrain
-- [x] **S3** — Construire, détruire, trésor
-- [x] **S4** — Rayons d'influence
-- [x] **S5** — Évolution des maisons et population
-- [x] **S6** — Temps, impôts, blé
-- [x] **S7** — Afficher la grille et faire tourner le temps
-- [x] **S8** — Caméra
-- [x] **S9** — Poser un bâtiment au doigt
-- [ ] 🔸 **CHECKPOINT FUN n°1** — à rejouer 20 minutes après l'ajout de contenu
-- [ ] S10 — Interface
-- [ ] S10.1 à S10.3 — Défi : dépenses et révolte, imprévus (incendies, crues…), nuisances
+- [x] **S1 à S10.2** — carte, construction, évolution des maisons, temps,
+  caméra tactile, interface, dépenses et révolte, imprévus
+- [x] **M0 à M10** — passage de Phaser à Godot, appli Android native
+- [ ] S10.3 — Nuisances et main-d'œuvre
 - [ ] S11 et S12 — Sauvegarde, victoire et défaite
 - [ ] S13 à S15 — Graphismes, sons, écran titre
-- [ ] S16 — Application Android
+- [ ] S16 — Appli Android finale
 
 Le détail de chaque session est dans [`ROADMAP.md`](ROADMAP.md).
 
 ## Démarrer
 
-```bash
-npm install      # une seule fois
-npm run dev      # lance le jeu
-```
+- **Sur PC :** ouvrir `godot/project.godot` dans Godot 4.7.1 (version standard,
+  pas .NET), puis appuyer sur ▶ (F5).
+- **Sur le téléphone :** fabriquer l'APK (commande dans [`CLAUDE.md`](CLAUDE.md)),
+  la copier sur le téléphone et l'installer.
 
-Le terminal affiche deux adresses :
-
-- **Local** → à ouvrir sur l'ordinateur ;
-- **Network**, par exemple `http://192.168.1.20:5173/` → à taper dans le
-  navigateur du téléphone, à condition qu'il soit sur le **même Wi-Fi**.
-
-Le jeu se joue à l'horizontale : tenu à la verticale, un message demande de
-tourner le téléphone.
-
-## Les commandes
-
-| Commande | Ce qu'elle fait |
-| --- | --- |
-| `npm run dev` | lance le jeu, accessible depuis le téléphone |
-| `npm test` | lance les tests une fois |
-| `npm run test:watch` | relance les tests à chaque modification |
-| `npm run build` | vérifie les types puis fabrique la version finale |
-| `npm run preview` | ouvre la version finale, comme un vrai site |
+Les commandes exactes (tests, APK, captures d'écran de contrôle) sont dans
+la section « Commandes » de [`CLAUDE.md`](CLAUDE.md).
 
 ## Comment le projet est rangé
 
 ```
-src/
-  sim/    logique pure du jeu — aucun Phaser ici, tout est testé
+godot/
+  sim/    logique pure du jeu — aucun affichage ici, tout est testé
   data/   les chiffres du jeu, recopiés de REGLES.md
-  game/   l'affichage Phaser — il lit sim/ et le dessine, il ne décide rien
+  game/   l'affichage — il lit sim/ et le dessine, il ne décide rien
+  tests/  les tests GUT
+  outils/ outils de contrôle (captures d'écran avec gestes simulés)
 ```
 
 La règle qui tient tout : **la simulation ne sait pas qu'elle est affichée, et
 l'affichage ne décide rien.** Aucun chiffre de jeu n'est écrit en dur ailleurs
-que dans `src/data/`.
-
-Ce rangement est **vérifié automatiquement** par `src/architecture.test.ts` à
-chaque `npm test` : un import de Phaser qui se glisse dans `src/sim/`, ou un
-fichier de simulation sans tests, font échouer la suite.
+que dans `godot/data/`. Ce rangement est vérifié automatiquement par
+`godot/tests/test_architecture.gd`.
 
 ## Les fichiers à connaître
 
 | Fichier | Contenu |
 | --- | --- |
-| [`REPRISE.md`](REPRISE.md) | **à lire en premier** : où on en est, et les décisions en attente |
+| [`REPRISE.md`](REPRISE.md) | **à lire en premier** : où on en est |
 | [`REGLES.md`](REGLES.md) | les règles du jeu — la seule source des chiffres |
 | [`ROADMAP.md`](ROADMAP.md) | le plan des sessions, dans l'ordre |
 | [`CLAUDE.md`](CLAUDE.md) | les règles de travail du projet |
@@ -87,8 +62,7 @@ fichier de simulation sans tests, font échouer la suite.
 
 ## Fabriqué avec
 
-[Vite](https://vite.dev) · [TypeScript](https://www.typescriptlang.org) ·
-[Phaser 4](https://phaser.io) · [Vitest](https://vitest.dev) — et
-[Capacitor](https://capacitorjs.com) pour l'application Android, à la session 16.
+[Godot 4.7.1](https://godotengine.org) · GDScript · [GUT](https://github.com/bitwes/Gut)
+pour les tests · images générées avec PixelLab.
 
 Aucun nom, aucune image et aucun son ne provient d'un jeu existant.
