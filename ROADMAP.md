@@ -134,7 +134,7 @@ Version de Godot : **4.7.1, standard (pas « .NET »)**.
 - Les règles de `CLAUDE.md` restent valables ; la partie « stack / commandes » est mise à jour en M0
   (appliqué seulement en M0, voir `MIGRATION_GODOT.md` section 7).
 
-### [ ] M0 — Installer Godot et GUT, squelette du projet *(remplace S1)*
+### [x] M0 — Installer Godot et GUT, squelette du projet *(remplace S1)*
 - **Objectif :** dossier `godot/` avec `project.godot`, `data/`, `sim/`, `game/`, `assets/sprites/`, `tests/`, `addons/gut/` ; une scène plein écran en paysage qui affiche un texte ; le test d'architecture (`sim/` et `data/` n'utilisent ni `Node`, ni `get_tree()`, ni `game/`) ; un test d'exemple ; script de démarrage des sessions cloud qui télécharge Godot 4.7.1 sans écran ; `CLAUDE.md` mis à jour (stack, architecture, commandes).
 - **Hors périmètre :** toute logique de jeu, tout sprite affiché, l'export Android (M1), la suppression du code Phaser.
 - **Terminé quand :** la scène s'affiche sur PC ; les tests passent en ligne de commande (`godot --headless …`).
