@@ -138,7 +138,8 @@ Pour tenir : mettez de côté avant le mois %d, et n'empilez pas les bâtiments 
 		"Le jeu est en pause pendant que vous lisez.",
 	]
 
-	return "\n\n".join(sections)
+	# Sans le retrait des « \r », un fichier enregistré sous Windows ajouterait des lignes vides.
+	return "\n\n".join(sections).replace("\r", "")
 
 
 ## Une chance (entre 0 et 1) écrite en pourcentage, à la française : « 1 % », « 0,5 % ».
