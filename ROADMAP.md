@@ -119,7 +119,66 @@ sauvegardé d'un coup.
 - **Terminé quand :** les tests couvrent chaque dépense, la famine et la révolte ;
   en jouant, on peut perdre par manque d'argent et on sent venir la révolte.
 
-### [ ] S10.2 — Imprévus
+## 🔀 Phase M — Migration vers Godot *(décidée par Max le 2026-10-06, plan validé dans `MIGRATION_GODOT.md`)*
+
+Max a validé les 6 points de la section 8 de `MIGRATION_GODOT.md` : GDScript typé, GUT comme
+outil de test, projet dans `godot/` (l'ancien code TypeScript reste comme référence jusqu'à M10),
+sprites dès M6, APK dès M1, **développement Phaser gelé** (plus aucune session en TypeScript).
+Version de Godot : **4.7.1, standard (pas « .NET »)**.
+
+- Les sessions S2 à S10.1 ci-dessus restent cochées : elles ont été faites en TypeScript et
+  servent de « corrigé » pour la migration.
+- **Les sessions M0 à M10 passent avant S10.2.** Une session = une seule tâche, comme d'habitude.
+- Chaque session M refait une ou plusieurs anciennes sessions : les valeurs viennent de
+  `REGLES.md` et de `src/data/`, jamais d'une invention.
+- Les règles de `CLAUDE.md` restent valables ; la partie « stack / commandes » est mise à jour en M0
+  (appliqué seulement en M0, voir `MIGRATION_GODOT.md` section 7).
+
+### [ ] M0 — Installer Godot et GUT, squelette du projet *(remplace S1)*
+- **Objectif :** dossier `godot/` avec `project.godot`, `data/`, `sim/`, `game/`, `assets/sprites/`, `tests/`, `addons/gut/` ; une scène plein écran en paysage qui affiche un texte ; le test d'architecture (`sim/` et `data/` n'utilisent ni `Node`, ni `get_tree()`, ni `game/`) ; un test d'exemple ; script de démarrage des sessions cloud qui télécharge Godot 4.7.1 sans écran ; `CLAUDE.md` mis à jour (stack, architecture, commandes).
+- **Hors périmètre :** toute logique de jeu, tout sprite affiché, l'export Android (M1), la suppression du code Phaser.
+- **Terminé quand :** la scène s'affiche sur PC ; les tests passent en ligne de commande (`godot --headless …`).
+
+### [ ] M1 — Première APK *(moitié de S16)*
+- **Objectif :** export Android de la scène vide, installée sur le téléphone de Max.
+- **Terminé quand :** l'APK tourne sur le téléphone.
+
+### [ ] M2 — Données, carte, construire / détruire / trésor *(remplace S2, S3)*
+- **Objectif :** `data/` recopié de `src/data/` ; carte ; construire, détruire, trésor, avec les raisons de refus.
+- **Terminé quand :** les tests de `carte` et `ville` sont recopiés et passent.
+
+### [ ] M3 — Rayons d'influence et évolution des maisons *(remplace S4, S5)*
+- **Terminé quand :** les tests de `rayons` et `maisons` passent.
+
+### [ ] M4 — Temps, impôts, blé *(remplace S6)*
+- **Terminé quand :** les tests de `temps` passent **et** une partie de 12 mois donne exactement les mêmes chiffres qu'en TypeScript.
+
+### [ ] M5 — Dépenses, famine, révolte *(remplace S10.1, partie simulation)*
+- **Terminé quand :** les tests de `depenses` et `mecontentement` passent ; même comparaison sur 24 mois.
+
+### [ ] M6 — Afficher la carte (sprites) et faire tourner le temps *(remplace S7)*
+- **Terminé quand :** on voit les maisons évoluer sur PC et sur téléphone.
+
+### [ ] M7 — Caméra : glisser, pincer, molette, limites *(remplace S8)*
+- **Terminé quand :** la navigation est fluide sur le téléphone.
+
+### [ ] M8 — Poser un bâtiment au doigt *(remplace S9)*
+- **Objectif :** aperçu, valider, annuler, défaire, démolir.
+- **Terminé quand :** on construit une ville au doigt sans erreur.
+
+### [ ] M9 — Interface complète *(remplace S10 + écran de S10.1)*
+- **Objectif :** barre du haut, menu par catégories, fiche d'info, vitesses, taux d'impôt, dépenses, mécontentement.
+- **Terminé quand :** une partie se joue entièrement à l'écran.
+
+### [ ] M10 — Contrôle de parité et suppression de Phaser
+- **Objectif :** contrôle de parité, puis suppression de l'ancien code TypeScript ; `CLAUDE.md` et `ROADMAP.md` mis à jour pour de bon.
+- **Terminé quand :** Max a rejoué 20 minutes sur l'APK et tout fonctionne comme avant.
+
+> Ensuite la ROADMAP reprend **dans Godot** : S10.2, S10.3, S11… La S16 sera beaucoup plus courte (l'export Android est rodé en M1).
+
+---
+
+### [ ] S10.2 — Imprévus *(à faire dans Godot, après M10)*
 - **Objectif :**
   - **Incendies** : chaque bâtiment a un risque d'incendie. Un puits, une
     fontaine ou la **rivière** à proximité réduit ce risque. Nouveau bâtiment
@@ -199,7 +258,7 @@ Le jeu est complet du début à la fin, toujours en carrés gris. **Dernier mome
 
 ## Phase 5 — Mobile
 
-### [ ] S16 — Appli Android
+### [ ] S16 — Appli Android *(raccourcie : export déjà rodé en M1 ; Capacitor abandonné)*
 - **Objectif :** emballage Capacitor ; orientation paysage verrouillée ; icône ; stockage de sauvegarde fiable sur téléphone ; génération de l'APK.
 - **Terminé quand :** l'APK installé tourne sur le téléphone et la sauvegarde survit à la fermeture de l'appli.
 
