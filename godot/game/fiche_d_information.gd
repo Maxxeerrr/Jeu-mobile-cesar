@@ -113,11 +113,23 @@ func _decrire_une_habitation(d: Dictionary) -> String:
 			lignes.append("%s Route à côté" % _coche(d["touche_une_route"]))
 
 		for besoin in d["besoins"]:
-			var precision := " (grenier vide)" if besoin["arrete_par_le_grenier"] else ""
+			var precision := ""
+			if besoin["arrete_par_le_grenier"]:
+				precision = " (grenier vide)"
+			elif besoin["arrete_faute_de_travailleurs"]:
+				precision = " (à l'arrêt : pas assez de travailleurs)"
 			lignes.append("%s %s%s" % [_coche(besoin["couvert"]), String(DonneesServices.NOM_DU_SERVICE[besoin["service"]]).capitalize(), precision])
 
-		lignes.append("Elle monte dans %d mois." % d["mois_avant_montee"] if d["prete_pour_monter"] \
-				else "Il manque ce qui est marqué « non ».")
+		if d["prete_pour_monter"]:
+			lignes.append("Elle monte dans %d mois." % d["mois_avant_montee"])
+		elif d["bloquee_par"] == "":
+			lignes.append("Il manque ce qui est marqué « non ».")
+
+	# Une nuisance passe avant tout le reste : c'est elle qui empêche de monter.
+	if d["bloquee_par"] != "":
+		lignes.append("BLOQUÉE au niveau %s : %s trop proche." % [
+			DonneesMaisons.NOM_DU_NIVEAU[d["niveau_max"]],
+			String(DonneesBatiments.BATIMENTS[d["bloquee_par"]]["nom"]).to_lower()])
 
 	if d["va_redescendre"]:
 		lignes.append("Attention : un service du niveau actuel manque, elle va redescendre.")
@@ -143,6 +155,13 @@ func _decrire_un_batiment(c: Case) -> String:
 
 	if c.mois_d_inondation > 0:
 		lignes.append("Inondée : ne produit rien pendant encore %d mois" % c.mois_d_inondation)
+
+	var travailleurs := ReglesMainDOeuvre.travailleurs_de(c.batiment)
+	if c.est_a_l_arret():
+		lignes.append("À L'ARRÊT : il manque %d travailleur%s (sur %d)." % [
+			c.travailleurs_manquants, "s" if c.travailleurs_manquants > 1 else "", travailleurs])
+	elif travailleurs > 0:
+		lignes.append("Travailleurs : %d" % travailleurs)
 
 	if c.batiment == DonneesBatiments.BATIMENT_GRENIER:
 		lignes.append("Blé de la ville : %d / %d" % [_ville.ble, ReglesVille.capacite_de_stockage(_ville)])

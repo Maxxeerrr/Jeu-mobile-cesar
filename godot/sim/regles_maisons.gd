@@ -28,6 +28,31 @@ static func touche_une_route(ville: Ville, x: int, y: int) -> bool:
 	return false
 
 
+## La nuisance la plus forte qui touche la case (x, y) (REGLES.md, 12.1) :
+## { "batiment", "x", "y", "niveau_max" }, ou {} si aucune.
+## À sévérité égale, le premier bâtiment dans l'ordre de lecture de la carte.
+static func nuisance_la_plus_forte(ville: Ville, x: int, y: int) -> Dictionary:
+	var portee := 0
+	for nuisance in DonneesBatiments.NUISANCES.values():
+		portee = maxi(portee, nuisance["rayon"])
+
+	var la_pire := {}
+	for yb in range(y - portee, y + portee + 1):
+		for xb in range(x - portee, x + portee + 1):
+			if not ReglesCarte.est_dans_la_carte(ville.carte, xb, yb):
+				continue
+			var batiment := ReglesCarte.lire_case(ville.carte, xb, yb).batiment
+			if not DonneesBatiments.NUISANCES.has(batiment):
+				continue
+			var nuisance: Dictionary = DonneesBatiments.NUISANCES[batiment]
+			if ReglesRayons.distance_en_cases(xb, yb, x, y) > int(nuisance["rayon"]):
+				continue
+			if la_pire.is_empty() or rang_de(nuisance["niveau_max"]) < rang_de(la_pire["niveau_max"]):
+				la_pire = {"batiment": batiment, "x": xb, "y": yb, "niveau_max": nuisance["niveau_max"]}
+
+	return la_pire
+
+
 ## Le plus haut niveau que la case (x, y) peut tenir **en ce moment**.
 ##
 ## On part du haut de l'échelle et on descend jusqu'à trouver un niveau dont
@@ -37,9 +62,15 @@ static func niveau_atteignable(ville: Ville, x: int, y: int, approvisionnement: 
 	var couverture := ReglesRayons.services_qui_couvrent(ville, x, y, approvisionnement)
 	var route := touche_une_route(ville, x, y)
 	var niveaux := DonneesMaisons.NIVEAUX_MAISON
+	var nuisance := nuisance_la_plus_forte(ville, x, y)
+	var rang_permis := niveaux.size() - 1 if nuisance.is_empty() else rang_de(nuisance["niveau_max"])
 
 	for rang in range(niveaux.size() - 1, -1, -1):
 		var niveau := niveaux[rang]
+
+		# Une nuisance l'empêche de monter au-dessus d'un certain niveau.
+		if rang > rang_permis:
+			continue
 
 		if DonneesMaisons.ROUTE_EXIGEE[niveau] and not route:
 			continue
@@ -119,11 +150,14 @@ static func population(ville: Ville) -> int:
 ## - route_exigee : le niveau suivant exige-t-il une route ? ;
 ## - touche_une_route ;
 ## - besoins : les services exigés par le niveau suivant, un par un :
-##   { service, couvert, arrete_par_le_grenier } (le service est à portée,
-##   mais un marché ne nourrit personne quand le grenier est vide) ;
+##   { service, couvert, arrete_par_le_grenier, arrete_faute_de_travailleurs }
+##   (le service est à portée, mais un marché ne nourrit personne quand le
+##   grenier est vide, et un bâtiment sans travailleurs ne sert personne) ;
 ## - prete_pour_monter : tout ce que le niveau suivant exige est réuni ;
 ## - mois_avant_montee : mois qu'il faut encore tenir (0 si elle ne monte pas) ;
-## - va_redescendre : un service du niveau actuel manque.
+## - va_redescendre : un service du niveau actuel manque ;
+## - bloquee_par : le bâtiment nuisible qui l'empêche de monter (ou de rester)
+##   plus haut, "" s'il n'y en a pas ; niveau_max : le niveau où elle est bloquée.
 static func diagnostic_de_la_maison(ville: Ville, x: int, y: int) -> Variant:
 	if not ReglesCarte.est_dans_la_carte(ville.carte, x, y):
 		return null
@@ -135,11 +169,20 @@ static func diagnostic_de_la_maison(ville: Ville, x: int, y: int) -> Variant:
 
 	var couverture := ReglesRayons.services_qui_couvrent(ville, x, y)
 	var couverture_si_grenier_garni := ReglesRayons.services_qui_couvrent(ville, x, y, true)
+	var couverture_si_tout_tournait := ReglesRayons.services_qui_couvrent(ville, x, y, null, true)
 	var route := touche_une_route(ville, x, y)
 	var rang := rang_de(etat.niveau)
 	var niveaux := DonneesMaisons.NIVEAUX_MAISON
 	var niveau_suivant: String = niveaux[rang + 1] if rang + 1 < niveaux.size() else ""
 	var va_redescendre := rang_de(niveau_atteignable(ville, x, y)) < rang
+	var nuisance := nuisance_la_plus_forte(ville, x, y)
+	var niveau_max: String = "" if nuisance.is_empty() else nuisance["niveau_max"]
+	# La nuisance n'intéresse le joueur que si elle le gêne : elle bloque la
+	# montée, ou elle fait redescendre l'habitation.
+	var gene := niveau_max != "" and (rang >= rang_de(niveau_max))
+	var bloquee_par: String = nuisance["batiment"] if gene else ""
+	if not gene:
+		niveau_max = ""
 
 	if niveau_suivant == "":
 		return {
@@ -152,6 +195,8 @@ static func diagnostic_de_la_maison(ville: Ville, x: int, y: int) -> Variant:
 			"prete_pour_monter": false,
 			"mois_avant_montee": 0,
 			"va_redescendre": va_redescendre,
+			"bloquee_par": bloquee_par,
+			"niveau_max": niveau_max,
 		}
 
 	var besoins: Array[Dictionary] = []
@@ -160,10 +205,11 @@ static func diagnostic_de_la_maison(ville: Ville, x: int, y: int) -> Variant:
 			"service": service,
 			"couvert": couverture[service],
 			"arrete_par_le_grenier": not couverture[service] and couverture_si_grenier_garni[service],
+			"arrete_faute_de_travailleurs": not couverture[service] and not couverture_si_grenier_garni[service] 					and couverture_si_tout_tournait[service],
 		})
 
 	var route_exigee: bool = DonneesMaisons.ROUTE_EXIGEE[niveau_suivant]
-	var prete_pour_monter := (not route_exigee or route) \
+	var prete_pour_monter := bloquee_par == "" and (not route_exigee or route) \
 			and besoins.all(func(besoin: Dictionary) -> bool: return besoin["couvert"])
 
 	return {
@@ -176,4 +222,6 @@ static func diagnostic_de_la_maison(ville: Ville, x: int, y: int) -> Variant:
 		"prete_pour_monter": prete_pour_monter,
 		"mois_avant_montee": maxi(1, DonneesMaisons.MOIS_POUR_MONTER_DUN_NIVEAU - etat.mois_de_patience) if prete_pour_monter else 0,
 		"va_redescendre": va_redescendre,
+		"bloquee_par": bloquee_par,
+		"niveau_max": niveau_max,
 	}

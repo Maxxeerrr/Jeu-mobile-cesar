@@ -167,6 +167,7 @@ static func annuler_la_derniere_action(ville: Ville) -> bool:
 	case_visee.age = action.case_avant.age
 	case_visee.en_feu = action.case_avant.en_feu
 	case_visee.mois_d_inondation = action.case_avant.mois_d_inondation
+	case_visee.travailleurs_manquants = action.case_avant.travailleurs_manquants
 	ville.tresor -= action.ecart_tresor
 	ville.ble = mini(ville.ble + action.ble_detruit, capacite_de_stockage(ville))
 
@@ -180,6 +181,16 @@ static func compter_batiments(ville: Ville, batiment: String) -> int:
 		if c.batiment == batiment:
 			nombre += 1
 	return nombre
+
+
+## Ce que les greniers qui fonctionnent peuvent recevoir de la récolte
+## (REGLES.md, 12.2 : un grenier à l'arrêt ne reçoit rien).
+static func capacite_de_reception(ville: Ville) -> int:
+	var greniers := 0
+	for c in ville.carte.cases:
+		if c.batiment == DonneesBatiments.BATIMENT_GRENIER and not c.est_a_l_arret():
+			greniers += 1
+	return greniers * DonneesEconomie.CAPACITE_DUN_GRENIER
 
 
 ## Ce que la ville peut stocker en tout, d'après ses greniers.

@@ -123,7 +123,7 @@ de son rayon. Les services de la V1 :
 
 - Section 10 : validée par Max, prête pour S10.1.
 - Section 11 : validée par Max, prête pour S10.2.
-- Section 12 : **proposée par Claude, en attente de Max** (S10.3).
+- Section 12 : validée par Max, prête pour S10.3.
 
 ## 10. Dépenses, famine et révolte (session S10.1)
 
@@ -327,8 +327,9 @@ ont été validés par Max.
 
 ## 12. Nuisances et main-d'œuvre (session S10.3)
 
-> **⚠ PROPOSITION DE CLAUDE — PAS ENCORE VALIDÉE.** Rien n'est codé tant que
-> Max n'a pas corrigé et validé cette section (même méthode que S10.1 et S10.2).
+> **Section validée par Max** (*validé par Max*, tout le contenu ci-dessous) :
+> chiffres proposés par Claude, acceptés tels quels (réponses : 1 oui, 2 oui,
+> 3 oui, 4 priorité fixe).
 
 Le but : obliger à **réfléchir au placement** (séparer quartiers riches et
 quartiers de travail) et empêcher de **construire tous les services d'un coup**
@@ -390,7 +391,9 @@ Certains bâtiments gênent les habitations voisines : bruit, odeurs, poussière
   4. Hygiène (thermes, bains) ;
   5. Culture (temples, écoles, théâtres…).
   À priorité égale : dans l'ordre de lecture de la carte (haut-gauche d'abord),
-  sans hasard.
+  sans hasard. Chaque bâtiment, dans cet ordre, prend ses travailleurs s'il en
+  reste assez ; sinon il est à l'arrêt, et on passe au suivant (un petit
+  bâtiment plus loin dans la liste peut donc encore tourner).
 - Le calcul se fait **au début de chaque mois**, après les imprévus.
 
 ### 12.3 Ce que le joueur doit voir à l'écran
@@ -400,11 +403,9 @@ Certains bâtiments gênent les habitations voisines : bruit, odeurs, poussière
 - Sa fiche d'info dit : « À l'arrêt : il manque N travailleurs ».
 - La fiche d'une habitation bloquée dit : « Bloquée au niveau Maison : ferme trop proche ».
 
-### Questions pour toi, Max
-1. **Nuisances** : ferme et grenier bloquent à « Maison », le marché à
-   « Villa ». Trop dur, trop doux ? D'autres bâtiments nuisibles (arène bruyante ?) ?
-2. **Travailleurs = la moitié des habitants** : ça te va ?
-3. Les puits, bassins et petits autels **sans travailleurs** : d'accord ?
-4. **Priorité** fixe (vivres d'abord) : ça te va, ou tu veux pouvoir la choisir
-   toi-même (plus complexe, plutôt après la V1) ?
+### Réponses de Max
+1. Nuisances telles que proposées : **oui** (pas d'autre bâtiment nuisible).
+2. Travailleurs = la moitié des habitants : **oui**.
+3. Puits, bassins et petits autels sans travailleurs : **oui**.
+4. Priorité : **fixe**.
 

@@ -74,3 +74,7 @@ const SEUIL_DE_REFUS_DE_L_IMPOT: int = 80
 const SEUIL_D_EMEUTE: int = 100
 const MECONTENTEMENT_APRES_EMEUTE: int = 60
 const BATIMENTS_DETRUITS_PAR_EMEUTE: int = 2
+
+## Main-d'œuvre (section 12.2) : la part des habitants qui travaille,
+## arrondie vers le bas pour la ville entière.
+const PART_DES_HABITANTS_QUI_TRAVAILLENT: float = 0.5

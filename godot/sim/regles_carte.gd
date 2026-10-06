@@ -15,6 +15,7 @@ static func vider_la_case(case_a_vider: Case) -> void:
 	case_a_vider.age = 0
 	case_a_vider.en_feu = false
 	case_a_vider.mois_d_inondation = 0
+	case_a_vider.travailleurs_manquants = 0
 
 
 ## Dit si la case (x, y) existe sur la carte.

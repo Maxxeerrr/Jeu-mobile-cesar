@@ -15,6 +15,9 @@ var age: int = 0
 var en_feu: bool = false
 ## Mois pendant lesquels la ferme, inondée, ne produit plus rien.
 var mois_d_inondation: int = 0
+## Les travailleurs qui lui manquaient au début du mois (REGLES.md, 12.2).
+## Plus de 0 : le bâtiment est à l'arrêt.
+var travailleurs_manquants: int = 0
 
 ## Une case sans bâtiment. (En TypeScript, c'était `null`.)
 const AUCUN_BATIMENT: String = ""
@@ -22,6 +25,11 @@ const AUCUN_BATIMENT: String = ""
 
 func _init(terrain_de_la_case: String) -> void:
 	terrain = terrain_de_la_case
+
+
+## Le bâtiment est-il à l'arrêt, faute de travailleurs ?
+func est_a_l_arret() -> bool:
+	return travailleurs_manquants > 0
 
 
 ## Une copie indépendante, pour pouvoir remettre la case telle quelle plus tard.
@@ -32,4 +40,5 @@ func copier() -> Case:
 	copie.age = age
 	copie.en_feu = en_feu
 	copie.mois_d_inondation = mois_d_inondation
+	copie.travailleurs_manquants = travailleurs_manquants
 	return copie

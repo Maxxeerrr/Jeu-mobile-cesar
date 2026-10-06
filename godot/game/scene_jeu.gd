@@ -359,6 +359,11 @@ func _ecrire_les_finances() -> void:
 
 	morceaux.append("Mécontentement %d/100%s" % [ville.mecontentement, " — RÉVOLTE : impôt refusé" if revolte else ""])
 
+	var travail := ReglesMainDOeuvre.bilan(ville)
+	var manque_de_bras: bool = travail["batiments_a_l_arret"] > 0
+	morceaux.append("Travailleurs %d/%d%s" % [travail["utilises"], travail["disponibles"],
+			" (%d bâtiment(s) à l'arrêt)" % travail["batiments_a_l_arret"] if manque_de_bras else ""])
+
 	var depenses := "Entretien %d/mois" % ReglesDepenses.entretien_du_mois(ville)
 	if not rapport.is_empty() and rapport["tribut"] > 0:
 		depenses += " · Tribut payé : %d%s" % [rapport["tribut"], " (impayé !)" if rapport["tribut_impaye"] else ""]
@@ -388,7 +393,7 @@ func _ecrire_les_finances() -> void:
 	if ReglesTemps.est_vaincue_par_la_dette(ville):
 		morceaux.push_front("DÉFAITE : trésor négatif trop longtemps")
 
-	var alerte: bool = revolte or tribut_proche or ville.mois_de_dette > 0 \
+	var alerte: bool = revolte or tribut_proche or manque_de_bras or ville.mois_de_dette > 0 \
 			or (not rapport.is_empty() and (rapport["famine"] or not rapport["emeute"].is_empty() or not imprevus_decrits.is_empty()))
 
 	barre_haut.ecrire_les_finances("  ·  ".join(morceaux), alerte)

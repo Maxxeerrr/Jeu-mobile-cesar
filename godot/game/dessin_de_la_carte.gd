@@ -183,8 +183,11 @@ func _dessiner_les_batiments(calque: Node2D) -> void:
 				calque.draw_circle(Vector2.ZERO, t * 0.46, Color(0, 0, 0, 0.28))
 				calque.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
-			# Un bâtiment en feu vacille, teinté d'orange.
+			# Un bâtiment à l'arrêt, faute de travailleurs, est grisé ; un
+			# bâtiment en feu vacille, teinté d'orange.
 			var teinte := Color.WHITE
+			if c.est_a_l_arret():
+				teinte = Color(0.5, 0.5, 0.52)
 			if c.en_feu:
 				var vacillement := 0.5 + 0.5 * sin(maintenant * 13.0 + x * 1.7 + y * 2.3)
 				teinte = Color(1.0, 0.62 + 0.18 * vacillement, 0.45 + 0.1 * vacillement)

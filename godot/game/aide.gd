@@ -77,6 +77,7 @@ static func texte_de_l_aide() -> String:
 	var b := DonneesBatiments.BATIMENTS
 	var eco := DonneesEconomie
 	var imp := DonneesImprevus
+	var b_nuisance := DonneesBatiments.NUISANCES
 	var pourcent := _pourcent
 
 	var sections: Array[String] = [
@@ -127,6 +128,18 @@ Au-delà de %d mois, un bâtiment est vieux : %s de risque par mois de s'effondr
 Pour l'éviter : gardez un trésor positif, et reconstruisez les vieux bâtiments importants (la fiche d'info donne leur âge).""" % [
 			imp.DUREE_DE_VIE_EN_MOIS, pourcent.call(imp.CHANCE_D_EFFONDREMENT_VIEUX),
 			imp.MULTIPLICATEUR_D_EFFONDREMENT_EN_DETTE, pourcent.call(imp.CHANCE_D_EFFONDREMENT_JEUNE_EN_DETTE)],
+
+		"""LES TRAVAILLEURS
+La moitié des habitants travaille (%d %%). Chaque bâtiment a besoin d'un nombre fixe de travailleurs (la fiche d'info le dit) ; sans eux, il est À L'ARRÊT et grisé : la ferme ne produit plus, le service ne sert plus personne, les vigiles n'éteignent plus rien. L'entretien reste dû.
+Les travailleurs vont d'abord aux vivres (fermes, greniers, marchés), puis à l'eau, aux vigiles, à l'hygiène, et enfin à la culture. Ils sont répartis au début de chaque mois.
+Pour en avoir plus : faites grandir la ville avant de construire de grands bâtiments (arène, forum…). La barre du haut affiche « Travailleurs utilisés / disponibles ».""" % [roundi(eco.PART_DES_HABITANTS_QUI_TRAVAILLENT * 100.0)],
+
+		"""LES NUISANCES
+Une ferme ou un grenier à %d cases ou moins d'une habitation l'empêche de dépasser le niveau « %s ». Un marché collé à une habitation (%d case) l'empêche de dépasser « %s ».
+Pour des villas et des palais : gardez les fermes et les greniers à l'écart, et posez le marché à 2 cases au moins (il nourrit jusqu'à %d cases).""" % [
+			b_nuisance["ferme"]["rayon"], DonneesMaisons.NOM_DU_NIVEAU[b_nuisance["ferme"]["niveau_max"]],
+			b_nuisance["marche"]["rayon"], DonneesMaisons.NOM_DU_NIVEAU[b_nuisance["marche"]["niveau_max"]],
+			b["marche"]["rayon"]],
 
 		"""LE TRIBUT ET LA DETTE
 À partir de l'an %d, Rome prend chaque mois %d un tribut de %d deniers par habitant. La barre du haut prévient %d mois avant.

@@ -25,7 +25,8 @@ static func consommation_du_mois(ville: Ville) -> int:
 ## 10 et 11) :
 ##
 ## 0. les imprévus arrivent (feux, crue, mauvaise récolte, épidémie,
-##    effondrement) — tout le hasard passe par `hasard` ;
+##    effondrement) — tout le hasard passe par `hasard` ; puis les
+##    travailleurs sont répartis (un bâtiment sans eux est à l'arrêt) ;
 ## 1. les fermes récoltent, et le blé entre au grenier (le surplus est perdu) ;
 ## 2. les marchés distribuent s'il reste du blé — jugé **maintenant**, juste
 ##    après la récolte ;
@@ -46,13 +47,16 @@ static func consommation_du_mois(ville: Ville) -> int:
 ## ble_stocke, ble_perdu, nourriture_distribuee, ble_consomme, ble_manquant,
 ## impots, impot_refuse, entretien, tribut, tribut_impaye, famine,
 ## habitations_abandonnees, mecontentement, emeute, mois_de_dette, defaite,
-## imprevus.
+## imprevus, travail (voir ReglesMainDOeuvre.repartir).
 static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
 	var imprevus := ReglesImprevus.subir_les_imprevus(ville, hasard)
+	var travail := ReglesMainDOeuvre.repartir(ville)
 	var habitants := ReglesMaisons.population(ville)
 
 	var ble_produit := production_du_mois(ville)
-	var place := maxi(0, ReglesVille.capacite_de_stockage(ville) - ville.ble)
+	# Seuls les greniers qui ont leurs travailleurs reçoivent la récolte ;
+	# le blé déjà stocké, lui, reste.
+	var place := maxi(0, ReglesVille.capacite_de_reception(ville) - ville.ble)
 	var ble_stocke := mini(ble_produit, place)
 
 	ville.ble += ble_stocke
@@ -116,6 +120,7 @@ static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
 		"mois_de_dette": ville.mois_de_dette,
 		"defaite": est_vaincue_par_la_dette(ville),
 		"imprevus": imprevus,
+		"travail": travail,
 	}
 
 

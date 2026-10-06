@@ -419,8 +419,8 @@ func test_liste_les_services_du_niveau_suivant_presents_ou_manquants() -> void:
 	assert_eq(diagnostic["niveau"], "tente")
 	assert_eq(diagnostic["niveau_suivant"], "maison")
 	assert_eq_deep(diagnostic["besoins"], [
-		{"service": "eau", "couvert": true, "arrete_par_le_grenier": false},
-		{"service": "nourriture", "couvert": false, "arrete_par_le_grenier": false},
+		{"service": "eau", "couvert": true, "arrete_par_le_grenier": false, "arrete_faute_de_travailleurs": false},
+		{"service": "nourriture", "couvert": false, "arrete_par_le_grenier": false, "arrete_faute_de_travailleurs": false},
 	])
 	assert_false(diagnostic["prete_pour_monter"])
 
@@ -435,6 +435,7 @@ func test_distingue_pas_de_marche_de_marche_arrete_par_un_grenier_vide() -> void
 		"service": "nourriture",
 		"couvert": true,
 		"arrete_par_le_grenier": false,
+		"arrete_faute_de_travailleurs": false,
 	})
 
 	ville.ble = 0
@@ -443,6 +444,7 @@ func test_distingue_pas_de_marche_de_marche_arrete_par_un_grenier_vide() -> void
 		"service": "nourriture",
 		"couvert": false,
 		"arrete_par_le_grenier": true,
+		"arrete_faute_de_travailleurs": false,
 	})
 
 

@@ -62,7 +62,9 @@ static func protege_par_les_vigiles(ville: Ville, x: int, y: int) -> bool:
 	var rayon: int = 0 if rayon_vigiles == null else rayon_vigiles
 
 	for index in ville.carte.cases.size():
-		if ville.carte.cases[index].batiment == DonneesBatiments.BATIMENT_VIGILES:
+		var c := ville.carte.cases[index]
+		# Des vigiles à l'arrêt, faute de travailleurs, n'éteignent rien.
+		if c.batiment == DonneesBatiments.BATIMENT_VIGILES and not c.est_a_l_arret():
 			var p := _position(ville, index)
 			if ReglesRayons.est_dans_le_rayon(p.x, p.y, x, y, rayon):
 				return true
@@ -140,7 +142,8 @@ static func au_bord_de_l_eau(ville: Ville, x: int, y: int) -> bool:
 static func production_de_la_ferme(ville: Ville, x: int, y: int) -> int:
 	var ferme := ReglesCarte.lire_case(ville.carte, x, y)
 
-	if ferme.mois_d_inondation > 0:
+	# Inondée, ou à l'arrêt faute de travailleurs : elle ne produit rien.
+	if ferme.mois_d_inondation > 0 or ferme.est_a_l_arret():
 		return 0
 
 	var production := DonneesImprevus.PRODUCTION_DUNE_FERME_AU_BORD_DE_L_EAU if au_bord_de_l_eau(ville, x, y) \

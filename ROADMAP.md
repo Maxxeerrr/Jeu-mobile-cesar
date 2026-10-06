@@ -187,7 +187,9 @@ sauvegardé d'un coup.
 - **Terminé quand :** les tests couvrent chaque imprévu avec un hasard fixé ;
   en jouant, on a au moins une fois dû réagir à un incendie ou à une crue.
 
-### [ ] S10.3 — Nuisances et main-d'œuvre
+### [x] S10.3 — Nuisances et main-d'œuvre
+- **Fait (dans Godot) :** valeurs dans `REGLES.md` section 12 (proposées par Claude, validées par Max) ; `ReglesMainDOeuvre` (répartition par priorité, bâtiments à l'arrêt), nuisances dans `ReglesMaisons` ; 32 nouveaux tests (257 en tout) ; barre du haut « Travailleurs utilisés / disponibles », bâtiments à l'arrêt grisés, fiches qui expliquent (« À L'ARRÊT », « BLOQUÉE au niveau… ») ; deux rubriques de plus dans l'Aide.
+- **Note :** la ville d'essai des tests ignore la main-d'œuvre (sauf dans ses propres tests), comme elle ignore déjà le trésor de départ ; le contrôle de parité sur 24 mois a été mis à jour exprès.
 - **Objectif :**
   - **Nuisances** : une ferme, un grenier ou un marché trop près d'une
     habitation l'empêche de monter au-delà d'un certain niveau ; il faut séparer

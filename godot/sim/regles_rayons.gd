@@ -57,7 +57,12 @@ static func aucun_service() -> Dictionary:
 ## On parcourt toute la carte une fois et on regarde chaque bâtiment : c'est
 ## **son** rayon qui compte, pas celui du service. Deux bâtiments peuvent donc
 ## fournir la même chose de plus ou moins loin, comme le puits et la fontaine.
-static func services_qui_couvrent(ville: Ville, x: int, y: int, approvisionnement: Variant = null) -> Dictionary:
+##
+## `compter_les_batiments_a_l_arret` : pour expliquer au joueur, on peut
+## demander ce qui serait couvert si tous les bâtiments avaient leurs
+## travailleurs.
+static func services_qui_couvrent(ville: Ville, x: int, y: int, approvisionnement: Variant = null,
+		compter_les_batiments_a_l_arret: bool = false) -> Dictionary:
 	var couverture := aucun_service()
 
 	if not ReglesCarte.est_dans_la_carte(ville.carte, x, y):
@@ -74,9 +79,11 @@ static func services_qui_couvrent(ville: Ville, x: int, y: int, approvisionnemen
 
 	for yb in range(maxi(0, y - portee), mini(carte.hauteur, y + portee + 1)):
 		for xb in range(maxi(0, x - portee), mini(carte.largeur, x + portee + 1)):
-			var batiment := carte.cases[yb * carte.largeur + xb].batiment
+			var case_batiment := carte.cases[yb * carte.largeur + xb]
+			var batiment := case_batiment.batiment
 
-			if batiment == Case.AUCUN_BATIMENT:
+			# Un bâtiment à l'arrêt, faute de travailleurs, ne couvre personne.
+			if batiment == Case.AUCUN_BATIMENT or (case_batiment.est_a_l_arret() and not compter_les_batiments_a_l_arret):
 				continue
 
 			var definition: Dictionary = DonneesBatiments.BATIMENTS[batiment]

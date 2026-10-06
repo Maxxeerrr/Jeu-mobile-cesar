@@ -18,12 +18,16 @@ const CENTRE_ESSAI: int = 10
 ## des tests parleraient d'autre chose que de ce qu'ils vérifient.
 ##
 ## Les tests qui portent sur le blé lui-même règlent `ble` eux-mêmes.
-static func ville_d_essai(cote: int = COTE_ESSAI) -> Ville:
+##
+## Elle ignore aussi la main-d'œuvre (tous les bâtiments tournent) : seuls les
+## tests de la main-d'œuvre la remettent, avec `avec_main_d_oeuvre = true`.
+static func ville_d_essai(cote: int = COTE_ESSAI, avec_main_d_oeuvre: bool = false) -> Ville:
 	var dessin: Array[String] = []
 	for i in cote:
 		dessin.append(".".repeat(cote))
 	var ville := Ville.new(ReglesCarte.creer_carte_depuis_dessin(dessin), 100000)
 	ville.ble = 1000
+	ville.main_d_oeuvre_ignoree = not avec_main_d_oeuvre
 	return ville
 
 

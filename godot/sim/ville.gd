@@ -23,6 +23,11 @@ var mois_de_dette: int = 0
 var mauvaise_recolte: bool = false
 ## Les dernières actions, de la plus ancienne à la plus récente.
 var historique: Array[ActionAnnulable] = []
+## Réservé à la ville d'essai des tests (jamais utilisé par le jeu) : tous les
+## bâtiments tournent, quelle que soit la population. Ainsi, les tests qui
+## portent sur autre chose (le blé, les impôts, les crues…) ne dépendent pas
+## de la main-d'œuvre, comme ils ne dépendent pas du trésor de départ.
+var main_d_oeuvre_ignoree: bool = false
 
 
 func _init(carte_de_la_ville: Carte, tresor_de_depart: int) -> void:
