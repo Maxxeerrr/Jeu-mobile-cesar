@@ -14,6 +14,17 @@
 
 ---
 
+## Migration Godot (voir MIGRATION_GODOT.md)
+
+### [ ] M0 — Installer Godot + GUT, structure `godot/`, test d'architecture
+*(pas encore faite)*
+
+### [x] M1 — Première APK
+- **Fait :** `godot/` (projet minimal, scène avec un texte, paysage), `export_presets.cfg` Android, APK de debug générée dans `builds/jeu.apk` (ignorée par git).
+- **Reste à vérifier par Max :** installation sur le téléphone.
+
+---
+
 ## Phase 0 — Fondations
 
 ### [x] S0 — Règles du jeu *(Max seul, sans Claude Code)*
