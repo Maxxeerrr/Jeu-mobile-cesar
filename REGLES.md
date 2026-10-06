@@ -123,6 +123,7 @@ de son rayon. Les services de la V1 :
 
 - Section 10 : validée par Max, prête pour S10.1.
 - Section 11 : validée par Max, prête pour S10.2.
+- Section 12 : **proposée par Claude, en attente de Max** (S10.3).
 
 ## 10. Dépenses, famine et révolte (session S10.1)
 
@@ -323,3 +324,87 @@ Les chances sont données **par mois**, sauf mention contraire.
 
 Les deux chiffres ajoutés ensuite (**1 %** de feu, **60 mois** de durée de vie)
 ont été validés par Max.
+
+## 12. Nuisances et main-d'œuvre (session S10.3)
+
+> **⚠ PROPOSITION DE CLAUDE — PAS ENCORE VALIDÉE.** Rien n'est codé tant que
+> Max n'a pas corrigé et validé cette section (même méthode que S10.1 et S10.2).
+
+Le but : obliger à **réfléchir au placement** (séparer quartiers riches et
+quartiers de travail) et empêcher de **construire tous les services d'un coup**
+sans habitants pour les faire tourner.
+
+### 12.1 Nuisances
+Certains bâtiments gênent les habitations voisines : bruit, odeurs, poussière.
+
+| Bâtiment nuisible | Rayon de nuisance | Niveau maximum d'une habitation gênée |
+|---|---|---|
+| Ferme | 2 | Maison |
+| Grenier | 2 | Maison |
+| Marché | 1 | Villa |
+
+- Une habitation **dans le rayon** (distance mesurée en carré, comme les
+  services) ne peut pas monter au-dessus du niveau indiqué.
+- Si plusieurs nuisances la touchent, c'est **la plus sévère** qui compte.
+- Une habitation déjà plus haute **redescend immédiatement** au niveau permis
+  (comme quand un service disparaît).
+- Le marché a un petit rayon exprès : il doit rester près des maisons pour les
+  nourrir (rayon 5), mais pas collé à une villa.
+- La fiche d'info d'une habitation dit **quel bâtiment la bloque**.
+
+### 12.2 Main-d'œuvre
+- **Travailleurs disponibles** = la moitié des habitants de la ville, arrondie
+  vers le bas (les autres sont enfants, anciens…).
+- Chaque bâtiment a besoin d'un nombre fixe de travailleurs :
+
+| Bâtiment | Travailleurs |
+|---|---|
+| Route, parcelle | 0 |
+| Puits, bassin public, petit autel | 0 *(on se sert soi-même)* |
+| Ferme | 6 |
+| Grenier | 3 |
+| Marché | 4 |
+| Fontaine | 2 |
+| Thermes | 6 |
+| Bains publics | 10 |
+| Temple | 4 |
+| Grand temple | 10 |
+| École | 5 |
+| Forum | 12 |
+| Théâtre | 6 |
+| Odéon | 3 |
+| Arène | 12 |
+| Poste de vigiles | 4 |
+
+- Un bâtiment qui n'a **pas tous ses travailleurs est à l'arrêt** (pas de
+  demi-mesure) :
+  - ferme à l'arrêt → ne produit rien ;
+  - grenier à l'arrêt → ne reçoit pas la récolte du mois (son blé déjà stocké reste) ;
+  - service à l'arrêt (marché, fontaine, temple…) → ne couvre personne ;
+  - vigiles à l'arrêt → n'éteignent pas les feux.
+- L'**entretien reste dû**, même à l'arrêt.
+- **Qui reçoit les travailleurs en premier** quand il en manque :
+  1. Vivres (fermes, greniers, marchés) ;
+  2. Eau (fontaines) ;
+  3. Sécurité (vigiles) ;
+  4. Hygiène (thermes, bains) ;
+  5. Culture (temples, écoles, théâtres…).
+  À priorité égale : dans l'ordre de lecture de la carte (haut-gauche d'abord),
+  sans hasard.
+- Le calcul se fait **au début de chaque mois**, après les imprévus.
+
+### 12.3 Ce que le joueur doit voir à l'écran
+- Dans la barre du haut : **Travailleurs : utilisés / disponibles**, en
+  couleur d'alerte s'il en manque.
+- Un bâtiment à l'arrêt est **grisé** sur la carte.
+- Sa fiche d'info dit : « À l'arrêt : il manque N travailleurs ».
+- La fiche d'une habitation bloquée dit : « Bloquée au niveau Maison : ferme trop proche ».
+
+### Questions pour toi, Max
+1. **Nuisances** : ferme et grenier bloquent à « Maison », le marché à
+   « Villa ». Trop dur, trop doux ? D'autres bâtiments nuisibles (arène bruyante ?) ?
+2. **Travailleurs = la moitié des habitants** : ça te va ?
+3. Les puits, bassins et petits autels **sans travailleurs** : d'accord ?
+4. **Priorité** fixe (vivres d'abord) : ça te va, ou tu veux pouvoir la choisir
+   toi-même (plus complexe, plutôt après la V1) ?
+
