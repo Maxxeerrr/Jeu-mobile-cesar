@@ -16,6 +16,7 @@ var _attente: int = 0
 
 
 func _initialize() -> void:
+	SceneJeu.sauvegarde_active = false # ne jamais toucher à la vraie partie
 	var arguments := OS.get_cmdline_user_args()
 	_dossier = arguments[0] if arguments.size() > 0 else "user://captures"
 	DirAccess.make_dir_recursive_absolute(_dossier)
@@ -52,6 +53,8 @@ func _initialize() -> void:
 		func() -> void: _capturer("apres_pincement"),
 		func() -> void: _toucher_bouton(_scene.barre._bouton_aide),
 		func() -> void: _capturer("aide"),
+		func() -> void: _toucher_bouton(_scene.aide._bouton_nouvelle_partie),
+		func() -> void: _capturer("aide_confirmation"),
 		func() -> void: _glisser(Vector2(300, 280), Vector2(300, 120)),
 		func() -> void: _capturer("aide_defilee"),
 		func() -> void: quit(),

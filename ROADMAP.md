@@ -206,7 +206,9 @@ sauvegardé d'un coup.
 
 ## Phase 3 — Le jeu
 
-### [ ] S11 — Sauvegarde automatique
+### [x] S11 — Sauvegarde automatique
+- **Fait :** `sim/sauvegarde.gd` (ville ⇄ JSON, avec contrôle strict : une sauvegarde abîmée est refusée) ; `game/stockage.gd` (fichier `user://sauvegarde.json`, écriture sûre via un fichier temporaire) ; sauvegarde après chaque action, chaque mois et quand l'appli passe en arrière-plan ; reprise au lancement ; bouton « Nouvelle partie » (deux touchers) dans l'Aide ; 28 nouveaux tests (285 en tout) ; `outils/verifier_sauvegarde.gd`.
+- **Pas sauvegardé (choix) :** la liste du bouton « Retour » et le hasard.
 - **Objectif :** état complet en JSON, sauvegardé après chaque action et à chaque changement de mois ; restauré au lancement ; bouton Nouvelle partie. Le stockage passe par une seule petite fonction (fichier dans `user://`, qui marche aussi sur le téléphone).
 - **Hors périmètre :** plusieurs emplacements de sauvegarde.
 - **Terminé quand :** on ferme le jeu, on le relance, la ville est identique.

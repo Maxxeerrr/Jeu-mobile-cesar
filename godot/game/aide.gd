@@ -10,10 +10,16 @@ extends Panel
 ## carte dessous.
 
 signal fermee
+## Le joueur confirme qu'il veut recommencer à zéro.
+signal nouvelle_partie_demandee
 
 var _defilement: ScrollContainer
 var _texte: Label
 var _bouton_fermer: Bouton
+var _bouton_nouvelle_partie: Bouton
+## « Nouvelle partie » demande une confirmation : un premier toucher arme le
+## bouton, un second le valide (on perd sinon toute la ville sans le vouloir).
+var _nouvelle_partie_armee := false
 
 
 func _init() -> void:
@@ -36,6 +42,10 @@ func _init() -> void:
 	_bouton_fermer = Bouton.new("X", cacher)
 	add_child(_bouton_fermer)
 
+	_bouton_nouvelle_partie = Bouton.new("", _au_toucher_nouvelle_partie)
+	add_child(_bouton_nouvelle_partie)
+	_desarmer()
+
 	visible = false
 
 
@@ -43,9 +53,10 @@ func _init() -> void:
 func placer(zone: Rect2) -> void:
 	position = zone.position + Vector2(8, 8)
 	size = zone.size - Vector2(16, 16)
-	_defilement.position = Vector2(12, 10)
-	_defilement.size = size - Vector2(12 + 48, 20)
+	_defilement.position = Vector2(12, 52)
+	_defilement.size = size - Vector2(12 + 12, 52 + 10)
 	_bouton_fermer.deplacer(size.x - 44, 4, 40, 40)
+	_bouton_nouvelle_partie.deplacer(size.x - 44 - 8 - 230, 4, 230, 40)
 
 
 ## Glisser le doigt (ou la souris, bouton appuyé) fait défiler le texte ;
@@ -63,10 +74,28 @@ func _gui_input(evenement: InputEvent) -> void:
 
 func montrer() -> void:
 	_defilement.scroll_vertical = 0
+	_desarmer()
 	visible = true
 
 
+func _au_toucher_nouvelle_partie() -> void:
+	if _nouvelle_partie_armee:
+		_desarmer()
+		nouvelle_partie_demandee.emit()
+	else:
+		_nouvelle_partie_armee = true
+		_bouton_nouvelle_partie.text = "Sûr ? Toucher encore"
+		_bouton_nouvelle_partie.marquer_choisi(true)
+
+
+func _desarmer() -> void:
+	_nouvelle_partie_armee = false
+	_bouton_nouvelle_partie.text = "Nouvelle partie"
+	_bouton_nouvelle_partie.marquer_choisi(false)
+
+
 func cacher() -> void:
+	_desarmer()
 	if visible:
 		visible = false
 		fermee.emit()
@@ -148,7 +177,10 @@ Pour tenir : mettez de côté avant le mois %d, et n'empilez pas les bâtiments 
 			eco.PREMIER_AN_DU_TRIBUT, eco.MOIS_DU_TRIBUT, eco.TRIBUT_PAR_HABITANT, eco.MOIS_D_AVERTISSEMENT_DU_TRIBUT,
 			eco.MOIS_DE_DETTE_AVANT_DEFAITE, eco.MOIS_DU_TRIBUT],
 
-		"Le jeu est en pause pendant que vous lisez.",
+		"LA SAUVEGARDE
+Votre partie est sauvegardée toute seule, après chaque action et chaque mois, et reprise au prochain lancement. Le bouton « Nouvelle partie » (en haut de cette fiche, à toucher deux fois) efface tout et recommence à zéro.
+
+Le jeu est en pause pendant que vous lisez.",
 	]
 
 	# Sans le retrait des « \r », un fichier enregistré sous Windows ajouterait des lignes vides.

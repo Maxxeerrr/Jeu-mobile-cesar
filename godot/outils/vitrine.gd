@@ -13,6 +13,7 @@ var _attente: int = 30
 
 
 func _initialize() -> void:
+	SceneJeu.sauvegarde_active = false # ne jamais toucher à la vraie partie
 	var arguments := OS.get_cmdline_user_args()
 	_dossier = arguments[0] if arguments.size() > 0 else "user://vitrine"
 	DirAccess.make_dir_recursive_absolute(_dossier)

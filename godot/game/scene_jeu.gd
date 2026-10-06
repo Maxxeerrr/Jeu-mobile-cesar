@@ -7,6 +7,11 @@ extends Node2D
 ## Elle ne contient aucune règle de jeu : elle demande à la simulation ce qui
 ## est possible, et se contente de montrer sa réponse.
 
+## La partie est-elle sauvegardée et reprise au lancement ? (Les outils de
+## contrôle le coupent avant de lancer le jeu, pour ne pas toucher à la vraie
+## partie du joueur.)
+static var sauvegarde_active: bool = true
+
 ## Le numéro de « doigt » donné à la souris (les vrais doigts vont de 0 à 9).
 const DOIGT_SOURIS: int = 100
 
@@ -31,7 +36,11 @@ var hasard: Callable = Hasard.du_jeu()
 func _ready() -> void:
 	randomize()
 	RenderingServer.set_default_clear_color(Affichage.COULEUR_FOND)
-	ville = ReglesVille.creer_ville()
+	# On reprend la partie sauvegardée, ou on en commence une neuve.
+	if sauvegarde_active:
+		ville = Stockage.lire()
+	if ville == null:
+		ville = ReglesVille.creer_ville()
 
 	dessin = DessinDeLaCarte.new(ville)
 	add_child(dessin)
@@ -66,6 +75,7 @@ func _ready() -> void:
 
 	aide = Aide.new()
 	aide.fermee.connect(_a_la_fermeture_de_l_aide)
+	aide.nouvelle_partie_demandee.connect(nouvelle_partie)
 	interface.add_child(aide)
 
 	_raison_apercu = Affichage.texte(14)
@@ -203,6 +213,8 @@ func valider() -> void:
 	var resultat := ReglesVille.demolir(ville, cible.x, cible.y) if outil == BarreDeConstruction.DEMOLIR \
 			else ReglesVille.construire(ville, outil, cible.x, cible.y)
 
+	sauvegarder()
+
 	if resultat.ok:
 		abandonner_l_apercu()
 	else:
@@ -214,6 +226,7 @@ func valider() -> void:
 
 func defaire() -> void:
 	ReglesVille.annuler_la_derniere_action(ville)
+	sauvegarder()
 	abandonner_l_apercu()
 	dessin.rafraichir()
 	rafraichir_l_interface()
@@ -224,6 +237,30 @@ func abandonner_l_apercu() -> void:
 	dessin.rafraichir_les_marques()
 	_raison_apercu.visible = false
 	barre.montrer_les_actions(false)
+
+
+# ─── La sauvegarde ───
+
+## Range la partie dans le fichier. Appelé après chaque action du joueur et
+## chaque mois qui passe.
+func sauvegarder() -> void:
+	if sauvegarde_active:
+		Stockage.ecrire(ville)
+
+
+## Efface la sauvegarde et recommence une partie neuve.
+func nouvelle_partie() -> void:
+	if sauvegarde_active:
+		Stockage.effacer()
+	get_tree().reload_current_scene()
+
+
+## Quand l'appli passe à l'arrière-plan ou se ferme (téléphone : on change
+## d'appli, on éteint l'écran), on range la partie une dernière fois.
+func _notification(quoi: int) -> void:
+	if quoi == NOTIFICATION_APPLICATION_PAUSED or quoi == NOTIFICATION_WM_CLOSE_REQUEST 			or quoi == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		if ville != null:
+			sauvegarder()
 
 
 # ─── L'aide ───
@@ -260,6 +297,7 @@ func changer_l_impot() -> void:
 	var taux := DonneesEconomie.TAUX_D_IMPOT
 	var rang := taux.find(ville.taux_d_impot)
 	ReglesDepenses.changer_le_taux_d_impot(ville, taux[(rang + 1) % taux.size()])
+	sauvegarder()
 	rafraichir_l_interface()
 
 
@@ -277,6 +315,7 @@ func passer_un_mois() -> void:
 		return
 
 	_dernier_rapport = ReglesTemps.passer_un_mois(ville, hasard)
+	sauvegarder()
 
 	var imprevus: Dictionary = _dernier_rapport["imprevus"]
 	var detruites: Array[Vector2i] = []
