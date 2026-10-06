@@ -146,6 +146,8 @@ func _haut_du_batiment(p: Vector2i) -> Vector2:
 
 func _emetteur(nombre: int, duree: float) -> CPUParticles2D:
 	var emetteur := CPUParticles2D.new()
+	# Les particules suivent la carte quand on la fait glisser ou qu'on zoome.
+	emetteur.local_coords = true
 	emetteur.amount = nombre
 	emetteur.lifetime = duree
 	emetteur.direction = Vector2(0, -1)
