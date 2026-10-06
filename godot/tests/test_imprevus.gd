@@ -1,0 +1,389 @@
+extends GutTest
+## Tests des imprévus (traduction de src/sim/imprevus.test.ts).
+
+const C := AidesDeTest.CENTRE_ESSAI
+
+var ville: Ville
+
+
+func before_each() -> void:
+	ville = AidesDeTest.ville_d_essai()
+	# Le mois 2 : ni tirage de crue (mois 4) ni de récolte (mois 1).
+	ville.date = DateJeu.new(1, 2)
+
+
+## Une ville d'essai avec une rivière verticale en x = 0.
+func _ville_avec_riviere() -> Ville:
+	var dessin: Array[String] = []
+	for i in 12:
+		dessin.append("~" + ".".repeat(11))
+	var nouvelle := AidesDeTest.ville_d_essai()
+	nouvelle.carte = ReglesCarte.creer_carte_depuis_dessin(dessin)
+	nouvelle.date = DateJeu.new(1, 2)
+	return nouvelle
+
+
+func _construire(batiment: String, x: int, y: int) -> void:
+	ReglesVille.construire(ville, batiment, x, y)
+
+
+func _case(x: int, y: int) -> Case:
+	return ReglesCarte.lire_case(ville.carte, x, y)
+
+
+func _poser_une_tente(x: int, y: int) -> void:
+	_construire("parcelle", x, y)
+	_case(x, y).maison.niveau = "tente"
+
+
+func _imprevus(hasard: Callable) -> Dictionary:
+	return ReglesImprevus.subir_les_imprevus(ville, hasard)
+
+
+# ─── ce qui peut brûler (REGLES.md, 11.1) ───
+
+func test_tout_batiment_et_toute_habitation_occupee_mais_ni_route_ni_parcelle_vide() -> void:
+	_construire("route", 0, 0)
+	_construire("parcelle", 1, 0)
+	_construire("temple", 2, 0)
+	_poser_une_tente(3, 0)
+
+	assert_false(ReglesImprevus.peut_bruler(_case(0, 0)))
+	assert_false(ReglesImprevus.peut_bruler(_case(1, 0)))
+	assert_true(ReglesImprevus.peut_bruler(_case(2, 0)))
+	assert_true(ReglesImprevus.peut_bruler(_case(3, 0)))
+
+
+# ─── risque de feu (REGLES.md, 11.1) ───
+
+func test_1_pourcent_par_mois_loin_de_toute_eau() -> void:
+	_construire("temple", C, C)
+
+	assert_eq(ReglesImprevus.chance_de_feu(ville, C, C), 0.01)
+
+
+func test_divise_par_2_dans_le_rayon_d_un_puits() -> void:
+	_construire("temple", C, C)
+	_construire("puits", C + 3, C)
+
+	assert_eq(ReglesImprevus.chance_de_feu(ville, C, C), 0.005)
+
+
+func test_divise_par_2_a_2_cases_de_la_riviere_pas_a_3() -> void:
+	ville = _ville_avec_riviere()
+
+	assert_eq(ReglesImprevus.chance_de_feu(ville, 2, 5), 0.005)
+	assert_eq(ReglesImprevus.chance_de_feu(ville, 3, 5), 0.01)
+
+
+func test_le_puits_et_la_riviere_ne_se_cumulent_pas() -> void:
+	ville = _ville_avec_riviere()
+	_construire("puits", 3, 5)
+
+	assert_eq(ReglesImprevus.chance_de_feu(ville, 2, 5), 0.005)
+
+
+# ─── incendies ───
+
+func test_un_tirage_reussi_met_le_feu_au_batiment() -> void:
+	_construire("temple", C, C)
+
+	var imprevus := _imprevus(Hasard.toujours())
+
+	assert_eq(imprevus["nouveaux_feux"], [Vector2i(C, C)] as Array[Vector2i])
+	assert_true(_case(C, C).en_feu)
+
+
+func test_sans_tirage_reussi_rien_ne_brule() -> void:
+	_construire("temple", C, C)
+
+	assert_eq(_imprevus(Hasard.jamais())["nouveaux_feux"].size(), 0)
+
+
+func test_un_feu_sans_vigiles_detruit_le_batiment_le_mois_suivant() -> void:
+	_construire("temple", C, C)
+	_case(C, C).en_feu = true
+
+	var imprevus := _imprevus(Hasard.jamais())
+
+	assert_eq_deep(imprevus["batiments_brules"], [{"x": C, "y": C, "batiment": "temple"}])
+	assert_eq(_case(C, C).batiment, Case.AUCUN_BATIMENT)
+	assert_false(_case(C, C).en_feu)
+
+
+func test_un_poste_de_vigiles_a_portee_eteint_le_feu() -> void:
+	_construire("temple", C, C)
+	_construire("vigiles", C + 4, C)
+	_case(C, C).en_feu = true
+
+	var imprevus := _imprevus(Hasard.jamais())
+
+	assert_eq(imprevus["feux_eteints"], [Vector2i(C, C)] as Array[Vector2i])
+	assert_eq(_case(C, C).batiment, "temple")
+	assert_false(_case(C, C).en_feu)
+
+
+func test_des_vigiles_trop_loin_5_cases_ne_sauvent_rien() -> void:
+	_construire("temple", C, C)
+	_construire("vigiles", C + 5, C)
+	_case(C, C).en_feu = true
+
+	_imprevus(Hasard.jamais())
+
+	assert_eq(_case(C, C).batiment, Case.AUCUN_BATIMENT)
+
+
+func test_le_feu_peut_gagner_les_4_voisins_du_batiment_brule() -> void:
+	_construire("temple", C, C)
+	_construire("ecole", C, C - 1) # en haut
+	_construire("ecole", C + 1, C) # à droite
+	_construire("ecole", C + 1, C + 1) # en diagonale : jamais touché
+	_case(C, C).en_feu = true
+
+	# Tirages de propagation : le haut (réussi), puis la droite (raté).
+	var imprevus := _imprevus(Hasard.tirages_fixes([0.24, 0.25]))
+
+	assert_eq(imprevus["nouveaux_feux"], [Vector2i(C, C - 1)] as Array[Vector2i])
+	assert_true(_case(C, C - 1).en_feu)
+	assert_false(_case(C + 1, C).en_feu)
+	assert_false(_case(C + 1, C + 1).en_feu)
+
+
+func test_en_jeu_on_a_un_mois_pour_poser_des_vigiles() -> void:
+	_construire("temple", C, C)
+
+	ReglesTemps.passer_un_mois(ville, Hasard.toujours())
+	assert_true(_case(C, C).en_feu)
+
+	_construire("vigiles", C + 1, C)
+	var rapport := ReglesTemps.passer_un_mois(ville, Hasard.jamais())
+
+	assert_eq(rapport["imprevus"]["feux_eteints"], [Vector2i(C, C)] as Array[Vector2i])
+	assert_eq(_case(C, C).batiment, "temple")
+
+
+func test_retour_apres_une_demolition_rend_aussi_le_feu() -> void:
+	_construire("temple", C, C)
+	_case(C, C).en_feu = true
+
+	ReglesVille.demolir(ville, C, C)
+	ReglesVille.annuler_la_derniere_action(ville)
+
+	assert_true(_case(C, C).en_feu)
+
+
+# ─── crue et fermes au bord de l'eau (REGLES.md, 11.2) ───
+
+func test_une_ferme_qui_touche_l_eau_produit_20_les_autres_15() -> void:
+	ville = _ville_avec_riviere()
+	_construire("ferme", 1, 5)
+	_construire("ferme", 2, 5)
+
+	assert_true(ReglesImprevus.au_bord_de_l_eau(ville, 1, 5))
+	assert_eq(ReglesImprevus.production_de_la_ferme(ville, 1, 5), 20)
+	assert_eq(ReglesImprevus.production_de_la_ferme(ville, 2, 5), 15)
+
+
+func test_la_crue_n_arrive_qu_au_mois_4() -> void:
+	ville = _ville_avec_riviere()
+	_construire("ferme", 1, 5)
+
+	# Un seul bâtiment : un tirage de feu (raté), puis aucun autre tirage.
+	assert_false(_imprevus(Hasard.tirages_fixes([0.99, 0.0]))["crue"])
+
+
+func test_au_mois_4_une_crue_inonde_les_fermes_au_bord_de_l_eau_seulement() -> void:
+	ville = _ville_avec_riviere()
+	_construire("ferme", 1, 5)
+	_construire("ferme", 3, 5)
+	ville.date = DateJeu.new(1, 4)
+
+	# Deux tirages de feu (ratés), puis la crue (réussie : 0,19 < 0,2).
+	var imprevus := _imprevus(Hasard.tirages_fixes([0.99, 0.99, 0.19]))
+
+	assert_true(imprevus["crue"])
+	assert_eq(imprevus["fermes_inondees"], [Vector2i(1, 5)] as Array[Vector2i])
+	assert_eq(ReglesImprevus.production_de_la_ferme(ville, 1, 5), 0)
+	assert_eq(ReglesImprevus.production_de_la_ferme(ville, 3, 5), 15)
+
+
+func test_une_ferme_inondee_ne_produit_rien_pendant_3_mois_puis_repart() -> void:
+	ville = _ville_avec_riviere()
+	_construire("ferme", 1, 5)
+	_construire("grenier", 5, 5)
+	ville.ble = 0
+	_case(1, 5).mois_d_inondation = 3
+
+	var productions := []
+	for i in 4:
+		productions.append(ReglesTemps.passer_un_mois(ville, Hasard.jamais())["ble_produit"])
+
+	assert_eq(productions, [0, 0, 0, 20])
+
+
+# ─── mauvaise récolte (REGLES.md, 11.3) ───
+
+func test_se_tire_au_mois_1_avec_15_pourcent_de_chance() -> void:
+	ville.date = DateJeu.new(2, 1)
+
+	assert_true(_imprevus(Hasard.tirages_fixes([0.14]))["mauvaise_recolte_annoncee"])
+	assert_true(ville.mauvaise_recolte)
+
+
+func test_une_bonne_annee_efface_la_mauvaise_recolte_de_l_annee_d_avant() -> void:
+	ville.date = DateJeu.new(2, 1)
+	ville.mauvaise_recolte = true
+
+	_imprevus(Hasard.tirages_fixes([0.15]))
+
+	assert_false(ville.mauvaise_recolte)
+
+
+func test_dure_toute_l_annee_pas_de_nouveau_tirage_les_autres_mois() -> void:
+	ville.mauvaise_recolte = true
+
+	_imprevus(Hasard.jamais())
+
+	assert_true(ville.mauvaise_recolte)
+
+
+func test_divise_la_production_par_2_arrondi_vers_le_bas() -> void:
+	ville = _ville_avec_riviere()
+	_construire("ferme", 1, 5)
+	_construire("ferme", 3, 5)
+	ville.mauvaise_recolte = true
+
+	assert_eq(ReglesImprevus.production_de_la_ferme(ville, 3, 5), 7)
+	assert_eq(ReglesImprevus.production_de_la_ferme(ville, 1, 5), 10)
+
+
+# ─── épidémie (REGLES.md, 11.4) ───
+
+## Un carré de 3 × 3 tentes : chacune a 8 voisines à 2 cases ou moins.
+func _poser_un_quartier(x0: int, y0: int) -> void:
+	for y in range(y0, y0 + 3):
+		for x in range(x0, x0 + 3):
+			_poser_une_tente(x, y)
+
+
+func test_un_quartier_est_dense_a_partir_de_8_voisines() -> void:
+	_poser_un_quartier(0, 0)
+
+	assert_true(ReglesImprevus.est_dans_un_quartier_dense(ville, 0, 0))
+
+	_case(2, 2).maison.niveau = "parcelle"
+
+	assert_false(ReglesImprevus.est_dans_un_quartier_dense(ville, 0, 0))
+
+
+func test_une_epidemie_vide_l_habitation_et_ses_voisines_sans_hygiene() -> void:
+	_poser_un_quartier(0, 0)
+	# Une tente à 2 cases du quartier, mais hors du rayon de l'épidémie
+	# de la première tente touchée (0, 0) : elle est à 4 cases.
+	_poser_une_tente(4, 0)
+
+	# 10 tirages de feu (ratés), puis l'épidémie sur la tente (0, 0).
+	var tirages := []
+	for i in 10:
+		tirages.append(0.99)
+	tirages.append(0.01)
+	var imprevus := _imprevus(Hasard.tirages_fixes(tirages))
+
+	assert_eq(imprevus["epidemie"].size(), 9)
+	assert_eq(_case(4, 0).maison.niveau, "tente")
+	assert_eq(ReglesMaisons.population(ville), 5)
+
+
+func test_l_hygiene_protege_pas_d_epidemie_pres_de_thermes() -> void:
+	_poser_un_quartier(0, 0)
+	_construire("thermes", 3, 3)
+
+	assert_eq(_imprevus(Hasard.toujours())["epidemie"].size(), 0)
+
+
+# ─── effondrement (REGLES.md, 11.5) ───
+
+func test_un_batiment_est_vieux_au_dela_de_60_mois() -> void:
+	_construire("temple", C, C)
+	var temple := _case(C, C)
+
+	temple.age = 60
+	assert_false(ReglesImprevus.est_vieux(temple))
+
+	temple.age = 61
+	assert_true(ReglesImprevus.est_vieux(temple))
+
+
+func test_jeune_et_sans_dette_aucun_risque_vieux_2_pourcent() -> void:
+	_construire("temple", C, C)
+	var temple := _case(C, C)
+
+	assert_eq(ReglesImprevus.chance_d_effondrement(ville, temple), 0.0)
+
+	temple.age = 61
+	assert_eq(ReglesImprevus.chance_d_effondrement(ville, temple), 0.02)
+
+
+func test_en_dette_2_pourcent_pour_un_jeune_4_pourcent_pour_un_vieux() -> void:
+	_construire("temple", C, C)
+	var temple := _case(C, C)
+	ville.tresor = -1
+
+	assert_eq(ReglesImprevus.chance_d_effondrement(ville, temple), 0.02)
+
+	temple.age = 61
+	assert_eq(ReglesImprevus.chance_d_effondrement(ville, temple), 0.04)
+
+
+func test_les_routes_et_les_habitations_ne_s_effondrent_jamais() -> void:
+	_construire("route", 0, 0)
+	_poser_une_tente(1, 0)
+	ville.tresor = -1
+	_case(0, 0).age = 100
+	_case(1, 0).age = 100
+
+	assert_eq(ReglesImprevus.chance_d_effondrement(ville, _case(0, 0)), 0.0)
+	assert_eq(ReglesImprevus.chance_d_effondrement(ville, _case(1, 0)), 0.0)
+
+
+func test_un_effondrement_detruit_le_batiment() -> void:
+	_construire("temple", C, C)
+	_case(C, C).age = 61
+
+	# Le tirage de feu (raté), puis l'effondrement (réussi).
+	var imprevus := _imprevus(Hasard.tirages_fixes([0.99, 0.01]))
+
+	assert_eq_deep(imprevus["effondrements"], [{"x": C, "y": C, "batiment": "temple"}])
+	assert_eq(_case(C, C).batiment, Case.AUCUN_BATIMENT)
+
+
+# ─── vieillissement ───
+
+func test_chaque_mois_les_batiments_prennent_1_mois_et_les_inondations_reculent() -> void:
+	_construire("ferme", C, C)
+	_case(C, C).mois_d_inondation = 2
+
+	ReglesImprevus.vieillir_la_ville(ville)
+
+	assert_eq(_case(C, C).age, 1)
+	assert_eq(_case(C, C).mois_d_inondation, 1)
+
+
+func test_un_batiment_neuf_a_0_mois_et_vieillit_avec_le_temps() -> void:
+	_construire("temple", C, C)
+	assert_eq(_case(C, C).age, 0)
+
+	for i in 12:
+		ReglesTemps.passer_un_mois(ville, Hasard.jamais())
+
+	assert_eq(_case(C, C).age, 12)
+
+
+func test_reconstruire_remet_l_age_a_0() -> void:
+	_construire("temple", C, C)
+	_case(C, C).age = 70
+
+	ReglesVille.demolir(ville, C, C)
+	_construire("temple", C, C)
+
+	assert_eq(_case(C, C).age, 0)

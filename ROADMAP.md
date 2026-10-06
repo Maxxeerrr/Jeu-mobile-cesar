@@ -28,8 +28,11 @@
 - **Écart avec le TypeScript :** case vide = `""` au lieu de `null` ; hors carte → `push_error` + `null` au lieu d'une erreur levée ; test « coordonnées non entières » retiré (impossible en GDScript typé).
 ### [x] M3 — Rayons d'influence + évolution des maisons (S4, S5) — Opus / élevé
 - **Fait :** `ReglesRayons`, `ReglesMaisons` (évolution, population, diagnostic) ; tests `rayons` et `maisons` recopiés (test « case décimale » retiré, impossible en GDScript typé).
-### [ ] M4 — Temps, impôts, blé ; 12 mois identiques au TypeScript (S6) — Opus / élevé
-### [ ] M5 — Dépenses, famine, révolte ; 24 mois identiques (S10.1) — Opus / élevé
+### [x] M4 — Temps, impôts, blé ; 12 mois identiques au TypeScript (S6) — Opus / élevé
+### [x] M5 — Dépenses, famine, révolte ; 24 mois identiques (S10.1) — Opus / élevé
+- **Fait (M4 + M5 ensemble, car le passage du mois a besoin de tout) :** `Hasard`, `ReglesDepenses`, `ReglesMecontentement`, `ReglesImprevus` (S10.2, ajoutée car déjà faite en TypeScript), `ReglesTemps` ; tests `hasard`, `depenses`, `temps`, `mecontentement`, `imprevus`, `rapidite` recopiés.
+- **Parité :** `tests/test_parite_typescript.gd` joue 24 mois (crue, feux, épidémies, 3 taux d'impôt) : chiffres identiques au TypeScript, mois par mois.
+- **Rapidité :** 65 ms par mois sur PC pour 590 habitants (calcul des rayons et des quartiers limité aux cases proches, même résultat).
 ### [ ] M6 — Afficher la carte (sprites) et faire tourner le temps (S7) — Sonnet / élevé
 ### [ ] M7 — Caméra : glisser, pincer, molette, limites (S8) — Sonnet / élevé
 ### [ ] M8 — Poser un bâtiment au doigt (S9) — Opus / élevé

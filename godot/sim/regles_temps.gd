@@ -1,0 +1,139 @@
+class_name ReglesTemps
+extends RefCounted
+## Le temps qui passe : un mois de la ville (traduction de src/sim/temps.ts).
+
+
+## Ce que les fermes produisent en un mois : plus au bord de l'eau, rien
+## pendant une inondation, moitié moins une année de mauvaise récolte.
+static func production_du_mois(ville: Ville) -> int:
+	return ReglesImprevus.production_des_fermes(ville)
+
+
+## Ce que mangent en un mois un nombre donné d'habitants.
+static func consommation_pour(habitants: int) -> int:
+	# 1 unité pour 10 habitants : 25 habitants mangent 3 unités, pas 2,5.
+	# (Piège GDScript : 25 / 10 vaudrait 2 entre entiers, d'où le float.)
+	return ceili(habitants / float(DonneesEconomie.HABITANTS_NOURRIS_PAR_UNITE))
+
+
+## Ce que la ville mange en un mois, d'après sa population.
+static func consommation_du_mois(ville: Ville) -> int:
+	return consommation_pour(ReglesMaisons.population(ville))
+
+
+## Fait passer **un mois** à la ville, dans l'ordre de REGLES.md (sections 5,
+## 10 et 11) :
+##
+## 0. les imprévus arrivent (feux, crue, mauvaise récolte, épidémie,
+##    effondrement) — tout le hasard passe par `hasard` ;
+## 1. les fermes récoltent, et le blé entre au grenier (le surplus est perdu) ;
+## 2. les marchés distribuent s'il reste du blé — jugé **maintenant**, juste
+##    après la récolte ;
+## 3. les habitants mangent ; s'il en manque, c'est un mois de famine, et une
+##    famine trop longue fait abandonner des habitations ;
+## 4. l'impôt rentre, au taux choisi — sauf si le mécontentement était déjà
+##    au seuil de refus en début de mois ;
+## 5. l'entretien des bâtiments se paie, puis le tribut s'il tombe ce mois-ci
+##    (le trésor peut passer sous zéro) ;
+## 6. le mécontentement bouge ; à 100, c'est l'émeute ;
+## 7. les habitations évoluent, en sachant si les marchés ont distribué ;
+## 8. les bâtiments vieillissent, la date avance, et on compte les mois de dette.
+##
+## Conséquence voulue : la ville qui mange ses dernières unités ce mois-ci a
+## quand même été nourrie ce mois-ci. La famine ne frappe que le mois suivant.
+##
+## Renvoie le rapport du mois (un dictionnaire) : population, ble_produit,
+## ble_stocke, ble_perdu, nourriture_distribuee, ble_consomme, ble_manquant,
+## impots, impot_refuse, entretien, tribut, tribut_impaye, famine,
+## habitations_abandonnees, mecontentement, emeute, mois_de_dette, defaite,
+## imprevus.
+static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
+	var imprevus := ReglesImprevus.subir_les_imprevus(ville, hasard)
+	var habitants := ReglesMaisons.population(ville)
+
+	var ble_produit := production_du_mois(ville)
+	var place := maxi(0, ReglesVille.capacite_de_stockage(ville) - ville.ble)
+	var ble_stocke := mini(ble_produit, place)
+
+	ville.ble += ble_stocke
+
+	var nourriture_distribuee := ville.ble > 0
+
+	# On repart du même nombre d'habitants que l'impôt : le rapport du mois
+	# serait incohérent si les deux comptaient la ville à deux moments.
+	var voulu := consommation_pour(habitants)
+	var ble_consomme := mini(voulu, ville.ble)
+
+	ville.ble -= ble_consomme
+
+	var ble_manquant := voulu - ble_consomme
+	var famine := ble_manquant > 0
+	var habitations_abandonnees := ReglesMecontentement.compter_la_famine(ville, famine)
+
+	var impot_refuse := ReglesMecontentement.refus_de_l_impot(ville)
+	var impots := 0 if impot_refuse else ReglesDepenses.impot_pour(habitants, ville.taux_d_impot)
+
+	ville.tresor += impots
+
+	var entretien := ReglesDepenses.entretien_du_mois(ville)
+
+	ville.tresor -= entretien
+
+	# Le tribut compte les habitants au moment de l'échéance, donc après les
+	# abandons de la famine.
+	var tribut := ReglesDepenses.tribut_prevu(ville) if ReglesDepenses.est_le_mois_du_tribut(ville.date) else 0
+	var tribut_impaye := tribut > 0 and ville.tresor < tribut
+
+	ville.tresor -= tribut
+
+	ReglesMecontentement.mettre_a_jour_le_mecontentement(ville, {"famine": famine, "tribut_impaye": tribut_impaye})
+
+	var emeute := ReglesMecontentement.declencher_l_emeute(ville)
+
+	ReglesMaisons.faire_evoluer_les_maisons(ville, nourriture_distribuee)
+	ReglesImprevus.vieillir_la_ville(ville)
+	avancer_la_date(ville)
+
+	ville.mois_de_dette = ville.mois_de_dette + 1 if ville.tresor < 0 else 0
+
+	return {
+		"population": habitants,
+		"ble_produit": ble_produit,
+		"ble_stocke": ble_stocke,
+		"ble_perdu": ble_produit - ble_stocke,
+		"nourriture_distribuee": nourriture_distribuee,
+		"ble_consomme": ble_consomme,
+		"ble_manquant": ble_manquant,
+		"impots": impots,
+		"impot_refuse": impot_refuse,
+		"entretien": entretien,
+		"tribut": tribut,
+		"tribut_impaye": tribut_impaye,
+		"famine": famine,
+		"habitations_abandonnees": habitations_abandonnees,
+		"mecontentement": ville.mecontentement,
+		"emeute": emeute,
+		"mois_de_dette": ville.mois_de_dette,
+		"defaite": est_vaincue_par_la_dette(ville),
+		"imprevus": imprevus,
+	}
+
+
+## Trop de mois d'affilée avec un trésor négatif : la partie est perdue.
+static func est_vaincue_par_la_dette(ville: Ville) -> bool:
+	return ville.mois_de_dette >= DonneesEconomie.MOIS_DE_DETTE_AVANT_DEFAITE
+
+
+## Avance la date d'un mois, en changeant d'année après le douzième.
+static func avancer_la_date(ville: Ville) -> void:
+	if ville.date.mois < DonneesTemps.MOIS_PAR_AN:
+		ville.date.mois += 1
+		return
+
+	ville.date.mois = 1
+	ville.date.an += 1
+
+
+## Le nombre de mois écoulés depuis une date.
+static func mois_ecoules(ville: Ville, depuis: DateJeu) -> int:
+	return (ville.date.an - depuis.an) * DonneesTemps.MOIS_PAR_AN + (ville.date.mois - depuis.mois)

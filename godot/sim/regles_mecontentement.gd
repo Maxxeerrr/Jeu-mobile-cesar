@@ -1,0 +1,149 @@
+class_name ReglesMecontentement
+extends RefCounted
+## Famine, mécontentement et révolte (REGLES.md, sections 10.5 à 10.7)
+## — traduction de src/sim/mecontentement.ts.
+##
+## Les « causes du mois » sont un dictionnaire { "famine": bool, "tribut_impaye": bool } :
+## ce qui s'est passé ce mois-ci et que la ville ne peut pas deviner seule.
+##
+## Un « bâtiment détruit » est un dictionnaire { "x", "y", "batiment" }.
+
+
+## Les habitations où vit quelqu'un : de la tente au palais.
+static func habitations_occupees(ville: Ville) -> Array[Dictionary]:
+	var occupees: Array[Dictionary] = []
+	for m in ReglesMaisons.maisons_de_la_ville(ville):
+		if (m["etat"] as EtatMaison).niveau != DonneesMaisons.NIVEAU_LE_PLUS_BAS:
+			occupees.append(m)
+	return occupees
+
+
+## Compte un mois de famine (ou remet le compteur à zéro), et fait abandonner
+## des habitations au-delà des mois tolérés.
+##
+## Les habitations abandonnées sont prises dans l'ordre de lecture de la carte
+## (de haut en bas, de gauche à droite) : aucun hasard.
+##
+## Renvoie le nombre d'habitations abandonnées.
+static func compter_la_famine(ville: Ville, famine: bool) -> int:
+	if not famine:
+		ville.mois_de_famine = 0
+		return 0
+
+	ville.mois_de_famine += 1
+
+	if ville.mois_de_famine <= DonneesEconomie.MOIS_DE_FAMINE_TOLERES:
+		return 0
+
+	var occupees := habitations_occupees(ville)
+
+	if occupees.is_empty():
+		return 0
+
+	var nombre := mini(
+		occupees.size(),
+		maxi(
+			DonneesEconomie.HABITATIONS_ABANDONNEES_AU_MINIMUM,
+			ceili(occupees.size() * DonneesEconomie.PART_DES_HABITATIONS_ABANDONNEES),
+		),
+	)
+
+	for m in occupees.slice(0, nombre):
+		var etat: EtatMaison = m["etat"]
+		etat.niveau = DonneesMaisons.NIVEAU_LE_PLUS_BAS
+		etat.mois_de_patience = 0
+
+	return nombre
+
+
+## Les habitations occupées qu'aucun bâtiment n'approvisionne en eau.
+static func habitations_sans_eau(ville: Ville) -> int:
+	var nombre := 0
+	for m in habitations_occupees(ville):
+		if not ReglesRayons.services_qui_couvrent(ville, m["x"], m["y"])["eau"]:
+			nombre += 1
+	return nombre
+
+
+## Garde la jauge entre 0 et 100.
+static func _borner(valeur: int) -> int:
+	return clampi(valeur, DonneesEconomie.MECONTENTEMENT_MINIMUM, DonneesEconomie.MECONTENTEMENT_MAXIMUM)
+
+
+## De combien la jauge bouge ce mois-ci : on additionne toutes les causes.
+## Si aucune cause ne l'a fait monter, la ville se calme un peu.
+static func variation_du_mecontentement(ville: Ville, causes: Dictionary) -> int:
+	var du_taux: int = DonneesEconomie.MECONTENTEMENT_DU_TAUX[ville.taux_d_impot]
+	var hausses: Array[int] = [
+		DonneesEconomie.MECONTENTEMENT_FAMINE if causes["famine"] else 0,
+		maxi(0, du_taux),
+		DonneesEconomie.MECONTENTEMENT_TRESOR_NEGATIF if ville.tresor < 0 else 0,
+		mini(
+			DonneesEconomie.MECONTENTEMENT_SANS_EAU_AU_PLUS,
+			habitations_sans_eau(ville) * DonneesEconomie.MECONTENTEMENT_PAR_HABITATION_SANS_EAU,
+		),
+		DonneesEconomie.MECONTENTEMENT_TRIBUT_IMPAYE if causes["tribut_impaye"] else 0,
+	]
+	var total_des_hausses := 0
+	for hausse in hausses:
+		total_des_hausses += hausse
+	var baisse_du_taux := mini(0, du_taux)
+
+	return total_des_hausses + baisse_du_taux + (0 if total_des_hausses > 0 else DonneesEconomie.MECONTENTEMENT_CALME)
+
+
+## Met la jauge à jour pour le mois écoulé.
+static func mettre_a_jour_le_mecontentement(ville: Ville, causes: Dictionary) -> void:
+	ville.mecontentement = _borner(ville.mecontentement + variation_du_mecontentement(ville, causes))
+
+
+## À partir de 80, les habitants refusent de payer l'impôt.
+static func refus_de_l_impot(ville: Ville) -> bool:
+	return ville.mecontentement >= DonneesEconomie.SEUIL_DE_REFUS_DE_L_IMPOT
+
+
+## Les bâtiments que viserait une émeute : les plus chers, hors routes et
+## habitations. À prix égal, le premier dans l'ordre de lecture de la carte.
+static func cibles_de_l_emeute(ville: Ville) -> Array[Dictionary]:
+	var largeur := ville.carte.largeur
+	var cibles: Array[Dictionary] = []
+
+	for index in ville.carte.cases.size():
+		var batiment := ville.carte.cases[index].batiment
+		if batiment != Case.AUCUN_BATIMENT \
+				and batiment != DonneesBatiments.BATIMENT_ROUTE \
+				and batiment != DonneesMaisons.BATIMENT_HABITATION:
+			@warning_ignore("integer_division")
+			var y: int = index / largeur
+			cibles.append({"x": index % largeur, "y": y, "batiment": batiment, "_ordre": index})
+
+	# Piège GDScript : sort_custom ne garde pas forcément l'ordre des égalités.
+	# On départage donc explicitement par l'ordre de lecture.
+	cibles.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var cout_a: int = DonneesBatiments.BATIMENTS[a["batiment"]]["cout"]
+		var cout_b: int = DonneesBatiments.BATIMENTS[b["batiment"]]["cout"]
+		if cout_a != cout_b:
+			return cout_a > cout_b
+		return a["_ordre"] < b["_ordre"]
+	)
+
+	var retenues: Array[Dictionary] = []
+	for cible in cibles.slice(0, DonneesEconomie.BATIMENTS_DETRUITS_PAR_EMEUTE):
+		retenues.append({"x": cible["x"], "y": cible["y"], "batiment": cible["batiment"]})
+	return retenues
+
+
+## Si la jauge est à 100 : émeute. Les bâtiments les plus chers sont rasés et
+## la jauge retombe. Renvoie ce qui a été détruit (rien s'il n'y a pas d'émeute).
+static func declencher_l_emeute(ville: Ville) -> Array[Dictionary]:
+	if ville.mecontentement < DonneesEconomie.SEUIL_D_EMEUTE:
+		return []
+
+	var cibles := cibles_de_l_emeute(ville)
+
+	for cible in cibles:
+		ReglesVille.raser(ville, cible["x"], cible["y"])
+
+	ville.mecontentement = DonneesEconomie.MECONTENTEMENT_APRES_EMEUTE
+
+	return cibles

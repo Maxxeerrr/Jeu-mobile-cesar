@@ -64,29 +64,45 @@ static func services_qui_couvrent(ville: Ville, x: int, y: int, approvisionnemen
 		return couverture
 
 	var marches_approvisionnes := _approvisionnement(ville, approvisionnement)
-	var largeur := ville.carte.largeur
+	var carte := ville.carte
 
-	for index in ville.carte.cases.size():
-		var batiment := ville.carte.cases[index].batiment
+	# Pour aller vite, on ne regarde que les cases assez proches pour qu'un
+	# bâtiment puisse y porter : au-delà du plus grand rayon du jeu, aucun
+	# bâtiment n'atteint (x, y). Le résultat est le même qu'en parcourant
+	# toute la carte, mais GDScript est plus lent que JavaScript.
+	var portee := plus_grand_rayon()
 
-		if batiment == Case.AUCUN_BATIMENT:
-			continue
+	for yb in range(maxi(0, y - portee), mini(carte.hauteur, y + portee + 1)):
+		for xb in range(maxi(0, x - portee), mini(carte.largeur, x + portee + 1)):
+			var batiment := carte.cases[yb * carte.largeur + xb].batiment
 
-		var definition: Dictionary = DonneesBatiments.BATIMENTS[batiment]
-		var service: Variant = definition["service"]
-		var rayon: Variant = definition["rayon"]
+			if batiment == Case.AUCUN_BATIMENT:
+				continue
 
-		if service == null or rayon == null or couverture[service]:
-			continue
+			var definition: Dictionary = DonneesBatiments.BATIMENTS[batiment]
+			var service: Variant = definition["service"]
+			var rayon: Variant = definition["rayon"]
 
-		@warning_ignore("integer_division")
-		var yb: int = index / largeur
-		var xb: int = index % largeur
+			if service == null or rayon == null or couverture[service]:
+				continue
 
-		if est_dans_le_rayon(xb, yb, x, y, rayon) and _le_service_est_approvisionne(service, marches_approvisionnes):
-			couverture[service] = true
+			if est_dans_le_rayon(xb, yb, x, y, rayon) and _le_service_est_approvisionne(service, marches_approvisionnes):
+				couverture[service] = true
 
 	return couverture
+
+
+static var _plus_grand_rayon: int = -1
+
+
+## Le plus grand rayon d'influence parmi tous les bâtiments (calculé une fois).
+static func plus_grand_rayon() -> int:
+	if _plus_grand_rayon < 0:
+		_plus_grand_rayon = 0
+		for definition in DonneesBatiments.BATIMENTS.values():
+			if definition["rayon"] != null:
+				_plus_grand_rayon = maxi(_plus_grand_rayon, definition["rayon"])
+	return _plus_grand_rayon
 
 
 ## Dit si la case (x, y) reçoit ce service.

@@ -1,0 +1,343 @@
+class_name ReglesImprevus
+extends RefCounted
+## Les imprévus (REGLES.md, section 11) : incendies, crue, mauvaise récolte,
+## épidémie, effondrement. Ils arrivent **au début du mois**, avant la récolte.
+## Traduction de src/sim/imprevus.ts.
+##
+## Une « position » est un Vector2i(x, y).
+## Un « bâtiment perdu » est un dictionnaire { "x", "y", "batiment" }.
+##
+## Attention à l'ordre des tirages : chaque appel à `Hasard.arrive` consomme un
+## tirage. L'ordre est exactement celui du TypeScript (ordre de lecture de la
+## carte, et mêmes raccourcis dans les conditions), sinon les parties ne
+## seraient plus reproductibles.
+
+const QUATRE_COTES: Array[Vector2i] = [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]
+
+
+## La position de la case n° `index`, dans l'ordre de lecture.
+static func _position(ville: Ville, index: int) -> Vector2i:
+	@warning_ignore("integer_division")
+	return Vector2i(index % ville.carte.largeur, index / ville.carte.largeur)
+
+
+# ─── 11.1 Incendies ───
+
+## Peut-il brûler ? Tout bâtiment, sauf les routes et les parcelles vides.
+static func peut_bruler(case_visee: Case) -> bool:
+	if case_visee.batiment == Case.AUCUN_BATIMENT or case_visee.batiment == DonneesBatiments.BATIMENT_ROUTE:
+		return false
+
+	return case_visee.maison == null or case_visee.maison.niveau != DonneesMaisons.NIVEAU_LE_PLUS_BAS
+
+
+## La case est-elle à quelques cases d'une case d'eau (la rivière) ?
+static func pres_de_la_riviere(ville: Ville, x: int, y: int) -> bool:
+	var d := DonneesImprevus.DISTANCE_DE_LA_RIVIERE_QUI_PROTEGE
+
+	for vy in range(y - d, y + d + 1):
+		for vx in range(x - d, x + d + 1):
+			if ReglesCarte.est_dans_la_carte(ville.carte, vx, vy) \
+					and ReglesCarte.lire_case(ville.carte, vx, vy).terrain == DonneesCarte.TERRAIN_EAU:
+				return true
+
+	return false
+
+
+## Protégé par l'eau : dans le rayon d'un point d'eau, ou près de la rivière.
+static func protege_par_l_eau(ville: Ville, x: int, y: int) -> bool:
+	return pres_de_la_riviere(ville, x, y) or ReglesRayons.services_qui_couvrent(ville, x, y)["eau"]
+
+
+## La chance que ce bâtiment prenne feu ce mois-ci.
+static func chance_de_feu(ville: Ville, x: int, y: int) -> float:
+	if protege_par_l_eau(ville, x, y):
+		return DonneesImprevus.CHANCE_DE_FEU / DonneesImprevus.DIVISEUR_DE_FEU_PRES_DE_L_EAU
+	return DonneesImprevus.CHANCE_DE_FEU
+
+
+## Un poste de vigiles couvre-t-il la case de son rayon ?
+static func protege_par_les_vigiles(ville: Ville, x: int, y: int) -> bool:
+	var rayon_vigiles: Variant = DonneesBatiments.BATIMENTS[DonneesBatiments.BATIMENT_VIGILES]["rayon"]
+	var rayon: int = 0 if rayon_vigiles == null else rayon_vigiles
+
+	for index in ville.carte.cases.size():
+		if ville.carte.cases[index].batiment == DonneesBatiments.BATIMENT_VIGILES:
+			var p := _position(ville, index)
+			if ReglesRayons.est_dans_le_rayon(p.x, p.y, x, y, rayon):
+				return true
+
+	return false
+
+
+## Les feux du mois dernier : éteints si des vigiles sont à portée, sinon le
+## bâtiment brûle, et le feu peut gagner ses 4 voisins.
+## Remplit `nouveaux_feux` ; renvoie { feux_eteints, batiments_brules }.
+static func _regler_les_feux(ville: Ville, hasard: Callable, nouveaux_feux: Array[Vector2i]) -> Dictionary:
+	var feux_eteints: Array[Vector2i] = []
+	var batiments_brules: Array[Dictionary] = []
+	var en_feu: Array[int] = []
+
+	for index in ville.carte.cases.size():
+		if ville.carte.cases[index].en_feu:
+			en_feu.append(index)
+
+	for index in en_feu:
+		var p := _position(ville, index)
+		var case_en_feu := ville.carte.cases[index]
+
+		if protege_par_les_vigiles(ville, p.x, p.y):
+			case_en_feu.en_feu = false
+			feux_eteints.append(p)
+			continue
+
+		batiments_brules.append({"x": p.x, "y": p.y, "batiment": case_en_feu.batiment})
+		ReglesVille.raser(ville, p.x, p.y)
+
+		for d in QUATRE_COTES:
+			var vx := p.x + d.x
+			var vy := p.y + d.y
+
+			if not ReglesCarte.est_dans_la_carte(ville.carte, vx, vy):
+				continue
+
+			var voisine := ReglesCarte.lire_case(ville.carte, vx, vy)
+
+			if peut_bruler(voisine) and not voisine.en_feu \
+					and Hasard.arrive(hasard, DonneesImprevus.CHANCE_DE_PROPAGATION):
+				voisine.en_feu = true
+				nouveaux_feux.append(Vector2i(vx, vy))
+
+	return {"feux_eteints": feux_eteints, "batiments_brules": batiments_brules}
+
+
+## Les nouveaux départs de feu du mois.
+static func _allumer_de_nouveaux_feux(ville: Ville, hasard: Callable, nouveaux_feux: Array[Vector2i]) -> void:
+	for index in ville.carte.cases.size():
+		var c := ville.carte.cases[index]
+		if not peut_bruler(c) or c.en_feu:
+			continue
+		var p := _position(ville, index)
+		if Hasard.arrive(hasard, chance_de_feu(ville, p.x, p.y)):
+			c.en_feu = true
+			nouveaux_feux.append(p)
+
+
+# ─── 11.2 Crue et production des fermes ───
+
+## La ferme touche-t-elle l'eau par l'un de ses 4 côtés ?
+static func au_bord_de_l_eau(ville: Ville, x: int, y: int) -> bool:
+	for d in QUATRE_COTES:
+		var vx := x + d.x
+		var vy := y + d.y
+		if ReglesCarte.est_dans_la_carte(ville.carte, vx, vy) \
+				and ReglesCarte.lire_case(ville.carte, vx, vy).terrain == DonneesCarte.TERRAIN_EAU:
+			return true
+	return false
+
+
+## Ce que produit la ferme en (x, y) ce mois-ci.
+static func production_de_la_ferme(ville: Ville, x: int, y: int) -> int:
+	var ferme := ReglesCarte.lire_case(ville.carte, x, y)
+
+	if ferme.mois_d_inondation > 0:
+		return 0
+
+	var production := DonneesImprevus.PRODUCTION_DUNE_FERME_AU_BORD_DE_L_EAU if au_bord_de_l_eau(ville, x, y) \
+			else DonneesEconomie.PRODUCTION_DUNE_FERME
+
+	if ville.mauvaise_recolte:
+		return floori(production / float(DonneesImprevus.DIVISEUR_DE_MAUVAISE_RECOLTE))
+	return production
+
+
+## Ce que toutes les fermes de la ville produisent ce mois-ci.
+static func production_des_fermes(ville: Ville) -> int:
+	var total := 0
+	for index in ville.carte.cases.size():
+		if ville.carte.cases[index].batiment == DonneesBatiments.BATIMENT_FERME:
+			var p := _position(ville, index)
+			total += production_de_la_ferme(ville, p.x, p.y)
+	return total
+
+
+## La crue, au mois 4 avec un tirage réussi. Renvoie les fermes inondées,
+## ou null s'il n'y a pas de crue.
+static func _peut_etre_la_crue(ville: Ville, hasard: Callable) -> Variant:
+	if ville.date.mois != DonneesImprevus.MOIS_DE_LA_CRUE \
+			or not Hasard.arrive(hasard, DonneesImprevus.CHANCE_DE_CRUE):
+		return null
+
+	var inondees: Array[Vector2i] = []
+
+	for index in ville.carte.cases.size():
+		var c := ville.carte.cases[index]
+		var p := _position(ville, index)
+		if c.batiment == DonneesBatiments.BATIMENT_FERME and au_bord_de_l_eau(ville, p.x, p.y):
+			inondees.append(p)
+
+	for p in inondees:
+		ReglesCarte.lire_case(ville.carte, p.x, p.y).mois_d_inondation = DonneesImprevus.MOIS_D_INONDATION
+
+	return inondees
+
+
+# ─── 11.3 Mauvaise récolte ───
+
+## Au début de chaque année, on tire au sort la récolte de l'année.
+static func _tirer_la_recolte_de_l_annee(ville: Ville, hasard: Callable) -> bool:
+	if ville.date.mois != DonneesImprevus.MOIS_DE_LA_MAUVAISE_RECOLTE:
+		return false
+
+	ville.mauvaise_recolte = Hasard.arrive(hasard, DonneesImprevus.CHANCE_DE_MAUVAISE_RECOLTE)
+
+	return ville.mauvaise_recolte
+
+
+# ─── 11.4 Épidémie ───
+
+static func _sans_hygiene(ville: Ville, m: Dictionary) -> bool:
+	return not ReglesRayons.services_qui_couvrent(ville, m["x"], m["y"])["hygiene"]
+
+
+## Les autres habitations occupées à 2 cases ou moins.
+## (Pour aller vite, on ne parcourt que le carré autour de la case, dans
+## l'ordre de lecture : même résultat, dans le même ordre, que de parcourir
+## toutes les habitations de la ville.)
+static func _voisines_occupees(ville: Ville, cx: int, cy: int) -> Array[Dictionary]:
+	var voisines: Array[Dictionary] = []
+	var d := DonneesImprevus.DISTANCE_DU_QUARTIER
+
+	for y in range(cy - d, cy + d + 1):
+		for x in range(cx - d, cx + d + 1):
+			if (x == cx and y == cy) or not ReglesCarte.est_dans_la_carte(ville.carte, x, y):
+				continue
+			var etat := ReglesCarte.lire_case(ville.carte, x, y).maison
+			if etat != null and etat.niveau != DonneesMaisons.NIVEAU_LE_PLUS_BAS:
+				voisines.append({"x": x, "y": y, "etat": etat})
+
+	return voisines
+
+
+## L'habitation est-elle dans un quartier dense ?
+static func est_dans_un_quartier_dense(ville: Ville, x: int, y: int) -> bool:
+	return _voisines_occupees(ville, x, y).size() >= DonneesImprevus.VOISINES_POUR_UN_QUARTIER_DENSE
+
+
+static func _propager_les_epidemies(ville: Ville, hasard: Callable) -> Array[Vector2i]:
+	var abandonnees: Array[Vector2i] = []
+
+	for maison in ReglesMecontentement.habitations_occupees(ville):
+		var etat: EtatMaison = maison["etat"]
+
+		# Déjà vidée par une épidémie plus haut sur la carte, ce mois-ci.
+		if etat.niveau == DonneesMaisons.NIVEAU_LE_PLUS_BAS:
+			continue
+
+		if not _sans_hygiene(ville, maison) \
+				or not est_dans_un_quartier_dense(ville, maison["x"], maison["y"]) \
+				or not Hasard.arrive(hasard, DonneesImprevus.CHANCE_D_EPIDEMIE):
+			continue
+
+		var touchees: Array[Dictionary] = [maison]
+		touchees.append_array(_voisines_occupees(ville, maison["x"], maison["y"]))
+
+		for m in touchees:
+			if not _sans_hygiene(ville, m):
+				continue
+			var etat_touche: EtatMaison = m["etat"]
+			etat_touche.niveau = DonneesMaisons.NIVEAU_LE_PLUS_BAS
+			etat_touche.mois_de_patience = 0
+			abandonnees.append(Vector2i(m["x"], m["y"]))
+
+	return abandonnees
+
+
+# ─── 11.5 Effondrement ───
+
+## Routes et habitations ne s'effondrent pas.
+static func _peut_s_effondrer(case_visee: Case) -> bool:
+	return case_visee.batiment != Case.AUCUN_BATIMENT \
+			and case_visee.batiment != DonneesBatiments.BATIMENT_ROUTE \
+			and case_visee.maison == null
+
+
+## Le bâtiment a-t-il dépassé sa durée de vie ?
+static func est_vieux(case_visee: Case) -> bool:
+	return case_visee.age > DonneesImprevus.DUREE_DE_VIE_EN_MOIS
+
+
+## La chance que ce bâtiment s'effondre ce mois-ci.
+static func chance_d_effondrement(ville: Ville, case_visee: Case) -> float:
+	if not _peut_s_effondrer(case_visee):
+		return 0.0
+
+	var en_dette := ville.tresor < 0
+
+	if est_vieux(case_visee):
+		if en_dette:
+			return DonneesImprevus.CHANCE_D_EFFONDREMENT_VIEUX * DonneesImprevus.MULTIPLICATEUR_D_EFFONDREMENT_EN_DETTE
+		return DonneesImprevus.CHANCE_D_EFFONDREMENT_VIEUX
+
+	return DonneesImprevus.CHANCE_D_EFFONDREMENT_JEUNE_EN_DETTE if en_dette else 0.0
+
+
+static func _effondrer_les_batiments(ville: Ville, hasard: Callable) -> Array[Dictionary]:
+	var effondres: Array[Dictionary] = []
+
+	for index in ville.carte.cases.size():
+		var c := ville.carte.cases[index]
+		if Hasard.arrive(hasard, chance_d_effondrement(ville, c)):
+			var p := _position(ville, index)
+			effondres.append({"x": p.x, "y": p.y, "batiment": c.batiment})
+			ReglesVille.raser(ville, p.x, p.y)
+
+	return effondres
+
+
+# ─── Le tout, au début du mois ───
+
+## Fait arriver les imprévus du début de mois, dans l'ordre de REGLES.md
+## (section 11.6) : les feux en cours, les nouveaux feux, la crue, la
+## mauvaise récolte, l'épidémie, puis l'effondrement.
+##
+## Renvoie ce que les imprévus ont fait, pour l'expliquer au joueur :
+## - feux_eteints : feux éteints par un poste de vigiles ;
+## - batiments_brules : bâtiments détruits par le feu ;
+## - nouveaux_feux : bâtiments qui viennent de prendre feu (propagation comprise) ;
+## - crue, fermes_inondees ;
+## - mauvaise_recolte_annoncee ;
+## - epidemie : habitations abandonnées à cause d'une épidémie ;
+## - effondrements.
+static func subir_les_imprevus(ville: Ville, hasard: Callable) -> Dictionary:
+	var nouveaux_feux: Array[Vector2i] = []
+	var feux := _regler_les_feux(ville, hasard, nouveaux_feux)
+
+	_allumer_de_nouveaux_feux(ville, hasard, nouveaux_feux)
+
+	var fermes_inondees: Variant = _peut_etre_la_crue(ville, hasard)
+	var mauvaise_recolte_annoncee := _tirer_la_recolte_de_l_annee(ville, hasard)
+	var epidemie := _propager_les_epidemies(ville, hasard)
+	var effondrements := _effondrer_les_batiments(ville, hasard)
+	var aucune_ferme: Array[Vector2i] = []
+
+	return {
+		"feux_eteints": feux["feux_eteints"],
+		"batiments_brules": feux["batiments_brules"],
+		"nouveaux_feux": nouveaux_feux,
+		"crue": fermes_inondees != null,
+		"fermes_inondees": aucune_ferme if fermes_inondees == null else fermes_inondees,
+		"mauvaise_recolte_annoncee": mauvaise_recolte_annoncee,
+		"epidemie": epidemie,
+		"effondrements": effondrements,
+	}
+
+
+## À la fin du mois : les bâtiments vieillissent, les inondations reculent.
+static func vieillir_la_ville(ville: Ville) -> void:
+	for c in ville.carte.cases:
+		if c.batiment != Case.AUCUN_BATIMENT:
+			c.age += 1
+
+		if c.mois_d_inondation > 0:
+			c.mois_d_inondation -= 1
