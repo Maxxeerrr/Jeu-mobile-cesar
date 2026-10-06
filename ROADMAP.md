@@ -33,11 +33,15 @@
 - **Fait (M4 + M5 ensemble, car le passage du mois a besoin de tout) :** `Hasard`, `ReglesDepenses`, `ReglesMecontentement`, `ReglesImprevus` (S10.2, ajoutée car déjà faite en TypeScript), `ReglesTemps` ; tests `hasard`, `depenses`, `temps`, `mecontentement`, `imprevus`, `rapidite` recopiés.
 - **Parité :** `tests/test_parite_typescript.gd` joue 24 mois (crue, feux, épidémies, 3 taux d'impôt) : chiffres identiques au TypeScript, mois par mois.
 - **Rapidité :** 65 ms par mois sur PC pour 590 habitants (calcul des rayons et des quartiers limité aux cases proches, même résultat).
-### [ ] M6 — Afficher la carte (sprites) et faire tourner le temps (S7) — Sonnet / élevé
-### [ ] M7 — Caméra : glisser, pincer, molette, limites (S8) — Sonnet / élevé
-### [ ] M8 — Poser un bâtiment au doigt (S9) — Opus / élevé
-### [ ] M9 — Interface complète (S10 + écran de S10.1) — Opus / élevé
+### [x] M6 — Afficher la carte (sprites) et faire tourner le temps (S7) — Sonnet / élevé
+### [x] M7 — Caméra : glisser, pincer, molette, limites (S8) — Sonnet / élevé
+### [x] M8 — Poser un bâtiment au doigt (S9) — Opus / élevé
+### [x] M9 — Interface complète (S10 + écran de S10.1) — Opus / élevé
+- **Fait (M6 à M9 ensemble) :** `godot/game/` : carte dessinée avec les sprites (carré + lettre pour les 6 bâtiments sans image), temps qui passe (pause, ×1, ×2), caméra (glisser, pincer à deux doigts, molette, limites), construction au doigt (aperçu vert/rouge, Valider, Annuler, Retour, Démolir), barre du haut sur deux lignes (finances, tribut, imprévus), menu par catégories, fiche d'info, taux d'impôt.
+- **Vérifié par Claude :** `godot/outils/capture.gd` joue des gestes au doigt et prend des captures d'écran ; APK de debug régénérée.
+- **Écarts :** les coches ✓ ✗ et les symboles ⚠ 🔥 ↩ sont remplacés par des mots (absents de la police de Godot).
 ### [ ] M10 — Contrôle de parité, suppression de l'ancien code Phaser — Sonnet / moyen
+- **À faire par Max d'abord :** rejouer 20 min sur l'APK (`builds/jeu.apk`) et comparer avec la version web. Ensuite seulement : suppression de `src/`, `public/`, `index.html`, `package.json`, etc.
 
 *(Détails : `MIGRATION_GODOT.md` §5. Les sessions S10.2 et suivantes se feront dans Godot, après M10.)*
 

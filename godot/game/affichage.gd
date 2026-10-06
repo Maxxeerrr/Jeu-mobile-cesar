@@ -1,0 +1,117 @@
+class_name Affichage
+extends RefCounted
+## Couleurs, tailles et images de l'affichage (traduction de src/game/affichage.ts).
+##
+## Ce sont des choix de **présentation**, pas des règles du jeu : ils n'ont
+## donc rien à faire dans data/.
+##
+## Les tailles sont en « points d'écran » : l'écran de base fait 640 × 360,
+## et Godot l'agrandit pour remplir le téléphone (comme les pixels CSS de la
+## version web).
+
+## Côté d'une case dans le monde : celui des images (32 × 32).
+const TAILLE_CASE: float = 32.0
+
+## Marge laissée autour de la carte quand on la cadre entière.
+const MARGE: float = 12.0
+
+## Taille maximale d'une case à l'écran : un bon gros bouton sous le doigt.
+const TAILLE_CASE_MAXIMALE: float = 60.0
+const ZOOM_MAXIMUM: float = TAILLE_CASE_MAXIMALE / TAILLE_CASE
+
+## Taille visée d'une case au démarrage, en points d'écran.
+##
+## En dessous de 40 points environ, un doigt ne vise plus une case avec
+## certitude. C'est ce qui fixe le zoom de départ.
+const TAILLE_CASE_CONFORTABLE: float = 44.0
+
+## Au-delà de cette distance (points d'écran), on considère que le doigt a glissé.
+const GLISSEMENT_MINIMAL: float = 8.0
+
+## Première ligne de la barre du haut : un bouton de 36 points et un peu d'air.
+const HAUTEUR_LIGNE_BOUTONS: float = 44.0
+## Deuxième ligne : mécontentement, dépenses du mois, tribut.
+const HAUTEUR_LIGNE_FINANCES: float = 24.0
+const HAUTEUR_BARRE_HAUT: float = HAUTEUR_LIGNE_BOUTONS + HAUTEUR_LIGNE_FINANCES
+
+## Hauteur d'une rangée de la barre de construction.
+const HAUTEUR_BARRE_BAS: float = 52.0
+
+const TAILLE_TEXTE: int = 15
+const TAILLE_TEXTE_PETIT: int = 13
+
+const COULEUR_FOND := Color("1b1b1b")
+const COULEUR_FOND_BARRE := Color("26261f")
+const COULEUR_TEXTE := Color("e8e0cf")
+const COULEUR_TEXTE_DISCRET := Color("9c8f74")
+## Couleur du texte quand la ville est en danger (révolte, dette, tribut proche).
+const COULEUR_TEXTE_ALERTE := Color("ff8a6a")
+const COULEUR_BOUTON := Color("3a3a34")
+const COULEUR_BOUTON_CHOISI := Color("7a6a3a")
+const COULEUR_BORD_FICHE := Color("7a6a3a")
+
+## Contour d'un bâtiment en feu.
+const COULEUR_FEU := Color("ff7a1a")
+## Contour d'une ferme inondée.
+const COULEUR_INONDATION := Color("5fb8ff")
+## Contour des cases touchées par un imprévu le mois dernier.
+const COULEUR_IMPREVU := Color("ffe14a")
+## Contour de la case dont la fiche d'info est ouverte.
+const COULEUR_SELECTION := Color.WHITE
+
+const COULEUR_APERCU_POSSIBLE := Color("4caf50")
+const COULEUR_APERCU_REFUSE := Color("d9534f")
+
+## Les images : terrains, bâtiments et niveaux d'habitation.
+## Un bâtiment sans image est dessiné en carré de couleur avec une lettre.
+const DOSSIER_IMAGES: String = "res://assets/sprites/"
+const IMAGES: Array[String] = [
+	"herbe", "eau", "rocher",
+	"route", "ferme", "grenier", "marche", "puits", "fontaine", "thermes",
+	"temple", "grandTemple", "ecole", "theatre", "arene",
+	"parcelle", "tente", "maison", "villa", "domus", "palais",
+]
+
+## Les bâtiments qui n'ont pas encore d'image : un carré et une lettre.
+const COULEUR_BATIMENT: Dictionary = {
+	"petitAutel": Color("a89f8a"),
+	"bassin": Color("6fc0d9"),
+	"bains": Color("2a9d8f"),
+	"forum": Color("5c6fb8"),
+	"odeon": Color("c27fc2"),
+	"vigiles": Color("b84a3a"),
+}
+
+const LETTRE_BATIMENT: Dictionary = {
+	"petitAutel": "a",
+	"bassin": "b",
+	"bains": "N",
+	"forum": "U",
+	"odeon": "o",
+	"vigiles": "V",
+}
+
+
+## Charge une image du dossier des sprites, ou null si elle n'existe pas.
+static func image(nom: String) -> Texture2D:
+	var chemin := DOSSIER_IMAGES + nom + ".png"
+	return load(chemin) if ResourceLoader.exists(chemin) else null
+
+
+## Une boîte de style unie, pour les fonds et les boutons.
+static func boite(couleur: Color, bord: Color = Color.TRANSPARENT, epaisseur: int = 0) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = couleur
+	style.border_color = bord
+	style.set_border_width_all(epaisseur)
+	style.set_content_margin_all(4)
+	return style
+
+
+## Un texte simple, à la taille et la couleur voulues.
+static func texte(taille: int = TAILLE_TEXTE, couleur: Color = COULEUR_TEXTE) -> Label:
+	var etiquette := Label.new()
+	etiquette.add_theme_font_size_override("font_size", taille)
+	etiquette.add_theme_color_override("font_color", couleur)
+	etiquette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return etiquette

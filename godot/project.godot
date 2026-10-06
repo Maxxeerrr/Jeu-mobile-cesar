@@ -1,4 +1,4 @@
-; Projet Godot — session M1 (première APK)
+; Projet Godot du jeu romain.
 config_version=5
 
 [application]
@@ -7,8 +7,12 @@ run/main_scene="res://game/main.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 
 [display]
-window/size/viewport_width=1280
-window/size/viewport_height=720
+; Écran de base de 640 × 360 points, agrandi pour remplir le téléphone
+; (les tailles de l'interface sont pensées pour cette base).
+window/size/viewport_width=640
+window/size/viewport_height=360
+window/size/window_width_override=1280
+window/size/window_height_override=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=0
@@ -16,6 +20,8 @@ window/handheld/orientation=0
 [rendering]
 renderer/rendering_method="mobile"
 textures/vram_compression/import_etc2_astc=true
+; Les images sont du pixel art : on les agrandit sans les flouter.
+textures/canvas_textures/default_texture_filter=0
 
 [editor_plugins]
 

@@ -1,0 +1,394 @@
+class_name SceneJeu
+extends Node2D
+## La scène principale (traduction de src/game/SceneJeu.ts) : elle affiche la
+## carte, fait tourner le temps, laisse construire au doigt et explique ce
+## qu'on touche.
+##
+## Elle ne contient aucune règle de jeu : elle demande à la simulation ce qui
+## est possible, et se contente de montrer sa réponse.
+
+## Le numéro de « doigt » donné à la souris (les vrais doigts vont de 0 à 9).
+const DOIGT_SOURIS: int = 100
+
+var ville: Ville
+var dessin: DessinDeLaCarte
+var commandes: CommandesDeCamera
+var barre_haut: BarreDuHaut
+var barre: BarreDeConstruction
+var fiche: FicheDInformation
+var _raison_apercu: Label
+var _horloge: Timer
+var _vitesse: String = "x1"
+## Ce qui s'est passé le mois dernier, pour l'expliquer au joueur (ou {}).
+var _dernier_rapport: Dictionary = {}
+## Le hasard de la partie. (Les outils de contrôle peuvent le remplacer.)
+var hasard: Callable = Hasard.du_jeu()
+
+
+func _ready() -> void:
+	randomize()
+	RenderingServer.set_default_clear_color(Affichage.COULEUR_FOND)
+	ville = ReglesVille.creer_ville()
+
+	dessin = DessinDeLaCarte.new(ville)
+	add_child(dessin)
+
+	var interface := CanvasLayer.new()
+	add_child(interface)
+
+	fiche = FicheDInformation.new(ville)
+	fiche.fermee.connect(_rafraichir_la_selection)
+	interface.add_child(fiche)
+
+	barre_haut = BarreDuHaut.new()
+	barre_haut.vitesse_choisie.connect(changer_la_vitesse)
+	barre_haut.defaire_demande.connect(defaire)
+	barre_haut.impot_change.connect(changer_l_impot)
+	interface.add_child(barre_haut)
+
+	barre = BarreDeConstruction.new()
+	barre.outil_change.connect(func() -> void:
+		abandonner_l_apercu()
+		fiche.cacher()
+		# Ouvrir une catégorie ajoute une rangée de boutons : la carte doit
+		# se replier pour ne pas passer dessous.
+		ranger()
+	)
+	barre.validation_demandee.connect(valider)
+	barre.annulation_demandee.connect(abandonner_l_apercu)
+	interface.add_child(barre)
+
+	_raison_apercu = Affichage.texte(14)
+	_raison_apercu.add_theme_stylebox_override("normal", Affichage.boite(Color(0, 0, 0, 0.6)))
+	_raison_apercu.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_raison_apercu.visible = false
+	interface.add_child(_raison_apercu)
+
+	commandes = CommandesDeCamera.new(dessin, dessin.largeur(), dessin.hauteur())
+
+	ranger()
+	commandes.cadrer_au_depart()
+	barre_haut.marquer_la_vitesse(_vitesse)
+	rafraichir_l_interface()
+
+	_horloge = Timer.new()
+	_horloge.wait_time = DonneesTemps.DUREE_DUN_MOIS_MS / 1000.0
+	_horloge.timeout.connect(_au_top_d_horloge)
+	add_child(_horloge)
+	_horloge.start()
+
+	get_viewport().size_changed.connect(ranger)
+
+
+# ─── Le doigt et la souris ───
+
+func _unhandled_input(evenement: InputEvent) -> void:
+	# Godot transforme aussi chaque toucher en clic de souris « imité » pour
+	# les boutons : on l'ignore ici, sinon chaque geste compterait deux fois.
+	if evenement.device == InputEvent.DEVICE_ID_EMULATION:
+		return
+
+	if evenement is InputEventScreenTouch:
+		var toucher := evenement as InputEventScreenTouch
+		_doigt(toucher.index, toucher.pressed, toucher.position)
+	elif evenement is InputEventScreenDrag:
+		var glisse := evenement as InputEventScreenDrag
+		commandes.au_deplacement(glisse.index, glisse.position)
+	elif evenement is InputEventMouseButton:
+		var clic := evenement as InputEventMouseButton
+		if clic.button_index == MOUSE_BUTTON_LEFT:
+			_doigt(DOIGT_SOURIS, clic.pressed, clic.position)
+		elif clic.pressed and clic.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			commandes.a_la_molette(clic.button_index == MOUSE_BUTTON_WHEEL_UP, clic.position)
+	elif evenement is InputEventMouseMotion:
+		commandes.au_deplacement(DOIGT_SOURIS, (evenement as InputEventMouseMotion).position)
+
+
+func _doigt(doigt: int, appuye: bool, position_ecran: Vector2) -> void:
+	if appuye:
+		# Un doigt posé sur une barre ou la fiche ne touche pas la carte.
+		if not _est_sur_la_carte(position_ecran):
+			return
+		commandes.au_toucher(doigt, position_ecran)
+		return
+
+	# Un doigt se lève : si c'était un toucher bref sur la carte, on vise la
+	# case touchée. Si le doigt a glissé, c'était la caméra, on ne fait rien.
+	if commandes.au_relachement(doigt) and _est_sur_la_carte(position_ecran):
+		toucher_la_carte(position_ecran)
+
+
+## Le point de l'écran tombe-t-il sur la carte, et pas sur l'interface ?
+func _est_sur_la_carte(position_ecran: Vector2) -> bool:
+	if not commandes.est_dans_la_zone(position_ecran):
+		return false
+	if fiche.visible and fiche.get_global_rect().has_point(position_ecran):
+		return false
+	for zone in barre.zones_occupees():
+		if zone.has_point(position_ecran):
+			return false
+	return true
+
+
+## Un toucher bref sur la carte, à cet endroit de l'écran.
+func toucher_la_carte(position_ecran: Vector2) -> void:
+	var monde := commandes.ecran_vers_monde(position_ecran)
+	var x := floori(monde.x / Affichage.TAILLE_CASE)
+	var y := floori(monde.y / Affichage.TAILLE_CASE)
+
+	# Sans outil en main, toucher la carte ouvre la fiche d'info.
+	if barre.outil == BarreDeConstruction.AUCUN_OUTIL:
+		abandonner_l_apercu()
+		fiche.montrer(x, y)
+		_rafraichir_la_selection()
+		return
+
+	if not ReglesCarte.est_dans_la_carte(ville.carte, x, y):
+		return
+
+	viser(x, y)
+
+
+# ─── Construire ───
+
+## Montre l'aperçu vert ou rouge sur la case touchée.
+func viser(x: int, y: int) -> void:
+	var outil := barre.outil
+
+	if outil == BarreDeConstruction.AUCUN_OUTIL:
+		return
+
+	var verdict := ReglesVille.peut_demolir(ville, x, y) if outil == BarreDeConstruction.DEMOLIR \
+			else ReglesVille.peut_construire(ville, outil, x, y)
+
+	dessin.case_visee = Vector2i(x, y)
+	dessin.couleur_apercu = Affichage.COULEUR_APERCU_POSSIBLE if verdict.ok else Affichage.COULEUR_APERCU_REFUSE
+	dessin.rafraichir()
+
+	if verdict.ok:
+		_raison_apercu.text = "Démolir ici ?" if outil == BarreDeConstruction.DEMOLIR else "Construire ici ?"
+	else:
+		_raison_apercu.text = verdict.message
+	_raison_apercu.visible = true
+	_placer_la_raison()
+
+	barre.montrer_les_actions(true)
+	barre.rendre_la_validation_disponible(verdict.ok)
+
+
+## Le joueur confirme : on construit ou on démolit pour de bon.
+##
+## On redemande à la simulation au lieu de croire l'aperçu : un mois a pu
+## passer entre-temps et changer le trésor ou le blé. Si elle refuse, on
+## montre la nouvelle raison plutôt que de ne rien faire en silence.
+func valider() -> void:
+	var cible := dessin.case_visee
+	var outil := barre.outil
+
+	if cible.x < 0 or outil == BarreDeConstruction.AUCUN_OUTIL:
+		return
+
+	var resultat := ReglesVille.demolir(ville, cible.x, cible.y) if outil == BarreDeConstruction.DEMOLIR \
+			else ReglesVille.construire(ville, outil, cible.x, cible.y)
+
+	if resultat.ok:
+		abandonner_l_apercu()
+	else:
+		viser(cible.x, cible.y)
+
+	dessin.rafraichir()
+	rafraichir_l_interface()
+
+
+func defaire() -> void:
+	ReglesVille.annuler_la_derniere_action(ville)
+	abandonner_l_apercu()
+	dessin.rafraichir()
+	rafraichir_l_interface()
+
+
+func abandonner_l_apercu() -> void:
+	dessin.case_visee = Vector2i(-1, -1)
+	dessin.rafraichir()
+	_raison_apercu.visible = false
+	barre.montrer_les_actions(false)
+
+
+# ─── Le temps ───
+
+func changer_la_vitesse(vitesse: String) -> void:
+	_vitesse = vitesse
+	barre_haut.marquer_la_vitesse(vitesse)
+	if _horloge != null:
+		_horloge.paused = vitesse == "pause"
+
+
+## Le bouton d'impôt fait tourner les taux : bas, normal, haut, bas…
+func changer_l_impot() -> void:
+	var taux := DonneesEconomie.TAUX_D_IMPOT
+	var rang := taux.find(ville.taux_d_impot)
+	ReglesDepenses.changer_le_taux_d_impot(ville, taux[(rang + 1) % taux.size()])
+	rafraichir_l_interface()
+
+
+## Un tour d'horloge : à ×2, deux mois passent d'un coup.
+func _au_top_d_horloge() -> void:
+	for i in int(DonneesTemps.VITESSES[_vitesse]):
+		passer_un_mois()
+
+
+## Un mois passe : la simulation avance, l'écran suit.
+func passer_un_mois() -> void:
+	# La partie est perdue : le temps s'arrête (l'écran de défaite viendra en S12).
+	if ReglesTemps.est_vaincue_par_la_dette(ville):
+		changer_la_vitesse("pause")
+		return
+
+	_dernier_rapport = ReglesTemps.passer_un_mois(ville, hasard)
+
+	var imprevus: Dictionary = _dernier_rapport["imprevus"]
+	var a_montrer: Array[Vector2i] = []
+	for perdu in imprevus["batiments_brules"]:
+		a_montrer.append(Vector2i(perdu["x"], perdu["y"]))
+	a_montrer.append_array(imprevus["feux_eteints"])
+	a_montrer.append_array(imprevus["fermes_inondees"])
+	a_montrer.append_array(imprevus["epidemie"])
+	for perdu in imprevus["effondrements"]:
+		a_montrer.append(Vector2i(perdu["x"], perdu["y"]))
+	dessin.montrer_les_cases(a_montrer)
+
+	if _dernier_rapport["defaite"]:
+		changer_la_vitesse("pause")
+
+	dessin.rafraichir()
+	rafraichir_l_interface()
+
+	# Le trésor et le blé ont changé : un aperçu affiché peut être devenu
+	# faux, on le recalcule.
+	if dessin.case_visee.x >= 0:
+		viser(dessin.case_visee.x, dessin.case_visee.y)
+
+
+# ─── L'écran ───
+
+## Range l'interface pour la taille d'écran actuelle.
+##
+## La carte occupe l'espace entre les deux barres : sans cela, les dernières
+## rangées seraient cachées dessous et on ne pourrait pas y construire. La
+## barre du bas grandit quand une catégorie est ouverte, donc on relit sa
+## hauteur à chaque fois.
+func ranger() -> void:
+	var ecran := get_viewport().get_visible_rect().size
+
+	barre_haut.placer(ecran.x)
+	fiche.placer(Affichage.HAUTEUR_BARRE_HAUT)
+	barre.placer(ecran)
+
+	var haut := Affichage.HAUTEUR_BARRE_HAUT
+	commandes.definir_la_zone(Rect2(0, haut, ecran.x, ecran.y - haut - barre.hauteur_occupee()))
+	_placer_la_raison()
+
+
+func _placer_la_raison() -> void:
+	var ecran := get_viewport().get_visible_rect().size
+	_raison_apercu.size = Vector2.ZERO
+	var taille := _raison_apercu.get_combined_minimum_size()
+	_raison_apercu.size = taille
+	_raison_apercu.position = Vector2((ecran.x - taille.x) / 2.0,
+			ecran.y - barre.hauteur_occupee() - 48.0 - taille.y - 8.0)
+
+
+func _rafraichir_la_selection() -> void:
+	dessin.case_choisie = fiche.case_choisie
+	dessin.rafraichir()
+
+
+func rafraichir_l_interface() -> void:
+	barre_haut.ecrire("An %d, mois %d · %d deniers · %d hab. · %d blé" % [
+		ville.date.an, ville.date.mois, ville.tresor, ReglesMaisons.population(ville), ville.ble,
+	])
+	barre_haut.ecrire_l_impot("Impôt : %s" % DonneesEconomie.NOM_DU_TAUX[ville.taux_d_impot])
+	_ecrire_les_finances()
+	barre_haut.rendre_le_defaire_disponible(ReglesVille.peut_annuler(ville))
+	fiche.rafraichir()
+	_rafraichir_la_selection()
+
+
+## La deuxième ligne de la barre du haut : mécontentement, dépenses, tribut,
+## dette, et ce qui a frappé la ville le mois dernier.
+func _ecrire_les_finances() -> void:
+	var rapport := _dernier_rapport
+	var morceaux: Array[String] = []
+	var revolte := ReglesMecontentement.refus_de_l_impot(ville)
+	var tribut_proche := ReglesDepenses.tribut_en_approche(ville.date)
+
+	morceaux.append("Mécontentement %d/100%s" % [ville.mecontentement, " — RÉVOLTE : impôt refusé" if revolte else ""])
+
+	var depenses := "Entretien %d/mois" % ReglesDepenses.entretien_du_mois(ville)
+	if not rapport.is_empty() and rapport["tribut"] > 0:
+		depenses += " · Tribut payé : %d%s" % [rapport["tribut"], " (impayé !)" if rapport["tribut_impaye"] else ""]
+	morceaux.append(depenses)
+
+	var mois := ReglesDepenses.mois_avant_le_tribut(ville.date)
+	if tribut_proche:
+		morceaux.append("Attention : tribut à Rome %s : %d" % ["ce mois-ci" if mois == 0 else "dans %d mois" % mois, ReglesDepenses.tribut_prevu(ville)])
+	else:
+		morceaux.append("Tribut dans %d mois" % mois)
+
+	if ville.mois_de_dette > 0:
+		morceaux.append("Dette depuis %d mois" % ville.mois_de_dette)
+
+	var imprevus_decrits: Array[String] = []
+	if not rapport.is_empty():
+		if rapport["famine"]:
+			var abandons: int = rapport["habitations_abandonnees"]
+			morceaux.append("Famine (%d mois)%s" % [ville.mois_de_famine, " : %d habitation(s) abandonnée(s)" % abandons if abandons > 0 else ""])
+
+		imprevus_decrits = _decrire_les_imprevus(rapport)
+		morceaux.append_array(imprevus_decrits)
+
+		if not rapport["emeute"].is_empty():
+			morceaux.append("ÉMEUTE : %s détruit(s)" % _noms(rapport["emeute"]))
+
+	if ReglesTemps.est_vaincue_par_la_dette(ville):
+		morceaux.push_front("DÉFAITE : trésor négatif trop longtemps")
+
+	var alerte: bool = revolte or tribut_proche or ville.mois_de_dette > 0 \
+			or (not rapport.is_empty() and (rapport["famine"] or not rapport["emeute"].is_empty() or not imprevus_decrits.is_empty()))
+
+	barre_haut.ecrire_les_finances("  ·  ".join(morceaux), alerte)
+
+
+## Les noms des bâtiments perdus, séparés par des virgules.
+func _noms(perdus: Array) -> String:
+	var noms: Array[String] = []
+	for perdu in perdus:
+		noms.append(DonneesBatiments.BATIMENTS[perdu["batiment"]]["nom"])
+	return ", ".join(noms)
+
+
+## Les imprévus du mois, en quelques mots chacun.
+func _decrire_les_imprevus(rapport: Dictionary) -> Array[String]:
+	var imprevus: Dictionary = rapport["imprevus"]
+	var messages: Array[String] = []
+	var en_feu := 0
+	for c in ville.carte.cases:
+		if c.en_feu:
+			en_feu += 1
+
+	if en_feu > 0:
+		messages.append("FEU : %d bâtiment(s) en feu, vigiles !" % en_feu)
+	if not imprevus["batiments_brules"].is_empty():
+		messages.append("Incendie : %s détruit(s)" % _noms(imprevus["batiments_brules"]))
+	if not imprevus["feux_eteints"].is_empty():
+		messages.append("%d feu(x) éteint(s) par les vigiles" % imprevus["feux_eteints"].size())
+	if imprevus["crue"]:
+		messages.append("CRUE : %d ferme(s) inondée(s)" % imprevus["fermes_inondees"].size())
+	if ville.mauvaise_recolte:
+		messages.append("MAUVAISE RÉCOLTE cette année !" if imprevus["mauvaise_recolte_annoncee"] else "Mauvaise récolte")
+	if not imprevus["epidemie"].is_empty():
+		messages.append("ÉPIDÉMIE : %d habitation(s) abandonnée(s)" % imprevus["epidemie"].size())
+	if not imprevus["effondrements"].is_empty():
+		messages.append("Effondrement : %s" % _noms(imprevus["effondrements"]))
+
+	return messages

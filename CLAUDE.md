@@ -56,4 +56,6 @@ Godot : `C:\Godot\Godot_v4.7.1-stable_win64_console.exe` (noté `$G` ci-dessous)
 - Tests : `$G --headless -s addons/gut/gut_cmdln.gd -gdir=res://tests -gexit`
 - Vérifier le projet : les tests ci-dessus + `$G --headless --quit` sans erreur
 - APK de debug : `$G --headless --export-debug Android ../builds/jeu.apk`
+- Captures d'écran de contrôle (gestes au doigt simulés, avec une fenêtre) :
+  `$G -s outils/capture.gd -- <dossier>`
 - Ancien jeu Phaser (référence) : `npm run dev` / `npm test` à la racine

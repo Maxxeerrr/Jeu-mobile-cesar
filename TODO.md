@@ -124,3 +124,16 @@ dans `REGLES.md`.
   ou C#, outil de test, structure des dossiers, nouvelle ROADMAP, mise à jour de
   `CLAUDE.md`). Le checkpoint fun n°1 et la session d'ajustement des règles
   restent à faire : elles ne dépendent pas du moteur.
+
+## Remarques de la migration Godot (2026-10-06)
+
+- **Images à fond blanc** : puits, fontaine, thermes, temple, théâtre et école ont
+  un fond blanc opaque au lieu d'être transparents (on voit un carré blanc sur
+  l'herbe). À refaire ou détourer en S13.
+- **Six bâtiments sans image** : petit autel, bassin, bains, forum, odéon, poste
+  de vigiles (carré de couleur + lettre pour l'instant). S13.
+- **Barre du haut à l'étroit sur un écran 16:9** (PC) : la première ligne est
+  coupée par « … ». Sur un téléphone 20:9 elle tient. À revoir avec le design
+  de l'interface.
+- **Icône de l'appli** : Godot signale qu'aucune icône n'est définie (S16).
+
