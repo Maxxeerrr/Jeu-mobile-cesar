@@ -1,0 +1,10 @@
+# Fins de ligne Unix pour les fichiers de Godot, même sous Windows :
+# sinon les textes sur plusieurs lignes (comme le tuto) gagnent des lignes vides.
+*.gd     text eol=lf
+*.tscn   text eol=lf
+*.tres   text eol=lf
+*.godot  text eol=lf
+*.cfg    text eol=lf
+*.import text eol=lf
+*.uid    text eol=lf
+*.md     text eol=lf
