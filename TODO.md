@@ -96,3 +96,19 @@ dans `REGLES.md`.
   la session. Place possible : autour de S10.3.
 - **Constat chiffré du test** : an 18, 48 919 deniers pour 300 habitants — sans
   dépenses ni aléas, l'argent ne sert plus à rien. Confirme le besoin de S10.1.
+
+## DÉCISION DE MAX : passage à Godot (noté le 2026-10-06)
+
+- Max décide de passer le jeu sur **Godot** (au lieu de Phaser + Capacitor) pour
+  de vraies animations (feu, eau, effondrement, maisons qui se salissent,
+  beaucoup d'habitants qui marchent) et une appli Android native.
+- **Rien n'est encore modifié** : `CLAUDE.md` (stack, architecture, commandes),
+  `ROADMAP.md` (S7 à S10, S16) et le code TypeScript restent tels quels.
+- Ce qui se garde : `REGLES.md`, les valeurs de `src/data/`, les sprites de
+  `public/sprites/`, la liste des idées de ce fichier.
+- Ce qui est à refaire : `src/sim/` et ses tests, puis tout `src/game/`
+  (estimation : 9 à 11 sessions).
+- À faire avant de coder : une session de **plan de migration** (langage GDScript
+  ou C#, outil de test, structure des dossiers, nouvelle ROADMAP, mise à jour de
+  `CLAUDE.md`). Le checkpoint fun n°1 et la session d'ajustement des règles
+  restent à faire : elles ne dépendent pas du moteur.
