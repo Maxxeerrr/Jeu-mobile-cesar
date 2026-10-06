@@ -101,6 +101,7 @@ les précédents, plus ce qui est écrit dans sa ligne.
 - Vitesses : pause, x1, x2
 
 ## 7. Scénario
+*(⚠ à remplacer par la section 13, une fois validée : l'objectif de 500 habitants est trop facile)*
 - Victoire : atteindre 500 habitants avant la fin de l'an 10
 - Défaite : trésor négatif pendant 6 mois d'affilée, ou an 10 terminé sans l'objectif
 
@@ -124,6 +125,7 @@ de son rayon. Les services de la V1 :
 - Section 10 : validée par Max, prête pour S10.1.
 - Section 11 : validée par Max, prête pour S10.2.
 - Section 12 : validée par Max, prête pour S10.3.
+- Section 13 : **proposée par Claude, en attente de Max** (S12).
 
 ## 10. Dépenses, famine et révolte (session S10.1)
 
@@ -408,4 +410,73 @@ Certains bâtiments gênent les habitations voisines : bruit, odeurs, poussière
 2. Travailleurs = la moitié des habitants : **oui**.
 3. Puits, bassins et petits autels sans travailleurs : **oui**.
 4. Priorité : **fixe**.
+
+## 13. Scénario, victoire et défaite (session S12)
+
+> **⚠ PROPOSITION DE CLAUDE — PAS ENCORE VALIDÉE.** Rien n'est codé tant que
+> Max n'a pas corrigé et validé cette section. Elle remplace la section 7.
+
+### 13.1 Ce que j'ai mesuré (pour choisir l'objectif)
+Un « joueur » automatique, appliqué mais imparfait (outil `godot/outils/simuler_partie.gd` ;
+il ne pose pas de vigiles, ne gère pas les crises), construit une ville par
+quartiers et joue 10 ans.
+
+| Mesure | Résultat |
+|---|---|
+| 500 habitants | atteints en **moins de 2 ans** |
+| 1 000 habitants | vers l'**an 3 ou 4** |
+| Pic de population (3 parties) | 6 000 environ, **an 4 à 6** |
+| Après le pic | la ville s'effondre (émeutes, famine) : le joueur automatique ne sait pas gérer les crises |
+| Défaite par dette | **possible** : vue dans 1 partie sur 3 (an 3-4, à cause du tribut) |
+
+Conclusion : 500 est bien trop facile ; la carte peut loger plusieurs milliers
+d'habitants. Un humain moins efficace que ce joueur mettra plus longtemps.
+
+### 13.2 Victoire (valeurs proposées)
+| Réglage | Valeur proposée |
+|---|---|
+| Objectif de population | **1 500 habitants** *(alternatives : 1 000 plus facile, 2 500 plus dur)* |
+| Date limite | **fin de l'an 10** (120 mois, inchangé) |
+| Quand on vérifie | **à la fin de chaque mois**, juste après que le mois est passé |
+| Faut-il tenir l'objectif plusieurs mois ? | **Non** : atteindre le chiffre une fois suffit |
+| Après la victoire | l'écran propose **« Continuer à jouer »** (partie libre, sans fin) ou **« Nouvelle partie »** |
+
+### 13.3 Titres selon la rapidité (optionnel, seulement un texte à l'écran)
+| Victoire avant la fin de… | Titre |
+|---|---|
+| l'an 5 | Consul |
+| l'an 8 | Préteur |
+| l'an 10 | Édile |
+
+### 13.4 Défaite (valeurs proposées)
+1. **Dette** : trésor négatif **6 mois d'affilée** *(inchangé, section 10.2)*.
+2. **Temps écoulé** : l'an 10 est terminé sans avoir atteint l'objectif *(inchangé)*.
+3. **Ville vidée** *(nouveau)* : après avoir dépassé **100 habitants**, la population
+   tombe sous **10 habitants** pendant **6 mois d'affilée**. Sans cela, une ville
+   détruite par la famine ou les émeutes continuerait à « jouer » pour rien.
+
+Si deux fins arrivent le même mois (par exemple l'objectif atteint **et** le 6e
+mois de dette) : **la victoire passe en premier**.
+
+### 13.5 Écrans de fin
+- **Victoire** : « Victoire ! » + le titre (13.3), puis les chiffres de la partie :
+  année et mois de la victoire, population, trésor, nombre de bâtiments.
+  Boutons : *Continuer à jouer*, *Nouvelle partie*.
+- **Défaite** : la raison (dette, temps écoulé, ville vidée), les mêmes chiffres,
+  et le **plus gros nombre d'habitants atteint**. Bouton : *Nouvelle partie*.
+- Le temps est **en pause** pendant l'écran. Si on ferme le jeu sur cet écran,
+  il **réapparaît au relancement** (la fin est sauvegardée).
+- En partie libre (après « Continuer »), seule la défaite par dette et la ville
+  vidée peuvent encore arriver ; plus de date limite.
+
+### 13.6 À l'écran pendant la partie
+- La barre du haut affiche **« Objectif : 1 500 hab. avant l'an 10 »** (population
+  actuelle / objectif), et passe en couleur d'alerte pendant les **12 derniers mois**.
+
+### Questions pour toi, Max
+1. **Objectif** : 1 500 ? ou 1 000 / 2 500 ?
+2. Les **titres** (Consul / Préteur / Édile) : oui ou non ?
+3. La **défaite « ville vidée »** : oui ou non ? (et les seuils 100 / 10 / 6 mois ?)
+4. **« Continuer à jouer »** après la victoire : oui ou non ?
+5. Tu es d'accord que la **victoire passe en premier** en cas d'égalité ?
 
