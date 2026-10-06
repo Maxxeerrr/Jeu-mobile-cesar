@@ -1,0 +1,187 @@
+class_name ReglesVille
+extends RefCounted
+## Les règles de la ville : construire, démolir, raser, défaire
+## (traduction de src/sim/ville.ts).
+
+## Nombre d'actions qu'on peut défaire d'affilée.
+const ACTIONS_ANNULABLES_GARDEES: int = 50
+
+
+## Crée une ville neuve : la carte de départ, le trésor de départ, an 1 mois 1.
+static func creer_ville() -> Ville:
+	return Ville.new(ReglesCarte.creer_carte_de_depart(), DonneesBatiments.TRESOR_DE_DEPART)
+
+
+## Le coût d'un bâtiment, en deniers.
+static func cout_de(batiment: String) -> int:
+	return DonneesBatiments.BATIMENTS[batiment]["cout"]
+
+
+## Dit si on pourrait construire ici, sans rien changer.
+## Utile pour l'aperçu vert / rouge.
+static func peut_construire(ville: Ville, batiment: String, x: int, y: int) -> Resultat:
+	if not ReglesCarte.est_dans_la_carte(ville.carte, x, y):
+		return Resultat.refus(Resultat.HORS_CARTE)
+
+	var case_visee := ReglesCarte.lire_case(ville.carte, x, y)
+
+	if not DonneesCarte.TERRAIN_CONSTRUCTIBLE[case_visee.terrain]:
+		return Resultat.refus(Resultat.TERRAIN_INTERDIT)
+
+	if case_visee.batiment != Case.AUCUN_BATIMENT:
+		return Resultat.refus(Resultat.CASE_OCCUPEE)
+
+	if ville.tresor < cout_de(batiment):
+		return Resultat.refus(Resultat.FONDS_INSUFFISANTS)
+
+	return Resultat.reussite()
+
+
+## Construit un bâtiment et débite le trésor.
+## En cas de refus, **rien n'est modifié** : ni la carte, ni l'argent.
+static func construire(ville: Ville, batiment: String, x: int, y: int) -> Resultat:
+	var verdict := peut_construire(ville, batiment, x, y)
+
+	if not verdict.ok:
+		return verdict
+
+	var case_visee := ReglesCarte.lire_case(ville.carte, x, y)
+	var avant := _photographier(ville, x, y)
+
+	ReglesCarte.vider_la_case(case_visee)
+	case_visee.batiment = batiment
+	# Une parcelle d'habitation démarre nue : elle deviendra une tente
+	# dès qu'elle touchera une route.
+	case_visee.maison = EtatMaison.new() if batiment == DonneesMaisons.BATIMENT_HABITATION else null
+	ville.tresor -= cout_de(batiment)
+
+	_retenir(ville, avant)
+
+	return Resultat.reussite()
+
+
+## Dit si on pourrait démolir ici, sans rien changer.
+static func peut_demolir(ville: Ville, x: int, y: int) -> Resultat:
+	if not ReglesCarte.est_dans_la_carte(ville.carte, x, y):
+		return Resultat.refus(Resultat.HORS_CARTE)
+
+	if ReglesCarte.lire_case(ville.carte, x, y).batiment == Case.AUCUN_BATIMENT:
+		return Resultat.refus(Resultat.CASE_VIDE)
+
+	return Resultat.reussite()
+
+
+## Démolit le bâtiment posé sur la case.
+## Le remboursement est de 0 % en V1 : on ne récupère rien.
+static func demolir(ville: Ville, x: int, y: int) -> Resultat:
+	var verdict := peut_demolir(ville, x, y)
+
+	if not verdict.ok:
+		return verdict
+
+	var case_visee := ReglesCarte.lire_case(ville.carte, x, y)
+	var batiment := case_visee.batiment
+	var avant := _photographier(ville, x, y)
+
+	ReglesCarte.vider_la_case(case_visee)
+	ville.tresor += floori(cout_de(batiment) * DonneesBatiments.PART_REMBOURSEE_A_LA_DEMOLITION)
+
+	# Le blé meurt avec son grenier : la ville ne garde que ce que ses greniers
+	# restants peuvent contenir (REGLES.md, section 5). Démolir autre chose ne
+	# touche pas au blé.
+	if batiment == DonneesBatiments.BATIMENT_GRENIER:
+		ville.ble = mini(ville.ble, capacite_de_stockage(ville))
+
+	_retenir(ville, avant)
+
+	return Resultat.reussite()
+
+
+## Détruit le bâtiment d'une case **sans que le joueur l'ait voulu** (émeute,
+## incendie, effondrement) : aucun remboursement, et ce n'est pas une action
+## qu'on peut défaire.
+##
+## Les actions passées sur cette case sont oubliées : sinon « ↩ Retour » sur
+## la construction du bâtiment rasé rendrait son prix au joueur.
+static func raser(ville: Ville, x: int, y: int) -> void:
+	var case_visee := ReglesCarte.lire_case(ville.carte, x, y)
+	var batiment := case_visee.batiment
+
+	ReglesCarte.vider_la_case(case_visee)
+
+	if batiment == DonneesBatiments.BATIMENT_GRENIER:
+		ville.ble = mini(ville.ble, capacite_de_stockage(ville))
+
+	ville.historique.assign(ville.historique.filter(
+		func(action: ActionAnnulable) -> bool: return action.x != x or action.y != y
+	))
+
+
+## Ce qu'il faut savoir d'une case et de la ville juste avant une action.
+static func _photographier(ville: Ville, x: int, y: int) -> Dictionary:
+	return {
+		"x": x,
+		"y": y,
+		"case_avant": ReglesCarte.lire_case(ville.carte, x, y).copier(),
+		"tresor_avant": ville.tresor,
+		"ble_avant": ville.ble,
+	}
+
+
+## Range l'action dans l'historique, avec ce qu'elle a changé.
+static func _retenir(ville: Ville, avant: Dictionary) -> void:
+	ville.historique.append(ActionAnnulable.new(
+		avant["x"],
+		avant["y"],
+		avant["case_avant"],
+		ville.tresor - int(avant["tresor_avant"]),
+		int(avant["ble_avant"]) - ville.ble,
+	))
+
+	if ville.historique.size() > ACTIONS_ANNULABLES_GARDEES:
+		ville.historique.pop_front()
+
+
+## Y a-t-il quelque chose à défaire ?
+static func peut_annuler(ville: Ville) -> bool:
+	return not ville.historique.is_empty()
+
+
+## Défait la dernière construction ou démolition.
+##
+## La case redevient ce qu'elle était ; l'argent dépensé est rendu (ou l'argent
+## gagné repris) ; le blé détruit avec un grenier revient, dans la limite de ce
+## que les greniers peuvent contenir. Ce qui s'est passé depuis — les impôts
+## des mois écoulés, par exemple — n'est pas touché.
+##
+## Renvoie false s'il n'y avait rien à défaire.
+static func annuler_la_derniere_action(ville: Ville) -> bool:
+	if ville.historique.is_empty():
+		return false
+
+	var action: ActionAnnulable = ville.historique.pop_back()
+	var case_visee := ReglesCarte.lire_case(ville.carte, action.x, action.y)
+
+	case_visee.batiment = action.case_avant.batiment
+	case_visee.maison = null if action.case_avant.maison == null else action.case_avant.maison.copier()
+	case_visee.age = action.case_avant.age
+	case_visee.en_feu = action.case_avant.en_feu
+	case_visee.mois_d_inondation = action.case_avant.mois_d_inondation
+	ville.tresor -= action.ecart_tresor
+	ville.ble = mini(ville.ble + action.ble_detruit, capacite_de_stockage(ville))
+
+	return true
+
+
+## Compte les bâtiments d'un type donné.
+static func compter_batiments(ville: Ville, batiment: String) -> int:
+	var nombre := 0
+	for c in ville.carte.cases:
+		if c.batiment == batiment:
+			nombre += 1
+	return nombre
+
+
+## Ce que la ville peut stocker en tout, d'après ses greniers.
+static func capacite_de_stockage(ville: Ville) -> int:
+	return compter_batiments(ville, DonneesBatiments.BATIMENT_GRENIER) * DonneesEconomie.CAPACITE_DUN_GRENIER

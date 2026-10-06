@@ -1,0 +1,30 @@
+class_name Ville
+extends RefCounted
+## L'état complet de la ville.
+##
+## La population n'est pas rangée ici : elle se déduit des habitations,
+## donc elle ne peut pas être fausse.
+## Les règles qui la modifient sont dans regles_ville.gd.
+
+var carte: Carte
+var tresor: int
+## Le blé stocké dans les greniers de la ville.
+var ble: int = 0
+var date: DateJeu = DateJeu.new()
+## Le taux d'impôt choisi par le joueur.
+var taux_d_impot: String = DonneesEconomie.TAUX_DE_DEPART
+## La jauge de mécontentement de toute la ville, de 0 à 100.
+var mecontentement: int = DonneesEconomie.MECONTENTEMENT_DE_DEPART
+## Mois de famine d'affilée.
+var mois_de_famine: int = 0
+## Mois d'affilée terminés avec un trésor négatif.
+var mois_de_dette: int = 0
+## L'année en cours est une mauvaise récolte (REGLES.md, 11.3).
+var mauvaise_recolte: bool = false
+## Les dernières actions, de la plus ancienne à la plus récente.
+var historique: Array[ActionAnnulable] = []
+
+
+func _init(carte_de_la_ville: Carte, tresor_de_depart: int) -> void:
+	carte = carte_de_la_ville
+	tresor = tresor_de_depart

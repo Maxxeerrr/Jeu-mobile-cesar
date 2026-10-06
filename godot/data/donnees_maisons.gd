@@ -1,0 +1,64 @@
+class_name DonneesMaisons
+extends RefCounted
+## Niveaux d'habitation, recopiés de REGLES.md (section 4).
+
+## Du plus bas au plus haut. L'ordre compte : il sert à monter et à descendre.
+const NIVEAUX_MAISON: Array[String] = ["parcelle", "tente", "maison", "villa", "domus", "palais"]
+
+## Le niveau le plus bas : celui d'une habitation qui vient d'être posée.
+const NIVEAU_LE_PLUS_BAS: String = "parcelle"
+
+## Le bâtiment qui porte une habitation.
+const BATIMENT_HABITATION: String = "parcelle"
+
+## Habitants par niveau.
+## Une parcelle nue n'abrite personne : elle attend une route pour devenir tente.
+const HABITANTS_PAR_NIVEAU: Dictionary = {
+	"parcelle": 0,
+	"tente": 5,
+	"maison": 12,
+	"villa": 25,
+	"domus": 40,
+	"palais": 60,
+}
+
+## Le nom à montrer au joueur.
+const NOM_DU_NIVEAU: Dictionary = {
+	"parcelle": "Parcelle",
+	"tente": "Tente",
+	"maison": "Maison",
+	"villa": "Villa",
+	"domus": "Domus",
+	"palais": "Palais",
+}
+
+## Il faut tenir les conditions ce nombre de mois avant de monter d'un niveau.
+const MOIS_POUR_MONTER_DUN_NIVEAU: int = 2
+
+## Les services exigés par chaque niveau.
+##
+## Les conditions sont **cumulatives** : une villa doit toujours avoir l'eau et
+## la nourriture, en plus de la religion et du divertissement.
+const SERVICES_EXIGES: Dictionary = {
+	"parcelle": [],
+	"tente": [],
+	"maison": ["eau", "nourriture"],
+	"villa": ["eau", "nourriture", "religion", "divertissement"],
+	"domus": ["eau", "nourriture", "religion", "divertissement", "hygiene"],
+	"palais": ["eau", "nourriture", "religion", "divertissement", "hygiene", "education"],
+}
+
+## À partir de la tente, l'habitation doit toucher une route.
+## Là encore c'est cumulatif : une villa sans route redescend.
+const ROUTE_EXIGEE: Dictionary = {
+	"parcelle": false,
+	"tente": true,
+	"maison": true,
+	"villa": true,
+	"domus": true,
+	"palais": true,
+}
+
+## Une route posée en diagonale ne compte pas comme « touchée » :
+## seuls les quatre côtés comptent (haut, bas, gauche, droite).
+const CONTACT_ROUTE_EN_DIAGONALE: bool = false

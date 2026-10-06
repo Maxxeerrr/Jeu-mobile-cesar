@@ -16,12 +16,27 @@
 
 ## Migration Godot (voir MIGRATION_GODOT.md)
 
-### [ ] M0 — Installer Godot + GUT, structure `godot/`, test d'architecture
-*(pas encore faite)*
+### [x] M0 — Installer Godot + GUT, structure `godot/`, test d'architecture
+- **Fait :** GUT 9.7.1, dossiers `data/ sim/ game/ assets/ tests/`, 21 sprites copiés, test d'architecture, test d'exemple, `CLAUDE.md` mis à jour.
 
 ### [x] M1 — Première APK
 - **Fait :** `godot/` (projet minimal, scène avec un texte, paysage), `export_presets.cfg` Android, APK de debug générée dans `builds/jeu.apk` (ignorée par git).
-- **Reste à vérifier par Max :** installation sur le téléphone.
+- **Vérifié par Max sur son téléphone.**
+
+### [x] M2 — `data/` + carte + construire / détruire / trésor (S2, S3) — Opus / élevé
+- **Fait :** les 7 fichiers de `data/` recopiés ; `sim/` : fiches (`Case`, `Carte`, `Ville`…) + `ReglesCarte`, `ReglesVille` ; tests `carte` (16) et `ville` (36) passent.
+- **Écart avec le TypeScript :** case vide = `""` au lieu de `null` ; hors carte → `push_error` + `null` au lieu d'une erreur levée ; test « coordonnées non entières » retiré (impossible en GDScript typé).
+### [ ] M3 — Rayons d'influence + évolution des maisons (S4, S5) — Opus / élevé
+### [ ] M4 — Temps, impôts, blé ; 12 mois identiques au TypeScript (S6) — Opus / élevé
+### [ ] M5 — Dépenses, famine, révolte ; 24 mois identiques (S10.1) — Opus / élevé
+### [ ] M6 — Afficher la carte (sprites) et faire tourner le temps (S7) — Sonnet / élevé
+### [ ] M7 — Caméra : glisser, pincer, molette, limites (S8) — Sonnet / élevé
+### [ ] M8 — Poser un bâtiment au doigt (S9) — Opus / élevé
+### [ ] M9 — Interface complète (S10 + écran de S10.1) — Opus / élevé
+### [ ] M10 — Contrôle de parité, suppression de l'ancien code Phaser — Sonnet / moyen
+
+*(Détails : `MIGRATION_GODOT.md` §5. Les sessions S10.2 et suivantes se feront dans Godot, après M10.)*
+
 
 ---
 

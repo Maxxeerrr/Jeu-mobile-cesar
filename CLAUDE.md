@@ -6,22 +6,27 @@ Développeur solo **débutant** : explique ce que tu fais en français simple, s
 Réponds toujours en français.
 
 ## Stack (ne pas en changer sans accord)
-- TypeScript + Vite
-- Phaser (moteur 2D)
-- Vitest (tests)
-- Capacitor (emballage Android — seulement en session 16)
+- **Godot 4.7.1 (version standard, pas .NET)** + **GDScript typé** (`var tresor: int = 0`)
+- **GUT 9.7.1** (tests, dans `godot/addons/gut/`)
+- Export Android natif par Godot (APK dans `builds/`, ignoré par git)
+- L'ancien code TypeScript / Phaser (`src/`, `public/`) reste **gelé comme référence**
+  jusqu'à la session M10, puis il est supprimé. Ne pas y ajouter de fonctionnalité.
 
 ## Architecture — règle n°1
 ```
-src/
+godot/
   sim/    → logique pure du jeu (grille, bâtiments, argent, évolution, temps).
-            AUCUN import de Phaser ici. Tout est testé avec Vitest.
+            AUCUN nœud Godot, aucun affichage (RefCounted / Resource seulement).
+            Tout est testé avec GUT.
   data/   → valeurs du jeu (coûts, rayons, niveaux) recopiées de REGLES.md.
-  game/   → Phaser : scènes, affichage, caméra, tactile, interface.
-            Lit l'état de src/sim et l'affiche. Ne contient AUCUNE règle de jeu.
+  game/   → scènes, affichage, caméra, tactile, interface.
+            Lit l'état de sim/ et l'affiche. Ne contient AUCUNE règle de jeu.
+  assets/sprites/ → images
+  tests/  → un test_xxx.gd par fichier de sim/ ; test_architecture.gd vérifie la règle n°1
 ```
 - La simulation ne sait pas qu'elle est affichée. L'affichage ne décide rien.
-- Aucune valeur de jeu « en dur » dans le code : tout passe par `src/data/`.
+- Aucune valeur de jeu « en dur » dans le code : tout passe par `godot/data/`.
+- Scènes simples ; le reste est construit en GDScript (lisible et testable).
 
 ## Règles de travail — à respecter à chaque session
 1. **Une seule tâche par session** : celle indiquée dans `ROADMAP.md`. Rien d'autre.
@@ -31,21 +36,24 @@ src/
    et attends ma validation.
 4. **Les règles du jeu viennent de `REGLES.md`.** N'invente aucune valeur ni mécanique.
    S'il manque une info, pose la question.
-5. **Pas de nouvelle dépendance npm** sans me demander.
-6. **Tests obligatoires** pour tout ce qui est dans `src/sim/`.
+5. **Pas de nouvelle dépendance** (module Godot, addon, paquet npm) sans me demander.
+6. **Tests obligatoires** pour tout ce qui est dans `godot/sim/`.
 7. **Mobile d'abord** : écran paysage, contrôles tactiles, aucune action qui dépend du survol souris.
 8. **Aucun nom, image ou son issu de Caesar III** ou d'un autre jeu existant.
 9. **Checkpoints 🔸 :** ce ne sont pas des sessions de code. Refuse de démarrer une session
    située après un checkpoint dont la ligne « Décision » est vide, et rappelle-le-moi.
-10. **Session d'ajustement :** modifie uniquement `REGLES.md` et `src/data/`, rien d'autre.
+10. **Session d'ajustement :** modifie uniquement `REGLES.md` et `godot/data/`, rien d'autre.
 
 ## Fin de session — checklist obligatoire
-1. Lancer `npm test` et `npm run build` : tout doit passer.
+1. Lancer les tests GUT et vérifier que le projet s'ouvre sans erreur : tout doit passer.
 2. M'expliquer en 3 à 5 étapes comment vérifier moi-même que ça marche.
 3. Me proposer un message de commit git.
 4. Cocher la session dans `ROADMAP.md`.
 
 ## Commandes
-- `npm run dev` → lancer le jeu (accessible sur le téléphone via le réseau local)
-- `npm test` → lancer les tests
-- `npm run build` → vérifier que le projet compile
+Godot : `C:\Godot\Godot_v4.7.1-stable_win64_console.exe` (noté `$G` ci-dessous), à lancer depuis `godot/`.
+- Lancer le jeu : ouvrir `godot/project.godot` dans Godot, puis ▶ (F5)
+- Tests : `$G --headless -s addons/gut/gut_cmdln.gd -gdir=res://tests -gexit`
+- Vérifier le projet : les tests ci-dessus + `$G --headless --quit` sans erreur
+- APK de debug : `$G --headless --export-debug Android ../builds/jeu.apk`
+- Ancien jeu Phaser (référence) : `npm run dev` / `npm test` à la racine
