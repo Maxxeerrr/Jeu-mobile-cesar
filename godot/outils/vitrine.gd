@@ -34,6 +34,8 @@ func _initialize() -> void:
 		[5, _crue],
 		[5, func() -> void: _cadrer(Vector2(8, 14), 1.6)],
 		[40, func() -> void: _capturer("ferme_inondee_et_riviere")],
+		[5, func() -> void: _cadrer(Vector2(7, 13), 1.875)],
+		[30, func() -> void: _capturer("ferme_inondee_de_pres")],
 		[5, func() -> void: _scene.barre._ouvrir_la_categorie("culture")],
 		[5, func() -> void: _cadrer(Vector2(17, 15), 1.3)],
 		[20, func() -> void: _capturer("menu_culture")],

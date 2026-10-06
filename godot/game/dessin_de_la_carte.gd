@@ -30,9 +30,12 @@ var _sol: Node2D
 var _eau: Node2D
 var _batiments: Node2D
 var _inondation: Node2D
+var _ecume: Node2D
 var effets: EffetsDeLaCarte
 var _marques: Node2D
 
+## Une ferme est-elle inondée en ce moment ? (pour animer l'écume)
+var _il_y_a_une_crue := false
 ## Les cases touchées par un imprévu, à entourer pour attirer l'œil.
 var _cases_a_montrer: Array[Vector2i] = []
 ## La case dont la fiche d'info est ouverte (ou (-1, -1)).
@@ -58,7 +61,8 @@ func _init(ville: Ville) -> void:
 	_eau.material = _materiau_eau(shader, 1.0)
 	_batiments = _calque(_dessiner_les_batiments)
 	_inondation = _calque(_dessiner_les_inondations)
-	_inondation.material = _materiau_eau(shader, 0.7)
+	_inondation.material = _materiau_eau(shader, 0.85)
+	_ecume = _calque(_dessiner_l_ecume)
 
 	effets = EffetsDeLaCarte.new(ville)
 	add_child(effets)
@@ -95,7 +99,7 @@ func hauteur() -> float:
 ## de ce qui a changé (construction, montée de niveau, feu…).
 func rafraichir() -> void:
 	effets.synchroniser()
-	for calque in [_sol, _eau, _batiments, _inondation, _marques]:
+	for calque in [_sol, _eau, _batiments, _inondation, _ecume, _marques]:
 		(calque as Node2D).queue_redraw()
 
 
@@ -114,6 +118,9 @@ func _process(_delta: float) -> void:
 	# il faut alors les redessiner à chaque image.
 	if effets.a_des_batiments_animes():
 		_batiments.queue_redraw()
+	# L'écume et les ronds dans l'eau des crues bougent sans cesse.
+	if _il_y_a_une_crue:
+		_ecume.queue_redraw()
 
 
 func _dessiner_le_sol(calque: Node2D) -> void:
@@ -133,9 +140,15 @@ func _dessiner_le_sol(calque: Node2D) -> void:
 
 
 func _dessiner_l_eau(calque: Node2D) -> void:
+	_il_y_a_une_crue = false
 	for y in _ville.carte.hauteur:
 		for x in _ville.carte.largeur:
-			if ReglesCarte.lire_case(_ville.carte, x, y).terrain == DonneesCarte.TERRAIN_EAU:
+			var c := ReglesCarte.lire_case(_ville.carte, x, y)
+			# Une ferme inondée a les pieds dans l'eau : sa case devient de l'eau,
+			# qui se raccorde à la rivière.
+			if c.mois_d_inondation > 0:
+				_il_y_a_une_crue = true
+			if c.terrain == DonneesCarte.TERRAIN_EAU or c.mois_d_inondation > 0:
 				calque.draw_texture_rect(_images["eau"], Affichage.rect_sol(x, y), false)
 
 
@@ -163,11 +176,12 @@ func _dessiner_les_batiments(calque: Node2D) -> void:
 				var base := Vector2(rect.get_center().x, rect.end.y)
 				rect = Rect2(base - Vector2(t * echelle / 2.0, t * echelle), Vector2(t, t) * echelle)
 
-			# L'ombre au sol, sous le bâtiment.
+			# L'ombre au sol, sous le bâtiment (pas dans l'eau d'une crue).
 			var sol := Affichage.rect_sol(x, y)
-			calque.draw_set_transform(Vector2(sol.get_center().x, sol.end.y - Affichage.HAUTEUR_CASE * 0.22), 0.0, Vector2(1.0, 0.32))
-			calque.draw_circle(Vector2.ZERO, t * 0.46, Color(0, 0, 0, 0.28))
-			calque.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			if c.mois_d_inondation == 0:
+				calque.draw_set_transform(Vector2(sol.get_center().x, sol.end.y - Affichage.HAUTEUR_CASE * 0.22), 0.0, Vector2(1.0, 0.32))
+				calque.draw_circle(Vector2.ZERO, t * 0.46, Color(0, 0, 0, 0.28))
+				calque.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 			# Un bâtiment en feu vacille, teinté d'orange.
 			var teinte := Color.WHITE
@@ -187,12 +201,48 @@ func _dessiner_les_batiments(calque: Node2D) -> void:
 						HORIZONTAL_ALIGNMENT_CENTER, t, int(t * 0.6), Affichage.COULEUR_TEXTE)
 
 
+## La hauteur d'eau sur une ferme inondée, en part de la hauteur de l'image.
+const HAUTEUR_D_EAU: float = 0.38
+
+
 func _dessiner_les_inondations(calque: Node2D) -> void:
-	# Une ferme inondée a les pieds dans l'eau (qui ondule elle aussi).
+	# Le bas de la ferme est sous l'eau (qui ondule elle aussi).
 	for y in _ville.carte.hauteur:
 		for x in _ville.carte.largeur:
 			if ReglesCarte.lire_case(_ville.carte, x, y).mois_d_inondation > 0:
-				calque.draw_texture_rect(_images["eau"], Affichage.rect_sol(x, y), false)
+				calque.draw_texture_rect(_images["eau"], _rect_immerge(x, y), false)
+
+
+## La partie immergée d'un bâtiment debout : le bas de son image.
+func _rect_immerge(x: int, y: int) -> Rect2:
+	var debout := Affichage.rect_debout(x, y)
+	var hauteur_d_eau := debout.size.y * HAUTEUR_D_EAU
+	return Rect2(debout.position.x, debout.end.y - hauteur_d_eau, debout.size.x, hauteur_d_eau)
+
+
+func _dessiner_l_ecume(calque: Node2D) -> void:
+	var temps := Time.get_ticks_msec() / 1000.0
+	for y in _ville.carte.hauteur:
+		for x in _ville.carte.largeur:
+			if ReglesCarte.lire_case(_ville.carte, x, y).mois_d_inondation == 0:
+				continue
+			var eau := _rect_immerge(x, y)
+
+			# La ligne d'écume, qui ondule à la surface contre la ferme.
+			var points := PackedVector2Array()
+			for i in 9:
+				var px := eau.position.x + eau.size.x * i / 8.0
+				points.append(Vector2(px, eau.position.y + sin(temps * 3.0 + px * 0.45 + y) * 1.0))
+			calque.draw_polyline(points, Color(0.9, 0.97, 1.0, 0.75), 1.2)
+
+			# Des ronds dans l'eau qui s'élargissent autour de la ferme.
+			for vague in 2:
+				var avancement := fposmod(temps / 2.4 + vague * 0.5 + x * 0.13, 1.0)
+				var centre := Vector2(eau.get_center().x, eau.end.y - eau.size.y * 0.3)
+				calque.draw_set_transform(centre, 0.0, Vector2(1.0, 0.35))
+				calque.draw_arc(Vector2.ZERO, Affichage.TAILLE_CASE * (0.32 + 0.16 * avancement), 0.0, TAU, 24,
+						Color(0.9, 0.97, 1.0, 0.45 * (1.0 - avancement)), 1.0)
+				calque.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _dessiner_les_marques(calque: Node2D) -> void:
