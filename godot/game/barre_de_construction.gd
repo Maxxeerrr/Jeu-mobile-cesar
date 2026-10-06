@@ -16,6 +16,7 @@ extends Control
 signal outil_change
 signal validation_demandee
 signal annulation_demandee
+signal aide_demandee
 
 ## L'outil « démolir ». Sinon, l'outil est un bâtiment, ou "" (rien en main).
 const DEMOLIR: String = "demolir"
@@ -30,6 +31,7 @@ var _fond_batiments: Panel
 var _boutons_categorie: Dictionary = {}
 var _boutons_batiment: Dictionary = {}
 var _bouton_demolir: Bouton
+var _bouton_aide: Bouton
 var bouton_valider: Bouton
 var bouton_annuler: Bouton
 var _categorie_ouverte: String = ""
@@ -66,6 +68,9 @@ func _init() -> void:
 	_bouton_demolir = Bouton.new("Démolir", func() -> void: _choisir(DEMOLIR))
 	add_child(_bouton_demolir)
 
+	_bouton_aide = Bouton.new("Aide", func() -> void: aide_demandee.emit())
+	add_child(_bouton_aide)
+
 	bouton_valider = Bouton.new("Valider", func() -> void: validation_demandee.emit())
 	add_child(bouton_valider)
 	bouton_annuler = Bouton.new("Annuler", func() -> void: annulation_demandee.emit())
@@ -93,6 +98,7 @@ func placer(taille_ecran: Vector2) -> void:
 	for cat in DonneesBatiments.CATEGORIES:
 		rangee.append(_boutons_categorie[cat])
 	rangee.append(_bouton_demolir)
+	rangee.append(_bouton_aide)
 	_fond_categories.position = Vector2(0, hauteur - h)
 	_fond_categories.size = Vector2(largeur, h)
 	_placer_une_rangee(rangee, largeur, hauteur - h)

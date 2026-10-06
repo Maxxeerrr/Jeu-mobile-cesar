@@ -1,0 +1,149 @@
+class_name Aide
+extends Panel
+## Le mini tuto « Que faire quand… » : feu, révolte, crue, famine…
+##
+## Il ne décide rien : il explique les règles au joueur. Tous les chiffres
+## sont lus dans data/, pour que le texte suive tout seul si une valeur change
+## dans REGLES.md.
+##
+## Son fond arrête le doigt : on peut faire défiler le texte sans toucher la
+## carte dessous.
+
+signal fermee
+
+var _defilement: ScrollContainer
+var _texte: Label
+var _bouton_fermer: Bouton
+
+
+func _init() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	add_theme_stylebox_override("panel", Affichage.boite(Color(Affichage.COULEUR_FOND_BARRE, 0.97), Affichage.COULEUR_BORD_FICHE, 1))
+
+	# Le défilement au doigt est géré ici (voir _gui_input) : celui de Godot
+	# ne marche qu'au doigt sur téléphone, pas à la souris sur PC.
+	_defilement = ScrollContainer.new()
+	_defilement.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_defilement.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_defilement)
+
+	_texte = Affichage.texte(14)
+	_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_texte.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_texte.text = texte_de_l_aide()
+	_defilement.add_child(_texte)
+
+	_bouton_fermer = Bouton.new("X", cacher)
+	add_child(_bouton_fermer)
+
+	visible = false
+
+
+## Prend tout l'écran entre les deux barres, avec une petite marge.
+func placer(zone: Rect2) -> void:
+	position = zone.position + Vector2(8, 8)
+	size = zone.size - Vector2(16, 16)
+	_defilement.position = Vector2(12, 10)
+	_defilement.size = size - Vector2(12 + 48, 20)
+	_bouton_fermer.deplacer(size.x - 44, 4, 40, 40)
+
+
+## Glisser le doigt (ou la souris, bouton appuyé) fait défiler le texte ;
+## la molette aussi.
+func _gui_input(evenement: InputEvent) -> void:
+	if evenement is InputEventMouseMotion and (evenement as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT:
+		_defilement.scroll_vertical -= int((evenement as InputEventMouseMotion).relative.y)
+		accept_event()
+	elif evenement is InputEventMouseButton and (evenement as InputEventMouseButton).pressed:
+		var bouton := (evenement as InputEventMouseButton).button_index
+		if bouton == MOUSE_BUTTON_WHEEL_UP or bouton == MOUSE_BUTTON_WHEEL_DOWN:
+			_defilement.scroll_vertical += -40 if bouton == MOUSE_BUTTON_WHEEL_UP else 40
+			accept_event()
+
+
+func montrer() -> void:
+	_defilement.scroll_vertical = 0
+	visible = true
+
+
+func cacher() -> void:
+	if visible:
+		visible = false
+		fermee.emit()
+
+
+## Le texte du tuto, avec les chiffres de data/.
+static func texte_de_l_aide() -> String:
+	var b := DonneesBatiments.BATIMENTS
+	var eco := DonneesEconomie
+	var imp := DonneesImprevus
+	var pourcent := _pourcent
+
+	var sections: Array[String] = [
+		"QUE FAIRE QUAND…",
+
+		"""LE FEU
+Tout bâtiment peut prendre feu (%s par mois), sauf les routes et les parcelles vides. Le risque est divisé par %d à portée d'un point d'eau (puits, fontaine…) ou à %d cases de la rivière.
+Un bâtiment en feu a un contour orange. Il brûle au début du mois suivant, et le feu peut gagner ses 4 voisins.
+Pour le sauver : posez un %s (menu Sécurité). Il éteint les feux dans un rayon de %d cases. Mieux : posez-en avant, au milieu des quartiers.""" % [
+			pourcent.call(imp.CHANCE_DE_FEU), imp.DIVISEUR_DE_FEU_PRES_DE_L_EAU,
+			imp.DISTANCE_DE_LA_RIVIERE_QUI_PROTEGE, String(b["vigiles"]["nom"]).to_lower(), b["vigiles"]["rayon"]],
+
+		"""LE MÉCONTENTEMENT ET LA RÉVOLTE
+La jauge monte chaque mois avec : la famine (+%d), l'impôt haut (+%d), un trésor négatif (+%d), chaque habitation sans eau (+%d, au plus +%d), un tribut impayé (+%d).
+Elle baisse de %d par mois s'il n'y a aucune de ces causes, et l'impôt bas la fait baisser de %d de plus.
+À %d, les habitants refusent l'impôt. À %d, c'est l'émeute : les %d bâtiments les plus chers sont détruits, puis la jauge retombe à %d.
+Pour la calmer : passez l'impôt sur « Bas », amenez l'eau partout, nourrissez la ville et gardez de quoi payer le tribut.""" % [
+			eco.MECONTENTEMENT_FAMINE, eco.MECONTENTEMENT_DU_TAUX["haut"], eco.MECONTENTEMENT_TRESOR_NEGATIF,
+			eco.MECONTENTEMENT_PAR_HABITATION_SANS_EAU, eco.MECONTENTEMENT_SANS_EAU_AU_PLUS, eco.MECONTENTEMENT_TRIBUT_IMPAYE,
+			-eco.MECONTENTEMENT_CALME, -eco.MECONTENTEMENT_DU_TAUX["bas"],
+			eco.SEUIL_DE_REFUS_DE_L_IMPOT, eco.SEUIL_D_EMEUTE, eco.BATIMENTS_DETRUITS_PAR_EMEUTE, eco.MECONTENTEMENT_APRES_EMEUTE],
+
+		"""LA CRUE
+Une ferme qui touche la rivière produit %d blé au lieu de %d. Mais chaque année au mois %d, la rivière peut déborder (%s de risque) : les fermes au bord de l'eau sont inondées (contour bleu) et ne produisent rien pendant %d mois.
+Pour tenir : gardez aussi des fermes loin de l'eau, et du blé d'avance au grenier.""" % [
+			imp.PRODUCTION_DUNE_FERME_AU_BORD_DE_L_EAU, eco.PRODUCTION_DUNE_FERME, imp.MOIS_DE_LA_CRUE,
+			pourcent.call(imp.CHANCE_DE_CRUE), imp.MOIS_D_INONDATION],
+
+		"""LA MAUVAISE RÉCOLTE
+Au mois %d de chaque année, il y a %s de risque de mauvaise récolte : toutes les fermes produisent %d fois moins pendant toute l'année.
+Pour tenir : remplissez les greniers les bonnes années (%d blé par grenier) et ayez quelques fermes de plus que le strict nécessaire.""" % [
+			imp.MOIS_DE_LA_MAUVAISE_RECOLTE, pourcent.call(imp.CHANCE_DE_MAUVAISE_RECOLTE),
+			imp.DIVISEUR_DE_MAUVAISE_RECOLTE, eco.CAPACITE_DUN_GRENIER],
+
+		"""LA FAMINE
+Une unité de blé nourrit %d habitants par mois. Sans grenier, le blé récolté est perdu ; sans blé, les marchés ne nourrissent personne et les maisons redescendent.
+Après %d mois de famine d'affilée, %s des habitations sont abandonnées chaque mois.
+Pour l'éviter : fermes + greniers + marchés, et surveillez le blé dans la barre du haut.""" % [
+			eco.HABITANTS_NOURRIS_PAR_UNITE, eco.MOIS_DE_FAMINE_TOLERES, pourcent.call(eco.PART_DES_HABITATIONS_ABANDONNEES)],
+
+		"""L'ÉPIDÉMIE
+Une habitation entourée d'au moins %d autres habitations occupées (à %d cases ou moins) et sans hygiène risque l'épidémie (%s par mois) : elle et ses voisines sans hygiène sont abandonnées.
+Pour l'éviter : posez des thermes ou des bains publics dans les quartiers serrés.""" % [
+			imp.VOISINES_POUR_UN_QUARTIER_DENSE, imp.DISTANCE_DU_QUARTIER, pourcent.call(imp.CHANCE_D_EPIDEMIE)],
+
+		"""L'EFFONDREMENT
+Au-delà de %d mois, un bâtiment est vieux : %s de risque par mois de s'effondrer (%d fois plus en dette). Avec un trésor négatif, même un bâtiment jeune risque de tomber (%s). Les routes et les habitations ne s'effondrent pas.
+Pour l'éviter : gardez un trésor positif, et reconstruisez les vieux bâtiments importants (la fiche d'info donne leur âge).""" % [
+			imp.DUREE_DE_VIE_EN_MOIS, pourcent.call(imp.CHANCE_D_EFFONDREMENT_VIEUX),
+			imp.MULTIPLICATEUR_D_EFFONDREMENT_EN_DETTE, pourcent.call(imp.CHANCE_D_EFFONDREMENT_JEUNE_EN_DETTE)],
+
+		"""LE TRIBUT ET LA DETTE
+À partir de l'an %d, Rome prend chaque mois %d un tribut de %d deniers par habitant. La barre du haut prévient %d mois avant.
+Chaque bâtiment coûte aussi un entretien tous les mois. Le trésor peut passer sous zéro, mais après %d mois d'affilée en dette, la partie est perdue.
+Pour tenir : mettez de côté avant le mois %d, et n'empilez pas les bâtiments chers sans habitants pour payer.""" % [
+			eco.PREMIER_AN_DU_TRIBUT, eco.MOIS_DU_TRIBUT, eco.TRIBUT_PAR_HABITANT, eco.MOIS_D_AVERTISSEMENT_DU_TRIBUT,
+			eco.MOIS_DE_DETTE_AVANT_DEFAITE, eco.MOIS_DU_TRIBUT],
+
+		"Le jeu est en pause pendant que vous lisez.",
+	]
+
+	return "\n\n".join(sections)
+
+
+## Une chance (entre 0 et 1) écrite en pourcentage, à la française : « 1 % », « 0,5 % ».
+static func _pourcent(chance: float) -> String:
+	var valeur := chance * 100.0
+	if is_equal_approx(valeur, roundf(valeur)):
+		return "%d %%" % roundi(valeur)
+	return ("%.1f %%" % valeur).replace(".", ",")

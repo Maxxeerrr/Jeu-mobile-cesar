@@ -46,6 +46,10 @@ func _initialize() -> void:
 		func() -> void: _capturer("apres_glisse"),
 		func() -> void: _pincer(Vector2(320, 200), 120.0, 40.0),
 		func() -> void: _capturer("apres_pincement"),
+		func() -> void: _toucher_bouton(_scene.barre._bouton_aide),
+		func() -> void: _capturer("aide"),
+		func() -> void: _glisser(Vector2(300, 280), Vector2(300, 120)),
+		func() -> void: _capturer("aide_defilee"),
 		func() -> void: quit(),
 	]
 

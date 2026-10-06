@@ -16,6 +16,9 @@ var commandes: CommandesDeCamera
 var barre_haut: BarreDuHaut
 var barre: BarreDeConstruction
 var fiche: FicheDInformation
+var aide: Aide
+## La vitesse d'avant l'ouverture de l'aide, remise à sa fermeture.
+var _vitesse_avant_l_aide: String = ""
 var _raison_apercu: Label
 var _horloge: Timer
 var _vitesse: String = "x1"
@@ -56,7 +59,12 @@ func _ready() -> void:
 	)
 	barre.validation_demandee.connect(valider)
 	barre.annulation_demandee.connect(abandonner_l_apercu)
+	barre.aide_demandee.connect(ouvrir_l_aide)
 	interface.add_child(barre)
+
+	aide = Aide.new()
+	aide.fermee.connect(_a_la_fermeture_de_l_aide)
+	interface.add_child(aide)
 
 	_raison_apercu = Affichage.texte(14)
 	_raison_apercu.add_theme_stylebox_override("normal", Affichage.boite(Color(0, 0, 0, 0.6)))
@@ -121,6 +129,8 @@ func _doigt(doigt: int, appuye: bool, position_ecran: Vector2) -> void:
 ## Le point de l'écran tombe-t-il sur la carte, et pas sur l'interface ?
 func _est_sur_la_carte(position_ecran: Vector2) -> bool:
 	if not commandes.est_dans_la_zone(position_ecran):
+		return false
+	if aide.visible:
 		return false
 	if fiche.visible and fiche.get_global_rect().has_point(position_ecran):
 		return false
@@ -214,6 +224,26 @@ func abandonner_l_apercu() -> void:
 	barre.montrer_les_actions(false)
 
 
+# ─── L'aide ───
+
+## Ouvre le mini tuto (ou le referme) ; le jeu se met en pause pendant la lecture.
+func ouvrir_l_aide() -> void:
+	if aide.visible:
+		aide.cacher()
+		return
+	abandonner_l_apercu()
+	fiche.cacher()
+	_vitesse_avant_l_aide = _vitesse
+	changer_la_vitesse("pause")
+	aide.montrer()
+
+
+func _a_la_fermeture_de_l_aide() -> void:
+	if _vitesse_avant_l_aide != "":
+		changer_la_vitesse(_vitesse_avant_l_aide)
+		_vitesse_avant_l_aide = ""
+
+
 # ─── Le temps ───
 
 func changer_la_vitesse(vitesse: String) -> void:
@@ -285,7 +315,9 @@ func ranger() -> void:
 	barre.placer(ecran)
 
 	var haut := Affichage.HAUTEUR_BARRE_HAUT
-	commandes.definir_la_zone(Rect2(0, haut, ecran.x, ecran.y - haut - barre.hauteur_occupee()))
+	var zone := Rect2(0, haut, ecran.x, ecran.y - haut - barre.hauteur_occupee())
+	commandes.definir_la_zone(zone)
+	aide.placer(zone)
 	_placer_la_raison()
 
 
