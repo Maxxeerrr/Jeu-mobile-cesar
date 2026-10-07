@@ -24,6 +24,7 @@ var fiche: FicheDInformation
 var aide: Aide
 var fin_de_partie: FinDePartie
 var tutoriel: Tutoriel
+var jauges: JaugesDeDanger
 ## La vitesse d'avant l'ouverture de l'aide, remise à sa fermeture.
 var _vitesse_avant_l_aide: String = ""
 var _raison_apercu: Label
@@ -68,6 +69,9 @@ func _ready() -> void:
 	fiche = FicheDInformation.new(ville)
 	fiche.fermee.connect(_rafraichir_la_selection)
 	interface.add_child(fiche)
+
+	jauges = JaugesDeDanger.new()
+	interface.add_child(jauges)
 
 	tutoriel = Tutoriel.new()
 	tutoriel.suivant_demande.connect(_tuto_suivant)
@@ -555,6 +559,7 @@ func ranger() -> void:
 
 	barre_haut.placer(ecran.x)
 	fiche.placer(barre_haut.hauteur())
+	jauges.placer(ecran.x, barre_haut.hauteur())
 	barre.placer(ecran)
 
 	var haut := Affichage.HAUTEUR_BARRE_HAUT
@@ -592,6 +597,12 @@ func rafraichir_l_interface() -> void:
 	barre_haut.ecrire_l_impot("Impôt : %s" % DonneesEconomie.NOM_DU_TAUX[ville.taux_d_impot])
 	_ecrire_les_finances()
 	barre_haut.rendre_le_defaire_disponible(ReglesVille.peut_annuler(ville))
+	var eco := DonneesEconomie
+	jauges.mettre_a_jour([
+		{"nom": "Mécontent.", "valeur": ville.mecontentement, "maximum": eco.MECONTENTEMENT_MAXIMUM, "seuil": eco.SEUIL_DE_REFUS_DE_L_IMPOT},
+		{"nom": "Famine", "valeur": ville.mois_de_famine, "maximum": eco.MOIS_DE_FAMINE_TOLERES + 1, "seuil": -1},
+		{"nom": "Dette", "valeur": ville.mois_de_dette, "maximum": eco.MOIS_DE_DETTE_AVANT_DEFAITE, "seuil": -1},
+	])
 	fiche.rafraichir()
 	_rafraichir_la_selection()
 

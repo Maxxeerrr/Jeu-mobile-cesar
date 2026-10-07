@@ -242,6 +242,9 @@ sauvegardé d'un coup.
 - **Pourquoi :** Max : sur téléphone, l'écran risque de surcharger le joueur ; l'aide et le tutoriel doivent être réduits de base.
 - **Fait :** la bulle du tutoriel est réduite de base (languette « Tuto 3/10 · touchez », un toucher l'ouvre, « Réduire » la referme) ; le bouton « Aide » du menu du bas devient un petit « ? » en haut à droite (le menu du bas ne garde que les catégories) ; la barre du haut n'a plus qu'une ligne (28 points), et la ligne des détails (objectif, mécontentement, travailleurs, entretien, tribut) se pose par-dessus la carte seulement en cas d'alerte ou quand on touche la date ; l'Aide a des textes et des boutons plus petits, avec une rubrique « Les barres ».
 
+### [x] S12.6 — Barres de chargement des dangers *(décidée par Max le 2026-10-07)*
+- **Fait :** sous la barre du haut, de petites jauges (`game/jauges_de_danger.gd`) pour ce qui monte peu à peu : mécontentement (trait blanc au seuil de refus de l'impôt), famine, dette ; elles n'apparaissent qu'au-dessus de zéro et passent du jaune au rouge. Pas de jauge pour les aléas (feu, crue…).
+
 ### 🔸 CHECKPOINT FUN n°2 — Test à 5 personnes *(pas une session Claude Code)*
 Le jeu est complet du début à la fin, toujours en carrés gris. **Dernier moment pour s'arrêter avant d'investir dans l'habillage.**
 - 5 personnes, sur **leur** téléphone, 10 minutes, **aucune explication**.
