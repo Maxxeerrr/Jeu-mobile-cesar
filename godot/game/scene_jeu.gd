@@ -623,7 +623,10 @@ func _ecrire_les_finances() -> void:
 		morceaux.append("Objectif %d/%d (fin an %d)" % [
 			habitants, DonneesScenario.OBJECTIF_DE_POPULATION, DonneesScenario.AN_LIMITE])
 
-	morceaux.append("Mécontentement %d/100%s" % [ville.mecontentement, " — RÉVOLTE : impôt refusé" if revolte else ""])
+	# Le mécontentement et la dette ont leur jauge ; reste le message de révolte.
+	var alertes: Array[String] = []
+	if revolte:
+		alertes.append("RÉVOLTE : impôt refusé")
 
 	var travail := ReglesMainDOeuvre.bilan(ville)
 	var manque_de_bras: bool = travail["batiments_a_l_arret"] > 0
@@ -641,11 +644,7 @@ func _ecrire_les_finances() -> void:
 	else:
 		morceaux.append("Tribut dans %d mois" % mois)
 
-	if ville.mois_de_dette > 0:
-		morceaux.append("Dette depuis %d mois" % ville.mois_de_dette)
-
 	# Les alertes passent en premier : la ligne est courte, la fin peut être coupée.
-	var alertes: Array[String] = []
 	var imprevus_decrits: Array[String] = []
 	if not rapport.is_empty():
 		if rapport["famine"]:
@@ -658,7 +657,7 @@ func _ecrire_les_finances() -> void:
 		if not rapport["emeute"].is_empty():
 			alertes.append("ÉMEUTE : %s détruit(s)" % _noms(rapport["emeute"]))
 
-	var alerte: bool = ReglesScenario.objectif_en_alerte(ville) or revolte or tribut_proche or manque_de_bras or ville.mois_de_dette > 0 \
+	var alerte: bool = ReglesScenario.objectif_en_alerte(ville) or revolte or tribut_proche or manque_de_bras \
 			or (not rapport.is_empty() and (rapport["famine"] or not rapport["emeute"].is_empty() or not imprevus_decrits.is_empty()))
 
 	alertes.append_array(morceaux)
