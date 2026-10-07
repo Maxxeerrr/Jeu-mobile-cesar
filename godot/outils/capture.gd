@@ -51,6 +51,8 @@ func _initialize() -> void:
 		func() -> void: _toucher_bouton(_scene.barre._boutons_categorie["base"]),
 		func() -> void: _poser_une_ville(),
 		func() -> void: _capturer("ville"),
+		func() -> void: _montrer_les_jauges(),
+		func() -> void: _capturer("jauges_de_danger"),
 		func() -> void: _toucher_case(Vector2i(17, 16)),
 		func() -> void: _capturer("fiche_maison"),
 		func() -> void: _mettre_le_feu(Vector2i(15, 18)),
@@ -152,6 +154,14 @@ func _toucher(point: Vector2) -> void:
 
 func _toucher_bouton(bouton: Control) -> void:
 	_toucher(bouton.get_global_rect().get_center())
+
+
+## Des dangers qui montent : on règle la ville pour voir les trois jauges.
+func _montrer_les_jauges() -> void:
+	_scene.ville.mecontentement = 65
+	_scene.ville.mois_de_famine = 2
+	_scene.ville.mois_de_dette = 4
+	_scene.rafraichir_l_interface()
 
 
 ## Le point de l'écran où se trouve le milieu d'une case.
