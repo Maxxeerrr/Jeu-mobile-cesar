@@ -220,6 +220,12 @@ sauvegardé d'un coup.
 - **Hors périmètre :** plusieurs scénarios.
 - **Terminé quand :** une partie complète se joue du début à la fin.
 
+### [ ] S12.1 — Premiers pas : le tutoriel du début *(décidée par Max le 2026-10-07)*
+- **Pourquoi :** Max a joué 2 minutes : tous ses bâtiments étaient à l'arrêt ou en feu, sans savoir pourquoi. Un joueur automatique débutant a montré la chaîne : bâtiments posés sans habitants → pas de travailleurs → grenier à l'arrêt → famine → émeute. **Décision de Max : on commence toujours sans rien** (pas de tentes de départ), et on ajoute un tutoriel.
+- **Objectif :** un tutoriel guidé qui enseigne la bonne manière de commencer (route, maisons, puits, ferme et grenier, patience, marché, première évolution, conseils), avec le nombre d'avancement, « Passer l'étape » et « Quitter » ; il se lance à la toute première partie, reste dans la sauvegarde, et se relance depuis l'Aide.
+- **Hors périmètre :** écran titre (S15), changement de règles, surbrillance des boutons.
+- **Terminé quand :** les étapes suivies à la lettre donnent une ville qui tient 3 ans (vérifié par un test), et le tutoriel s'affiche et avance sur l'écran.
+
 ### 🔸 CHECKPOINT FUN n°2 — Test à 5 personnes *(pas une session Claude Code)*
 Le jeu est complet du début à la fin, toujours en carrés gris. **Dernier moment pour s'arrêter avant d'investir dans l'habillage.**
 - 5 personnes, sur **leur** téléphone, 10 minutes, **aucune explication**.
