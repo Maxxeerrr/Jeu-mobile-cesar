@@ -18,6 +18,8 @@ signal suivant_demande
 signal quitter_demande
 
 const LARGEUR: float = 250.0
+## Largeur de la languette quand la bulle est réduite (c'est son état de base).
+const LARGEUR_REDUITE: float = 190.0
 const MARGE_INTERNE: float = 8.0
 const HAUTEUR_TITRE: float = 24.0
 const HAUTEUR_BOUTON: float = 26.0
@@ -33,9 +35,10 @@ var _bouton_replier: Bouton
 var _haut: float = 0.0
 var _bas_max: float = 308.0
 var _largeur_ecran: float = 640.0
-var _replie := false
-## L'étape qu'on affichait la dernière fois : sert à rouvrir la bulle quand elle change.
+## Réduite de base : une petite languette, que le joueur touche pour lire.
+var _replie := true
 var _derniere_etape: String = ""
+var _rang := Vector2i.ZERO
 
 
 func _init() -> void:
@@ -88,14 +91,14 @@ func rafraichir(ville: Ville) -> void:
 		_derniere_etape = ""
 		return
 
-	# Nouvelle étape : on rouvre la bulle, le joueur doit lire.
+	# Nouvelle étape : le texte repart du début (la bulle garde son état).
 	if etape["id"] != _derniere_etape:
 		_derniere_etape = etape["id"]
-		_replie = false
 		_defilement.scroll_vertical = 0
 
 	var rang := ReglesTuto.progression(ville)
-	_titre.text = "%s  (%d/%d)" % [titre_de_l_etape(etape["id"]), rang.x, rang.y]
+	_rang = rang
+	_ecrire_le_titre(etape["id"])
 	_texte.text = texte_de_l_etape(etape["id"])
 
 	var fait := ReglesTuto.avancement(ville, etape)
@@ -112,15 +115,27 @@ func rafraichir(ville: Ville) -> void:
 
 func _basculer_le_repli() -> void:
 	_replie = not _replie
+	if _derniere_etape != "":
+		_ecrire_le_titre(_derniere_etape)
 	_dimensionner()
+
+
+## Réduite : « Tuto 3/10 · touchez » ; ouverte : le titre de l'étape.
+func _ecrire_le_titre(id: String) -> void:
+	if _replie:
+		_titre.text = "Tuto %d/%d · touchez" % [_rang.x, _rang.y]
+	else:
+		_titre.text = "%s  (%d/%d)" % [titre_de_l_etape(id), _rang.x, _rang.y]
 
 
 func _dimensionner() -> void:
 	var largeur_texte := LARGEUR - MARGE_INTERNE * 2.0
-	_bouton_replier.text = "Agrandir" if _replie else "Réduire"
+	var largeur := LARGEUR_REDUITE if _replie else LARGEUR
+	_bouton_replier.text = "Réduire"
+	_bouton_replier.visible = not _replie
 	_bouton_replier.deplacer(LARGEUR - MARGE_INTERNE - 70.0, 3, 70, 20)
-	_titre.size = Vector2(LARGEUR - MARGE_INTERNE * 2.0 - 76.0, 18)
-	position = Vector2(_largeur_ecran - LARGEUR - 4.0, _haut + 4.0)
+	_titre.size = Vector2(largeur - MARGE_INTERNE * 2.0 - (0.0 if _replie else 76.0), 18)
+	position = Vector2(_largeur_ecran - largeur - 4.0, _haut + 4.0)
 
 	# Replié : juste le titre.
 	_defilement.visible = not _replie
@@ -128,7 +143,7 @@ func _dimensionner() -> void:
 	_bouton_suivant.visible = not _replie
 	_bouton_quitter.visible = not _replie
 	if _replie:
-		size = Vector2(LARGEUR, HAUTEUR_TITRE + 2.0)
+		size = Vector2(largeur, HAUTEUR_TITRE + 2.0)
 		return
 
 	var hauteur_avancement := 16.0 if _avancement.text != "" else 0.0
@@ -152,6 +167,13 @@ func _dimensionner() -> void:
 
 ## Glisser le doigt (ou la souris, bouton appuyé) fait défiler le texte ; la molette aussi.
 func _gui_input(evenement: InputEvent) -> void:
+	# Réduite, toute la languette est un bouton : un toucher l'ouvre.
+	if _replie and evenement is InputEventMouseButton:
+		var clic := evenement as InputEventMouseButton
+		if clic.button_index == MOUSE_BUTTON_LEFT and not clic.pressed:
+			_basculer_le_repli()
+		accept_event()
+		return
 	if evenement is InputEventMouseMotion and (evenement as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT:
 		_defilement.scroll_vertical -= int((evenement as InputEventMouseMotion).relative.y)
 		accept_event()
@@ -212,6 +234,6 @@ static func texte_de_l_etape(id: String) -> String:
 		"evoluer":
 			return "Touchez une maison : sa fiche dit ce qui lui manque pour monter. Avec route, eau et nourriture, elle devient une « Maison » (%d habitants). Attendez qu'une maison atteigne ce niveau, c'est votre première évolution." % DonneesMaisons.HABITANTS_PAR_NIVEAU["maison"]
 		"conseils":
-			return "Bravo ! Pour la suite : 1) gardez toujours de l'argent pour l'entretien, et pour le tribut de Rome (mois %d de l'an %d) ; 2) agrandissez par petits morceaux, maisons et services ensemble ; 3) un bâtiment à l'arrêt ? il manque des habitants ; 4) le bouton « Aide » explique chaque crise. Objectif : %d habitants avant la fin de l'an %d." % [
+			return "Bravo ! Pour la suite : 1) gardez toujours de l'argent pour l'entretien, et pour le tribut de Rome (mois %d de l'an %d) ; 2) agrandissez par petits morceaux, maisons et services ensemble ; 3) un bâtiment à l'arrêt ? il manque des habitants ; 4) le bouton « ? » (en haut à droite) explique chaque crise ; touchez la date pour voir les détails. Objectif : %d habitants avant la fin de l'an %d." % [
 				eco.MOIS_DU_TRIBUT, eco.PREMIER_AN_DU_TRIBUT, DonneesScenario.OBJECTIF_DE_POPULATION, DonneesScenario.AN_LIMITE]
 	return ""

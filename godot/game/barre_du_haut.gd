@@ -14,12 +14,17 @@ extends Panel
 signal vitesse_choisie(vitesse: String)
 signal defaire_demande
 signal impot_change
+signal aide_demandee
+## La ligne des détails vient d'apparaître ou de disparaître (la fiche et la
+## bulle du tutoriel se rangent en dessous).
+signal taille_changee
 
 const ECART: float = 2.0
 const HAUTEUR_BOUTON: float = Affichage.HAUTEUR_LIGNE_BOUTONS - ECART * 2.0
 const LARGEUR_VITESSE: float = 40.0
 const LARGEUR_RETOUR: float = 60.0
 const LARGEUR_IMPOT: float = 100.0
+const LARGEUR_AIDE: float = 28.0
 const VITESSES_AFFICHEES: Array = [["pause", "Pause"], ["x1", "×1"], ["x2", "×2"]]
 
 var _texte: Label
@@ -27,6 +32,11 @@ var _texte_finances: Label
 var _bouton_impot: Bouton
 var _boutons_vitesse: Dictionary = {}
 var _bouton_defaire: Bouton
+var _bouton_aide: Bouton
+## Le joueur a touché la date pour voir les détails.
+var _details_demandes := false
+var _alerte := false
+var _largeur_ecran: float = 640.0
 
 
 func _init() -> void:
@@ -61,13 +71,23 @@ func _init() -> void:
 	_bouton_defaire = Bouton.new("Retour", func() -> void: defaire_demande.emit())
 	add_child(_bouton_defaire)
 
+	_bouton_aide = Bouton.new("?", func() -> void: aide_demandee.emit())
+	add_child(_bouton_aide)
+
+	_texte_finances.visible = false
+
 
 ## Range les boutons pour la largeur d'écran actuelle.
 func placer(largeur_ecran: float) -> void:
+	_largeur_ecran = largeur_ecran
 	position = Vector2.ZERO
-	size = Vector2(largeur_ecran, Affichage.HAUTEUR_BARRE_HAUT)
+	size = Vector2(largeur_ecran, hauteur())
 
 	var droite := largeur_ecran - ECART
+
+	droite -= LARGEUR_AIDE
+	_bouton_aide.deplacer(droite, ECART, LARGEUR_AIDE, HAUTEUR_BOUTON)
+	droite -= ECART
 
 	droite -= LARGEUR_RETOUR
 	_bouton_defaire.deplacer(droite, ECART, LARGEUR_RETOUR, HAUTEUR_BOUTON)
@@ -88,6 +108,29 @@ func placer(largeur_ecran: float) -> void:
 	_texte_finances.size.x = largeur_ecran - _texte_finances.position.x - ECART
 
 
+## Hauteur de la barre : la ligne des détails s'ajoute (par-dessus la carte)
+## en cas d'alerte, ou quand le joueur touche la date.
+func hauteur() -> float:
+	return Affichage.HAUTEUR_BARRE_HAUT + (Affichage.HAUTEUR_LIGNE_FINANCES if _texte_finances.visible else 0.0)
+
+
+## Toucher la date (hors boutons) montre ou cache les détails.
+func _gui_input(evenement: InputEvent) -> void:
+	if evenement is InputEventMouseButton:
+		var clic := evenement as InputEventMouseButton
+		if clic.button_index == MOUSE_BUTTON_LEFT and not clic.pressed and clic.position.y < Affichage.HAUTEUR_BARRE_HAUT:
+			_details_demandes = not _details_demandes
+			_appliquer_les_details()
+
+
+func _appliquer_les_details() -> void:
+	var avant := hauteur()
+	_texte_finances.visible = _alerte or _details_demandes
+	size = Vector2(_largeur_ecran, hauteur())
+	if not is_equal_approx(avant, hauteur()):
+		taille_changee.emit()
+
+
 func ecrire(texte: String) -> void:
 	_texte.text = texte
 
@@ -95,6 +138,8 @@ func ecrire(texte: String) -> void:
 ## La deuxième ligne, en couleur d'alerte si la ville est en danger.
 func ecrire_les_finances(texte: String, alerte: bool) -> void:
 	_texte_finances.text = texte
+	_alerte = alerte
+	_appliquer_les_details()
 	_texte_finances.add_theme_color_override("font_color", Affichage.COULEUR_TEXTE_ALERTE if alerte else Affichage.COULEUR_TEXTE)
 
 

@@ -238,6 +238,10 @@ sauvegardé d'un coup.
 ### [x] S12.4 — Poser plusieurs routes ou maisons à la fois *(décidée par Max le 2026-10-07)*
 - **Fait :** bouton « Tracer » (visible avec une route ou une maison en main) : un glissé au doigt trace une ligne (routes) ou un rectangle (maisons) ; aperçu vert/rouge, prix total, « Valider » pose tout, « Retour » défait tout le lot d'un coup (`sim/regles_trace.gd`, `ReglesVille.construire_en_serie`, `data/donnees_trace.gd`, `ActionAnnulable.lot`) ; deux doigts = pincement comme avant ; texte ajouté au tutoriel et à l'Aide ; 17 nouveaux tests.
 
+### [x] S12.5 — Interface allégée : moins d'infos d'un coup *(décidée par Max le 2026-10-07)*
+- **Pourquoi :** Max : sur téléphone, l'écran risque de surcharger le joueur ; l'aide et le tutoriel doivent être réduits de base.
+- **Fait :** la bulle du tutoriel est réduite de base (languette « Tuto 3/10 · touchez », un toucher l'ouvre, « Réduire » la referme) ; le bouton « Aide » du menu du bas devient un petit « ? » en haut à droite (le menu du bas ne garde que les catégories) ; la barre du haut n'a plus qu'une ligne (28 points), et la ligne des détails (objectif, mécontentement, travailleurs, entretien, tribut) se pose par-dessus la carte seulement en cas d'alerte ou quand on touche la date ; l'Aide a des textes et des boutons plus petits, avec une rubrique « Les barres ».
+
 ### 🔸 CHECKPOINT FUN n°2 — Test à 5 personnes *(pas une session Claude Code)*
 Le jeu est complet du début à la fin, toujours en carrés gris. **Dernier moment pour s'arrêter avant d'investir dans l'habillage.**
 - 5 personnes, sur **leur** téléphone, 10 minutes, **aucune explication**.

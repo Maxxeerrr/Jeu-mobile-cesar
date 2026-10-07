@@ -78,6 +78,8 @@ func _ready() -> void:
 	barre_haut.vitesse_choisie.connect(changer_la_vitesse)
 	barre_haut.defaire_demande.connect(defaire)
 	barre_haut.impot_change.connect(changer_l_impot)
+	barre_haut.aide_demandee.connect(ouvrir_l_aide)
+	barre_haut.taille_changee.connect(ranger)
 	interface.add_child(barre_haut)
 
 	barre = BarreDeConstruction.new()
@@ -91,7 +93,6 @@ func _ready() -> void:
 	barre.trace_change.connect(abandonner_l_apercu)
 	barre.validation_demandee.connect(valider)
 	barre.annulation_demandee.connect(abandonner_l_apercu)
-	barre.aide_demandee.connect(ouvrir_l_aide)
 	interface.add_child(barre)
 
 	aide = Aide.new()
@@ -202,6 +203,8 @@ func _est_sur_la_carte(position_ecran: Vector2) -> bool:
 	if not commandes.est_dans_la_zone(position_ecran):
 		return false
 	if aide.visible or fin_de_partie.visible:
+		return false
+	if barre_haut.get_global_rect().has_point(position_ecran):
 		return false
 	if tutoriel.visible and tutoriel.get_global_rect().has_point(position_ecran):
 		return false
@@ -551,14 +554,14 @@ func ranger() -> void:
 	var ecran := get_viewport().get_visible_rect().size
 
 	barre_haut.placer(ecran.x)
-	fiche.placer(Affichage.HAUTEUR_BARRE_HAUT)
+	fiche.placer(barre_haut.hauteur())
 	barre.placer(ecran)
 
 	var haut := Affichage.HAUTEUR_BARRE_HAUT
 	var zone := Rect2(0, haut, ecran.x, ecran.y - haut - barre.hauteur_occupee())
 	commandes.definir_la_zone(zone)
 	aide.placer(zone)
-	tutoriel.placer(ecran.x, Affichage.HAUTEUR_BARRE_HAUT, ecran.y - barre.hauteur_occupee())
+	tutoriel.placer(ecran.x, barre_haut.hauteur(), ecran.y - barre.hauteur_occupee())
 	if fin_de_partie.visible:
 		fin_de_partie.placer(ecran)
 	_placer_la_raison()

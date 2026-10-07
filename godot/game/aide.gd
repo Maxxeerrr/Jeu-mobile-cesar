@@ -36,7 +36,7 @@ func _init() -> void:
 	_defilement.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_defilement)
 
-	_texte = Affichage.texte(14)
+	_texte = Affichage.texte(12)
 	_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_texte.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_texte.text = texte_de_l_aide()
@@ -59,11 +59,11 @@ func _init() -> void:
 func placer(zone: Rect2) -> void:
 	position = zone.position + Vector2(8, 8)
 	size = zone.size - Vector2(16, 16)
-	_defilement.position = Vector2(12, 52)
-	_defilement.size = size - Vector2(12 + 12, 52 + 10)
-	_bouton_fermer.deplacer(size.x - 44, 4, 40, 40)
-	_bouton_nouvelle_partie.deplacer(size.x - 44 - 8 - 230, 4, 230, 40)
-	_bouton_tutoriel.deplacer(size.x - 44 - 8 - 230 - 8 - 150, 4, 150, 40)
+	_defilement.position = Vector2(12, 38)
+	_defilement.size = size - Vector2(12 + 12, 38 + 10)
+	_bouton_fermer.deplacer(size.x - 34, 3, 30, 28)
+	_bouton_nouvelle_partie.deplacer(size.x - 34 - 6 - 150, 3, 150, 28)
+	_bouton_tutoriel.deplacer(size.x - 34 - 6 - 150 - 6 - 130, 3, 130, 28)
 
 
 ## Glisser le doigt (ou la souris, bouton appuyé) fait défiler le texte ;
@@ -192,6 +192,10 @@ Chaque bâtiment coûte aussi un entretien tous les mois. Le trésor peut passer
 Pour tenir : mettez de côté avant le mois %d, et n'empilez pas les bâtiments chers sans habitants pour payer.""" % [
 			eco.PREMIER_AN_DU_TRIBUT, eco.MOIS_DU_TRIBUT, eco.TRIBUT_PAR_HABITANT, eco.MOIS_D_AVERTISSEMENT_DU_TRIBUT,
 			eco.MOIS_DE_DETTE_AVANT_DEFAITE, eco.MOIS_DU_TRIBUT],
+
+		"LES BARRES
+En haut : la date, vos deniers, vos habitants et votre blé. Touchez la date pour voir les détails (objectif, mécontentement, travailleurs, entretien, tribut) ; ils s'affichent tout seuls quand il y a une alerte. Les boutons règlent l'impôt, la vitesse du temps, « Retour » (défaire) et « ? » (cette aide).
+En bas : les catégories de bâtiments ; touchez-en une pour voir ses bâtiments, puis un bâtiment, puis une case de la carte.",
 
 		"POSER PLUSIEURS CASES
 Avec une route ou une maison en main, touchez « Tracer » : un glissé du doigt trace alors une ligne (routes) ou un rectangle (maisons). Les cases vertes seront posées, les rouges sont ignorées (occupées, ou plus assez de deniers). Le prix total est affiché ; « Valider » pose tout, « Retour » défait tout le lot d'un coup. Pour bouger la carte ou zoomer à deux doigts, rien ne change ; pour bouger la carte à un doigt, éteignez « Tracer ».",

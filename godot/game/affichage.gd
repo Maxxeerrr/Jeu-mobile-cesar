@@ -38,11 +38,12 @@ const TAILLE_CASE_CONFORTABLE: float = 44.0
 ## Au-delà de cette distance (points d'écran), on considère que le doigt a glissé.
 const GLISSEMENT_MINIMAL: float = 8.0
 
-## Première ligne de la barre du haut : des boutons de 26 points et un peu d'air.
-const HAUTEUR_LIGNE_BOUTONS: float = 30.0
-## Deuxième ligne : mécontentement, dépenses du mois, tribut.
+## Barre du haut : une seule ligne (date, deniers, boutons) qui prend la place
+## de la carte. La ligne des détails (mécontentement, dépenses, tribut) se pose
+## par-dessus la carte, seulement en cas d'alerte ou si le joueur la demande.
+const HAUTEUR_LIGNE_BOUTONS: float = 28.0
 const HAUTEUR_LIGNE_FINANCES: float = 16.0
-const HAUTEUR_BARRE_HAUT: float = HAUTEUR_LIGNE_BOUTONS + HAUTEUR_LIGNE_FINANCES
+const HAUTEUR_BARRE_HAUT: float = HAUTEUR_LIGNE_BOUTONS
 
 ## Hauteur de la rangée des catégories (en bas) et de celle des bâtiments
 ## (au-dessus, deux lignes de texte : nom et coût).
