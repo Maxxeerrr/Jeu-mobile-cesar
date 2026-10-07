@@ -12,8 +12,8 @@ extends Panel
 
 signal fermee
 
-const LARGEUR: float = 290.0
-const MARGE_INTERNE: float = 10.0
+const LARGEUR: float = 230.0
+const MARGE_INTERNE: float = 8.0
 const AUCUNE_CASE := Vector2i(-1, -1)
 
 var _ville: Ville
@@ -28,10 +28,10 @@ func _init(ville: Ville) -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	add_theme_stylebox_override("panel", Affichage.boite(Color(Affichage.COULEUR_FOND_BARRE, 0.94), Affichage.COULEUR_BORD_FICHE, 1))
 
-	_texte = Affichage.texte(14)
+	_texte = Affichage.texte(11)
 	_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_texte.position = Vector2(MARGE_INTERNE, MARGE_INTERNE)
-	_texte.size.x = LARGEUR - MARGE_INTERNE * 2.0 - 36.0
+	_texte.size.x = LARGEUR - MARGE_INTERNE * 2.0 - 30.0
 	add_child(_texte)
 
 	_bouton_fermer = Bouton.new("X", cacher)
@@ -94,10 +94,10 @@ func placer(haut: float) -> void:
 func _dimensionner() -> void:
 	# Le texte calcule sa hauteur d'après ses lignes.
 	_texte.size.y = 0
-	var hauteur := maxf(_texte.get_combined_minimum_size().y + MARGE_INTERNE * 2.0, 52.0)
+	var hauteur := maxf(_texte.get_combined_minimum_size().y + MARGE_INTERNE * 2.0, 36.0)
 	position = Vector2(4, _haut + 4)
 	size = Vector2(LARGEUR, hauteur)
-	_bouton_fermer.deplacer(LARGEUR - 40.0, 4, 36, 36)
+	_bouton_fermer.deplacer(LARGEUR - 30.0, 3, 26, 26)
 
 
 func _decrire_une_habitation(d: Dictionary) -> String:

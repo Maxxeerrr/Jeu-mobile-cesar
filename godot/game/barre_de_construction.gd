@@ -17,14 +17,16 @@ signal outil_change
 signal validation_demandee
 signal annulation_demandee
 signal aide_demandee
+## Le mode « Tracer » (pose en série) vient d'être allumé ou éteint.
+signal trace_change
 
 ## L'outil « démolir ». Sinon, l'outil est un bâtiment, ou "" (rien en main).
 const DEMOLIR: String = "demolir"
 const AUCUN_OUTIL: String = ""
 
-const HAUTEUR_BOUTON_ACTION: float = 36.0
-const LARGEUR_ACTION: float = 100.0
-const ECART: float = 4.0
+const HAUTEUR_BOUTON_ACTION: float = 30.0
+const LARGEUR_ACTION: float = 84.0
+const ECART: float = 3.0
 
 var _fond_categories: Panel
 var _fond_batiments: Panel
@@ -34,6 +36,9 @@ var _bouton_demolir: Bouton
 var _bouton_aide: Bouton
 var bouton_valider: Bouton
 var bouton_annuler: Bouton
+var bouton_tracer: Bouton
+## Vrai quand un glissé de doigt trace plusieurs cases (routes, parcelles).
+var trace_actif: bool = false
 var _categorie_ouverte: String = ""
 var outil: String = AUCUN_OUTIL
 var _taille_ecran := Vector2(640, 360)
@@ -76,13 +81,17 @@ func _init() -> void:
 	bouton_annuler = Bouton.new("Annuler", func() -> void: annulation_demandee.emit())
 	add_child(bouton_annuler)
 
+	bouton_tracer = Bouton.new("Tracer", _basculer_le_trace)
+	add_child(bouton_tracer)
+
 	montrer_les_actions(false)
 	_montrer_les_batiments()
+	_mettre_a_jour_le_trace()
 
 
 ## Hauteur occupée en bas de l'écran : une rangée, ou deux si une catégorie est ouverte.
 func hauteur_occupee() -> float:
-	return Affichage.HAUTEUR_BARRE_BAS * (1.0 if _categorie_ouverte == "" else 2.0)
+	return Affichage.HAUTEUR_BARRE_BAS + (0.0 if _categorie_ouverte == "" else Affichage.HAUTEUR_RANGEE_BATIMENTS)
 
 
 ## Range les boutons pour la taille d'écran actuelle.
@@ -101,20 +110,22 @@ func placer(taille_ecran: Vector2) -> void:
 	rangee.append(_bouton_aide)
 	_fond_categories.position = Vector2(0, hauteur - h)
 	_fond_categories.size = Vector2(largeur, h)
-	_placer_une_rangee(rangee, largeur, hauteur - h)
+	_placer_une_rangee(rangee, largeur, hauteur - h, h)
 
 	_fond_batiments.visible = _categorie_ouverte != ""
 	if _categorie_ouverte != "":
 		var batiments: Array = []
 		for id in DonneesBatiments.batiments_de_la_categorie(_categorie_ouverte):
 			batiments.append(_boutons_batiment[id])
-		_fond_batiments.position = Vector2(0, hauteur - h * 2.0)
-		_fond_batiments.size = Vector2(largeur, h)
-		_placer_une_rangee(batiments, largeur, hauteur - h * 2.0)
+		var hb := Affichage.HAUTEUR_RANGEE_BATIMENTS
+		_fond_batiments.position = Vector2(0, hauteur - h - hb)
+		_fond_batiments.size = Vector2(largeur, hb)
+		_placer_une_rangee(batiments, largeur, hauteur - h - hb, hb)
 
 	var haut_actions := hauteur - hauteur_occupee() - HAUTEUR_BOUTON_ACTION - ECART * 2.0
 	bouton_annuler.deplacer(largeur - LARGEUR_ACTION - ECART, haut_actions, LARGEUR_ACTION, HAUTEUR_BOUTON_ACTION)
 	bouton_valider.deplacer(largeur - LARGEUR_ACTION * 2.0 - ECART * 2.0, haut_actions, LARGEUR_ACTION, HAUTEUR_BOUTON_ACTION)
+	bouton_tracer.deplacer(largeur - LARGEUR_ACTION * 3.0 - ECART * 3.0, haut_actions, LARGEUR_ACTION, HAUTEUR_BOUTON_ACTION)
 
 
 ## Montre ou cache les boutons Valider et Annuler.
@@ -128,12 +139,28 @@ func rendre_la_validation_disponible(disponible: bool) -> void:
 	bouton_valider.rendre_disponible(disponible)
 
 
-func _placer_une_rangee(boutons: Array, largeur_ecran: float, haut: float) -> void:
+## Allume ou éteint le tracé : un glissé de doigt pose alors plusieurs cases.
+func _basculer_le_trace() -> void:
+	trace_actif = not trace_actif
+	_mettre_a_jour_le_trace()
+	trace_change.emit()
+
+
+## Le bouton « Tracer » n'existe que pour les bâtiments qui se posent en série ;
+## changer d'outil éteint le tracé.
+func _mettre_a_jour_le_trace() -> void:
+	bouton_tracer.visible = ReglesTrace.est_en_serie(outil)
+	if not bouton_tracer.visible:
+		trace_actif = false
+	bouton_tracer.marquer_choisi(trace_actif)
+
+
+func _placer_une_rangee(boutons: Array, largeur_ecran: float, haut: float, hauteur_rangee: float) -> void:
 	var largeur := (largeur_ecran - ECART * (boutons.size() + 1)) / boutons.size()
 
 	for i in boutons.size():
 		(boutons[i] as Bouton).deplacer(ECART + i * (largeur + ECART), haut + ECART, largeur,
-				Affichage.HAUTEUR_BARRE_BAS - ECART * 2.0)
+				hauteur_rangee - ECART * 2.0)
 
 
 ## Ouvre une catégorie, ou la referme si on retouche la même.
@@ -151,6 +178,7 @@ func _ouvrir_la_categorie(categorie: String) -> void:
 	for cle in _boutons_categorie:
 		(_boutons_categorie[cle] as Bouton).marquer_choisi(cle == _categorie_ouverte)
 	_montrer_les_batiments()
+	_mettre_a_jour_le_trace()
 	placer(_taille_ecran)
 	outil_change.emit()
 
@@ -169,6 +197,7 @@ func _choisir(nouvel_outil: String) -> void:
 	_bouton_demolir.marquer_choisi(outil == DEMOLIR)
 	for cle in _boutons_batiment:
 		(_boutons_batiment[cle] as Bouton).marquer_choisi(cle == outil)
+	_mettre_a_jour_le_trace()
 	outil_change.emit()
 
 
@@ -189,4 +218,6 @@ func zones_occupees() -> Array[Rect2]:
 	if bouton_valider.visible:
 		zones.append(bouton_valider.get_global_rect())
 		zones.append(bouton_annuler.get_global_rect())
+	if bouton_tracer.visible:
+		zones.append(bouton_tracer.get_global_rect())
 	return zones

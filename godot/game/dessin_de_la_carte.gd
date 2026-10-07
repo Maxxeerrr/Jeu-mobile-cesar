@@ -43,6 +43,9 @@ var case_choisie := Vector2i(-1, -1)
 ## L'aperçu de construction : la case visée (ou (-1, -1)) et sa couleur.
 var case_visee := Vector2i(-1, -1)
 var couleur_apercu := Affichage.COULEUR_APERCU_POSSIBLE
+## Aperçu d'une pose en série : les cases qu'on peut poser, et celles qu'on ne peut pas.
+var serie_posable: Array[Vector2i] = []
+var serie_refusee: Array[Vector2i] = []
 
 
 func _init(ville: Ville) -> void:
@@ -257,10 +260,21 @@ func _dessiner_les_marques(calque: Node2D) -> void:
 	if case_choisie.x >= 0:
 		calque.draw_rect(Affichage.rect_sol(case_choisie.x, case_choisie.y), Affichage.COULEUR_SELECTION, false, 2.0)
 
+	for p in serie_posable:
+		_dessiner_une_case_d_apercu(calque, p, Affichage.COULEUR_APERCU_POSSIBLE)
+	for p in serie_refusee:
+		_dessiner_une_case_d_apercu(calque, p, Affichage.COULEUR_APERCU_REFUSE)
+
 	if case_visee.x >= 0:
 		var rect_apercu := Affichage.rect_sol(case_visee.x, case_visee.y)
 		calque.draw_rect(rect_apercu, Color(couleur_apercu, 0.55))
 		calque.draw_rect(rect_apercu, couleur_apercu, false, 2.0)
+
+
+func _dessiner_une_case_d_apercu(calque: Node2D, p: Vector2i, couleur: Color) -> void:
+	var rect := Affichage.rect_sol(p.x, p.y)
+	calque.draw_rect(rect, Color(couleur, 0.55))
+	calque.draw_rect(rect, couleur, false, 1.5)
 
 
 ## L'image d'une case : le niveau pour une habitation, sinon le bâtiment.

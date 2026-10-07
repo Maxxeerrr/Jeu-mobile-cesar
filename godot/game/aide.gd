@@ -193,6 +193,9 @@ Pour tenir : mettez de côté avant le mois %d, et n'empilez pas les bâtiments 
 			eco.PREMIER_AN_DU_TRIBUT, eco.MOIS_DU_TRIBUT, eco.TRIBUT_PAR_HABITANT, eco.MOIS_D_AVERTISSEMENT_DU_TRIBUT,
 			eco.MOIS_DE_DETTE_AVANT_DEFAITE, eco.MOIS_DU_TRIBUT],
 
+		"POSER PLUSIEURS CASES
+Avec une route ou une maison en main, touchez « Tracer » : un glissé du doigt trace alors une ligne (routes) ou un rectangle (maisons). Les cases vertes seront posées, les rouges sont ignorées (occupées, ou plus assez de deniers). Le prix total est affiché ; « Valider » pose tout, « Retour » défait tout le lot d'un coup. Pour bouger la carte ou zoomer à deux doigts, rien ne change ; pour bouger la carte à un doigt, éteignez « Tracer ».",
+
 		"LA SAUVEGARDE
 Votre partie est sauvegardée toute seule, après chaque action et chaque mois, et reprise au prochain lancement. Le bouton « Nouvelle partie » (en haut de cette fiche, à toucher deux fois) efface tout et recommence à zéro. « Revoir le tutoriel » relance les conseils du début.
 

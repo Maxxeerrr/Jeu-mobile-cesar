@@ -17,10 +17,10 @@ signal suivant_demande
 ## Touché : « Quitter le tutoriel ».
 signal quitter_demande
 
-const LARGEUR: float = 300.0
-const MARGE_INTERNE: float = 10.0
-const HAUTEUR_TITRE: float = 28.0
-const HAUTEUR_BOUTON: float = 32.0
+const LARGEUR: float = 250.0
+const MARGE_INTERNE: float = 8.0
+const HAUTEUR_TITRE: float = 24.0
+const HAUTEUR_BOUTON: float = 26.0
 const COULEUR_TITRE := Color("e0c48a")
 
 var _titre: Label
@@ -42,8 +42,8 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	add_theme_stylebox_override("panel", Affichage.boite(Color(Affichage.COULEUR_FOND_BARRE, 0.96), COULEUR_TITRE, 2))
 
-	_titre = Affichage.texte(14, COULEUR_TITRE)
-	_titre.position = Vector2(MARGE_INTERNE, 6)
+	_titre = Affichage.texte(12, COULEUR_TITRE)
+	_titre.position = Vector2(MARGE_INTERNE, 4)
 	_titre.clip_text = true
 	add_child(_titre)
 
@@ -53,12 +53,12 @@ func _init() -> void:
 	_defilement.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_defilement)
 
-	_texte = Affichage.texte(13)
+	_texte = Affichage.texte(11)
 	_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_texte.custom_minimum_size.x = LARGEUR - MARGE_INTERNE * 2.0 - 14.0
 	_defilement.add_child(_texte)
 
-	_avancement = Affichage.texte(13, Color("a8d890"))
+	_avancement = Affichage.texte(11, Color("a8d890"))
 	add_child(_avancement)
 
 	_bouton_suivant = Bouton.new("", func() -> void: suivant_demande.emit())
@@ -118,8 +118,8 @@ func _basculer_le_repli() -> void:
 func _dimensionner() -> void:
 	var largeur_texte := LARGEUR - MARGE_INTERNE * 2.0
 	_bouton_replier.text = "Agrandir" if _replie else "Réduire"
-	_bouton_replier.deplacer(LARGEUR - MARGE_INTERNE - 84.0, 4, 84, 22)
-	_titre.size = Vector2(LARGEUR - MARGE_INTERNE * 2.0 - 90.0, 20)
+	_bouton_replier.deplacer(LARGEUR - MARGE_INTERNE - 70.0, 3, 70, 20)
+	_titre.size = Vector2(LARGEUR - MARGE_INTERNE * 2.0 - 76.0, 18)
 	position = Vector2(_largeur_ecran - LARGEUR - 4.0, _haut + 4.0)
 
 	# Replié : juste le titre.
@@ -128,10 +128,10 @@ func _dimensionner() -> void:
 	_bouton_suivant.visible = not _replie
 	_bouton_quitter.visible = not _replie
 	if _replie:
-		size = Vector2(LARGEUR, HAUTEUR_TITRE + 6.0)
+		size = Vector2(LARGEUR, HAUTEUR_TITRE + 2.0)
 		return
 
-	var hauteur_avancement := 20.0 if _avancement.text != "" else 0.0
+	var hauteur_avancement := 16.0 if _avancement.text != "" else 0.0
 	var fixe := HAUTEUR_TITRE + hauteur_avancement + 4.0 + HAUTEUR_BOUTON + MARGE_INTERNE
 	var hauteur_possible := (_bas_max - 4.0) - (_haut + 4.0)
 
@@ -145,8 +145,8 @@ func _dimensionner() -> void:
 	var y_avancement := HAUTEUR_TITRE + hauteur_zone + 2.0
 	_avancement.position = Vector2(MARGE_INTERNE, y_avancement)
 	var y_boutons := y_avancement + hauteur_avancement + 4.0
-	_bouton_suivant.deplacer(MARGE_INTERNE, y_boutons, 120, HAUTEUR_BOUTON)
-	_bouton_quitter.deplacer(LARGEUR - MARGE_INTERNE - 150, y_boutons, 150, HAUTEUR_BOUTON)
+	_bouton_suivant.deplacer(MARGE_INTERNE, y_boutons, 100, HAUTEUR_BOUTON)
+	_bouton_quitter.deplacer(LARGEUR - MARGE_INTERNE - 124, y_boutons, 124, HAUTEUR_BOUTON)
 	size = Vector2(LARGEUR, y_boutons + HAUTEUR_BOUTON + MARGE_INTERNE)
 
 
@@ -196,9 +196,9 @@ static func texte_de_l_etape(id: String) -> String:
 		"accueil":
 			return "Vous partez de rien : %d deniers. Voici, pas à pas, comment bien commencer : on construit dans cet ordre, et la ville tient. Le jeu est en pause tant que vous n'avez pas posé la route." % DonneesBatiments.TRESOR_DE_DEPART
 		"route":
-			return "Menu « Base » → Route : posez %d cases de route, en ligne. Une maison ne peut grandir que si elle touche une route." % etapes["route"]["nombre"]
+			return "Menu « Base » → Route : posez %d cases de route, en ligne. Astuce : touchez « Tracer », puis glissez le doigt sur la carte pour en poser plusieurs d'un coup. Une maison ne peut grandir que si elle touche une route." % etapes["route"]["nombre"]
 		"maisons":
-			return "Menu « Base » → Maison : posez %d maisons contre la route. Deux mois plus tard, chacune devient une tente de %d habitants. Les habitants sont aussi vos travailleurs : sans eux, vos bâtiments restent à l'arrêt (grisés). Relancez le temps avec ×1 ou ×2 quand vous voulez." % [etapes["maisons"]["nombre"], tente]
+			return "Menu « Base » → Maison : posez %d maisons contre la route (« Tracer » en pose tout un rectangle d'un glissé). Deux mois plus tard, chacune devient une tente de %d habitants. Les habitants sont aussi vos travailleurs : sans eux, vos bâtiments restent à l'arrêt (grisés). Relancez le temps avec ×1 ou ×2 quand vous voulez." % [etapes["maisons"]["nombre"], tente]
 		"eau":
 			return "Menu « Santé » → Puits : posez un puits à %d cases au plus des maisons. Sans eau, une maison ne dépasse pas le niveau tente, et la ville finit par s'énerver." % b["puits"]["rayon"]
 		"ble":

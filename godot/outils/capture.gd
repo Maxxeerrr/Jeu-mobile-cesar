@@ -36,6 +36,18 @@ func _initialize() -> void:
 		func() -> void: _toucher_case(Vector2i(20, 15)),
 		func() -> void: _capturer("apercu_refuse_case_occupee"),
 		func() -> void: _toucher_bouton(_scene.barre.bouton_annuler),
+		# Pose en série : parcelles en rectangle, puis routes en ligne.
+		func() -> void: _toucher_bouton(_scene.barre.bouton_tracer),
+		func() -> void: _glisser(_point_de_case(Vector2i(22, 16)), _point_de_case(Vector2i(25, 18))),
+		func() -> void: _capturer("trace_parcelles"),
+		func() -> void: _toucher_bouton(_scene.barre.bouton_valider),
+		func() -> void: _capturer("trace_parcelles_posees"),
+		func() -> void: _toucher_bouton(_scene.barre_haut._bouton_defaire),
+		func() -> void: _capturer("trace_retour_defait_tout"),
+		func() -> void: _toucher_bouton(_scene.barre._boutons_batiment["route"]),
+		func() -> void: _glisser(_point_de_case(Vector2i(22, 16)), _point_de_case(Vector2i(28, 17))),
+		func() -> void: _capturer("trace_route"),
+		func() -> void: _toucher_bouton(_scene.barre.bouton_annuler),
 		func() -> void: _toucher_bouton(_scene.barre._boutons_categorie["base"]),
 		func() -> void: _poser_une_ville(),
 		func() -> void: _capturer("ville"),
@@ -134,6 +146,11 @@ func _toucher(point: Vector2) -> void:
 
 func _toucher_bouton(bouton: Control) -> void:
 	_toucher(bouton.get_global_rect().get_center())
+
+
+## Le point de l'écran où se trouve le milieu d'une case.
+func _point_de_case(case_visee: Vector2i) -> Vector2:
+	return _scene.dessin.get_global_transform() * Affichage.centre_sol(case_visee.x, case_visee.y)
 
 
 ## Touche le milieu d'une case de la carte.

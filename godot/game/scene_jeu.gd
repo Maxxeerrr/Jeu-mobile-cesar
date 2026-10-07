@@ -31,6 +31,13 @@ var _horloge: Timer
 var _vitesse: String = "x1"
 ## Ce qui s'est passé le mois dernier, pour l'expliquer au joueur (ou {}).
 var _dernier_rapport: Dictionary = {}
+
+## Pose en série (S12.4) : le doigt qui trace, d'où il est parti, et les cases tracées.
+var _trace_doigt: int = -1
+var _trace_depart := Vector2i(-1, -1)
+var _trace_arrivee := Vector2i(-1, -1)
+var _trace_position := Vector2.ZERO
+var _serie: Array[Vector2i] = []
 ## Le hasard de la partie. (Les outils de contrôle peuvent le remplacer.)
 var hasard: Callable = Hasard.du_jeu()
 
@@ -81,6 +88,7 @@ func _ready() -> void:
 		# se replier pour ne pas passer dessous.
 		ranger()
 	)
+	barre.trace_change.connect(abandonner_l_apercu)
 	barre.validation_demandee.connect(valider)
 	barre.annulation_demandee.connect(abandonner_l_apercu)
 	barre.aide_demandee.connect(ouvrir_l_aide)
@@ -140,7 +148,7 @@ func _unhandled_input(evenement: InputEvent) -> void:
 		_doigt(toucher.index, toucher.pressed, toucher.position)
 	elif evenement is InputEventScreenDrag:
 		var glisse := evenement as InputEventScreenDrag
-		commandes.au_deplacement(glisse.index, glisse.position)
+		_deplacer_un_doigt(glisse.index, glisse.position)
 	elif evenement is InputEventMouseButton:
 		var clic := evenement as InputEventMouseButton
 		if clic.button_index == MOUSE_BUTTON_LEFT:
@@ -148,7 +156,7 @@ func _unhandled_input(evenement: InputEvent) -> void:
 		elif clic.pressed and clic.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			commandes.a_la_molette(clic.button_index == MOUSE_BUTTON_WHEEL_UP, clic.position)
 	elif evenement is InputEventMouseMotion:
-		commandes.au_deplacement(DOIGT_SOURIS, (evenement as InputEventMouseMotion).position)
+		_deplacer_un_doigt(DOIGT_SOURIS, (evenement as InputEventMouseMotion).position)
 
 
 func _doigt(doigt: int, appuye: bool, position_ecran: Vector2) -> void:
@@ -156,13 +164,37 @@ func _doigt(doigt: int, appuye: bool, position_ecran: Vector2) -> void:
 		# Un doigt posé sur une barre ou la fiche ne touche pas la carte.
 		if not _est_sur_la_carte(position_ecran):
 			return
+
+		# Mode « Tracer » : un seul doigt qui glisse trace des cases au lieu de
+		# bouger la carte. Un second doigt rend la main à la caméra (pincement).
+		if barre.trace_actif and ReglesTrace.est_en_serie(barre.outil):
+			if _trace_doigt == -1 and not commandes.a_des_doigts():
+				_commencer_le_trace(doigt, position_ecran)
+				return
+			if _trace_doigt != -1:
+				var premier := _trace_doigt
+				abandonner_l_apercu()
+				commandes.au_toucher(premier, _trace_position)
+
 		commandes.au_toucher(doigt, position_ecran)
+		return
+
+	if doigt == _trace_doigt:
+		_suivre_le_trace(position_ecran)
+		_trace_doigt = -1
 		return
 
 	# Un doigt se lève : si c'était un toucher bref sur la carte, on vise la
 	# case touchée. Si le doigt a glissé, c'était la caméra, on ne fait rien.
 	if commandes.au_relachement(doigt) and _est_sur_la_carte(position_ecran):
 		toucher_la_carte(position_ecran)
+
+
+func _deplacer_un_doigt(doigt: int, position_ecran: Vector2) -> void:
+	if doigt == _trace_doigt:
+		_suivre_le_trace(position_ecran)
+	else:
+		commandes.au_deplacement(doigt, position_ecran)
 
 
 ## Le point de l'écran tombe-t-il sur la carte, et pas sur l'interface ?
@@ -200,6 +232,60 @@ func toucher_la_carte(position_ecran: Vector2) -> void:
 	viser(x, y)
 
 
+# ─── Construire en série ───
+
+func _commencer_le_trace(doigt: int, position_ecran: Vector2) -> void:
+	fiche.cacher()
+	_trace_doigt = doigt
+	_trace_depart = _case_du_doigt(position_ecran)
+	_trace_arrivee = Vector2i(-1, -1)
+	_suivre_le_trace(position_ecran)
+
+
+## La case sous le doigt, ramenée dans la carte (on peut déborder du doigt).
+func _case_du_doigt(position_ecran: Vector2) -> Vector2i:
+	var c := Affichage.case_sous(commandes.ecran_vers_monde(position_ecran))
+	return Vector2i(clampi(c.x, 0, ville.carte.largeur - 1), clampi(c.y, 0, ville.carte.hauteur - 1))
+
+
+func _suivre_le_trace(position_ecran: Vector2) -> void:
+	_trace_position = position_ecran
+	var arrivee := _case_du_doigt(position_ecran)
+	if arrivee == _trace_arrivee:
+		return
+	_trace_arrivee = arrivee
+	_serie = ReglesTrace.cases_du_trace(barre.outil, _trace_depart, arrivee)
+	_actualiser_l_apercu_de_la_serie()
+
+
+## Colore les cases tracées (vert : posable, rouge : refusée) et dit le prix.
+func _actualiser_l_apercu_de_la_serie() -> void:
+	var outil := barre.outil
+	var posables := ReglesVille.cases_constructibles(ville, outil, _serie)
+	var refusees: Array[Vector2i] = []
+	for p in _serie:
+		if not posables.has(p):
+			refusees.append(p)
+
+	dessin.case_visee = Vector2i(-1, -1)
+	dessin.serie_posable = posables
+	dessin.serie_refusee = refusees
+	dessin.rafraichir_les_marques()
+
+	if posables.is_empty():
+		_raison_apercu.text = ReglesVille.peut_construire(ville, outil, _serie[0].x, _serie[0].y).message
+	else:
+		_raison_apercu.text = "Construire %d case%s : %d deniers ?%s" % [
+			posables.size(), "" if posables.size() == 1 else "s",
+			posables.size() * ReglesVille.cout_de(outil),
+			"" if refusees.is_empty() else " (%d ignorée%s)" % [refusees.size(), "" if refusees.size() == 1 else "s"]]
+	_raison_apercu.visible = true
+	_placer_la_raison()
+
+	barre.montrer_les_actions(true)
+	barre.rendre_la_validation_disponible(not posables.is_empty())
+
+
 # ─── Construire ───
 
 ## Montre l'aperçu vert ou rouge sur la case touchée.
@@ -233,6 +319,15 @@ func viser(x: int, y: int) -> void:
 ## passer entre-temps et changer le trésor ou le blé. Si elle refuse, on
 ## montre la nouvelle raison plutôt que de ne rien faire en silence.
 func valider() -> void:
+	if not _serie.is_empty():
+		if barre.outil != BarreDeConstruction.AUCUN_OUTIL:
+			ReglesVille.construire_en_serie(ville, barre.outil, _serie)
+		sauvegarder()
+		abandonner_l_apercu()
+		dessin.rafraichir()
+		rafraichir_l_interface()
+		return
+
 	var cible := dessin.case_visee
 	var outil := barre.outil
 
@@ -262,6 +357,10 @@ func defaire() -> void:
 
 
 func abandonner_l_apercu() -> void:
+	_trace_doigt = -1
+	_serie.clear()
+	dessin.serie_posable = []
+	dessin.serie_refusee = []
 	dessin.case_visee = Vector2i(-1, -1)
 	dessin.rafraichir_les_marques()
 	_raison_apercu.visible = false
@@ -436,6 +535,8 @@ func passer_un_mois() -> void:
 	# faux, on le recalcule.
 	if dessin.case_visee.x >= 0:
 		viser(dessin.case_visee.x, dessin.case_visee.y)
+	elif not _serie.is_empty():
+		_actualiser_l_apercu_de_la_serie()
 
 
 # ─── L'écran ───
@@ -469,7 +570,7 @@ func _placer_la_raison() -> void:
 	var taille := _raison_apercu.get_combined_minimum_size()
 	_raison_apercu.size = taille
 	_raison_apercu.position = Vector2((ecran.x - taille.x) / 2.0,
-			ecran.y - barre.hauteur_occupee() - 48.0 - taille.y - 8.0)
+			ecran.y - barre.hauteur_occupee() - 40.0 - taille.y - 6.0)
 
 
 func _rafraichir_la_selection() -> void:
@@ -505,7 +606,7 @@ func _ecrire_les_finances() -> void:
 	if ville.partie_libre:
 		morceaux.append("Partie libre : %d hab." % habitants)
 	else:
-		morceaux.append("Objectif %d/%d hab. (avant la fin de l'an %d)" % [
+		morceaux.append("Objectif %d/%d (fin an %d)" % [
 			habitants, DonneesScenario.OBJECTIF_DE_POPULATION, DonneesScenario.AN_LIMITE])
 
 	morceaux.append("Mécontentement %d/100%s" % [ville.mecontentement, " — RÉVOLTE : impôt refusé" if revolte else ""])
@@ -529,22 +630,25 @@ func _ecrire_les_finances() -> void:
 	if ville.mois_de_dette > 0:
 		morceaux.append("Dette depuis %d mois" % ville.mois_de_dette)
 
+	# Les alertes passent en premier : la ligne est courte, la fin peut être coupée.
+	var alertes: Array[String] = []
 	var imprevus_decrits: Array[String] = []
 	if not rapport.is_empty():
 		if rapport["famine"]:
 			var abandons: int = rapport["habitations_abandonnees"]
-			morceaux.append("Famine (%d mois)%s" % [ville.mois_de_famine, " : %d habitation(s) abandonnée(s)" % abandons if abandons > 0 else ""])
+			alertes.append("Famine (%d mois)%s" % [ville.mois_de_famine, " : %d habitation(s) abandonnée(s)" % abandons if abandons > 0 else ""])
 
 		imprevus_decrits = _decrire_les_imprevus(rapport)
-		morceaux.append_array(imprevus_decrits)
+		alertes.append_array(imprevus_decrits)
 
 		if not rapport["emeute"].is_empty():
-			morceaux.append("ÉMEUTE : %s détruit(s)" % _noms(rapport["emeute"]))
+			alertes.append("ÉMEUTE : %s détruit(s)" % _noms(rapport["emeute"]))
 
 	var alerte: bool = ReglesScenario.objectif_en_alerte(ville) or revolte or tribut_proche or manque_de_bras or ville.mois_de_dette > 0 \
 			or (not rapport.is_empty() and (rapport["famine"] or not rapport["emeute"].is_empty() or not imprevus_decrits.is_empty()))
 
-	barre_haut.ecrire_les_finances("  ·  ".join(morceaux), alerte)
+	alertes.append_array(morceaux)
+	barre_haut.ecrire_les_finances("  ·  ".join(alertes), alerte)
 
 
 ## Les noms des bâtiments perdus, séparés par des virgules.

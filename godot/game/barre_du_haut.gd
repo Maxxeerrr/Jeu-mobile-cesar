@@ -15,11 +15,11 @@ signal vitesse_choisie(vitesse: String)
 signal defaire_demande
 signal impot_change
 
-const ECART: float = 4.0
+const ECART: float = 2.0
 const HAUTEUR_BOUTON: float = Affichage.HAUTEUR_LIGNE_BOUTONS - ECART * 2.0
-const LARGEUR_VITESSE: float = 48.0
-const LARGEUR_RETOUR: float = 96.0
-const LARGEUR_IMPOT: float = 120.0
+const LARGEUR_VITESSE: float = 40.0
+const LARGEUR_RETOUR: float = 60.0
+const LARGEUR_IMPOT: float = 100.0
 const VITESSES_AFFICHEES: Array = [["pause", "Pause"], ["x1", "×1"], ["x2", "×2"]]
 
 var _texte: Label

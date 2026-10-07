@@ -228,6 +228,16 @@ sauvegardé d'un coup.
 - **Fait :** 10 étapes (accueil, route, maisons, puits, ferme et grenier, patience, marché, vigiles, première évolution, conseils) qui avancent toutes seules quand le joueur a fait ce qu'on demande ; compteur « Posés : 4 / 6 » ; « Passer l'étape », « Quitter le tutoriel », « Réduire » (la bulle se replie pour voir la carte, texte défilant, jamais cachée par le menu) ; la toute première partie démarre en pause avec le tutoriel, qui ne revient pas ensuite (fichier « déjà vu ») ; « Revoir le tutoriel » dans l'Aide ; l'étape est sauvegardée (`sim/regles_tuto.gd`, `data/donnees_tuto.gd`, `game/tutoriel.gd`) ; 25 nouveaux tests (342 en tout).
 - **Mesuré :** l'ouverture enseignée (avec vigiles, ferme et grenier à 3 cases des maisons) tient 3 ans dans **17 parties sur 20** avec le vrai hasard ; sans vigiles, seulement 6 sur 20.
 
+### [x] S12.2 — Pas d'incendie la 1re année *(décidée par Max le 2026-10-07)*
+- **Fait :** aucun nouveau départ de feu en l'an 1 (REGLES.md 11.1, `DERNIERE_ANNEE_SANS_INCENDIE`) : les vigiles coûtent cher au début. Parité TypeScript remise à jour exprès.
+
+### [x] S12.3 — Interface plus compacte *(décidée par Max le 2026-10-07)*
+- **Pourquoi :** Max : « les HUD sont trop gros et prennent trop de place ».
+- **Fait :** barre du haut de 68 à 46 points (boutons de 26, textes de 11 à 12 points), barre du bas de 52+52 à 34+40, boutons Valider/Annuler plus petits, fiche d'info et bulle du tutoriel plus étroites ; les alertes (famine, feu, émeute…) passent en premier dans la 2e ligne pour ne jamais être coupées. Tailles dans `game/affichage.gd` (faciles à retoucher).
+
+### [x] S12.4 — Poser plusieurs routes ou maisons à la fois *(décidée par Max le 2026-10-07)*
+- **Fait :** bouton « Tracer » (visible avec une route ou une maison en main) : un glissé au doigt trace une ligne (routes) ou un rectangle (maisons) ; aperçu vert/rouge, prix total, « Valider » pose tout, « Retour » défait tout le lot d'un coup (`sim/regles_trace.gd`, `ReglesVille.construire_en_serie`, `data/donnees_trace.gd`, `ActionAnnulable.lot`) ; deux doigts = pincement comme avant ; texte ajouté au tutoriel et à l'Aide ; 17 nouveaux tests.
+
 ### 🔸 CHECKPOINT FUN n°2 — Test à 5 personnes *(pas une session Claude Code)*
 Le jeu est complet du début à la fin, toujours en carrés gris. **Dernier moment pour s'arrêter avant d'investir dans l'habillage.**
 - 5 personnes, sur **leur** téléphone, 10 minutes, **aucune explication**.

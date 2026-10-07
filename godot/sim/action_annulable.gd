@@ -16,6 +16,9 @@ var case_avant: Case
 var ecart_tresor: int
 ## Le blé que l'action a détruit, en démolissant un grenier.
 var ble_detruit: int
+## Les actions d'une pose en série portent le même numéro (non nul) : « Retour »
+## les défait toutes d'un coup. 0 = une action seule.
+var lot: int = 0
 
 
 func _init(ax: int, ay: int, copie_de_la_case: Case, ecart: int, ble: int) -> void:

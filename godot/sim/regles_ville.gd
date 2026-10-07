@@ -20,6 +20,19 @@ static func cout_de(batiment: String) -> int:
 ## Dit si on pourrait construire ici, sans rien changer.
 ## Utile pour l'aperçu vert / rouge.
 static func peut_construire(ville: Ville, batiment: String, x: int, y: int) -> Resultat:
+	var verdict := _peut_poser(ville, x, y)
+
+	if not verdict.ok:
+		return verdict
+
+	if ville.tresor < cout_de(batiment):
+		return Resultat.refus(Resultat.FONDS_INSUFFISANTS)
+
+	return Resultat.reussite()
+
+
+## La case est-elle libre et constructible ? (L'argent n'est pas regardé.)
+static func _peut_poser(ville: Ville, x: int, y: int) -> Resultat:
 	if not ReglesCarte.est_dans_la_carte(ville.carte, x, y):
 		return Resultat.refus(Resultat.HORS_CARTE)
 
@@ -31,15 +44,50 @@ static func peut_construire(ville: Ville, batiment: String, x: int, y: int) -> R
 	if case_visee.batiment != Case.AUCUN_BATIMENT:
 		return Resultat.refus(Resultat.CASE_OCCUPEE)
 
-	if ville.tresor < cout_de(batiment):
-		return Resultat.refus(Resultat.FONDS_INSUFFISANTS)
-
 	return Resultat.reussite()
 
 
 ## Construit un bâtiment et débite le trésor.
 ## En cas de refus, **rien n'est modifié** : ni la carte, ni l'argent.
 static func construire(ville: Ville, batiment: String, x: int, y: int) -> Resultat:
+	return _construire(ville, batiment, x, y, 0)
+
+
+## Parmi ces cases, celles où l'on pourrait construire, dans l'ordre donné,
+## tant que le trésor suffit pour toutes celles d'avant. Ne change rien.
+static func cases_constructibles(ville: Ville, batiment: String, cases: Array[Vector2i]) -> Array[Vector2i]:
+	var cout := cout_de(batiment)
+	var reste := ville.tresor
+	var posables: Array[Vector2i] = []
+
+	for p in cases:
+		if posables.has(p) or not _peut_poser(ville, p.x, p.y).ok:
+			continue
+		if reste < cout:
+			break
+		reste -= cout
+		posables.append(p)
+
+	return posables
+
+
+## Construit le même bâtiment sur plusieurs cases (S12.4) : chaque case posable
+## coûte son prix normal, les autres sont ignorées. Un seul « Retour » défait
+## tout le lot. Renvoie le nombre de bâtiments posés.
+static func construire_en_serie(ville: Ville, batiment: String, cases: Array[Vector2i]) -> int:
+	var lot := 1
+	for action in ville.historique:
+		lot = maxi(lot, action.lot + 1)
+
+	var posees := 0
+	for p in cases_constructibles(ville, batiment, cases):
+		if _construire(ville, batiment, p.x, p.y, lot).ok:
+			posees += 1
+
+	return posees
+
+
+static func _construire(ville: Ville, batiment: String, x: int, y: int, lot: int) -> Resultat:
 	var verdict := peut_construire(ville, batiment, x, y)
 
 	if not verdict.ok:
@@ -55,7 +103,7 @@ static func construire(ville: Ville, batiment: String, x: int, y: int) -> Result
 	case_visee.maison = EtatMaison.new() if batiment == DonneesMaisons.BATIMENT_HABITATION else null
 	ville.tresor -= cout_de(batiment)
 
-	_retenir(ville, avant)
+	_retenir(ville, avant, lot)
 
 	return Resultat.reussite()
 
@@ -92,7 +140,7 @@ static func demolir(ville: Ville, x: int, y: int) -> Resultat:
 	if batiment == DonneesBatiments.BATIMENT_GRENIER:
 		ville.ble = mini(ville.ble, capacite_de_stockage(ville))
 
-	_retenir(ville, avant)
+	_retenir(ville, avant, 0)
 
 	return Resultat.reussite()
 
@@ -129,17 +177,26 @@ static func _photographier(ville: Ville, x: int, y: int) -> Dictionary:
 
 
 ## Range l'action dans l'historique, avec ce qu'elle a changé.
-static func _retenir(ville: Ville, avant: Dictionary) -> void:
-	ville.historique.append(ActionAnnulable.new(
+static func _retenir(ville: Ville, avant: Dictionary, lot: int) -> void:
+	var action := ActionAnnulable.new(
 		avant["x"],
 		avant["y"],
 		avant["case_avant"],
 		ville.tresor - int(avant["tresor_avant"]),
 		int(avant["ble_avant"]) - ville.ble,
-	))
+	)
+	action.lot = lot
+	ville.historique.append(action)
 
-	if ville.historique.size() > ACTIONS_ANNULABLES_GARDEES:
+	# On oublie les plus anciennes, un lot entier à la fois. Un lot qui tient
+	# à lui seul toute la mémoire est gardé en entier.
+	while ville.historique.size() > ACTIONS_ANNULABLES_GARDEES:
+		var premier: ActionAnnulable = ville.historique[0]
+		if premier.lot != 0 and premier.lot == action.lot:
+			break
 		ville.historique.pop_front()
+		while premier.lot != 0 and not ville.historique.is_empty() and ville.historique[0].lot == premier.lot:
+			ville.historique.pop_front()
 
 
 ## Y a-t-il quelque chose à défaire ?
@@ -160,6 +217,16 @@ static func annuler_la_derniere_action(ville: Ville) -> bool:
 		return false
 
 	var action: ActionAnnulable = ville.historique.pop_back()
+	_defaire(ville, action)
+
+	# Une pose en série se défait d'un seul coup.
+	while action.lot != 0 and not ville.historique.is_empty() and ville.historique.back().lot == action.lot:
+		_defaire(ville, ville.historique.pop_back())
+
+	return true
+
+
+static func _defaire(ville: Ville, action: ActionAnnulable) -> void:
 	var case_visee := ReglesCarte.lire_case(ville.carte, action.x, action.y)
 
 	case_visee.batiment = action.case_avant.batiment
@@ -170,8 +237,6 @@ static func annuler_la_derniere_action(ville: Ville) -> bool:
 	case_visee.travailleurs_manquants = action.case_avant.travailleurs_manquants
 	ville.tresor -= action.ecart_tresor
 	ville.ble = mini(ville.ble + action.ble_detruit, capacite_de_stockage(ville))
-
-	return true
 
 
 ## Compte les bâtiments d'un type donné.

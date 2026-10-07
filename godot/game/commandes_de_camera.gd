@@ -114,6 +114,11 @@ func _appliquer() -> void:
 
 # ─── Les gestes ───
 
+## Y a-t-il un doigt posé sur la carte ?
+func a_des_doigts() -> bool:
+	return not _doigts.is_empty()
+
+
 ## Un doigt se pose.
 func au_toucher(doigt: int, position: Vector2) -> void:
 	if _doigts.is_empty():

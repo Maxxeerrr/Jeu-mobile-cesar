@@ -150,3 +150,5 @@ dans `REGLES.md`.
   de l'interface.
 - **Icône de l'appli** : Godot signale qu'aucune icône n'est définie (S16).
 
+
+- **Tracé : défilement automatique au bord** (S12.4) : quand on trace près du bord de l'écran, la carte ne suit pas encore le doigt ; il faut dézoomer d'abord. À voir après les essais sur téléphone.
