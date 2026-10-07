@@ -41,17 +41,17 @@ const GLISSEMENT_MINIMAL: float = 8.0
 ## Barre du haut : une seule ligne (date, deniers, boutons) qui prend la place
 ## de la carte. La ligne des détails (mécontentement, dépenses, tribut) se pose
 ## par-dessus la carte, seulement en cas d'alerte ou si le joueur la demande.
-const HAUTEUR_LIGNE_BOUTONS: float = 28.0
+const HAUTEUR_LIGNE_BOUTONS: float = 26.0
 const HAUTEUR_LIGNE_FINANCES: float = 16.0
 const HAUTEUR_BARRE_HAUT: float = HAUTEUR_LIGNE_BOUTONS
 
 ## Hauteur de la rangée des catégories (en bas) et de celle des bâtiments
 ## (au-dessus, deux lignes de texte : nom et coût).
-const HAUTEUR_BARRE_BAS: float = 34.0
-const HAUTEUR_RANGEE_BATIMENTS: float = 40.0
+const HAUTEUR_BARRE_BAS: float = 30.0
+const HAUTEUR_RANGEE_BATIMENTS: float = 36.0
 
 const TAILLE_TEXTE: int = 12
-const TAILLE_TEXTE_PETIT: int = 11
+const TAILLE_TEXTE_PETIT: int = 10
 
 const COULEUR_FOND := Color("1b1b1b")
 const COULEUR_FOND_BARRE := Color("26261f")

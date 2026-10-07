@@ -25,7 +25,7 @@ const AUCUN_OUTIL: String = ""
 
 const HAUTEUR_BOUTON_ACTION: float = 30.0
 const LARGEUR_ACTION: float = 84.0
-const ECART: float = 3.0
+const ECART: float = 2.0
 
 var _fond_categories: Panel
 var _fond_batiments: Panel

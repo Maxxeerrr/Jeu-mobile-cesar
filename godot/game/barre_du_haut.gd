@@ -21,10 +21,10 @@ signal taille_changee
 
 const ECART: float = 2.0
 const HAUTEUR_BOUTON: float = Affichage.HAUTEUR_LIGNE_BOUTONS - ECART * 2.0
-const LARGEUR_VITESSE: float = 40.0
-const LARGEUR_RETOUR: float = 60.0
-const LARGEUR_IMPOT: float = 100.0
-const LARGEUR_AIDE: float = 28.0
+const LARGEUR_VITESSE: float = 42.0
+const LARGEUR_RETOUR: float = 54.0
+const LARGEUR_IMPOT: float = 86.0
+const LARGEUR_AIDE: float = 26.0
 const VITESSES_AFFICHEES: Array = [["pause", "Pause"], ["x1", "×1"], ["x2", "×2"]]
 
 var _texte: Label
