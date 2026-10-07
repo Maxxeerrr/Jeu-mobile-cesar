@@ -36,6 +36,27 @@ static func lire(chemin: String = CHEMIN) -> Ville:
 	return Sauvegarde.depuis_texte(FileAccess.get_file_as_string(chemin))
 
 
+## Le joueur a-t-il déjà vu (ou quitté) le tutoriel ? Rangé à part de la
+## partie : une nouvelle partie ne le relance pas toute seule.
+const CHEMIN_TUTO: String = "user://tutoriel_vu"
+
+
+static func tuto_deja_vu(chemin: String = CHEMIN_TUTO) -> bool:
+	return FileAccess.file_exists(chemin)
+
+
+static func marquer_tuto_vu(chemin: String = CHEMIN_TUTO) -> void:
+	var fichier := FileAccess.open(chemin, FileAccess.WRITE)
+	if fichier != null:
+		fichier.store_string("1")
+		fichier.close()
+
+
+static func oublier_le_tuto(chemin: String = CHEMIN_TUTO) -> void:
+	if FileAccess.file_exists(chemin):
+		DirAccess.remove_absolute(chemin)
+
+
 ## Efface la sauvegarde (nouvelle partie).
 static func effacer(chemin: String = CHEMIN) -> void:
 	if FileAccess.file_exists(chemin):

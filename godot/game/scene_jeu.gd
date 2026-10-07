@@ -23,6 +23,7 @@ var barre: BarreDeConstruction
 var fiche: FicheDInformation
 var aide: Aide
 var fin_de_partie: FinDePartie
+var tutoriel: Tutoriel
 ## La vitesse d'avant l'ouverture de l'aide, remise à sa fermeture.
 var _vitesse_avant_l_aide: String = ""
 var _raison_apercu: Label
@@ -38,10 +39,16 @@ func _ready() -> void:
 	randomize()
 	RenderingServer.set_default_clear_color(Affichage.COULEUR_FOND)
 	# On reprend la partie sauvegardée, ou on en commence une neuve.
+	var partie_neuve := false
 	if sauvegarde_active:
 		ville = Stockage.lire()
 	if ville == null:
 		ville = ReglesVille.creer_ville()
+		partie_neuve = true
+		# La toute première partie commence par le tutoriel (pas les outils de
+		# contrôle, pas les parties d'après).
+		if sauvegarde_active and not Stockage.tuto_deja_vu():
+			ville.tuto_etape = 0
 
 	dessin = DessinDeLaCarte.new(ville)
 	add_child(dessin)
@@ -54,6 +61,11 @@ func _ready() -> void:
 	fiche = FicheDInformation.new(ville)
 	fiche.fermee.connect(_rafraichir_la_selection)
 	interface.add_child(fiche)
+
+	tutoriel = Tutoriel.new()
+	tutoriel.suivant_demande.connect(_tuto_suivant)
+	tutoriel.quitter_demande.connect(_tuto_quitter)
+	interface.add_child(tutoriel)
 
 	barre_haut = BarreDuHaut.new()
 	barre_haut.vitesse_choisie.connect(changer_la_vitesse)
@@ -77,6 +89,7 @@ func _ready() -> void:
 	aide = Aide.new()
 	aide.fermee.connect(_a_la_fermeture_de_l_aide)
 	aide.nouvelle_partie_demandee.connect(nouvelle_partie)
+	aide.tutoriel_demande.connect(relancer_le_tutoriel)
 	interface.add_child(aide)
 
 	# L'écran de fin passe par-dessus tout le reste.
@@ -109,6 +122,9 @@ func _ready() -> void:
 	# Une partie déjà terminée (sauvegardée sur l'écran de fin) le montre de nouveau.
 	if ville.fin != DonneesScenario.FIN_AUCUNE:
 		_montrer_la_fin()
+	# Le tutoriel d'une partie neuve commence le temps arrêté : on lit d'abord.
+	elif partie_neuve and ReglesTuto.est_actif(ville):
+		changer_la_vitesse("pause")
 
 
 # ─── Le doigt et la souris ───
@@ -154,6 +170,8 @@ func _est_sur_la_carte(position_ecran: Vector2) -> bool:
 	if not commandes.est_dans_la_zone(position_ecran):
 		return false
 	if aide.visible or fin_de_partie.visible:
+		return false
+	if tutoriel.visible and tutoriel.get_global_rect().has_point(position_ecran):
 		return false
 	if fiche.visible and fiche.get_global_rect().has_point(position_ecran):
 		return false
@@ -255,6 +273,7 @@ func abandonner_l_apercu() -> void:
 ## Montre l'écran de victoire ou de défaite, et arrête le temps.
 func _montrer_la_fin() -> void:
 	changer_la_vitesse("pause")
+	tutoriel.visible = false
 	abandonner_l_apercu()
 	fiche.cacher()
 	if aide.visible:
@@ -314,6 +333,51 @@ func _a_la_fermeture_de_l_aide() -> void:
 	if _vitesse_avant_l_aide != "":
 		changer_la_vitesse(_vitesse_avant_l_aide)
 		_vitesse_avant_l_aide = ""
+	_rafraichir_le_tuto()
+
+
+# ─── Le tutoriel ───
+
+## « Suivant » ou « Passer l'étape ».
+func _tuto_suivant() -> void:
+	ReglesTuto.suivant(ville)
+	_apres_un_changement_du_tuto()
+
+
+## « Quitter le tutoriel ».
+func _tuto_quitter() -> void:
+	ReglesTuto.quitter(ville)
+	_apres_un_changement_du_tuto()
+
+
+## Depuis l'Aide : « Revoir le tutoriel ».
+func relancer_le_tutoriel() -> void:
+	ReglesTuto.relancer(ville)
+	aide.cacher()
+	_apres_un_changement_du_tuto()
+
+
+## L'étape a changé (le joueur a fait ce qu'on demandait, ou touché un bouton).
+func _apres_un_changement_du_tuto() -> void:
+	ReglesTuto.mettre_a_jour(ville)
+
+	if not ReglesTuto.est_actif(ville):
+		# Terminé ou quitté : une nouvelle partie ne le relancera pas toute seule.
+		if sauvegarde_active:
+			Stockage.marquer_tuto_vu()
+	elif ReglesTuto.etape_actuelle(ville)["id"] == "patience" and _vitesse == "pause":
+		# On attend que les habitants arrivent : le temps repart (×2).
+		changer_la_vitesse("x2")
+
+	sauvegarder()
+	_rafraichir_le_tuto()
+
+
+## Écrit l'étape en cours, sauf quand un écran (Aide, fin de partie) est ouvert.
+func _rafraichir_le_tuto() -> void:
+	tutoriel.rafraichir(ville)
+	if aide.visible or fin_de_partie.visible:
+		tutoriel.visible = false
 
 
 # ─── Le temps ───
@@ -393,6 +457,7 @@ func ranger() -> void:
 	var zone := Rect2(0, haut, ecran.x, ecran.y - haut - barre.hauteur_occupee())
 	commandes.definir_la_zone(zone)
 	aide.placer(zone)
+	tutoriel.placer(ecran.x, Affichage.HAUTEUR_BARRE_HAUT, ecran.y - barre.hauteur_occupee())
 	if fin_de_partie.visible:
 		fin_de_partie.placer(ecran)
 	_placer_la_raison()
@@ -413,6 +478,10 @@ func _rafraichir_la_selection() -> void:
 
 
 func rafraichir_l_interface() -> void:
+	# Le joueur a peut-être fait ce que demandait l'étape du tutoriel.
+	if ReglesTuto.mettre_a_jour(ville):
+		_apres_un_changement_du_tuto()
+	_rafraichir_le_tuto()
 	barre_haut.ecrire("An %d, mois %d · %d deniers · %d hab. · %d blé" % [
 		ville.date.an, ville.date.mois, ville.tresor, ReglesMaisons.population(ville), ville.ble,
 	])

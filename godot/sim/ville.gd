@@ -37,6 +37,8 @@ var partie_libre: bool = false
 var population_max: int = 0
 ## Mois d'affilée où la ville est vidée de ses habitants.
 var mois_de_ville_videe: int = 0
+## Où en est le tutoriel du début (S12.1) : numéro de l'étape, ou -1 s'il n'y en a pas.
+var tuto_etape: int = DonneesTuto.ETAPE_AUCUNE
 ## Réservé à la ville d'essai des tests (jamais utilisé par le jeu) : tous les
 ## bâtiments tournent, quelle que soit la population. Ainsi, les tests qui
 ## portent sur autre chose (le blé, les impôts, les crues…) ne dépendent pas

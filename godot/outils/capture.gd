@@ -58,6 +58,23 @@ func _initialize() -> void:
 		func() -> void: _glisser(Vector2(300, 280), Vector2(300, 120)),
 		func() -> void: _capturer("aide_defilee"),
 		func() -> void: _scene.fin_de_partie.cacher(),
+		func() -> void: _scene.aide.cacher(),
+		func() -> void: _etape_du_tuto("accueil"),
+		func() -> void: _capturer("tuto_accueil"),
+		func() -> void: _etape_du_tuto("route"),
+		func() -> void: _capturer("tuto_route"),
+		func() -> void: _etape_du_tuto("conseils"),
+		func() -> void: _toucher_bouton(_scene.barre._boutons_categorie["base"]),
+		func() -> void: _capturer("tuto_menu_ouvert_texte_defilant"),
+		func() -> void: _toucher_bouton(_scene.tutoriel._bouton_replier),
+		func() -> void: _capturer("tuto_reduit"),
+		func() -> void: _toucher_bouton(_scene.barre._boutons_categorie["base"]),
+		func() -> void: _etape_du_tuto("patience"),
+		func() -> void: _capturer("tuto_patience"),
+		func() -> void: _toucher_bouton(_scene.tutoriel._bouton_suivant),
+		func() -> void: _capturer("tuto_apres_passer"),
+		func() -> void: _toucher_bouton(_scene.tutoriel._bouton_quitter),
+		func() -> void: _capturer("tuto_quitte"),
 		func() -> void: _provoquer_la_fin(DonneesScenario.FIN_VICTOIRE, ""),
 		func() -> void: _capturer("ecran_victoire"),
 		func() -> void: _toucher_bouton(_scene.fin_de_partie._bouton_continuer),
@@ -197,3 +214,12 @@ func _provoquer_la_fin(fin: String, raison: String) -> void:
 	v.fin_mois = v.date.mois
 	v.population_max = maxi(v.population_max, ReglesMaisons.population(v))
 	_scene._montrer_la_fin()
+
+
+## Met le tutoriel à cette étape (pour la capture) ; la ville de démonstration a
+## déjà plein de bâtiments, donc on n'appelle pas mettre_a_jour.
+func _etape_du_tuto(id: String) -> void:
+	for i in DonneesTuto.ETAPES.size():
+		if DonneesTuto.ETAPES[i]["id"] == id:
+			_scene.ville.tuto_etape = i
+	_scene.tutoriel.rafraichir(_scene.ville)

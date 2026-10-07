@@ -12,11 +12,14 @@ extends Panel
 signal fermee
 ## Le joueur confirme qu'il veut recommencer à zéro.
 signal nouvelle_partie_demandee
+## Le joueur veut revoir le tutoriel du début.
+signal tutoriel_demande
 
 var _defilement: ScrollContainer
 var _texte: Label
 var _bouton_fermer: Bouton
 var _bouton_nouvelle_partie: Bouton
+var _bouton_tutoriel: Bouton
 ## « Nouvelle partie » demande une confirmation : un premier toucher arme le
 ## bouton, un second le valide (on perd sinon toute la ville sans le vouloir).
 var _nouvelle_partie_armee := false
@@ -44,6 +47,9 @@ func _init() -> void:
 
 	_bouton_nouvelle_partie = Bouton.new("", _au_toucher_nouvelle_partie)
 	add_child(_bouton_nouvelle_partie)
+
+	_bouton_tutoriel = Bouton.new("Revoir le tutoriel", func() -> void: tutoriel_demande.emit())
+	add_child(_bouton_tutoriel)
 	_desarmer()
 
 	visible = false
@@ -57,6 +63,7 @@ func placer(zone: Rect2) -> void:
 	_defilement.size = size - Vector2(12 + 12, 52 + 10)
 	_bouton_fermer.deplacer(size.x - 44, 4, 40, 40)
 	_bouton_nouvelle_partie.deplacer(size.x - 44 - 8 - 230, 4, 230, 40)
+	_bouton_tutoriel.deplacer(size.x - 44 - 8 - 230 - 8 - 150, 4, 150, 40)
 
 
 ## Glisser le doigt (ou la souris, bouton appuyé) fait défiler le texte ;
@@ -187,7 +194,7 @@ Pour tenir : mettez de côté avant le mois %d, et n'empilez pas les bâtiments 
 			eco.MOIS_DE_DETTE_AVANT_DEFAITE, eco.MOIS_DU_TRIBUT],
 
 		"LA SAUVEGARDE
-Votre partie est sauvegardée toute seule, après chaque action et chaque mois, et reprise au prochain lancement. Le bouton « Nouvelle partie » (en haut de cette fiche, à toucher deux fois) efface tout et recommence à zéro.
+Votre partie est sauvegardée toute seule, après chaque action et chaque mois, et reprise au prochain lancement. Le bouton « Nouvelle partie » (en haut de cette fiche, à toucher deux fois) efface tout et recommence à zéro. « Revoir le tutoriel » relance les conseils du début.
 
 Le jeu est en pause pendant que vous lisez.",
 	]

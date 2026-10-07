@@ -90,6 +90,8 @@ static func vers_dictionnaire(ville: Ville) -> Dictionary:
 		"partie_libre": ville.partie_libre,
 		"population_max": ville.population_max,
 		"mois_de_ville_videe": ville.mois_de_ville_videe,
+		# Le tutoriel (S12.1), facultatif à la lecture : -1 si absent.
+		"tuto_etape": ville.tuto_etape,
 	}
 
 
@@ -121,6 +123,7 @@ static func depuis_dictionnaire(donnees: Dictionary) -> Ville:
 	ville.partie_libre = bool(donnees.get("partie_libre", false))
 	ville.population_max = int(donnees.get("population_max", 0))
 	ville.mois_de_ville_videe = int(donnees.get("mois_de_ville_videe", 0))
+	ville.tuto_etape = int(donnees.get("tuto_etape", DonneesTuto.ETAPE_AUCUNE))
 
 	for entree in donnees["cases"]:
 		var c := ReglesCarte.lire_case(carte, int(entree["x"]), int(entree["y"]))
@@ -167,6 +170,9 @@ static func _verifier(donnees: Dictionary) -> String:
 				return "« %s » n'est pas un nombre" % cle
 		if donnees.has("partie_libre") and not (donnees["partie_libre"] is bool):
 			return "« partie_libre » n'est pas vrai/faux"
+
+	if donnees.has("tuto_etape") and not (donnees["tuto_etape"] is float or donnees["tuto_etape"] is int):
+		return "« tuto_etape » n'est pas un nombre"
 
 	# La carte.
 	var terrain: Variant = donnees["terrain"]

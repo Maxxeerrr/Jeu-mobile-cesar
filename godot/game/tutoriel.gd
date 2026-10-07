@@ -1,0 +1,217 @@
+class_name Tutoriel
+extends Panel
+## La bulle du tutoriel (session S12.1) : une étape à la fois, en haut à droite.
+##
+## Elle ne décide rien : la simulation (ReglesTuto) dit où on en est, la bulle
+## l'écrit. Les chiffres des textes sont lus dans data/, pour qu'ils restent
+## justes si une valeur change dans REGLES.md.
+##
+## Deux choses la rendent utilisable sur un petit écran :
+## - elle ne dépasse jamais la barre du bas (même quand un menu est ouvert) : le
+##   texte défile quand il ne tient pas ;
+## - « Réduire » la replie sur son titre, pour voir toute la carte pendant qu'on
+##   construit. Elle se rouvre toute seule à chaque nouvelle étape.
+
+## Touché : « Suivant » (étapes d'information) ou « Passer l'étape » (les autres).
+signal suivant_demande
+## Touché : « Quitter le tutoriel ».
+signal quitter_demande
+
+const LARGEUR: float = 300.0
+const MARGE_INTERNE: float = 10.0
+const HAUTEUR_TITRE: float = 28.0
+const HAUTEUR_BOUTON: float = 32.0
+const COULEUR_TITRE := Color("e0c48a")
+
+var _titre: Label
+var _defilement: ScrollContainer
+var _texte: Label
+var _avancement: Label
+var _bouton_suivant: Bouton
+var _bouton_quitter: Bouton
+var _bouton_replier: Bouton
+var _haut: float = 0.0
+var _bas_max: float = 308.0
+var _largeur_ecran: float = 640.0
+var _replie := false
+## L'étape qu'on affichait la dernière fois : sert à rouvrir la bulle quand elle change.
+var _derniere_etape: String = ""
+
+
+func _init() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	add_theme_stylebox_override("panel", Affichage.boite(Color(Affichage.COULEUR_FOND_BARRE, 0.96), COULEUR_TITRE, 2))
+
+	_titre = Affichage.texte(14, COULEUR_TITRE)
+	_titre.position = Vector2(MARGE_INTERNE, 6)
+	_titre.clip_text = true
+	add_child(_titre)
+
+	# Le défilement au doigt est géré ici (voir _gui_input), comme dans l'Aide.
+	_defilement = ScrollContainer.new()
+	_defilement.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_defilement.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_defilement)
+
+	_texte = Affichage.texte(13)
+	_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_texte.custom_minimum_size.x = LARGEUR - MARGE_INTERNE * 2.0 - 14.0
+	_defilement.add_child(_texte)
+
+	_avancement = Affichage.texte(13, Color("a8d890"))
+	add_child(_avancement)
+
+	_bouton_suivant = Bouton.new("", func() -> void: suivant_demande.emit())
+	add_child(_bouton_suivant)
+	_bouton_quitter = Bouton.new("Quitter le tutoriel", func() -> void: quitter_demande.emit())
+	add_child(_bouton_quitter)
+	_bouton_replier = Bouton.new("Réduire", _basculer_le_repli)
+	add_child(_bouton_replier)
+
+	visible = false
+
+
+## Place la bulle en haut à droite, juste sous la barre du haut, sans jamais
+## descendre plus bas que `bas_max` (le haut de la barre du bas).
+func placer(largeur_ecran: float, haut: float, bas_max: float) -> void:
+	_largeur_ecran = largeur_ecran
+	_haut = haut
+	_bas_max = bas_max
+	_dimensionner()
+
+
+## Écrit l'étape en cours. Ne fait rien (et se cache) s'il n'y a pas de tutoriel.
+func rafraichir(ville: Ville) -> void:
+	var etape := ReglesTuto.etape_actuelle(ville)
+	if etape.is_empty():
+		visible = false
+		_derniere_etape = ""
+		return
+
+	# Nouvelle étape : on rouvre la bulle, le joueur doit lire.
+	if etape["id"] != _derniere_etape:
+		_derniere_etape = etape["id"]
+		_replie = false
+		_defilement.scroll_vertical = 0
+
+	var rang := ReglesTuto.progression(ville)
+	_titre.text = "%s  (%d/%d)" % [titre_de_l_etape(etape["id"]), rang.x, rang.y]
+	_texte.text = texte_de_l_etape(etape["id"])
+
+	var fait := ReglesTuto.avancement(ville, etape)
+	_avancement.text = "Posés : %d / %d" % [fait.x, fait.y] if fait.y > 0 else ""
+
+	if etape.get("manuelle", false):
+		_bouton_suivant.text = "Terminer" if ville.tuto_etape == DonneesTuto.ETAPES.size() - 1 else "Suivant"
+	else:
+		_bouton_suivant.text = "Passer l'étape"
+
+	visible = true
+	_dimensionner()
+
+
+func _basculer_le_repli() -> void:
+	_replie = not _replie
+	_dimensionner()
+
+
+func _dimensionner() -> void:
+	var largeur_texte := LARGEUR - MARGE_INTERNE * 2.0
+	_bouton_replier.text = "Agrandir" if _replie else "Réduire"
+	_bouton_replier.deplacer(LARGEUR - MARGE_INTERNE - 84.0, 4, 84, 22)
+	_titre.size = Vector2(LARGEUR - MARGE_INTERNE * 2.0 - 90.0, 20)
+	position = Vector2(_largeur_ecran - LARGEUR - 4.0, _haut + 4.0)
+
+	# Replié : juste le titre.
+	_defilement.visible = not _replie
+	_avancement.visible = not _replie
+	_bouton_suivant.visible = not _replie
+	_bouton_quitter.visible = not _replie
+	if _replie:
+		size = Vector2(LARGEUR, HAUTEUR_TITRE + 6.0)
+		return
+
+	var hauteur_avancement := 20.0 if _avancement.text != "" else 0.0
+	var fixe := HAUTEUR_TITRE + hauteur_avancement + 4.0 + HAUTEUR_BOUTON + MARGE_INTERNE
+	var hauteur_possible := (_bas_max - 4.0) - (_haut + 4.0)
+
+	# La hauteur du texte, une fois mis à la largeur voulue.
+	_texte.size = Vector2.ZERO
+	var hauteur_texte := _texte.get_combined_minimum_size().y
+	var hauteur_zone := clampf(hauteur_texte, 48.0, maxf(48.0, hauteur_possible - fixe))
+
+	_defilement.position = Vector2(MARGE_INTERNE, HAUTEUR_TITRE)
+	_defilement.size = Vector2(largeur_texte, hauteur_zone)
+	var y_avancement := HAUTEUR_TITRE + hauteur_zone + 2.0
+	_avancement.position = Vector2(MARGE_INTERNE, y_avancement)
+	var y_boutons := y_avancement + hauteur_avancement + 4.0
+	_bouton_suivant.deplacer(MARGE_INTERNE, y_boutons, 120, HAUTEUR_BOUTON)
+	_bouton_quitter.deplacer(LARGEUR - MARGE_INTERNE - 150, y_boutons, 150, HAUTEUR_BOUTON)
+	size = Vector2(LARGEUR, y_boutons + HAUTEUR_BOUTON + MARGE_INTERNE)
+
+
+## Glisser le doigt (ou la souris, bouton appuyé) fait défiler le texte ; la molette aussi.
+func _gui_input(evenement: InputEvent) -> void:
+	if evenement is InputEventMouseMotion and (evenement as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT:
+		_defilement.scroll_vertical -= int((evenement as InputEventMouseMotion).relative.y)
+		accept_event()
+	elif evenement is InputEventMouseButton and (evenement as InputEventMouseButton).pressed:
+		var bouton := (evenement as InputEventMouseButton).button_index
+		if bouton == MOUSE_BUTTON_WHEEL_UP or bouton == MOUSE_BUTTON_WHEEL_DOWN:
+			_defilement.scroll_vertical += -30 if bouton == MOUSE_BUTTON_WHEEL_UP else 30
+			accept_event()
+
+
+## Le titre court d'une étape.
+static func titre_de_l_etape(id: String) -> String:
+	match id:
+		"accueil": return "Bienvenue"
+		"route": return "La route"
+		"maisons": return "Les maisons"
+		"eau": return "L'eau"
+		"ble": return "Le blé"
+		"patience": return "Patience"
+		"marche": return "Le marché"
+		"vigiles": return "Les vigiles"
+		"evoluer": return "Faire grandir une maison"
+		"conseils": return "Pour la suite"
+	return id
+
+
+## Ce qu'on demande au joueur dans cette étape. Les chiffres viennent de data/.
+static func texte_de_l_etape(id: String) -> String:
+	var b := DonneesBatiments.BATIMENTS
+	var eco := DonneesEconomie
+	var tente: int = DonneesMaisons.HABITANTS_PAR_NIVEAU["tente"]
+	var etapes := {}
+	for e in DonneesTuto.ETAPES:
+		etapes[e["id"]] = e
+
+	# De quoi faire tourner la ferme et le grenier : la moitié des habitants travaille.
+	var travailleurs_du_ble: int = int(b["ferme"]["travailleurs"]) + int(b["grenier"]["travailleurs"])
+	var habitants_du_ble := ceili(travailleurs_du_ble / eco.PART_DES_HABITANTS_QUI_TRAVAILLENT)
+	var maisons_du_ble := ceili(habitants_du_ble / float(tente))
+
+	match id:
+		"accueil":
+			return "Vous partez de rien : %d deniers. Voici, pas à pas, comment bien commencer : on construit dans cet ordre, et la ville tient. Le jeu est en pause tant que vous n'avez pas posé la route." % DonneesBatiments.TRESOR_DE_DEPART
+		"route":
+			return "Menu « Base » → Route : posez %d cases de route, en ligne. Une maison ne peut grandir que si elle touche une route." % etapes["route"]["nombre"]
+		"maisons":
+			return "Menu « Base » → Maison : posez %d maisons contre la route. Deux mois plus tard, chacune devient une tente de %d habitants. Les habitants sont aussi vos travailleurs : sans eux, vos bâtiments restent à l'arrêt (grisés). Relancez le temps avec ×1 ou ×2 quand vous voulez." % [etapes["maisons"]["nombre"], tente]
+		"eau":
+			return "Menu « Santé » → Puits : posez un puits à %d cases au plus des maisons. Sans eau, une maison ne dépasse pas le niveau tente, et la ville finit par s'énerver." % b["puits"]["rayon"]
+		"ble":
+			return "Menu « Vivres » : posez une Ferme et un Grenier (sans grenier, la récolte est perdue). Gardez-les à 3 cases au moins des maisons (trop près, elles ne montent pas au-dessus de « Maison »), mais pas trop loin pour que les vigiles les protègent. Bord de rivière : la ferme produit %d blé au lieu de %d." % [DonneesImprevus.PRODUCTION_DUNE_FERME_AU_BORD_DE_L_EAU, eco.PRODUCTION_DUNE_FERME]
+		"patience":
+			return "La ferme et le grenier demandent %d travailleurs : il faut %d habitants, soit au moins %d tentes. Le temps tourne en ×2 : surveillez « Travailleurs » dans la barre du haut. Quand ils fonctionnent (plus grisés), l'étape se valide toute seule." % [travailleurs_du_ble, habitants_du_ble, maisons_du_ble]
+		"marche":
+			return "Menu « Vivres » → Marché : il nourrit les maisons à %d cases ou moins. Posez-le à 2 cases au moins des maisons (collé, il les bloque au niveau « Villa »). Il demande %d travailleurs." % [b["marche"]["rayon"], b["marche"]["travailleurs"]]
+		"vigiles":
+			return "Un bâtiment prend feu : s'il brûle, le feu gagne ses voisins et ravage une rue entière. Menu « Sécurité » → Poste de vigiles (%d travailleurs) : il éteint les feux à %d cases. Posez-le au milieu de ce qui compte (maisons, ferme, grenier)." % [b["vigiles"]["travailleurs"], b["vigiles"]["rayon"]]
+		"evoluer":
+			return "Touchez une maison : sa fiche dit ce qui lui manque pour monter. Avec route, eau et nourriture, elle devient une « Maison » (%d habitants). Attendez qu'une maison atteigne ce niveau, c'est votre première évolution." % DonneesMaisons.HABITANTS_PAR_NIVEAU["maison"]
+		"conseils":
+			return "Bravo ! Pour la suite : 1) gardez toujours de l'argent pour l'entretien, et pour le tribut de Rome (mois %d de l'an %d) ; 2) agrandissez par petits morceaux, maisons et services ensemble ; 3) un bâtiment à l'arrêt ? il manque des habitants ; 4) le bouton « Aide » explique chaque crise. Objectif : %d habitants avant la fin de l'an %d." % [
+				eco.MOIS_DU_TRIBUT, eco.PREMIER_AN_DU_TRIBUT, DonneesScenario.OBJECTIF_DE_POPULATION, DonneesScenario.AN_LIMITE]
+	return ""
