@@ -39,6 +39,8 @@ var _largeur_ecran: float = 640.0
 var _replie := true
 var _derniere_etape: String = ""
 var _rang := Vector2i.ZERO
+## Une étape nouvelle n'a pas encore été lue : la languette clignote doucement.
+var _a_lire := true
 
 
 func _init() -> void:
@@ -95,6 +97,7 @@ func rafraichir(ville: Ville) -> void:
 	if etape["id"] != _derniere_etape:
 		_derniere_etape = etape["id"]
 		_defilement.scroll_vertical = 0
+		_a_lire = true
 
 	var rang := ReglesTuto.progression(ville)
 	_rang = rang
@@ -113,8 +116,18 @@ func rafraichir(ville: Ville) -> void:
 	_dimensionner()
 
 
+## La languette réduite pulse tant que l'étape n'a pas été ouverte.
+func _process(_delta: float) -> void:
+	if visible and _replie and _a_lire:
+		modulate.a = 0.65 + 0.35 * sin(Time.get_ticks_msec() / 1000.0 * 5.0)
+	else:
+		modulate.a = 1.0
+
+
 func _basculer_le_repli() -> void:
 	_replie = not _replie
+	if not _replie:
+		_a_lire = false
 	if _derniere_etape != "":
 		_ecrire_le_titre(_derniere_etape)
 	_dimensionner()
