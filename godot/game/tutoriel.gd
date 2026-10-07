@@ -208,7 +208,7 @@ static func texte_de_l_etape(id: String) -> String:
 		"marche":
 			return "Menu « Vivres » → Marché : il nourrit les maisons à %d cases ou moins. Posez-le à 2 cases au moins des maisons (collé, il les bloque au niveau « Villa »). Il demande %d travailleurs." % [b["marche"]["rayon"], b["marche"]["travailleurs"]]
 		"vigiles":
-			return "Un bâtiment prend feu : s'il brûle, le feu gagne ses voisins et ravage une rue entière. Menu « Sécurité » → Poste de vigiles (%d travailleurs) : il éteint les feux à %d cases. Posez-le au milieu de ce qui compte (maisons, ferme, grenier)." % [b["vigiles"]["travailleurs"], b["vigiles"]["rayon"]]
+			return "Pas d'incendie la 1re année : rien ne presse, mais prévoyez-le avant l'an 2. Ensuite un bâtiment peut prendre feu : s'il brûle, le feu gagne ses voisins et ravage une rue entière. Menu « Sécurité » → Poste de vigiles (%d travailleurs) : il éteint les feux à %d cases. Posez-le au milieu de ce qui compte (maisons, ferme, grenier)." % [b["vigiles"]["travailleurs"], b["vigiles"]["rayon"]]
 		"evoluer":
 			return "Touchez une maison : sa fiche dit ce qui lui manque pour monter. Avec route, eau et nourriture, elle devient une « Maison » (%d habitants). Attendez qu'une maison atteigne ce niveau, c'est votre première évolution." % DonneesMaisons.HABITANTS_PAR_NIVEAU["maison"]
 		"conseils":

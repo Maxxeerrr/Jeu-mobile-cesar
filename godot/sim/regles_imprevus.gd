@@ -115,6 +115,10 @@ static func _regler_les_feux(ville: Ville, hasard: Callable, nouveaux_feux: Arra
 
 ## Les nouveaux départs de feu du mois.
 static func _allumer_de_nouveaux_feux(ville: Ville, hasard: Callable, nouveaux_feux: Array[Vector2i]) -> void:
+	# La première année, rien ne prend feu (REGLES.md 11.1).
+	if ville.date.an <= DonneesImprevus.DERNIERE_ANNEE_SANS_INCENDIE:
+		return
+
 	for index in ville.carte.cases.size():
 		var c := ville.carte.cases[index]
 		if not peut_bruler(c) or c.en_feu:

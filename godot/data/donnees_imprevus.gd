@@ -8,6 +8,10 @@ extends RefCounted
 ## Chance qu'un bâtiment prenne feu, chaque mois.
 const CHANCE_DE_FEU: float = 0.01
 
+## Pas de nouveau départ de feu pendant cette année de la partie (et avant) :
+## le temps de s'installer et de pouvoir payer des vigiles.
+const DERNIERE_ANNEE_SANS_INCENDIE: int = 1
+
 ## Près de l'eau, le risque de feu est divisé par ce nombre.
 const DIVISEUR_DE_FEU_PRES_DE_L_EAU: int = 2
 

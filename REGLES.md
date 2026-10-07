@@ -250,6 +250,10 @@ Les chances sont données **par mois**, sauf mention contraire.
   et parcelles vides**) a **1 %** de chance de prendre feu.
   *(une ville de 50 bâtiments : environ 6 départs de feu par an ; relevé
   depuis 0,5 %, jugé trop rare par Max)*
+- **Aucun nouveau départ de feu pendant la 1re année** de la partie (an 1) :
+  les vigiles coûtent cher, le joueur a le temps de s'installer. *(décidé par
+  Max après son essai : tous ses bâtiments brûlaient dès le début)* Les
+  incendies commencent à l'an 2.
 - **Protection par l'eau** : ce risque est **divisé par 2** si le bâtiment est
   dans le rayon d'un puits, d'une fontaine ou d'un bassin public, **ou** à
   **2 cases ou moins** d'une case d'eau (la rivière). Les deux ne se cumulent pas.

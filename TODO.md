@@ -133,8 +133,8 @@ dans `REGLES.md`.
   sans vigiles voit sa ville ruinée en 3 ans dans **14 parties sur 20** ; avec des
   vigiles bien placés, 3 sur 20 seulement. Cause : 1 % par mois et par bâtiment,
   le feu gagne les 4 voisins (25 % chacun) et rien ne l'éteint sans vigiles.
-  Règle validée par Max (REGLES.md 11.1) : **rien n'a été changé**. Pistes si besoin :
-  pas d'incendie pendant la 1re année, ou 0,5 % la 1re année, ou propagation plus faible.
+  **Décidé par Max (2026-10-07) : pas d'incendie la 1re année** (fait, REGLES.md 11.1,
+  `DERNIERE_ANNEE_SANS_INCENDIE`). À revoir seulement si l'an 2 reste trop dur en test.
 - **Surbrillance des boutons du menu** pendant le tutoriel (« Base », « Vivres »…) :
   utile pour un nouveau joueur, hors périmètre de S12.1.
 

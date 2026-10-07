@@ -8,8 +8,8 @@ var ville: Ville
 
 func before_each() -> void:
 	ville = AidesDeTest.ville_d_essai()
-	# Le mois 2 : ni tirage de crue (mois 4) ni de récolte (mois 1).
-	ville.date = DateJeu.new(1, 2)
+	# L'an 2 (le feu n'existe pas en l'an 1), mois 2 : ni tirage de crue (mois 4) ni de récolte (mois 1).
+	ville.date = DateJeu.new(2, 2)
 
 
 ## Une ville d'essai avec une rivière verticale en x = 0.
@@ -19,7 +19,7 @@ func _ville_avec_riviere() -> Ville:
 		dessin.append("~" + ".".repeat(11))
 	var nouvelle := AidesDeTest.ville_d_essai()
 	nouvelle.carte = ReglesCarte.creer_carte_depuis_dessin(dessin)
-	nouvelle.date = DateJeu.new(1, 2)
+	nouvelle.date = DateJeu.new(2, 2)
 	return nouvelle
 
 
@@ -92,6 +92,23 @@ func test_un_tirage_reussi_met_le_feu_au_batiment() -> void:
 
 	assert_eq(imprevus["nouveaux_feux"], [Vector2i(C, C)] as Array[Vector2i])
 	assert_true(_case(C, C).en_feu)
+
+
+func test_aucun_feu_ne_demarre_la_premiere_annee() -> void:
+	_construire("temple", C, C)
+	ville.date = DateJeu.new(1, 6)
+
+	var imprevus := _imprevus(Hasard.toujours())
+
+	assert_eq(imprevus["nouveaux_feux"].size(), 0)
+	assert_false(_case(C, C).en_feu)
+
+
+func test_les_feux_reprennent_des_l_an_2() -> void:
+	_construire("temple", C, C)
+	ville.date = DateJeu.new(2, 1)
+
+	assert_eq(_imprevus(Hasard.toujours())["nouveaux_feux"].size(), 1)
 
 
 func test_sans_tirage_reussi_rien_ne_brule() -> void:
@@ -196,7 +213,7 @@ func test_au_mois_4_une_crue_inonde_les_fermes_au_bord_de_l_eau_seulement() -> v
 	ville = _ville_avec_riviere()
 	_construire("ferme", 1, 5)
 	_construire("ferme", 3, 5)
-	ville.date = DateJeu.new(1, 4)
+	ville.date = DateJeu.new(2, 4)
 
 	# Deux tirages de feu (ratés), puis la crue (réussie : 0,19 < 0,2).
 	var imprevus := _imprevus(Hasard.tirages_fixes([0.99, 0.99, 0.19]))

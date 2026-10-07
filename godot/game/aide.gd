@@ -120,7 +120,7 @@ static func texte_de_l_aide() -> String:
 		"QUE FAIRE QUAND…",
 
 		"""LE FEU
-Tout bâtiment peut prendre feu (%s par mois), sauf les routes et les parcelles vides. Le risque est divisé par %d à portée d'un point d'eau (puits, fontaine…) ou à %d cases de la rivière.
+Pas d'incendie la 1re année. Ensuite, tout bâtiment peut prendre feu (%s par mois), sauf les routes et les parcelles vides. Le risque est divisé par %d à portée d'un point d'eau (puits, fontaine…) ou à %d cases de la rivière.
 Un bâtiment en feu a un contour orange. Il brûle au début du mois suivant, et le feu peut gagner ses 4 voisins.
 Pour le sauver : posez un %s (menu Sécurité). Il éteint les feux dans un rayon de %d cases. Mieux : posez-en avant, au milieu des quartiers.""" % [
 			pourcent.call(imp.CHANCE_DE_FEU), imp.DIVISEUR_DE_FEU_PRES_DE_L_EAU,
