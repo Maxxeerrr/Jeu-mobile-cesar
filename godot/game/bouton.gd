@@ -19,6 +19,7 @@ func _init(libelle: String = "", au_clic: Callable = Callable()) -> void:
 	if au_clic.is_valid():
 		pressed.connect(func() -> void:
 			if _disponible:
+				Sons.jouer_si_possible("clic")
 				au_clic.call()
 		)
 

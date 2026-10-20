@@ -23,6 +23,8 @@ var _ruines: Dictionary = {}
 var _rebonds: Dictionary = {}
 ## Les cases détruites par un imprévu ce mois-ci (pas de poussière en plus).
 var _detruites_par_un_imprevu: Dictionary = {}
+## Combien d'habitations sont montées de niveau au dernier rafraîchissement (pour le son).
+var montees: int = 0
 
 
 func _init(ville: Ville) -> void:
@@ -44,6 +46,7 @@ func signaler_des_destructions(cases: Array[Vector2i]) -> void:
 ## Compare la ville à la dernière fois et anime ce qui a changé.
 func synchroniser() -> void:
 	var feux_actuels := {}
+	montees = 0
 
 	for y in _ville.carte.hauteur:
 		for x in _ville.carte.largeur:
@@ -65,6 +68,7 @@ func synchroniser() -> void:
 					_lancer(_poussiere(), Affichage.centre_sol(x, y))
 				elif rang > avant[1] and avant[1] >= 0 and rang > 0:
 					_rebonds[p] = _maintenant()
+					montees += 1
 					_lancer(_etincelles(), _haut_du_batiment(p))
 
 			_vu[p] = [c.batiment, rang]

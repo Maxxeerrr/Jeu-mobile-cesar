@@ -268,9 +268,10 @@ Le jeu est complet du début à la fin, toujours en carrés gris. **Dernier mome
 - **Terminé quand :** plus aucun carré de couleur à l'écran.
 - **Fait (2026-10-20) :** les 6 bâtiments qui restaient en carrés (petit autel, bassin, bains, forum, odéon, vigiles) sont dessinés en pixel art **par du code** (`godot/outils/dessiner_sprites.py`, même vue 3/4 et même palette que les images PixelLab), sur décision de Max (« si ça ne me va pas je ferai PixelLab ») ; un test vérifie que chaque bâtiment, niveau et terrain a son image 32 × 32 (`tests/test_images.gd`) ; `CREDITS.md` créé (licence PixelLab à vérifier par Max) ; capture « bâtiments dessinés en S13 » ajoutée à `outils/vitrine.gd`.
 
-### [ ] S14 — Sons et retours visuels
+### [x] S14 — Sons et retours visuels
 - **Objectif :** sons de pose, de démolition, d'évolution ; petite animation quand une maison évolue ; musique d'ambiance libre de droits ; bouton couper le son.
 - **Terminé quand :** chaque action importante a un retour visuel ou sonore.
+- **Fait (2026-10-20) :** 8 bruitages et une musique d'ambiance (lyre et bourdon, 32 s en boucle) **fabriqués par synthèse** (`godot/outils/creer_sons.py`, Python standard, aucun droit à payer) dans `godot/assets/sons/` ; `game/sons.gd` les joue : clic des boutons, pose (y compris en série), démolition, montée de niveau, départ de feu, destructions, alerte (début de famine, émeute), victoire et défaite ; bouton « Son : oui / non » dans l'Aide, retenu entre les parties (`user://son_coupe`). L'animation de montée de niveau existait déjà (rebond et étincelles, S13.0).
 
 ### [ ] S15 — Écran titre et tutoriel
 - **Note :** le tutoriel guidé du début est déjà fait (S12.1) ; reste l'écran titre et, si utile, la surbrillance des boutons du menu.

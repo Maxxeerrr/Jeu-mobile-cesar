@@ -20,6 +20,7 @@ var _texte: Label
 var _bouton_fermer: Bouton
 var _bouton_nouvelle_partie: Bouton
 var _bouton_tutoriel: Bouton
+var _bouton_son: Bouton
 ## « Nouvelle partie » demande une confirmation : un premier toucher arme le
 ## bouton, un second le valide (on perd sinon toute la ville sans le vouloir).
 var _nouvelle_partie_armee := false
@@ -50,6 +51,11 @@ func _init() -> void:
 
 	_bouton_tutoriel = Bouton.new("Revoir le tutoriel", func() -> void: tutoriel_demande.emit())
 	add_child(_bouton_tutoriel)
+
+	# Couper ou remettre le son (musique et bruitages).
+	_bouton_son = Bouton.new("", _basculer_le_son)
+	add_child(_bouton_son)
+	_ecrire_le_bouton_son()
 	_desarmer()
 
 	visible = false
@@ -64,6 +70,19 @@ func placer(zone: Rect2) -> void:
 	_bouton_fermer.deplacer(size.x - 34, 3, 30, 28)
 	_bouton_nouvelle_partie.deplacer(size.x - 34 - 6 - 150, 3, 150, 28)
 	_bouton_tutoriel.deplacer(size.x - 34 - 6 - 150 - 6 - 130, 3, 130, 28)
+	_bouton_son.deplacer(size.x - 34 - 6 - 150 - 6 - 130 - 6 - 90, 3, 90, 28)
+	_ecrire_le_bouton_son()
+
+
+func _basculer_le_son() -> void:
+	if Sons.instance != null:
+		Sons.instance.basculer()
+	_ecrire_le_bouton_son()
+
+
+func _ecrire_le_bouton_son() -> void:
+	var coupe := Sons.instance != null and Sons.instance.coupe
+	_bouton_son.text = "Son : non" if coupe else "Son : oui"
 
 
 ## Glisser le doigt (ou la souris, bouton appuyé) fait défiler le texte ;
@@ -202,6 +221,8 @@ Avec une route ou une maison en main, touchez « Tracer » : un glissé du doigt
 
 		"LA SAUVEGARDE
 Votre partie est sauvegardée toute seule, après chaque action et chaque mois, et reprise au prochain lancement. Le bouton « Nouvelle partie » (en haut de cette fiche, à toucher deux fois) efface tout et recommence à zéro. « Revoir le tutoriel » relance les conseils du début.
+
+Le bouton « Son » (en haut de cette fiche) coupe ou remet la musique et les bruitages.
 
 Le jeu est en pause pendant que vous lisez.",
 	]

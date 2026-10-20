@@ -25,6 +25,7 @@ var aide: Aide
 var fin_de_partie: FinDePartie
 var tutoriel: Tutoriel
 var jauges: JaugesDeDanger
+var sons: Sons
 ## La vitesse d'avant l'ouverture de l'aide, remise à sa fermeture.
 var _vitesse_avant_l_aide: String = ""
 var _raison_apercu: Label
@@ -44,6 +45,9 @@ var hasard: Callable = Hasard.du_jeu()
 
 
 func _ready() -> void:
+	sons = Sons.new()
+	add_child(sons)
+
 	randomize()
 	RenderingServer.set_default_clear_color(Affichage.COULEUR_FOND)
 	# On reprend la partie sauvegardée, ou on en commence une neuve.
@@ -328,7 +332,8 @@ func viser(x: int, y: int) -> void:
 func valider() -> void:
 	if not _serie.is_empty():
 		if barre.outil != BarreDeConstruction.AUCUN_OUTIL:
-			ReglesVille.construire_en_serie(ville, barre.outil, _serie)
+			if ReglesVille.construire_en_serie(ville, barre.outil, _serie) > 0:
+				sons.jouer("pose")
 		sauvegarder()
 		abandonner_l_apercu()
 		dessin.rafraichir()
@@ -347,6 +352,7 @@ func valider() -> void:
 	sauvegarder()
 
 	if resultat.ok:
+		sons.jouer("demolition" if outil == BarreDeConstruction.DEMOLIR else "pose")
 		abandonner_l_apercu()
 	else:
 		viser(cible.x, cible.y)
@@ -510,6 +516,25 @@ func _au_top_d_horloge() -> void:
 		passer_un_mois()
 
 
+## Les sons du mois qui vient de passer : la fin de partie couvre tout le
+## reste ; sinon les dangers (alerte, feu, destructions), puis les bonnes
+## nouvelles (une maison qui monte).
+func _jouer_les_sons_du_mois(detruites: Array[Vector2i]) -> void:
+	var r := _dernier_rapport
+	if ville.fin != DonneesScenario.FIN_AUCUNE:
+		sons.jouer("victoire" if ville.fin == DonneesScenario.FIN_VICTOIRE else "defaite")
+		return
+	var famine_qui_commence: bool = r["famine"] and ville.mois_de_famine == 1
+	if famine_qui_commence or not r["emeute"].is_empty():
+		sons.jouer("alerte")
+	if not r["imprevus"]["nouveaux_feux"].is_empty():
+		sons.jouer("feu")
+	if not detruites.is_empty():
+		sons.jouer("demolition")
+	if dessin.effets.montees > 0:
+		sons.jouer("evolution")
+
+
 ## Un mois passe : la simulation avance, l'écran suit.
 func passer_un_mois() -> void:
 	# La partie est finie (gagnée ou perdue) : le temps s'arrête.
@@ -537,6 +562,7 @@ func passer_un_mois() -> void:
 
 	dessin.rafraichir()
 	rafraichir_l_interface()
+	_jouer_les_sons_du_mois(detruites)
 
 	# Le trésor et le blé ont changé : un aperçu affiché peut être devenu
 	# faux, on le recalcule.

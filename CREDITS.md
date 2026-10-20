@@ -16,4 +16,9 @@
   appartiennent au projet. Elles pourront être remplacées par des images PixelLab
   (prompts dans `PROMPTS_IMAGES.md`).
 
+## Sons (`godot/assets/sons/`)
+- **Tous fabriqués par synthèse** (S14) : pose, démolition, évolution, feu,
+  alerte, clic, victoire, défaite, musique d'ambiance. Script :
+  `godot/outils/creer_sons.py` (Python standard). Ils appartiennent au projet.
+
 Aucune image, aucun nom ni aucun son ne vient de Caesar III ou d'un autre jeu.
