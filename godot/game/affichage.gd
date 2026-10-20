@@ -76,33 +76,20 @@ const COULEUR_APERCU_POSSIBLE := Color("4caf50")
 const COULEUR_APERCU_REFUSE := Color("d9534f")
 
 ## Les images : terrains, bâtiments et niveaux d'habitation.
-## Un bâtiment sans image est dessiné en carré de couleur avec une lettre.
+## Toutes existent depuis S13 ; s'il en manquait une, le bâtiment serait
+## dessiné en carré gris avec un « ? » (voir dessin_de_la_carte.gd).
 const DOSSIER_IMAGES: String = "res://assets/sprites/"
 const IMAGES: Array[String] = [
 	"herbe", "eau", "rocher",
 	"route", "ferme", "grenier", "marche", "puits", "fontaine", "thermes",
 	"temple", "grandTemple", "ecole", "theatre", "arene",
+	"petitAutel", "bassin", "bains", "forum", "odeon", "vigiles",
 	"parcelle", "tente", "maison", "villa", "domus", "palais",
 ]
 
-## Les bâtiments qui n'ont pas encore d'image : un carré et une lettre.
-const COULEUR_BATIMENT: Dictionary = {
-	"petitAutel": Color("a89f8a"),
-	"bassin": Color("6fc0d9"),
-	"bains": Color("2a9d8f"),
-	"forum": Color("5c6fb8"),
-	"odeon": Color("c27fc2"),
-	"vigiles": Color("b84a3a"),
-}
-
-const LETTRE_BATIMENT: Dictionary = {
-	"petitAutel": "a",
-	"bassin": "b",
-	"bains": "N",
-	"forum": "U",
-	"odeon": "o",
-	"vigiles": "V",
-}
+## Un bâtiment sans image : couleur et lettre de secours (vides depuis S13).
+const COULEUR_BATIMENT: Dictionary = {}
+const LETTRE_BATIMENT: Dictionary = {}
 
 
 ## Le rectangle de sol de la case (x, y), dans le monde.

@@ -262,10 +262,11 @@ Le jeu est complet du début à la fin, toujours en carrés gris. **Dernier mome
 
 ## Phase 4 — Habillage
 
-### [ ] S13 — Graphismes
+### [x] S13 — Graphismes
 - **Objectif :** remplacer les carrés par des sprites en vue de dessus **générés avec PixelLab** (choix fait avant la S4) ; un visuel par bâtiment et par niveau de maison ; une seule taille de case pour tous les sprites ; outil et licence notés dans `CREDITS.md`.
 - **Hors périmètre :** animations, sons.
 - **Terminé quand :** plus aucun carré de couleur à l'écran.
+- **Fait (2026-10-20) :** les 6 bâtiments qui restaient en carrés (petit autel, bassin, bains, forum, odéon, vigiles) sont dessinés en pixel art **par du code** (`godot/outils/dessiner_sprites.py`, même vue 3/4 et même palette que les images PixelLab), sur décision de Max (« si ça ne me va pas je ferai PixelLab ») ; un test vérifie que chaque bâtiment, niveau et terrain a son image 32 × 32 (`tests/test_images.gd`) ; `CREDITS.md` créé (licence PixelLab à vérifier par Max) ; capture « bâtiments dessinés en S13 » ajoutée à `outils/vitrine.gd`.
 
 ### [ ] S14 — Sons et retours visuels
 - **Objectif :** sons de pose, de démolition, d'évolution ; petite animation quand une maison évolue ; musique d'ambiance libre de droits ; bouton couper le son.

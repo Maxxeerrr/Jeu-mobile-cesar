@@ -46,6 +46,10 @@ func _initialize() -> void:
 		[5, func() -> void: _scene.barre._ouvrir_la_categorie("culture")],
 		[5, func() -> void: _cadrer(Vector2(17, 15), 1.3)],
 		[20, func() -> void: _capturer("menu_culture")],
+		[5, func() -> void: _scene.barre._ouvrir_la_categorie("culture")],
+		[5, _batiments_de_s13],
+		[120, func() -> void: _cadrer(Vector2(22.5, 21), 1.875)],
+		[20, func() -> void: _capturer("batiments_dessines_en_s13")],
 		[5, func() -> void: quit()],
 	]
 
@@ -130,4 +134,17 @@ func _ruine() -> void:
 func _crue() -> void:
 	for p in [Vector2i(7, 13), Vector2i(6, 15), Vector2i(9, 11)]:
 		ReglesCarte.lire_case(_scene.ville.carte, p.x, p.y).mois_d_inondation = 3
+	_scene.dessin.rafraichir()
+
+
+## Les six bâtiments dessinés en S13, côte à côte le long d'une route.
+func _batiments_de_s13() -> void:
+	# Vitrine seulement : tous tournent, sinon ils seraient grisés (à l'arrêt).
+	_scene.ville.main_d_oeuvre_ignoree = true
+	for x in range(17, 29):
+		_c("route", x, 22)
+	var x := 17
+	for id in ["petitAutel", "bassin", "bains", "forum", "odeon", "vigiles"]:
+		_c(id, x, 21)
+		x += 2
 	_scene.dessin.rafraichir()
