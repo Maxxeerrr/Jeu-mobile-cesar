@@ -286,6 +286,7 @@ Le jeu est complet du début à la fin, toujours en carrés gris. **Dernier mome
 ### [ ] S16 — Appli Android
 - **Objectif :** (l'export Android est déjà rodé depuis M1) icône de l'appli ; orientation paysage verrouillée ; vérifier que la sauvegarde survit sur le téléphone ; APK finale signée.
 - **Terminé quand :** l'APK installé tourne sur le téléphone et la sauvegarde survit à la fermeture de l'appli.
+- **En cours (2026-10-20) :** icône faite (le temple du jeu sur un fond sable et terre cuite, `godot/outils/creer_icone.py`, icône classique et adaptative Android) ; paysage déjà verrouillé (`window/handheld/orientation=0`). **Reste, avec Max :** tester sur le téléphone que la sauvegarde survit à la fermeture, et créer la clé de signature de l'APK finale (décision de Max : où la ranger, car la perdre empêche toute mise à jour sur le Play Store).
 
 ---
 
