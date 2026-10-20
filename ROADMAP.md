@@ -256,7 +256,7 @@ Le jeu est complet du début à la fin, toujours en carrés gris. **Dernier mome
 - **Au moins 3 testeurs sur 5 cochent la case 2 → Go**, Phase 4.
 - **1 ou 2 sur 5 → Ajustement** des règles ou des contrôles, puis nouveau test avec 5 **autres** personnes.
 - **0 sur 5 → Stop.** Publie-le tel quel sur itch.io pour avoir fini et publié un jeu, et n'y investis plus une heure.
-- **Décision (à remplir) :** ______
+- **Décision :** *Go* (Max, 2026-10-20 : « checkpoint OK »). On passe à la Phase 4 (S13 graphismes).
 
 ---
 
