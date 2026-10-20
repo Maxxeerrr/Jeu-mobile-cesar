@@ -11,6 +11,8 @@ extends Node2D
 ## contrôle le coupent avant de lancer le jeu, pour ne pas toucher à la vraie
 ## partie du joueur.)
 static var sauvegarde_active: bool = true
+## L'écran titre ne s'affiche qu'au lancement de l'appli, pas après « Nouvelle partie ».
+static var titre_deja_montre: bool = false
 
 ## Le numéro de « doigt » donné à la souris (les vrais doigts vont de 0 à 9).
 const DOIGT_SOURIS: int = 100
@@ -26,6 +28,8 @@ var fin_de_partie: FinDePartie
 var tutoriel: Tutoriel
 var jauges: JaugesDeDanger
 var sons: Sons
+var ecran_titre: EcranTitre
+var _vitesse_avant_le_titre: String = ""
 ## La vitesse d'avant l'ouverture de l'aide, remise à sa fermeture.
 var _vitesse_avant_l_aide: String = ""
 var _raison_apercu: Label
@@ -121,6 +125,16 @@ func _ready() -> void:
 	interface.add_child(_raison_apercu)
 	interface.add_child(fin_de_partie)
 
+	ecran_titre = EcranTitre.new()
+	ecran_titre.continuer_demande.connect(_fermer_l_ecran_titre)
+	ecran_titre.nouvelle_partie_demandee.connect(func() -> void:
+		if partie_neuve:
+			_fermer_l_ecran_titre()
+		else:
+			nouvelle_partie()
+	)
+	interface.add_child(ecran_titre)
+
 	commandes = CommandesDeCamera.new(dessin, dessin.largeur(), dessin.hauteur())
 
 	ranger()
@@ -142,6 +156,13 @@ func _ready() -> void:
 	# Le tutoriel d'une partie neuve commence le temps arrêté : on lit d'abord.
 	elif partie_neuve and ReglesTuto.est_actif(ville):
 		changer_la_vitesse("pause")
+
+	# Au lancement de l'appli : l'écran titre, le temps arrêté.
+	if sauvegarde_active and not titre_deja_montre:
+		titre_deja_montre = true
+		_vitesse_avant_le_titre = _vitesse
+		changer_la_vitesse("pause")
+		ecran_titre.montrer(not partie_neuve, get_viewport().get_visible_rect().size)
 
 
 # ─── Le doigt et la souris ───
@@ -210,7 +231,7 @@ func _deplacer_un_doigt(doigt: int, position_ecran: Vector2) -> void:
 func _est_sur_la_carte(position_ecran: Vector2) -> bool:
 	if not commandes.est_dans_la_zone(position_ecran):
 		return false
-	if aide.visible or fin_de_partie.visible:
+	if aide.visible or fin_de_partie.visible or ecran_titre.visible:
 		return false
 	if barre_haut.get_global_rect().has_point(position_ecran):
 		return false
@@ -378,6 +399,16 @@ func abandonner_l_apercu() -> void:
 	dessin.rafraichir_les_marques()
 	_raison_apercu.visible = false
 	barre.montrer_les_actions(false)
+
+
+# ─── L'écran titre ───
+
+func _fermer_l_ecran_titre() -> void:
+	ecran_titre.cacher()
+	if _vitesse_avant_le_titre != "":
+		changer_la_vitesse(_vitesse_avant_le_titre)
+		_vitesse_avant_le_titre = ""
+	aide.rafraichir_le_son()
 
 
 # ─── La fin de partie ───
@@ -595,6 +626,8 @@ func ranger() -> void:
 	tutoriel.placer(ecran.x, barre_haut.hauteur(), ecran.y - barre.hauteur_occupee())
 	if fin_de_partie.visible:
 		fin_de_partie.placer(ecran)
+	if ecran_titre.visible:
+		ecran_titre.placer(ecran)
 	_placer_la_raison()
 
 

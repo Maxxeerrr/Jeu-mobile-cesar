@@ -74,6 +74,11 @@ func placer(zone: Rect2) -> void:
 	_ecrire_le_bouton_son()
 
 
+## Le son a pu changer ailleurs (écran titre).
+func rafraichir_le_son() -> void:
+	_ecrire_le_bouton_son()
+
+
 func _basculer_le_son() -> void:
 	if Sons.instance != null:
 		Sons.instance.basculer()

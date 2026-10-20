@@ -9,6 +9,9 @@ extends RefCounted
 ## et Godot l'agrandit pour remplir le téléphone (comme les pixels CSS de la
 ## version web).
 
+## Le nom du jeu, sur l'écran titre (provisoire : à choisir par Max).
+const NOM_DU_JEU: String = "Jeu romain"
+
 ## Largeur d'une case dans le monde : celle des images (32 × 32).
 const TAILLE_CASE: float = 32.0
 

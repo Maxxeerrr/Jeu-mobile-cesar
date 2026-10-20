@@ -273,10 +273,11 @@ Le jeu est complet du début à la fin, toujours en carrés gris. **Dernier mome
 - **Terminé quand :** chaque action importante a un retour visuel ou sonore.
 - **Fait (2026-10-20) :** 8 bruitages et une musique d'ambiance (lyre et bourdon, 32 s en boucle) **fabriqués par synthèse** (`godot/outils/creer_sons.py`, Python standard, aucun droit à payer) dans `godot/assets/sons/` ; `game/sons.gd` les joue : clic des boutons, pose (y compris en série), démolition, montée de niveau, départ de feu, destructions, alerte (début de famine, émeute), victoire et défaite ; bouton « Son : oui / non » dans l'Aide, retenu entre les parties (`user://son_coupe`). L'animation de montée de niveau existait déjà (rebond et étincelles, S13.0).
 
-### [ ] S15 — Écran titre et tutoriel
+### [x] S15 — Écran titre et tutoriel
 - **Note :** le tutoriel guidé du début est déjà fait (S12.1) ; reste l'écran titre et, si utile, la surbrillance des boutons du menu.
 - **Objectif :** menu (Continuer / Nouvelle partie / Options) ; tutoriel guidé sur les premières actions (route, maison, puits, première évolution).
 - **Terminé quand :** un nouveau joueur fait évoluer sa première maison sans aide extérieure.
+- **Fait (2026-10-20) :** écran titre au lancement de l'appli (`game/ecran_titre.gd`) : nom du jeu, « Continuer » s'il y a une partie, « Nouvelle partie » (toucher deux fois pour effacer) ou « Jouer » la première fois, « Son : oui / non » ; le temps est arrêté derrière ; il ne revient pas après « Nouvelle partie ». Pas de menu « Options » à part : le seul réglage est le son, présent sur l'écran titre et dans l'Aide. Le nom du jeu est provisoire (« Jeu romain », `Affichage.NOM_DU_JEU`) : **à choisir par Max**. Le tutoriel guidé était fait en S12.1 ; la surbrillance des boutons reste dans `TODO.md`.
 
 ---
 

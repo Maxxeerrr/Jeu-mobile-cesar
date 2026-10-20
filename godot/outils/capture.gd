@@ -27,6 +27,11 @@ func _initialize() -> void:
 	_attente = 30
 	_etapes = [
 		func() -> void: _capturer("depart"),
+		func() -> void: _scene.ecran_titre.montrer(true, _scene.get_viewport().get_visible_rect().size),
+		func() -> void: _capturer("ecran_titre"),
+		func() -> void: _toucher_bouton(_scene.ecran_titre._bouton_nouvelle_partie),
+		func() -> void: _capturer("ecran_titre_confirmation"),
+		func() -> void: _toucher_bouton(_scene.ecran_titre._bouton_continuer),
 		func() -> void: _toucher_bouton(_scene.barre._boutons_categorie["base"]),
 		func() -> void: _capturer("categorie_base"),
 		func() -> void: _toucher_bouton(_scene.barre._boutons_batiment["parcelle"]),
