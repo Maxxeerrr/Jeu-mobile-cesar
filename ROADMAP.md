@@ -290,6 +290,29 @@ Le jeu est complet du début à la fin, toujours en carrés gris. **Dernier mome
 
 ---
 
+## Phase 6 — Un écran plus simple (décidé par Max le 2026-11-02)
+
+Max trouve le jeu « trop niche » : dès le début, trop de choses à l'écran.
+Conception : `docs/superpowers/specs/2026-11-02-ecran-plus-simple-design.md`.
+À faire **après la fin de S16**. Exécution choisie par Max : **Native**
+(Claude code chaque tâche du plan, puis une relecture de toute la session à la fin).
+
+### [ ] S17 — Bâtiments sous cadenas — Opus / élevé
+- **Objectif :** au départ, seuls Route et Maison ; les autres bâtiments s'ouvrent selon le plus haut niveau d'habitation atteint (nouvelle section 14 de `REGLES.md`).
+- **Plan :** `docs/superpowers/plans/2026-11-02-s17-batiments-sous-cadenas.md`
+- **Terminé quand :** une nouvelle partie montre les catégories « (fermé) » sauf Base ; poser une maison ouvre Vivres, Santé et Sécurité avec une annonce ; le tutoriel se joue jusqu'au bout ; le joueur automatique gagne encore.
+
+### [ ] S18 — Barre du haut allégée — Opus / élevé
+- **Objectif :** une seule ligne (date, deniers, habitants/objectif, vitesse, Menu) ; impôt, Retour, Aide et détails dans le Menu ; pré-alertes et alertes seulement quand il le faut (`REGLES.md` 10.8, 12.3, 13.6 réécrits).
+- **Plan :** `docs/superpowers/plans/2026-11-02-s18-barre-du-haut-allegee.md`
+- **Terminé quand :** en début de partie, la barre ne montre que la ligne principale ; le tribut, l'impôt, les travailleurs et les dépenses réapparaissent seuls avant de devenir un danger.
+
+### 🔸 CHECKPOINT FUN n°3 — L'écran est-il plus clair ?
+- Max joue une partie (et la fait essayer à quelqu'un qui ne connaît pas le jeu, si possible).
+- **Décision :**
+
+---
+
 ## Après la V1 — interdit d'y toucher avant
 Vue isométrique · walkers · commerce · dieux · armée · plusieurs scénarios / carrière · publication Play Store
 
