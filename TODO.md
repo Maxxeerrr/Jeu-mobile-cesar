@@ -152,3 +152,37 @@ dans `REGLES.md`.
 
 
 - **Tracé : défilement automatique au bord** (S12.4) : quand on trace près du bord de l'écran, la carte ne suit pas encore le doigt ; il faut dézoomer d'abord. À voir après les essais sur téléphone.
+
+## Relecture complète du code (2026-11-02, hors session)
+
+Tests : 364 / 364 passent. Le projet s'ouvre. Rien n'a été corrigé, comme le
+veut la règle : tout est noté ici, du plus important au moins important.
+
+- **« Retour » sans limite de temps (règle à trancher par Max).** On peut défaire
+  une construction des mois, voire des années plus tard, et récupérer **100 %**
+  de son prix, alors qu'une démolition ne rend rien. Ça permet aussi d'« annuler »
+  un bâtiment **en feu** pour éviter que l'incendie se propage, et d'être
+  remboursé. C'est voulu par le code (`test_retour_rend_le_prix_sans_effacer_les_impots_gagnes_depuis`),
+  mais ça casse le coût des bâtiments. Piste : Retour seulement pendant le mois
+  en cours. (`sim/regles_ville.gd`, `annuler_la_derniere_action`)
+- **À ×2, les messages d'un mois sur deux ne se lisent jamais.** Chaque tour
+  d'horloge fait passer deux mois. Les messages du 1er (incendie, crue, famine,
+  émeute) sont remplacés dans la même image par ceux du 2e. Les sons et les
+  effets du 1er mois, eux, se jouent. (`game/scene_jeu.gd`, `_au_top_d_horloge`)
+- **Sauvegarde abîmée = partie perdue sans prévenir.** Si le fichier est
+  illisible, une nouvelle partie démarre en silence et l'écrase au premier mois.
+  Piste : garder une copie du fichier abîmé et le dire au joueur.
+  (`game/stockage.gd`, `game/scene_jeu.gd` `_ready`)
+- **Écriture de la sauvegarde :** si le renommage du fichier temporaire échoue
+  deux fois, l'ancienne sauvegarde a déjà été effacée. (`game/stockage.gd`, `ecrire`)
+- **Travailleurs faux jusqu'au mois suivant.** Un bâtiment posé entre deux mois
+  compte comme « utilisé » et paraît en marche avant la répartition. La barre
+  peut donc afficher « Travailleurs 14/10 ». (`sim/regles_main_d_oeuvre.gd`, `bilan`)
+  À garder en tête pour les pré-alertes de S18.
+- **Pose en série :** si un mois passe et vide le trésor avant « Valider »,
+  rien n'est posé et aucun message ne le dit. (`game/scene_jeu.gd`, `valider`)
+- **Deux lignes de code abîmées** (un retour à la ligne perdu, remplacé par des
+  tabulations) : `sim/regles_maisons.gd:208` et `game/scene_jeu.gd:456`. Elles
+  marchent, mais se lisent mal.
+- **Godot à la fermeture** affiche « 2 ObjectDB instances leaked » et « 1
+  resources still in use ». C'est sans gravité. À regarder avec `--verbose` un jour.
