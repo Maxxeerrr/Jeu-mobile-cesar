@@ -1,0 +1,38 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Edit",
+      "Write",
+      "Glob",
+      "Grep",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git tag *)",
+      "Bash(git switch -c pc)",
+      "Bash(git switch pc)",
+      "Bash(git branch *)",
+      "Bash(git restore *)",
+      "Bash(git push -u origin pc)",
+      "Bash(git push origin pc)",
+      "Bash(git push origin mobile-final)"
+    ],
+    "deny": [
+      "Bash(git push origin main*)",
+      "Bash(git push * main*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git reset --hard*)",
+      "Bash(git clean *)",
+      "Bash(git switch main*)",
+      "Bash(git checkout main*)",
+      "Bash(rm -rf *)",
+      "Bash(sudo *)",
+      "WebFetch",
+      "WebSearch"
+    ]
+  }
+}
