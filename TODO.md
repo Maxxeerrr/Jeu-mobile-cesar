@@ -152,3 +152,5 @@ dans `REGLES.md`.
 
 
 - **Tracé : défilement automatique au bord** (S12.4) : quand on trace près du bord de l'écran, la carte ne suit pas encore le doigt ; il faut dézoomer d'abord. À voir après les essais sur téléphone.
+
+- Idées de mécaniques originales (dieux jaloux, audit de Rome, décrets absurdes…) : voir `IDEES_MECANIQUES.md`. **En réserve** jusqu’à la fin du pivot PC et de la génération des images (P6). Ne pas les implémenter avant.
