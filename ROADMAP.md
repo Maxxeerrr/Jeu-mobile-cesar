@@ -283,10 +283,32 @@ Le jeu est complet du début à la fin, toujours en carrés gris. **Dernier mome
 
 ## Phase 5 — Mobile
 
-### [ ] S16 — Appli Android
+### [ ] S16 — Appli Android — *mise de côté, remplacée par le pivot PC (2026-11-05)*
 - **Objectif :** (l'export Android est déjà rodé depuis M1) icône de l'appli ; orientation paysage verrouillée ; vérifier que la sauvegarde survit sur le téléphone ; APK finale signée.
 - **Terminé quand :** l'APK installé tourne sur le téléphone et la sauvegarde survit à la fermeture de l'appli.
 - **En cours (2026-10-20) :** icône faite (le temple du jeu sur un fond sable et terre cuite, `godot/outils/creer_icone.py`, icône classique et adaptative Android) ; paysage déjà verrouillé (`window/handheld/orientation=0`). **Reste, avec Max :** tester sur le téléphone que la sauvegarde survit à la fermeture, et créer la clé de signature de l'APK finale (décision de Max : où la ranger, car la perdre empêche toute mise à jour sur le Play Store).
+
+---
+
+## Pivot PC (décidé par Max le 2026-11-05)
+
+Le jeu passe de « téléphone » à « PC Windows ». Brief détaillé : `SESSION_NUIT_PC.md`.
+Travail sur la branche `pc` ; l'état mobile est l'étiquette `mobile-final`.
+Les idées de `IDEES_MECANIQUES.md` restent **en réserve** jusqu'à la fin de P6.
+
+| # | Session | Contenu |
+|---|---|---|
+| P0 | Cadrage | Étiquette `mobile-final`, branche `pc`, docs |
+| P1 | Projet PC | Résolution, rendu, échelle de l'interface, export Windows |
+| P2 | Souris et clavier | Remplacer le tactile |
+| P3 | Interface PC | Barre sur une ligne, panneau de construction, infobulles, raccourcis |
+| P4 | 🔸 Banc d'essai du style | 6 à 8 images par IA côte à côte ; Max décide |
+| P5 | Vraie isométrie | Grille ↔ écran, ordre de profondeur, clic sur la bonne case |
+| P6 | Production des images | Les 27 images + les 6 manquantes ; filtre d'image lissé |
+
+- [x] **P0 — Cadrage** *(2026-11-05)* : branche `pc`, étiquette `mobile-final`, `CLAUDE.md`, `README.md`, `REPRISE.md`, `ROADMAP.md`, `JOURNAL_NUIT.md`.
+- [ ] P1 · [ ] P2 · [ ] P3
+- **P4 et P6 en attente :** Max n'a pas d'abonnement Scenario (`BRIEF_SCENARIO.md`). On avance d'abord sur P1 à P3, puis P5 avec des formes simples.
 
 ---
 

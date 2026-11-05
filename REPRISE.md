@@ -1,9 +1,30 @@
 # REPRISE — où on en est
 
 > Fichier à lire en premier quand on reprend le projet.
-> Dernière mise à jour : fin de la migration vers Godot (M10, 2026-10-06).
+> Dernière mise à jour : P0 du pivot PC (2026-11-05). Le reste du fichier date de M10
+> (2026-10-06) ; l'état à jour est dans les deux sections juste en dessous.
 
-## Où on en est
+## Pivot PC en cours (branche `pc`)
+
+Depuis le 2026-11-05, le jeu devient un **jeu PC Windows** (souris + clavier,
+1920×1080), puis recevra un style lisse et peint en vraie isométrie. L'état
+mobile est gardé sous l'étiquette git `mobile-final`. Le plan (P0 à P6) est dans
+`ROADMAP.md`, section « Pivot PC ». Les images par IA (P4, P6) attendent : Max n'a
+pas pris d'abonnement Scenario, on fait d'abord tout le reste.
+
+## État réel du jeu (d'après `ROADMAP.md`, `TODO.md` et `git log`)
+
+- Faites : S0 à S15 (règles, simulation, affichage, interface, imprévus, nuisances
+  et main-d'œuvre, sauvegarde, victoire/défaite, tutoriel, graphismes en pixel art,
+  sons, écran titre).
+- **364 tests GUT** passent (225 au moment de M10).
+- S16 (appli Android) : icône faite, le reste est **mis de côté** par le pivot PC.
+- Phase 6 (S17 bâtiments sous cadenas, S18 barre du haut allégée) : plans écrits
+  dans `docs/superpowers/`, **pas commencés**. Ils parlent de tactile : à relire
+  avant de les lancer.
+- Une relecture complète du code a laissé des points dans `TODO.md`.
+
+## Où on en était à la fin de la migration (M10)
 
 - Le jeu est **entièrement dans Godot 4.7.1** (dossier `godot/`). L'ancienne
   version web (TypeScript + Phaser) a été supprimée en M10, après que Max a
@@ -17,9 +38,7 @@
 - L'APK se fabrique en une commande (voir `CLAUDE.md`), et tourne sur le
   téléphone de Max.
 
-**Prochaine session : S10.3 — Nuisances et main-d'œuvre** (voir `ROADMAP.md`).
-Avant de la lancer, Max écrit les valeurs dans `REGLES.md` (règle des sessions
-de défi).
+*(Obsolète : S10.3 est faite depuis. La prochaine étape est le pivot PC.)*
 
 Les petits défauts repérés pendant la migration (images à fond blanc, six
 bâtiments sans image, barre du haut à l'étroit en 16:9, icône) sont dans

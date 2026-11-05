@@ -1,4 +1,9 @@
-# Jeu mobile — city-builder romain
+# Jeu romain — city-builder
+
+> **Pivot PC en cours (branche `pc`, depuis le 2026-11-05) :** le jeu passe de
+> « téléphone » à « PC Windows » (souris + clavier, 1920×1080), avec à terme un
+> style lisse et peint en vraie isométrie. L'état mobile reste disponible sous
+> l'étiquette git `mobile-final`. Plan : section « Pivot PC » de [`ROADMAP.md`](ROADMAP.md).
 
 Un petit city-builder romain qui se joue **sur téléphone, à l'horizontale**, en
 parties courtes : on pose des routes et des maisons, on amène l'eau et la

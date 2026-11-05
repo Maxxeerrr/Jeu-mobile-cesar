@@ -1,14 +1,16 @@
 # CLAUDE.md — Règles du projet
 
 ## Le projet
-City-builder romain sur mobile (Android d'abord), inspiré de Caesar III, en parties courtes.
+City-builder romain sur PC (Windows), inspiré de Caesar III, en parties courtes.
+Pivot décidé le 2026-11-05 : l'état mobile est gardé sous l'étiquette git `mobile-final`.
 Développeur solo **débutant** : explique ce que tu fais en français simple, sans jargon inutile.
 Réponds toujours en français.
 
 ## Stack (ne pas en changer sans accord)
 - **Godot 4.7.1 (version standard, pas .NET)** + **GDScript typé** (`var tresor: int = 0`)
 - **GUT 9.7.1** (tests, dans `godot/addons/gut/`)
-- Export Android natif par Godot (APK dans `builds/`, ignoré par git)
+- Export Windows natif par Godot (`builds/jeu.exe`, ignoré par git). L'export Android
+  existe encore (preset conservé) mais n'est plus maintenu.
 - L'ancienne version TypeScript / Phaser a été supprimée en M10 (elle reste dans
   l'historique git, avant le commit de M10).
 
@@ -19,7 +21,7 @@ godot/
             AUCUN nœud Godot, aucun affichage (RefCounted / Resource seulement).
             Tout est testé avec GUT.
   data/   → valeurs du jeu (coûts, rayons, niveaux) recopiées de REGLES.md.
-  game/   → scènes, affichage, caméra, tactile, interface.
+  game/   → scènes, affichage, caméra, souris et clavier, interface.
             Lit l'état de sim/ et l'affiche. Ne contient AUCUNE règle de jeu.
   assets/sprites/ → images
   tests/  → un test_xxx.gd par fichier de sim/ ; test_architecture.gd vérifie la règle n°1
@@ -38,7 +40,8 @@ godot/
    S'il manque une info, pose la question.
 5. **Pas de nouvelle dépendance** (module Godot, addon…) sans me demander.
 6. **Tests obligatoires** pour tout ce qui est dans `godot/sim/`.
-7. **Mobile d'abord** : écran paysage, contrôles tactiles, aucune action qui dépend du survol souris.
+7. **PC d'abord** : écran 16:9 (1920×1080 de base), souris + clavier, toute action faisable
+   au clic ; le survol est permis pour informer, jamais pour agir.
 8. **Aucun nom, image ou son issu de Caesar III** ou d'un autre jeu existant.
 9. **Checkpoints 🔸 :** ce ne sont pas des sessions de code. Refuse de démarrer une session
    située après un checkpoint dont la ligne « Décision » est vide, et rappelle-le-moi.
@@ -55,10 +58,11 @@ Godot : `C:\Godot\Godot_v4.7.1-stable_win64_console.exe` (noté `$G` ci-dessous)
 - Lancer le jeu : ouvrir `godot/project.godot` dans Godot, puis ▶ (F5)
 - Tests : `$G --headless -s addons/gut/gut_cmdln.gd -gdir=res://tests -gexit`
 - Vérifier le projet : les tests ci-dessus + `$G --headless --quit` sans erreur
-- APK de debug : `$G --headless --export-debug Android ../builds/jeu.apk`
+- Export Windows de debug : `$G --headless --export-debug "Windows Desktop" ../builds/jeu.exe`
+  (ancien, non maintenu : APK Android `$G --headless --export-debug Android ../builds/jeu.apk`)
 - Équilibrage (un joueur automatique joue 10 ans) :
   `$G --headless -s outils/simuler_partie.gd` (ajouter `-- --detail` pour le détail mensuel)
 - Vérifier la sauvegarde (joue, ferme, relance, compare) sans toucher à la vraie partie :
   `APPDATA=<dossier-temporaire> $G -s outils/verifier_sauvegarde.gd`
-- Captures d'écran de contrôle (gestes au doigt simulés, avec une fenêtre) :
+- Captures d'écran de contrôle (gestes simulés, avec une fenêtre ; au doigt jusqu'à P2, puis clics et clavier) :
   `$G -s outils/capture.gd -- <dossier>`
