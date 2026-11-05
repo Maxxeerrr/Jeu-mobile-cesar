@@ -29,4 +29,4 @@
   (rapport largeur/hauteur ≈ 1,5 au lieu de 2). Elles ne se raccorderaient pas.
 
 ### Décision de Max
-- (vide : à remplir par Max, puis recopier dans `ROADMAP.md`, fiche 🔸 P4, et `STYLE.md`)
+- **Style validé, à recadrer** (2026-11-05) : ferme, marché, villa et temple à regénérer plus compacts (1 case) ; le sol sera dessiné par le code ou regénéré plat. Recopié dans `ROADMAP.md` (🔸 P4) et `STYLE.md`.

@@ -54,5 +54,5 @@
 - Aucun nom, image ou son issu de Caesar III ou d'un autre jeu existant.
 
 ## 9. Décision de style
-- Style validé par Max (oui / non / à refaire) : **À DÉCIDER PAR MAX**
-- Date : **À DÉCIDER PAR MAX**
+- Style validé par Max : **oui, à recadrer** (ferme, marché, villa et temple à regénérer plus compacts, sur 1 case ; sol dessiné par le code ou regénéré plat). Images du tour 2 : `assets_ia/tour2/`.
+- Date : 2026-11-05

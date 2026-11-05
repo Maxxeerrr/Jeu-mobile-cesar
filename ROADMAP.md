@@ -314,7 +314,7 @@ Les idées de `IDEES_MECANIQUES.md` restent **en réserve** jusqu'à la fin de P
 
 ### 🔸 P4 — Banc d'essai du style
 - Max génère les 8 images du banc d'essai (herbe, route, tente, maison, villa, temple, marché, ferme) avec l'outil de son choix (Scenario : voir `BRIEF_SCENARIO.md`), les compare côte à côte, puis remplit `STYLE.md`.
-- **Décision :**
+- **Décision :** Style validé, à recadrer (Max, 2026-11-05) : le style peint et lisse est bon ; ferme, marché, villa et temple sont à regénérer plus compacts (1 case) ; le sol sera dessiné par le code ou regénéré plat. Détail : `JOURNAL_SCENARIO.md`.
 - **P4 et P6 en attente :** Max n'a pas d'abonnement Scenario (`BRIEF_SCENARIO.md`). On avance d'abord sur P1 à P3, puis P5 avec des formes simples.
 
 ---
