@@ -89,8 +89,13 @@ de Caesar III, GDScript typé, explications en français simple.
    (`$G --headless --export-debug "Windows Desktop" ../builds/jeu.exe`) ; garder la
    commande Android en note « ancien, non maintenu ».
 4. `README.md`, `REPRISE.md` : ajouter un court paragraphe « Pivot PC en cours
-   (branche `pc`) ». `ROADMAP.md` : ajouter une section « Pivot PC (P0 à P6) » avec le
-   tableau du §3 de ce document, P0 cochée.
+   (branche `pc`) ». `REPRISE.md` est en retard (il annonce S10.3 comme prochaine
+   session) : corrige son état d'après `ROADMAP.md`, `TODO.md` et `git log`, sans
+   rien inventer. `ROADMAP.md` : ajouter une section « Pivot PC (P0 à P6) » avec le
+   tableau du §3 de ce document, P0 cochée, et marquer **S16 — Appli Android** comme
+   « mise de côté, remplacée par le pivot PC » (ne pas la supprimer).
+   Les deux checkpoints 🔸 existants ont leur « Décision » remplie : la règle 9 ne
+   bloque donc pas P0 à P3.
 5. Créer `JOURNAL_NUIT.md` (format en §4).
 
 **Terminé quand :** seuls des `.md` ont changé, les tests sont identiques à la référence.
