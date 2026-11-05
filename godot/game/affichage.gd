@@ -21,15 +21,19 @@ const TAILLE_FENETRE_MINIMALE := Vector2i(1280, 720)
 ## Le nom du jeu, sur l'écran titre (provisoire : à choisir par Max).
 const NOM_DU_JEU: String = "Jeu romain"
 
-## Largeur d'une case dans le monde : celle des images (32 × 32).
-const TAILLE_CASE: float = 32.0
+## Vue isométrique (P5) : chaque case est un losange deux fois plus large que
+## haut. Les bâtiments restent debout à leur taille d'image et dépassent sur
+## les cases de derrière, ce qui donne l'impression de hauteur.
 
-## Vue en plongée (« fausse 3/4 ») : le sol est aplati, comme vu par une
-## caméra inclinée, mais les bâtiments restent debout à leur taille. Ils
-## dépassent donc sur la rangée de derrière, ce qui donne l'impression de
-## hauteur. Mettre 1.0 ici redonne la vue de dessus.
-const APLATISSEMENT_DU_SOL: float = 0.75
-const HAUTEUR_CASE: float = TAILLE_CASE * APLATISSEMENT_DU_SOL
+## Largeur du losange d'une case dans le monde : celle des images (32 × 32).
+const TAILLE_CASE: float = 32.0
+## Hauteur du losange : la moitié de sa largeur (isométrie 2:1).
+const HAUTEUR_CASE: float = TAILLE_CASE / 2.0
+## Place laissée au-dessus de la carte pour les bâtiments de la case du fond.
+const MARGE_DU_HAUT: float = TAILLE_CASE
+## Décalage vers la droite : sans lui, la moitié gauche de la carte serait à
+## des positions négatives. La pointe gauche de la carte touche ainsi le bord.
+const ORIGINE_X: float = DonneesCarte.HAUTEUR_CARTE * TAILLE_CASE / 2.0
 
 ## Les bâtiments posés à plat sur le sol (pas de hauteur, pas d'ombre).
 const POSES_A_PLAT: Array[String] = ["route", "parcelle"]
@@ -110,25 +114,72 @@ const COULEUR_BATIMENT: Dictionary = {}
 const LETTRE_BATIMENT: Dictionary = {}
 
 
-## Le rectangle de sol de la case (x, y), dans le monde.
+# ─── L'isométrie : passer d'une case de la grille à un point du monde ───
+#
+# La case (x, y) est un losange. Faire +1 en x descend vers la droite,
+# +1 en y descend vers la gauche. La case (0, 0) est donc tout en haut de la
+# carte, qui forme elle-même un grand losange.
+
+## Le milieu du losange de la case (x, y), dans le monde.
+static func centre_sol(x: int, y: int) -> Vector2:
+	return Vector2(ORIGINE_X + (x - y) * TAILLE_CASE / 2.0,
+			MARGE_DU_HAUT + (x + y + 1) * HAUTEUR_CASE / 2.0)
+
+
+## Les quatre coins du losange de la case (x, y) : haut, droite, bas, gauche.
+static func losange(x: int, y: int) -> PackedVector2Array:
+	var c := centre_sol(x, y)
+	var l := TAILLE_CASE / 2.0
+	var h := HAUTEUR_CASE / 2.0
+	return PackedVector2Array([c + Vector2(0, -h), c + Vector2(l, 0), c + Vector2(0, h), c + Vector2(-l, 0)])
+
+
+## Le losange de la case (x, y), rétréci de cette marge (pour un contour ou
+## une ruine qui ne déborde pas sur les cases voisines).
+static func losange_retreci(x: int, y: int, marge: float) -> PackedVector2Array:
+	var c := centre_sol(x, y)
+	var l := TAILLE_CASE / 2.0 - marge
+	var h := HAUTEUR_CASE / 2.0 - marge / 2.0
+	return PackedVector2Array([c + Vector2(0, -h), c + Vector2(l, 0), c + Vector2(0, h), c + Vector2(-l, 0)])
+
+
+## Le rectangle qui entoure le losange de la case (x, y).
 static func rect_sol(x: int, y: int) -> Rect2:
-	return Rect2(x * TAILLE_CASE, y * HAUTEUR_CASE, TAILLE_CASE, HAUTEUR_CASE)
+	var c := centre_sol(x, y)
+	return Rect2(c - Vector2(TAILLE_CASE, HAUTEUR_CASE) / 2.0, Vector2(TAILLE_CASE, HAUTEUR_CASE))
 
 
 ## Le rectangle d'un bâtiment debout sur la case (x, y) : il garde sa taille
-## d'image et pose sa base sur le bas de la case.
+## d'image et pose sa base sur la pointe du bas de son losange.
 static func rect_debout(x: int, y: int) -> Rect2:
-	return Rect2(x * TAILLE_CASE, (y + 1) * HAUTEUR_CASE - TAILLE_CASE, TAILLE_CASE, TAILLE_CASE)
+	var c := centre_sol(x, y)
+	return Rect2(c.x - TAILLE_CASE / 2.0, c.y + HAUTEUR_CASE / 2.0 - TAILLE_CASE, TAILLE_CASE, TAILLE_CASE)
 
 
-## Le milieu du sol de la case (x, y).
-static func centre_sol(x: int, y: int) -> Vector2:
-	return rect_sol(x, y).get_center()
-
-
-## La case qui se trouve sous ce point du monde.
+## La case dont le losange contient ce point du monde (elle peut être hors de
+## la carte : à vérifier ensuite).
 static func case_sous(point_monde: Vector2) -> Vector2i:
-	return Vector2i(floori(point_monde.x / TAILLE_CASE), floori(point_monde.y / HAUTEUR_CASE))
+	var px := point_monde.x - ORIGINE_X
+	var py := point_monde.y - MARGE_DU_HAUT
+	return Vector2i(floori(py / HAUTEUR_CASE + px / TAILLE_CASE), floori(py / HAUTEUR_CASE - px / TAILLE_CASE))
+
+
+## La taille du monde pour une carte de cette taille (le rectangle qui entoure
+## le grand losange, plus la marge du haut).
+static func taille_du_monde(largeur_carte: int, hauteur_carte: int) -> Vector2:
+	return Vector2((largeur_carte + hauteur_carte) * TAILLE_CASE / 2.0,
+			MARGE_DU_HAUT + (largeur_carte + hauteur_carte) * HAUTEUR_CASE / 2.0)
+
+
+## L'ordre dans lequel dessiner les cases : du fond de la carte vers l'avant,
+## diagonale par diagonale. Un bâtiment est ainsi dessiné après ceux qui sont
+## derrière lui, et peut cacher leur pied.
+static func ordre_de_dessin(largeur_carte: int, hauteur_carte: int) -> Array[Vector2i]:
+	var ordre: Array[Vector2i] = []
+	for diagonale in largeur_carte + hauteur_carte - 1:
+		for x in range(maxi(0, diagonale - hauteur_carte + 1), mini(largeur_carte - 1, diagonale) + 1):
+			ordre.append(Vector2i(x, diagonale - x))
+	return ordre
 
 
 ## Charge une image du dossier des sprites, ou null si elle n'existe pas.

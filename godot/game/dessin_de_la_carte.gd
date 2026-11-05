@@ -1,6 +1,6 @@
 class_name DessinDeLaCarte
 extends Node2D
-## Dessine la carte avec les images, en vue plongée, et l'anime
+## Dessine la carte avec les images, en vue isométrique (cases en losanges), et l'anime
 ## (traduction enrichie de src/game/DessinDeLaCarte.ts).
 ##
 ## Il ne décide rien : il regarde l'état de la ville et le recopie à l'écran.
@@ -25,6 +25,8 @@ void fragment() {
 """
 
 var _ville: Ville
+## Les cases dans l'ordre où les dessiner (du fond vers l'avant).
+var _ordre: Array[Vector2i] = []
 var _images: Dictionary = {}
 var _sol: Node2D
 var _eau: Node2D
@@ -50,6 +52,7 @@ var serie_refusee: Array[Vector2i] = []
 
 func _init(ville: Ville) -> void:
 	_ville = ville
+	_ordre = Affichage.ordre_de_dessin(ville.carte.largeur, ville.carte.hauteur)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	for nom in Affichage.IMAGES:
 		var texture := Affichage.image(nom)
@@ -90,12 +93,35 @@ func _materiau_eau(shader: Shader, opacite: float) -> ShaderMaterial:
 
 ## Largeur du dessin, dans le monde.
 func largeur() -> float:
-	return _ville.carte.largeur * Affichage.TAILLE_CASE
+	return Affichage.taille_du_monde(_ville.carte.largeur, _ville.carte.hauteur).x
 
 
 ## Hauteur du dessin, dans le monde.
 func hauteur() -> float:
-	return _ville.carte.hauteur * Affichage.HAUTEUR_CASE
+	return Affichage.taille_du_monde(_ville.carte.largeur, _ville.carte.hauteur).y
+
+
+## Le losange du sol, à peine agrandi : sans cela, de fins traits du fond
+## apparaissent entre deux cases voisines quand on zoome.
+const RECOUVREMENT: float = 0.35
+## Les coins d'une image carrée, posés sur les coins du losange (haut, droite,
+## bas, gauche) : l'image du sol est ainsi « couchée » dans la case.
+const UV_DU_LOSANGE := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
+
+
+## Plaque une image carrée sur le losange de la case (x, y).
+func _image_au_sol(calque: Node2D, image: Texture2D, x: int, y: int, couleur: Color = Color.WHITE) -> void:
+	calque.draw_colored_polygon(Affichage.losange_retreci(x, y, -RECOUVREMENT), couleur,
+			PackedVector2Array(UV_DU_LOSANGE), image)
+
+
+## Un losange plein et son contour (aperçu, sélection…).
+func _losange(calque: Node2D, p: Vector2i, remplissage: Color, contour: Color, epaisseur: float, marge: float = 0.0) -> void:
+	var points := Affichage.losange_retreci(p.x, p.y, marge)
+	if remplissage.a > 0.0:
+		calque.draw_colored_polygon(points, remplissage)
+	points.append(points[0])
+	calque.draw_polyline(points, contour, epaisseur)
 
 
 ## Redessine tout, d'après l'état actuel de la ville, et lance les animations
@@ -130,16 +156,15 @@ func _dessiner_le_sol(calque: Node2D) -> void:
 	for y in _ville.carte.hauteur:
 		for x in _ville.carte.largeur:
 			var c := ReglesCarte.lire_case(_ville.carte, x, y)
-			var rect := Affichage.rect_sol(x, y)
 
 			# L'eau a son propre calque, qui ondule ; dessous, de l'herbe.
 			var terrain := "herbe" if c.terrain == DonneesCarte.TERRAIN_EAU else c.terrain
-			calque.draw_texture_rect(_images[terrain], rect, false)
+			_image_au_sol(calque, _images[terrain], x, y)
 
 			# Les routes et les parcelles vides sont posées à plat sur le sol.
 			var nom_image := _nom_de_l_image(c)
 			if nom_image in Affichage.POSES_A_PLAT and _images.has(nom_image):
-				calque.draw_texture_rect(_images[nom_image], rect, false)
+				_image_au_sol(calque, _images[nom_image], x, y)
 
 
 func _dessiner_l_eau(calque: Node2D) -> void:
@@ -152,7 +177,7 @@ func _dessiner_l_eau(calque: Node2D) -> void:
 			if c.mois_d_inondation > 0:
 				_il_y_a_une_crue = true
 			if c.terrain == DonneesCarte.TERRAIN_EAU or c.mois_d_inondation > 0:
-				calque.draw_texture_rect(_images["eau"], Affichage.rect_sol(x, y), false)
+				_image_au_sol(calque, _images["eau"], x, y)
 
 
 func _dessiner_les_batiments(calque: Node2D) -> void:
@@ -160,51 +185,51 @@ func _dessiner_les_batiments(calque: Node2D) -> void:
 	var t := Affichage.TAILLE_CASE
 	var maintenant := Time.get_ticks_msec() / 1000.0
 
-	# Rangée par rangée, de l'arrière vers l'avant : ceux de devant cachent
-	# le haut de ceux de derrière.
-	for y in _ville.carte.hauteur:
-		for x in _ville.carte.largeur:
-			var c := ReglesCarte.lire_case(_ville.carte, x, y)
-			if c.batiment == Case.AUCUN_BATIMENT:
-				continue
-			var nom_image := _nom_de_l_image(c)
-			if nom_image in Affichage.POSES_A_PLAT:
-				continue
+	# Du fond de la carte vers l'avant, diagonale par diagonale : ceux de
+	# devant cachent le pied de ceux de derrière.
+	for p in _ordre:
+		var x := p.x
+		var y := p.y
+		var c := ReglesCarte.lire_case(_ville.carte, x, y)
+		if c.batiment == Case.AUCUN_BATIMENT:
+			continue
+		var nom_image := _nom_de_l_image(c)
+		if nom_image in Affichage.POSES_A_PLAT:
+			continue
 
-			var rect := Affichage.rect_debout(x, y)
+		var rect := Affichage.rect_debout(x, y)
 
-			# Un rebond quand l'habitation vient de monter de niveau.
-			var echelle := effets.echelle_de_rebond(Vector2i(x, y))
-			if echelle != 1.0:
-				var base := Vector2(rect.get_center().x, rect.end.y)
-				rect = Rect2(base - Vector2(t * echelle / 2.0, t * echelle), Vector2(t, t) * echelle)
+		# Un rebond quand l'habitation vient de monter de niveau.
+		var echelle := effets.echelle_de_rebond(p)
+		if echelle != 1.0:
+			var base := Vector2(rect.get_center().x, rect.end.y)
+			rect = Rect2(base - Vector2(t * echelle / 2.0, t * echelle), Vector2(t, t) * echelle)
 
-			# L'ombre au sol, sous le bâtiment (pas dans l'eau d'une crue).
-			var sol := Affichage.rect_sol(x, y)
-			if c.mois_d_inondation == 0:
-				calque.draw_set_transform(Vector2(sol.get_center().x, sol.end.y - Affichage.HAUTEUR_CASE * 0.22), 0.0, Vector2(1.0, 0.32))
-				calque.draw_circle(Vector2.ZERO, t * 0.46, Color(0, 0, 0, 0.28))
-				calque.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		# L'ombre au sol, sous le bâtiment (pas dans l'eau d'une crue).
+		if c.mois_d_inondation == 0:
+			calque.draw_set_transform(Affichage.centre_sol(x, y), 0.0, Vector2(1.0, 0.5))
+			calque.draw_circle(Vector2.ZERO, t * 0.42, Color(0, 0, 0, 0.28))
+			calque.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
-			# Un bâtiment à l'arrêt, faute de travailleurs, est grisé ; un
-			# bâtiment en feu vacille, teinté d'orange.
-			var teinte := Color.WHITE
-			if c.est_a_l_arret():
-				teinte = Color(0.5, 0.5, 0.52)
-			if c.en_feu:
-				var vacillement := 0.5 + 0.5 * sin(maintenant * 13.0 + x * 1.7 + y * 2.3)
-				teinte = Color(1.0, 0.62 + 0.18 * vacillement, 0.45 + 0.1 * vacillement)
+		# Un bâtiment à l'arrêt, faute de travailleurs, est grisé ; un
+		# bâtiment en feu vacille, teinté d'orange.
+		var teinte := Color.WHITE
+		if c.est_a_l_arret():
+			teinte = Color(0.5, 0.5, 0.52)
+		if c.en_feu:
+			var vacillement := 0.5 + 0.5 * sin(maintenant * 13.0 + x * 1.7 + y * 2.3)
+			teinte = Color(1.0, 0.62 + 0.18 * vacillement, 0.45 + 0.1 * vacillement)
 
-			if _images.has(nom_image):
-				calque.draw_texture_rect(_images[nom_image], rect, false, teinte)
-			else:
-				# Pas encore d'image : un bloc de couleur avec une lettre.
-				var bloc := rect.grow(-3)
-				calque.draw_rect(bloc, Color(Affichage.COULEUR_BATIMENT.get(c.batiment, Color.GRAY)) * teinte)
-				calque.draw_rect(Rect2(bloc.position, Vector2(bloc.size.x, 4)), Color(1, 1, 1, 0.18))
-				var lettre: String = Affichage.LETTRE_BATIMENT.get(c.batiment, "?")
-				calque.draw_string(police, Vector2(rect.position.x, rect.position.y + t * 0.72), lettre,
-						HORIZONTAL_ALIGNMENT_CENTER, t, int(t * 0.6), Affichage.COULEUR_TEXTE)
+		if _images.has(nom_image):
+			calque.draw_texture_rect(_images[nom_image], rect, false, teinte)
+		else:
+			# Pas encore d'image : un bloc de couleur avec une lettre.
+			var bloc := rect.grow(-3)
+			calque.draw_rect(bloc, Color(Affichage.COULEUR_BATIMENT.get(c.batiment, Color.GRAY)) * teinte)
+			calque.draw_rect(Rect2(bloc.position, Vector2(bloc.size.x, 4)), Color(1, 1, 1, 0.18))
+			var lettre: String = Affichage.LETTRE_BATIMENT.get(c.batiment, "?")
+			calque.draw_string(police, Vector2(rect.position.x, rect.position.y + t * 0.72), lettre,
+					HORIZONTAL_ALIGNMENT_CENTER, t, int(t * 0.6), Affichage.COULEUR_TEXTE)
 
 
 ## La hauteur d'eau sur une ferme inondée, en part de la hauteur de l'image.
@@ -255,26 +280,18 @@ func _dessiner_les_marques(calque: Node2D) -> void:
 	# Les cases des imprévus : un bâtiment détruit laisse une case vide, mais
 	# le joueur doit voir où c'était.
 	for p in _cases_a_montrer:
-		calque.draw_rect(Affichage.rect_sol(p.x, p.y), Affichage.COULEUR_IMPREVU, false, 1.5)
+		_losange(calque, p, Color.TRANSPARENT, Affichage.COULEUR_IMPREVU, 1.5, 1.0)
 
 	if case_choisie.x >= 0:
-		calque.draw_rect(Affichage.rect_sol(case_choisie.x, case_choisie.y), Affichage.COULEUR_SELECTION, false, 2.0)
+		_losange(calque, case_choisie, Color.TRANSPARENT, Affichage.COULEUR_SELECTION, 2.0, 1.0)
 
 	for p in serie_posable:
-		_dessiner_une_case_d_apercu(calque, p, Affichage.COULEUR_APERCU_POSSIBLE)
+		_losange(calque, p, Color(Affichage.COULEUR_APERCU_POSSIBLE, 0.55), Affichage.COULEUR_APERCU_POSSIBLE, 1.5)
 	for p in serie_refusee:
-		_dessiner_une_case_d_apercu(calque, p, Affichage.COULEUR_APERCU_REFUSE)
+		_losange(calque, p, Color(Affichage.COULEUR_APERCU_REFUSE, 0.55), Affichage.COULEUR_APERCU_REFUSE, 1.5)
 
 	if case_visee.x >= 0:
-		var rect_apercu := Affichage.rect_sol(case_visee.x, case_visee.y)
-		calque.draw_rect(rect_apercu, Color(couleur_apercu, 0.55))
-		calque.draw_rect(rect_apercu, couleur_apercu, false, 2.0)
-
-
-func _dessiner_une_case_d_apercu(calque: Node2D, p: Vector2i, couleur: Color) -> void:
-	var rect := Affichage.rect_sol(p.x, p.y)
-	calque.draw_rect(rect, Color(couleur, 0.55))
-	calque.draw_rect(rect, couleur, false, 1.5)
+		_losange(calque, case_visee, Color(couleur_apercu, 0.55), couleur_apercu, 2.0)
 
 
 ## L'image d'une case : le niveau pour une habitation, sinon le bâtiment.

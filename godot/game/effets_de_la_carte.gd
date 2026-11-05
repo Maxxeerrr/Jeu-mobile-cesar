@@ -129,12 +129,14 @@ func _draw() -> void:
 			_ruines.erase(p)
 			continue
 		var force := 1.0 - age / DUREE_DES_RUINES
-		var sol := Affichage.rect_sol(p.x, p.y)
-		draw_rect(sol.grow(-2), Color(0.12, 0.1, 0.08, 0.75 * force))
-		# Quelques débris et braises.
+		var coins := Affichage.losange_retreci(p.x, p.y, 2.0)
+		draw_colored_polygon(coins, Color(0.12, 0.1, 0.08, 0.75 * force))
+		# Quelques débris et braises, répartis dans le losange.
 		for i in 6:
 			var graine := float(p.x * 31 + p.y * 17 + i * 7)
-			var point := sol.position + Vector2(fposmod(graine * 3.7, sol.size.x - 4) + 2, fposmod(graine * 5.3, sol.size.y - 4) + 2)
+			var u := 0.15 + fposmod(graine * 0.37, 0.7)
+			var v := 0.15 + fposmod(graine * 0.53, 0.7)
+			var point := coins[0] + (coins[1] - coins[0]) * u + (coins[3] - coins[0]) * v - Vector2(1, 1)
 			var braise := 0.5 + 0.5 * sin(maintenant * 4.0 + graine)
 			var couleur := Color(0.95, 0.4, 0.1, force * braise) if i % 2 == 0 else Color(0.35, 0.3, 0.27, force)
 			draw_rect(Rect2(point, Vector2(2, 2)), couleur)

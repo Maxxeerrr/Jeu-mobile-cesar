@@ -77,7 +77,7 @@ func _capturer(nom: String) -> void:
 func _cadrer(case_visee: Vector2, zoom: float) -> void:
 	var c := _scene.commandes
 	c._zoom = clampf(zoom, c._zoom_minimal, Affichage.ZOOM_MAXIMUM)
-	var centre := Vector2(case_visee.x * Affichage.TAILLE_CASE, case_visee.y * Affichage.HAUTEUR_CASE)
+	var centre := Affichage.centre_sol(int(case_visee.x), int(case_visee.y))
 	c._defilement = centre - c._zone.size / c._zoom / 2.0
 	c._ramener_la_vue_dans_la_carte()
 

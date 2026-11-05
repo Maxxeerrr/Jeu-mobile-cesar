@@ -1,8 +1,8 @@
 # Journal de la nuit — pivot PC
 
 ## Synthèse (à remplir à la fin)
-- Phases terminées : P0, P1, P2, P3, P3 bis (la nuit est finie : P4 attend Max)   - Bloquée : aucune
-- Tests : 371 passent / 364 au départ (le brief annonçait 225, chiffre périmé ; +7 en P2, +4 en P3 : 375)
+- Phases terminées : P0, P1, P2, P3, P3 bis, P4 (décidée par Max), P5   - Bloquée : aucune
+- Tests : 371 passent / 364 au départ (le brief annonçait 225, chiffre périmé ; +7 en P2, +4 en P3 : 375 ; +9 en P5 : 384)
 - Commits : voir `git log` de la branche `pc`
 
 ## À relire par Max (décisions prises sans lui)
@@ -17,6 +17,8 @@
 - **P3, la barre du haut** garde l'ouverture automatique des détails en cas d'alerte (révolte, famine, émeute, manque de travailleurs, objectif en danger), comme avant. Le tribut et les imprévus sont maintenant sur la ligne principale, qui passe en couleur d'alerte quand le tribut approche ou qu'un imprévu frappe.
 - **P3, clic droit** : quand il n'y a plus rien à annuler, un clic droit sur la carte ouvre la fiche de la case (le brief : « la fiche détaillée reste accessible au clic droit »). Le clic gauche sans rien en main l'ouvre aussi, comme avant.
 - **P3, infobulles maison** : une bulle dessinée par le jeu (`game/infobulle.gd`), pas celle de Godot : elle apparaît tout de suite, garde la taille et les couleurs du jeu, et se teste sur captures.
+- **P5, le sol** est dessiné par le code (décision de Max au checkpoint P4) : les images carrées actuelles (herbe, eau, rocher, route, parcelle) sont plaquées sur les losanges. Les losanges sont agrandis de 0,35 unité pour éviter de fins traits entre deux cases.
+- **P5, les bâtiments** gardent leurs images pixel art 32×32, posées debout, le pied sur la pointe du bas de leur losange. Comme elles font 32 de haut pour un losange de 16, elles débordent sur les cases de derrière : c'est voulu (impression de hauteur), mais ces images dessinées « de face » ont l'air un peu décalées sur des losanges. P6 les remplacera.
 - Phase 6 (S17, S18) : laissée telle quelle dans `ROADMAP.md`, mais notée « à relire » dans `REPRISE.md` car ses plans parlent de tactile.
 
 ## Phase P0 — Cadrage
@@ -47,3 +49,9 @@
 - Fait : `STYLE.md` (modèle, champs `À DÉCIDER PAR MAX`), section « Banc d'essai P4 » dans `PROMPTS_IMAGES.md` (bloc commun + 8 prompts), fiche « 🔸 P4 » dans `ROADMAP.md` avec « Décision : » vide.
 - Tests : non relancés (documents seulement ; dernier passage : 375 / 375 en P3).
 - Aucune image générée. Règle 9 : P5 reste bloquée tant que la « Décision » de P4 est vide, sauf si Max déplace P5 avant P4.
+
+## Phase P5 — Vraie isométrie
+- Fait : `game/affichage.gd` (géométrie : `centre_sol`, `losange`, `losange_retreci`, `rect_sol`, `rect_debout`, `case_sous` exacte, `taille_du_monde`, `ordre_de_dessin` en diagonales) ; `game/dessin_de_la_carte.gd` (sol, eau, crues, bâtiments dans l'ordre de profondeur, ombres, marques en losanges) ; `game/effets_de_la_carte.gd` (ruines en losange) ; `outils/vitrine.gd` (cadrage). Rien dans `sim/` ni `data/`.
+- Tests : 384 / 384 (nouveau `tests/test_isometrie.gd` : aller-retour de chaque case, pointes et bords des losanges, proportions 2:1, carte entière dans le monde, pied des bâtiments, ordre de profondeur).
+- Captures : `godot/captures_pc/p5_1280x720/`, `p5_1920x1080/` (scénario complet, 50 chacune) et `p5_vitrine/` (ville au bord de la rivière, incendie, crue, fiches).
+- Problèmes : aucun bloquant. Un essai en gros plan (script temporaire, supprimé ensuite) a confirmé que la sélection, l'aperçu et les bâtiments tombent sur la bonne case.
