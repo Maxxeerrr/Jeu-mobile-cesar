@@ -5,9 +5,18 @@ extends RefCounted
 ## Ce sont des choix de **présentation**, pas des règles du jeu : ils n'ont
 ## donc rien à faire dans data/.
 ##
-## Les tailles sont en « points d'écran » : l'écran de base fait 640 × 360,
-## et Godot l'agrandit pour remplir le téléphone (comme les pixels CSS de la
-## version web).
+## Les tailles sont en « points d'interface ». L'écran de base du projet fait
+## 1920 × 1080, mais tout (interface **et** carte) est agrandi par
+## ECHELLE_INTERFACE : avec 3,0, un point d'interface vaut 3 pixels de base,
+## et l'écran utile fait 640 × 360 points, exactement comme sur le téléphone.
+## Changer cette seule valeur agrandit ou rétrécit tout l'écran (P3).
+
+## L'agrandissement de tout l'écran (voir plus haut). 3,0 = mise en page du
+## téléphone ; une valeur plus petite laisse plus de place à la carte.
+const ECHELLE_INTERFACE: float = 3.0
+
+## La plus petite fenêtre permise sur PC, en pixels.
+const TAILLE_FENETRE_MINIMALE := Vector2i(1280, 720)
 
 ## Le nom du jeu, sur l'écran titre (provisoire : à choisir par Max).
 const NOM_DU_JEU: String = "Jeu romain"

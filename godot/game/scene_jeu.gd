@@ -54,6 +54,9 @@ func _ready() -> void:
 
 	randomize()
 	RenderingServer.set_default_clear_color(Affichage.COULEUR_FOND)
+	# Tout l'écran (interface et carte) est agrandi d'un seul coup.
+	get_window().content_scale_factor = Affichage.ECHELLE_INTERFACE
+	get_window().min_size = Affichage.TAILLE_FENETRE_MINIMALE
 	# On reprend la partie sauvegardée, ou on en commence une neuve.
 	var partie_neuve := false
 	if sauvegarde_active:

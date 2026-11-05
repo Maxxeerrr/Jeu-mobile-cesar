@@ -5,21 +5,22 @@ config_version=5
 config/name="Jeu romain"
 config/icon="res://assets/icone/icone_192.png"
 run/main_scene="res://game/main.tscn"
-config/features=PackedStringArray("4.7", "Mobile")
+config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [display]
-; Écran de base de 640 × 360 points, agrandi pour remplir le téléphone
-; (les tailles de l'interface sont pensées pour cette base).
-window/size/viewport_width=640
-window/size/viewport_height=360
+; Écran de base de 1920 × 1080 (PC). La fenêtre démarre en 1280 × 720 et se
+; redimensionne ; l'interface est agrandie par Affichage.ECHELLE_INTERFACE.
+window/size/viewport_width=1920
+window/size/viewport_height=1080
 window/size/window_width_override=1280
 window/size/window_height_override=720
+window/size/resizable=true
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-window/handheld/orientation=0
 
 [rendering]
-renderer/rendering_method="mobile"
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
 ; Les images sont du pixel art : on les agrandit sans les flouter.
 textures/canvas_textures/default_texture_filter=0

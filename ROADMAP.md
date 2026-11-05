@@ -307,7 +307,8 @@ Les idées de `IDEES_MECANIQUES.md` restent **en réserve** jusqu'à la fin de P
 | P6 | Production des images | Les 27 images + les 6 manquantes ; filtre d'image lissé |
 
 - [x] **P0 — Cadrage** *(2026-11-05)* : branche `pc`, étiquette `mobile-final`, `CLAUDE.md`, `README.md`, `REPRISE.md`, `ROADMAP.md`, `JOURNAL_NUIT.md`.
-- [ ] P1 · [ ] P2 · [ ] P3
+- [x] **P1 — Projet PC** *(2026-11-05)* : base 1920×1080, fenêtre 1280×720 redimensionnable, rendu `gl_compatibility`, `Affichage.ECHELLE_INTERFACE` (3,0), export Windows (`builds/jeu.exe`).
+- [ ] P2 · [ ] P3
 - **P4 et P6 en attente :** Max n'a pas d'abonnement Scenario (`BRIEF_SCENARIO.md`). On avance d'abord sur P1 à P3, puis P5 avec des formes simples.
 
 ---
