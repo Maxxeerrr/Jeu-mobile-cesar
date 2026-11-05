@@ -186,3 +186,5 @@ veut la règle : tout est noté ici, du plus important au moins important.
   marchent, mais se lisent mal.
 - **Godot à la fermeture** affiche « 2 ObjectDB instances leaked » et « 1
   resources still in use ». C'est sans gravité. À regarder avec `--verbose` un jour.
+
+- Idées de mécaniques originales (dieux jaloux, audit de Rome, décrets absurdes…) : voir `IDEES_MECANIQUES.md`. **En réserve** jusqu’à la fin du pivot PC et de la génération des images (P6). Ne pas les implémenter avant.
