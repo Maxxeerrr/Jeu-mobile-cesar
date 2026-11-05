@@ -1,14 +1,15 @@
 class_name BarreDuHaut
 extends Panel
-## La barre du haut, sur deux lignes (traduction de src/game/BarreDuHaut.ts).
+## La barre du haut (traduction de src/game/BarreDuHaut.ts).
 ##
-## - En haut : date, deniers, habitants et blé à gauche ; taux d'impôt, pause,
-##   vitesses et « Retour » à droite.
-## - En dessous : mécontentement, dépenses du mois et tribut, qui passent en
-##   couleur d'alerte quand la ville est en danger.
+## - Une seule ligne : date, deniers, habitants, blé, tribut et imprévus du
+##   mois à gauche ; taux d'impôt, pause, vitesses, « Retour » et « ? » à droite.
+## - Les détails (objectif, mécontentement, travailleurs, entretien) s'ouvrent
+##   en dessous au survol de la date, ou d'un clic dessus (un second clic les
+##   referme). Ils s'ouvrent aussi tout seuls en cas d'alerte.
 ##
 ## Elle ne décide rien : on lui donne le texte à écrire, elle prévient quand un
-## bouton est touché. Son fond arrête le doigt : un toucher dans la barre ne
+## bouton est cliqué. Son fond arrête la souris : un clic dans la barre ne
 ## « traverse » pas vers la carte.
 
 signal vitesse_choisie(vitesse: String)
@@ -33,8 +34,10 @@ var _bouton_impot: Bouton
 var _boutons_vitesse: Dictionary = {}
 var _bouton_defaire: Bouton
 var _bouton_aide: Bouton
-## Le joueur a touché la date pour voir les détails.
+## Le joueur a cliqué la date pour voir les détails.
 var _details_demandes := false
+## La souris est sur la date.
+var _details_survoles := false
 var _alerte := false
 var _largeur_ecran: float = 640.0
 
@@ -114,25 +117,42 @@ func hauteur() -> float:
 	return Affichage.HAUTEUR_BARRE_HAUT + (Affichage.HAUTEUR_LIGNE_FINANCES if _texte_finances.visible else 0.0)
 
 
-## Toucher la date (hors boutons) montre ou cache les détails.
+## Cliquer la date (hors boutons) montre ou cache les détails ; la survoler
+## les montre le temps du survol.
 func _gui_input(evenement: InputEvent) -> void:
 	if evenement is InputEventMouseButton:
 		var clic := evenement as InputEventMouseButton
 		if clic.button_index == MOUSE_BUTTON_LEFT and not clic.pressed and clic.position.y < Affichage.HAUTEUR_BARRE_HAUT:
 			_details_demandes = not _details_demandes
 			_appliquer_les_details()
+	elif evenement is InputEventMouseMotion:
+		var point := (evenement as InputEventMouseMotion).position
+		# Sur la ligne de la date, ou déjà sur les détails ouverts en dessous.
+		var sur_la_date := point.x < _texte.position.x + _texte.size.x or point.y >= Affichage.HAUTEUR_BARRE_HAUT
+		if sur_la_date != _details_survoles:
+			_details_survoles = sur_la_date
+			_appliquer_les_details()
+
+
+func _notification(quoi: int) -> void:
+	if quoi == NOTIFICATION_MOUSE_EXIT and _details_survoles:
+		_details_survoles = false
+		_appliquer_les_details()
 
 
 func _appliquer_les_details() -> void:
 	var avant := hauteur()
-	_texte_finances.visible = _alerte or _details_demandes
+	_texte_finances.visible = _alerte or _details_demandes or _details_survoles
 	size = Vector2(_largeur_ecran, hauteur())
 	if not is_equal_approx(avant, hauteur()):
 		taille_changee.emit()
 
 
-func ecrire(texte: String) -> void:
+## La ligne principale, en couleur d'alerte si le tribut approche ou si un
+## imprévu vient de frapper.
+func ecrire(texte: String, alerte: bool = false) -> void:
 	_texte.text = texte
+	_texte.add_theme_color_override("font_color", Affichage.COULEUR_TEXTE_ALERTE if alerte else Affichage.COULEUR_TEXTE)
 
 
 ## La deuxième ligne, en couleur d'alerte si la ville est en danger.

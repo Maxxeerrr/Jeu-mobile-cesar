@@ -115,7 +115,7 @@ func _au_toucher_nouvelle_partie() -> void:
 		nouvelle_partie_demandee.emit()
 	else:
 		_nouvelle_partie_armee = true
-		_bouton_nouvelle_partie.text = "Sûr ? Toucher encore"
+		_bouton_nouvelle_partie.text = "Sûr ? Cliquer encore"
 		_bouton_nouvelle_partie.marquer_choisi(true)
 
 
@@ -218,14 +218,23 @@ Pour tenir : mettez de côté avant le mois %d, et n'empilez pas les bâtiments 
 			eco.MOIS_DE_DETTE_AVANT_DEFAITE, eco.MOIS_DU_TRIBUT],
 
 		"LES BARRES
-En haut : la date, vos deniers, vos habitants et votre blé. Touchez la date pour voir les détails (objectif, mécontentement, travailleurs, entretien, tribut) ; ils s'affichent tout seuls quand il y a une alerte. Les boutons règlent l'impôt, la vitesse du temps, « Retour » (défaire) et « ? » (cette aide).
-En bas : les catégories de bâtiments ; touchez-en une pour voir ses bâtiments, puis un bâtiment, puis une case de la carte.",
+En haut : la date, vos deniers, vos habitants, votre blé, le tribut et les imprévus du mois. Passez la souris sur la date (ou cliquez-la) pour voir les détails : objectif, mécontentement, travailleurs, entretien ; ils s'affichent tout seuls quand il y a une alerte. Les boutons règlent l'impôt, la vitesse du temps, « Retour » (défaire) et « ? » (cette aide).
+En bas : les catégories de bâtiments ; cliquez-en une pour voir ses bâtiments (nom et prix). Passez la souris sur un bâtiment pour lire ce qu'il apporte.",
 
-		"POSER PLUSIEURS CASES
-Avec une route ou une maison en main, touchez « Tracer » : un glissé du doigt trace alors une ligne (routes) ou un rectangle (maisons). Les cases vertes seront posées, les rouges sont ignorées (occupées, ou plus assez de deniers). Le prix total est affiché ; « Valider » pose tout, « Retour » défait tout le lot d'un coup. Pour bouger la carte ou zoomer à deux doigts, rien ne change ; pour bouger la carte à un doigt, éteignez « Tracer ».",
+		"CONSTRUIRE
+Cliquez un bâtiment du menu : un aperçu suit la souris sur la carte, vert si la case convient, rouge sinon (la raison s'affiche). Un clic pose le bâtiment ; il reste en main pour en poser un autre. Un clic droit (ou Échap) le repose.
+Routes et maisons : glissez avec le clic gauche pour tracer une ligne (routes) ou un rectangle (maisons). Les cases vertes seront posées, les rouges sont ignorées (occupées, ou plus assez de deniers). Le prix total est affiché ; relâchez pour tout poser. « Retour » défait tout le lot d'un coup.
+Sans rien en main, passez la souris sur une case pour voir ce qu'il y a dessus, et cliquez (gauche ou droit) pour ouvrir sa fiche.",
+
+		"SOURIS ET CLAVIER
+Clic gauche : choisir, poser, ouvrir une fiche. Clic droit : annuler (tracé, bâtiment en main, fiche, menu).
+Déplacer la carte : glisser avec le clic droit ou le clic molette, ou les flèches, ou Z Q S D (W A S D sur un clavier anglais).
+Zoomer : la molette (autour de la souris), ou + et -.
+Espace : pause. 1 : vitesse ×1. 2 : vitesse ×2.
+Ctrl+Z : « Retour ». Échap : annuler, ou fermer cette aide. F11 : plein écran.",
 
 		"LA SAUVEGARDE
-Votre partie est sauvegardée toute seule, après chaque action et chaque mois, et reprise au prochain lancement. Le bouton « Nouvelle partie » (en haut de cette fiche, à toucher deux fois) efface tout et recommence à zéro. « Revoir le tutoriel » relance les conseils du début.
+Votre partie est sauvegardée toute seule, après chaque action et chaque mois, et reprise au prochain lancement. Le bouton « Nouvelle partie » (en haut de cette fiche, à cliquer deux fois) efface tout et recommence à zéro. « Revoir le tutoriel » relance les conseils du début.
 
 Le bouton « Son » (en haut de cette fiche) coupe ou remet la musique et les bruitages.
 

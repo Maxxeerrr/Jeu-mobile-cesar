@@ -1,8 +1,8 @@
 # Journal de la nuit — pivot PC
 
 ## Synthèse (à remplir à la fin)
-- Phases terminées : P0, P1, P2   - Bloquée : aucune
-- Tests : 371 passent / 364 au départ (le brief annonçait 225, chiffre périmé ; +7 en P2)
+- Phases terminées : P0, P1, P2, P3   - Bloquée : aucune
+- Tests : 371 passent / 364 au départ (le brief annonçait 225, chiffre périmé ; +7 en P2, +4 en P3 : 375)
 - Commits : voir `git log` de la branche `pc`
 
 ## À relire par Max (décisions prises sans lui)
@@ -13,6 +13,10 @@
 - **P2, Échap / clic droit** reculent d'un pas, dans cet ordre : tracé en cours → bâtiment en main → fiche ouverte → catégorie ouverte. Échap ferme aussi l'Aide.
 - **P2, Espace** relance le temps à la vitesse d'avant la pause (×1 au départ).
 - **P2, pincement à deux doigts retiré** (le geste n'existe pas à la souris) ; le défilement de l'Aide et du tutoriel au glissé gauche est gardé (il marche à la souris).
+- **P3, échelle de l'écran : 2,25** (au lieu de 3,0). L'écran utile fait 853 × 480 points, à 1920×1080 comme à 1280×720 : texte de base de 15 pixels à 1280×720, 22 à 1920×1080. 2,0 rendait le texte trop petit à 1280×720 ; 2,5 laissait peu de gain de place.
+- **P3, la barre du haut** garde l'ouverture automatique des détails en cas d'alerte (révolte, famine, émeute, manque de travailleurs, objectif en danger), comme avant. Le tribut et les imprévus sont maintenant sur la ligne principale, qui passe en couleur d'alerte quand le tribut approche ou qu'un imprévu frappe.
+- **P3, clic droit** : quand il n'y a plus rien à annuler, un clic droit sur la carte ouvre la fiche de la case (le brief : « la fiche détaillée reste accessible au clic droit »). Le clic gauche sans rien en main l'ouvre aussi, comme avant.
+- **P3, infobulles maison** : une bulle dessinée par le jeu (`game/infobulle.gd`), pas celle de Godot : elle apparaît tout de suite, garde la taille et les couleurs du jeu, et se teste sur captures.
 - Phase 6 (S17, S18) : laissée telle quelle dans `ROADMAP.md`, mais notée « à relire » dans `REPRISE.md` car ses plans parlent de tactile.
 
 ## Phase P0 — Cadrage
@@ -32,3 +36,9 @@
 - Tests : 371 / 371 (nouveau `tests/test_commandes_de_camera.gd` : zoom autour du curseur, limites, glissé, clic court, raccourcis AZERTY).
 - Captures : `godot/captures_pc/p2c_1280x720/` et `godot/captures_pc/p2_1920x1080/` (45 chacune) : aperçu vert sous le curseur, puits posé d'un clic avec aperçu rouge dessus, case occupée refusée, pose en série, Ctrl+Z, tracé de route en cours et posé, parcelles en rectangle puis Retour, clic droit, Échap, glissés, molette, touches, pause, ×2, Aide.
 - Problèmes : aucun bloquant. Les textes de l'Aide et du tutoriel parlent encore de « touchez », « Tracer » et « Valider » : c'est l'étape 5 de P3. F11 et la taille minimale de fenêtre n'ont pas été essayés à la main.
+
+## Phase P3 — Interface PC
+- Fait : `game/barre_du_haut.gd` (une ligne + détails au survol ou au clic de la date) ; `game/scene_jeu.gd` (répartition des textes de la barre, bulle de la carte, fiche au clic droit) ; `game/infobulle.gd` (nouveau) ; `game/barre_de_construction.gd` (infobulles : prix, entretien, service et rayon, travailleurs, blé de la ferme et du grenier, tirés de `data/`) ; `Affichage.ECHELLE_INTERFACE = 2.25` ; textes de `game/aide.gd` (nouvelles sections « Construire » et « Souris et clavier »), `game/tutoriel.gd` et `game/ecran_titre.gd` passés au clic.
+- Tests : 375 / 375 (nouveau `tests/test_infobulles.gd`).
+- Captures : `godot/captures_pc/p3_225_1920x1080/` et `godot/captures_pc/p3_225_1280x720/` (50 chacune) : barre sur une ligne, détails au survol de la date, infobulle du menu (route, temple), infobulle de la carte, fiche au clic droit, Aide.
+- Problèmes : aucun bloquant. Le panneau de construction n'a pas été redessiné : il montrait déjà nom et prix une fois la catégorie ouverte. P3 bis (préparer P4) n'est pas faite.

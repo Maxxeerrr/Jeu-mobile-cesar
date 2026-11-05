@@ -136,7 +136,7 @@ func _basculer_le_repli() -> void:
 ## Réduite : « Tuto 3/10 · touchez » ; ouverte : le titre de l'étape.
 func _ecrire_le_titre(id: String) -> void:
 	if _replie:
-		_titre.text = "Tuto %d/%d · touchez" % [_rang.x, _rang.y]
+		_titre.text = "Tuto %d/%d · cliquez" % [_rang.x, _rang.y]
 	else:
 		_titre.text = "%s  (%d/%d)" % [titre_de_l_etape(id), _rang.x, _rang.y]
 
@@ -231,9 +231,9 @@ static func texte_de_l_etape(id: String) -> String:
 		"accueil":
 			return "Vous partez de rien : %d deniers. Voici, pas à pas, comment bien commencer : on construit dans cet ordre, et la ville tient. Le jeu est en pause tant que vous n'avez pas posé la route." % DonneesBatiments.TRESOR_DE_DEPART
 		"route":
-			return "Menu « Base » → Route : posez %d cases de route, en ligne. Astuce : touchez « Tracer », puis glissez le doigt sur la carte pour en poser plusieurs d'un coup. Une maison ne peut grandir que si elle touche une route." % etapes["route"]["nombre"]
+			return "Menu « Base » → Route : posez %d cases de route, en ligne. Astuce : glissez avec le clic gauche sur la carte pour en poser plusieurs d'un coup. Une maison ne peut grandir que si elle touche une route." % etapes["route"]["nombre"]
 		"maisons":
-			return "Menu « Base » → Maison : posez %d maisons contre la route (« Tracer » en pose tout un rectangle d'un glissé). Deux mois plus tard, chacune devient une tente de %d habitants. Les habitants sont aussi vos travailleurs : sans eux, vos bâtiments restent à l'arrêt (grisés). Relancez le temps avec ×1 ou ×2 quand vous voulez." % [etapes["maisons"]["nombre"], tente]
+			return "Menu « Base » → Maison : posez %d maisons contre la route (un glissé avec le clic gauche en pose tout un rectangle). Deux mois plus tard, chacune devient une tente de %d habitants. Les habitants sont aussi vos travailleurs : sans eux, vos bâtiments restent à l'arrêt (grisés). Relancez le temps avec ×1 ou ×2 quand vous voulez." % [etapes["maisons"]["nombre"], tente]
 		"eau":
 			return "Menu « Santé » → Puits : posez un puits à %d cases au plus des maisons. Sans eau, une maison ne dépasse pas le niveau tente, et la ville finit par s'énerver." % b["puits"]["rayon"]
 		"ble":
@@ -245,8 +245,8 @@ static func texte_de_l_etape(id: String) -> String:
 		"vigiles":
 			return "Pas d'incendie la 1re année : rien ne presse, mais prévoyez-le avant l'an 2. Ensuite un bâtiment peut prendre feu : s'il brûle, le feu gagne ses voisins et ravage une rue entière. Menu « Sécurité » → Poste de vigiles (%d travailleurs) : il éteint les feux à %d cases. Posez-le au milieu de ce qui compte (maisons, ferme, grenier)." % [b["vigiles"]["travailleurs"], b["vigiles"]["rayon"]]
 		"evoluer":
-			return "Touchez une maison : sa fiche dit ce qui lui manque pour monter. Avec route, eau et nourriture, elle devient une « Maison » (%d habitants). Attendez qu'une maison atteigne ce niveau, c'est votre première évolution." % DonneesMaisons.HABITANTS_PAR_NIVEAU["maison"]
+			return "Cliquez une maison (sans rien en main) : sa fiche dit ce qui lui manque pour monter. Avec route, eau et nourriture, elle devient une « Maison » (%d habitants). Attendez qu'une maison atteigne ce niveau, c'est votre première évolution." % DonneesMaisons.HABITANTS_PAR_NIVEAU["maison"]
 		"conseils":
-			return "Bravo ! Pour la suite : 1) gardez toujours de l'argent pour l'entretien, et pour le tribut de Rome (mois %d de l'an %d) ; 2) agrandissez par petits morceaux, maisons et services ensemble ; 3) un bâtiment à l'arrêt ? il manque des habitants ; 4) le bouton « ? » (en haut à droite) explique chaque crise ; touchez la date pour voir les détails. Objectif : %d habitants avant la fin de l'an %d." % [
+			return "Bravo ! Pour la suite : 1) gardez toujours de l'argent pour l'entretien, et pour le tribut de Rome (mois %d de l'an %d) ; 2) agrandissez par petits morceaux, maisons et services ensemble ; 3) un bâtiment à l'arrêt ? il manque des habitants ; 4) le bouton « ? » (en haut à droite) explique chaque crise ; passez la souris sur la date pour voir les détails. Objectif : %d habitants avant la fin de l'an %d." % [
 				eco.MOIS_DU_TRIBUT, eco.PREMIER_AN_DU_TRIBUT, DonneesScenario.OBJECTIF_DE_POPULATION, DonneesScenario.AN_LIMITE]
 	return ""

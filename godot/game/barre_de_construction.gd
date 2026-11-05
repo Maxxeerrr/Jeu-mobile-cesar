@@ -15,12 +15,17 @@ extends Control
 ## haut. Son nom est volontairement sans rapport avec « Démolir ».
 
 signal outil_change
+## La souris passe sur un bouton du menu : le texte de son infobulle, et où il est.
+signal survol_commence(texte: String, rect: Rect2)
+signal survol_fini
 
 ## L'outil « démolir ». Sinon, l'outil est un bâtiment, ou "" (rien en main).
 const DEMOLIR: String = "demolir"
 const AUCUN_OUTIL: String = ""
 
 const ECART: float = 2.0
+
+const TEXTE_DEMOLIR: String = "Démolir\nUn clic sur un bâtiment le rase.\n« Retour » (Ctrl+Z) le remet."
 
 var _fond_categories: Panel
 var _fond_batiments: Panel
@@ -56,12 +61,39 @@ func _init() -> void:
 			var bouton_batiment := Bouton.new("%s\n%d" % [definition["nom"], definition["cout"]],
 					func() -> void: _choisir(batiment))
 			_boutons_batiment[batiment] = bouton_batiment
+			_brancher_l_infobulle(bouton_batiment, description(batiment))
 			add_child(bouton_batiment)
 
 	_bouton_demolir = Bouton.new("Démolir", func() -> void: _choisir(DEMOLIR))
+	_brancher_l_infobulle(_bouton_demolir, TEXTE_DEMOLIR)
 	add_child(_bouton_demolir)
 
 	_montrer_les_batiments()
+
+
+## Ce qu'on sait d'un bâtiment avant de le poser, tiré de data/ : prix,
+## entretien, service et rayon, travailleurs.
+static func description(id: String) -> String:
+	var definition: Dictionary = DonneesBatiments.BATIMENTS[id]
+	var lignes: Array[String] = ["%s · %d deniers" % [definition["nom"], definition["cout"]]]
+	if definition["entretien"] > 0:
+		lignes.append("Entretien : %d deniers par mois" % definition["entretien"])
+	if definition["service"] != null and definition["rayon"] != null:
+		lignes.append("Apporte : %s, à %d cases" % [DonneesServices.NOM_DU_SERVICE[definition["service"]], definition["rayon"]])
+	if id == DonneesBatiments.BATIMENT_FERME:
+		lignes.append("Produit %d blé par mois (s'il y a un grenier)" % DonneesEconomie.PRODUCTION_DUNE_FERME)
+	elif id == DonneesBatiments.BATIMENT_GRENIER:
+		lignes.append("Stocke jusqu'à %d blé" % DonneesEconomie.CAPACITE_DUN_GRENIER)
+	if definition["travailleurs"] > 0:
+		lignes.append("Travailleurs : %d" % definition["travailleurs"])
+	if ReglesTrace.est_en_serie(id):
+		lignes.append("Glissez sur la carte pour en poser plusieurs.")
+	return "\n".join(lignes)
+
+
+func _brancher_l_infobulle(bouton: Bouton, texte: String) -> void:
+	bouton.mouse_entered.connect(func() -> void: survol_commence.emit(texte, bouton.get_global_rect()))
+	bouton.mouse_exited.connect(func() -> void: survol_fini.emit())
 
 
 ## Hauteur occupée en bas de l'écran : une rangée, ou deux si une catégorie est ouverte.

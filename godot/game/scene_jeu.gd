@@ -30,6 +30,10 @@ var _vitesse_avant_le_titre: String = ""
 ## La vitesse d'avant l'ouverture de l'aide, remise à sa fermeture.
 var _vitesse_avant_l_aide: String = ""
 var _raison_apercu: Label
+## La bulle du survol (bâtiment du menu, case de la carte).
+var infobulle: Infobulle
+## La case dont la bulle parle (-1 : aucune).
+var _case_de_l_infobulle := Vector2i(-1, -1)
 var _horloge: Timer
 var _vitesse: String = "x1"
 ## Ce qui s'est passé le mois dernier, pour l'expliquer au joueur (ou {}).
@@ -108,6 +112,8 @@ func _ready() -> void:
 	barre.outil_change.connect(func() -> void:
 		abandonner_l_apercu()
 		fiche.cacher()
+		if _case_de_l_infobulle.x >= 0:
+			_cacher_l_infobulle()
 		# Ouvrir une catégorie ajoute une rangée de boutons : la carte doit
 		# se replier pour ne pas passer dessous.
 		ranger()
@@ -130,6 +136,13 @@ func _ready() -> void:
 	_raison_apercu.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_raison_apercu.visible = false
 	interface.add_child(_raison_apercu)
+
+	infobulle = Infobulle.new()
+	interface.add_child(infobulle)
+	barre.survol_commence.connect(func(texte: String, rect: Rect2) -> void:
+		_case_de_l_infobulle = Vector2i(-1, -1)
+		infobulle.montrer_au_dessus(texte, rect))
+	barre.survol_fini.connect(_cacher_l_infobulle)
 	interface.add_child(fin_de_partie)
 
 	ecran_titre = EcranTitre.new()
@@ -216,7 +229,7 @@ func _input(evenement: InputEvent) -> void:
 			# Un clic droit bref (sans glisser) annule ; un glissé a déplacé la carte.
 			var simple_clic := commandes.finir_le_glisse()
 			if simple_clic and clic.button_index == MOUSE_BUTTON_RIGHT:
-				annuler()
+				annuler(clic.position)
 
 
 ## Les flèches (ou ZQSD) déplacent la carte tant qu'on les tient.
@@ -285,8 +298,9 @@ func _basculer_le_plein_ecran() -> void:
 
 
 ## Clic droit bref ou Échap : on recule d'un pas (tracé en cours, bâtiment en
-## main, fiche ouverte, catégorie ouverte, dans cet ordre).
-func annuler() -> void:
+## main, fiche ouverte, catégorie ouverte, dans cet ordre). Un clic droit sur
+## la carte quand il n'y a plus rien à annuler ouvre la fiche de la case.
+func annuler(clic_droit_sur: Variant = null) -> void:
 	if _trace_en_cours:
 		_gauche_enfonce = false
 		abandonner_l_apercu()
@@ -297,6 +311,8 @@ func annuler() -> void:
 		_rafraichir_la_selection()
 	elif barre.a_une_categorie_ouverte():
 		barre.fermer_la_categorie()
+	elif clic_droit_sur is Vector2 and _est_sur_la_carte(clic_droit_sur):
+		cliquer_la_carte(clic_droit_sur)
 
 
 func _appui_gauche(position_ecran: Vector2) -> void:
@@ -322,6 +338,46 @@ func _souris_bouge(position_ecran: Vector2) -> void:
 	if _gauche_enfonce and position_ecran.distance_to(_gauche_depart) >= Affichage.GLISSEMENT_MINIMAL:
 		_gauche_a_glisse = true
 	_survoler(position_ecran)
+	_bulle_de_la_carte(position_ecran)
+
+
+## Sans rien en main, la bulle dit ce qu'il y a sous le curseur.
+func _bulle_de_la_carte(position_ecran: Vector2) -> void:
+	if barre.outil != BarreDeConstruction.AUCUN_OUTIL or not _est_sur_la_carte(position_ecran):
+		if _case_de_l_infobulle.x >= 0:
+			_cacher_l_infobulle()
+		return
+	var case_survolee := Affichage.case_sous(commandes.ecran_vers_monde(position_ecran))
+	if not ReglesCarte.est_dans_la_carte(ville.carte, case_survolee.x, case_survolee.y):
+		if _case_de_l_infobulle.x >= 0:
+			_cacher_l_infobulle()
+		return
+	_case_de_l_infobulle = case_survolee
+	infobulle.montrer_pres_du_curseur(_decrire_la_case(case_survolee), position_ecran)
+
+
+func _cacher_l_infobulle() -> void:
+	_case_de_l_infobulle = Vector2i(-1, -1)
+	infobulle.cacher()
+
+
+## Ce qu'il y a sur une case, en une à trois lignes.
+func _decrire_la_case(case_visee: Vector2i) -> String:
+	var c := ReglesCarte.lire_case(ville.carte, case_visee.x, case_visee.y)
+	if c.batiment == Case.AUCUN_BATIMENT:
+		return String(c.terrain).capitalize()
+	var diagnostic: Variant = ReglesMaisons.diagnostic_de_la_maison(ville, case_visee.x, case_visee.y)
+	var lignes: Array[String] = []
+	if diagnostic != null:
+		lignes.append("%s · %d hab." % [DonneesMaisons.NOM_DU_NIVEAU[diagnostic["niveau"]], diagnostic["habitants"]])
+	else:
+		lignes.append(DonneesBatiments.BATIMENTS[c.batiment]["nom"])
+	if c.en_feu:
+		lignes.append("EN FEU")
+	elif c.est_a_l_arret():
+		lignes.append("À l'arrêt : il manque des travailleurs")
+	lignes.append("Clic : fiche détaillée")
+	return "\n".join(lignes)
 
 
 func _relache_gauche(position_ecran: Vector2) -> void:
@@ -780,9 +836,6 @@ func rafraichir_l_interface() -> void:
 	if ReglesTuto.mettre_a_jour(ville):
 		_apres_un_changement_du_tuto()
 	_rafraichir_le_tuto()
-	barre_haut.ecrire("An %d, mois %d · %d deniers · %d hab. · %d blé" % [
-		ville.date.an, ville.date.mois, ville.tresor, ReglesMaisons.population(ville), ville.ble,
-	])
 	barre_haut.ecrire_l_impot("Impôt : %s" % DonneesEconomie.NOM_DU_TAUX[ville.taux_d_impot])
 	_ecrire_les_finances()
 	barre_haut.rendre_le_defaire_disponible(ReglesVille.peut_annuler(ville))
@@ -796,8 +849,9 @@ func rafraichir_l_interface() -> void:
 	_rafraichir_la_selection()
 
 
-## La deuxième ligne de la barre du haut : mécontentement, dépenses, tribut,
-## dette, et ce qui a frappé la ville le mois dernier.
+## La barre du haut. Sur la ligne principale : date, deniers, habitants, blé,
+## tribut et imprévus du mois. Dans les détails : objectif, révolte, famine,
+## émeute, travailleurs et dépenses.
 func _ecrire_les_finances() -> void:
 	var rapport := _dernier_rapport
 	var morceaux: Array[String] = []
@@ -828,10 +882,8 @@ func _ecrire_les_finances() -> void:
 	morceaux.append(depenses)
 
 	var mois := ReglesDepenses.mois_avant_le_tribut(ville.date)
-	if tribut_proche:
-		morceaux.append("Attention : tribut à Rome %s : %d" % ["ce mois-ci" if mois == 0 else "dans %d mois" % mois, ReglesDepenses.tribut_prevu(ville)])
-	else:
-		morceaux.append("Tribut dans %d mois" % mois)
+	var tribut := "Tribut à Rome %s : %d" % ["ce mois-ci" if mois == 0 else "dans %d mois" % mois, ReglesDepenses.tribut_prevu(ville)] \
+			if tribut_proche else "Tribut dans %d mois" % mois
 
 	# Les alertes passent en premier : la ligne est courte, la fin peut être coupée.
 	var imprevus_decrits: Array[String] = []
@@ -841,13 +893,17 @@ func _ecrire_les_finances() -> void:
 			alertes.append("Famine (%d mois)%s" % [ville.mois_de_famine, " : %d habitation(s) abandonnée(s)" % abandons if abandons > 0 else ""])
 
 		imprevus_decrits = _decrire_les_imprevus(rapport)
-		alertes.append_array(imprevus_decrits)
 
 		if not rapport["emeute"].is_empty():
 			alertes.append("ÉMEUTE : %s détruit(s)" % _noms(rapport["emeute"]))
 
-	var alerte: bool = ReglesScenario.objectif_en_alerte(ville) or revolte or tribut_proche or manque_de_bras \
-			or (not rapport.is_empty() and (rapport["famine"] or not rapport["emeute"].is_empty() or not imprevus_decrits.is_empty()))
+	var alerte: bool = ReglesScenario.objectif_en_alerte(ville) or revolte or manque_de_bras \
+			or (not rapport.is_empty() and (rapport["famine"] or not rapport["emeute"].is_empty()))
+
+	var principale: Array[String] = ["An %d, mois %d" % [ville.date.an, ville.date.mois],
+			"%d deniers" % ville.tresor, "%d hab." % habitants, "%d blé" % ville.ble, tribut]
+	principale.append_array(imprevus_decrits)
+	barre_haut.ecrire(" · ".join(principale), tribut_proche or not imprevus_decrits.is_empty())
 
 	alertes.append_array(morceaux)
 	barre_haut.ecrire_les_finances("  ·  ".join(alertes), alerte)

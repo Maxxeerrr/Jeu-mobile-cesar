@@ -13,7 +13,7 @@ extends RefCounted
 
 ## L'agrandissement de tout l'écran (voir plus haut). 3,0 = mise en page du
 ## téléphone ; une valeur plus petite laisse plus de place à la carte.
-const ECHELLE_INTERFACE: float = 3.0
+const ECHELLE_INTERFACE: float = 2.25
 
 ## La plus petite fenêtre permise sur PC, en pixels.
 const TAILLE_FENETRE_MINIMALE := Vector2i(1280, 720)

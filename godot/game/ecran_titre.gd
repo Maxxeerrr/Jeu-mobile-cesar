@@ -99,7 +99,7 @@ func placer(ecran: Vector2) -> void:
 func _au_toucher_nouvelle_partie() -> void:
 	if _a_une_partie and not _confirmation_armee:
 		_confirmation_armee = true
-		_bouton_nouvelle_partie.text = "Effacer la partie ? Toucher encore"
+		_bouton_nouvelle_partie.text = "Effacer la partie ? Cliquer encore"
 		return
 	nouvelle_partie_demandee.emit()
 
