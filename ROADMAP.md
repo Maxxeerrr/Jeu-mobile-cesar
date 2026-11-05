@@ -310,7 +310,11 @@ Les idées de `IDEES_MECANIQUES.md` restent **en réserve** jusqu'à la fin de P
 - [x] **P1 — Projet PC** *(2026-11-05)* : base 1920×1080, fenêtre 1280×720 redimensionnable, rendu `gl_compatibility`, `Affichage.ECHELLE_INTERFACE` (3,0), export Windows (`builds/jeu.exe`).
 - [x] **P2 — Souris et clavier** *(2026-11-05)* : un clic pose (aperçu qui suit le curseur), glisser le clic gauche trace routes et parcelles, clic droit annule, glisser au clic droit ou molette déplace la carte, molette = zoom au curseur, raccourcis clavier (`game/raccourcis.gd`). Plus de Valider / Annuler / Tracer.
 - [x] **P3 — Interface PC** *(2026-11-05)* : barre du haut sur une ligne (date, deniers, habitants, blé, tribut, imprévus) avec les détails au survol ou au clic de la date ; infobulles sur les bâtiments du menu et sur les cases de la carte ; fiche au clic droit ; échelle de l'écran 2,25 ; Aide et tutoriel réécrits pour la souris et le clavier.
-- [ ] P3 bis (préparer P4 : `STYLE.md`, prompts du banc d'essai, checkpoint 🔸 P4)
+- [x] **P3 bis — Préparer P4** *(2026-11-05)* : `STYLE.md` (modèle à compléter), section « Banc d'essai P4 » dans `PROMPTS_IMAGES.md`, fiche ci-dessous. Aucune image générée.
+
+### 🔸 P4 — Banc d'essai du style
+- Max génère les 8 images du banc d'essai (herbe, route, tente, maison, villa, temple, marché, ferme) avec l'outil de son choix (Scenario : voir `BRIEF_SCENARIO.md`), les compare côte à côte, puis remplit `STYLE.md`.
+- **Décision :**
 - **P4 et P6 en attente :** Max n'a pas d'abonnement Scenario (`BRIEF_SCENARIO.md`). On avance d'abord sur P1 à P3, puis P5 avec des formes simples.
 
 ---

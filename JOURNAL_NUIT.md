@@ -1,7 +1,7 @@
 # Journal de la nuit — pivot PC
 
 ## Synthèse (à remplir à la fin)
-- Phases terminées : P0, P1, P2, P3   - Bloquée : aucune
+- Phases terminées : P0, P1, P2, P3, P3 bis (la nuit est finie : P4 attend Max)   - Bloquée : aucune
 - Tests : 371 passent / 364 au départ (le brief annonçait 225, chiffre périmé ; +7 en P2, +4 en P3 : 375)
 - Commits : voir `git log` de la branche `pc`
 
@@ -42,3 +42,8 @@
 - Tests : 375 / 375 (nouveau `tests/test_infobulles.gd`).
 - Captures : `godot/captures_pc/p3_225_1920x1080/` et `godot/captures_pc/p3_225_1280x720/` (50 chacune) : barre sur une ligne, détails au survol de la date, infobulle du menu (route, temple), infobulle de la carte, fiche au clic droit, Aide.
 - Problèmes : aucun bloquant. Le panneau de construction n'a pas été redessiné : il montrait déjà nom et prix une fois la catégorie ouverte. P3 bis (préparer P4) n'est pas faite.
+
+## Phase P3 bis — Préparer P4
+- Fait : `STYLE.md` (modèle, champs `À DÉCIDER PAR MAX`), section « Banc d'essai P4 » dans `PROMPTS_IMAGES.md` (bloc commun + 8 prompts), fiche « 🔸 P4 » dans `ROADMAP.md` avec « Décision : » vide.
+- Tests : non relancés (documents seulement ; dernier passage : 375 / 375 en P3).
+- Aucune image générée. Règle 9 : P5 reste bloquée tant que la « Décision » de P4 est vide, sauf si Max déplace P5 avant P4.
