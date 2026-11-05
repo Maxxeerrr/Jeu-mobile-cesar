@@ -1,0 +1,4 @@
+# Images du banc d'essai : jamais dans git, sauf celles validées par Max (dossier valides/).
+*
+!.gitignore
+!valides/
