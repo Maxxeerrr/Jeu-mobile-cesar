@@ -47,8 +47,14 @@ const ZOOM_MAXIMUM: float = TAILLE_CASE_MAXIMALE / TAILLE_CASE
 ## certitude. C'est ce qui fixe le zoom de départ.
 const TAILLE_CASE_CONFORTABLE: float = 44.0
 
-## Au-delà de cette distance (points d'écran), on considère que le doigt a glissé.
+## Au-delà de cette distance (points d'écran), un clic devient un glissé.
 const GLISSEMENT_MINIMAL: float = 8.0
+
+## Un cran de molette (ou un appui sur +) multiplie le zoom par ce nombre.
+const ZOOM_PAR_CRAN: float = 1.18
+
+## Vitesse de la carte avec les flèches ou ZQSD, en points d'écran par seconde.
+const VITESSE_CLAVIER: float = 300.0
 
 ## Barre du haut : une seule ligne (date, deniers, boutons) qui prend la place
 ## de la carte. La ligne des détails (mécontentement, dépenses, tribut) se pose

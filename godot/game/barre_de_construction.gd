@@ -3,28 +3,23 @@ extends Control
 ## Le menu de construction, rangé par catégories
 ## (traduction de src/game/BarreDeConstruction.ts).
 ##
-## En bas : une rangée de catégories et le bouton Démolir. Toucher une
+## En bas : une rangée de catégories et le bouton Démolir. Cliquer une
 ## catégorie ouvre ses bâtiments juste au-dessus.
 ##
 ## Ce rangement n'est pas décoratif : avec dix-neuf bâtiments, une seule
-## rangée donnerait des boutons trop serrés pour un doigt.
+## rangée donnerait des boutons trop serrés.
 ##
-## Au-dessus, quand une case est visée : Valider et Annuler.
+## Il n'y a pas de bouton « Valider » : un clic sur la carte pose le bâtiment
+## en main ; pour les routes et les parcelles, glisser en trace plusieurs.
 ## Le bouton « Retour », qui défait la dernière action, est dans la barre du
 ## haut. Son nom est volontairement sans rapport avec « Démolir ».
 
 signal outil_change
-signal validation_demandee
-signal annulation_demandee
-## Le mode « Tracer » (pose en série) vient d'être allumé ou éteint.
-signal trace_change
 
 ## L'outil « démolir ». Sinon, l'outil est un bâtiment, ou "" (rien en main).
 const DEMOLIR: String = "demolir"
 const AUCUN_OUTIL: String = ""
 
-const HAUTEUR_BOUTON_ACTION: float = 30.0
-const LARGEUR_ACTION: float = 84.0
 const ECART: float = 2.0
 
 var _fond_categories: Panel
@@ -32,11 +27,6 @@ var _fond_batiments: Panel
 var _boutons_categorie: Dictionary = {}
 var _boutons_batiment: Dictionary = {}
 var _bouton_demolir: Bouton
-var bouton_valider: Bouton
-var bouton_annuler: Bouton
-var bouton_tracer: Bouton
-## Vrai quand un glissé de doigt trace plusieurs cases (routes, parcelles).
-var trace_actif: bool = false
 var _categorie_ouverte: String = ""
 var outil: String = AUCUN_OUTIL
 var _taille_ecran := Vector2(640, 360)
@@ -45,7 +35,7 @@ var _taille_ecran := Vector2(640, 360)
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	# Les fonds arrêtent le doigt : un toucher entre deux boutons ne vise pas
+	# Les fonds arrêtent la souris : un clic entre deux boutons ne vise pas
 	# la carte cachée dessous.
 	_fond_categories = Panel.new()
 	_fond_categories.add_theme_stylebox_override("panel", Affichage.boite(Affichage.COULEUR_FOND_BARRE))
@@ -71,17 +61,7 @@ func _init() -> void:
 	_bouton_demolir = Bouton.new("Démolir", func() -> void: _choisir(DEMOLIR))
 	add_child(_bouton_demolir)
 
-	bouton_valider = Bouton.new("Valider", func() -> void: validation_demandee.emit())
-	add_child(bouton_valider)
-	bouton_annuler = Bouton.new("Annuler", func() -> void: annulation_demandee.emit())
-	add_child(bouton_annuler)
-
-	bouton_tracer = Bouton.new("Tracer", _basculer_le_trace)
-	add_child(bouton_tracer)
-
-	montrer_les_actions(false)
 	_montrer_les_batiments()
-	_mettre_a_jour_le_trace()
 
 
 ## Hauteur occupée en bas de l'écran : une rangée, ou deux si une catégorie est ouverte.
@@ -116,37 +96,22 @@ func placer(taille_ecran: Vector2) -> void:
 		_fond_batiments.size = Vector2(largeur, hb)
 		_placer_une_rangee(batiments, largeur, hauteur - h - hb, hb)
 
-	var haut_actions := hauteur - hauteur_occupee() - HAUTEUR_BOUTON_ACTION - ECART * 2.0
-	bouton_annuler.deplacer(largeur - LARGEUR_ACTION - ECART, haut_actions, LARGEUR_ACTION, HAUTEUR_BOUTON_ACTION)
-	bouton_valider.deplacer(largeur - LARGEUR_ACTION * 2.0 - ECART * 2.0, haut_actions, LARGEUR_ACTION, HAUTEUR_BOUTON_ACTION)
-	bouton_tracer.deplacer(largeur - LARGEUR_ACTION * 3.0 - ECART * 3.0, haut_actions, LARGEUR_ACTION, HAUTEUR_BOUTON_ACTION)
+
+## Y a-t-il une catégorie ouverte ?
+func a_une_categorie_ouverte() -> bool:
+	return _categorie_ouverte != ""
 
 
-## Montre ou cache les boutons Valider et Annuler.
-func montrer_les_actions(visible_: bool) -> void:
-	bouton_valider.visible = visible_
-	bouton_annuler.visible = visible_
+## Repose le bâtiment (ou la pioche) qu'on avait en main.
+func reposer_l_outil() -> void:
+	if outil != AUCUN_OUTIL:
+		_choisir(outil)
 
 
-## Grise Valider quand l'action visée est impossible.
-func rendre_la_validation_disponible(disponible: bool) -> void:
-	bouton_valider.rendre_disponible(disponible)
-
-
-## Allume ou éteint le tracé : un glissé de doigt pose alors plusieurs cases.
-func _basculer_le_trace() -> void:
-	trace_actif = not trace_actif
-	_mettre_a_jour_le_trace()
-	trace_change.emit()
-
-
-## Le bouton « Tracer » n'existe que pour les bâtiments qui se posent en série ;
-## changer d'outil éteint le tracé.
-func _mettre_a_jour_le_trace() -> void:
-	bouton_tracer.visible = ReglesTrace.est_en_serie(outil)
-	if not bouton_tracer.visible:
-		trace_actif = false
-	bouton_tracer.marquer_choisi(trace_actif)
+## Referme la catégorie ouverte.
+func fermer_la_categorie() -> void:
+	if _categorie_ouverte != "":
+		_ouvrir_la_categorie(_categorie_ouverte)
 
 
 func _placer_une_rangee(boutons: Array, largeur_ecran: float, haut: float, hauteur_rangee: float) -> void:
@@ -157,7 +122,7 @@ func _placer_une_rangee(boutons: Array, largeur_ecran: float, haut: float, haute
 				hauteur_rangee - ECART * 2.0)
 
 
-## Ouvre une catégorie, ou la referme si on retouche la même.
+## Ouvre une catégorie, ou la referme si on reclique la même.
 func _ouvrir_la_categorie(categorie: String) -> void:
 	_categorie_ouverte = "" if _categorie_ouverte == categorie else categorie
 
@@ -172,7 +137,6 @@ func _ouvrir_la_categorie(categorie: String) -> void:
 	for cle in _boutons_categorie:
 		(_boutons_categorie[cle] as Bouton).marquer_choisi(cle == _categorie_ouverte)
 	_montrer_les_batiments()
-	_mettre_a_jour_le_trace()
 	placer(_taille_ecran)
 	outil_change.emit()
 
@@ -191,7 +155,6 @@ func _choisir(nouvel_outil: String) -> void:
 	_bouton_demolir.marquer_choisi(outil == DEMOLIR)
 	for cle in _boutons_batiment:
 		(_boutons_batiment[cle] as Bouton).marquer_choisi(cle == outil)
-	_mettre_a_jour_le_trace()
 	outil_change.emit()
 
 
@@ -204,14 +167,9 @@ func _montrer_les_batiments() -> void:
 		(_boutons_batiment[cle] as Bouton).visible = visibles.has(cle)
 
 
-## Les rectangles de la barre qui arrêtent le doigt (pour ne pas viser la carte dessous).
+## Les rectangles de la barre qui arrêtent la souris (pour ne pas viser la carte dessous).
 func zones_occupees() -> Array[Rect2]:
 	var zones: Array[Rect2] = [_fond_categories.get_global_rect()]
 	if _fond_batiments.visible:
 		zones.append(_fond_batiments.get_global_rect())
-	if bouton_valider.visible:
-		zones.append(bouton_valider.get_global_rect())
-		zones.append(bouton_annuler.get_global_rect())
-	if bouton_tracer.visible:
-		zones.append(bouton_tracer.get_global_rect())
 	return zones

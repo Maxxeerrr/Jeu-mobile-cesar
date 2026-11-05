@@ -1,12 +1,13 @@
 extends SceneTree
 ## Outil de contrôle (pas une partie du jeu) : lance le jeu, joue quelques
-## gestes au doigt comme un vrai joueur, et enregistre des captures d'écran.
+## gestes à la souris et au clavier comme un vrai joueur, et enregistre des
+## captures d'écran.
 ##
 ## Utilisation (depuis godot/, avec une fenêtre, pas en --headless) :
-##   Godot_v4.7.1-stable_win64_console.exe -s outils/capture.gd -- <dossier>
+##   Godot_v4.7.1-stable_win64_console.exe --resolution 1920x1080 -s outils/capture.gd -- <dossier>
 ##
-## Les doigts sont simulés par de vrais évènements tactiles : ils passent par
-## le même chemin que sur le téléphone (boutons, carte, glissé, pincement).
+## Les clics, la molette et les touches sont simulés par de vrais évènements :
+## ils passent par le même chemin que ceux du joueur (boutons, carte, raccourcis).
 
 var _scene: SceneJeu
 var _dossier: String
@@ -29,36 +30,53 @@ func _initialize() -> void:
 		func() -> void: _capturer("depart"),
 		func() -> void: _scene.ecran_titre.montrer(true, _scene.get_viewport().get_visible_rect().size),
 		func() -> void: _capturer("ecran_titre"),
-		func() -> void: _toucher_bouton(_scene.ecran_titre._bouton_nouvelle_partie),
+		func() -> void: _cliquer_bouton(_scene.ecran_titre._bouton_nouvelle_partie),
 		func() -> void: _capturer("ecran_titre_confirmation"),
-		func() -> void: _toucher_bouton(_scene.ecran_titre._bouton_continuer),
-		func() -> void: _toucher_bouton(_scene.barre._boutons_categorie["base"]),
+		func() -> void: _cliquer_bouton(_scene.ecran_titre._bouton_continuer),
+		# Une catégorie, une maison : l'aperçu suit le curseur, un clic pose.
+		func() -> void: _cliquer_bouton(_scene.barre._boutons_categorie["base"]),
 		func() -> void: _capturer("categorie_base"),
-		func() -> void: _toucher_bouton(_scene.barre._boutons_batiment["parcelle"]),
-		func() -> void: _toucher_case(Vector2i(20, 15)),
-		func() -> void: _capturer("apercu_parcelle"),
-		func() -> void: _toucher_bouton(_scene.barre.bouton_valider),
-		func() -> void: _toucher_case(Vector2i(20, 15)),
-		func() -> void: _capturer("apercu_refuse_case_occupee"),
-		func() -> void: _toucher_bouton(_scene.barre.bouton_annuler),
-		# Pose en série : parcelles en rectangle, puis routes en ligne.
-		func() -> void: _toucher_bouton(_scene.barre.bouton_tracer),
-		func() -> void: _glisser(_point_de_case(Vector2i(22, 16)), _point_de_case(Vector2i(25, 18))),
-		func() -> void: _capturer("trace_parcelles"),
-		func() -> void: _toucher_bouton(_scene.barre.bouton_valider),
+		func() -> void: _cliquer_bouton(_scene.barre._boutons_batiment["parcelle"]),
+		func() -> void: _survoler(_point_de_case(Vector2i(20, 15))),
+		func() -> void: _capturer("apercu_maison_vert_sous_le_curseur"),
+		func() -> void: _cliquer(_point_de_case(Vector2i(20, 15))),
+		func() -> void: _capturer("maison_posee_d_un_clic"),
+		# Un bâtiment qui ne se trace pas : le puits. Un clic pose, il reste en main.
+		func() -> void: _cliquer_bouton(_scene.barre._boutons_categorie["sante"]),
+		func() -> void: _cliquer_bouton(_scene.barre._boutons_batiment["puits"]),
+		func() -> void: _cliquer(_point_de_case(Vector2i(21, 15))),
+		func() -> void: _capturer("puits_pose_apercu_rouge_dessus"),
+		func() -> void: _cliquer(_point_de_case(Vector2i(21, 15))),
+		func() -> void: _capturer("case_occupee_refusee"),
+		func() -> void: _cliquer(_point_de_case(Vector2i(18, 15))),
+		func() -> void: _cliquer(_point_de_case(Vector2i(16, 15))),
+		func() -> void: _capturer("pose_en_serie_d_un_clic_chacun"),
+		func() -> void: _ctrl_z(),
+		func() -> void: _capturer("ctrl_z_defait_le_dernier"),
+		func() -> void: _cliquer_bouton(_scene.barre._boutons_categorie["base"]),
+		# Routes : on trace en glissant le clic gauche.
+		func() -> void: _cliquer_bouton(_scene.barre._boutons_batiment["route"]),
+		func() -> void: _appuyer(MOUSE_BUTTON_LEFT, _point_de_case(Vector2i(14, 17))),
+		func() -> void: _glisser_jusqu_a(MOUSE_BUTTON_LEFT, _point_de_case(Vector2i(14, 17)), _point_de_case(Vector2i(20, 18))),
+		func() -> void: _capturer("trace_route_en_cours"),
+		func() -> void: _relacher(MOUSE_BUTTON_LEFT, _point_de_case(Vector2i(20, 18))),
+		func() -> void: _capturer("trace_route_posee"),
+		# Parcelles : un rectangle, puis Retour (le bouton) défait tout le tracé.
+		func() -> void: _cliquer_bouton(_scene.barre._boutons_batiment["parcelle"]),
+		func() -> void: _glisser(MOUSE_BUTTON_LEFT, _point_de_case(Vector2i(15, 19)), _point_de_case(Vector2i(18, 21))),
 		func() -> void: _capturer("trace_parcelles_posees"),
-		func() -> void: _toucher_bouton(_scene.barre_haut._bouton_defaire),
+		func() -> void: _cliquer_bouton(_scene.barre_haut._bouton_defaire),
 		func() -> void: _capturer("trace_retour_defait_tout"),
-		func() -> void: _toucher_bouton(_scene.barre._boutons_batiment["route"]),
-		func() -> void: _glisser(_point_de_case(Vector2i(22, 16)), _point_de_case(Vector2i(28, 17))),
-		func() -> void: _capturer("trace_route"),
-		func() -> void: _toucher_bouton(_scene.barre.bouton_annuler),
-		func() -> void: _toucher_bouton(_scene.barre._boutons_categorie["base"]),
+		# Clic droit : on repose l'outil ; Échap : on referme la catégorie.
+		func() -> void: _cliquer(_point_de_case(Vector2i(18, 12)), MOUSE_BUTTON_RIGHT),
+		func() -> void: _capturer("clic_droit_repose_l_outil"),
+		func() -> void: _touche(KEY_ESCAPE),
+		func() -> void: _capturer("echap_ferme_la_categorie"),
 		func() -> void: _poser_une_ville(),
 		func() -> void: _capturer("ville"),
 		func() -> void: _montrer_les_jauges(),
 		func() -> void: _capturer("jauges_de_danger"),
-		func() -> void: _toucher_case(Vector2i(17, 16)),
+		func() -> void: _cliquer_case(Vector2i(17, 16)),
 		func() -> void: _capturer("fiche_maison"),
 		func() -> void: _mettre_le_feu(Vector2i(15, 18)),
 		func() -> void: _capturer("feu_sur_la_ferme"),
@@ -66,43 +84,65 @@ func _initialize() -> void:
 		func() -> void: _capturer("ruine_fumante"),
 		func() -> void: _inonder(Vector2i(15, 18)),
 		func() -> void: _capturer("ferme_inondee"),
-		func() -> void: _glisser(Vector2(320, 200), Vector2(200, 150)),
-		func() -> void: _capturer("apres_glisse"),
-		func() -> void: _pincer(Vector2(320, 200), 120.0, 40.0),
-		func() -> void: _capturer("apres_pincement"),
-		func() -> void: _toucher_bouton(_scene.barre_haut._bouton_aide),
+		# La caméra : glissé au clic droit, à la molette, zoom, flèches, ZQSD.
+		func() -> void: _glisser(MOUSE_BUTTON_RIGHT, Vector2(320, 200), Vector2(200, 150)),
+		func() -> void: _capturer("apres_glisse_clic_droit"),
+		func() -> void: _glisser(MOUSE_BUTTON_MIDDLE, Vector2(200, 150), Vector2(260, 200)),
+		func() -> void: _capturer("apres_glisse_clic_molette"),
+		func() -> void: _molette(Vector2(320, 200), true, 3),
+		func() -> void: _capturer("apres_molette_zoom_avant"),
+		func() -> void: _touche(KEY_NONE, KEY_MINUS),
+		func() -> void: _touche(KEY_NONE, KEY_MINUS),
+		func() -> void: _capturer("apres_touche_moins"),
+		func() -> void: _tenir(KEY_RIGHT, true),
+		func() -> void: _tenir(KEY_RIGHT, false),
+		func() -> void: _capturer("apres_fleche_droite"),
+		# La touche « S » d'un QWERTY est à la même place sur un AZERTY.
+		func() -> void: _tenir(KEY_S, true),
+		func() -> void: _tenir(KEY_S, false),
+		func() -> void: _capturer("apres_touche_s_vers_le_bas"),
+		# Le temps : Espace met en pause, 2 passe en ×2.
+		func() -> void: _touche(KEY_SPACE),
+		func() -> void: _capturer("pause_espace"),
+		func() -> void: _touche(KEY_2),
+		func() -> void: _capturer("vitesse_x2_touche_2"),
+		func() -> void: _touche(KEY_1),
+		# L'aide : elle se fait défiler à la molette, Échap la ferme.
+		func() -> void: _cliquer_bouton(_scene.barre_haut._bouton_aide),
 		func() -> void: _capturer("aide"),
-		func() -> void: _toucher_bouton(_scene.aide._bouton_nouvelle_partie),
+		func() -> void: _cliquer_bouton(_scene.aide._bouton_nouvelle_partie),
 		func() -> void: _capturer("aide_confirmation"),
-		func() -> void: _glisser(Vector2(300, 280), Vector2(300, 120)),
+		func() -> void: _molette(Vector2(300, 200), false, 4),
 		func() -> void: _capturer("aide_defilee"),
+		func() -> void: _touche(KEY_ESCAPE),
+		func() -> void: _capturer("aide_fermee_echap"),
 		func() -> void: _scene.fin_de_partie.cacher(),
 		func() -> void: _scene.aide.cacher(),
 		func() -> void: _etape_du_tuto("accueil"),
 		func() -> void: _capturer("tuto_accueil_reduit"),
-		func() -> void: _toucher(_scene.tutoriel.get_global_rect().get_center()),
+		func() -> void: _cliquer(_scene.tutoriel.get_global_rect().get_center()),
 		func() -> void: _capturer("tuto_accueil_ouvert"),
 		func() -> void: _etape_du_tuto("route"),
 		func() -> void: _capturer("tuto_route"),
 		func() -> void: _etape_du_tuto("conseils"),
-		func() -> void: _toucher_bouton(_scene.barre._boutons_categorie["base"]),
+		func() -> void: _cliquer_bouton(_scene.barre._boutons_categorie["base"]),
 		func() -> void: _capturer("tuto_menu_ouvert_texte_defilant"),
-		func() -> void: _toucher_bouton(_scene.tutoriel._bouton_replier),
+		func() -> void: _cliquer_bouton(_scene.tutoriel._bouton_replier),
 		func() -> void: _capturer("tuto_reduit"),
-		func() -> void: _toucher_bouton(_scene.barre._boutons_categorie["base"]),
-		func() -> void: _toucher(_scene.tutoriel.get_global_rect().get_center()),
+		func() -> void: _cliquer_bouton(_scene.barre._boutons_categorie["base"]),
+		func() -> void: _cliquer(_scene.tutoriel.get_global_rect().get_center()),
 		func() -> void: _etape_du_tuto("patience"),
 		func() -> void: _capturer("tuto_patience"),
-		func() -> void: _toucher_bouton(_scene.tutoriel._bouton_suivant),
+		func() -> void: _cliquer_bouton(_scene.tutoriel._bouton_suivant),
 		func() -> void: _capturer("tuto_apres_passer"),
-		func() -> void: _toucher_bouton(_scene.tutoriel._bouton_quitter),
+		func() -> void: _cliquer_bouton(_scene.tutoriel._bouton_quitter),
 		func() -> void: _capturer("tuto_quitte"),
-		func() -> void: _toucher(Vector2(150, 14)),
+		func() -> void: _cliquer(Vector2(150, 14)),
 		func() -> void: _capturer("details_en_haut"),
-		func() -> void: _toucher(Vector2(150, 14)),
+		func() -> void: _cliquer(Vector2(150, 14)),
 		func() -> void: _provoquer_la_fin(DonneesScenario.FIN_VICTOIRE, ""),
 		func() -> void: _capturer("ecran_victoire"),
-		func() -> void: _toucher_bouton(_scene.fin_de_partie._bouton_continuer),
+		func() -> void: _cliquer_bouton(_scene.fin_de_partie._bouton_continuer),
 		func() -> void: _capturer("partie_libre"),
 		func() -> void: _provoquer_la_fin(DonneesScenario.FIN_DEFAITE, DonneesScenario.RAISON_DETTE),
 		func() -> void: _capturer("ecran_defaite_dette"),
@@ -130,35 +170,120 @@ func _capturer(nom: String) -> void:
 	print("Capture : ", chemin)
 
 
-## Les évènements tactiles sont en pixels de la fenêtre ; l'interface est
-## en points (écran de base 640 × 360). On convertit.
+# ─── La souris ───
+
+## Les évènements de souris sont en pixels de la fenêtre ; l'interface est
+## en points (voir Affichage.ECHELLE_INTERFACE). On convertit.
 func _vers_fenetre(point: Vector2) -> Vector2:
 	return root.get_final_transform() * point
 
 
-func _doigt(index: int, point: Vector2, appuye: bool) -> void:
-	var toucher := InputEventScreenTouch.new()
-	toucher.index = index
-	toucher.position = _vers_fenetre(point)
-	toucher.pressed = appuye
-	Input.parse_input_event(toucher)
+## Les boutons de la souris enfoncés pendant un glissé (pour les mouvements).
+var _boutons_enfonces: int = 0
 
 
-func _deplacer_doigt(index: int, point: Vector2, ecart: Vector2) -> void:
-	var glisse := InputEventScreenDrag.new()
-	glisse.index = index
-	glisse.position = _vers_fenetre(point)
-	glisse.relative = ecart
-	Input.parse_input_event(glisse)
+func _bouton(bouton: MouseButton, point: Vector2, appuye: bool) -> void:
+	var masque := 1 << (bouton - 1)
+	_boutons_enfonces = (_boutons_enfonces | masque) if appuye else (_boutons_enfonces & ~masque)
+	var clic := InputEventMouseButton.new()
+	clic.button_index = bouton
+	clic.pressed = appuye
+	clic.position = _vers_fenetre(point)
+	clic.global_position = clic.position
+	clic.button_mask = _boutons_enfonces
+	Input.parse_input_event(clic)
 
 
-func _toucher(point: Vector2) -> void:
-	_doigt(0, point, true)
-	_doigt(0, point, false)
+func _bouger(point: Vector2, ecart: Vector2 = Vector2.ZERO) -> void:
+	var mouvement := InputEventMouseMotion.new()
+	mouvement.position = _vers_fenetre(point)
+	mouvement.global_position = mouvement.position
+	mouvement.relative = ecart
+	mouvement.button_mask = _boutons_enfonces
+	Input.parse_input_event(mouvement)
 
 
-func _toucher_bouton(bouton: Control) -> void:
-	_toucher(bouton.get_global_rect().get_center())
+func _survoler(point: Vector2) -> void:
+	_bouger(point)
+
+
+func _appuyer(bouton: MouseButton, point: Vector2) -> void:
+	_bouger(point)
+	_bouton(bouton, point, true)
+
+
+func _relacher(bouton: MouseButton, point: Vector2) -> void:
+	_bouger(point)
+	_bouton(bouton, point, false)
+
+
+## Bouge la souris, bouton tenu, d'un point à l'autre (sans relâcher).
+func _glisser_jusqu_a(_bouton_tenu: MouseButton, depart: Vector2, arrivee: Vector2) -> void:
+	for i in range(1, 11):
+		_bouger(depart.lerp(arrivee, i / 10.0), (arrivee - depart) / 10.0)
+
+
+## Appuie, glisse et relâche.
+func _glisser(bouton: MouseButton, depart: Vector2, arrivee: Vector2) -> void:
+	_appuyer(bouton, depart)
+	_glisser_jusqu_a(bouton, depart, arrivee)
+	_relacher(bouton, arrivee)
+
+
+func _cliquer(point: Vector2, bouton: MouseButton = MOUSE_BUTTON_LEFT) -> void:
+	_appuyer(bouton, point)
+	_bouton(bouton, point, false)
+
+
+func _cliquer_bouton(bouton: Control) -> void:
+	_cliquer(bouton.get_global_rect().get_center())
+
+
+## Clique le milieu d'une case de la carte.
+func _cliquer_case(case_visee: Vector2i) -> void:
+	_cliquer(_point_de_case(case_visee))
+
+
+## Des crans de molette, vers le haut (on se rapproche) ou vers le bas.
+func _molette(point: Vector2, vers_le_haut: bool, crans: int) -> void:
+	_bouger(point)
+	var bouton := MOUSE_BUTTON_WHEEL_UP if vers_le_haut else MOUSE_BUTTON_WHEEL_DOWN
+	for i in crans:
+		_bouton(bouton, point, true)
+		_bouton(bouton, point, false)
+
+
+## Le point de l'écran où se trouve le milieu d'une case.
+func _point_de_case(case_visee: Vector2i) -> Vector2:
+	return _scene.dessin.get_global_transform() * Affichage.centre_sol(case_visee.x, case_visee.y)
+
+
+# ─── Le clavier ───
+
+func _evenement_de_touche(physique: Key, ecrite: Key, appuye: bool, ctrl: bool = false) -> InputEventKey:
+	var touche := InputEventKey.new()
+	touche.physical_keycode = physique
+	touche.keycode = ecrite if ecrite != KEY_NONE else physique
+	touche.ctrl_pressed = ctrl
+	touche.pressed = appuye
+	return touche
+
+
+## Appuie et relâche une touche (repérée par sa place, ou par ce qui est écrit dessus).
+func _touche(physique: Key, ecrite: Key = KEY_NONE) -> void:
+	Input.parse_input_event(_evenement_de_touche(physique, ecrite, true))
+	Input.parse_input_event(_evenement_de_touche(physique, ecrite, false))
+
+
+## Enfonce ou relâche une touche qu'on tient (déplacement de la carte).
+func _tenir(physique: Key, appuye: bool) -> void:
+	Input.parse_input_event(_evenement_de_touche(physique, KEY_NONE, appuye))
+
+
+## Ctrl+Z (la touche marquée « Z », où qu'elle soit).
+func _ctrl_z() -> void:
+	Input.parse_input_event(_evenement_de_touche(KEY_NONE, KEY_Z, true, true))
+	Input.parse_input_event(_evenement_de_touche(KEY_NONE, KEY_Z, false, true))
 
 
 ## Des dangers qui montent : on règle la ville pour voir les trois jauges.
@@ -167,37 +292,6 @@ func _montrer_les_jauges() -> void:
 	_scene.ville.mois_de_famine = 2
 	_scene.ville.mois_de_dette = 4
 	_scene.rafraichir_l_interface()
-
-
-## Le point de l'écran où se trouve le milieu d'une case.
-func _point_de_case(case_visee: Vector2i) -> Vector2:
-	return _scene.dessin.get_global_transform() * Affichage.centre_sol(case_visee.x, case_visee.y)
-
-
-## Touche le milieu d'une case de la carte.
-func _toucher_case(case_visee: Vector2i) -> void:
-	_toucher(_scene.dessin.get_global_transform() * Affichage.centre_sol(case_visee.x, case_visee.y))
-
-
-func _glisser(depart: Vector2, arrivee: Vector2) -> void:
-	_doigt(0, depart, true)
-	for i in range(1, 11):
-		var point := depart.lerp(arrivee, i / 10.0)
-		_deplacer_doigt(0, point, (arrivee - depart) / 10.0)
-	_doigt(0, arrivee, false)
-
-
-## Deux doigts autour d'un centre, qui passent d'un écart à un autre.
-func _pincer(centre: Vector2, ecart_depart: float, ecart_arrivee: float) -> void:
-	var direction := Vector2(1, 0)
-	_doigt(0, centre - direction * ecart_depart / 2.0, true)
-	_doigt(1, centre + direction * ecart_depart / 2.0, true)
-	for i in range(1, 11):
-		var ecart := lerpf(ecart_depart, ecart_arrivee, i / 10.0)
-		_deplacer_doigt(0, centre - direction * ecart / 2.0, Vector2.ZERO)
-		_deplacer_doigt(1, centre + direction * ecart / 2.0, Vector2.ZERO)
-	_doigt(0, centre - direction * ecart_arrivee / 2.0, false)
-	_doigt(1, centre + direction * ecart_arrivee / 2.0, false)
 
 
 ## Une petite ville posée d'un coup (par la simulation, comme le joueur le
@@ -223,7 +317,7 @@ func _poser_une_ville() -> void:
 func _mettre_le_feu(case_visee: Vector2i) -> void:
 	ReglesCarte.lire_case(_scene.ville.carte, case_visee.x, case_visee.y).en_feu = true
 	_scene.dessin.rafraichir()
-	_toucher_case(case_visee)
+	_cliquer_case(case_visee)
 
 
 ## Un bâtiment brûle pour de bon : il disparaît et laisse une ruine fumante.

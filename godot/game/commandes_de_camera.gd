@@ -1,14 +1,13 @@
 class_name CommandesDeCamera
 extends RefCounted
-## Déplacement et zoom de la carte, au doigt et à la souris
-## (traduction de src/game/CommandesDeCamera.ts).
+## Déplacement et zoom de la carte, à la souris et au clavier.
 ##
 ## Elle ne touche qu'à la position et à l'échelle du calque « monde » : elle
 ## ne lit ni ne modifie l'état du jeu.
 ##
-## - un doigt (ou le bouton de la souris) qui glisse → on déplace la carte ;
-## - deux doigts qui s'écartent → on zoome, autour du point entre les doigts ;
-## - la molette → on zoome, autour du curseur.
+## - glisser avec le clic droit ou le clic molette → on déplace la carte ;
+## - la molette → on zoome, autour du curseur ;
+## - les flèches / ZQSD → on déplace la carte ; + et - → on zoome au milieu.
 ##
 ## La carte ne peut jamais sortir de l'écran : après chaque geste, la vue est
 ## ramenée dans les limites de la carte, et la carte est recentrée dans le sens
@@ -25,10 +24,10 @@ var _zoom_minimal: float = 0.1
 ## Le point du monde affiché dans le coin haut-gauche de la zone.
 var _defilement := Vector2.ZERO
 
-## Les doigts posés : numéro du doigt → position à l'écran.
-var _doigts: Dictionary = {}
+## Le glissé en cours (clic droit ou molette enfoncé).
+var _glisse_en_cours := false
 var _depart := Vector2.ZERO
-var _ecart_entre_les_doigts: float = 0.0
+var _derniere_position := Vector2.ZERO
 var _a_glisse := false
 
 
@@ -55,11 +54,16 @@ func est_dans_la_zone(point: Vector2) -> bool:
 	return _zone.has_point(point)
 
 
-## Vue de départ : assez zoomée pour qu'une case se touche au doigt.
+## Le zoom actuel (1,0 = une case fait TAILLE_CASE points).
+func zoom() -> float:
+	return _zoom
+
+
+## Vue de départ : assez zoomée pour qu'une case se vise sans peine.
 ##
-## On ne part pas sur la carte entière : sur un écran de téléphone en
-## paysage, elle tiendrait avec des cases trop petites pour être visées, et
-## le glissé n'aurait aucun effet puisque tout serait déjà visible.
+## On ne part pas sur la carte entière : elle tiendrait avec des cases trop
+## petites pour être visées, et le glissé n'aurait aucun effet puisque tout
+## serait déjà visible.
 func cadrer_au_depart() -> void:
 	_recalculer_le_zoom_minimal()
 	_zoom = clampf(Affichage.TAILLE_CASE_CONFORTABLE / Affichage.TAILLE_CASE, _zoom_minimal, Affichage.ZOOM_MAXIMUM)
@@ -90,6 +94,11 @@ func _recalculer_le_zoom_minimal() -> void:
 	_zoom_minimal = maxf(_zoom_minimal, 0.05)
 
 
+## La partie du monde visible à l'écran.
+func vue_du_monde() -> Rect2:
+	return Rect2(_defilement, _zone.size / _zoom)
+
+
 ## Empêche la carte de sortir de l'écran.
 ##
 ## Dans le sens où la carte est plus petite que la vue, on la centre ;
@@ -112,88 +121,76 @@ func _appliquer() -> void:
 	_monde.position = _zone.position - _defilement * _zoom
 
 
-# ─── Les gestes ───
+# ─── Le glissé (clic droit ou clic molette) ───
 
-## Y a-t-il un doigt posé sur la carte ?
-func a_des_doigts() -> bool:
-	return not _doigts.is_empty()
-
-
-## Un doigt se pose.
-func au_toucher(doigt: int, position: Vector2) -> void:
-	if _doigts.is_empty():
-		_a_glisse = false
-		_depart = position
-	_doigts[doigt] = position
-	_ecart_entre_les_doigts = 0.0
+## Un glissé est-il en cours ?
+func glisse_en_cours() -> bool:
+	return _glisse_en_cours
 
 
-## Un doigt bouge.
-func au_deplacement(doigt: int, position: Vector2) -> void:
-	if not _doigts.has(doigt):
+## Le bouton qui déplace la carte vient d'être enfoncé.
+func commencer_le_glisse(position: Vector2) -> void:
+	_glisse_en_cours = true
+	_a_glisse = false
+	_depart = position
+	_derniere_position = position
+
+
+## La souris bouge pendant le glissé.
+func suivre_le_glisse(position: Vector2) -> void:
+	if not _glisse_en_cours:
 		return
-
-	var avant: Vector2 = _doigts[doigt]
-	_doigts[doigt] = position
-
-	if _doigts.size() >= 2:
-		_pincer()
-		return
+	var avant := _derniere_position
+	_derniere_position = position
 
 	if not _a_glisse and position.distance_to(_depart) < Affichage.GLISSEMENT_MINIMAL:
 		return
-
+	if not _a_glisse:
+		# On rattrape le petit bout parcouru avant de dépasser le seuil.
+		avant = _depart
 	_a_glisse = true
+	deplacer_de(position - avant)
 
-	# On divise par le zoom : un doigt qui parcourt 10 points d'écran doit
-	# parcourir 10 points d'écran sur la carte, pas 10 unités du monde.
-	_defilement -= (position - avant) / _zoom
+
+## Le bouton est relâché. Renvoie true si c'était un simple clic (la souris
+## n'a presque pas bougé) : c'est alors une demande d'annulation, pas un glissé.
+func finir_le_glisse() -> bool:
+	if not _glisse_en_cours:
+		return false
+	_glisse_en_cours = false
+	return not _a_glisse
+
+
+## Fait glisser la carte comme si on la tirait de ce déplacement (en points
+## d'écran) : on divise par le zoom, pour qu'un geste de 10 points à l'écran
+## fasse parcourir 10 points d'écran à la carte, pas 10 unités du monde.
+func deplacer_de(deplacement_ecran: Vector2) -> void:
+	_defilement -= deplacement_ecran / _zoom
 	_ramener_la_vue_dans_la_carte()
 
 
-## Un doigt se lève. Renvoie true si c'était un toucher bref (le dernier
-## doigt, sans avoir glissé ni pincé) : c'est alors une case qu'on vise.
-func au_relachement(doigt: int) -> bool:
-	if not _doigts.has(doigt):
-		return false
-
-	_doigts.erase(doigt)
-	_ecart_entre_les_doigts = 0.0
-
-	return _doigts.is_empty() and not _a_glisse
-
+# ─── Le zoom ───
 
 ## La molette : vers le haut, on se rapproche.
 func a_la_molette(vers_le_haut: bool, position: Vector2) -> void:
-	_zoomer_autour_de(_zoom * (1.18 if vers_le_haut else 0.85), position)
+	zoomer_autour_de(_zoom * (Affichage.ZOOM_PAR_CRAN if vers_le_haut else 1.0 / Affichage.ZOOM_PAR_CRAN), position)
 
 
-func _pincer() -> void:
-	_a_glisse = true
-
-	var positions: Array = _doigts.values()
-	var premier: Vector2 = positions[0]
-	var second: Vector2 = positions[1]
-	var ecart := premier.distance_to(second)
-
-	if _ecart_entre_les_doigts == 0.0:
-		_ecart_entre_les_doigts = ecart
-		return
-
-	_zoomer_autour_de(_zoom * (ecart / _ecart_entre_les_doigts), (premier + second) / 2.0)
-	_ecart_entre_les_doigts = ecart
+## Les touches + et - : on zoome autour du milieu de la carte à l'écran.
+func zoomer_au_milieu(vers_l_avant: bool) -> void:
+	a_la_molette(vers_l_avant, _zone.get_center())
 
 
-## Change le zoom en gardant sous le doigt le point de la carte qui s'y
+## Change le zoom en gardant sous le curseur le point de la carte qui s'y
 ## trouvait déjà : sans cela, la carte fuit dès qu'on zoome.
-func _zoomer_autour_de(zoom_voulu: float, point_ecran: Vector2) -> void:
-	var zoom := clampf(zoom_voulu, _zoom_minimal, Affichage.ZOOM_MAXIMUM)
+func zoomer_autour_de(zoom_voulu: float, point_ecran: Vector2) -> void:
+	var nouveau_zoom := clampf(zoom_voulu, _zoom_minimal, Affichage.ZOOM_MAXIMUM)
 
-	if is_equal_approx(zoom, _zoom):
+	if is_equal_approx(nouveau_zoom, _zoom):
 		return
 
 	var avant := ecran_vers_monde(point_ecran)
-	_zoom = zoom
+	_zoom = nouveau_zoom
 	var apres := ecran_vers_monde(point_ecran)
 
 	_defilement += avant - apres

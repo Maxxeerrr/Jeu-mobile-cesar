@@ -1,8 +1,8 @@
 class_name SceneJeu
 extends Node2D
 ## La scène principale (traduction de src/game/SceneJeu.ts) : elle affiche la
-## carte, fait tourner le temps, laisse construire au doigt et explique ce
-## qu'on touche.
+## carte, fait tourner le temps, laisse construire à la souris et explique ce
+## qu'on clique.
 ##
 ## Elle ne contient aucune règle de jeu : elle demande à la simulation ce qui
 ## est possible, et se contente de montrer sa réponse.
@@ -13,9 +13,6 @@ extends Node2D
 static var sauvegarde_active: bool = true
 ## L'écran titre ne s'affiche qu'au lancement de l'appli, pas après « Nouvelle partie ».
 static var titre_deja_montre: bool = false
-
-## Le numéro de « doigt » donné à la souris (les vrais doigts vont de 0 à 9).
-const DOIGT_SOURIS: int = 100
 
 var ville: Ville
 var dessin: DessinDeLaCarte
@@ -38,12 +35,21 @@ var _vitesse: String = "x1"
 ## Ce qui s'est passé le mois dernier, pour l'expliquer au joueur (ou {}).
 var _dernier_rapport: Dictionary = {}
 
-## Pose en série (S12.4) : le doigt qui trace, d'où il est parti, et les cases tracées.
-var _trace_doigt: int = -1
+## Pose en série (S12.4) : un tracé est-il en cours, d'où il est parti, et les cases tracées.
+var _trace_en_cours := false
 var _trace_depart := Vector2i(-1, -1)
 var _trace_arrivee := Vector2i(-1, -1)
-var _trace_position := Vector2.ZERO
 var _serie: Array[Vector2i] = []
+## Le clic gauche en cours sur la carte : où il a commencé, et s'il a glissé.
+var _gauche_enfonce := false
+var _gauche_depart := Vector2.ZERO
+var _gauche_a_glisse := false
+## Le bouton qui fait glisser la carte (clic droit ou clic molette).
+var _bouton_de_camera: int = MOUSE_BUTTON_NONE
+## La dernière position connue du curseur (pour l'aperçu quand la carte bouge).
+var _position_souris := Vector2.ZERO
+## La vitesse à remettre quand on relance le temps avec Espace.
+var _vitesse_avant_la_pause: String = "x1"
 ## Le hasard de la partie. (Les outils de contrôle peuvent le remplacer.)
 var hasard: Callable = Hasard.du_jeu()
 
@@ -57,6 +63,7 @@ func _ready() -> void:
 	# Tout l'écran (interface et carte) est agrandi d'un seul coup.
 	get_window().content_scale_factor = Affichage.ECHELLE_INTERFACE
 	get_window().min_size = Affichage.TAILLE_FENETRE_MINIMALE
+	Raccourcis.installer()
 	# On reprend la partie sauvegardée, ou on en commence une neuve.
 	var partie_neuve := false
 	if sauvegarde_active:
@@ -105,9 +112,6 @@ func _ready() -> void:
 		# se replier pour ne pas passer dessous.
 		ranger()
 	)
-	barre.trace_change.connect(abandonner_l_apercu)
-	barre.validation_demandee.connect(valider)
-	barre.annulation_demandee.connect(abandonner_l_apercu)
 	interface.add_child(barre)
 
 	aide = Aide.new()
@@ -168,73 +172,199 @@ func _ready() -> void:
 		ecran_titre.montrer(not partie_neuve, get_viewport().get_visible_rect().size)
 
 
-# ─── Le doigt et la souris ───
+# ─── La souris et le clavier ───
+#
+# Les appuis arrivent par _unhandled_input : un clic sur un bouton de
+# l'interface ne touche donc jamais la carte. Les relâchements et les
+# mouvements arrivent par _input, avant l'interface : un tracé ou un glissé
+# qui finit au-dessus d'une barre se termine quand même.
 
 func _unhandled_input(evenement: InputEvent) -> void:
-	# Godot transforme aussi chaque toucher en clic de souris « imité » pour
-	# les boutons : on l'ignore ici, sinon chaque geste compterait deux fois.
+	# Godot peut imiter un clic de souris à partir d'un toucher d'écran : on
+	# l'ignore, sinon un même geste compterait deux fois.
 	if evenement.device == InputEvent.DEVICE_ID_EMULATION:
 		return
 
-	if evenement is InputEventScreenTouch:
-		var toucher := evenement as InputEventScreenTouch
-		_doigt(toucher.index, toucher.pressed, toucher.position)
-	elif evenement is InputEventScreenDrag:
-		var glisse := evenement as InputEventScreenDrag
-		_deplacer_un_doigt(glisse.index, glisse.position)
+	if evenement is InputEventKey:
+		_touche_du_clavier(evenement as InputEventKey)
 	elif evenement is InputEventMouseButton:
 		var clic := evenement as InputEventMouseButton
-		if clic.button_index == MOUSE_BUTTON_LEFT:
-			_doigt(DOIGT_SOURIS, clic.pressed, clic.position)
-		elif clic.pressed and clic.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-			commandes.a_la_molette(clic.button_index == MOUSE_BUTTON_WHEEL_UP, clic.position)
-	elif evenement is InputEventMouseMotion:
-		_deplacer_un_doigt(DOIGT_SOURIS, (evenement as InputEventMouseMotion).position)
-
-
-func _doigt(doigt: int, appuye: bool, position_ecran: Vector2) -> void:
-	if appuye:
-		# Un doigt posé sur une barre ou la fiche ne touche pas la carte.
-		if not _est_sur_la_carte(position_ecran):
+		if not clic.pressed:
 			return
+		match clic.button_index:
+			MOUSE_BUTTON_LEFT:
+				_appui_gauche(clic.position)
+			MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE:
+				_bouton_de_camera = clic.button_index
+				commandes.commencer_le_glisse(clic.position)
+			MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
+				commandes.a_la_molette(clic.button_index == MOUSE_BUTTON_WHEEL_UP, clic.position)
+				_survoler(clic.position)
 
-		# Mode « Tracer » : un seul doigt qui glisse trace des cases au lieu de
-		# bouger la carte. Un second doigt rend la main à la caméra (pincement).
-		if barre.trace_actif and ReglesTrace.est_en_serie(barre.outil):
-			if _trace_doigt == -1 and not commandes.a_des_doigts():
-				_commencer_le_trace(doigt, position_ecran)
-				return
-			if _trace_doigt != -1:
-				var premier := _trace_doigt
-				abandonner_l_apercu()
-				commandes.au_toucher(premier, _trace_position)
 
-		commandes.au_toucher(doigt, position_ecran)
+func _input(evenement: InputEvent) -> void:
+	if evenement.device == InputEvent.DEVICE_ID_EMULATION:
 		return
 
-	if doigt == _trace_doigt:
-		_suivre_le_trace(position_ecran)
-		_trace_doigt = -1
+	if evenement is InputEventMouseMotion:
+		_souris_bouge((evenement as InputEventMouseMotion).position)
+	elif evenement is InputEventMouseButton and not (evenement as InputEventMouseButton).pressed:
+		var clic := evenement as InputEventMouseButton
+		if clic.button_index == MOUSE_BUTTON_LEFT:
+			_relache_gauche(clic.position)
+		elif clic.button_index == _bouton_de_camera and commandes.glisse_en_cours():
+			# Un clic droit bref (sans glisser) annule ; un glissé a déplacé la carte.
+			var simple_clic := commandes.finir_le_glisse()
+			if simple_clic and clic.button_index == MOUSE_BUTTON_RIGHT:
+				annuler()
+
+
+## Les flèches (ou ZQSD) déplacent la carte tant qu'on les tient.
+func _process(delta: float) -> void:
+	if commandes == null or _un_ecran_couvre_le_jeu():
+		return
+	# Ctrl+Z est un raccourci : la touche Z ne doit pas en plus bouger la carte.
+	if Input.is_key_pressed(KEY_CTRL):
+		return
+	var direction := Input.get_vector(Raccourcis.GAUCHE, Raccourcis.DROITE, Raccourcis.HAUT, Raccourcis.BAS)
+	if direction != Vector2.ZERO:
+		# On tire la carte dans l'autre sens : la vue part vers la flèche.
+		commandes.deplacer_de(-direction * Affichage.VITESSE_CLAVIER * delta)
+		_survoler(_position_souris)
+
+
+## Un écran plein (titre, aide, fin de partie) est-il ouvert par-dessus le jeu ?
+func _un_ecran_couvre_le_jeu() -> bool:
+	return ecran_titre.visible or aide.visible or fin_de_partie.visible
+
+
+func _touche_du_clavier(touche: InputEventKey) -> void:
+	if touche.is_action_pressed(Raccourcis.PLEIN_ECRAN):
+		_basculer_le_plein_ecran()
+		return
+	if ecran_titre.visible or fin_de_partie.visible:
+		return
+	if touche.is_action_pressed(Raccourcis.ANNULER):
+		if aide.visible:
+			aide.cacher()
+		else:
+			annuler()
+		return
+	if aide.visible:
 		return
 
-	# Un doigt se lève : si c'était un toucher bref sur la carte, on vise la
-	# case touchée. Si le doigt a glissé, c'était la caméra, on ne fait rien.
-	if commandes.au_relachement(doigt) and _est_sur_la_carte(position_ecran):
-		toucher_la_carte(position_ecran)
+	if touche.is_action_pressed(Raccourcis.PAUSE):
+		_basculer_la_pause()
+	elif touche.is_action_pressed(Raccourcis.VITESSE_1):
+		changer_la_vitesse("x1")
+	elif touche.is_action_pressed(Raccourcis.VITESSE_2):
+		changer_la_vitesse("x2")
+	elif touche.is_action_pressed(Raccourcis.RETOUR):
+		if ReglesVille.peut_annuler(ville):
+			defaire()
+	elif touche.is_action_pressed(Raccourcis.ZOOM_PLUS, true):
+		commandes.zoomer_au_milieu(true)
+		_survoler(_position_souris)
+	elif touche.is_action_pressed(Raccourcis.ZOOM_MOINS, true):
+		commandes.zoomer_au_milieu(false)
+		_survoler(_position_souris)
 
 
-func _deplacer_un_doigt(doigt: int, position_ecran: Vector2) -> void:
-	if doigt == _trace_doigt:
-		_suivre_le_trace(position_ecran)
+## Espace : arrête le temps, ou le relance à la vitesse d'avant.
+func _basculer_la_pause() -> void:
+	if _vitesse == "pause":
+		changer_la_vitesse(_vitesse_avant_la_pause)
 	else:
-		commandes.au_deplacement(doigt, position_ecran)
+		_vitesse_avant_la_pause = _vitesse
+		changer_la_vitesse("pause")
+
+
+func _basculer_le_plein_ecran() -> void:
+	var fenetre := get_window()
+	fenetre.mode = Window.MODE_WINDOWED if fenetre.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+
+
+## Clic droit bref ou Échap : on recule d'un pas (tracé en cours, bâtiment en
+## main, fiche ouverte, catégorie ouverte, dans cet ordre).
+func annuler() -> void:
+	if _trace_en_cours:
+		_gauche_enfonce = false
+		abandonner_l_apercu()
+	elif barre.outil != BarreDeConstruction.AUCUN_OUTIL:
+		barre.reposer_l_outil()
+	elif fiche.visible:
+		fiche.cacher()
+		_rafraichir_la_selection()
+	elif barre.a_une_categorie_ouverte():
+		barre.fermer_la_categorie()
+
+
+func _appui_gauche(position_ecran: Vector2) -> void:
+	# Un clic sur une barre ou la fiche ne touche pas la carte.
+	if not _est_sur_la_carte(position_ecran):
+		return
+	_gauche_enfonce = true
+	_gauche_a_glisse = false
+	_gauche_depart = position_ecran
+	# Routes et parcelles : le glissé trace une ligne ou un rectangle.
+	if ReglesTrace.est_en_serie(barre.outil):
+		_commencer_le_trace(position_ecran)
+
+
+func _souris_bouge(position_ecran: Vector2) -> void:
+	_position_souris = position_ecran
+	if commandes.glisse_en_cours():
+		commandes.suivre_le_glisse(position_ecran)
+		return
+	if _trace_en_cours:
+		_suivre_le_trace(position_ecran)
+		return
+	if _gauche_enfonce and position_ecran.distance_to(_gauche_depart) >= Affichage.GLISSEMENT_MINIMAL:
+		_gauche_a_glisse = true
+	_survoler(position_ecran)
+
+
+func _relache_gauche(position_ecran: Vector2) -> void:
+	if not _gauche_enfonce:
+		return
+	_gauche_enfonce = false
+
+	if _trace_en_cours:
+		_suivre_le_trace(position_ecran)
+		_trace_en_cours = false
+		valider()
+		_survoler(position_ecran)
+		return
+
+	# Un clic qui a glissé n'est pas un clic : on ne pose rien.
+	if _gauche_a_glisse or not _est_sur_la_carte(position_ecran):
+		return
+	cliquer_la_carte(position_ecran)
+
+
+## Avec un bâtiment en main, l'aperçu (vert ou rouge) suit le curseur.
+## Le survol ne fait qu'informer : rien n'est construit sans clic.
+func _survoler(position_ecran: Vector2) -> void:
+	if barre == null or barre.outil == BarreDeConstruction.AUCUN_OUTIL or _trace_en_cours:
+		return
+	if not _est_sur_la_carte(position_ecran):
+		if dessin.case_visee.x >= 0:
+			abandonner_l_apercu()
+		return
+	var case_survolee := Affichage.case_sous(commandes.ecran_vers_monde(position_ecran))
+	if not ReglesCarte.est_dans_la_carte(ville.carte, case_survolee.x, case_survolee.y):
+		if dessin.case_visee.x >= 0:
+			abandonner_l_apercu()
+		return
+	if case_survolee != dessin.case_visee:
+		viser(case_survolee.x, case_survolee.y)
 
 
 ## Le point de l'écran tombe-t-il sur la carte, et pas sur l'interface ?
 func _est_sur_la_carte(position_ecran: Vector2) -> bool:
 	if not commandes.est_dans_la_zone(position_ecran):
 		return false
-	if aide.visible or fin_de_partie.visible or ecran_titre.visible:
+	if _un_ecran_couvre_le_jeu():
 		return false
 	if barre_haut.get_global_rect().has_point(position_ecran):
 		return false
@@ -248,13 +378,13 @@ func _est_sur_la_carte(position_ecran: Vector2) -> bool:
 	return true
 
 
-## Un toucher bref sur la carte, à cet endroit de l'écran.
-func toucher_la_carte(position_ecran: Vector2) -> void:
-	var case_touchee := Affichage.case_sous(commandes.ecran_vers_monde(position_ecran))
-	var x := case_touchee.x
-	var y := case_touchee.y
+## Un clic sur la carte, à cet endroit de l'écran.
+func cliquer_la_carte(position_ecran: Vector2) -> void:
+	var case_cliquee := Affichage.case_sous(commandes.ecran_vers_monde(position_ecran))
+	var x := case_cliquee.x
+	var y := case_cliquee.y
 
-	# Sans outil en main, toucher la carte ouvre la fiche d'info.
+	# Sans outil en main, cliquer la carte ouvre la fiche d'info.
 	if barre.outil == BarreDeConstruction.AUCUN_OUTIL:
 		abandonner_l_apercu()
 		fiche.montrer(x, y)
@@ -264,28 +394,31 @@ func toucher_la_carte(position_ecran: Vector2) -> void:
 	if not ReglesCarte.est_dans_la_carte(ville.carte, x, y):
 		return
 
+	# Un clic pose (ou démolit) tout de suite ; le bâtiment reste en main pour
+	# en poser un autre, et l'aperçu reprend sous le curseur.
+	viser(x, y)
+	valider()
 	viser(x, y)
 
 
 # ─── Construire en série ───
 
-func _commencer_le_trace(doigt: int, position_ecran: Vector2) -> void:
+func _commencer_le_trace(position_ecran: Vector2) -> void:
 	fiche.cacher()
-	_trace_doigt = doigt
-	_trace_depart = _case_du_doigt(position_ecran)
+	_trace_en_cours = true
+	_trace_depart = _case_du_curseur(position_ecran)
 	_trace_arrivee = Vector2i(-1, -1)
 	_suivre_le_trace(position_ecran)
 
 
-## La case sous le doigt, ramenée dans la carte (on peut déborder du doigt).
-func _case_du_doigt(position_ecran: Vector2) -> Vector2i:
+## La case sous le curseur, ramenée dans la carte (on peut déborder en glissant).
+func _case_du_curseur(position_ecran: Vector2) -> Vector2i:
 	var c := Affichage.case_sous(commandes.ecran_vers_monde(position_ecran))
 	return Vector2i(clampi(c.x, 0, ville.carte.largeur - 1), clampi(c.y, 0, ville.carte.hauteur - 1))
 
 
 func _suivre_le_trace(position_ecran: Vector2) -> void:
-	_trace_position = position_ecran
-	var arrivee := _case_du_doigt(position_ecran)
+	var arrivee := _case_du_curseur(position_ecran)
 	if arrivee == _trace_arrivee:
 		return
 	_trace_arrivee = arrivee
@@ -310,20 +443,17 @@ func _actualiser_l_apercu_de_la_serie() -> void:
 	if posables.is_empty():
 		_raison_apercu.text = ReglesVille.peut_construire(ville, outil, _serie[0].x, _serie[0].y).message
 	else:
-		_raison_apercu.text = "Construire %d case%s : %d deniers ?%s" % [
+		_raison_apercu.text = "Relâchez pour construire %d case%s : %d deniers%s" % [
 			posables.size(), "" if posables.size() == 1 else "s",
 			posables.size() * ReglesVille.cout_de(outil),
 			"" if refusees.is_empty() else " (%d ignorée%s)" % [refusees.size(), "" if refusees.size() == 1 else "s"]]
 	_raison_apercu.visible = true
 	_placer_la_raison()
 
-	barre.montrer_les_actions(true)
-	barre.rendre_la_validation_disponible(not posables.is_empty())
-
 
 # ─── Construire ───
 
-## Montre l'aperçu vert ou rouge sur la case touchée.
+## Montre l'aperçu vert ou rouge sur la case visée.
 func viser(x: int, y: int) -> void:
 	var outil := barre.outil
 
@@ -338,14 +468,12 @@ func viser(x: int, y: int) -> void:
 	dessin.rafraichir_les_marques()
 
 	if verdict.ok:
-		_raison_apercu.text = "Démolir ici ?" if outil == BarreDeConstruction.DEMOLIR else "Construire ici ?"
+		_raison_apercu.text = "Clic : démolir" if outil == BarreDeConstruction.DEMOLIR \
+				else "Clic : construire (%d deniers)" % ReglesVille.cout_de(outil)
 	else:
 		_raison_apercu.text = verdict.message
 	_raison_apercu.visible = true
 	_placer_la_raison()
-
-	barre.montrer_les_actions(true)
-	barre.rendre_la_validation_disponible(verdict.ok)
 
 
 ## Le joueur confirme : on construit ou on démolit pour de bon.
@@ -394,14 +522,13 @@ func defaire() -> void:
 
 
 func abandonner_l_apercu() -> void:
-	_trace_doigt = -1
+	_trace_en_cours = false
 	_serie.clear()
 	dessin.serie_posable = []
 	dessin.serie_refusee = []
 	dessin.case_visee = Vector2i(-1, -1)
 	dessin.rafraichir_les_marques()
 	_raison_apercu.visible = false
-	barre.montrer_les_actions(false)
 
 
 # ─── L'écran titre ───

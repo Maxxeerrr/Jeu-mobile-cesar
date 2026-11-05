@@ -308,7 +308,8 @@ Les idées de `IDEES_MECANIQUES.md` restent **en réserve** jusqu'à la fin de P
 
 - [x] **P0 — Cadrage** *(2026-11-05)* : branche `pc`, étiquette `mobile-final`, `CLAUDE.md`, `README.md`, `REPRISE.md`, `ROADMAP.md`, `JOURNAL_NUIT.md`.
 - [x] **P1 — Projet PC** *(2026-11-05)* : base 1920×1080, fenêtre 1280×720 redimensionnable, rendu `gl_compatibility`, `Affichage.ECHELLE_INTERFACE` (3,0), export Windows (`builds/jeu.exe`).
-- [ ] P2 · [ ] P3
+- [x] **P2 — Souris et clavier** *(2026-11-05)* : un clic pose (aperçu qui suit le curseur), glisser le clic gauche trace routes et parcelles, clic droit annule, glisser au clic droit ou molette déplace la carte, molette = zoom au curseur, raccourcis clavier (`game/raccourcis.gd`). Plus de Valider / Annuler / Tracer.
+- [ ] P3
 - **P4 et P6 en attente :** Max n'a pas d'abonnement Scenario (`BRIEF_SCENARIO.md`). On avance d'abord sur P1 à P3, puis P5 avec des formes simples.
 
 ---
