@@ -159,3 +159,14 @@ Max a eu raison : le plan interdisait de conclure avant T+6 h 30 sauf blocage ; 
   8. le décalage rognait en silence le bas du sprite → recadrage avec marge, puis recalage exact du pied.
   9. division entière sans `@warning_ignore` dans `capture_catalogue.gd`.
 - **Tests : 403 passent** (392 + 11). Captures `cat2_1920x1080`, `rev_1920x1080` : sprites de même largeur sur leur case, flammes sur le bâtiment.
+
+## « Glow up » demandé par Max (nuit du 6 au 7 nov.) — tout est visuel, aucune règle ni chiffre touché
+Fait en autonomie jusqu'à l'heure prévue. Un changement = un commit sur `pc-gravure`. Captures dans `godot/captures_pc/` (ignorées par git).
+- **Interface gravure** : palette anthracite + turquoise (`Affichage.COULEUR_*`), boutons à liseré (survol et choix en turquoise), **miniatures des sprites dans le menu de construction**
+  (rangée plus haute, 70 pt), liserés turquoise sombres des barres, panneaux (fiche, aide, tutoriel, infobulle) à bordure turquoise.
+- **Sol** : teintes de terre variées, brins d'herbe sèche et fleurs d'asphodèle, berges mouillées et **écume** le long du fleuve, bordures des chemins (pavés), **falaise** sous la carte (au lieu du vide noir).
+- **Ambiance** : brume turquoise qui dérive (bruit lisse répété), **lueurs au sol sous chaque bâtiment** (qui respirent), **lucioles** qui montent, **vignette** sur les bords de l'écran, particules rondes et floues (flammes, étincelles en additif ; fumée bleutée ; poussière d'os).
+- **Aperçu de construction** : le **bâtiment fantôme** sous le curseur (vert/rouge), la **zone couverte par le service** (carré autour du bâtiment, comme `REGLES.md`), sélection qui pulse.
+- **Vie** : des **âmes errantes** (lueurs turquoise) circulent sur les chemins, en nombre proportionnel à la population (plafond 40) : `game/ames_errantes.gd`, décor pur ; **pose animée** (surgit du sol, rebond, anneau de lumière) ; ruines en cendres, éclats d'os et braises.
+- **Écran titre** : emblème (le sanctuaire dans une lueur), cadre élargi ; **titre provisoire « Royaume des morts »** (`Affichage.NOM_DU_JEU`, `project.godot` ; ex-« Jeu romain ») ; nouvelle icône `assets/icone/icone_gravure_256.png` (l'ancienne reste). **À valider par Max** : le titre (`export_presets.cfg` garde encore « Jeu romain »).
+- **Tests** : 412 passent (+ `test_ames_errantes.gd` qui a attrapé un vrai bug : modulo par zéro quand tous les chemins disparaissent, corrigé ; `test_pose_animee.gd`).
