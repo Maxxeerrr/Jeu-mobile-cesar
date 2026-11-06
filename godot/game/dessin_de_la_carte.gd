@@ -342,23 +342,33 @@ func _dessiner_les_batiments(calque: Node2D) -> void:
 					HORIZONTAL_ALIGNMENT_CENTER, t, int(t * 0.6), Affichage.COULEUR_TEXTE)
 
 
-## La hauteur d'eau sur une ferme inondée, en part de la hauteur de l'image.
-const HAUTEUR_D_EAU: float = 0.38
+## La hauteur de l'eau d'un débordement, en part du côté du sprite : un bloc d'eau
+## posé sur la case (nuit 2 : avant, un rectangle plus large que la case).
+const HAUTEUR_D_EAU: float = 0.2
 
 
 func _dessiner_les_inondations(calque: Node2D) -> void:
-	# Le bas de la ferme est sous l'eau (qui ondule elle aussi).
+	# Le bas du jardin est sous l'eau (qui ondule elle aussi).
 	for y in _ville.carte.hauteur:
 		for x in _ville.carte.largeur:
 			if ReglesCarte.lire_case(_ville.carte, x, y).mois_d_inondation > 0:
-				calque.draw_texture_rect(_images["eau"], _rect_immerge(x, y), false)
+				var bloc := _bloc_d_eau(x, y)
+				var cadre := Rect2(bloc[0], Vector2.ZERO)
+				for point in bloc:
+					cadre = cadre.expand(point)
+				var uv := PackedVector2Array()
+				for point in bloc:
+					uv.append((point - cadre.position) / cadre.size)
+				calque.draw_colored_polygon(bloc, Color.WHITE, uv, _images["eau"])
 
 
-## La partie immergée d'un bâtiment debout : le bas de son image.
-func _rect_immerge(x: int, y: int) -> Rect2:
-	var debout := Affichage.rect_debout(x, y)
-	var hauteur_d_eau := debout.size.y * HAUTEUR_D_EAU
-	return Rect2(debout.position.x, debout.end.y - hauteur_d_eau, debout.size.x, hauteur_d_eau)
+## Le bloc d'eau sur la case : le losange de la case et le même losange relevé de la
+## hauteur d'eau, d'où une surface (le dessus) et des flancs. Points dans l'ordre :
+## gauche, gauche relevé, haut relevé, droite relevée, droite, bas.
+func _bloc_d_eau(x: int, y: int) -> PackedVector2Array:
+	var coins := Affichage.losange_retreci(x, y, -RECOUVREMENT) # haut, droite, bas, gauche
+	var monte := Vector2(0, -Affichage.COTE_DU_SPRITE * HAUTEUR_D_EAU)
+	return PackedVector2Array([coins[3], coins[3] + monte, coins[0] + monte, coins[1] + monte, coins[1], coins[2]])
 
 
 func _dessiner_l_ecume(calque: Node2D) -> void:
@@ -367,22 +377,23 @@ func _dessiner_l_ecume(calque: Node2D) -> void:
 		for x in _ville.carte.largeur:
 			if ReglesCarte.lire_case(_ville.carte, x, y).mois_d_inondation == 0:
 				continue
-			var eau := _rect_immerge(x, y)
+			var bloc := _bloc_d_eau(x, y)
 
-			# La ligne d'écume, qui ondule à la surface contre la ferme.
+			# La ligne d'écume, qui ondule le long du bord de la surface (gauche relevé,
+			# haut relevé, droite relevée).
 			var points := PackedVector2Array()
 			for i in 9:
-				var px := eau.position.x + eau.size.x * i / 8.0
-				points.append(Vector2(px, eau.position.y + sin(temps * 3.0 + px * 0.45 + y) * 1.0))
-			calque.draw_polyline(points, Color(0.9, 0.97, 1.0, 0.75), 1.2)
+				var point := bloc[1].lerp(bloc[2], i / 4.0) if i <= 4 else bloc[2].lerp(bloc[3], (i - 4) / 4.0)
+				points.append(point + Vector2(0, sin(temps * 3.0 + point.x * 0.45 + y) * 0.6))
+			calque.draw_polyline(points, Color(0.9, 0.97, 1.0, 0.75), 1.0)
 
-			# Des ronds dans l'eau qui s'élargissent autour de la ferme.
+			# Des ronds dans l'eau qui s'élargissent autour du jardin, sur la surface.
+			var milieu := (bloc[1] + bloc[3]) / 2.0 + Vector2(0, Affichage.HAUTEUR_CASE / 2.0)
 			for vague in 2:
 				var avancement := fposmod(temps / 2.4 + vague * 0.5 + x * 0.13, 1.0)
-				var centre := Vector2(eau.get_center().x, eau.end.y - eau.size.y * 0.3)
-				calque.draw_set_transform(centre, 0.0, Vector2(1.0, 0.35))
-				calque.draw_arc(Vector2.ZERO, Affichage.TAILLE_CASE * (0.32 + 0.16 * avancement), 0.0, TAU, 24,
-						Color(0.9, 0.97, 1.0, 0.45 * (1.0 - avancement)), 1.0)
+				calque.draw_set_transform(milieu, 0.0, Vector2(1.0, 0.5))
+				calque.draw_arc(Vector2.ZERO, Affichage.TAILLE_CASE * (0.18 + 0.16 * avancement), 0.0, TAU, 24,
+						Color(0.9, 0.97, 1.0, 0.45 * (1.0 - avancement)), 0.8)
 				calque.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
