@@ -35,6 +35,10 @@ HAUTEUR_MAXI = 0.95
 # Marge gardée autour de la partie visible (liseré presque transparent), en pixels de 1024.
 MARGE = 6
 
+# Les variantes des habitations (même niveau, autre dessin) : `<id>_2`, `<id>_3`.
+# Doit rester égal à Affichage.VARIANTES (un test le vérifie).
+VARIANTES = {"tente": 2, "maison": 2, "villa": 3, "domus": 2, "palais": 2}
+
 IDENTIFIANTS = [
     "tente", "maison", "villa", "domus", "palais", "ferme", "grenier", "marche", "puits",
     "fontaine", "bassin", "thermes", "bains", "petitAutel", "temple", "grandTemple",
@@ -83,3 +87,5 @@ def preparer(identifiant: str) -> str:
 if __name__ == "__main__":
     for nom in IDENTIFIANTS:
         print(preparer(nom))
+        for numero in range(2, VARIANTES.get(nom, 1) + 1):
+            print(preparer(f"{nom}_{numero}"))

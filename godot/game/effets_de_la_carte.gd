@@ -202,7 +202,7 @@ func _haut_du_batiment(p: Vector2i) -> Vector2:
 	elif c.batiment != Case.AUCUN_BATIMENT:
 		nom = c.batiment
 	# Un tiers de la hauteur du bâtiment sous son sommet : le sommet change d'un sprite à l'autre.
-	var haut := Affichage.haut_visible_du_sprite(nom)
+	var haut := Affichage.haut_visible_du_sprite(Affichage.variante(nom, p.x, p.y))
 	return Vector2(rect.get_center().x, rect.position.y + rect.size.y * (haut + (1.0 - haut) * 0.35))
 
 

@@ -74,7 +74,7 @@ func _init(ville: Ville) -> void:
 	_calculer_les_classes()
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	# Seuls les bâtiments ont des images : le sol est dessiné par le code.
-	for nom in Affichage.IMAGES_DE_BATIMENTS:
+	for nom in Affichage.IMAGES_DE_BATIMENTS + Affichage.noms_des_variantes():
 		var texture := Affichage.image(nom)
 		if texture != null:
 			_images[nom] = texture
@@ -507,7 +507,7 @@ func _dessiner_les_batiments(calque: Node2D) -> void:
 		var c := ReglesCarte.lire_case(_ville.carte, x, y)
 		if c.batiment == Case.AUCUN_BATIMENT:
 			continue
-		var nom_image := _nom_de_l_image(c)
+		var nom_image := Affichage.variante(_nom_de_l_image(c), x, y)
 		if nom_image in Affichage.POSES_A_PLAT:
 			continue
 

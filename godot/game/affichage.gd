@@ -172,6 +172,10 @@ const IMAGES_DE_BATIMENTS: Array[String] = [
 	"tente", "maison", "villa", "domus", "palais",
 ]
 
+## Les habitations ont plusieurs dessins pour un même niveau (`tente`, `tente_2`…) : un quartier
+## n'est plus une suite de copies. Valeur = nombre de dessins (le premier porte le nom du niveau).
+const VARIANTES: Dictionary = {"tente": 2, "maison": 2, "villa": 3, "domus": 2, "palais": 2}
+
 ## Un bâtiment sans image : couleur et lettre de secours (vides depuis S13).
 const COULEUR_BATIMENT: Dictionary = {}
 const LETTRE_BATIMENT: Dictionary = {}
@@ -243,6 +247,24 @@ static func ordre_de_dessin(largeur_carte: int, hauteur_carte: int) -> Array[Vec
 		for x in range(maxi(0, diagonale - hauteur_carte + 1), mini(largeur_carte - 1, diagonale) + 1):
 			ordre.append(Vector2i(x, diagonale - x))
 	return ordre
+
+
+## Tous les noms d'images des variantes (`tente_2`, `villa_3`…), sans les noms de base.
+static func noms_des_variantes() -> Array[String]:
+	var noms: Array[String] = []
+	for nom in VARIANTES:
+		for numero in range(2, int(VARIANTES[nom]) + 1):
+			noms.append("%s_%d" % [nom, numero])
+	return noms
+
+
+## Le dessin à montrer pour ce nom sur cette case : toujours le même pour une case donnée,
+## mais variable d'une case à l'autre. Les bâtiments sans variantes gardent leur nom.
+static func variante(nom: String, x: int, y: int) -> String:
+	if not VARIANTES.has(nom):
+		return nom
+	var choix := absi(hash(Vector3i(x, y, 5))) % int(VARIANTES[nom])
+	return nom if choix == 0 else "%s_%d" % [nom, choix + 1]
 
 
 ## La part de la hauteur de l'image (0 = le haut) où commence la partie visible d'un

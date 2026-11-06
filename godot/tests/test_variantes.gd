@@ -1,0 +1,53 @@
+extends GutTest
+## Les variantes des habitations (game/affichage.gd, outils/preparer_sprites.py) : plusieurs
+## dessins pour un même niveau, choisis de façon stable case par case.
+
+
+func test_chaque_variante_annoncee_existe_et_est_une_vraie_image() -> void:
+	var total := 0
+	for nom in Affichage.noms_des_variantes():
+		total += 1
+		var texture := Affichage.image(nom)
+		assert_not_null(texture, "image manquante : %s" % nom)
+		if texture == null:
+			continue
+		var taille := texture.get_size()
+		assert_eq(taille.x, taille.y, "%s doit être carrée" % nom)
+		assert_gte(taille.x, 128.0)
+		var image := texture.get_image()
+		assert_eq(image.get_pixelv(Vector2i(0, 0)).a, 0.0, "%s : coin transparent" % nom)
+		var utilise := image.get_used_rect()
+		assert_almost_eq(float(utilise.size.x) / taille.x, Affichage.LARGEUR_BATIMENT_DANS_L_IMAGE, 0.04, "%s : largeur normalisée" % nom)
+		assert_gte(utilise.end.y, int(taille.y) - 1, "%s : le pied touche le bas" % nom)
+	assert_eq(total, 6, "6 variantes cette nuit")
+
+
+func test_les_variantes_ne_concernent_que_des_habitations() -> void:
+	for nom in Affichage.VARIANTES:
+		assert_true(DonneesMaisons.HABITANTS_PAR_NIVEAU.has(nom), "%s n'est pas un niveau d'habitation" % nom)
+
+
+func test_le_choix_est_stable_pour_une_case() -> void:
+	for nom in Affichage.VARIANTES:
+		for case in [Vector2i(3, 4), Vector2i(17, 9), Vector2i(0, 0)]:
+			assert_eq(Affichage.variante(nom, case.x, case.y), Affichage.variante(nom, case.x, case.y))
+
+
+func test_un_quartier_montre_toutes_les_variantes() -> void:
+	for nom in Affichage.VARIANTES:
+		var vues := {}
+		for x in 12:
+			for y in 12:
+				vues[Affichage.variante(nom, x, y)] = true
+		assert_eq(vues.size(), int(Affichage.VARIANTES[nom]), "%s : toutes les variantes apparaissent" % nom)
+
+
+func test_un_batiment_sans_variante_garde_son_nom() -> void:
+	assert_eq(Affichage.variante("puits", 5, 5), "puits")
+	assert_eq(Affichage.variante("parcelle", 5, 5), "parcelle")
+
+
+func test_le_tableau_du_script_python_est_le_meme() -> void:
+	var texte := FileAccess.get_file_as_string("res://outils/preparer_sprites.py")
+	for nom in Affichage.VARIANTES:
+		assert_true(texte.contains("\"%s\": %d" % [nom, Affichage.VARIANTES[nom]]), "%s dans preparer_sprites.py" % nom)
