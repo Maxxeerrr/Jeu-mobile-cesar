@@ -32,6 +32,8 @@ var _ville: Ville
 ## Les cases dans l'ordre où les dessiner (du fond vers l'avant).
 var _ordre: Array[Vector2i] = []
 var _images: Dictionary = {}
+## La sorte de sol de chaque case (voir _classe_du_sol), recalculée à chaque rafraîchissement.
+var _classes: PackedStringArray = PackedStringArray()
 var _sol: Node2D
 var _eau: Node2D
 var _contours: Node2D
@@ -43,6 +45,8 @@ var _marques: Node2D
 
 ## Une ferme est-elle inondée en ce moment ? (pour animer l'écume)
 var _il_y_a_une_crue := false
+## La « classe » d'une case hors de la carte.
+const CLASSE_DEHORS: String = "dehors"
 ## Les cases touchées par un imprévu, à entourer pour attirer l'œil.
 var _cases_a_montrer: Array[Vector2i] = []
 ## La case dont la fiche d'info est ouverte (ou (-1, -1)).
@@ -58,8 +62,10 @@ var serie_refusee: Array[Vector2i] = []
 func _init(ville: Ville) -> void:
 	_ville = ville
 	_ordre = Affichage.ordre_de_dessin(ville.carte.largeur, ville.carte.hauteur)
+	_calculer_les_classes()
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	for nom in Affichage.IMAGES:
+	# Seuls les bâtiments ont des images : le sol est dessiné par le code.
+	for nom in Affichage.IMAGES_DE_BATIMENTS:
 		var texture := Affichage.image(nom)
 		if texture != null:
 			_images[nom] = texture
@@ -137,6 +143,7 @@ func _losange(calque: Node2D, p: Vector2i, remplissage: Color, contour: Color, e
 ## Redessine tout, d'après l'état actuel de la ville, et lance les animations
 ## de ce qui a changé (construction, montée de niveau, feu…).
 func rafraichir() -> void:
+	_calculer_les_classes()
 	effets.synchroniser()
 	for calque in [_sol, _eau, _contours, _batiments, _inondation, _ecume, _marques]:
 		(calque as Node2D).queue_redraw()
@@ -165,24 +172,23 @@ func _process(_delta: float) -> void:
 func _dessiner_le_sol(calque: Node2D) -> void:
 	for y in _ville.carte.hauteur:
 		for x in _ville.carte.largeur:
-			var c := ReglesCarte.lire_case(_ville.carte, x, y)
+			var classe := _classe_du_sol(x, y)
 
 			# Les chemins et les terrains nus sont posés à plat ; l'eau a son propre
 			# calque (elle ondule), dessous il y a de la terre des morts.
 			var fond := Affichage.COULEUR_TERRE_DES_MORTS
 			var motif := Affichage.COULEUR_TERRE_MOTIF
-			var nom_image := _nom_de_l_image(c)
-			if nom_image == "route":
+			if classe == DonneesBatiments.BATIMENT_ROUTE:
 				fond = Affichage.COULEUR_CHEMIN
 				motif = Affichage.COULEUR_CHEMIN_MOTIF
-			elif nom_image == "parcelle":
+			elif classe == DonneesMaisons.NIVEAU_LE_PLUS_BAS:
 				fond = Affichage.COULEUR_TERRAIN_NU
 				motif = Affichage.COULEUR_TERRAIN_NU_MOTIF
 			calque.draw_colored_polygon(Affichage.losange_retreci(x, y, -RECOUVREMENT), fond)
 
-			if c.terrain != DonneesCarte.TERRAIN_EAU:
+			if classe != DonneesCarte.TERRAIN_EAU:
 				_motif_du_sol(calque, x, y, motif)
-			if c.terrain == "rocher":
+			if classe == Affichage.TERRAIN_ROCHER:
 				_dessiner_un_rocher(calque, x, y)
 
 
@@ -218,44 +224,55 @@ func _dessiner_un_rocher(calque: Node2D, x: int, y: int) -> void:
 		calque.draw_polyline(points, Affichage.COULEUR_CONTOUR_SOL, 0.7)
 
 
-## La sorte de sol d'une case, pour savoir où tracer un contour épais.
+## Calcule la sorte de sol de chaque case, une fois par rafraîchissement : le sol, l'eau
+## et les contours la lisent ensuite sans relire la carte.
+func _calculer_les_classes() -> void:
+	var largeur := _ville.carte.largeur
+	_classes.resize(largeur * _ville.carte.hauteur)
+	for y in _ville.carte.hauteur:
+		for x in largeur:
+			var c := ReglesCarte.lire_case(_ville.carte, x, y)
+			var classe := String(c.terrain)
+			if c.terrain == DonneesCarte.TERRAIN_EAU or c.mois_d_inondation > 0:
+				classe = DonneesCarte.TERRAIN_EAU
+			else:
+				var nom_image := _nom_de_l_image(c)
+				if nom_image in Affichage.POSES_A_PLAT:
+					classe = nom_image
+			_classes[y * largeur + x] = classe
+
+
+## La sorte de sol d'une case (terrain, ou « route » / « parcelle » posés à plat), ou
+## « dehors » hors de la carte : sert à savoir où tracer un contour épais.
 func _classe_du_sol(x: int, y: int) -> String:
 	if x < 0 or y < 0 or x >= _ville.carte.largeur or y >= _ville.carte.hauteur:
-		return "dehors"
-	var c := ReglesCarte.lire_case(_ville.carte, x, y)
-	if c.terrain == DonneesCarte.TERRAIN_EAU or c.mois_d_inondation > 0:
-		return DonneesCarte.TERRAIN_EAU
-	var nom_image := _nom_de_l_image(c)
-	if nom_image in Affichage.POSES_A_PLAT:
-		return nom_image
-	return String(c.terrain)
+		return CLASSE_DEHORS
+	return _classes[y * _ville.carte.largeur + x]
 
 
 ## Le contour noir : épais entre deux sortes de sol et au bord de la carte, un joint
 ## fin entre deux cases de même sorte. Chaque arête n'est tracée qu'une fois.
 func _dessiner_les_contours(calque: Node2D) -> void:
-	var joint := Color(Affichage.COULEUR_CONTOUR_SOL, 0.35)
 	for y in _ville.carte.hauteur:
 		for x in _ville.carte.largeur:
 			var classe := _classe_du_sol(x, y)
 			var coins := Affichage.losange(x, y) # haut, droite, bas, gauche
-			var aretes := [
-				[coins[0], coins[1], Vector2i(x, y - 1)],
-				[coins[3], coins[0], Vector2i(x - 1, y)],
-				[coins[1], coins[2], Vector2i(x + 1, y)],
-				[coins[2], coins[3], Vector2i(x, y + 1)],
-			]
-			for i in 4:
-				var voisin: Vector2i = aretes[i][2]
-				var classe_voisine := _classe_du_sol(voisin.x, voisin.y)
-				var au_bord := classe_voisine == "dehors"
-				# Les deux arêtes du bas sont celles du haut des voisines : sauf au bord.
-				if i >= 2 and not au_bord:
-					continue
-				var epais := au_bord or classe_voisine != classe
-				calque.draw_line(aretes[i][0], aretes[i][1],
-						Affichage.COULEUR_CONTOUR_SOL if epais else joint,
-						Affichage.EPAISSEUR_CONTOUR_SOL if epais else Affichage.EPAISSEUR_JOINT_SOL, true)
+			# Haut-droite (voisine y - 1) et haut-gauche (x - 1) : toujours ; les deux arêtes
+			# du bas sont le haut des voisines, sauf au bord de la carte.
+			_arete(calque, coins[0], coins[1], classe, _classe_du_sol(x, y - 1), true)
+			_arete(calque, coins[3], coins[0], classe, _classe_du_sol(x - 1, y), true)
+			_arete(calque, coins[1], coins[2], classe, _classe_du_sol(x + 1, y), false)
+			_arete(calque, coins[2], coins[3], classe, _classe_du_sol(x, y + 1), false)
+
+
+func _arete(calque: Node2D, depart: Vector2, arrivee: Vector2, classe: String, classe_voisine: String, toujours: bool) -> void:
+	var au_bord := classe_voisine == CLASSE_DEHORS
+	if not toujours and not au_bord:
+		return
+	var epais := au_bord or classe_voisine != classe
+	calque.draw_line(depart, arrivee,
+			Affichage.COULEUR_CONTOUR_SOL if epais else Color(Affichage.COULEUR_CONTOUR_SOL, 0.35),
+			Affichage.EPAISSEUR_CONTOUR_SOL if epais else Affichage.EPAISSEUR_JOINT_SOL, true)
 
 
 ## L'eau du fleuve d'Oubli : un aplat bleu-vert sombre avec des reflets turquoise,

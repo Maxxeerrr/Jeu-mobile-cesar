@@ -102,8 +102,8 @@ func cacher() -> void:
 static func texte_de_la_raison(ville: Ville) -> String:
 	match ville.fin:
 		DonneesScenario.FIN_VICTOIRE:
-			return "Votre ville compte %d âmes : l'objectif de %d est atteint." % [
-				ReglesMaisons.population(ville), DonneesScenario.OBJECTIF_DE_POPULATION]
+			return "Votre ville compte %s : l'objectif de %d est atteint." % [
+				Affichage.ames(ReglesMaisons.population(ville)), DonneesScenario.OBJECTIF_DE_POPULATION]
 		DonneesScenario.FIN_DEFAITE:
 			match ville.raison_de_la_fin:
 				DonneesScenario.RAISON_DETTE:

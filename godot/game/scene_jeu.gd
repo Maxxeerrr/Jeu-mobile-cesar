@@ -369,7 +369,7 @@ func _decrire_la_case(case_visee: Vector2i) -> String:
 	var diagnostic: Variant = ReglesMaisons.diagnostic_de_la_maison(ville, case_visee.x, case_visee.y)
 	var lignes: Array[String] = []
 	if diagnostic != null:
-		lignes.append("%s · %d âmes" % [DonneesMaisons.NOM_DU_NIVEAU[diagnostic["niveau"]], diagnostic["habitants"]])
+		lignes.append("%s · %s" % [DonneesMaisons.NOM_DU_NIVEAU[diagnostic["niveau"]], Affichage.ames(diagnostic["habitants"])])
 	else:
 		lignes.append(DonneesBatiments.BATIMENTS[c.batiment]["nom"])
 	if c.en_feu:
@@ -861,7 +861,7 @@ func _ecrire_les_finances() -> void:
 	# L'objectif, et le temps qu'il reste pour l'atteindre.
 	var habitants := ReglesMaisons.population(ville)
 	if ville.partie_libre:
-		morceaux.append("Partie libre : %d âmes" % habitants)
+		morceaux.append("Partie libre : %s" % Affichage.ames(habitants))
 	else:
 		morceaux.append("Objectif %d/%d (fin an %d)" % [
 			habitants, DonneesScenario.OBJECTIF_DE_POPULATION, DonneesScenario.AN_LIMITE])
@@ -901,7 +901,7 @@ func _ecrire_les_finances() -> void:
 			or (not rapport.is_empty() and (rapport["famine"] or not rapport["emeute"].is_empty()))
 
 	var principale: Array[String] = ["An %d, mois %d" % [ville.date.an, ville.date.mois],
-			"%d oboles" % ville.tresor, "%d âmes" % habitants, "%d offrandes" % ville.ble, tribut]
+			"%d oboles" % ville.tresor, Affichage.ames(habitants), "%d offrandes" % ville.ble, tribut]
 	principale.append_array(imprevus_decrits)
 	barre_haut.ecrire(" · ".join(principale), tribut_proche or not imprevus_decrits.is_empty())
 

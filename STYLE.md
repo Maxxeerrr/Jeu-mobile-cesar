@@ -42,8 +42,8 @@
 - Hauteur : les bâtiments sortent autour de 85 % du cadre, c'est accepté (ils débordent
   sur les cases de derrière, comme prévu en P5). Au-delà de 90 %, à regénérer.
 - Taille de génération : 1024×1024. Taille finale dans le jeu : **256 × 256** (mesuré la nuit du
-  2026-11-06, `godot/outils/preparer_sprites.py`) ; le bâtiment est décalé pour que son pied touche
-  le bas de l'image, puis le jeu l'affiche dans un carré de `Affichage.COTE_DU_SPRITE` (≈ 49 unités,
+  2026-11-06, `godot/outils/preparer_sprites.py`) ; le bâtiment est mis à l'échelle pour que sa largeur vaille 65 % de l'image (sauf les tours très hautes,
+  limitées à 95 % de hauteur), centré, avec son pied sur la dernière ligne ; le jeu l'affiche dans un carré de `Affichage.COTE_DU_SPRITE` (≈ 49 unités,
   pour que 65 % de la largeur de l'image = la largeur du losange de la case).
 - Le pied du bâtiment est centré en bas du losange de sa case.
 

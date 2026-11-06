@@ -141,3 +141,21 @@
   - `outils/verifier_sauvegarde.gd` (dossier APPDATA temporaire) : « RÉSULTAT : OK, ville identique après relance ».
   - Relecture de mon diff : rien de bloquant. Points notés : l'outil de sauvegarde et `simuler_partie` écrivent encore « deniers/habitants » (→ `TODO.md`) ;
     le calque des contours relit chaque case 5 fois à chaque rafraîchissement (1 024 cases : négligeable, non mesuré en jeu).
+
+## Reprise après la remarque de Max (« tu avais 7 h »)
+Max a eu raison : le plan interdisait de conclure avant T+6 h 30 sauf blocage ; j'avais arrêté seul. Reprise, avec une revue de code (skill `code-review`, niveau high) et des repasses.
+- **Repasses d'images** (défauts mesurés restants) : `temple_3` (56 % de large, 80 % de haut, pied 0,0 %) remplace `temple_1` (94 % de haut) ; ancien gardé en
+  `assets_ia/proposes/_alt_temple_fleche_haute.png`. `odeon_2` (52 %) et `thermes_2` (52 %) : pas meilleurs → premières versions gardées. `ecole_2` : boîte plate, pied −10,5 % → refusée.
+  **Total : 40 images / 80 crédits** (plafond 70 / 600).
+- **Revue de code : 9 constats, tous traités** :
+  1. une seule échelle pour des sprites de 44 à 75 % de large → `preparer_sprites.py` normalise désormais chaque sprite à 65 % de large (tours hautes limitées à 95 % de haut : `grandTemple` 49 %, `domus` 60 %) ;
+     `puits` passe de 47 % à 65 %, `palais` de 75 % à 65 %.
+  2. flammes et fumée à 35 % de l'image, dans le vide au-dessus d'un bassin → `Affichage.haut_visible_du_sprite` (mesuré une fois par sprite) ; vérifié sur capture (feu sur le jardin).
+  3. chaînes en dur « route », « parcelle », « rocher » → constantes `DonneesBatiments.BATIMENT_ROUTE`, `DonneesMaisons.NIVEAU_LE_PLUS_BAS`, `Affichage.TERRAIN_ROCHER` (vérifié par un test contre `DonneesCarte.TERRAINS` : `data/` n'a pas été modifié).
+  4. aucun test du sol → nouveau `tests/test_dessin_du_sol.gd` (11 tests : classes de sol, inondation, bord de carte, bloc d'eau, largeur des sprites, hauteur visible, pluriel).
+  5. contours : 5 lectures de case par case → grille de classes calculée une fois par rafraîchissement (`_calculer_les_classes`), plus de tableaux temporaires.
+  6. les 5 anciennes images du sol ne sont plus chargées.
+  7. « 1 âmes » → `Affichage.ames(n)` (infobulle, barre du haut, partie libre, victoire).
+  8. le décalage rognait en silence le bas du sprite → recadrage avec marge, puis recalage exact du pied.
+  9. division entière sans `@warning_ignore` dans `capture_catalogue.gd`.
+- **Tests : 403 passent** (392 + 11). Captures `cat2_1920x1080`, `rev_1920x1080` : sprites de même largeur sur leur case, flammes sur le bâtiment.

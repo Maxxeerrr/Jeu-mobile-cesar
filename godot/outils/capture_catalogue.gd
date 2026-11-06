@@ -48,6 +48,7 @@ func _poser_le_catalogue() -> void:
 	ville.tresor = 1000000
 	for i in A_POSER.size():
 		var colonne := i % COLONNES
+		@warning_ignore("integer_division")
 		var rangee := i / COLONNES
 		var p := CASE_DE_DEPART + Vector2i(colonne, rangee) * ECART
 		var id := A_POSER[i]

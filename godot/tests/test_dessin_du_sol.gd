@@ -1,0 +1,119 @@
+extends GutTest
+## Nuit 2 : le sol dessiné par le code (game/dessin_de_la_carte.gd), les sprites
+## normalisés (outils/preparer_sprites.py) et les petits outils d'affichage.
+
+var ville: Ville
+var dessin: DessinDeLaCarte
+
+
+func before_each() -> void:
+	ville = ReglesVille.creer_ville()
+	ville.tresor = 100000
+	dessin = DessinDeLaCarte.new(ville)
+	add_child_autofree(dessin)
+
+
+func _premiere_case(terrain: String) -> Vector2i:
+	return AidesDeTest.premiere_case(ville.carte, terrain)
+
+
+func test_le_terrain_rocher_est_bien_un_terrain_du_jeu() -> void:
+	assert_true(DonneesCarte.TERRAINS.has(Affichage.TERRAIN_ROCHER))
+
+
+func test_chaque_sorte_de_sol_a_sa_classe() -> void:
+	assert_eq(dessin._classe_du_sol(_premiere_case("herbe").x, _premiere_case("herbe").y), "herbe")
+	assert_eq(dessin._classe_du_sol(_premiere_case("eau").x, _premiere_case("eau").y), DonneesCarte.TERRAIN_EAU)
+	assert_eq(dessin._classe_du_sol(_premiere_case("rocher").x, _premiere_case("rocher").y), Affichage.TERRAIN_ROCHER)
+
+
+func test_une_route_et_un_terrain_nu_sont_des_classes_a_part() -> void:
+	var herbe := _premiere_case("herbe")
+	var voisine := herbe + Vector2i(1, 0)
+	assert_true(ReglesVille.construire(ville, DonneesBatiments.BATIMENT_ROUTE, herbe.x, herbe.y).ok)
+	assert_true(ReglesVille.construire(ville, "parcelle", voisine.x, voisine.y).ok)
+	dessin.rafraichir()
+	assert_eq(dessin._classe_du_sol(herbe.x, herbe.y), DonneesBatiments.BATIMENT_ROUTE)
+	assert_eq(dessin._classe_du_sol(voisine.x, voisine.y), DonneesMaisons.NIVEAU_LE_PLUS_BAS)
+
+
+func test_un_batiment_debout_laisse_la_classe_du_terrain() -> void:
+	var herbe := _premiere_case("herbe")
+	assert_true(ReglesVille.construire(ville, "puits", herbe.x, herbe.y).ok)
+	dessin.rafraichir()
+	assert_eq(dessin._classe_du_sol(herbe.x, herbe.y), "herbe")
+
+
+func test_une_case_inondee_devient_de_l_eau_puis_redevient_de_la_terre() -> void:
+	var herbe := _premiere_case("herbe")
+	var c := ReglesCarte.lire_case(ville.carte, herbe.x, herbe.y)
+	c.mois_d_inondation = 2
+	dessin.rafraichir()
+	assert_eq(dessin._classe_du_sol(herbe.x, herbe.y), DonneesCarte.TERRAIN_EAU)
+	c.mois_d_inondation = 0
+	dessin.rafraichir()
+	assert_eq(dessin._classe_du_sol(herbe.x, herbe.y), "herbe")
+
+
+func test_hors_de_la_carte_la_classe_est_dehors() -> void:
+	assert_eq(dessin._classe_du_sol(-1, 0), DessinDeLaCarte.CLASSE_DEHORS)
+	assert_eq(dessin._classe_du_sol(0, ville.carte.hauteur), DessinDeLaCarte.CLASSE_DEHORS)
+
+
+func test_le_bloc_d_eau_a_six_points_et_reste_sur_sa_case() -> void:
+	var bloc := dessin._bloc_d_eau(10, 10)
+	assert_eq(bloc.size(), 6)
+	var losange := Affichage.losange(10, 10)
+	var cadre := Rect2(losange[3], Vector2.ZERO)
+	for p in losange:
+		cadre = cadre.expand(p)
+	# Un peu plus large que le losange (recouvrement), jamais plus d'un millimètre de plus,
+	# et surélevé de la hauteur d'eau seulement.
+	for p in bloc:
+		assert_gte(p.x, cadre.position.x - 0.5)
+		assert_lte(p.x, cadre.end.x + 0.5)
+		assert_gte(p.y, cadre.position.y - Affichage.COTE_DU_SPRITE * DessinDeLaCarte.HAUTEUR_D_EAU - 0.5)
+		assert_lte(p.y, cadre.end.y + 0.5)
+
+
+func test_les_sprites_ont_tous_la_largeur_visee_sauf_les_tours_limitees_par_la_hauteur() -> void:
+	for nom in Affichage.IMAGES_DE_BATIMENTS:
+		var image := Affichage.image(nom).get_image()
+		var utilise := image.get_used_rect()
+		var largeur := float(utilise.size.x) / float(image.get_width())
+		var hauteur := float(utilise.size.y) / float(image.get_height())
+		if hauteur >= 0.94:
+			# Une tour haute est limitée par sa hauteur (95 % au plus) : plus étroite que la cible.
+			assert_lte(largeur, Affichage.LARGEUR_BATIMENT_DANS_L_IMAGE + 0.03, "%s : trop large" % nom)
+		else:
+			assert_almost_eq(largeur, Affichage.LARGEUR_BATIMENT_DANS_L_IMAGE, 0.03, "%s : largeur normalisée" % nom)
+
+
+func test_la_hauteur_visible_est_mesuree_et_mise_en_cache() -> void:
+	var haut_temple := Affichage.haut_visible_du_sprite("temple")
+	var haut_bassin := Affichage.haut_visible_du_sprite("bassin")
+	assert_gt(haut_bassin, haut_temple, "un bassin est plus bas qu'un sanctuaire")
+	assert_gte(haut_temple, 0.0)
+	assert_lt(haut_bassin, 1.0)
+	assert_eq(Affichage.haut_visible_du_sprite("temple"), haut_temple)
+	assert_eq(Affichage.haut_visible_du_sprite(""), 0.5, "sans image : le milieu")
+
+
+func test_la_fumee_d_un_bassin_monte_moins_haut_que_celle_d_un_sanctuaire() -> void:
+	var herbe := _premiere_case("herbe")
+	var voisine := herbe + Vector2i(2, 0)
+	ReglesVille.construire(ville, "temple", herbe.x, herbe.y)
+	ReglesVille.construire(ville, "bassin", voisine.x, voisine.y)
+	var rect_temple := Affichage.rect_debout(herbe.x, herbe.y)
+	var haut_temple: Vector2 = dessin.effets._haut_du_batiment(herbe)
+	var haut_bassin: Vector2 = dessin.effets._haut_du_batiment(voisine)
+	# Mesuré depuis le pied (le bas du sprite) : le bassin est plus bas.
+	var pied_temple := rect_temple.end.y - haut_temple.y
+	var pied_bassin := Affichage.rect_debout(voisine.x, voisine.y).end.y - haut_bassin.y
+	assert_gt(pied_temple, pied_bassin)
+
+
+func test_le_pluriel_des_ames() -> void:
+	assert_eq(Affichage.ames(0), "0 âme")
+	assert_eq(Affichage.ames(1), "1 âme")
+	assert_eq(Affichage.ames(75), "75 âmes")

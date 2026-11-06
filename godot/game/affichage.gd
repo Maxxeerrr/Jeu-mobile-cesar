@@ -143,6 +143,9 @@ const IMAGES: Array[String] = [
 	"parcelle", "tente", "maison", "villa", "domus", "palais",
 ]
 
+## L'identifiant du terrain « rocher » (un des DonneesCarte.TERRAINS, vérifié par un test).
+const TERRAIN_ROCHER: String = "rocher"
+
 ## Les sprites des bâtiments debout (gravure) : tout ce qui n'est pas du sol.
 const IMAGES_DE_BATIMENTS: Array[String] = [
 	"ferme", "grenier", "marche", "puits", "fontaine", "thermes",
@@ -222,6 +225,29 @@ static func ordre_de_dessin(largeur_carte: int, hauteur_carte: int) -> Array[Vec
 		for x in range(maxi(0, diagonale - hauteur_carte + 1), mini(largeur_carte - 1, diagonale) + 1):
 			ordre.append(Vector2i(x, diagonale - x))
 	return ordre
+
+
+## La part de la hauteur de l'image (0 = le haut) où commence la partie visible d'un
+## sprite, pour placer flammes et fumée sur le bâtiment et pas dans le vide. On la
+## mesure une fois par sprite. Sans image (ruine, case vide) : le milieu.
+static var _haut_visible: Dictionary = {}
+
+
+static func haut_visible_du_sprite(nom: String) -> float:
+	if _haut_visible.has(nom):
+		return _haut_visible[nom]
+	var fraction := 0.5
+	var texture := image(nom)
+	if texture != null:
+		var vue := texture.get_image()
+		fraction = float(vue.get_used_rect().position.y) / float(vue.get_height())
+	_haut_visible[nom] = fraction
+	return fraction
+
+
+## « 1 âme », « 75 âmes » : le pluriel qui convient.
+static func ames(nombre: int) -> String:
+	return "%d âme%s" % [nombre, "" if nombre <= 1 else "s"]
 
 
 ## Charge une image du dossier des sprites, ou null si elle n'existe pas.

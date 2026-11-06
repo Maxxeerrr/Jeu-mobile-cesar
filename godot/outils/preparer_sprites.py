@@ -1,13 +1,17 @@
 """Prépare les sprites de la gravure pour le jeu (nuit 2, phase N3).
 
 Pour chacune des 22 images de `assets_ia/proposes/` (1024 × 1024) :
-- le bâtiment est décalé vers le bas, SANS retouche de pixels, pour que son pied
-  (le bas de la partie visible) touche le bas de l'image : le jeu pose alors le bas
-  de l'image sur la pointe du bas du losange de la case (`Affichage.rect_debout`) ;
-- l'image est réduite à 256 × 256 (LANCZOS, en alpha prémultiplié pour ne pas
-  créer de liseré sombre autour du dessin) ;
-- le résultat est écrit dans `godot/assets/sprites/<identifiant>.png`, sous le
-  même nom que l'ancien sprite.
+- le bâtiment (la partie visible) est mis à l'échelle pour que sa LARGEUR vaille 65 % de
+  l'image, comme le suppose `Affichage.LARGEUR_BATIMENT_DANS_L_IMAGE` : tous les
+  bâtiments occupent 1 case (règle V1), donc la même largeur. Une tour très haute est
+  limitée par sa hauteur (95 % de l'image au plus). C'est une simple mise à l'échelle,
+  jamais une retouche de pixels ;
+- il est centré en largeur, et son pied (le bas de la partie visible) touche le bas de
+  l'image : le jeu pose alors le bas de l'image sur la pointe du bas du losange de la
+  case (`Affichage.rect_debout`) ;
+- l'image est réduite à 256 × 256 (LANCZOS, en alpha prémultiplié pour ne pas créer de
+  liseré sombre autour du dessin) et écrite dans `godot/assets/sprites/<identifiant>.png`,
+  sous le même nom que l'ancien sprite.
 
 Utilisation (depuis la racine du dépôt) :
     python godot/outils/preparer_sprites.py
@@ -25,6 +29,11 @@ SORTIE = os.path.join(RACINE, "godot", "assets", "sprites")
 COTE_FINAL = 256
 # Un pixel compte comme « visible » à partir de cette opacité (comme traiter_sprites.py).
 SEUIL_ALPHA = 128
+# Doivent rester égales à Affichage.LARGEUR_BATIMENT_DANS_L_IMAGE (un test le vérifie).
+LARGEUR_VISEE = 0.65
+HAUTEUR_MAXI = 0.95
+# Marge gardée autour de la partie visible (liseré presque transparent), en pixels de 1024.
+MARGE = 6
 
 IDENTIFIANTS = [
     "tente", "maison", "villa", "domus", "palais", "ferme", "grenier", "marche", "puits",
@@ -40,15 +49,35 @@ def preparer(identifiant: str) -> str:
     boite = visible.getbbox()
     if boite is None:
         sys.exit(f"{identifiant} : image vide")
-    _, _, _, bas = boite
-    decalage = image.height - bas
-    decale = Image.new("RGBA", image.size, (0, 0, 0, 0))
-    decale.paste(image, (0, decalage))
-    petit = decale.convert("RGBa").resize((COTE_FINAL, COTE_FINAL), Image.LANCZOS).convert("RGBA")
+    gauche, haut, droite, bas = boite
+    largeur, hauteur = droite - gauche, bas - haut
+
+    # Facteur total (1024 -> 256 compris) : largeur visée, sans dépasser la hauteur permise.
+    k = min(LARGEUR_VISEE * COTE_FINAL / largeur, HAUTEUR_MAXI * COTE_FINAL / hauteur)
+
+    # On ne garde que le bâtiment et sa marge, on le met à l'échelle, puis on le pose.
+    recadre = image.crop((max(0, gauche - MARGE), max(0, haut - MARGE),
+                          min(image.width, droite + MARGE), min(image.height, bas + MARGE)))
+    taille = (max(1, round(recadre.width * k)), max(1, round(recadre.height * k)))
+    petit = recadre.convert("RGBa").resize(taille, Image.LANCZOS).convert("RGBA")
+
+    # Centré en largeur ; le bas de la partie visible sur la dernière ligne.
+    x = round(COTE_FINAL / 2 - ((gauche + droite) / 2 - max(0, gauche - MARGE)) * k)
+    y = round(COTE_FINAL - (bas - max(0, haut - MARGE)) * k)
+    toile = Image.new("RGBA", (COTE_FINAL, COTE_FINAL), (0, 0, 0, 0))
+    toile.paste(petit, (x, y))
+    # L'arrondi peut laisser le pied une ligne trop haut : on le recale sur la dernière ligne.
+    ecart = COTE_FINAL - toile.getchannel("A").point(lambda v: 255 if v >= SEUIL_ALPHA else 0).getbbox()[3]
+    if ecart > 0:
+        toile = Image.new("RGBA", (COTE_FINAL, COTE_FINAL), (0, 0, 0, 0))
+        toile.paste(petit, (x, y + ecart))
+
     os.makedirs(SORTIE, exist_ok=True)
     cible = os.path.join(SORTIE, identifiant + ".png")
-    petit.save(cible, optimize=True)
-    return f"{identifiant:12s} décalé de {decalage:3d} px vers le bas -> {os.path.getsize(cible) // 1024} Ko"
+    toile.save(cible, optimize=True)
+    vu = toile.getchannel("A").point(lambda v: 255 if v >= SEUIL_ALPHA else 0).getbbox()
+    return (f"{identifiant:12s} x{k * 4:4.2f}  largeur {100 * (vu[2] - vu[0]) / COTE_FINAL:3.0f} %  "
+            f"hauteur {100 * (vu[3] - vu[1]) / COTE_FINAL:3.0f} %  pied à la ligne {vu[3]}")
 
 
 if __name__ == "__main__":

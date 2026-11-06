@@ -147,7 +147,15 @@ func _draw() -> void:
 ## Le haut d'un bâtiment debout sur la case.
 func _haut_du_batiment(p: Vector2i) -> Vector2:
 	var rect := Affichage.rect_debout(p.x, p.y)
-	return Vector2(rect.get_center().x, rect.position.y + rect.size.y * 0.35)
+	var c := ReglesCarte.lire_case(_ville.carte, p.x, p.y)
+	var nom := ""
+	if c.maison != null:
+		nom = c.maison.niveau
+	elif c.batiment != Case.AUCUN_BATIMENT:
+		nom = c.batiment
+	# Un tiers de la hauteur du bâtiment sous son sommet : le sommet change d'un sprite à l'autre.
+	var haut := Affichage.haut_visible_du_sprite(nom)
+	return Vector2(rect.get_center().x, rect.position.y + rect.size.y * (haut + (1.0 - haut) * 0.35))
 
 
 func _emetteur(nombre: int, duree: float) -> CPUParticles2D:
