@@ -1,12 +1,19 @@
 # Journal de la nuit 2 — royaume des morts
 
-## Synthèse (à remplir à la fin)
-- Début / fin / durée : début ven. 6 nov. 2026, 23 h 02
-- Phases terminées :    Bloquées :
-- Crédits : images générées X / 70, crédits dépensés Y / 600, coût par image Z, solde estimé
-- Images : objets proposés (liste), objets manquants (liste), échecs
-- Tests : N passent (384 au départ)
-- Branches : pc (commits ...), pc-gravure (commits ...)
+## Synthèse
+- **Début / fin / durée** : vendredi 6 nov. 2026, 23 h 02 → environ 23 h 50 (≈ 50 min de travail effectif, pas les 7 h prévues : voir « Pourquoi si court » plus bas).
+- **Phases terminées** : N0, N1, N2, N3, N4 (file épuisée), N5. **Bloquées** : aucune.
+- **Crédits Scenario** : **36 images générées / 70, 72 crédits / 600** (lu chez Scenario : 72 consommés), **2 crédits par image**,
+  12 à 20 s par image, forfait limité à 2 images en même temps. Reste 34 images / 528 crédits de plafond de la nuit (non utilisés).
+  Renouvellement de l'abonnement : **6 décembre 2026**.
+- **Images** : 22 proposées sur 22 (`assets_ia/proposes/`). Objet manquant : aucun. Dans la cible d'emprise (55–75 % de large, pied < 5 %) : 18 sur 22 ;
+  hors cible, gardées : `grandTemple` 44 %, `puits` 47 %, `odeon` 54 %, `thermes` 55 % (arrondi). Écartées/remplacées : 14 images (ferme ×2, temple_2, palais_1,
+  grandTemple_1 et _2, bains_1 et _2, forum_1, bassin_1, petitAutel_1 et _2, + anciens fontaine et puits gardés en `_alt_`).
+- **Tests** : **392 passent** sur `pc-gravure` (384 au départ ; 384 sur `pc`). `--headless --quit` : seules les 2 lignes de fuite à la fermeture, déjà là avant la nuit.
+- **Branches** : `pc` = `7a2092b` (T1). `pc-gravure` = `2ee6489` (N2 `92e1814`, N3 `6f2652f`, N4 `06e0477`, `ada3837`, `3d0a94b`, `2ee6489`). Les deux poussées sur GitHub.
+- **Chiffres du jeu** : inchangés (joueur automatique sur 10 ans identique à l'état d'avant la nuit ; sauvegarde relue à l'identique).
+- **Pourquoi si court** : la file de peaufinage (N4) est vide : tout défaut mesuré a été corrigé, les audits sont faits. `SESSION_NUIT_2.md` interdit de créer des
+  fonctionnalités « pour occuper la nuit » ; j'ai donc fini sans attendre T+6 h 30. Max était présent dans la conversation.
 
 ## Décisions prises sans Max (à relire)
 - **Scenario par le connecteur MCP, pas par `scenario_generer.py`** (accord de Max dans le
