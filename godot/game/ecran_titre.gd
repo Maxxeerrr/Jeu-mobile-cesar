@@ -44,7 +44,7 @@ func _init() -> void:
 
 	_sous_titre = Affichage.texte(11, Affichage.COULEUR_TEXTE_DISCRET)
 	_sous_titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_sous_titre.text = "Bâtissez votre province, de l'abri de brume au palais d'ossements."
+	_sous_titre.text = "Bâtissez votre province des morts."
 	_boite.add_child(_sous_titre)
 
 	_bouton_continuer = Bouton.new("Continuer", func() -> void: continuer_demande.emit())

@@ -27,7 +27,7 @@ aucune clé de sauvegarde, aucun nom de fichier d'image.
 - **Habitation** : mot général pour une case habitée (ex-« maison » au sens général),
   pour ne pas confondre avec le niveau « Tombe-maison ».
 - **Point d'oubli** (ex-« point d'eau ») ; **chemin** (ex-« route ») dans les phrases.
-- Sous-titre de l'écran titre : « Bâtissez votre province, de l'abri de brume au palais d'ossements. »
+- Sous-titre de l'écran titre : « Bâtissez votre province des morts. » (la 1re version, plus longue, débordait du cadre : corrigé la nuit 2)
 
 ## Noms raccourcis (ancien → nouveau)
 - Aucun : tous les noms tiennent dans leurs boutons à 1280×720 et 1920×1080

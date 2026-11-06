@@ -117,3 +117,8 @@
 - Outil de contrôle ajouté : `godot/outils/capture_catalogue.gd` (un exemplaire de chaque bâtiment ; captures `cat_*`).
   Observation : à 1280×720 et 1920×1080, chaque bâtiment est sur la bonne case, pied sur la pointe du bas, pas de chevauchement choquant
   (thermes et odéon n'ont pas pu être posés : un rocher sur leur case, pas un défaut).
+- **N4-e (textes après T1)** — captures 1280×720 et 1920×1080 de chaque écran (titre, barre du haut, menus, infobulles, fiche, Aide, tutoriel, victoire).
+  Défaut : le sous-titre de l'écran titre (« …de l'abri de brume au palais d'ossements. », 66 caractères) dépassait du cadre de 110 px.
+  Correction : « Bâtissez votre province des morts. » (ancien → nouveau, à relire par Max). Capture `n4e_1280x720/02_ecran_titre.png` : ça tient.
+  Aide, tutoriel, victoire, barre du haut, fiche : aucun débordement ni mot de Rome oublié à l'écran. Le titre du jeu (« Jeu romain ») reste à décider par Max (`TODO.md`).
+  Note : cette correction est sur `pc-gravure` seulement ; `pc` garde l'ancien sous-titre trop long jusqu'à la fusion.
