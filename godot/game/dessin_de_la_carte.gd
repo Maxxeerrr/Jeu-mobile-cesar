@@ -59,6 +59,8 @@ var case_choisie := Vector2i(-1, -1)
 ## L'aperçu de construction : la case visée (ou (-1, -1)) et sa couleur.
 var case_visee := Vector2i(-1, -1)
 var couleur_apercu := Affichage.COULEUR_APERCU_POSSIBLE
+## Le bâtiment en main (pour montrer son image et sa zone sous le curseur), ou "".
+var outil_apercu: String = ""
 ## Aperçu d'une pose en série : les cases qu'on peut poser, et celles qu'on ne peut pas.
 var serie_posable: Array[Vector2i] = []
 var serie_refusee: Array[Vector2i] = []
@@ -103,6 +105,7 @@ func _init(ville: Ville) -> void:
 	add_child(_creer_les_lucioles())
 
 	_marques = _calque(_dessiner_les_marques)
+	_marques.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 
 func _calque(dessiner: Callable) -> Node2D:
@@ -251,6 +254,9 @@ func _process(_delta: float) -> void:
 	_brume.region_rect = region
 	if not _cases_a_lueur.is_empty():
 		_lueurs.queue_redraw()
+	# La sélection pulse : on redessine les marques tant qu'il y en a une.
+	if case_choisie.x >= 0:
+		_marques.queue_redraw()
 	# L'écume et les ronds dans l'eau des crues bougent sans cesse.
 	if _il_y_a_une_crue:
 		_ecume.queue_redraw()
@@ -591,7 +597,9 @@ func _dessiner_les_marques(calque: Node2D) -> void:
 		_losange(calque, p, Color.TRANSPARENT, Affichage.COULEUR_IMPREVU, 1.5, 1.0)
 
 	if case_choisie.x >= 0:
-		_losange(calque, case_choisie, Color.TRANSPARENT, Affichage.COULEUR_SELECTION, 2.0, 1.0)
+		# La sélection pulse doucement.
+		var pouls := 0.65 + 0.35 * sin(Time.get_ticks_msec() / 1000.0 * 4.0)
+		_losange(calque, case_choisie, Color(Affichage.COULEUR_ACCENT, 0.12 * pouls), Color(Affichage.COULEUR_ACCENT, 0.55 + 0.45 * pouls), 2.0, 1.0)
 
 	for p in serie_posable:
 		_losange(calque, p, Color(Affichage.COULEUR_APERCU_POSSIBLE, 0.55), Affichage.COULEUR_APERCU_POSSIBLE, 1.5)
@@ -599,7 +607,36 @@ func _dessiner_les_marques(calque: Node2D) -> void:
 		_losange(calque, p, Color(Affichage.COULEUR_APERCU_REFUSE, 0.55), Affichage.COULEUR_APERCU_REFUSE, 1.5)
 
 	if case_visee.x >= 0:
+		_dessiner_la_zone_du_service(calque)
 		_losange(calque, case_visee, Color(couleur_apercu, 0.55), couleur_apercu, 2.0)
+		_dessiner_le_fantome(calque)
+
+
+## La zone que couvrira le service en main : toutes les cases à portée (un carré autour du
+## bâtiment, comme dans REGLES.md), en turquoise léger. Rien pour un bâtiment sans portée.
+func _dessiner_la_zone_du_service(calque: Node2D) -> void:
+	if outil_apercu == "" or not DonneesBatiments.BATIMENTS.has(outil_apercu):
+		return
+	var rayon: Variant = DonneesBatiments.BATIMENTS[outil_apercu]["rayon"]
+	if rayon == null:
+		return
+	var distance: int = rayon
+	for y in range(case_visee.y - distance, case_visee.y + distance + 1):
+		for x in range(case_visee.x - distance, case_visee.x + distance + 1):
+			if x < 0 or y < 0 or x >= _ville.carte.largeur or y >= _ville.carte.hauteur:
+				continue
+			var coins := Affichage.losange_retreci(x, y, 0.6)
+			calque.draw_colored_polygon(coins, Color(Affichage.COULEUR_ACCENT, 0.13))
+			coins.append(coins[0])
+			calque.draw_polyline(coins, Color(Affichage.COULEUR_ACCENT, 0.22), 0.5)
+
+
+## Le bâtiment en main, en transparence sous le curseur (vert si on peut, rouge sinon).
+func _dessiner_le_fantome(calque: Node2D) -> void:
+	if outil_apercu == "" or outil_apercu in Affichage.POSES_A_PLAT or not _images.has(outil_apercu):
+		return
+	var teinte := Color(0.8, 1.0, 0.86, 0.72) if couleur_apercu == Affichage.COULEUR_APERCU_POSSIBLE else Color(1.0, 0.5, 0.5, 0.62)
+	calque.draw_texture_rect(_images[outil_apercu], Affichage.rect_debout(case_visee.x, case_visee.y), false, teinte)
 
 
 ## L'image d'une case : le niveau pour une habitation, sinon le bâtiment.

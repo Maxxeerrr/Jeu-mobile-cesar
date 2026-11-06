@@ -525,6 +525,7 @@ func viser(x: int, y: int) -> void:
 			else ReglesVille.peut_construire(ville, outil, x, y)
 
 	dessin.case_visee = Vector2i(x, y)
+	dessin.outil_apercu = "" if outil == BarreDeConstruction.DEMOLIR else outil
 	dessin.couleur_apercu = Affichage.COULEUR_APERCU_POSSIBLE if verdict.ok else Affichage.COULEUR_APERCU_REFUSE
 	dessin.rafraichir_les_marques()
 
@@ -588,6 +589,7 @@ func abandonner_l_apercu() -> void:
 	dessin.serie_posable = []
 	dessin.serie_refusee = []
 	dessin.case_visee = Vector2i(-1, -1)
+	dessin.outil_apercu = ""
 	dessin.rafraichir_les_marques()
 	_raison_apercu.visible = false
 
