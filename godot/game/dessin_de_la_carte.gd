@@ -61,6 +61,8 @@ var case_choisie := Vector2i(-1, -1)
 ## L'aperçu de construction : la case visée (ou (-1, -1)) et sa couleur.
 var case_visee := Vector2i(-1, -1)
 var couleur_apercu := Affichage.COULEUR_APERCU_POSSIBLE
+## La case survolée sans rien en main : si c'est un service, on montre sa zone (ou (-1, -1)).
+var survol := Vector2i(-1, -1)
 ## Le bâtiment en main (pour montrer son image et sa zone sous le curseur), ou "".
 var outil_apercu: String = ""
 ## Aperçu d'une pose en série : les cases qu'on peut poser, et celles qu'on ne peut pas.
@@ -637,6 +639,12 @@ func _dessiner_les_marques(calque: Node2D) -> void:
 	for p in serie_refusee:
 		_losange(calque, p, Color(Affichage.COULEUR_APERCU_REFUSE, 0.55), Affichage.COULEUR_APERCU_REFUSE, 1.5)
 
+	# Sans outil en main, survoler un service montre la zone qu'il couvre.
+	if survol.x >= 0 and case_visee.x < 0:
+		var sous_le_curseur := ReglesCarte.lire_case(_ville.carte, survol.x, survol.y)
+		if sous_le_curseur.batiment != Case.AUCUN_BATIMENT:
+			_dessiner_la_zone(calque, survol, sous_le_curseur.batiment, 0.7)
+
 	if case_visee.x >= 0:
 		_dessiner_la_zone_du_service(calque)
 		_losange(calque, case_visee, Color(couleur_apercu, 0.55), couleur_apercu, 2.0)
@@ -646,20 +654,25 @@ func _dessiner_les_marques(calque: Node2D) -> void:
 ## La zone que couvrira le service en main : toutes les cases à portée (un carré autour du
 ## bâtiment, comme dans REGLES.md), en turquoise léger. Rien pour un bâtiment sans portée.
 func _dessiner_la_zone_du_service(calque: Node2D) -> void:
-	if outil_apercu == "" or not DonneesBatiments.BATIMENTS.has(outil_apercu):
+	_dessiner_la_zone(calque, case_visee, outil_apercu, 1.0)
+
+
+## Les cases à portée d'un service posé (ou à poser) sur `centre`, plus ou moins appuyées (`force`).
+func _dessiner_la_zone(calque: Node2D, centre: Vector2i, id: String, force: float) -> void:
+	if id == "" or not DonneesBatiments.BATIMENTS.has(id):
 		return
-	var rayon: Variant = DonneesBatiments.BATIMENTS[outil_apercu]["rayon"]
+	var rayon: Variant = DonneesBatiments.BATIMENTS[id]["rayon"]
 	if rayon == null:
 		return
 	var distance: int = rayon
-	for y in range(case_visee.y - distance, case_visee.y + distance + 1):
-		for x in range(case_visee.x - distance, case_visee.x + distance + 1):
+	for y in range(centre.y - distance, centre.y + distance + 1):
+		for x in range(centre.x - distance, centre.x + distance + 1):
 			if x < 0 or y < 0 or x >= _ville.carte.largeur or y >= _ville.carte.hauteur:
 				continue
 			var coins := Affichage.losange_retreci(x, y, 0.6)
-			calque.draw_colored_polygon(coins, Color(Affichage.COULEUR_ACCENT, 0.13))
+			calque.draw_colored_polygon(coins, Color(Affichage.COULEUR_ACCENT, 0.13 * force))
 			coins.append(coins[0])
-			calque.draw_polyline(coins, Color(Affichage.COULEUR_ACCENT, 0.22), 0.5)
+			calque.draw_polyline(coins, Color(Affichage.COULEUR_ACCENT, 0.22 * force), 0.5)
 
 
 ## Le bâtiment en main, en transparence sous le curseur (vert si on peut, rouge sinon).

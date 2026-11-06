@@ -33,6 +33,9 @@ func _initialize() -> void:
 		func() -> void: _capturer("catalogue_vue_large"),
 		func() -> void: _molette(_point_de_case(_milieu()), true, 5),
 		func() -> void: _capturer("catalogue_zoom"),
+		# Survoler un service (le puits) montre la zone qu'il couvre.
+		func() -> void: _survoler(_point_de_case(CASE_DE_DEPART + Vector2i(2, 1) * ECART)),
+		func() -> void: _capturer("survol_du_puits"),
 		func() -> void: _molette(_point_de_case(_milieu()), true, 4),
 		func() -> void: _capturer("catalogue_zoom_fort"),
 		func() -> void: quit(),

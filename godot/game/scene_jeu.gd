@@ -357,6 +357,9 @@ func _bulle_de_la_carte(position_ecran: Vector2) -> void:
 		if _case_de_l_infobulle.x >= 0:
 			_cacher_l_infobulle()
 		return
+	if case_survolee != dessin.survol:
+		dessin.survol = case_survolee
+		dessin.rafraichir_les_marques()
 	_case_de_l_infobulle = case_survolee
 	infobulle.montrer_pres_du_curseur(_decrire_la_case(case_survolee), position_ecran)
 
@@ -364,6 +367,9 @@ func _bulle_de_la_carte(position_ecran: Vector2) -> void:
 func _cacher_l_infobulle() -> void:
 	_case_de_l_infobulle = Vector2i(-1, -1)
 	infobulle.cacher()
+	if dessin.survol.x >= 0:
+		dessin.survol = Vector2i(-1, -1)
+		dessin.rafraichir_les_marques()
 
 
 ## Ce qu'il y a sur une case, en une à trois lignes.
