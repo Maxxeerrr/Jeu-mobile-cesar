@@ -82,20 +82,28 @@ const HAUTEUR_BARRE_HAUT: float = HAUTEUR_LIGNE_BOUTONS
 ## Hauteur de la rangée des catégories (en bas) et de celle des bâtiments
 ## (au-dessus, deux lignes de texte : nom et coût).
 const HAUTEUR_BARRE_BAS: float = 30.0
-const HAUTEUR_RANGEE_BATIMENTS: float = 36.0
+const HAUTEUR_RANGEE_BATIMENTS: float = 70.0
+## La miniature d'un bâtiment dans son bouton du menu.
+const HAUTEUR_MINIATURE: float = 34.0
 
 const TAILLE_TEXTE: int = 12
 const TAILLE_TEXTE_PETIT: int = 10
 
-const COULEUR_FOND := Color("1b1b1b")
-const COULEUR_FOND_BARRE := Color("26261f")
-const COULEUR_TEXTE := Color("e8e0cf")
-const COULEUR_TEXTE_DISCRET := Color("9c8f74")
+## L'interface suit la gravure du royaume des morts (STYLE.md) : anthracite froid, os pâle
+## pour le texte, turquoise pour tout ce qui est actif.
+const COULEUR_FOND := Color("101314")
+const COULEUR_FOND_BARRE := Color("1b2022")
+const COULEUR_TEXTE := Color("e9e4d4")
+const COULEUR_TEXTE_DISCRET := Color("8f9a96")
+## Le turquoise : sélection, survol, bordures importantes.
+const COULEUR_ACCENT := Color("3fcfc0")
+const COULEUR_ACCENT_SOMBRE := Color("1d5a62")
 ## Couleur du texte quand la ville est en danger (révolte, dette, tribut proche).
 const COULEUR_TEXTE_ALERTE := Color("ff8a6a")
-const COULEUR_BOUTON := Color("3a3a34")
-const COULEUR_BOUTON_CHOISI := Color("7a6a3a")
-const COULEUR_BORD_FICHE := Color("7a6a3a")
+const COULEUR_BOUTON := Color("2a3033")
+const COULEUR_BOUTON_CHOISI := Color("1d5a62")
+const COULEUR_BORD_BOUTON := Color("48514f")
+const COULEUR_BORD_FICHE := Color("4aa79c")
 
 ## Contour d'un bâtiment en feu.
 const COULEUR_FEU := Color("ff7a1a")
@@ -257,11 +265,12 @@ static func image(nom: String) -> Texture2D:
 
 
 ## Une boîte de style unie, pour les fonds et les boutons.
-static func boite(couleur: Color, bord: Color = Color.TRANSPARENT, epaisseur: int = 0) -> StyleBoxFlat:
+static func boite(couleur: Color, bord: Color = Color.TRANSPARENT, epaisseur: int = 0, rayon: int = 0) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = couleur
 	style.border_color = bord
 	style.set_border_width_all(epaisseur)
+	style.set_corner_radius_all(rayon)
 	style.set_content_margin_all(4)
 	return style
 

@@ -60,6 +60,9 @@ func _init() -> void:
 			var definition: Dictionary = DonneesBatiments.BATIMENTS[batiment]
 			var bouton_batiment := Bouton.new("%s\n%d" % [definition["nom"], definition["cout"]],
 					func() -> void: _choisir(batiment))
+			var miniature := Affichage.image(batiment)
+			if miniature != null and Affichage.IMAGES_DE_BATIMENTS.has(batiment):
+				bouton_batiment.ajouter_une_icone(miniature, Affichage.HAUTEUR_MINIATURE)
 			_boutons_batiment[batiment] = bouton_batiment
 			_brancher_l_infobulle(bouton_batiment, description(batiment))
 			add_child(bouton_batiment)

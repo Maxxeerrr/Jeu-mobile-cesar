@@ -8,6 +8,9 @@ extends Button
 
 var _choisi := false
 var _disponible := true
+## La miniature (un sprite) au-dessus du texte, s'il y en a une.
+var _icone: TextureRect
+var _hauteur_icone: float = 0.0
 
 
 func _init(libelle: String = "", au_clic: Callable = Callable()) -> void:
@@ -22,6 +25,23 @@ func _init(libelle: String = "", au_clic: Callable = Callable()) -> void:
 				Sons.jouer_si_possible("clic")
 				au_clic.call()
 		)
+
+
+## Met une miniature au-dessus du texte (le menu de construction montre chaque bâtiment).
+## L'image est lissée ; le texte, lui, n'est pas touché.
+func ajouter_une_icone(texture: Texture2D, hauteur: float) -> void:
+	_hauteur_icone = hauteur
+	_icone = TextureRect.new()
+	_icone.texture = texture
+	_icone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_icone.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_icone.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_icone.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_icone.offset_top = 2.0
+	_icone.offset_bottom = 2.0 + hauteur
+	add_child(_icone)
+	_appliquer_le_style()
 
 
 ## Replace et redimensionne le bouton.
@@ -49,10 +69,19 @@ func rendre_disponible(disponible: bool) -> void:
 
 
 func _appliquer_le_style() -> void:
+	# Un bouton : fond anthracite et fin liseré ; le survol et le choix passent au turquoise.
 	var fond := Affichage.COULEUR_BOUTON_CHOISI if _choisi else Affichage.COULEUR_BOUTON
-	add_theme_stylebox_override("normal", Affichage.boite(fond))
-	add_theme_stylebox_override("hover", Affichage.boite(fond.lightened(0.08)))
-	add_theme_stylebox_override("pressed", Affichage.boite(fond.lightened(0.2)))
+	var bord := Affichage.COULEUR_ACCENT if _choisi else Affichage.COULEUR_BORD_BOUTON
+	var normal := Affichage.boite(fond, bord, 1, 2)
+	var survol := Affichage.boite(fond.lightened(0.1), Affichage.COULEUR_ACCENT, 1, 2)
+	var appui := Affichage.boite(fond.lightened(0.22), Affichage.COULEUR_ACCENT, 1, 2)
+	# Avec une miniature, le texte se place dessous.
+	for style in [normal, survol, appui]:
+		(style as StyleBoxFlat).content_margin_top = 4.0 + _hauteur_icone
+		(style as StyleBoxFlat).content_margin_bottom = 2.0
+	add_theme_stylebox_override("normal", normal)
+	add_theme_stylebox_override("hover", survol)
+	add_theme_stylebox_override("pressed", appui)
 	add_theme_color_override("font_color", Affichage.COULEUR_TEXTE)
 	add_theme_color_override("font_hover_color", Affichage.COULEUR_TEXTE)
 	add_theme_color_override("font_pressed_color", Affichage.COULEUR_TEXTE)

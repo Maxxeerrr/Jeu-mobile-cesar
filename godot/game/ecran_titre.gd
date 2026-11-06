@@ -10,7 +10,7 @@ signal continuer_demande
 signal nouvelle_partie_demandee
 
 const LARGEUR_BOITE: float = 300.0
-const COULEUR_TITRE := Color("e0c48a")
+const COULEUR_TITRE := Color("a8ece1")
 
 var _fond: ColorRect
 var _boite: Panel
