@@ -319,6 +319,9 @@ static func materiau_additif() -> CanvasItemMaterial:
 const COULEUR_OBOLES := "f3d36b"
 const COULEUR_AMES := "8ff0e0"
 const COULEUR_OFFRANDES := "c9d98a"
+## Un « oui » (service présent) et un « non » (manquant, alerte) dans les fiches.
+const COULEUR_OUI := "7fe3b0"
+const COULEUR_NON := "ff8a6a"
 
 
 ## Le texte en couleur (BBCode, pour la barre du haut).

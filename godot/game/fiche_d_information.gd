@@ -17,7 +17,7 @@ const MARGE_INTERNE: float = 8.0
 const AUCUNE_CASE := Vector2i(-1, -1)
 
 var _ville: Ville
-var _texte: Label
+var _texte: RichTextLabel
 var _bouton_fermer: Bouton
 var case_choisie := AUCUNE_CASE
 var _haut: float = 0.0
@@ -28,7 +28,14 @@ func _init(ville: Ville) -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	add_theme_stylebox_override("panel", Affichage.boite(Color(Affichage.COULEUR_FOND_BARRE, 0.94), Affichage.COULEUR_BORD_FICHE, 1))
 
-	_texte = Affichage.texte(11)
+	# Un texte riche : les « oui » en vert, les « non » et l'alerte de feu en rouge-orangé.
+	_texte = RichTextLabel.new()
+	_texte.bbcode_enabled = true
+	_texte.fit_content = true
+	_texte.scroll_active = false
+	_texte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_texte.add_theme_font_size_override("normal_font_size", 11)
+	_texte.add_theme_color_override("default_color", Affichage.COULEUR_TEXTE)
 	_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_texte.position = Vector2(MARGE_INTERNE, MARGE_INTERNE)
 	_texte.size.x = LARGEUR - MARGE_INTERNE * 2.0 - 30.0
@@ -70,7 +77,7 @@ func rafraichir() -> void:
 
 	var diagnostic: Variant = ReglesMaisons.diagnostic_de_la_maison(_ville, case_choisie.x, case_choisie.y)
 	var description := _decrire_une_habitation(diagnostic) if diagnostic != null else _decrire_un_batiment(c)
-	var alerte := "\nEN FEU : posez des gardiens à portée avant le mois prochain !" if c.en_feu else ""
+	var alerte := ("\n" + Affichage.coloree("EN FEU : posez des gardiens à portée avant le mois prochain !", Affichage.COULEUR_NON)) if c.en_feu else ""
 
 	_texte.text = description + alerte
 	visible = true
@@ -172,4 +179,6 @@ func _decrire_un_batiment(c: Case) -> String:
 ## « oui » ou « non » devant un besoin. (Les coches ✓ ✗ de la version web
 ## n'existent pas dans la police par défaut de Godot.)
 func _coche(present: bool) -> String:
-	return "[oui]" if present else "[non]"
+	if present:
+		return Affichage.coloree("(oui)", Affichage.COULEUR_OUI)
+	return Affichage.coloree("(non)", Affichage.COULEUR_NON)

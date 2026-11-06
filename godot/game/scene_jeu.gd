@@ -136,7 +136,7 @@ func _ready() -> void:
 	var rideau := ColorRect.new()
 	rideau.color = Color(0.03, 0.05, 0.06, 1.0)
 	rideau.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rideau.size = Vector2(4000, 3000)
+	rideau.set_anchors_preset(Control.PRESET_FULL_RECT) # couvre tout l'écran, quelle que soit sa taille
 	interface.add_child(rideau)
 	var fondu := create_tween()
 	fondu.tween_property(rideau, "modulate:a", 0.0, 0.9).set_ease(Tween.EASE_OUT)
