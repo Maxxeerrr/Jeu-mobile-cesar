@@ -18,8 +18,8 @@ const ECHELLE_INTERFACE: float = 2.25
 ## La plus petite fenêtre permise sur PC, en pixels.
 const TAILLE_FENETRE_MINIMALE := Vector2i(1280, 720)
 
-## Le nom du jeu, sur l'écran titre (provisoire : à choisir par Max).
-const NOM_DU_JEU: String = "Jeu romain"
+## Le nom du jeu, sur l'écran titre. PROVISOIRE (nuit 2) : « Royaume des morts », le titre du README ; à choisir par Max.
+const NOM_DU_JEU: String = "Royaume des morts"
 
 ## Vue isométrique (P5) : chaque case est un losange deux fois plus large que
 ## haut. Les bâtiments restent debout à leur taille d'image et dépassent sur

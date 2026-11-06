@@ -1,9 +1,9 @@
-; Projet Godot du jeu romain.
+; Projet Godot du jeu (royaume des morts, nom provisoire).
 config_version=5
 
 [application]
-config/name="Jeu romain"
-config/icon="res://assets/icone/icone_192.png"
+config/name="Royaume des morts"
+config/icon="res://assets/icone/icone_gravure_256.png"
 run/main_scene="res://game/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 

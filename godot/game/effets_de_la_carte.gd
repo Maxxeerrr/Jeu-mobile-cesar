@@ -120,7 +120,7 @@ func _process(_delta: float) -> void:
 		queue_redraw()
 
 
-## Les ruines : la case noircie, qui s'efface doucement.
+## Les ruines : un tas de cendres et d'os, avec des braises qui palpitent, qui s'efface doucement.
 func _draw() -> void:
 	var maintenant := _maintenant()
 	for p in _ruines.keys():
@@ -130,19 +130,27 @@ func _draw() -> void:
 			continue
 		var force := 1.0 - age / DUREE_DES_RUINES
 		var coins := Affichage.losange_retreci(p.x, p.y, 2.0)
-		draw_colored_polygon(coins, Color(0.12, 0.1, 0.08, 0.75 * force))
-		# Quelques débris et braises, répartis dans le losange.
-		for i in 6:
-			var graine := float(p.x * 31 + p.y * 17 + i * 7)
-			var u := 0.15 + fposmod(graine * 0.37, 0.7)
-			var v := 0.15 + fposmod(graine * 0.53, 0.7)
-			var point := coins[0] + (coins[1] - coins[0]) * u + (coins[3] - coins[0]) * v - Vector2(1, 1)
-			var braise := 0.5 + 0.5 * sin(maintenant * 4.0 + graine)
-			var couleur := Color(0.95, 0.4, 0.1, force * braise) if i % 2 == 0 else Color(0.35, 0.3, 0.27, force)
-			draw_rect(Rect2(point, Vector2(2, 2)), couleur)
+		draw_colored_polygon(coins, Color(0.07, 0.08, 0.08, 0.8 * force))
+		var centre := Affichage.centre_sol(p.x, p.y)
+		for i in 7:
+			var graine := absi(hash(Vector3i(p.x, p.y, i)))
+			var u := 0.2 + (graine % 60) / 100.0
+			var v := 0.2 + ((graine >> 8) % 60) / 100.0
+			var point := coins[0] + (coins[1] - coins[0]) * u + (coins[3] - coins[0]) * v
+			if i % 3 == 0:
+				# Un éclat d'os : un petit triangle pâle à contour noir.
+				var a := PackedVector2Array([point + Vector2(-1.6, 0.6), point + Vector2(0.2, -1.4), point + Vector2(1.7, 0.7)])
+				draw_colored_polygon(a, Color(0.85, 0.82, 0.72, force))
+				a.append(a[0])
+				draw_polyline(a, Color(0.05, 0.05, 0.05, force), 0.4)
+			else:
+				# Une braise : un point chaud qui palpite.
+				var braise := 0.5 + 0.5 * sin(maintenant * 4.0 + graine)
+				draw_circle(point, 0.9 + 0.5 * braise, Color(1.0, 0.45, 0.12, force * (0.4 + 0.6 * braise)))
+		draw_circle(centre, 5.0, Color(0.1, 0.1, 0.1, 0.25 * force))
 
 
-# ─── Les émetteurs de particules (des petits carrés, style pixel art) ───
+# ─── Les émetteurs de particules (des disques flous) ───
 
 ## Le haut d'un bâtiment debout sur la case.
 func _haut_du_batiment(p: Vector2i) -> Vector2:

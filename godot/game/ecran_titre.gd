@@ -9,11 +9,15 @@ extends Control
 signal continuer_demande
 signal nouvelle_partie_demandee
 
-const LARGEUR_BOITE: float = 300.0
+const LARGEUR_BOITE: float = 340.0
+## L'emblème au-dessus du titre : le sanctuaire, dans une lueur turquoise.
+const COTE_DE_L_EMBLEME: float = 66.0
 const COULEUR_TITRE := Color("a8ece1")
 
 var _fond: ColorRect
 var _boite: Panel
+var _embleme_lueur: TextureRect
+var _embleme: TextureRect
 var _titre: Label
 var _sous_titre: Label
 var _bouton_continuer: Bouton
@@ -36,6 +40,13 @@ func _init() -> void:
 	_boite = Panel.new()
 	_boite.add_theme_stylebox_override("panel", Affichage.boite(Color(Affichage.COULEUR_FOND_BARRE, 0.95), COULEUR_TITRE, 2))
 	add_child(_boite)
+
+	_embleme_lueur = _texture_lissee(Affichage.disque_flou(64))
+	_embleme_lueur.modulate = Color(0.3, 0.95, 0.85, 0.55)
+	_embleme_lueur.material = Affichage.materiau_additif()
+	_boite.add_child(_embleme_lueur)
+	_embleme = _texture_lissee(Affichage.image("temple"))
+	_boite.add_child(_embleme)
 
 	_titre = Affichage.texte(28, COULEUR_TITRE)
 	_titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -75,7 +86,13 @@ func placer(ecran: Vector2) -> void:
 	size = ecran
 	_fond.size = ecran
 
-	var y := 16.0
+	var y := 14.0
+	var centre_x := LARGEUR_BOITE / 2.0
+	_embleme.position = Vector2(centre_x - COTE_DE_L_EMBLEME / 2.0, y)
+	_embleme.size = Vector2(COTE_DE_L_EMBLEME, COTE_DE_L_EMBLEME)
+	_embleme_lueur.position = Vector2(centre_x - COTE_DE_L_EMBLEME, y - COTE_DE_L_EMBLEME * 0.4)
+	_embleme_lueur.size = Vector2(COTE_DE_L_EMBLEME * 2.0, COTE_DE_L_EMBLEME * 1.6)
+	y += COTE_DE_L_EMBLEME + 4.0
 	_titre.position = Vector2(0, y)
 	_titre.size = Vector2(LARGEUR_BOITE, 36)
 	y += 38.0
@@ -94,6 +111,17 @@ func placer(ecran: Vector2) -> void:
 
 	_boite.size = Vector2(LARGEUR_BOITE, y)
 	_boite.position = Vector2((ecran.x - LARGEUR_BOITE) / 2.0, maxf(8.0, (ecran.y - y) / 2.0))
+
+
+## Une image lissée (et pas pixelisée), qui ne capte pas la souris.
+func _texture_lissee(texture: Texture2D) -> TextureRect:
+	var image := TextureRect.new()
+	image.texture = texture
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	image.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return image
 
 
 func _au_toucher_nouvelle_partie() -> void:
