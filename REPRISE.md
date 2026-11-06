@@ -15,6 +15,10 @@ isométrie). L'état mobile est gardé sous l'étiquette git `mobile-final`.
 morts**, en **gravure** (`THEME_MORTS.md`, `STYLE.md`). Le vocabulaire proposé est
 **provisoire** tant que Max ne l'a pas relu ligne à ligne.
 
+**Cette nuit (2026-11-06, ~23 h, 7 h) :** session autonome `SESSION_NUIT_2.md` : T1 (rethème)
+sur `pc`, puis images Scenario par l'API, sol par le code et intégration sur la branche
+`pc-gravure`, puis peaufinage. Résultat à lire dans `JOURNAL_NUIT_2.md`.
+
 **Reste, dans l'ordre :**
 1. **Tour 4** des images : maison recadrée, temple, marché, ferme (`BRIEF_SCENARIO.md`,
    gratuit avec les 50 crédits du jour) ; Max confirme le style.

@@ -1,0 +1,29 @@
+{
+  "modele": "model_openai-gpt-image-2-5-flare",
+  "commun": "Isometric game sprite for a city-builder, true isometric 2:1 angle, ONE small building that fits entirely inside ONE isometric diamond tile, compact footprint, no base slab, no ground, no annexes, no scenery, no text, no people, isolated on transparent background.",
+  "style": "Linocut print style, bold dark ink outlines, flat limited colors (bone white, cream, light slate grey, charcoal, with strong glowing teal accents), visible carved texture, slightly imperfect hand-printed look. Eerie but calm and cozy mood. The roof does not overhang the walls. No columns, no pediment, no chimney, no skulls, no terracotta.",
+  "objets": {
+    "tente": "A tiny shelter for souls: a small tent-like hut of pale stretched cloth on bone poles, a wisp of teal mist at the entrance, very low and compact.",
+    "maison": "A small dwelling for souls: a squat house of pale bone-colored stone with a light slate roof, two or three bone ribs lying flat along the roof ridge, a rounded arched doorway glowing with teal flame, narrow windows with wisps of teal light.",
+    "villa": "A slightly nicer vault-house for souls, same footprint as a small house: pale stone walls, a rounded light slate roof, two small arched windows with teal glow, a bone-framed door.",
+    "domus": "A small mausoleum-house, same footprint as a small house: two stacked stone levels, a rounded light slate dome roof, bone arches, teal lanterns by the door.",
+    "palais": "A tall narrow palace of pale bone and stone, three levels, slim bone spires on the roof, many small teal-glowing windows, still a compact footprint.",
+    "ferme": "A small walled plot of pale asphodel flowers with a tiny stone hut at one corner, everything inside one tile, compact.",
+    "grenier": "A round stone storehouse for offerings with a light slate conical roof, a few jars visible at the arched door, a teal glow inside.",
+    "marche": "A small market stall with a striped awning in cream and teal on bone posts, jars of coins and offerings on the counter, same footprint as a small house.",
+    "puits": "A small stone well with a bone arch above it and a glowing teal water surface, very compact.",
+    "fontaine": "A small stone fountain: a round basin with a bone spout pouring glowing teal water, compact.",
+    "bassin": "A low rectangular stone basin filled with glowing teal water, flat and compact, thin stone rim.",
+    "thermes": "A small bath house: a rounded stone building with a light slate dome, cold teal steam rising from the arched doorway.",
+    "bains": "A larger bath house with the same footprint as a small house: a wide low stone building with two small light slate domes, teal flames and pale mist at the door.",
+    "petitAutel": "A tiny memorial altar: a small stone block with a bone candle holder and one small teal flame, very small footprint.",
+    "temple": "A small sanctuary: a squat stone building with a large dark arched portal glowing with teal flame and a slim bone spire on the roof, no columns.",
+    "grandTemple": "A taller sanctuary: a stepped stone tower with a big teal-glowing arched portal and a bone spire, still a compact footprint.",
+    "ecole": "A small archive hall: a stone building with narrow tall windows, a bone-framed door, rolled scrolls on a shelf visible at the entrance, one teal lantern.",
+    "forum": "A tribunal building: a stone hall with a wide arched opening, a bone balance scale hanging over the door, teal lanterns on both sides, compact footprint.",
+    "theatre": "A shadow theatre: a half-round stone building whose stage opening glows teal with dark puppet silhouettes, compact.",
+    "odeon": "A small whisper hall: a small round stone building with an open arched front and a teal-glowing round sound hole above it.",
+    "arene": "A pit arena: a round stone ring around a dark pit, teal flames along the rim, compact, same footprint as a small house.",
+    "vigiles": "A guard post: a small sturdy stone barracks with a bone-framed door, a hanging teal lantern and a bone halberd leaning by the door."
+  }
+}

@@ -3,3 +3,6 @@
 !.gitignore
 !valides/
 !valides/*
+# Images choisies par la session de nuit : propositions, à valider par Max.
+!proposes/
+!proposes/*

@@ -319,6 +319,7 @@ Les idées de `IDEES_MECANIQUES.md` restent **en réserve** jusqu'à la fin de P
 - **Décision (suite, 2026-11-06) :** monde = **royaume des morts**, style = **gravure** (`STYLE.md`, `THEME_MORTS.md`). Reste : tour 4 (maison recadrée, temple, marché, ferme), puis T1, puis P6.
 - [x] **P5 — Vraie isométrie** *(2026-11-05)* : cases en losanges 2:1, sol dessiné par le code (textures actuelles plaquées sur les losanges), bâtiments dessinés du fond vers l'avant, clic exact sur le losange visé, aperçus et sélection en losanges. Images pixel art inchangées jusqu'à P6.
 - [ ] **T1 — Rethème « royaume des morts »** : changer les **textes affichés** (data, game, messages de sim, vocabulaire de `REGLES.md`) selon `THEME_MORTS.md`, sans toucher aux chiffres ni aux identifiants. Brief : `BRIEF_THEME_MORTS.md`. **Terminé quand** les tests passent, plus aucun mot de Rome ne reste à l'écran et Max a relu une partie.
+- **Nuit 2 (2026-11-06) :** `SESSION_NUIT_2.md` enchaîne T1, le tour 4, la production des 22 sprites par l'API (branche `pc-gravure`, propositions), le sol par le code et le peaufinage. Max juge au matin.
 - **P6 en attente :** Max prendra Scenario Starter (15 $, en mensuel) au moment de P6 ; tour 4 d'abord (`BRIEF_SCENARIO.md`).
 
 ---

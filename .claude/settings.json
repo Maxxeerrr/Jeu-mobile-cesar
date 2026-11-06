@@ -18,7 +18,17 @@
       "Bash(git restore *)",
       "Bash(git push -u origin pc)",
       "Bash(git push origin pc)",
-      "Bash(git push origin mobile-final)"
+      "Bash(git push origin mobile-final)",
+      "Bash(date)",
+      "Bash(date *)",
+      "Bash(git fetch *)",
+      "Bash(git pull origin pc)",
+      "Bash(git switch -c pc-gravure)",
+      "Bash(git switch pc-gravure)",
+      "Bash(git push -u origin pc-gravure)",
+      "Bash(git push origin pc-gravure)",
+      "Bash(python godot/outils/*)",
+      "Bash(py godot/outils/*)"
     ],
     "deny": [
       "Bash(git push origin main*)",
@@ -32,7 +42,16 @@
       "Bash(rm -rf *)",
       "Bash(sudo *)",
       "WebFetch",
-      "WebSearch"
+      "WebSearch",
+      "Bash(curl *)",
+      "Bash(wget *)",
+      "Bash(Invoke-WebRequest *)",
+      "Bash(iwr *)",
+      "Bash(printenv*)",
+      "Bash(env)",
+      "Bash(set)",
+      "Bash(echo *SCENARIO*)",
+      "Bash(setx *)"
     ]
   }
 }

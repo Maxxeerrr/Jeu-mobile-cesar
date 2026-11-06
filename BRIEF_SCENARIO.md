@@ -4,6 +4,12 @@
 quelles images sont gardées. Mis à jour le 2026-11-06 : le jeu est maintenant dans
 **le royaume des morts**, en **gravure** (voir `THEME_MORTS.md` et `STYLE.md`).
 
+> **Nuit du 2026-11-06 :** la session autonome `SESSION_NUIT_2.md` utilise ce brief mais avec
+> **son propre plafond** (70 images et 600 crédits) et **sans** l'arrêt « validation de Max » :
+> les images choisies sont des *propositions* sur la branche `pc-gravure`. Les appels à
+> l'API passent **uniquement** par `godot/outils/scenario_generer.py` (clés en variables
+> d'environnement, plafond obligatoire, modèle `model_openai-gpt-image-2-5-flare`).
+
 ## 0. Contexte
 - Jeu PC (Godot 4.7.1), city-builder, monde : royaume des morts. Style : gravure sur
   linoléum, contours noirs épais, os pâle et ardoise claire, flammes turquoise.
