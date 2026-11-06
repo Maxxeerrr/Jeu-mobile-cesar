@@ -134,6 +134,7 @@ const COULEUR_RIVE := Color("48554f")
 const COULEUR_BORDURE_CHEMIN := Color("a89f86")
 const COULEUR_BRIN := Color("7d8774")
 const COULEUR_ASPHODELE := Color("ece8d6")
+const COULEUR_ECUME := Color(0.55, 0.97, 0.92, 0.55)
 const COULEUR_FALAISE_GAUCHE := Color("343a37")
 const COULEUR_FALAISE_DROITE := Color("252a28")
 const COULEUR_FALAISE_STRIES := Color("181b1a")
@@ -311,6 +312,17 @@ static func boite(couleur: Color, bord: Color = Color.TRANSPARENT, epaisseur: in
 	style.set_border_width_all(epaisseur)
 	style.set_corner_radius_all(rayon)
 	style.set_content_margin_all(4)
+	return style
+
+
+## Un fond de barre avec un liser d'un seul côté (en haut ou en bas), en turquoise sombre.
+static func boite_de_barre(couleur: Color, liseret_en_bas: bool) -> StyleBoxFlat:
+	var style := boite(couleur)
+	style.border_color = COULEUR_ACCENT_SOMBRE
+	if liseret_en_bas:
+		style.border_width_bottom = 1
+	else:
+		style.border_width_top = 1
 	return style
 
 

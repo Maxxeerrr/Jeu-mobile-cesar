@@ -85,7 +85,7 @@ func montrer(ville: Ville, ecran: Vector2) -> void:
 	var gagne := ville.fin == DonneesScenario.FIN_VICTOIRE
 
 	_titre.text = "VICTOIRE !" if gagne else "DÉFAITE"
-	_titre.add_theme_color_override("font_color", Color("e0c48a") if gagne else Affichage.COULEUR_TEXTE_ALERTE)
+	_titre.add_theme_color_override("font_color", Color("a8ece1") if gagne else Affichage.COULEUR_TEXTE_ALERTE)
 	_raison.text = texte_de_la_raison(ville)
 	_chiffres.text = texte_des_chiffres(ville)
 	_bouton_continuer.visible = gagne

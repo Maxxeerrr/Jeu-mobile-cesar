@@ -441,16 +441,22 @@ func _dessiner_les_contours(calque: Node2D) -> void:
 			var coins := Affichage.losange(x, y) # haut, droite, bas, gauche
 			# Haut-droite (voisine y - 1) et haut-gauche (x - 1) : toujours ; les deux arêtes
 			# du bas sont le haut des voisines, sauf au bord de la carte.
-			_arete(calque, coins[0], coins[1], classe, _classe_du_sol(x, y - 1), true)
-			_arete(calque, coins[3], coins[0], classe, _classe_du_sol(x - 1, y), true)
-			_arete(calque, coins[1], coins[2], classe, _classe_du_sol(x + 1, y), false)
-			_arete(calque, coins[2], coins[3], classe, _classe_du_sol(x, y + 1), false)
+			var centre := Affichage.centre_sol(x, y)
+			_arete(calque, coins[0], coins[1], classe, _classe_du_sol(x, y - 1), true, centre)
+			_arete(calque, coins[3], coins[0], classe, _classe_du_sol(x - 1, y), true, centre)
+			_arete(calque, coins[1], coins[2], classe, _classe_du_sol(x + 1, y), false, centre)
+			_arete(calque, coins[2], coins[3], classe, _classe_du_sol(x, y + 1), false, centre)
 
 
-func _arete(calque: Node2D, depart: Vector2, arrivee: Vector2, classe: String, classe_voisine: String, toujours: bool) -> void:
+func _arete(calque: Node2D, depart: Vector2, arrivee: Vector2, classe: String, classe_voisine: String, toujours: bool, centre: Vector2) -> void:
 	var au_bord := classe_voisine == CLASSE_DEHORS
 	if not toujours and not au_bord:
 		return
+	# Entre l'eau et la terre, une ligne d'écume claire, du côté de l'eau.
+	if (classe == DonneesCarte.TERRAIN_EAU) != (classe_voisine == DonneesCarte.TERRAIN_EAU) and not au_bord:
+		var milieu := (depart + arrivee) / 2.0
+		var vers_le_centre := (centre - milieu).normalized() * (0.9 if classe == DonneesCarte.TERRAIN_EAU else -0.9)
+		calque.draw_line(depart + vers_le_centre, arrivee + vers_le_centre, Affichage.COULEUR_ECUME, 0.5, true)
 	var epais := au_bord or classe_voisine != classe
 	calque.draw_line(depart, arrivee,
 			Affichage.COULEUR_CONTOUR_SOL if epais else Color(Affichage.COULEUR_CONTOUR_SOL, 0.35),

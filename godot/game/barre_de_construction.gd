@@ -43,10 +43,10 @@ func _init() -> void:
 	# Les fonds arrêtent la souris : un clic entre deux boutons ne vise pas
 	# la carte cachée dessous.
 	_fond_categories = Panel.new()
-	_fond_categories.add_theme_stylebox_override("panel", Affichage.boite(Affichage.COULEUR_FOND_BARRE))
+	_fond_categories.add_theme_stylebox_override("panel", Affichage.boite_de_barre(Affichage.COULEUR_FOND_BARRE, false))
 	add_child(_fond_categories)
 	_fond_batiments = Panel.new()
-	_fond_batiments.add_theme_stylebox_override("panel", Affichage.boite(Affichage.COULEUR_FOND_BARRE))
+	_fond_batiments.add_theme_stylebox_override("panel", Affichage.boite_de_barre(Affichage.COULEUR_FOND_BARRE, false))
 	add_child(_fond_batiments)
 
 	for categorie in DonneesBatiments.CATEGORIES:

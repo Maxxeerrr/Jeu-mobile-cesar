@@ -43,7 +43,7 @@ var _largeur_ecran: float = 640.0
 
 
 func _init() -> void:
-	add_theme_stylebox_override("panel", Affichage.boite(Affichage.COULEUR_FOND_BARRE))
+	add_theme_stylebox_override("panel", Affichage.boite_de_barre(Affichage.COULEUR_FOND_BARRE, true))
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
 	_texte = Affichage.texte(Affichage.TAILLE_TEXTE_PETIT)
