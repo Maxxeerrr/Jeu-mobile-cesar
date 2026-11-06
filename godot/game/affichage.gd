@@ -130,6 +130,15 @@ const COULEUR_CHEMIN := Color("d9d1bb")
 const COULEUR_CHEMIN_MOTIF := Color("bfb59b")
 const COULEUR_TERRAIN_NU := Color("8c8670")
 const COULEUR_TERRAIN_NU_MOTIF := Color("77715d")
+const COULEUR_RIVE := Color("48554f")
+const COULEUR_BORDURE_CHEMIN := Color("a89f86")
+const COULEUR_BRIN := Color("7d8774")
+const COULEUR_ASPHODELE := Color("ece8d6")
+const COULEUR_FALAISE_GAUCHE := Color("343a37")
+const COULEUR_FALAISE_DROITE := Color("252a28")
+const COULEUR_FALAISE_STRIES := Color("181b1a")
+## L'épaisseur de terre sous la carte, vue de côté sur ses deux bords du bas.
+const HAUTEUR_FALAISE: float = 9.0
 const COULEUR_CONTOUR_SOL := Color("111111")
 ## Épaisseur (dans le monde) du contour entre deux sortes de sol, et du joint fin
 ## entre deux cases de même sorte.
@@ -221,7 +230,7 @@ static func case_sous(point_monde: Vector2) -> Vector2i:
 ## le grand losange, plus la marge du haut).
 static func taille_du_monde(largeur_carte: int, hauteur_carte: int) -> Vector2:
 	return Vector2((largeur_carte + hauteur_carte) * TAILLE_CASE / 2.0 + 2.0 * MARGE_LATERALE,
-			MARGE_DU_HAUT + (largeur_carte + hauteur_carte) * HAUTEUR_CASE / 2.0)
+			MARGE_DU_HAUT + (largeur_carte + hauteur_carte) * HAUTEUR_CASE / 2.0 + HAUTEUR_FALAISE)
 
 
 ## L'ordre dans lequel dessiner les cases : du fond de la carte vers l'avant,

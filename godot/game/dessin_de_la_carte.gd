@@ -34,6 +34,7 @@ var _ordre: Array[Vector2i] = []
 var _images: Dictionary = {}
 ## La sorte de sol de chaque case (voir _classe_du_sol), recalculée à chaque rafraîchissement.
 var _classes: PackedStringArray = PackedStringArray()
+var _falaise: Node2D
 var _sol: Node2D
 var _eau: Node2D
 var _contours: Node2D
@@ -75,6 +76,7 @@ func _init(ville: Ville) -> void:
 	var shader := Shader.new()
 	shader.code = SHADER_EAU
 
+	_falaise = _calque(_dessiner_la_falaise)
 	_sol = _calque(_dessiner_le_sol)
 	_eau = _calque(_dessiner_l_eau)
 	_eau.material = _materiau_eau(shader, 1.0)
@@ -173,6 +175,7 @@ func _dessiner_le_sol(calque: Node2D) -> void:
 	for y in _ville.carte.hauteur:
 		for x in _ville.carte.largeur:
 			var classe := _classe_du_sol(x, y)
+			var h := absi(hash(Vector3i(x, y, 99)))
 
 			# Les chemins et les terrains nus sont posés à plat ; l'eau a son propre
 			# calque (elle ondule), dessous il y a de la terre des morts.
@@ -184,12 +187,91 @@ func _dessiner_le_sol(calque: Node2D) -> void:
 			elif classe == DonneesMaisons.NIVEAU_LE_PLUS_BAS:
 				fond = Affichage.COULEUR_TERRAIN_NU
 				motif = Affichage.COULEUR_TERRAIN_NU_MOTIF
+			else:
+				# La terre n'est pas d'un seul ton : chaque case est un peu plus claire ou plus sombre.
+				fond = fond.lightened((h % 7 - 3) * 0.012)
 			calque.draw_colored_polygon(Affichage.losange_retreci(x, y, -RECOUVREMENT), fond)
 
 			if classe != DonneesCarte.TERRAIN_EAU:
 				_motif_du_sol(calque, x, y, motif)
+				_berges_et_bordures(calque, x, y, classe)
 			if classe == Affichage.TERRAIN_ROCHER:
 				_dessiner_un_rocher(calque, x, y)
+			elif classe == "herbe" and ReglesCarte.lire_case(_ville.carte, x, y).batiment == Case.AUCUN_BATIMENT:
+				_dessiner_la_vegetation(calque, x, y, h)
+
+
+## Le long d'une case d'eau, la terre est plus sombre et mouillée (la berge) ; au bord d'un
+## chemin, une bordure plus foncée le fait paraître pavé.
+func _berges_et_bordures(calque: Node2D, x: int, y: int, classe: String) -> void:
+	var coins := Affichage.losange(x, y) # haut, droite, bas, gauche
+	var centre := Affichage.centre_sol(x, y)
+	var voisines := [_classe_du_sol(x, y - 1), _classe_du_sol(x + 1, y), _classe_du_sol(x, y + 1), _classe_du_sol(x - 1, y)]
+	var aretes := [[coins[0], coins[1]], [coins[1], coins[2]], [coins[2], coins[3]], [coins[3], coins[0]]]
+	for i in 4:
+		var voisine: String = voisines[i]
+		var couleur := Color.TRANSPARENT
+		var epaisseur := 0.2
+		if voisine == DonneesCarte.TERRAIN_EAU:
+			couleur = Affichage.COULEUR_RIVE
+			epaisseur = 0.26
+		elif classe == DonneesBatiments.BATIMENT_ROUTE and voisine != DonneesBatiments.BATIMENT_ROUTE and voisine != CLASSE_DEHORS:
+			couleur = Affichage.COULEUR_BORDURE_CHEMIN
+		if couleur.a == 0.0:
+			continue
+		var a: Vector2 = aretes[i][0]
+		var b: Vector2 = aretes[i][1]
+		calque.draw_colored_polygon(PackedVector2Array([a, b, b.lerp(centre, epaisseur), a.lerp(centre, epaisseur)]), couleur)
+
+
+## De l'herbe sèche et, parfois, une fleur d'asphodèle (pâle, un cœur turquoise).
+func _dessiner_la_vegetation(calque: Node2D, x: int, y: int, h: int) -> void:
+	var c := Affichage.centre_sol(x, y)
+	if (h >> 4) % 100 < 45:
+		var p := c + Vector2(((h >> 9) % 13 - 6) * 0.9, ((h >> 13) % 7 - 3) * 0.7)
+		calque.draw_line(p, p + Vector2(-1.3, -2.3), Affichage.COULEUR_BRIN, 0.5)
+		calque.draw_line(p, p + Vector2(0.1, -3.0), Affichage.COULEUR_BRIN, 0.5)
+		calque.draw_line(p, p + Vector2(1.4, -2.1), Affichage.COULEUR_BRIN, 0.5)
+	if (h >> 17) % 100 < 12:
+		var f := c + Vector2(((h >> 21) % 11 - 5) * 1.0, ((h >> 25) % 5 - 2) * 0.8)
+		calque.draw_line(f, f + Vector2(0, -3.2), Affichage.COULEUR_BRIN, 0.45)
+		calque.draw_circle(f + Vector2(0, -3.6), 1.0, Affichage.COULEUR_ASPHODELE)
+		calque.draw_circle(f + Vector2(0, -3.6), 0.38, Affichage.COULEUR_ACCENT)
+
+
+## La carte flotte dans le vide : on voit l'épaisseur de terre sous ses deux bords du bas,
+## avec des strates verticales et un bas irrégulier.
+func _dessiner_la_falaise(calque: Node2D) -> void:
+	var largeur := _ville.carte.largeur
+	var hauteur := _ville.carte.hauteur
+	var gauche := Affichage.losange(0, hauteur - 1)[3]
+	var bas := Affichage.losange(largeur - 1, hauteur - 1)[2]
+	var droite := Affichage.losange(largeur - 1, 0)[1]
+	_face_de_falaise(calque, gauche, bas, Affichage.COULEUR_FALAISE_GAUCHE, 1)
+	_face_de_falaise(calque, bas, droite, Affichage.COULEUR_FALAISE_DROITE, 2)
+
+
+func _face_de_falaise(calque: Node2D, depart: Vector2, arrivee: Vector2, couleur: Color, graine: int) -> void:
+	var pas := 40
+	var haut := PackedVector2Array()
+	var dessous := PackedVector2Array()
+	for i in pas + 1:
+		var point := depart.lerp(arrivee, i / float(pas))
+		haut.append(point)
+		var irregularite := (absi(hash(Vector2i(i, graine))) % 100) / 100.0
+		dessous.append(point + Vector2(0, Affichage.HAUTEUR_FALAISE * (0.55 + 0.45 * irregularite)))
+	var contour := haut.duplicate()
+	for i in range(pas, -1, -1):
+		contour.append(dessous[i])
+	calque.draw_colored_polygon(contour, couleur)
+	# Des strates verticales, de longueurs différentes.
+	for i in range(1, pas):
+		var longueur := Affichage.HAUTEUR_FALAISE * (0.25 + 0.6 * ((absi(hash(Vector2i(i, graine + 7))) % 100) / 100.0))
+		calque.draw_line(haut[i], haut[i] + Vector2(0, longueur), Affichage.COULEUR_FALAISE_STRIES, 0.4)
+	var bord_du_bas := dessous.duplicate()
+	calque.draw_polyline(bord_du_bas, Affichage.COULEUR_CONTOUR_SOL, 0.9)
+	calque.draw_line(haut[0], dessous[0], Affichage.COULEUR_CONTOUR_SOL, 0.9)
+	calque.draw_line(haut[pas], dessous[pas], Affichage.COULEUR_CONTOUR_SOL, 0.9)
 
 
 ## Quelques traits courts, toujours aux mêmes endroits, pour que l'aplat ne soit pas plat.
