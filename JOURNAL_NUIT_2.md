@@ -1,7 +1,7 @@
 # Journal de la nuit 2 — royaume des morts
 
 ## Synthèse
-- **Début / fin / durée** : vendredi 6 nov. 2026, 23 h 02 → environ 23 h 50 (≈ 50 min de travail effectif, pas les 7 h prévues : voir « Pourquoi si court » plus bas).
+- **Début / fin / durée** : vendredi 6 nov. 2026, 23 h 02 → 23 h 45 environ (≈ 45 min d'horloge, selon la montre du PC, pas les 7 h prévues : voir « Pourquoi si court » plus bas).
 - **Phases terminées** : N0, N1, N2, N3, N4 (file épuisée), N5. **Bloquées** : aucune.
 - **Crédits Scenario** : **36 images générées / 70, 72 crédits / 600** (lu chez Scenario : 72 consommés), **2 crédits par image**,
   12 à 20 s par image, forfait limité à 2 images en même temps. Reste 34 images / 528 crédits de plafond de la nuit (non utilisés).
