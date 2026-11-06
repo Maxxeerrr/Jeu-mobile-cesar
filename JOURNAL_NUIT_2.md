@@ -87,3 +87,20 @@
 - Aucun objet manquant : les 22 ont une proposition. Rejetés (candidats écartés) : ferme_1, ferme_2, temple_2, palais_1, grandTemple_1 et _2, bains_1 et _2, forum_1, bassin_1, petitAutel_1 et _2.
 - Observation de style : les 22 images partagent la même gravure (contour noir, os pâle, ardoise claire, turquoise), aucune colonne, fronton, crâne ni texte.
   Les toits restent assez sombres pour `vigiles`, `petitAutel_1` (écarté) ; à vérifier à 130 px (`_planche_taille_jeu.png`).
+
+## Phase N3 — intégration dans le jeu (branche `pc-gravure`)
+- **Sprites** : `godot/outils/preparer_sprites.py` (Pillow) : décale chaque bâtiment pour que son pied touche le bas de l'image
+  (sans retouche de pixels), réduit 1024 → 256 en alpha prémultiplié, écrit sous le même nom dans `godot/assets/sprites/`
+  (22 fichiers). Mipmaps activés dans les 22 `.import`.
+- **Échelle** (`Affichage`) : `LARGEUR_BATIMENT_DANS_L_IMAGE = 0.65`, `FACTEUR_DE_LARGEUR_DU_BATIMENT = 1.0`,
+  `COTE_DU_SPRITE = 32 / 0.65 ≈ 49,2`. `rect_debout` = carré de ce côté, pied sur la pointe du bas du losange (test P5 inchangé).
+  Marges latérale et haute ajoutées au monde (un sprite est plus large que son losange). Clic exact (`case_sous`) inchangé, testé.
+- **Sol par le code** (`DessinDeLaCarte`) : aplats + traits, rochers dessinés, eau fabriquée (texture 64 px, ondulation du shader conservée),
+  calque de contours (épais entre deux sortes de sol et au bord, joint fin sinon). Plus aucune image de sol utilisée. Couleurs en constantes
+  dans `Affichage` et relevées dans `STYLE.md`.
+- **Filtre lissé** : `LINEAR_WITH_MIPMAPS` sur le calque des bâtiments seulement ; sol, particules et textes inchangés (captures : textes nets).
+- **Tests** : 384 → **392** passent.
+  - `test_images.gd` : la règle « 32×32 » est remplacée par : RGBA, carré, ≥ 128 px, coins transparents, pied au bas (+ liste des sprites). **Modifié (b).**
+  - nouveau `test_echelle_des_sprites.gd` (6 tests : échelle, carré, monde, clic exact, couleurs du sol).
+- **Captures** `godot/captures_pc/n3_1280x720` et `n3_1920x1080` (50 chacune, ignorées par git) : le bâtiment est sur sa case, l'aperçu vert/rouge est bien visible
+  sur le sol sombre. **Défaut constaté** : l'eau d'une ferme inondée est un rectangle plus large que la case (→ N4-d).

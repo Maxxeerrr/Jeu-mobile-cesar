@@ -29,7 +29,11 @@
 - **Une seule couleur vive : le turquoise** des flammes et des lueurs d'esprits.
 - Accents rares autorisés : vert olive terne, ocre pâle.
 - Contour : **noir épais**, partout, y compris à petite taille.
-- Codes couleur exacts : **À CONFIRMER** (à relever sur les images validées).
+- Codes couleur du **sol** (mesurés la nuit du 2026-11-06, constantes de `game/affichage.gd`) :
+  terre des morts `#5e6659` (traits `#4d5548`), fleuve d'Oubli `#1f4a52` (reflets `#3fcfc0`),
+  rocher `#8d9190` (dessous `#5b5f5f`), chemin d'ombre `#d9d1bb` (traits `#bfb59b`),
+  terrain nu `#8c8670` (traits `#77715d`), contour `#111111`.
+- Codes couleur des **bâtiments** : à relever sur les images validées par Max (non fait la nuit).
 
 ## 5. Taille d'une case et des sprites
 - Règle V1 (`godot/data/donnees_batiments.gd`) : **tous les bâtiments occupent 1 case**.
@@ -37,15 +41,20 @@
   Un bâtiment qui dépasse 75 % est à regénérer, pas à retoucher.
 - Hauteur : les bâtiments sortent autour de 85 % du cadre, c'est accepté (ils débordent
   sur les cases de derrière, comme prévu en P5). Au-delà de 90 %, à regénérer.
-- Taille de génération : 1024×1024. Taille finale dans le jeu : **À CONFIRMER** (P6).
+- Taille de génération : 1024×1024. Taille finale dans le jeu : **256 × 256** (mesuré la nuit du
+  2026-11-06, `godot/outils/preparer_sprites.py`) ; le bâtiment est décalé pour que son pied touche
+  le bas de l'image, puis le jeu l'affiche dans un carré de `Affichage.COTE_DU_SPRITE` (≈ 49 unités,
+  pour que 65 % de la largeur de l'image = la largeur du losange de la case).
 - Le pied du bâtiment est centré en bas du losange de sa case.
 
 ## 6. Le sol
 - **Dessiné par le code** (P5, décision de Max). Les textures de sol (herbe, eau,
   rocher, route, parcelle) seront refaites **en aplats gravés** (palette §4,
   même contour noir) par un script, pas par l'IA. Raccord garanti d'une case à l'autre.
-- Le sol « terre des morts » : gris-vert éteint et brume pâle ; l'eau du fleuve
-  d'Oubli : bleu-vert sombre avec reflets turquoise. **À CONFIRMER** au rendu.
+- Le sol « terre des morts » : gris-vert éteint ; l'eau du fleuve d'Oubli : bleu-vert sombre avec
+  reflets turquoise. **Confirmé au rendu** (nuit du 2026-11-06, captures `godot/captures_pc/n3_*`) :
+  aplats + petits traits, contour noir de 0,9 unité entre deux sortes de sol (joint fin de 0,3 entre deux cases
+  de même sorte).
 - Variantes de chemin (ligne droite, virage, carrefour) : **À CONFIRMER**.
 
 ## 7. Réglages de génération (Scenario)

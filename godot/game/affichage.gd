@@ -25,15 +25,27 @@ const NOM_DU_JEU: String = "Jeu romain"
 ## haut. Les bâtiments restent debout à leur taille d'image et dépassent sur
 ## les cases de derrière, ce qui donne l'impression de hauteur.
 
-## Largeur du losange d'une case dans le monde : celle des images (32 × 32).
+## Largeur du losange d'une case dans le monde. (Les sprites des bâtiments sont
+## plus grands : voir COTE_DU_SPRITE ci-dessous.)
 const TAILLE_CASE: float = 32.0
 ## Hauteur du losange : la moitié de sa largeur (isométrie 2:1).
 const HAUTEUR_CASE: float = TAILLE_CASE / 2.0
+## Les sprites des bâtiments (gravure, nuit du 2026-11-06) : des images carrées
+## de 256 px. Le bâtiment occupe en moyenne 65 % de la largeur de l'image (le
+## milieu de la cible 55 à 75 % de STYLE.md) et son pied touche le bas de l'image.
+const LARGEUR_BATIMENT_DANS_L_IMAGE: float = 0.65
+## Largeur d'un bâtiment par rapport à celle du losange de sa case (1,0 = pile).
+## C'est LA constante à ajuster si les bâtiments paraissent trop petits ou trop grands.
+const FACTEUR_DE_LARGEUR_DU_BATIMENT: float = 1.0
+## Le côté du carré dans lequel un sprite est dessiné, dans le monde.
+const COTE_DU_SPRITE: float = TAILLE_CASE * FACTEUR_DE_LARGEUR_DU_BATIMENT / LARGEUR_BATIMENT_DANS_L_IMAGE
 ## Place laissée au-dessus de la carte pour les bâtiments de la case du fond.
-const MARGE_DU_HAUT: float = TAILLE_CASE
+const MARGE_DU_HAUT: float = maxf(TAILLE_CASE, COTE_DU_SPRITE - HAUTEUR_CASE)
+## Place laissée à gauche et à droite : un sprite est plus large que son losange.
+const MARGE_LATERALE: float = maxf(0.0, (COTE_DU_SPRITE - TAILLE_CASE) / 2.0)
 ## Décalage vers la droite : sans lui, la moitié gauche de la carte serait à
 ## des positions négatives. La pointe gauche de la carte touche ainsi le bord.
-const ORIGINE_X: float = DonneesCarte.HAUTEUR_CARTE * TAILLE_CASE / 2.0
+const ORIGINE_X: float = DonneesCarte.HAUTEUR_CARTE * TAILLE_CASE / 2.0 + MARGE_LATERALE
 
 ## Les bâtiments posés à plat sur le sol (pas de hauteur, pas d'ombre).
 const POSES_A_PLAT: Array[String] = ["route", "parcelle"]
@@ -97,9 +109,31 @@ const COULEUR_SELECTION := Color.WHITE
 const COULEUR_APERCU_POSSIBLE := Color("4caf50")
 const COULEUR_APERCU_REFUSE := Color("d9534f")
 
+## Le sol « gravé » est dessiné par le code (STYLE.md §6), pas par des images :
+## aplats de couleur avec un contour noir. Couleurs relevées la nuit du 2026-11-06
+## (rendu mesuré sur captures, voir STYLE.md §4).
+const COULEUR_TERRE_DES_MORTS := Color("5e6659")
+const COULEUR_TERRE_MOTIF := Color("4d5548")
+const COULEUR_FLEUVE := Color("1f4a52")
+const COULEUR_FLEUVE_REFLET := Color("3fcfc0")
+const COULEUR_ROCHER := Color("8d9190")
+const COULEUR_ROCHER_OMBRE := Color("5b5f5f")
+const COULEUR_CHEMIN := Color("d9d1bb")
+const COULEUR_CHEMIN_MOTIF := Color("bfb59b")
+const COULEUR_TERRAIN_NU := Color("8c8670")
+const COULEUR_TERRAIN_NU_MOTIF := Color("77715d")
+const COULEUR_CONTOUR_SOL := Color("111111")
+## Épaisseur (dans le monde) du contour entre deux sortes de sol, et du joint fin
+## entre deux cases de même sorte.
+const EPAISSEUR_CONTOUR_SOL: float = 0.9
+const EPAISSEUR_JOINT_SOL: float = 0.3
+
 ## Les images : terrains, bâtiments et niveaux d'habitation.
-## Toutes existent depuis S13 ; s'il en manquait une, le bâtiment serait
-## dessiné en carré gris avec un « ? » (voir dessin_de_la_carte.gd).
+## Les 22 sprites des bâtiments et des niveaux d'habitation sont les gravures
+## de la nuit 2 (256 × 256). Les images de l'herbe, de l'eau, du rocher, de la
+## route et de la parcelle sont d'anciennes images 32 × 32 : le jeu ne les dessine
+## plus (le sol est dessiné par le code), elles restent seulement dans le dossier.
+## S'il en manquait une, le bâtiment serait dessiné en carré gris avec un « ? ».
 const DOSSIER_IMAGES: String = "res://assets/sprites/"
 const IMAGES: Array[String] = [
 	"herbe", "eau", "rocher",
@@ -107,6 +141,14 @@ const IMAGES: Array[String] = [
 	"temple", "grandTemple", "ecole", "theatre", "arene",
 	"petitAutel", "bassin", "bains", "forum", "odeon", "vigiles",
 	"parcelle", "tente", "maison", "villa", "domus", "palais",
+]
+
+## Les sprites des bâtiments debout (gravure) : tout ce qui n'est pas du sol.
+const IMAGES_DE_BATIMENTS: Array[String] = [
+	"ferme", "grenier", "marche", "puits", "fontaine", "thermes",
+	"temple", "grandTemple", "ecole", "theatre", "arene",
+	"petitAutel", "bassin", "bains", "forum", "odeon", "vigiles",
+	"tente", "maison", "villa", "domus", "palais",
 ]
 
 ## Un bâtiment sans image : couleur et lettre de secours (vides depuis S13).
@@ -149,11 +191,11 @@ static func rect_sol(x: int, y: int) -> Rect2:
 	return Rect2(c - Vector2(TAILLE_CASE, HAUTEUR_CASE) / 2.0, Vector2(TAILLE_CASE, HAUTEUR_CASE))
 
 
-## Le rectangle d'un bâtiment debout sur la case (x, y) : il garde sa taille
-## d'image et pose sa base sur la pointe du bas de son losange.
+## Le rectangle d'un bâtiment debout sur la case (x, y) : un carré de COTE_DU_SPRITE
+## dont le bas (le pied du bâtiment) est posé sur la pointe du bas de son losange.
 static func rect_debout(x: int, y: int) -> Rect2:
 	var c := centre_sol(x, y)
-	return Rect2(c.x - TAILLE_CASE / 2.0, c.y + HAUTEUR_CASE / 2.0 - TAILLE_CASE, TAILLE_CASE, TAILLE_CASE)
+	return Rect2(c.x - COTE_DU_SPRITE / 2.0, c.y + HAUTEUR_CASE / 2.0 - COTE_DU_SPRITE, COTE_DU_SPRITE, COTE_DU_SPRITE)
 
 
 ## La case dont le losange contient ce point du monde (elle peut être hors de
@@ -167,7 +209,7 @@ static func case_sous(point_monde: Vector2) -> Vector2i:
 ## La taille du monde pour une carte de cette taille (le rectangle qui entoure
 ## le grand losange, plus la marge du haut).
 static func taille_du_monde(largeur_carte: int, hauteur_carte: int) -> Vector2:
-	return Vector2((largeur_carte + hauteur_carte) * TAILLE_CASE / 2.0,
+	return Vector2((largeur_carte + hauteur_carte) * TAILLE_CASE / 2.0 + 2.0 * MARGE_LATERALE,
 			MARGE_DU_HAUT + (largeur_carte + hauteur_carte) * HAUTEUR_CASE / 2.0)
 
 

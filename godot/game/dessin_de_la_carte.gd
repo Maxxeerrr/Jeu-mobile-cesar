@@ -6,8 +6,12 @@ extends Node2D
 ## Il ne décide rien : il regarde l'état de la ville et le recopie à l'écran.
 ##
 ## Le dessin est fait de calques, du bas vers le haut :
-##   sol → eau (qui ondule) → bâtiments debout → eau des crues → effets
-##   (flammes, fumée, poussière…) → marques (sélection, aperçu, imprévus).
+##   sol → eau (qui ondule) → contours du sol → bâtiments debout → eau des
+##   débordements → effets (flammes, fumée, poussière…) → marques (sélection,
+##   aperçu, imprévus).
+##
+## Le sol est dessiné par le code, en aplats avec un contour noir (STYLE.md §6) ;
+## les bâtiments sont les gravures de 256 px, lissées (les images du sol ne servent plus).
 
 const SHADER_EAU := """
 shader_type canvas_item;
@@ -30,6 +34,7 @@ var _ordre: Array[Vector2i] = []
 var _images: Dictionary = {}
 var _sol: Node2D
 var _eau: Node2D
+var _contours: Node2D
 var _batiments: Node2D
 var _inondation: Node2D
 var _ecume: Node2D
@@ -58,6 +63,8 @@ func _init(ville: Ville) -> void:
 		var texture := Affichage.image(nom)
 		if texture != null:
 			_images[nom] = texture
+	# L'eau du fleuve d'Oubli est fabriquée ici : aplat bleu-vert et reflets turquoise.
+	_images["eau"] = _texture_du_fleuve()
 
 	var shader := Shader.new()
 	shader.code = SHADER_EAU
@@ -65,7 +72,10 @@ func _init(ville: Ville) -> void:
 	_sol = _calque(_dessiner_le_sol)
 	_eau = _calque(_dessiner_l_eau)
 	_eau.material = _materiau_eau(shader, 1.0)
+	_contours = _calque(_dessiner_les_contours)
 	_batiments = _calque(_dessiner_les_batiments)
+	# Les sprites sont lissés ; ni le sol, ni les particules, ni les textes ne changent.
+	_batiments.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_inondation = _calque(_dessiner_les_inondations)
 	_inondation.material = _materiau_eau(shader, 0.85)
 	_ecume = _calque(_dessiner_l_ecume)
@@ -128,7 +138,7 @@ func _losange(calque: Node2D, p: Vector2i, remplissage: Color, contour: Color, e
 ## de ce qui a changé (construction, montée de niveau, feu…).
 func rafraichir() -> void:
 	effets.synchroniser()
-	for calque in [_sol, _eau, _batiments, _inondation, _ecume, _marques]:
+	for calque in [_sol, _eau, _contours, _batiments, _inondation, _ecume, _marques]:
 		(calque as Node2D).queue_redraw()
 
 
@@ -157,14 +167,113 @@ func _dessiner_le_sol(calque: Node2D) -> void:
 		for x in _ville.carte.largeur:
 			var c := ReglesCarte.lire_case(_ville.carte, x, y)
 
-			# L'eau a son propre calque, qui ondule ; dessous, de l'herbe.
-			var terrain := "herbe" if c.terrain == DonneesCarte.TERRAIN_EAU else c.terrain
-			_image_au_sol(calque, _images[terrain], x, y)
-
-			# Les routes et les parcelles vides sont posées à plat sur le sol.
+			# Les chemins et les terrains nus sont posés à plat ; l'eau a son propre
+			# calque (elle ondule), dessous il y a de la terre des morts.
+			var fond := Affichage.COULEUR_TERRE_DES_MORTS
+			var motif := Affichage.COULEUR_TERRE_MOTIF
 			var nom_image := _nom_de_l_image(c)
-			if nom_image in Affichage.POSES_A_PLAT and _images.has(nom_image):
-				_image_au_sol(calque, _images[nom_image], x, y)
+			if nom_image == "route":
+				fond = Affichage.COULEUR_CHEMIN
+				motif = Affichage.COULEUR_CHEMIN_MOTIF
+			elif nom_image == "parcelle":
+				fond = Affichage.COULEUR_TERRAIN_NU
+				motif = Affichage.COULEUR_TERRAIN_NU_MOTIF
+			calque.draw_colored_polygon(Affichage.losange_retreci(x, y, -RECOUVREMENT), fond)
+
+			if c.terrain != DonneesCarte.TERRAIN_EAU:
+				_motif_du_sol(calque, x, y, motif)
+			if c.terrain == "rocher":
+				_dessiner_un_rocher(calque, x, y)
+
+
+## Quelques traits courts, toujours aux mêmes endroits, pour que l'aplat ne soit pas plat.
+func _motif_du_sol(calque: Node2D, x: int, y: int, couleur: Color) -> void:
+	var c := Affichage.centre_sol(x, y)
+	for i in 3:
+		var h := absi(hash(Vector3i(x, y, i)))
+		var u := 0.2 + (h % 100) / 100.0 * 0.6
+		var v := 0.2 + ((h >> 8) % 100) / 100.0 * 0.6
+		var p := c + Vector2((u - v) * 10.0, (u + v - 1.0) * 5.0)
+		calque.draw_line(p - Vector2(1.6, 0.8), p + Vector2(1.6, 0.8), couleur, 0.55)
+
+
+## Deux cailloux gris à contour noir, la face de dessous plus sombre.
+func _dessiner_un_rocher(calque: Node2D, x: int, y: int) -> void:
+	var c := Affichage.centre_sol(x, y)
+	for i in 2:
+		var h := absi(hash(Vector3i(x, y, 10 + i)))
+		var centre := c + Vector2((h % 9 - 4) * 1.2, ((h >> 8) % 5 - 2) * 0.8)
+		var taille := 3.6 + (h % 3) * 0.8
+		var points := PackedVector2Array()
+		for k in 9:
+			var angle := TAU * k / 9.0
+			points.append(centre + Vector2(cos(angle) * taille, sin(angle) * taille * 0.65 - taille * 0.35))
+		calque.draw_colored_polygon(points, Affichage.COULEUR_ROCHER)
+		var dessous := PackedVector2Array()
+		for k in 5:
+			var angle := PI * k / 4.0
+			dessous.append(centre + Vector2(cos(angle) * taille, sin(angle) * taille * 0.65 - taille * 0.35))
+		calque.draw_colored_polygon(dessous, Affichage.COULEUR_ROCHER_OMBRE)
+		points.append(points[0])
+		calque.draw_polyline(points, Affichage.COULEUR_CONTOUR_SOL, 0.7)
+
+
+## La sorte de sol d'une case, pour savoir où tracer un contour épais.
+func _classe_du_sol(x: int, y: int) -> String:
+	if x < 0 or y < 0 or x >= _ville.carte.largeur or y >= _ville.carte.hauteur:
+		return "dehors"
+	var c := ReglesCarte.lire_case(_ville.carte, x, y)
+	if c.terrain == DonneesCarte.TERRAIN_EAU or c.mois_d_inondation > 0:
+		return DonneesCarte.TERRAIN_EAU
+	var nom_image := _nom_de_l_image(c)
+	if nom_image in Affichage.POSES_A_PLAT:
+		return nom_image
+	return String(c.terrain)
+
+
+## Le contour noir : épais entre deux sortes de sol et au bord de la carte, un joint
+## fin entre deux cases de même sorte. Chaque arête n'est tracée qu'une fois.
+func _dessiner_les_contours(calque: Node2D) -> void:
+	var joint := Color(Affichage.COULEUR_CONTOUR_SOL, 0.35)
+	for y in _ville.carte.hauteur:
+		for x in _ville.carte.largeur:
+			var classe := _classe_du_sol(x, y)
+			var coins := Affichage.losange(x, y) # haut, droite, bas, gauche
+			var aretes := [
+				[coins[0], coins[1], Vector2i(x, y - 1)],
+				[coins[3], coins[0], Vector2i(x - 1, y)],
+				[coins[1], coins[2], Vector2i(x + 1, y)],
+				[coins[2], coins[3], Vector2i(x, y + 1)],
+			]
+			for i in 4:
+				var voisin: Vector2i = aretes[i][2]
+				var classe_voisine := _classe_du_sol(voisin.x, voisin.y)
+				var au_bord := classe_voisine == "dehors"
+				# Les deux arêtes du bas sont celles du haut des voisines : sauf au bord.
+				if i >= 2 and not au_bord:
+					continue
+				var epais := au_bord or classe_voisine != classe
+				calque.draw_line(aretes[i][0], aretes[i][1],
+						Affichage.COULEUR_CONTOUR_SOL if epais else joint,
+						Affichage.EPAISSEUR_CONTOUR_SOL if epais else Affichage.EPAISSEUR_JOINT_SOL, true)
+
+
+## L'eau du fleuve d'Oubli : un aplat bleu-vert sombre avec des reflets turquoise,
+## qui se raccorde sur ses bords (l'ondulation de l'eau l'anime).
+func _texture_du_fleuve() -> Texture2D:
+	var cote := 64
+	var image := Image.create(cote, cote, false, Image.FORMAT_RGBA8)
+	image.fill(Affichage.COULEUR_FLEUVE)
+	for i in 16:
+		var h := absi(hash(Vector3i(i, 7, 3)))
+		var ligne := h % cote
+		var debut := (h >> 6) % cote
+		var longueur := 5 + (h >> 12) % 8
+		var clair := i % 3 == 0
+		var couleur := Affichage.COULEUR_FLEUVE.lerp(Affichage.COULEUR_FLEUVE_REFLET, 0.85 if clair else 0.35)
+		for k in longueur:
+			image.set_pixel((debut + k) % cote, ligne, couleur)
+	return ImageTexture.create_from_image(image)
 
 
 func _dessiner_l_eau(calque: Node2D) -> void:
@@ -202,8 +311,9 @@ func _dessiner_les_batiments(calque: Node2D) -> void:
 		# Un rebond quand l'habitation vient de monter de niveau.
 		var echelle := effets.echelle_de_rebond(p)
 		if echelle != 1.0:
+			var cote := Affichage.COTE_DU_SPRITE
 			var base := Vector2(rect.get_center().x, rect.end.y)
-			rect = Rect2(base - Vector2(t * echelle / 2.0, t * echelle), Vector2(t, t) * echelle)
+			rect = Rect2(base - Vector2(cote * echelle / 2.0, cote * echelle), Vector2(cote, cote) * echelle)
 
 		# L'ombre au sol, sous le bâtiment (pas dans l'eau d'une crue).
 		if c.mois_d_inondation == 0:
