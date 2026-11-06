@@ -202,3 +202,5 @@ veut la règle : tout est noté ici, du plus important au moins important.
 - **Sprites des services** : un seul dessin par service ; des variantes comme pour les habitations (`Affichage.VARIANTES`) sont possibles si les doublons se voient trop (ex. beaucoup de puits).
 - **Cuisson du sol** : la texture du sol fait ×4 la taille du monde (≈ 4 400 × 2 400 px) ; sur une carte graphique ancienne, baisser `DessinDeLaCarte.FACTEUR_DE_LA_TEXTURE_DU_SOL`.
 - **Fiche d'information** : les coches `[oui]` / `[non]` sont du texte brut ; des pastilles colorées seraient plus lisibles.
+- **Barre du haut** : la ligne principale est un `RichTextLabel` (couleurs des ressources) qui coupe net un texte trop long, sans « … » (surtout à 1280×720 avec plusieurs alertes). Mesurer la largeur et raccourcir, ou passer à un `Label` par ressource.
+- **Titre du jeu** : `Affichage.NOM_DU_JEU` et `project.godot` disent « Royaume des morts » (provisoire) ; `export_presets.cfg` dit encore « Jeu romain ». À harmoniser quand Max choisit.

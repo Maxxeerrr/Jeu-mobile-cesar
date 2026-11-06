@@ -63,6 +63,8 @@ var _marques: Node2D
 
 ## Une ferme est-elle inondée en ce moment ? (pour animer l'écume)
 var _il_y_a_une_crue := false
+## La brume dépasse la carte de cette part de sa taille, de chaque côté.
+const MARGE_DE_LA_BRUME: float = 0.6
 ## La « classe » d'une case hors de la carte.
 const CLASSE_DEHORS: String = "dehors"
 ## Les cases touchées par un imprévu, à entourer pour attirer l'œil.
@@ -272,7 +274,11 @@ func _creer_la_brume() -> Sprite2D:
 	voile.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	voile.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	voile.region_enabled = true
-	voile.region_rect = Rect2(Vector2.ZERO, Affichage.taille_du_monde(_ville.carte.largeur, _ville.carte.hauteur))
+	# La brume déborde largement de la carte : en dézoomant à fond, on voit le vide autour, et un
+	# rectangle de brume aux bords nets y serait bien visible.
+	var monde := Affichage.taille_du_monde(_ville.carte.largeur, _ville.carte.hauteur)
+	voile.position = -monde * MARGE_DE_LA_BRUME
+	voile.region_rect = Rect2(Vector2.ZERO, monde * (1.0 + 2.0 * MARGE_DE_LA_BRUME))
 	return voile
 
 

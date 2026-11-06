@@ -177,3 +177,9 @@ Fait en autonomie jusqu'à l'heure prévue. Un changement = un commit sur `pc-gr
 - **Après** : le sol, la falaise et les contours sont **cuits dans deux textures** (`SubViewport`, ×4 la taille du monde, refaites seulement quand les classes de sol ou les cases bâties changent), le sol en un maillage et des lots de traits, les lueurs dessinées une fois (une seule pulsation pour le calque). **Médiane 7,0 ms (≈ 140 i/s)**, appels de dessin 4 004 → ~1 800.
 - Pièges rencontrés : `hash()` ne fait que 32 bits (os partout) ; un maillage `draw_mesh` doit rester référencé ; `canvas_transform` d'une vue ne se règle que dans l'arbre (`_ready`) ; `trait` est un mot réservé en GDScript.
 - Tests : 422 (dont 4 pour la cuisson).
+
+### Revue de code du glow up (skill `code-review`, high) — corrigé
+- **Zone de service qui restait affichée** quand la souris quittait la carte pour un bouton du menu (le survol du menu remettait l'infobulle à zéro sans effacer `dessin.survol`) → effacée dans `scene_jeu.gd`.
+- **Rectangle de brume aux bords nets** visible en dézoomant à fond (la brume ne couvrait que la carte) → elle déborde maintenant de 60 % de chaque côté (`MARGE_DE_LA_BRUME`).
+- **Barre du haut** : le texte riche n'a pas de points de suspension (`RichTextLabel` n'a pas `text_overrun_behavior` ici) ; un texte trop long est coupé net. Noté dans `TODO.md`.
+- Notés sans changement : texture du sol ×4 sans mipmaps (crénelage possible des joints fins au dézoom maximal) ; `export_presets.cfg` garde « Jeu romain » (le titre n'est que provisoire).

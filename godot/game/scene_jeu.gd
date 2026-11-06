@@ -157,6 +157,10 @@ func _ready() -> void:
 	interface.add_child(infobulle)
 	barre.survol_commence.connect(func(texte: String, rect: Rect2) -> void:
 		_case_de_l_infobulle = Vector2i(-1, -1)
+		# La souris a quitté la carte : la zone d'un service survolé doit s'effacer aussi.
+		if dessin.survol.x >= 0:
+			dessin.survol = Vector2i(-1, -1)
+			dessin.rafraichir_les_marques()
 		infobulle.montrer_au_dessus(texte, rect))
 	barre.survol_fini.connect(_cacher_l_infobulle)
 	interface.add_child(fin_de_partie)
