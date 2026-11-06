@@ -158,6 +158,10 @@ func _haut_du_batiment(p: Vector2i) -> Vector2:
 	return Vector2(rect.get_center().x, rect.position.y + rect.size.y * (haut + (1.0 - haut) * 0.35))
 
 
+## La taille d'un point de particule : le disque flou fait 16 px, on le ramène à 1 puis on l'agrandit.
+const TAILLE_DU_DISQUE: float = 1.7 / 16.0
+
+
 func _emetteur(nombre: int, duree: float) -> CPUParticles2D:
 	var emetteur := CPUParticles2D.new()
 	# Les particules suivent la carte quand on la fait glisser ou qu'on zoome.
@@ -166,6 +170,9 @@ func _emetteur(nombre: int, duree: float) -> CPUParticles2D:
 	emetteur.lifetime = duree
 	emetteur.direction = Vector2(0, -1)
 	emetteur.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	# Des disques flous plutôt que des carrés : les tailles ci-dessous sont celles des disques.
+	emetteur.texture = Affichage.disque_flou(16)
+	emetteur.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	return emetteur
 
 
@@ -187,9 +194,10 @@ func _flammes() -> CPUParticles2D:
 	e.gravity = Vector2(0, -60)
 	e.initial_velocity_min = 25.0
 	e.initial_velocity_max = 45.0
-	e.scale_amount_min = 3.0
-	e.scale_amount_max = 6.0
+	e.scale_amount_min = 3.0 * TAILLE_DU_DISQUE
+	e.scale_amount_max = 6.0 * TAILLE_DU_DISQUE
 	e.color_ramp = _degrade([Color(1, 0.95, 0.55), Color(1, 0.6, 0.12), Color(0.85, 0.2, 0.05, 0.8), Color(0.3, 0.05, 0.0, 0.0)])
+	e.material = Affichage.materiau_additif()
 	return e
 
 
@@ -200,11 +208,11 @@ func _fumee() -> CPUParticles2D:
 	e.gravity = Vector2(4, -12)
 	e.initial_velocity_min = 8.0
 	e.initial_velocity_max = 16.0
-	e.scale_amount_min = 4.0
-	e.scale_amount_max = 8.0
+	e.scale_amount_min = 4.0 * TAILLE_DU_DISQUE
+	e.scale_amount_max = 8.0 * TAILLE_DU_DISQUE
 	e.initial_velocity_min = 15.0
 	e.initial_velocity_max = 25.0
-	e.color_ramp = _degrade([Color(0.2, 0.18, 0.16, 0.35), Color(0.28, 0.26, 0.24, 0.8), Color(0.45, 0.45, 0.45, 0.0)])
+	e.color_ramp = _degrade([Color(0.12, 0.16, 0.17, 0.35), Color(0.2, 0.25, 0.26, 0.75), Color(0.4, 0.46, 0.46, 0.0)])
 	return e
 
 
@@ -227,9 +235,9 @@ func _poussiere() -> CPUParticles2D:
 	e.gravity = Vector2(0, 20)
 	e.initial_velocity_min = 15.0
 	e.initial_velocity_max = 35.0
-	e.scale_amount_min = 2.0
-	e.scale_amount_max = 4.0
-	e.color_ramp = _degrade([Color(0.85, 0.78, 0.6, 0.9), Color(0.75, 0.68, 0.52, 0.0)])
+	e.scale_amount_min = 2.0 * TAILLE_DU_DISQUE
+	e.scale_amount_max = 4.0 * TAILLE_DU_DISQUE
+	e.color_ramp = _degrade([Color(0.82, 0.86, 0.82, 0.75), Color(0.62, 0.68, 0.66, 0.0)])
 	return e
 
 
@@ -242,9 +250,10 @@ func _etincelles() -> CPUParticles2D:
 	e.gravity = Vector2(0, -10)
 	e.initial_velocity_min = 10.0
 	e.initial_velocity_max = 25.0
-	e.scale_amount_min = 1.0
-	e.scale_amount_max = 2.0
+	e.scale_amount_min = 1.0 * TAILLE_DU_DISQUE
+	e.scale_amount_max = 2.0 * TAILLE_DU_DISQUE
 	e.color_ramp = _degrade([Color(1, 1, 0.75), Color(1, 0.85, 0.3), Color(1, 0.75, 0.2, 0.0)])
+	e.material = Affichage.materiau_additif()
 	return e
 
 

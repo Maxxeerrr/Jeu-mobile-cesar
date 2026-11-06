@@ -23,6 +23,7 @@ var fiche: FicheDInformation
 var aide: Aide
 var fin_de_partie: FinDePartie
 var tutoriel: Tutoriel
+var vignette: Vignette
 var jauges: JaugesDeDanger
 var sons: Sons
 var ecran_titre: EcranTitre
@@ -87,6 +88,10 @@ func _ready() -> void:
 
 	var interface := CanvasLayer.new()
 	add_child(interface)
+
+	# Le voile des bords de l'écran passe sous toute l'interface.
+	vignette = Vignette.new()
+	interface.add_child(vignette)
 
 	fiche = FicheDInformation.new(ville)
 	fiche.fermee.connect(_rafraichir_la_selection)
@@ -800,6 +805,7 @@ func passer_un_mois() -> void:
 func ranger() -> void:
 	var ecran := get_viewport().get_visible_rect().size
 
+	vignette.placer(ecran)
 	barre_haut.placer(ecran.x)
 	fiche.placer(barre_haut.hauteur())
 	jauges.placer(ecran.x, barre_haut.hauteur())

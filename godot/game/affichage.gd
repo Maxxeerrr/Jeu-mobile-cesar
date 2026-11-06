@@ -262,6 +262,36 @@ static func haut_visible_du_sprite(nom: String) -> float:
 	return fraction
 
 
+## Un disque flou (blanc au centre, transparent au bord) : pour les lueurs et les particules.
+## Fabriqué une fois par taille.
+static var _disques: Dictionary = {}
+
+
+static func disque_flou(cote: int) -> Texture2D:
+	if _disques.has(cote):
+		return _disques[cote]
+	var degrade := Gradient.new()
+	degrade.set_color(0, Color(1, 1, 1, 1))
+	degrade.set_color(1, Color(1, 1, 1, 0))
+	degrade.add_point(0.45, Color(1, 1, 1, 0.45))
+	var texture := GradientTexture2D.new()
+	texture.gradient = degrade
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	texture.width = cote
+	texture.height = cote
+	_disques[cote] = texture
+	return texture
+
+
+## Un matériau qui AJOUTE la lumière à ce qu'il y a dessous (lueurs, flammes, lucioles).
+static func materiau_additif() -> CanvasItemMaterial:
+	var materiau := CanvasItemMaterial.new()
+	materiau.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	return materiau
+
+
 ## « 1 âme », « 75 âmes » : le pluriel qui convient.
 static func ames(nombre: int) -> String:
 	return "%d âme%s" % [nombre, "" if nombre <= 1 else "s"]

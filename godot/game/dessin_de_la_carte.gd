@@ -38,6 +38,10 @@ var _falaise: Node2D
 var _sol: Node2D
 var _eau: Node2D
 var _contours: Node2D
+var _lueurs: Node2D
+var _brume: Sprite2D
+## Les cases où se tient un bâtiment debout (elles ont une lueur au sol), recalculées avec les classes.
+var _cases_a_lueur: Array[Vector2i] = []
 var _batiments: Node2D
 var _inondation: Node2D
 var _ecume: Node2D
@@ -81,6 +85,11 @@ func _init(ville: Ville) -> void:
 	_eau = _calque(_dessiner_l_eau)
 	_eau.material = _materiau_eau(shader, 1.0)
 	_contours = _calque(_dessiner_les_contours)
+	# La brume dérive sur le sol, et chaque bâtiment éclaire la terre autour de lui.
+	_brume = _creer_la_brume()
+	add_child(_brume)
+	_lueurs = _calque(_dessiner_les_lueurs)
+	_lueurs.material = Affichage.materiau_additif()
 	_batiments = _calque(_dessiner_les_batiments)
 	# Les sprites sont lissés ; ni le sol, ni les particules, ni les textes ne changent.
 	_batiments.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -90,6 +99,8 @@ func _init(ville: Ville) -> void:
 
 	effets = EffetsDeLaCarte.new(ville)
 	add_child(effets)
+
+	add_child(_creer_les_lucioles())
 
 	_marques = _calque(_dessiner_les_marques)
 
@@ -117,6 +128,74 @@ func largeur() -> float:
 ## Hauteur du dessin, dans le monde.
 func hauteur() -> float:
 	return Affichage.taille_du_monde(_ville.carte.largeur, _ville.carte.hauteur).y
+
+
+## Une flaque de lumière turquoise sous chaque bâtiment, qui respire doucement.
+func _dessiner_les_lueurs(calque: Node2D) -> void:
+	var temps := Time.get_ticks_msec() / 1000.0
+	var texture := Affichage.disque_flou(64)
+	for p in _cases_a_lueur:
+		var respiration := 0.8 + 0.2 * sin(temps * 1.4 + p.x * 1.3 + p.y * 0.9)
+		var centre := Affichage.centre_sol(p.x, p.y)
+		var rect := Rect2(centre - Vector2(Affichage.TAILLE_CASE * 0.95, Affichage.HAUTEUR_CASE * 0.95),
+				Vector2(Affichage.TAILLE_CASE * 1.9, Affichage.HAUTEUR_CASE * 1.9))
+		calque.draw_texture_rect(texture, rect, false, Color(0.25, 0.9, 0.82, 0.30 * respiration))
+
+
+## Un voile de brume tiré d'un bruit lisse, répété sur toute la carte ; il dérive lentement.
+func _creer_la_brume() -> Sprite2D:
+	var bruit := FastNoiseLite.new()
+	bruit.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	bruit.frequency = 0.012
+	bruit.fractal_octaves = 3
+	var rampe := Gradient.new()
+	rampe.set_color(0, Color(0.55, 0.85, 0.8, 0.0))
+	rampe.set_color(1, Color(0.7, 0.95, 0.9, 0.16))
+	rampe.set_offset(0, 0.42)
+	var texture := NoiseTexture2D.new()
+	texture.noise = bruit
+	texture.color_ramp = rampe
+	texture.seamless = true
+	texture.width = 512
+	texture.height = 512
+	var voile := Sprite2D.new()
+	voile.texture = texture
+	voile.centered = false
+	voile.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	voile.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	voile.region_enabled = true
+	voile.region_rect = Rect2(Vector2.ZERO, Affichage.taille_du_monde(_ville.carte.largeur, _ville.carte.hauteur))
+	return voile
+
+
+## Des lucioles : de petites lueurs turquoise (les âmes) qui montent lentement au-dessus de la carte.
+func _creer_les_lucioles() -> CPUParticles2D:
+	var monde := Affichage.taille_du_monde(_ville.carte.largeur, _ville.carte.hauteur)
+	var e := CPUParticles2D.new()
+	e.position = monde / 2.0
+	e.local_coords = true
+	e.amount = 48
+	e.lifetime = 9.0
+	e.preprocess = 9.0
+	e.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	e.emission_rect_extents = monde * 0.45
+	e.direction = Vector2(0, -1)
+	e.spread = 60.0
+	e.gravity = Vector2(0, -1.5)
+	e.initial_velocity_min = 1.5
+	e.initial_velocity_max = 5.0
+	e.scale_amount_min = 0.12
+	e.scale_amount_max = 0.3
+	e.texture = Affichage.disque_flou(16)
+	e.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	e.material = Affichage.materiau_additif()
+	var rampe := Gradient.new()
+	rampe.set_color(0, Color(0.4, 1.0, 0.9, 0.0))
+	rampe.set_color(1, Color(0.4, 1.0, 0.9, 0.0))
+	rampe.add_point(0.3, Color(0.45, 1.0, 0.92, 0.85))
+	rampe.add_point(0.7, Color(0.45, 1.0, 0.92, 0.6))
+	e.color_ramp = rampe
+	return e
 
 
 ## Le losange du sol, à peine agrandi : sans cela, de fins traits du fond
@@ -147,7 +226,7 @@ func _losange(calque: Node2D, p: Vector2i, remplissage: Color, contour: Color, e
 func rafraichir() -> void:
 	_calculer_les_classes()
 	effets.synchroniser()
-	for calque in [_sol, _eau, _contours, _batiments, _inondation, _ecume, _marques]:
+	for calque in [_sol, _eau, _contours, _lueurs, _batiments, _inondation, _ecume, _marques]:
 		(calque as Node2D).queue_redraw()
 
 
@@ -166,6 +245,12 @@ func _process(_delta: float) -> void:
 	# il faut alors les redessiner à chaque image.
 	if effets.a_des_batiments_animes():
 		_batiments.queue_redraw()
+	# La brume avance doucement ; les lueurs au sol respirent.
+	var region := _brume.region_rect
+	region.position += Vector2(4.0, 1.2) * _delta
+	_brume.region_rect = region
+	if not _cases_a_lueur.is_empty():
+		_lueurs.queue_redraw()
 	# L'écume et les ronds dans l'eau des crues bougent sans cesse.
 	if _il_y_a_une_crue:
 		_ecume.queue_redraw()
@@ -311,9 +396,12 @@ func _dessiner_un_rocher(calque: Node2D, x: int, y: int) -> void:
 func _calculer_les_classes() -> void:
 	var largeur := _ville.carte.largeur
 	_classes.resize(largeur * _ville.carte.hauteur)
+	_cases_a_lueur.clear()
 	for y in _ville.carte.hauteur:
 		for x in largeur:
 			var c := ReglesCarte.lire_case(_ville.carte, x, y)
+			if c.batiment != Case.AUCUN_BATIMENT and not _nom_de_l_image(c) in Affichage.POSES_A_PLAT:
+				_cases_a_lueur.append(Vector2i(x, y))
 			var classe := String(c.terrain)
 			if c.terrain == DonneesCarte.TERRAIN_EAU or c.mois_d_inondation > 0:
 				classe = DonneesCarte.TERRAIN_EAU
