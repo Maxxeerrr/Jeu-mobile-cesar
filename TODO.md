@@ -188,3 +188,6 @@ veut la règle : tout est noté ici, du plus important au moins important.
   resources still in use ». C'est sans gravité. À regarder avec `--verbose` un jour.
 
 - Idées de mécaniques originales (dieux jaloux, audit de Rome, décrets absurdes…) : voir `IDEES_MECANIQUES.md`. **En réserve** jusqu’à la fin du pivot PC et de la génération des images (P6). Ne pas les implémenter avant.
+
+- **Titre du jeu et icône** (décision à prendre par Max, après T1) : le titre actuel et l'icône (tirée du temple) parlent encore de Rome. Titre provisoire du README : « Royaume des morts ».
+- **Relire `THEME_MORTS.md`** : tout le vocabulaire est **provisoire** (proposé par Claude). Max corrige avant la session T1.

@@ -304,7 +304,8 @@ Les idées de `IDEES_MECANIQUES.md` restent **en réserve** jusqu'à la fin de P
 | P3 | Interface PC | Barre sur une ligne, panneau de construction, infobulles, raccourcis |
 | P4 | 🔸 Banc d'essai du style | 6 à 8 images par IA côte à côte ; Max décide |
 | P5 | Vraie isométrie | Grille ↔ écran, ordre de profondeur, clic sur la bonne case |
-| P6 | Production des images | Les 27 images + les 6 manquantes ; filtre d'image lissé |
+| T1 | Rethème « royaume des morts » | Textes affichés seulement (`BRIEF_THEME_MORTS.md`) ; avant P6 |
+| P6 | Production des images | 22 sprites en gravure (`PROMPTS_IMAGES.md`) + sol dessiné par le code ; filtre lissé |
 
 - [x] **P0 — Cadrage** *(2026-11-05)* : branche `pc`, étiquette `mobile-final`, `CLAUDE.md`, `README.md`, `REPRISE.md`, `ROADMAP.md`, `JOURNAL_NUIT.md`.
 - [x] **P1 — Projet PC** *(2026-11-05)* : base 1920×1080, fenêtre 1280×720 redimensionnable, rendu `gl_compatibility`, `Affichage.ECHELLE_INTERFACE` (3,0), export Windows (`builds/jeu.exe`).
@@ -315,8 +316,10 @@ Les idées de `IDEES_MECANIQUES.md` restent **en réserve** jusqu'à la fin de P
 ### 🔸 P4 — Banc d'essai du style
 - Max génère les 8 images du banc d'essai (herbe, route, tente, maison, villa, temple, marché, ferme) avec l'outil de son choix (Scenario : voir `BRIEF_SCENARIO.md`), les compare côte à côte, puis remplit `STYLE.md`.
 - **Décision :** Style validé, à recadrer (Max, 2026-11-05) : le style peint et lisse est bon ; ferme, marché, villa et temple sont à regénérer plus compacts (1 case) ; le sol sera dessiné par le code ou regénéré plat. Détail : `JOURNAL_SCENARIO.md`.
+- **Décision (suite, 2026-11-06) :** monde = **royaume des morts**, style = **gravure** (`STYLE.md`, `THEME_MORTS.md`). Reste : tour 4 (maison recadrée, temple, marché, ferme), puis T1, puis P6.
 - [x] **P5 — Vraie isométrie** *(2026-11-05)* : cases en losanges 2:1, sol dessiné par le code (textures actuelles plaquées sur les losanges), bâtiments dessinés du fond vers l'avant, clic exact sur le losange visé, aperçus et sélection en losanges. Images pixel art inchangées jusqu'à P6.
-- **P4 et P6 en attente :** Max n'a pas d'abonnement Scenario (`BRIEF_SCENARIO.md`). On avance d'abord sur P1 à P3, puis P5 avec des formes simples.
+- [ ] **T1 — Rethème « royaume des morts »** : changer les **textes affichés** (data, game, messages de sim, vocabulaire de `REGLES.md`) selon `THEME_MORTS.md`, sans toucher aux chiffres ni aux identifiants. Brief : `BRIEF_THEME_MORTS.md`. **Terminé quand** les tests passent, plus aucun mot de Rome ne reste à l'écran et Max a relu une partie.
+- **P6 en attente :** Max prendra Scenario Starter (15 $, en mensuel) au moment de P6 ; tour 4 d'abord (`BRIEF_SCENARIO.md`).
 
 ---
 

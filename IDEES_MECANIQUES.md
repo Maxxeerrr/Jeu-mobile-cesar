@@ -5,6 +5,21 @@
 > Quand ce sera le moment : une idée à la fois, en session de défi : Max valide
 > d'abord les valeurs dans `REGLES.md`, puis un 🔸 checkpoint pour la jouer à la main.
 
+## Mise à jour du 2026-11-06 : le jeu devient « royaume des morts »
+Le monde change (`THEME_MORTS.md`) ; ces idées se retraduisent et **leur ordre de
+préférence change**. Toujours en réserve : rien avant la fin de P6.
+
+| Idée | Dans le royaume des morts | Avis de Claude |
+|---|---|---|
+| 2. Audit | **L'audit du Roi Pâle** : sous-déclarer ses âmes pour payer moins de tribut, au risque d'un contrôle ; corrompre l'inspecteur. | **À faire en premier.** Distinctive, liée à un vrai métier (comptabilité), s'explique en une phrase. |
+| 3. Décrets absurdes | **Les décrets du Roi Pâle** : un caprice par an (ex. « plus d'ombres bleues »), liste dans `data/`. | Seconde idée, simple à ajouter après l'audit. |
+| 1. Dieux jaloux | **Puissances jalouses** : le fleuve, le passeur, les gardiens ont une faveur à entretenir ; les imprévus deviennent leurs colères. | **Dernière.** *Nova Roma* et *Roman Triumph* ont déjà un système de dieux : ça ne distingue pas le jeu. |
+
+Concurrents à connaître (Steam) : *The HELL: City Builder of the Dead* (enfer, combats de
+boss, accès anticipé depuis octobre 2025), *Sintopia* (bureaucratie de l'Enfer),
+*Nova Roma*, *Roman Triumph*. Notre angle : **au-delà administratif et satirique, boucle
+civique de Caesar III**, sans combat.
+
 ## Constat (pourquoi on cherche)
 D'après `REGLES.md` : les imprévus (feu, crue, mauvaise récolte, épidémie,
 effondrement) sont des malus aléatoires, le tribut est une facture fixe (3 deniers

@@ -1,7 +1,10 @@
 # CLAUDE.md — Règles du projet
 
 ## Le projet
-City-builder romain sur PC (Windows), inspiré de Caesar III, en parties courtes.
+City-builder dans le **royaume des morts**, sur PC (Windows), en parties courtes. La boucle de jeu
+s'inspire des city-builders classiques (Caesar III), mais aucun nom, image ni son n'en est repris.
+Le monde et le vocabulaire sont dans `THEME_MORTS.md`, le style des images dans `STYLE.md`
+(décidés le 2026-11-06).
 Pivot décidé le 2026-11-05 : l'état mobile est gardé sous l'étiquette git `mobile-final`.
 Développeur solo **débutant** : explique ce que tu fais en français simple, sans jargon inutile.
 Réponds toujours en français.
@@ -42,10 +45,14 @@ godot/
 6. **Tests obligatoires** pour tout ce qui est dans `godot/sim/`.
 7. **PC d'abord** : écran 16:9 (1920×1080 de base), souris + clavier, toute action faisable
    au clic ; le survol est permis pour informer, jamais pour agir.
-8. **Aucun nom, image ou son issu de Caesar III** ou d'un autre jeu existant.
+8. **Aucun nom, image ou son issu de Caesar III** ou d'un autre jeu existant. Le vocabulaire
+   affiché au joueur vient de `THEME_MORTS.md` : n'invente aucun terme.
 9. **Checkpoints 🔸 :** ce ne sont pas des sessions de code. Refuse de démarrer une session
    située après un checkpoint dont la ligne « Décision » est vide, et rappelle-le-moi.
 10. **Session d'ajustement :** modifie uniquement `REGLES.md` et `godot/data/`, rien d'autre.
+11. **Session de rethème (T1) :** exception à la règle 10, décrite dans `BRIEF_THEME_MORTS.md` :
+    elle ne change que des **textes affichés** (data, game, messages de sim, vocabulaire de
+    `REGLES.md`), jamais un chiffre, une règle ni un identifiant interne.
 
 ## Fin de session — checklist obligatoire
 1. Lancer les tests GUT et vérifier que le projet s'ouvre sans erreur : tout doit passer.

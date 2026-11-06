@@ -30,3 +30,43 @@
 
 ### Décision de Max
 - **Style validé, à recadrer** (2026-11-05) : ferme, marché, villa et temple à regénérer plus compacts (1 case) ; le sol sera dessiné par le code ou regénéré plat. Recopié dans `ROADMAP.md` (🔸 P4) et `STYLE.md`.
+
+## Tour 3 — 2026-11-06 : trois styles, une seule maison
+- Images générées par Max (GPT Image 2.5 Flare, 1:1, Low, transparent), données à Claude
+  dans la conversation. Crédits dépensés : non connus de Claude.
+- Même bloc commun « 1 case, sans socle ni sol », trois blocs de style, objet : une maison.
+- Contrôle : `traiter_sprites.py` (cible 55 à 75 % de large).
+
+| Style | Largeur | Hauteur | Pied (décalage) | Verdict |
+|---|---|---|---|---|
+| A papier / feutre | 69 % | 84 % | -4,1 % | ok (pied presque à la limite) |
+| B gravure | 66 % | 85 % | +0,8 % | ok |
+| C argile | 67 % | 81 % | +2,0 % | ok |
+
+### Observations (avis de Claude)
+- Le bloc commun a **réglé le problème d'emprise** du tour 1 (toutes dans la cible).
+- **B gravure** : la plus identifiable, la plus lisible à 130 px (contour noir), et la seule
+  dont le sol pourra être reproduit par le code (aplats + contour). Retenue.
+- A papier : très joli mais style « cosy » courant. C argile : lisible mais « jeu pour enfants ».
+- Aucune ne faisait « antique » : cheminée, volets, auvent d'un village italien moderne.
+
+## Tour 3b — 2026-11-06 : la maison, dans le royaume des morts
+- Décision de Max : **quitter Rome**, faire le **royaume des morts** (`THEME_MORTS.md`).
+
+| Version | Largeur | Hauteur | Pied (décalage) | Verdict |
+|---|---|---|---|---|
+| morts v1 « colonnes » (fronton à trident, frise grecque) | 70 % | 87 % | +1,6 % | ok, mais reste de l'architecture antique |
+| morts v2 « os » (côtes en os sur ardoise, porte turquoise) | 80 % | 87 % | +0,1 % | **trop large** (> 75 %) |
+
+### Observations (avis de Claude)
+- v1 : plus lisible à 130 px, mais colonnes + fronton + frise = Grèce antique. Écartée du style.
+- v2 : la plus riche en ambiance (os, ardoise, flamme turquoise), toit en demi-cylindre qui
+  déborde des murs et élargit la silhouette ; toit trop sombre en petit. À recadrer :
+  toit qui ne dépasse pas des murs, ardoise **claire**, côtes d'os posées à plat.
+- Le trident du fronton de v1 est un symbole de Poséidon, pas des morts : à ne pas reprendre.
+
+### Décision de Max
+- **Style validé : gravure du royaume des morts** (2026-11-06). Image de référence de
+  trait et de palette : `assets_ia/valides/reference_maison_os.png` (v2, à recadrer).
+- Prochaine étape : **tour 4** (maison recadrée, temple, marché, ferme), voir
+  `BRIEF_SCENARIO.md`. Copié dans `STYLE.md` §9 et `ROADMAP.md`.

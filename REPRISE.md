@@ -1,23 +1,35 @@
 # REPRISE — où on en est
 
 > Fichier à lire en premier quand on reprend le projet.
-> Dernière mise à jour : P0 du pivot PC (2026-11-05). Le reste du fichier date de M10
-> (2026-10-06) ; l'état à jour est dans les deux sections juste en dessous.
+> Dernière mise à jour : 2026-11-06 (monde « royaume des morts » décidé). Le reste du
+> fichier date de M10 (2026-10-06) ; l'état à jour est dans les deux sections juste en dessous.
 
 ## Pivot PC en cours (branche `pc`)
 
-Depuis le 2026-11-05, le jeu devient un **jeu PC Windows** (souris + clavier,
-1920×1080), puis recevra un style lisse et peint en vraie isométrie. L'état
-mobile est gardé sous l'étiquette git `mobile-final`. Le plan (P0 à P6) est dans
-`ROADMAP.md`, section « Pivot PC ». Les images par IA (P4, P6) attendent : Max n'a
-pas pris d'abonnement Scenario, on fait d'abord tout le reste.
+Depuis le 2026-11-05, le jeu est un **jeu PC Windows** (souris + clavier, 1920×1080, vraie
+isométrie). L'état mobile est gardé sous l'étiquette git `mobile-final`.
+
+**Fait :** P0 à P3 bis, P4 (style), P5 (isométrie) ; voir `JOURNAL_NUIT.md`.
+
+**Décidé le 2026-11-06 :** le jeu quitte Rome et devient un city-builder du **royaume des
+morts**, en **gravure** (`THEME_MORTS.md`, `STYLE.md`). Le vocabulaire proposé est
+**provisoire** tant que Max ne l'a pas relu ligne à ligne.
+
+**Reste, dans l'ordre :**
+1. **Tour 4** des images : maison recadrée, temple, marché, ferme (`BRIEF_SCENARIO.md`,
+   gratuit avec les 50 crédits du jour) ; Max confirme le style.
+2. **T1 — rethème** : changer les textes affichés (`BRIEF_THEME_MORTS.md`), sans toucher
+   aux chiffres ni aux identifiants. Les textes parlent encore de Rome en attendant.
+3. **P6 — production** : 22 sprites + sol par le code, avec Scenario Starter (15 $,
+   en mensuel, à prendre à ce moment-là).
+4. Ensuite seulement : les idées de `IDEES_MECANIQUES.md`.
 
 ## État réel du jeu (d'après `ROADMAP.md`, `TODO.md` et `git log`)
 
 - Faites : S0 à S15 (règles, simulation, affichage, interface, imprévus, nuisances
   et main-d'œuvre, sauvegarde, victoire/défaite, tutoriel, graphismes en pixel art,
   sons, écran titre).
-- **364 tests GUT** passent (225 au moment de M10).
+- **384 tests GUT** passent d'après `JOURNAL_NUIT.md` (225 au moment de M10).
 - S16 (appli Android) : icône faite, le reste est **mis de côté** par le pivot PC.
 - Phase 6 (S17 bâtiments sous cadenas, S18 barre du haut allégée) : plans écrits
   dans `docs/superpowers/`, **pas commencés**. Ils parlent de tactile : à relire

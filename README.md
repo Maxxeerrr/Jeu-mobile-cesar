@@ -1,15 +1,19 @@
-# Jeu romain — city-builder
+# Royaume des morts — city-builder (titre provisoire)
 
 > **Pivot PC en cours (branche `pc`, depuis le 2026-11-05) :** le jeu passe de
-> « téléphone » à « PC Windows » (souris + clavier, 1920×1080), avec à terme un
-> style lisse et peint en vraie isométrie. L'état mobile reste disponible sous
+> « téléphone » à « PC Windows » (souris + clavier, 1920×1080), en vraie isométrie,
+> et dans un nouveau monde : **le royaume des morts**, en style gravure (décidé le
+> 2026-11-06, voir [`THEME_MORTS.md`](THEME_MORTS.md) et [`STYLE.md`](STYLE.md)). L'état mobile reste disponible sous
 > l'étiquette git `mobile-final`. Plan : section « Pivot PC » de [`ROADMAP.md`](ROADMAP.md).
 
-Un petit city-builder romain qui se joue **sur téléphone, à l'horizontale**, en
-parties courtes : on pose des routes et des maisons, on amène l'eau et la
-nourriture, et les habitations montent en niveau, de la tente au palais. Il
-faut aussi payer l'entretien et le tribut à Rome, garder la ville contente, et
-réagir aux imprévus : incendies, crues, mauvaises récoltes, épidémies.
+Un petit city-builder **sur PC**, en parties courtes : on pose des routes et des
+logements, on amène l'eau d'oubli et les offrandes, et les habitations montent en
+niveau. Il faut aussi payer l'entretien et le tribut au souverain, garder la ville
+contente, et réagir aux imprévus (flammes errantes, débordement du fleuve, offrandes
+gâtées, contagion d'oubli).
+
+> **Attention :** les textes affichés dans le jeu parlent encore de Rome (deniers, blé,
+> empereur…) tant que la session T1 « rethème » n'est pas faite (`BRIEF_THEME_MORTS.md`).
 
 Projet solo, construit session par session en suivant [`ROADMAP.md`](ROADMAP.md).
 Tout est en français : le code, les tests et les règles.
@@ -64,10 +68,13 @@ que dans `godot/data/`. Ce rangement est vérifié automatiquement par
 | [`ROADMAP.md`](ROADMAP.md) | le plan des sessions, dans l'ordre |
 | [`CLAUDE.md`](CLAUDE.md) | les règles de travail du projet |
 | [`TODO.md`](TODO.md) | les idées et bugs repérés hors sujet, gardés pour plus tard |
+| [`THEME_MORTS.md`](THEME_MORTS.md) | le monde du jeu et son vocabulaire |
+| [`STYLE.md`](STYLE.md) | le style des images (gravure du royaume des morts) |
+| [`IDEES_MECANIQUES.md`](IDEES_MECANIQUES.md) | idées de mécaniques originales, en réserve |
 
 ## Fabriqué avec
 
 [Godot 4.7.1](https://godotengine.org) · GDScript · [GUT](https://github.com/bitwes/Gut)
-pour les tests · images générées avec PixelLab.
+pour les tests · images générées avec Scenario (pixel art PixelLab pour l'ancien style).
 
 Aucun nom, aucune image et aucun son ne provient d'un jeu existant.

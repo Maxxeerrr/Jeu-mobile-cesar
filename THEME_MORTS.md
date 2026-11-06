@@ -1,0 +1,111 @@
+# THEME_MORTS.md — le monde du jeu : le royaume des morts
+
+> Décidé par Max le 2026-11-06 : le jeu quitte Rome et devient un city-builder dans
+> **le royaume des morts**. Le décor et le vocabulaire changent ; **la boucle de jeu
+> reste celle de `REGLES.md`** (services, quartiers qui montent, entretien, tribut,
+> imprévus, objectif). Aucun chiffre ne change.
+>
+> Tout ce qui est marqué **PROVISOIRE** est une proposition de Claude que Max n'a pas
+> encore validée ligne à ligne. Max corrige ici, et la session de rethème
+> (`BRIEF_THEME_MORTS.md`) applique ce fichier tel quel.
+
+## 1. En une phrase
+Tu es **l'intendant d'une province du royaume des morts** : tu accueilles des âmes,
+tu leur bâtis des quartiers, tu leur fournis oubli, offrandes, souvenirs et
+veillées pour qu'elles montent en rang, et tu paies le tribut au souverain.
+
+## 2. Ton (PROVISOIRE)
+- **Sombre mais cosy, avec une pointe d'ironie administrative** : on gère des
+  dossiers d'âmes, pas des tortures. Ni gore, ni « enfer » à la diable.
+- Pas de crânes partout. Les os sont une **matière de construction**, pas une
+  décoration macabre.
+- Les textes restent courts et clairs. Humour sec permis dans les messages
+  d'imprévus et les fins de partie, jamais dans les infobulles.
+- Le registre de langue actuel du jeu (tutoiement ou vouvoiement) **ne change pas**.
+
+## 3. Choix de monde (PROVISOIRE)
+- **Inspirations grecques, noms à nous.** On reprend l'idée du fleuve de l'oubli,
+  du passeur, de la pièce de monnaie dans la bouche des morts, mais on ne cite
+  ni Hadès, ni le Styx, ni Charon. Le jeu ne se réclame d'aucune mythologie réelle.
+- Aucun nom, image ou son issu de Caesar III ni d'un autre jeu existant (règle 8).
+  Concurrents à ne pas copier : *The HELL: City Builder of the Dead*, *Sintopia*,
+  *Nova Roma*, *Roman Triumph*. Notre différence : la boucle civique de Caesar III
+  dans un au-delà **administratif et satirique**, pas un enfer de combats.
+- **Le souverain** : « le Roi Pâle » (remplace l'Empereur et « Rome »).
+- **Le fleuve** : « le fleuve d'Oubli » (remplace la rivière/le Tibre).
+
+## 4. Vocabulaire (PROVISOIRE) — Rome → royaume des morts
+
+### 4.1 Mots du jeu
+| Avant | Après | Note |
+|---|---|---|
+| deniers | **oboles** | la monnaie ; texte seulement |
+| habitants | **âmes** | |
+| blé (stock, production, famine) | **offrandes** | « famine » → « disette d'offrandes » |
+| tribut à Rome / à l'Empire | **tribut au Roi Pâle** | |
+| Rome, l'Empire, l'Empereur | **le Roi Pâle**, **le royaume** | |
+| rivière, eau (terrain) | **fleuve d'Oubli** | |
+| révolte, émeute | **troubles des ombres** | |
+
+### 4.2 Niveaux d'habitation (identifiants internes inchangés)
+| Identifiant | Avant | Après |
+|---|---|---|
+| `parcelle` | Parcelle | **Terrain nu** |
+| `tente` | Tente | **Abri de brume** |
+| `maison` | Maison | **Tombe-maison** |
+| `villa` | Villa | **Caveau** |
+| `domus` | Domus | **Mausolée** |
+| `palais` | Palais | **Palais d'ossements** |
+
+### 4.3 Services (identifiants internes inchangés)
+| Identifiant | Avant | Après |
+|---|---|---|
+| `eau` | eau | **oubli** (l'eau du fleuve apaise les âmes) |
+| `nourriture` | nourriture | **offrandes** |
+| `religion` | religion | **souvenir** |
+| `divertissement` | divertissement | **veillées** |
+| `hygiene` | hygiène | **purification** |
+| `education` | éducation | **registres** |
+
+### 4.4 Bâtiments (identifiants internes inchangés)
+| Identifiant | Avant | Après |
+|---|---|---|
+| `route` | Route | **Chemin d'ombre** |
+| `parcelle` | Maison | **Terrain** (la case à bâtir ; le niveau s'appelle « Terrain nu ») |
+| `ferme` | Ferme | **Jardin d'asphodèles** |
+| `grenier` | Grenier | **Entrepôt d'offrandes** |
+| `marche` | Marché | **Marché des oboles** |
+| `puits` | Puits | **Puits d'oubli** |
+| `fontaine` | Fontaine | **Fontaine d'oubli** |
+| `bassin` | Bassin public | **Bassin d'oubli** |
+| `thermes` | Thermes | **Bains de flamme froide** |
+| `bains` | Bains publics | **Grands bains de brume** |
+| `temple` | Temple | **Sanctuaire** |
+| `grandTemple` | Grand temple | **Grand sanctuaire** |
+| `petitAutel` | Petit autel | **Autel du souvenir** |
+| `ecole` | École | **Salle des registres** |
+| `forum` | Forum | **Tribunal des âmes** |
+| `theatre` | Théâtre | **Théâtre d'ombres** |
+| `odeon` | Odéon | **Salle des murmures** |
+| `arene` | Arène | **Fosse des spectres** |
+| `vigiles` | Poste de vigiles | **Poste des gardiens** |
+
+### 4.5 Imprévus
+| Avant | Après |
+|---|---|
+| Incendie | **Flamme errante** (le feu d'âme qui se propage) |
+| Crue | **Débordement du fleuve** |
+| Mauvaise récolte | **Offrandes gâtées** |
+| Épidémie | **Contagion d'oubli** |
+| Effondrement | **Éboulement** |
+
+## 5. Ce qui ne change pas
+- Les **identifiants internes** (`route`, `ferme`, `marche`, `tente`…), les noms de
+  fichiers d'images, les clés de sauvegarde et tous les **chiffres** : on ne touche à rien.
+  Seuls les **textes affichés** changent.
+- Les règles de `REGLES.md` (sections 2 à 13). Seul le **vocabulaire** de
+  `REGLES.md` est mis à jour, jamais une valeur.
+
+## 6. Idées de mécaniques (toujours en réserve)
+Voir `IDEES_MECANIQUES.md` : elles s'écrivent très bien dans ce monde (audit du
+Roi Pâle, décrets absurdes, jugement des âmes). **Pas avant la fin de P6.**

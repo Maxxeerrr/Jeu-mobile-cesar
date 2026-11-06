@@ -1,81 +1,92 @@
-# Prompts PixelLab — les 6 bâtiments qui n'ont pas encore d'image
+# PROMPTS_IMAGES.md — prompts Scenario du royaume des morts
 
-Ces six bâtiments sont encore des carrés de couleur avec une lettre dans le jeu.
-Les 19 autres ont déjà leur image (32 × 32, dossier `godot/assets/sprites/`).
+> Mis à jour le 2026-11-06 : style **gravure du royaume des morts** (`STYLE.md`),
+> monde dans `THEME_MORTS.md`. Les anciens prompts PixelLab (pixel art) et le banc
+> d'essai « Rome » ont été retirés : ils sont dans l'historique git
+> (avant le commit « Royaume des morts : documents »).
+>
+> Réglages Scenario : GPT Image 2.5 Flare, 1:1 (1024×1024), qualité **Low**,
+> fond **Transparent**, 1 image par appel, **sans image de référence** (sauf mention).
 
-## Réglages communs (à garder pour que tout reste homogène)
-- Taille : **32 × 32**, fond **transparent**, bords nets (pas de flou).
-- Vue : de **trois quarts plongeante** (on voit le toit et la façade de face),
-  comme les bâtiments existants (thermes, temple, marché).
-- Palette : murs beige/sable, toits terre cuite, pierre claire, touches de bleu
-  pour l'eau. Contour sombre fin. Pas de texte, pas de personnage.
-- Garde la **même graine / le même style de référence** : donne une image
-  existante (par ex. `thermes.png` ou `temple.png`) comme référence de style.
-- Rien qui rappelle un jeu existant : bâtiments antiques génériques.
+## Comment assembler un prompt
+**Prompt complet = BLOC COMMUN + BLOC DE STYLE + LIGNE DE L'OBJET.** Colle les trois
+d'une traite, dans cet ordre, sans rien retirer.
 
-## Début de prompt commun
-`pixel art, 32x32, transparent background, 3/4 top-down view, ancient Roman style, terracotta roof, sand-colored walls, thin dark outline, clean pixels, no text, no characters,`
+### Bloc commun
+```
+Isometric game sprite for a city-builder, true isometric 2:1 angle, ONE small building that fits entirely inside ONE isometric diamond tile, compact footprint, no base slab, no ground, no annexes, no scenery, no text, no people, isolated on transparent background.
+```
 
-## Les 6 images
+### Bloc de style
+```
+Linocut print style, bold dark ink outlines, flat limited colors (bone white, cream, light slate grey, charcoal, with strong glowing teal accents), visible carved texture, slightly imperfect hand-printed look. Eerie but calm and cozy mood. The roof does not overhang the walls. No columns, no pediment, no chimney, no skulls, no terracotta.
+```
 
-1. **petitAutel** (petit autel, `petitAutel.png`)
-   `… a tiny roman roadside shrine: a small stone altar on a low square base with two short columns, a little flame on top, very small footprint`
+## Les lignes d'objets (même point de vue pour tous)
+Le nom entre parenthèses est le nom affiché dans le jeu (`THEME_MORTS.md`) ;
+le nom de fichier est l'identifiant interne.
 
-2. **bassin** (bassin public, `bassin.png`)
-   `… a small public water basin: a low rectangular stone pool with clear blue water, a simple stone rim, one small spout, flat and compact`
+### Niveaux d'habitation
+| Fichier | Ligne à coller après les deux blocs |
+|---|---|
+| `tente.png` (Abri de brume) | `A tiny shelter for souls: a small tent-like hut of pale stretched cloth on bone poles, a wisp of teal mist at the entrance, very low and compact.` |
+| `maison.png` (Tombe-maison) | `A small dwelling for souls: a squat house of pale bone-colored stone with a light slate roof, two or three bone ribs lying flat along the roof ridge, a rounded arched doorway glowing with teal flame, narrow windows with wisps of teal light.` |
+| `villa.png` (Caveau) | `A slightly nicer vault-house for souls, same footprint as a small house: pale stone walls, a rounded light slate roof, two small arched windows with teal glow, a bone-framed door.` |
+| `domus.png` (Mausolée) | `A small mausoleum-house, same footprint as a small house: two stacked stone levels, a rounded light slate dome roof, bone arches, teal lanterns by the door.` |
+| `palais.png` (Palais d'ossements) | `A tall narrow palace of pale bone and stone, three levels, slim bone spires on the roof, many small teal-glowing windows, still a compact footprint.` |
 
-3. **bains** (bains publics, `bains.png`)
-   `… a roman public bath house: wide building with a rounded domed roof, arched windows, light stone walls, a hint of steam above the roof, larger than the thermes`
+### Vivres
+| Fichier | Ligne |
+|---|---|
+| `ferme.png` (Jardin d'asphodèles) | `A small walled plot of pale asphodel flowers with a tiny stone hut at one corner, everything inside one tile, compact.` |
+| `grenier.png` (Entrepôt d'offrandes) | `A round stone storehouse for offerings with a light slate conical roof, a few jars visible at the arched door, a teal glow inside.` |
+| `marche.png` (Marché des oboles) | `A small market stall with a striped awning in cream and teal on bone posts, jars of coins and offerings on the counter, same footprint as a small house.` |
 
-4. **forum** (forum, `forum.png`)
-   `… a roman forum: a paved square with a long portico of columns on one side and a small statue in the middle, light marble, imposing and open`
+### Santé et eau
+| Fichier | Ligne |
+|---|---|
+| `puits.png` (Puits d'oubli) | `A small stone well with a bone arch above it and a glowing teal water surface, very compact.` |
+| `fontaine.png` (Fontaine d'oubli) | `A small stone fountain: a round basin with a bone spout pouring glowing teal water, compact.` |
+| `bassin.png` (Bassin d'oubli) | `A low rectangular stone basin filled with glowing teal water, flat and compact, thin stone rim.` |
+| `thermes.png` (Bains de flamme froide) | `A small bath house: a rounded stone building with a light slate dome, cold teal steam rising from the arched doorway.` |
+| `bains.png` (Grands bains de brume) | `A larger bath house with the same footprint as a small house: a wide low stone building with two small light slate domes, teal flames and pale mist at the door.` |
 
-5. **odeon** (odéon, `odeon.png`)
-   `… a small roman odeon: a compact half-round roofed theatre with stone steps visible, a few columns at the front, smaller and simpler than the big theatre`
+### Culture et souvenir
+| Fichier | Ligne |
+|---|---|
+| `petitAutel.png` (Autel du souvenir) | `A tiny memorial altar: a small stone block with a bone candle holder and one small teal flame, very small footprint.` |
+| `temple.png` (Sanctuaire) | `A small sanctuary: a squat stone building with a large dark arched portal glowing with teal flame and a slim bone spire on the roof, no columns.` |
+| `grandTemple.png` (Grand sanctuaire) | `A taller sanctuary: a stepped stone tower with a big teal-glowing arched portal and a bone spire, still a compact footprint.` |
+| `ecole.png` (Salle des registres) | `A small archive hall: a stone building with narrow tall windows, a bone-framed door, rolled scrolls on a shelf visible at the entrance, one teal lantern.` |
+| `forum.png` (Tribunal des âmes) | `A tribunal building: a stone hall with a wide arched opening, a bone balance scale hanging over the door, teal lanterns on both sides, compact footprint.` |
+| `theatre.png` (Théâtre d'ombres) | `A shadow theatre: a half-round stone building whose stage opening glows teal with dark puppet silhouettes, compact.` |
+| `odeon.png` (Salle des murmures) | `A small whisper hall: a small round stone building with an open arched front and a teal-glowing round sound hole above it.` |
+| `arene.png` (Fosse des spectres) | `A pit arena: a round stone ring around a dark pit, teal flames along the rim, compact, same footprint as a small house.` |
 
-6. **vigiles** (poste de vigiles, `vigiles.png`)
-   `… a roman watch post for firefighters: a small sturdy stone barracks with a bright red door, a bucket and a ladder leaning on the wall, a small red banner`
+### Sécurité
+| Fichier | Ligne |
+|---|---|
+| `vigiles.png` (Poste des gardiens) | `A guard post: a small sturdy stone barracks with a bone-framed door, a hanging teal lantern and a bone halberd leaning by the door.` |
 
-## Une fois les images faites
-- Dépose-les dans `godot/assets/sprites/` avec exactement ces noms.
-- **Ne les branche pas tout de suite** : l'intégration fait partie de **S13** (graphismes), qui attend ton **checkpoint fun n°2** (ligne « Décision » à remplir dans `ROADMAP.md`).
-- Vérifie la licence PixelLab pour `CREDITS.md`.
+## Ce qui n'est PAS généré par l'IA
+Le **sol** (terrain nu, chemin, eau du fleuve, rocher, herbe) est dessiné par le
+code en aplats gravés (`STYLE.md` §6). Aucun prompt à faire pour ces cases.
 
----
+## À regarder à l'arrivée de chaque image
+1. Largeur entre 55 et 75 % du cadre, pied centré : lancer
+   `python godot/outils/traiter_sprites.py assets_ia/<dossier>`.
+2. Vraie transparence autour (aucun fond).
+3. Lisible à 130 px (planche `planche_taille_jeu.png`), toit pas trop sombre.
+4. Même palette et même trait que `reference_maison_os.png`.
+5. Aucune colonne, aucun fronton, aucune terre cuite, aucun crâne, aucun texte.
 
-# Banc d'essai P4 — style lisse et peint (texte seulement, rien n'a été généré)
+## Corrections de prompt connues
+- Bâtiment trop large : ajouter `The building is narrow and tall, not wide.`
+- Toit trop sombre : `light slate grey roof (not black) so details stay readable.`
+- Un crâne apparaît : répéter `absolutely no skull` en fin de prompt.
+- Une cheminée apparaît : répéter `no chimney`.
 
-> Ajouté le 2026-11-05 (P3 bis). Quand Max aura un outil de génération d'images,
-> il lance ces 8 images, les compare côte à côte, et remplit la « Décision » du
-> checkpoint 🔸 P4 de `ROADMAP.md` ainsi que `STYLE.md`. Les sections PixelLab
-> plus haut sont l'ancien style (pixel art) : elles ne servent plus.
-> Réglages de départ : 1:1 (1024×1024), qualité basse, **fond transparent**,
-> 1 image par appel (voir `BRIEF_SCENARIO.md`).
-
-## Bloc de prompt commun (à coller au début de chaque prompt)
-`Isometric game sprite for a city-builder, ancient Roman setting, smooth clean stylized painterly look, soft light from the top-left, warm sand stone walls, terracotta roof tiles, true isometric 2:1 angle, ONE small building that fits entirely inside ONE isometric diamond tile, compact footprint, no extra base slab, no annexes, no side buildings, no ground, no scenery, no text, no people, isolated on transparent background,`
-
-## Les 8 images (même point de vue pour toutes)
-
-1. **herbe** : sol, pas un bâtiment. Ne pas utiliser le bloc commun ; à la place :
-   `Seamless flat isometric diamond ground tile, grass texture, edge-to-edge, no thickness, no border, no dirt edge, perfectly flat top-down diamond, transparent outside the diamond`
-2. **route** : sol aussi.
-   `Seamless flat isometric diamond ground tile, ancient Roman paved road of light stone slabs, straight section running along the diamond, edge-to-edge, no thickness, no border, no grass edge, perfectly flat, transparent outside the diamond`
-3. **tente** :
-   `… a small humble tent dwelling made of brown cloth stretched over wooden poles, very low and compact, same footprint as a small house`
-4. **maison** :
-   `… a small simple roman house, sand-colored walls, terracotta roof, one door and one small window, compact, simplified`
-5. **villa** :
-   `… a roman villa that is nicer than the house but still compact and small, same footprint as a small house, sand walls, terracotta roof, a tiny columned porch, simplified`
-6. **temple** :
-   `… a small roman temple: a few white marble columns at the front and a triangular pediment, terracotta roof, compact, simplified`
-7. **marche** :
-   `… a small roman market stall building: striped awning in red and cream, crates of fruit and wheat, compact, same footprint as a small house`
-8. **ferme** :
-   `… a small roman farm: a modest farmhouse with a terracotta roof and a few golden wheat sheaves at its foot, compact, same footprint as a small house`
-
-## Ce qu'il faut regarder à l'arrivée
-- Le style est-il le même sur les 8 images ?
-- Chaque bâtiment tient-il dans un losange (pas de socle, d'annexe) ?
-- Le sol se raccorde-t-il de case en case (herbe, route) ?
-- Le fond est-il réellement transparent ?
+## Une fois les images validées par Max
+- Dépose-les dans `assets_ia/valides/`, puis (session P6) dans
+  `godot/assets/sprites/` avec exactement le nom de fichier ci-dessus.
+- Mets à jour `CREDITS.md` (outil Scenario, modèle, date).
