@@ -122,3 +122,15 @@
   Correction : « Bâtissez votre province des morts. » (ancien → nouveau, à relire par Max). Capture `n4e_1280x720/02_ecran_titre.png` : ça tient.
   Aide, tutoriel, victoire, barre du haut, fiche : aucun débordement ni mot de Rome oublié à l'écran. Le titre du jeu (« Jeu romain ») reste à décider par Max (`TODO.md`).
   Note : cette correction est sur `pc-gravure` seulement ; `pc` garde l'ancien sous-titre trop long jusqu'à la fusion.
+- **N4-b (cohérence)** : luminosité moyenne des 22 sprites = 113 (écart-type 16) ; plus sombres `vigiles` (89), `arene` (91), `ecole` (93) ;
+  plus clairs `maison` (141), `tente` (153, tissu pâle, normal). Turquoise de 0,7 % (ferme) à 12 % (bassin). Rien d'illisible : pas de regénération.
+- **N4-c (alignement)** : vérifié sur `capture_catalogue` (voir N4-d) ; aucun décalage par objet nécessaire (le pied est calé à la conversion).
+  Pas de table de décalages ajoutée. Chemins sans variantes de raccord : jugé inutile à l'écran (→ `TODO.md`).
+- **N4-f (tests)** : 8 tests ajoutés cette nuit (échelle, monde, clic exact, couleurs du sol, sprites carrés/transparents/pied bas) ; aucun test trompeur à supprimer.
+- **N4-g (docs)** : `STYLE.md` (couleurs du sol, taille finale, rendu confirmé, « mesuré la nuit du 2026-11-06 »), `CREDITS.md` (Scenario, modèle, date),
+  `REPRISE.md`, `ROADMAP.md`, `TODO.md`.
+- **N4-i (audits en lecture seule)** :
+  - `outils/simuler_partie.gd` (10 ans) : résultat **identique** à celui de l'état d'avant la nuit (commit `3f7d67e`, extrait avec `git archive`) : an 10 = 70 habitants, trésor −122, 33 bâtiments, plan construit à 23 %. Aucun chiffre n'a bougé.
+  - `outils/verifier_sauvegarde.gd` (dossier APPDATA temporaire) : « RÉSULTAT : OK, ville identique après relance ».
+  - Relecture de mon diff : rien de bloquant. Points notés : l'outil de sauvegarde et `simuler_partie` écrivent encore « deniers/habitants » (→ `TODO.md`) ;
+    le calque des contours relit chaque case 5 fois à chaque rafraîchissement (1 024 cases : négligeable, non mesuré en jeu).

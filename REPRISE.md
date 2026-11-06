@@ -1,7 +1,7 @@
 # REPRISE — où on en est
 
 > Fichier à lire en premier quand on reprend le projet.
-> Dernière mise à jour : 2026-11-06 (monde « royaume des morts » décidé). Le reste du
+> Dernière mise à jour : 2026-11-07 (nuit 2 terminée : voir `JOURNAL_NUIT_2.md`). Le reste du
 > fichier date de M10 (2026-10-06) ; l'état à jour est dans les deux sections juste en dessous.
 
 ## Pivot PC en cours (branche `pc`)
@@ -15,25 +15,23 @@ isométrie). L'état mobile est gardé sous l'étiquette git `mobile-final`.
 morts**, en **gravure** (`THEME_MORTS.md`, `STYLE.md`). Le vocabulaire proposé est
 **provisoire** tant que Max ne l'a pas relu ligne à ligne.
 
-**Cette nuit (2026-11-06, ~23 h, 7 h) :** session autonome `SESSION_NUIT_2.md` : T1 (rethème)
-sur `pc`, puis images Scenario par l'API, sol par le code et intégration sur la branche
-`pc-gravure`, puis peaufinage. Résultat à lire dans `JOURNAL_NUIT_2.md`.
+**Nuit du 2026-11-06 (`SESSION_NUIT_2.md`, résultat complet dans `JOURNAL_NUIT_2.md`) :**
+- **T1 (rethème)** faite sur `pc` : textes du royaume des morts, 384 tests, aucun chiffre changé (`JOURNAL_THEME.md`).
+- Sur **`pc-gravure`** (à juger par Max, pas fusionnée) : 22 images Scenario en gravure (`assets_ia/proposes/`),
+  intégrées dans le jeu (256 px, lissées), sol dessiné par le code, eau d'inondation corrigée, **392 tests**.
+- Chiffres de jeu inchangés : le joueur automatique donne exactement les mêmes 10 ans qu'avant la nuit.
 
 **Reste, dans l'ordre :**
-1. **Tour 4** des images : maison recadrée, temple, marché, ferme (`BRIEF_SCENARIO.md`,
-   gratuit avec les 50 crédits du jour) ; Max confirme le style.
-2. **T1 — rethème** : changer les textes affichés (`BRIEF_THEME_MORTS.md`), sans toucher
-   aux chiffres ni aux identifiants. Les textes parlent encore de Rome en attendant.
-3. **P6 — production** : 22 sprites + sol par le code, avec Scenario Starter (15 $,
-   en mensuel, à prendre à ce moment-là).
-4. Ensuite seulement : les idées de `IDEES_MECANIQUES.md`.
+1. **Max joue** `pc` (textes) puis `pc-gravure` (images, sol) et valide ou refuse chaque image (`JOURNAL_NUIT_2.md`, checklist du matin).
+2. Si oui : fusionner `pc-gravure` dans `pc` ; regénérer les sprites refusés (P6) ; relire `THEME_MORTS.md` (vocabulaire provisoire) et choisir le **titre du jeu** (`TODO.md`).
+3. Ensuite seulement : les idées de `IDEES_MECANIQUES.md`.
 
 ## État réel du jeu (d'après `ROADMAP.md`, `TODO.md` et `git log`)
 
 - Faites : S0 à S15 (règles, simulation, affichage, interface, imprévus, nuisances
   et main-d'œuvre, sauvegarde, victoire/défaite, tutoriel, graphismes en pixel art,
   sons, écran titre).
-- **384 tests GUT** passent d'après `JOURNAL_NUIT.md` (225 au moment de M10).
+- **384 tests GUT** sur `pc`, **392** sur `pc-gravure` (225 au moment de M10).
 - S16 (appli Android) : icône faite, le reste est **mis de côté** par le pivot PC.
 - Phase 6 (S17 bâtiments sous cadenas, S18 barre du haut allégée) : plans écrits
   dans `docs/superpowers/`, **pas commencés**. Ils parlent de tactile : à relire

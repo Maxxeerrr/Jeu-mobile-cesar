@@ -191,3 +191,9 @@ veut la règle : tout est noté ici, du plus important au moins important.
 
 - **Titre du jeu et icône** (décision à prendre par Max, après T1) : le titre actuel et l'icône (tirée du temple) parlent encore de Rome. Titre provisoire du README : « Royaume des morts ».
 - **Relire `THEME_MORTS.md`** : tout le vocabulaire est **provisoire** (proposé par Claude). Max corrige avant la session T1.
+
+- **Outils de développement** (`godot/outils/verifier_sauvegarde.gd`, `simuler_partie.gd`) : leurs messages parlent encore de « deniers » et « habitants » (vu la nuit 2). Pas affiché au joueur ; à mettre aux mots du royaume des morts si on y tient.
+- **Sprites de la gravure** : `grandTemple` (44 % de large) est hors cible ; `odeon`, `thermes` à 54–55 % ; `puits` à 47 % ; `temple` et `ecole` à 94 % de haut. Voir `JOURNAL_NUIT_2.md`. À regénérer si Max le veut (3 essais épuisés pour `grandTemple`).
+- **Chemins d'ombre** : cases à plat sans variante droite / virage / carrefour (jugé inutile à l'écran la nuit 2, à revoir si Max préfère une route qui se raccorde).
+- **Rochers** : dessinés par le code, un contour noir en losange autour ; à ajuster si Max les trouve trop « tampon ».
+- **Fichiers du sol 32 × 32** (`herbe`, `eau`, `rocher`, `route`, `parcelle`) : plus affichés, restent dans `godot/assets/sprites/` (aucune suppression la nuit). Test d'images : ils ne sont pas dans `IMAGES_DE_BATIMENTS`.

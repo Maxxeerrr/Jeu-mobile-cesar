@@ -5,6 +5,15 @@
 - Tests : **GUT 9.7.1** (licence MIT).
 
 ## Images (`godot/assets/sprites/`)
+- **22 sprites de bâtiments en gravure (nuit du 2026-11-06, branche `pc-gravure`, propositions à valider
+  par Max)** : générés avec **Scenario** (modèle *GPT Image 2.5 Flare*, qualité *low*, 1024 × 1024, fond transparent),
+  puis décalés et réduits à 256 × 256 par `godot/outils/preparer_sprites.py` (aucune retouche de pixels).
+  Prompts : `godot/outils/prompts_gravure.json` et `PROMPTS_IMAGES.md`. Originaux : `assets_ia/proposes/`.
+  *Licence : droits d'usage des images générées à vérifier par Max selon son abonnement Scenario.*
+- **Le sol** (terre des morts, fleuve d'Oubli, rochers, chemins, terrains nus) est désormais **dessiné par le code**
+  (`game/dessin_de_la_carte.gd`) : il appartient au projet. Les anciens fichiers `herbe`, `eau`, `rocher`, `route`,
+  `parcelle` (PixelLab, 32 × 32) ne sont plus affichés.
+- Ce qui suit décrit l'**ancien** jeu en pixel art (avant la nuit du 2026-11-06) :
 - **21 images générées avec PixelLab** : herbe, eau, rocher, route, parcelle,
   tente, maison, villa, domus, palais, ferme, grenier, marché, puits, fontaine,
   thermes, temple, grand temple, école, théâtre, arène.
