@@ -20,6 +20,9 @@ morts**, en **gravure** (`THEME_MORTS.md`, `STYLE.md`). Le vocabulaire proposé 
 - Sur **`pc-gravure`** (à juger par Max, pas fusionnée) : 22 images Scenario en gravure (`assets_ia/proposes/`),
   intégrées dans le jeu (256 px, lissées), sol dessiné par le code, eau d'inondation corrigée, **392 tests**.
 - Chiffres de jeu inchangés : le joueur automatique donne exactement les mêmes 10 ans qu'avant la nuit.
+- **Glow up** (demandé par Max, même nuit, sur `pc-gravure`) : interface turquoise avec miniatures dans le menu, sol vivant (herbe, fleurs, os, cristaux, berges, falaise,
+  rochers flottants), brume, lueurs, lucioles, vignette, aperçu fantôme avec zone de service, âmes errantes, pose animée, variantes d'habitations, écran titre à emblème, curseur.
+  Sol cuit dans une texture : **2× plus rapide** (carte pleine 7 ms par image). 427 tests. Détail : `JOURNAL_NUIT_2.md` ; images : `docs/apercu/`.
 
 **Reste, dans l'ordre :**
 1. **Max joue** `pc` (textes) puis `pc-gravure` (images, sol) et valide ou refuse chaque image (`JOURNAL_NUIT_2.md`, checklist du matin).

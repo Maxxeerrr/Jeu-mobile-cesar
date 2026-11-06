@@ -77,3 +77,18 @@
   « colonnes » (70 %) et maison Rome gravure (66 %) en comparaison.
 - À faire : tour 4 (temple, marché, ferme, maison recadrée) puis confirmation des
   champs **À CONFIRMER**.
+
+## 10. L'interface et l'ambiance (glow up, nuit du 2026-11-06)
+Mesuré et fixé la nuit du 6 au 7 novembre ; les constantes sont dans `godot/game/affichage.gd`.
+- **Interface** : fond anthracite froid (`#101314`, barres `#1b2022`), texte os pâle (`#e9e4d4`), tout ce qui est actif en
+  **turquoise** (`#3fcfc0`, sombre `#1d5a62`) ; boutons à liseré gris (`#48554f`), survol et choix en turquoise ; bordures des
+  fiches `#4aa79c`. Ressources de la barre du haut : oboles `#f3d36b`, âmes `#8ff0e0`, offrandes `#c9d98a`.
+- **Menu de construction** : chaque bouton montre la **miniature** du sprite.
+- **Sol** : voir §4 et §6 ; en plus : teintes variées, herbe sèche, fleurs d'asphodèle, os oubliés, éclats de cristal turquoise,
+  berges mouillées et écume le long du fleuve, bordures des chemins, falaise sous la carte, rochers flottants dans le vide.
+- **Ambiance** : brume turquoise qui dérive, lueur douce sous chaque bâtiment, lucioles, vignette sur les bords, particules
+  rondes et floues (flammes en additif). **Âmes errantes** sur les chemins (décor).
+- **Aperçu de construction** : bâtiment fantôme, zone couverte par le service (aussi au survol d'un service), sélection qui pulse.
+- **Animations** : pose (surgit du sol, rebond, anneau de lumière), ruines en cendres, éclats d'os et braises.
+- **Variantes** des habitations : plusieurs dessins par niveau (`Affichage.VARIANTES`), choisis case par case.
+- **Curseur** de souris : flèche d'os à lueur turquoise, dessinée par le code (`game/curseur.gd`).

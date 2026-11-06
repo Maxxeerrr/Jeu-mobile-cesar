@@ -10,6 +10,7 @@
   puis décalés et réduits à 256 × 256 par `godot/outils/preparer_sprites.py` (aucune retouche de pixels).
   Prompts : `godot/outils/prompts_gravure.json` et `PROMPTS_IMAGES.md`. Originaux : `assets_ia/proposes/`.
   *Licence : droits d'usage des images générées à vérifier par Max selon son abonnement Scenario.*
+- **Variantes** des habitations (`tente_2`, `maison_2`, `villa_2`, `villa_3`, `domus_2`, `palais_2`) : mêmes outils et même modèle, même nuit.
 - **Le sol** (terre des morts, fleuve d'Oubli, rochers, chemins, terrains nus) est désormais **dessiné par le code**
   (`game/dessin_de_la_carte.gd`) : il appartient au projet. Les anciens fichiers `herbe`, `eau`, `rocher`, `route`,
   `parcelle` (PixelLab, 32 × 32) ne sont plus affichés.
@@ -31,3 +32,8 @@
   `godot/outils/creer_sons.py` (Python standard). Ils appartiennent au projet.
 
 Aucune image, aucun nom ni aucun son ne vient de Caesar III ou d'un autre jeu.
+
+## Dessiné par le code (nuit du 2026-11-06)
+Le sol, le fleuve, les rochers, l'herbe et les fleurs, les os, les cristaux, la falaise, les rochers flottants, la brume, les lueurs,
+les lucioles, les âmes errantes, la vignette, l'icône du jeu (`assets/icone/icone_gravure_256.png`, faite avec le sprite du sanctuaire)
+et le curseur de souris sont dessinés par du code du projet : ils lui appartiennent.

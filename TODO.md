@@ -197,3 +197,8 @@ veut la règle : tout est noté ici, du plus important au moins important.
 - **Chemins d'ombre** : cases à plat sans variante droite / virage / carrefour (jugé inutile à l'écran la nuit 2, à revoir si Max préfère une route qui se raccorde).
 - **Rochers** : dessinés par le code, un contour noir en losange autour ; à ajuster si Max les trouve trop « tampon ».
 - **Fichiers du sol 32 × 32** (`herbe`, `eau`, `rocher`, `route`, `parcelle`) : plus affichés, restent dans `godot/assets/sprites/` (aucune suppression la nuit). Test d'images : ils ne sont pas dans `IMAGES_DE_BATIMENTS`.
+
+- **Sons** : tous synthétisés (S14) et **non retravaillés** la nuit du 6 au 7 nov. (je ne peux pas les écouter). Un glow up sonore (ambiance du royaume, pas de musique « romaine ») reste à faire avec Max.
+- **Sprites des services** : un seul dessin par service ; des variantes comme pour les habitations (`Affichage.VARIANTES`) sont possibles si les doublons se voient trop (ex. beaucoup de puits).
+- **Cuisson du sol** : la texture du sol fait ×4 la taille du monde (≈ 4 400 × 2 400 px) ; sur une carte graphique ancienne, baisser `DessinDeLaCarte.FACTEUR_DE_LA_TEXTURE_DU_SOL`.
+- **Fiche d'information** : les coches `[oui]` / `[non]` sont du texte brut ; des pastilles colorées seraient plus lisibles.
