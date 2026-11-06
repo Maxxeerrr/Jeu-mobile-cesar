@@ -30,6 +30,10 @@
 ## Compteur Scenario
 | Lot | Images | Crédits (réels) | Total images | Total crédits |
 |---|---|---|---|---|
+| Calibrage (maison) | 1 | 2 | 1 | 2 |
+| Tour 4 (temple, marché, ferme ×3, temple ×2) | 6 | 12 | 7 | 14 |
+| Production, 1er essai des 18 autres objets | 18 | 36 | 25 | 50 |
+| Repasses (palais, grand sanctuaire ×2, bains ×2, tribunal, bassin, autel ×2) | 9 | 18 | 34 | 68 |
 
 ## Phase N0 — préparation
 - 23 h 02 : `git pull` de `pc` (2 commits de l'après-midi). Conflit sur `.gitignore` avec une
@@ -44,3 +48,42 @@
 - `REGLES.md` : premier essai par remplacement simple annulé (il cassait « doublé » → « dou-offrandes »,
   « cruel » → « débordement… ») ; refait mot par mot, avec vérification que les 343 nombres sont identiques.
 - Titre du jeu (« Jeu romain ») non changé : hors périmètre (`TODO.md`).
+
+## Phase N2 — images (branche `pc-gravure`)
+- **Calibrage** : estimation du connecteur (`dry_run`) = **2 crédits** par image ; confirmé par le
+  champ `cuCost` = 2 de chaque tâche. Durée : 12 à 20 s par image. Limite du forfait : **2 images
+  en même temps** (une 3e est refusée sans être facturée).
+- **Tour 4** (mesures `traiter_sprites.py`) :
+
+| Image | Largeur | Hauteur | Pied | Verdict |
+|---|---|---|---|---|
+| maison_1 | 67 % | 78 % | +1,1 % | ok, gardée |
+| temple_1 | 63 % | 94 % | 0,0 % | ok en largeur ; flèche haute (94 %, au-dessus des 90 % de `STYLE.md`) |
+| temple_2 (« flèche courte ») | 49 % | 70 % | −1,9 % | trop petit, plus sombre → écarté |
+| marche_1 | 62 % | 78 % | −0,4 % | ok, gardé |
+| ferme_1 | 90 % | 76 % | −0,3 % | trop large (enclos qui remplit tout le losange) |
+| ferme_2 (« étroit ») | 48 % | 85 % | −0,1 % | raté : plus en vue isométrique |
+| ferme_3 (« jardin carré, ~65 % de la largeur ») | 68 % | 65 % | 0,0 % | ok, gardé |
+
+- **Barrière de qualité : franchie** (4 objets sur 4 avec une version dans la cible ; style gravure,
+  os pâle, ardoise claire, turquoise ; aucune colonne, fronton, terre cuite, crâne ni texte).
+- Décision sans Max : **temple_1 gardé malgré 94 % de hauteur** (seule la pointe de la flèche dépasse ;
+  temple_2, dans la règle, est nettement moins bon). À relire.
+
+### Production (18 autres objets) et repasses
+- 1er essai des 18 autres objets, 2 par 2 (limite du forfait). Puis repasses sur 6 objets (maximum 3 essais chacun) :
+  palais (35 % → **75 %**), grand sanctuaire (39 / 89 / 44 %), grands bains (86 % → 60 % → **63 %**),
+  tribunal (75 %, pied +11,8 % → **59 %, pied 0,0 %**), bassin (qui ressemblait à une maison → **un vrai bassin plat**),
+  autel (pied +5,7 % → 38 % → **62 %**).
+- **Consommation réelle lue chez Scenario : 68 crédits pour 34 images** (= mon compteur). Il reste 66 images / 532 crédits de plafond,
+  mais on n'en dépense plus que pour une repasse justifiée (seuil de 56 images).
+- **Choix par objet** → `assets_ia/proposes/<identifiant>.png` (22 fichiers) + planches `_planche_ensemble.png`, `_planche_taille_jeu.png`, `_tableau.md`.
+  Barrière de qualité : 19 sur 22 dans la cible (largeur 55–75 %, pied < 5 %).
+- **Hors cible, gardés quand même (à juger par Max)** :
+  - `grandTemple` : 44 % de large (3 essais épuisés : 39 %, 89 %, 44 %). Tour fine, bien dessinée. 
+  - `odeon` : 54 % (cible 55 %), `thermes` : 55 % (arrondi) : écart d'un point, laissés tels quels.
+  - `temple` : 94 % de haut (flèche), `ecole` : 94 % de haut (au-dessus des 90 % de `STYLE.md`) ; largeur et pied bons.
+  - `palais` : 75 % de large, pile sur la limite.
+- Aucun objet manquant : les 22 ont une proposition. Rejetés (candidats écartés) : ferme_1, ferme_2, temple_2, palais_1, grandTemple_1 et _2, bains_1 et _2, forum_1, bassin_1, petitAutel_1 et _2.
+- Observation de style : les 22 images partagent la même gravure (contour noir, os pâle, ardoise claire, turquoise), aucune colonne, fronton, crâne ni texte.
+  Les toits restent assez sombres pour `vigiles`, `petitAutel_1` (écarté) ; à vérifier à 130 px (`_planche_taille_jeu.png`).
