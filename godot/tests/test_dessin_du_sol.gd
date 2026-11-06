@@ -117,3 +117,44 @@ func test_le_pluriel_des_ames() -> void:
 	assert_eq(Affichage.ames(0), "0 âme")
 	assert_eq(Affichage.ames(1), "1 âme")
 	assert_eq(Affichage.ames(75), "75 âmes")
+
+
+# ─── Le sol « cuit » dans une texture (refait seulement quand la carte change) ───
+
+func test_la_cuisson_est_refaite_quand_la_carte_change() -> void:
+	dessin.rafraichir()
+	var avant := dessin._classes.duplicate()
+	assert_eq(dessin._classes_cuites, avant, "la première photo est cuite")
+	var herbe := _premiere_case("herbe")
+	ReglesVille.construire(ville, DonneesBatiments.BATIMENT_ROUTE, herbe.x, herbe.y)
+	dessin._vue_du_sol.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	dessin.rafraichir()
+	assert_ne(dessin._classes_cuites, avant, "la route est dans la nouvelle cuisson")
+	assert_eq(dessin._vue_du_sol.render_target_update_mode, SubViewport.UPDATE_ONCE, "on redessine la texture")
+
+
+func test_la_cuisson_n_est_pas_refaite_si_rien_n_a_change() -> void:
+	dessin.rafraichir()
+	dessin._vue_du_sol.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	dessin._vue_des_contours.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	dessin.rafraichir()
+	assert_eq(dessin._vue_du_sol.render_target_update_mode, SubViewport.UPDATE_DISABLED)
+	assert_eq(dessin._vue_des_contours.render_target_update_mode, SubViewport.UPDATE_DISABLED)
+
+
+func test_poser_un_batiment_sur_de_l_herbe_refait_la_cuisson_pour_cacher_la_vegetation() -> void:
+	dessin.rafraichir()
+	var herbe := _premiere_case("herbe")
+	ReglesVille.construire(ville, "puits", herbe.x, herbe.y)
+	dessin._vue_du_sol.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	dessin.rafraichir()
+	assert_eq(dessin._vue_du_sol.render_target_update_mode, SubViewport.UPDATE_ONCE, "l'herbe sous le puits ne doit plus être dessinée")
+
+
+func test_les_textures_cuites_ont_la_taille_du_monde_fois_le_facteur() -> void:
+	var monde := Affichage.taille_du_monde(ville.carte.largeur, ville.carte.hauteur)
+	var attendu := Vector2i(ceili(monde.x * DessinDeLaCarte.FACTEUR_DE_LA_TEXTURE_DU_SOL), ceili(monde.y * DessinDeLaCarte.FACTEUR_DE_LA_TEXTURE_DU_SOL))
+	assert_eq(dessin._vue_du_sol.size, attendu)
+	assert_eq(dessin._vue_des_contours.size, attendu)
+	assert_lte(attendu.x, 8192, "pas plus grand que la limite de texture des cartes graphiques courantes")
+	assert_lte(attendu.y, 8192)
