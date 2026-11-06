@@ -46,6 +46,8 @@ var _batiments: Node2D
 var _inondation: Node2D
 var _ecume: Node2D
 var effets: EffetsDeLaCarte
+## Les âmes qui flânent sur les chemins (décor).
+var ames: AmesErrantes
 var _marques: Node2D
 
 ## Une ferme est-elle inondée en ce moment ? (pour animer l'écume)
@@ -101,6 +103,9 @@ func _init(ville: Ville) -> void:
 
 	effets = EffetsDeLaCarte.new(ville)
 	add_child(effets)
+
+	ames = AmesErrantes.new(ville)
+	add_child(ames)
 
 	add_child(_creer_les_lucioles())
 
@@ -229,6 +234,7 @@ func _losange(calque: Node2D, p: Vector2i, remplissage: Color, contour: Color, e
 func rafraichir() -> void:
 	_calculer_les_classes()
 	effets.synchroniser()
+	ames.rafraichir()
 	for calque in [_sol, _eau, _contours, _lueurs, _batiments, _inondation, _ecume, _marques]:
 		(calque as Node2D).queue_redraw()
 
