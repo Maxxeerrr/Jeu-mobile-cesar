@@ -28,7 +28,7 @@ const LARGEUR_IMPOT: float = 86.0
 const LARGEUR_AIDE: float = 26.0
 const VITESSES_AFFICHEES: Array = [["pause", "Pause"], ["x1", "×1"], ["x2", "×2"]]
 
-var _texte: Label
+var _texte: RichTextLabel
 var _texte_finances: Label
 var _bouton_impot: Bouton
 var _boutons_vitesse: Dictionary = {}
@@ -46,12 +46,18 @@ func _init() -> void:
 	add_theme_stylebox_override("panel", Affichage.boite_de_barre(Affichage.COULEUR_FOND_BARRE, true))
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
-	_texte = Affichage.texte(Affichage.TAILLE_TEXTE_PETIT)
-	_texte.clip_text = true
-	_texte.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_texte.position = Vector2(ECART * 3.0, 0)
-	_texte.size.y = Affichage.HAUTEUR_LIGNE_BOUTONS
-	_texte.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	# La ligne principale est en couleurs (les ressources) : un texte riche, sans défilement.
+	_texte = RichTextLabel.new()
+	_texte.bbcode_enabled = true
+	_texte.scroll_active = false
+	_texte.fit_content = false
+	_texte.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_texte.clip_contents = true
+	_texte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_texte.add_theme_font_size_override("normal_font_size", Affichage.TAILLE_TEXTE_PETIT)
+	_texte.add_theme_color_override("default_color", Affichage.COULEUR_TEXTE)
+	_texte.position = Vector2(ECART * 3.0, 6.0)
+	_texte.size.y = Affichage.HAUTEUR_LIGNE_BOUTONS - 6.0
 	add_child(_texte)
 
 	_texte_finances = Affichage.texte(Affichage.TAILLE_TEXTE_PETIT)
@@ -151,8 +157,9 @@ func _appliquer_les_details() -> void:
 ## La ligne principale, en couleur d'alerte si le tribut approche ou si un
 ## imprévu vient de frapper.
 func ecrire(texte: String, alerte: bool = false) -> void:
-	_texte.text = texte
-	_texte.add_theme_color_override("font_color", Affichage.COULEUR_TEXTE_ALERTE if alerte else Affichage.COULEUR_TEXTE)
+	# En alerte, tout le texte passe en couleur d'alerte : on retire les couleurs des ressources.
+	_texte.text = Affichage.sans_couleur(texte) if alerte else texte
+	_texte.add_theme_color_override("default_color", Affichage.COULEUR_TEXTE_ALERTE if alerte else Affichage.COULEUR_TEXTE)
 
 
 ## La deuxième ligne, en couleur d'alerte si la ville est en danger.

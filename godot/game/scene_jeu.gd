@@ -915,7 +915,9 @@ func _ecrire_les_finances() -> void:
 			or (not rapport.is_empty() and (rapport["famine"] or not rapport["emeute"].is_empty()))
 
 	var principale: Array[String] = ["An %d, mois %d" % [ville.date.an, ville.date.mois],
-			"%d oboles" % ville.tresor, Affichage.ames(habitants), "%d offrandes" % ville.ble, tribut]
+			Affichage.coloree("%d oboles" % ville.tresor, Affichage.COULEUR_OBOLES),
+			Affichage.coloree(Affichage.ames(habitants), Affichage.COULEUR_AMES),
+			Affichage.coloree("%d offrandes" % ville.ble, Affichage.COULEUR_OFFRANDES), tribut]
 	principale.append_array(imprevus_decrits)
 	barre_haut.ecrire(" · ".join(principale), tribut_proche or not imprevus_decrits.is_empty())
 

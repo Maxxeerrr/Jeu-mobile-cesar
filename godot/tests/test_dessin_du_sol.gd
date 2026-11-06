@@ -158,3 +158,12 @@ func test_les_textures_cuites_ont_la_taille_du_monde_fois_le_facteur() -> void:
 	assert_eq(dessin._vue_des_contours.size, attendu)
 	assert_lte(attendu.x, 8192, "pas plus grand que la limite de texture des cartes graphiques courantes")
 	assert_lte(attendu.y, 8192)
+
+
+# ─── Les ressources en couleur dans la barre du haut ───
+
+func test_le_texte_colore_perd_ses_balises_en_alerte() -> void:
+	var texte := "An 1 · %s · %s" % [Affichage.coloree("100 oboles", Affichage.COULEUR_OBOLES), Affichage.coloree("5 âmes", Affichage.COULEUR_AMES)]
+	assert_true(texte.contains("[color=#"))
+	assert_eq(Affichage.sans_couleur(texte), "An 1 · 100 oboles · 5 âmes")
+	assert_eq(Affichage.sans_couleur("rien à retirer"), "rien à retirer")

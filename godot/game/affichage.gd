@@ -315,6 +315,24 @@ static func materiau_additif() -> CanvasItemMaterial:
 	return materiau
 
 
+## Les couleurs des ressources dans la barre du haut.
+const COULEUR_OBOLES := "f3d36b"
+const COULEUR_AMES := "8ff0e0"
+const COULEUR_OFFRANDES := "c9d98a"
+
+
+## Le texte en couleur (BBCode, pour la barre du haut).
+static func coloree(texte: String, couleur_hex: String) -> String:
+	return "[color=#%s]%s[/color]" % [couleur_hex, texte]
+
+
+## Le même texte sans ses balises de couleur.
+static func sans_couleur(texte: String) -> String:
+	var expression := RegEx.new()
+	expression.compile("\\[/?color[^\\]]*\\]")
+	return expression.sub(texte, "", true)
+
+
 ## « 1 âme », « 75 âmes » : le pluriel qui convient.
 static func ames(nombre: int) -> String:
 	return "%d âme%s" % [nombre, "" if nombre <= 1 else "s"]
