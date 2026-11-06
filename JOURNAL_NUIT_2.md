@@ -104,3 +104,16 @@
   - nouveau `test_echelle_des_sprites.gd` (6 tests : échelle, carré, monde, clic exact, couleurs du sol).
 - **Captures** `godot/captures_pc/n3_1280x720` et `n3_1920x1080` (50 chacune, ignorées par git) : le bâtiment est sur sa case, l'aperçu vert/rouge est bien visible
   sur le sol sombre. **Défaut constaté** : l'eau d'une ferme inondée est un rectangle plus large que la case (→ N4-d).
+
+## Phase N4 — peaufinage (un défaut mesuré = un changement = un commit)
+- **N4-d (eau)** — défaut : sur la capture d'une ferme inondée, l'eau était un rectangle de 49 unités, plus large que la case (32).
+  Correction : un bloc d'eau posé sur le losange de la case, hauteur `HAUTEUR_D_EAU = 0,2` du côté du sprite ; l'écume suit le bord de la surface.
+  Capture `n4a_1920x1080/26_ferme_inondee.png` : le bloc tient dans sa case. Tests inchangés (392 / 392). *(Commit « N4-d ».)*
+- **N4-a (repasses)** — défaut : à 130 px, `fontaine` et `puits` ressemblaient à de petites maisons (identité illisible) ;
+  repasse en « objet seul » (comme le bassin) : `fontaine_2` 60 % de large, pied +0,1 % → adoptée ;
+  `puits_2` 47 % de large (sous la cible de 55 %, un puits est petit), pied +0,6 % → adoptée car bien plus lisible.
+  Les anciennes versions sont gardées : `assets_ia/proposes/_alt_fontaine_maison.png`, `_alt_puits_maison.png` (Max tranche).
+  Essais utilisés : fontaine 2/3, puits 2/3. **Total : 36 images, 72 crédits** (plafond 70 / 600).
+- Outil de contrôle ajouté : `godot/outils/capture_catalogue.gd` (un exemplaire de chaque bâtiment ; captures `cat_*`).
+  Observation : à 1280×720 et 1920×1080, chaque bâtiment est sur la bonne case, pied sur la pointe du bas, pas de chevauchement choquant
+  (thermes et odéon n'ont pas pu être posés : un rocher sur leur case, pas un défaut).
