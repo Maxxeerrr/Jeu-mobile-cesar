@@ -183,3 +183,5 @@ Fait en autonomie jusqu'à l'heure prévue. Un changement = un commit sur `pc-gr
 - **Rectangle de brume aux bords nets** visible en dézoomant à fond (la brume ne couvrait que la carte) → elle déborde maintenant de 60 % de chaque côté (`MARGE_DE_LA_BRUME`).
 - **Barre du haut** : le texte riche n'a pas de points de suspension (`RichTextLabel` n'a pas `text_overrun_behavior` ici) ; un texte trop long est coupé net. Noté dans `TODO.md`.
 - Notés sans changement : texture du sol ×4 sans mipmaps (crénelage possible des joints fins au dézoom maximal) ; `export_presets.cfg` garde « Jeu romain » (le titre n'est que provisoire).
+- **Export Windows de debug testé** : `--export-debug "Windows Desktop"` fonctionne ; le premier `jeu.exe` faisait 972 Mo parce que `godot/captures_pc/` (captures de contrôle) était empaqueté ; un fichier `godot/captures_pc/.gdignore` (local, non versionné) règle ça → 106 Mo. L'exe lancé 25 s sans erreur.
+- **Fiche d'information** : `(oui)` en vert, `(non)` et alerte de feu en rouge-orangé (la police du jeu n'a pas ✓ ✗ ●) ; rideau d'ouverture plein écran.

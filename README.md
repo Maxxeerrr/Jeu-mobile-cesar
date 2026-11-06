@@ -12,8 +12,12 @@ niveau. Il faut aussi payer l'entretien et le tribut au souverain, garder la vil
 contente, et réagir aux imprévus (flammes errantes, débordement du fleuve, offrandes
 gâtées, contagion d'oubli).
 
-> **Attention :** les textes affichés dans le jeu parlent encore de Rome (deniers, blé,
-> empereur…) tant que la session T1 « rethème » n'est pas faite (`BRIEF_THEME_MORTS.md`).
+> **Sur `pc` :** les textes du royaume des morts (session T1, nuit du 2026-11-06).
+> **Sur `pc-gravure` :** en plus, les images en gravure, le sol dessiné par le code et un gros
+> « glow up » visuel (voir [`JOURNAL_NUIT_2.md`](JOURNAL_NUIT_2.md)). Quelques images du résultat :
+> [`docs/apercu/`](docs/apercu/).
+
+![Une ville du royaume des morts](docs/apercu/02_ville_moyenne.png)
 
 Projet solo, construit session par session en suivant [`ROADMAP.md`](ROADMAP.md).
 Tout est en français : le code, les tests et les règles.
