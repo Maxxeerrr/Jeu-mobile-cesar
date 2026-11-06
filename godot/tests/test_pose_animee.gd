@@ -45,3 +45,13 @@ func test_demolir_ne_lance_pas_de_pose() -> void:
 	ReglesVille.raser(ville, case_libre.x, case_libre.y)
 	dessin.rafraichir()
 	assert_false(dessin.effets._poses.has(case_libre))
+
+
+func test_le_dernier_anneau_de_pose_est_efface() -> void:
+	ReglesVille.construire(ville, "puits", case_libre.x, case_libre.y)
+	dessin.rafraichir()
+	assert_true(dessin.effets._poses.has(case_libre))
+	# L'anneau a fini de s'étendre : la pose est retirée, et un redessin efface l'anneau.
+	dessin.effets._poses[case_libre] = Time.get_ticks_msec() / 1000.0 - EffetsDeLaCarte.DUREE_DE_L_ANNEAU - 0.1
+	dessin.effets._process(0.016)
+	assert_false(dessin.effets._poses.has(case_libre), "la pose finie est retirée")

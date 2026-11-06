@@ -108,7 +108,7 @@ func a_des_batiments_animes() -> bool:
 	if not _feux.is_empty():
 		return true
 	for p in _poses.keys():
-		if _maintenant() - float(_poses[p]) > DUREE_DE_LA_POSE:
+		if _maintenant() - float(_poses[p]) > DUREE_DE_L_ANNEAU:
 			_poses.erase(p)
 	if not _poses.is_empty():
 		return true
@@ -142,7 +142,12 @@ func echelle_de_rebond(p: Vector2i) -> float:
 
 
 func _process(_delta: float) -> void:
-	if not _ruines.is_empty() or not _poses.is_empty():
+	# On retire les poses finies (leur anneau a fini de s'étendre) ; un dernier redessin efface le dernier anneau.
+	var avait_des_poses := not _poses.is_empty()
+	for p in _poses.keys():
+		if _maintenant() - float(_poses[p]) > DUREE_DE_L_ANNEAU:
+			_poses.erase(p)
+	if not _ruines.is_empty() or not _poses.is_empty() or avait_des_poses:
 		queue_redraw()
 
 
