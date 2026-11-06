@@ -84,6 +84,8 @@ func _init(ville: Ville) -> void:
 	var shader := Shader.new()
 	shader.code = SHADER_EAU
 
+	# Des rochers flottent dans le vide, derrière tout le reste.
+	add_child(RochersFlottants.new(Affichage.taille_du_monde(ville.carte.largeur, ville.carte.hauteur)))
 	_falaise = _calque(_dessiner_la_falaise)
 	_sol = _calque(_dessiner_le_sol)
 	_eau = _calque(_dessiner_l_eau)
@@ -329,6 +331,23 @@ func _dessiner_la_vegetation(calque: Node2D, x: int, y: int, h: int) -> void:
 		calque.draw_line(p, p + Vector2(-1.3, -2.3), Affichage.COULEUR_BRIN, 0.5)
 		calque.draw_line(p, p + Vector2(0.1, -3.0), Affichage.COULEUR_BRIN, 0.5)
 		calque.draw_line(p, p + Vector2(1.4, -2.1), Affichage.COULEUR_BRIN, 0.5)
+	# De temps en temps, un os oublié ou un éclat de cristal turquoise. (Le hachage ne fait que
+	# 32 bits : ces deux-là ont leur propre hachage, sinon ils viendraient toujours ensemble.)
+	var h2 := absi(hash(Vector3i(x, y, 98)))
+	var h3 := absi(hash(Vector3i(x, y, 97)))
+	if h2 % 100 < 4:
+		var o := c + Vector2(((h2 >> 8) % 15 - 7) * 0.9, ((h2 >> 14) % 7 - 3) * 0.7)
+		calque.draw_line(o + Vector2(-2.2, -0.6), o + Vector2(2.2, 0.6), Color(0.05, 0.05, 0.05), 1.7)
+		calque.draw_line(o + Vector2(-2.2, -0.6), o + Vector2(2.2, 0.6), Affichage.COULEUR_ASPHODELE, 1.0)
+		calque.draw_circle(o + Vector2(-2.3, -0.7), 0.8, Affichage.COULEUR_ASPHODELE)
+		calque.draw_circle(o + Vector2(2.3, 0.7), 0.8, Affichage.COULEUR_ASPHODELE)
+	elif h3 % 100 < 3:
+		var k := c + Vector2(((h3 >> 8) % 13 - 6) * 0.9, ((h3 >> 14) % 5 - 2) * 0.7)
+		var eclat := PackedVector2Array([k + Vector2(-1.2, 0), k + Vector2(0, -3.2), k + Vector2(1.2, 0)])
+		calque.draw_colored_polygon(eclat, Affichage.COULEUR_ACCENT)
+		eclat.append(eclat[0])
+		calque.draw_polyline(eclat, Color(0.03, 0.12, 0.12), 0.45)
+		calque.draw_line(k + Vector2(0.5, -0.4), k + Vector2(0.1, -2.4), Color(0.85, 1.0, 0.97), 0.4)
 	if (h >> 17) % 100 < 12:
 		var f := c + Vector2(((h >> 21) % 11 - 5) * 1.0, ((h >> 25) % 5 - 2) * 0.8)
 		calque.draw_line(f, f + Vector2(0, -3.2), Affichage.COULEUR_BRIN, 0.45)
