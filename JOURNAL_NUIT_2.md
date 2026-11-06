@@ -170,3 +170,10 @@ Fait en autonomie jusqu'à l'heure prévue. Un changement = un commit sur `pc-gr
 - **Vie** : des **âmes errantes** (lueurs turquoise) circulent sur les chemins, en nombre proportionnel à la population (plafond 40) : `game/ames_errantes.gd`, décor pur ; **pose animée** (surgit du sol, rebond, anneau de lumière) ; ruines en cendres, éclats d'os et braises.
 - **Écran titre** : emblème (le sanctuaire dans une lueur), cadre élargi ; **titre provisoire « Royaume des morts »** (`Affichage.NOM_DU_JEU`, `project.godot` ; ex-« Jeu romain ») ; nouvelle icône `assets/icone/icone_gravure_256.png` (l'ancienne reste). **À valider par Max** : le titre (`export_presets.cfg` garde encore « Jeu romain »).
 - **Tests** : 412 passent (+ `test_ames_errantes.gd` qui a attrapé un vrai bug : modulo par zéro quand tous les chemins disparaissent, corrigé ; `test_pose_animee.gd`).
+
+### Performance (mesurée, nuit du 6 au 7 nov.)
+- Nouvel outil `godot/outils/mesure_perf.gd` : remplit la carte (912 cases bâties, 40 âmes errantes), coupe la synchro verticale et mesure 240 images ; options `-- sol batiments lueurs ames rochers brume lucioles eau contours` pour couper une couche et voir ce qu'elle coûte.
+- **Avant** : médiane 15,7 ms par image (≈ 55 i/s) avec la carte pleine ; la seule couche du sol coûtait ~9,5 ms (des milliers de traits redessinés par le moteur à chaque image).
+- **Après** : le sol, la falaise et les contours sont **cuits dans deux textures** (`SubViewport`, ×4 la taille du monde, refaites seulement quand les classes de sol ou les cases bâties changent), le sol en un maillage et des lots de traits, les lueurs dessinées une fois (une seule pulsation pour le calque). **Médiane 7,0 ms (≈ 140 i/s)**, appels de dessin 4 004 → ~1 800.
+- Pièges rencontrés : `hash()` ne fait que 32 bits (os partout) ; un maillage `draw_mesh` doit rester référencé ; `canvas_transform` d'une vue ne se règle que dans l'arbre (`_ready`) ; `trait` est un mot réservé en GDScript.
+- Tests : 422 (dont 4 pour la cuisson).
