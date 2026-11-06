@@ -6,6 +6,10 @@ extends Node2D
 ## Il ne décide rien : à chaque rafraîchissement, il compare l'état de la
 ## ville à celui qu'il avait vu la fois d'avant, et anime ce qui a changé.
 
+## Combien de temps (en secondes) un bâtiment met à surgir du sol, et son anneau de lumière à s'éteindre.
+const DUREE_DE_LA_POSE: float = 0.5
+const DUREE_DE_L_ANNEAU: float = 0.8
+
 ## Combien de temps (en secondes) une ruine reste noircie et fumante.
 const DUREE_DES_RUINES: float = 20.0
 ## Durée d'un rebond de montée de niveau, en secondes.
@@ -19,6 +23,8 @@ var _premiere_fois := true
 var _feux: Dictionary = {}
 ## Les ruines : case → instant de la destruction (secondes).
 var _ruines: Dictionary = {}
+## Les bâtiments qui viennent d'être posés : case → instant de la pose (secondes).
+var _poses: Dictionary = {}
 ## Les rebonds : case → instant du début (secondes).
 var _rebonds: Dictionary = {}
 ## Les cases détruites par un imprévu ce mois-ci (pas de poussière en plus).
@@ -66,6 +72,8 @@ func synchroniser() -> void:
 				var change_de_batiment: bool = avant[0] != c.batiment
 				if change_de_batiment and not _detruites_par_un_imprevu.has(p):
 					_lancer(_poussiere(), Affichage.centre_sol(x, y))
+					if c.batiment != Case.AUCUN_BATIMENT:
+						_poses[p] = _maintenant()
 				elif rang > avant[1] and avant[1] >= 0 and rang > 0:
 					_rebonds[p] = _maintenant()
 					montees += 1
@@ -99,14 +107,32 @@ func synchroniser() -> void:
 func a_des_batiments_animes() -> bool:
 	if not _feux.is_empty():
 		return true
+	for p in _poses.keys():
+		if _maintenant() - float(_poses[p]) > DUREE_DE_LA_POSE:
+			_poses.erase(p)
+	if not _poses.is_empty():
+		return true
 	for p in _rebonds.keys():
 		if _maintenant() - float(_rebonds[p]) > DUREE_DU_REBOND:
 			_rebonds.erase(p)
 	return not _rebonds.is_empty()
 
 
+## L'opacité d'un bâtiment qui vient d'être posé : il apparaît en fondu (1 sinon).
+func opacite_de_pose(p: Vector2i) -> float:
+	if not _poses.has(p):
+		return 1.0
+	return clampf((_maintenant() - float(_poses[p])) / (DUREE_DE_LA_POSE * 0.4), 0.0, 1.0)
+
+
 ## L'échelle du bâtiment de cette case : plus de 1 pendant un rebond.
 func echelle_de_rebond(p: Vector2i) -> float:
+	# Un bâtiment qui vient d'être posé surgit du sol, avec un petit dépassement.
+	if _poses.has(p):
+		var t := clampf((_maintenant() - float(_poses[p])) / DUREE_DE_LA_POSE, 0.0, 1.0)
+		var u := t - 1.0
+		var rebond := 1.0 + 2.70158 * u * u * u + 1.70158 * u * u
+		return 0.3 + 0.7 * rebond
 	if not _rebonds.has(p):
 		return 1.0
 	var avancement := (_maintenant() - float(_rebonds[p])) / DUREE_DU_REBOND
@@ -116,13 +142,14 @@ func echelle_de_rebond(p: Vector2i) -> float:
 
 
 func _process(_delta: float) -> void:
-	if not _ruines.is_empty():
+	if not _ruines.is_empty() or not _poses.is_empty():
 		queue_redraw()
 
 
 ## Les ruines : un tas de cendres et d'os, avec des braises qui palpitent, qui s'efface doucement.
 func _draw() -> void:
 	var maintenant := _maintenant()
+	_dessiner_les_anneaux(maintenant)
 	for p in _ruines.keys():
 		var age := maintenant - float(_ruines[p])
 		if age > DUREE_DES_RUINES:
@@ -148,6 +175,19 @@ func _draw() -> void:
 				var braise := 0.5 + 0.5 * sin(maintenant * 4.0 + graine)
 				draw_circle(point, 0.9 + 0.5 * braise, Color(1.0, 0.45, 0.12, force * (0.4 + 0.6 * braise)))
 		draw_circle(centre, 5.0, Color(0.1, 0.1, 0.1, 0.25 * force))
+
+
+## Un anneau de lumière turquoise qui s'élargit sur le sol autour d'un bâtiment qu'on vient de poser.
+func _dessiner_les_anneaux(maintenant: float) -> void:
+	for p in _poses.keys():
+		var age := maintenant - float(_poses[p])
+		if age > DUREE_DE_L_ANNEAU:
+			continue
+		var avancement := age / DUREE_DE_L_ANNEAU
+		draw_set_transform(Affichage.centre_sol(p.x, p.y), 0.0, Vector2(1.0, 0.5))
+		draw_arc(Vector2.ZERO, Affichage.TAILLE_CASE * (0.25 + 0.75 * avancement), 0.0, TAU, 32,
+				Color(0.45, 1.0, 0.92, 0.85 * (1.0 - avancement)), 1.6)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 # ─── Les émetteurs de particules (des disques flous) ───
