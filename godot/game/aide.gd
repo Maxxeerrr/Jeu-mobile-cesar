@@ -1,6 +1,6 @@
 class_name Aide
 extends Panel
-## Le mini tuto « Que faire quand… » : feu, révolte, crue, famine…
+## Le mini tuto « Que faire quand… » : flamme errante, troubles, débordement, disette…
 ##
 ## Il ne décide rien : il explique les règles au joueur. Tous les chiffres
 ## sont lus dans data/, pour que le texte suive tout seul si une valeur change
@@ -143,67 +143,67 @@ static func texte_de_l_aide() -> String:
 	var sections: Array[String] = [
 		"QUE FAIRE QUAND…",
 
-		"""LE FEU
-Pas d'incendie la 1re année. Ensuite, tout bâtiment peut prendre feu (%s par mois), sauf les routes et les parcelles vides. Le risque est divisé par %d à portée d'un point d'eau (puits, fontaine…) ou à %d cases de la rivière.
-Un bâtiment en feu a un contour orange. Il brûle au début du mois suivant, et le feu peut gagner ses 4 voisins.
+		"""LA FLAMME ERRANTE
+Pas de flamme errante la 1re année. Ensuite, tout bâtiment peut prendre feu (%s par mois), sauf les chemins et les terrains nus. Le risque est divisé par %d à portée d'un point d'oubli (puits, fontaine…) ou à %d cases du fleuve d'Oubli.
+Un bâtiment en feu a un contour orange. Il brûle au début du mois suivant, et la flamme peut gagner ses 4 voisins.
 Pour le sauver : posez un %s (menu Sécurité). Il éteint les feux dans un rayon de %d cases. Mieux : posez-en avant, au milieu des quartiers.""" % [
 			pourcent.call(imp.CHANCE_DE_FEU), imp.DIVISEUR_DE_FEU_PRES_DE_L_EAU,
 			imp.DISTANCE_DE_LA_RIVIERE_QUI_PROTEGE, String(b["vigiles"]["nom"]).to_lower(), b["vigiles"]["rayon"]],
 
-		"""LE MÉCONTENTEMENT ET LA RÉVOLTE
-La jauge monte chaque mois avec : la famine (+%d), l'impôt haut (+%d), un trésor négatif (+%d), chaque habitation sans eau (+%d, au plus +%d), un tribut impayé (+%d).
+		"""LE MÉCONTENTEMENT ET LES TROUBLES DES OMBRES
+La jauge monte chaque mois avec : la disette d'offrandes (+%d), l'impôt haut (+%d), un trésor négatif (+%d), chaque habitation sans oubli (+%d, au plus +%d), un tribut impayé (+%d).
 Elle baisse de %d par mois s'il n'y a aucune de ces causes, et l'impôt bas la fait baisser de %d de plus.
-À %d, les habitants refusent l'impôt. À %d, c'est l'émeute : les %d bâtiments les plus chers sont détruits, puis la jauge retombe à %d.
-Pour la calmer : passez l'impôt sur « Bas », amenez l'eau partout, nourrissez la ville et gardez de quoi payer le tribut.""" % [
+À %d, les âmes refusent l'impôt. À %d, ce sont les troubles des ombres : les %d bâtiments les plus chers sont détruits, puis la jauge retombe à %d.
+Pour la calmer : passez l'impôt sur « Bas », amenez l'oubli partout, apportez des offrandes à la ville et gardez de quoi payer le tribut.""" % [
 			eco.MECONTENTEMENT_FAMINE, eco.MECONTENTEMENT_DU_TAUX["haut"], eco.MECONTENTEMENT_TRESOR_NEGATIF,
 			eco.MECONTENTEMENT_PAR_HABITATION_SANS_EAU, eco.MECONTENTEMENT_SANS_EAU_AU_PLUS, eco.MECONTENTEMENT_TRIBUT_IMPAYE,
 			-eco.MECONTENTEMENT_CALME, -eco.MECONTENTEMENT_DU_TAUX["bas"],
 			eco.SEUIL_DE_REFUS_DE_L_IMPOT, eco.SEUIL_D_EMEUTE, eco.BATIMENTS_DETRUITS_PAR_EMEUTE, eco.MECONTENTEMENT_APRES_EMEUTE],
 
-		"""LA CRUE
-Une ferme qui touche la rivière produit %d blé au lieu de %d. Mais chaque année au mois %d, la rivière peut déborder (%s de risque) : les fermes au bord de l'eau sont inondées (contour bleu) et ne produisent rien pendant %d mois.
-Pour tenir : gardez aussi des fermes loin de l'eau, et du blé d'avance au grenier.""" % [
+		"""LE DÉBORDEMENT DU FLEUVE
+Un jardin qui touche le fleuve d'Oubli produit %d offrandes au lieu de %d. Mais chaque année au mois %d, le fleuve peut déborder (%s de risque) : les jardins au bord du fleuve sont inondés (contour bleu) et ne produisent rien pendant %d mois.
+Pour tenir : gardez aussi des jardins loin du fleuve, et des offrandes d'avance à l'entrepôt.""" % [
 			imp.PRODUCTION_DUNE_FERME_AU_BORD_DE_L_EAU, eco.PRODUCTION_DUNE_FERME, imp.MOIS_DE_LA_CRUE,
 			pourcent.call(imp.CHANCE_DE_CRUE), imp.MOIS_D_INONDATION],
 
-		"""LA MAUVAISE RÉCOLTE
-Au mois %d de chaque année, il y a %s de risque de mauvaise récolte : toutes les fermes produisent %d fois moins pendant toute l'année.
-Pour tenir : remplissez les greniers les bonnes années (%d blé par grenier) et ayez quelques fermes de plus que le strict nécessaire.""" % [
+		"""LES OFFRANDES GÂTÉES
+Au mois %d de chaque année, il y a %s de risque que les offrandes se gâtent : tous les jardins produisent %d fois moins pendant toute l'année.
+Pour tenir : remplissez les entrepôts les bonnes années (%d offrandes par entrepôt) et ayez quelques jardins de plus que le strict nécessaire.""" % [
 			imp.MOIS_DE_LA_MAUVAISE_RECOLTE, pourcent.call(imp.CHANCE_DE_MAUVAISE_RECOLTE),
 			imp.DIVISEUR_DE_MAUVAISE_RECOLTE, eco.CAPACITE_DUN_GRENIER],
 
-		"""LA FAMINE
-Une unité de blé nourrit %d habitants par mois. Sans grenier, le blé récolté est perdu ; sans blé, les marchés ne nourrissent personne et les maisons redescendent.
-Après %d mois de famine d'affilée, %s des habitations sont abandonnées chaque mois.
-Pour l'éviter : fermes + greniers + marchés, et surveillez le blé dans la barre du haut.""" % [
+		"""LA DISETTE D'OFFRANDES
+Une offrande contente %d âmes par mois. Sans entrepôt, les offrandes récoltées sont perdues ; sans offrandes, les marchés ne servent personne et les habitations redescendent.
+Après %d mois de disette d'affilée, %s des habitations sont abandonnées chaque mois.
+Pour l'éviter : jardins + entrepôts + marchés, et surveillez les offrandes dans la barre du haut.""" % [
 			eco.HABITANTS_NOURRIS_PAR_UNITE, eco.MOIS_DE_FAMINE_TOLERES, pourcent.call(eco.PART_DES_HABITATIONS_ABANDONNEES)],
 
-		"""L'ÉPIDÉMIE
-Une habitation entourée d'au moins %d autres habitations occupées (à %d cases ou moins) et sans hygiène risque l'épidémie (%s par mois) : elle et ses voisines sans hygiène sont abandonnées.
-Pour l'éviter : posez des thermes ou des bains publics dans les quartiers serrés.""" % [
+		"""LA CONTAGION D'OUBLI
+Une habitation entourée d'au moins %d autres habitations occupées (à %d cases ou moins) et sans purification risque la contagion d'oubli (%s par mois) : elle et ses voisines sans purification sont abandonnées.
+Pour l'éviter : posez des bains de flamme froide ou de grands bains de brume dans les quartiers serrés.""" % [
 			imp.VOISINES_POUR_UN_QUARTIER_DENSE, imp.DISTANCE_DU_QUARTIER, pourcent.call(imp.CHANCE_D_EPIDEMIE)],
 
-		"""L'EFFONDREMENT
-Au-delà de %d mois, un bâtiment est vieux : %s de risque par mois de s'effondrer (%d fois plus en dette). Avec un trésor négatif, même un bâtiment jeune risque de tomber (%s). Les routes et les habitations ne s'effondrent pas.
+		"""L'ÉBOULEMENT
+Au-delà de %d mois, un bâtiment est vieux : %s de risque par mois de s'ébouler (%d fois plus en dette). Avec un trésor négatif, même un bâtiment jeune risque de tomber (%s). Les chemins et les habitations ne s'éboulent pas.
 Pour l'éviter : gardez un trésor positif, et reconstruisez les vieux bâtiments importants (la fiche d'info donne leur âge).""" % [
 			imp.DUREE_DE_VIE_EN_MOIS, pourcent.call(imp.CHANCE_D_EFFONDREMENT_VIEUX),
 			imp.MULTIPLICATEUR_D_EFFONDREMENT_EN_DETTE, pourcent.call(imp.CHANCE_D_EFFONDREMENT_JEUNE_EN_DETTE)],
 
 		"""LES TRAVAILLEURS
-La moitié des habitants travaille (%d %%). Chaque bâtiment a besoin d'un nombre fixe de travailleurs (la fiche d'info le dit) ; sans eux, il est À L'ARRÊT et grisé : la ferme ne produit plus, le service ne sert plus personne, les vigiles n'éteignent plus rien. L'entretien reste dû.
-Les travailleurs vont d'abord aux vivres (fermes, greniers, marchés), puis à l'eau, aux vigiles, à l'hygiène, et enfin à la culture. Ils sont répartis au début de chaque mois.
-Pour en avoir plus : faites grandir la ville avant de construire de grands bâtiments (arène, forum…). La barre du haut affiche « Travailleurs utilisés / disponibles ».""" % [roundi(eco.PART_DES_HABITANTS_QUI_TRAVAILLENT * 100.0)],
+La moitié des âmes travaille (%d %%). Chaque bâtiment a besoin d'un nombre fixe de travailleurs (la fiche d'info le dit) ; sans eux, il est À L'ARRÊT et grisé : le jardin ne produit plus, le service ne sert plus personne, les gardiens n'éteignent plus rien. L'entretien reste dû.
+Les travailleurs vont d'abord aux vivres (jardins, entrepôts, marchés), puis à l'oubli, aux gardiens, à la purification, et enfin à la culture. Ils sont répartis au début de chaque mois.
+Pour en avoir plus : faites grandir la ville avant de construire de grands bâtiments (fosse des spectres, tribunal des âmes…). La barre du haut affiche « Travailleurs utilisés / disponibles ».""" % [roundi(eco.PART_DES_HABITANTS_QUI_TRAVAILLENT * 100.0)],
 
 		"""LES NUISANCES
-Une ferme ou un grenier à %d cases ou moins d'une habitation l'empêche de dépasser le niveau « %s ». Un marché collé à une habitation (%d case) l'empêche de dépasser « %s ».
-Pour des villas et des palais : gardez les fermes et les greniers à l'écart, et posez le marché à 2 cases au moins (il nourrit jusqu'à %d cases).""" % [
+Un jardin ou un entrepôt à %d cases ou moins d'une habitation l'empêche de dépasser le niveau « %s ». Un marché collé à une habitation (%d case) l'empêche de dépasser « %s ».
+Pour des caveaux et des palais : gardez les jardins et les entrepôts à l'écart, et posez le marché à 2 cases au moins (il nourrit jusqu'à %d cases).""" % [
 			b_nuisance["ferme"]["rayon"], DonneesMaisons.NOM_DU_NIVEAU[b_nuisance["ferme"]["niveau_max"]],
 			b_nuisance["marche"]["rayon"], DonneesMaisons.NOM_DU_NIVEAU[b_nuisance["marche"]["niveau_max"]],
 			b["marche"]["rayon"]],
 
 		"""L'OBJECTIF ET LA FIN DE PARTIE
-Victoire : atteindre %d habitants, à la fin de n'importe quel mois, avant la fin de l'an %d. Vous pouvez alors « Continuer à jouer » (partie libre, sans objectif ni limite de temps) ou recommencer.
-Défaite : le trésor reste négatif %d mois d'affilée, ou l'an %d se termine sans l'objectif, ou la ville se vide (moins de %d habitants pendant %d mois après avoir dépassé %d).
+Victoire : atteindre %d âmes, à la fin de n'importe quel mois, avant la fin de l'an %d. Vous pouvez alors « Continuer à jouer » (partie libre, sans objectif ni limite de temps) ou recommencer.
+Défaite : le trésor reste négatif %d mois d'affilée, ou l'an %d se termine sans l'objectif, ou la ville se vide (moins de %d âmes pendant %d mois après avoir dépassé %d).
 La barre du haut montre votre avancée, et passe en couleur d'alerte pendant les %d derniers mois.""" % [
 			DonneesScenario.OBJECTIF_DE_POPULATION, DonneesScenario.AN_LIMITE, eco.MOIS_DE_DETTE_AVANT_DEFAITE,
 			DonneesScenario.AN_LIMITE, DonneesScenario.SEUIL_DE_VILLE_VIDE,
@@ -211,19 +211,19 @@ La barre du haut montre votre avancée, et passe en couleur d'alerte pendant les
 			DonneesScenario.MOIS_D_ALERTE_AVANT_LA_LIMITE],
 
 		"""LE TRIBUT ET LA DETTE
-À partir de l'an %d, Rome prend chaque mois %d un tribut de %d deniers par habitant. La barre du haut prévient %d mois avant.
+À partir de l'an %d, le Roi Pâle prend chaque mois %d un tribut de %d oboles par âme. La barre du haut prévient %d mois avant.
 Chaque bâtiment coûte aussi un entretien tous les mois. Le trésor peut passer sous zéro, mais après %d mois d'affilée en dette, la partie est perdue.
-Pour tenir : mettez de côté avant le mois %d, et n'empilez pas les bâtiments chers sans habitants pour payer.""" % [
+Pour tenir : mettez de côté avant le mois %d, et n'empilez pas les bâtiments chers sans âmes pour payer.""" % [
 			eco.PREMIER_AN_DU_TRIBUT, eco.MOIS_DU_TRIBUT, eco.TRIBUT_PAR_HABITANT, eco.MOIS_D_AVERTISSEMENT_DU_TRIBUT,
 			eco.MOIS_DE_DETTE_AVANT_DEFAITE, eco.MOIS_DU_TRIBUT],
 
 		"LES BARRES
-En haut : la date, vos deniers, vos habitants, votre blé, le tribut et les imprévus du mois. Passez la souris sur la date (ou cliquez-la) pour voir les détails : objectif, mécontentement, travailleurs, entretien ; ils s'affichent tout seuls quand il y a une alerte. Les boutons règlent l'impôt, la vitesse du temps, « Retour » (défaire) et « ? » (cette aide).
+En haut : la date, vos oboles, vos âmes, vos offrandes, le tribut et les imprévus du mois. Passez la souris sur la date (ou cliquez-la) pour voir les détails : objectif, mécontentement, travailleurs, entretien ; ils s'affichent tout seuls quand il y a une alerte. Les boutons règlent l'impôt, la vitesse du temps, « Retour » (défaire) et « ? » (cette aide).
 En bas : les catégories de bâtiments ; cliquez-en une pour voir ses bâtiments (nom et prix). Passez la souris sur un bâtiment pour lire ce qu'il apporte.",
 
 		"CONSTRUIRE
 Cliquez un bâtiment du menu : un aperçu suit la souris sur la carte, vert si la case convient, rouge sinon (la raison s'affiche). Un clic pose le bâtiment ; il reste en main pour en poser un autre. Un clic droit (ou Échap) le repose.
-Routes et maisons : glissez avec le clic gauche pour tracer une ligne (routes) ou un rectangle (maisons). Les cases vertes seront posées, les rouges sont ignorées (occupées, ou plus assez de deniers). Le prix total est affiché ; relâchez pour tout poser. « Retour » défait tout le lot d'un coup.
+Chemins et terrains : glissez avec le clic gauche pour tracer une ligne (chemins) ou un rectangle (terrains). Les cases vertes seront posées, les rouges sont ignorées (occupées, ou plus assez d'oboles). Le prix total est affiché ; relâchez pour tout poser. « Retour » défait tout le lot d'un coup.
 Sans rien en main, passez la souris sur une case pour voir ce qu'il y a dessus, et cliquez (gauche ou droit) pour ouvrir sa fiche.",
 
 		"SOURIS ET CLAVIER

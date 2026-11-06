@@ -201,14 +201,14 @@ func _gui_input(evenement: InputEvent) -> void:
 static func titre_de_l_etape(id: String) -> String:
 	match id:
 		"accueil": return "Bienvenue"
-		"route": return "La route"
-		"maisons": return "Les maisons"
-		"eau": return "L'eau"
-		"ble": return "Le blé"
+		"route": return "Le chemin"
+		"maisons": return "Les terrains"
+		"eau": return "L'oubli"
+		"ble": return "Les offrandes"
 		"patience": return "Patience"
 		"marche": return "Le marché"
-		"vigiles": return "Les vigiles"
-		"evoluer": return "Faire grandir une maison"
+		"vigiles": return "Les gardiens"
+		"evoluer": return "Faire grandir une habitation"
 		"conseils": return "Pour la suite"
 	return id
 
@@ -229,24 +229,24 @@ static func texte_de_l_etape(id: String) -> String:
 
 	match id:
 		"accueil":
-			return "Vous partez de rien : %d deniers. Voici, pas à pas, comment bien commencer : on construit dans cet ordre, et la ville tient. Le jeu est en pause tant que vous n'avez pas posé la route." % DonneesBatiments.TRESOR_DE_DEPART
+			return "Vous partez de rien : %d oboles. Voici, pas à pas, comment bien commencer : on construit dans cet ordre, et la ville tient. Le jeu est en pause tant que vous n'avez pas posé le chemin." % DonneesBatiments.TRESOR_DE_DEPART
 		"route":
-			return "Menu « Base » → Route : posez %d cases de route, en ligne. Astuce : glissez avec le clic gauche sur la carte pour en poser plusieurs d'un coup. Une maison ne peut grandir que si elle touche une route." % etapes["route"]["nombre"]
+			return "Menu « Base » → Chemin d'ombre : posez %d cases de chemin, en ligne. Astuce : glissez avec le clic gauche sur la carte pour en poser plusieurs d'un coup. Une habitation ne peut grandir que si elle touche un chemin." % etapes["route"]["nombre"]
 		"maisons":
-			return "Menu « Base » → Maison : posez %d maisons contre la route (un glissé avec le clic gauche en pose tout un rectangle). Deux mois plus tard, chacune devient une tente de %d habitants. Les habitants sont aussi vos travailleurs : sans eux, vos bâtiments restent à l'arrêt (grisés). Relancez le temps avec ×1 ou ×2 quand vous voulez." % [etapes["maisons"]["nombre"], tente]
+			return "Menu « Base » → Terrain : posez %d terrains contre le chemin (un glissé avec le clic gauche en pose tout un rectangle). Deux mois plus tard, chacun devient un abri de brume de %d âmes. Les âmes sont aussi vos travailleurs : sans eux, vos bâtiments restent à l'arrêt (grisés). Relancez le temps avec ×1 ou ×2 quand vous voulez." % [etapes["maisons"]["nombre"], tente]
 		"eau":
-			return "Menu « Santé » → Puits : posez un puits à %d cases au plus des maisons. Sans eau, une maison ne dépasse pas le niveau tente, et la ville finit par s'énerver." % b["puits"]["rayon"]
+			return "Menu « Santé » → Puits d'oubli : posez un puits à %d cases au plus des habitations. Sans oubli, une habitation ne dépasse pas le niveau abri de brume, et la ville finit par s'énerver." % b["puits"]["rayon"]
 		"ble":
-			return "Menu « Vivres » : posez une Ferme et un Grenier (sans grenier, la récolte est perdue). Gardez-les à 3 cases au moins des maisons (trop près, elles ne montent pas au-dessus de « Maison »), mais pas trop loin pour que les vigiles les protègent. Bord de rivière : la ferme produit %d blé au lieu de %d." % [DonneesImprevus.PRODUCTION_DUNE_FERME_AU_BORD_DE_L_EAU, eco.PRODUCTION_DUNE_FERME]
+			return "Menu « Vivres » : posez un Jardin d'asphodèles et un Entrepôt d'offrandes (sans entrepôt, la récolte est perdue). Gardez-les à 3 cases au moins des habitations (trop près, elles ne montent pas au-dessus de « Tombe-maison »), mais pas trop loin pour que les gardiens les protègent. Bord du fleuve : le jardin produit %d offrandes au lieu de %d." % [DonneesImprevus.PRODUCTION_DUNE_FERME_AU_BORD_DE_L_EAU, eco.PRODUCTION_DUNE_FERME]
 		"patience":
-			return "La ferme et le grenier demandent %d travailleurs : il faut %d habitants, soit au moins %d tentes. Le temps tourne en ×2 : surveillez « Travailleurs » dans la barre du haut. Quand ils fonctionnent (plus grisés), l'étape se valide toute seule." % [travailleurs_du_ble, habitants_du_ble, maisons_du_ble]
+			return "Le jardin et l'entrepôt demandent %d travailleurs : il faut %d âmes, soit au moins %d abris de brume. Le temps tourne en ×2 : surveillez « Travailleurs » dans la barre du haut. Quand ils fonctionnent (plus grisés), l'étape se valide toute seule." % [travailleurs_du_ble, habitants_du_ble, maisons_du_ble]
 		"marche":
-			return "Menu « Vivres » → Marché : il nourrit les maisons à %d cases ou moins. Posez-le à 2 cases au moins des maisons (collé, il les bloque au niveau « Villa »). Il demande %d travailleurs." % [b["marche"]["rayon"], b["marche"]["travailleurs"]]
+			return "Menu « Vivres » → Marché des oboles : il apporte les offrandes aux habitations à %d cases ou moins. Posez-le à 2 cases au moins des habitations (collé, il les bloque au niveau « Caveau »). Il demande %d travailleurs." % [b["marche"]["rayon"], b["marche"]["travailleurs"]]
 		"vigiles":
-			return "Pas d'incendie la 1re année : rien ne presse, mais prévoyez-le avant l'an 2. Ensuite un bâtiment peut prendre feu : s'il brûle, le feu gagne ses voisins et ravage une rue entière. Menu « Sécurité » → Poste de vigiles (%d travailleurs) : il éteint les feux à %d cases. Posez-le au milieu de ce qui compte (maisons, ferme, grenier)." % [b["vigiles"]["travailleurs"], b["vigiles"]["rayon"]]
+			return "Pas de flamme errante la 1re année : rien ne presse, mais prévoyez-le avant l'an 2. Ensuite un bâtiment peut prendre feu : s'il brûle, la flamme gagne ses voisins et ravage une rue entière. Menu « Sécurité » → Poste des gardiens (%d travailleurs) : il éteint les feux à %d cases. Posez-le au milieu de ce qui compte (habitations, jardin, entrepôt)." % [b["vigiles"]["travailleurs"], b["vigiles"]["rayon"]]
 		"evoluer":
-			return "Cliquez une maison (sans rien en main) : sa fiche dit ce qui lui manque pour monter. Avec route, eau et nourriture, elle devient une « Maison » (%d habitants). Attendez qu'une maison atteigne ce niveau, c'est votre première évolution." % DonneesMaisons.HABITANTS_PAR_NIVEAU["maison"]
+			return "Cliquez une habitation (sans rien en main) : sa fiche dit ce qui lui manque pour monter. Avec chemin, oubli et offrandes, elle devient une « Tombe-maison » (%d âmes). Attendez qu'une habitation atteigne ce niveau, c'est votre première évolution." % DonneesMaisons.HABITANTS_PAR_NIVEAU["maison"]
 		"conseils":
-			return "Bravo ! Pour la suite : 1) gardez toujours de l'argent pour l'entretien, et pour le tribut de Rome (mois %d de l'an %d) ; 2) agrandissez par petits morceaux, maisons et services ensemble ; 3) un bâtiment à l'arrêt ? il manque des habitants ; 4) le bouton « ? » (en haut à droite) explique chaque crise ; passez la souris sur la date pour voir les détails. Objectif : %d habitants avant la fin de l'an %d." % [
+			return "Bravo ! Pour la suite : 1) gardez toujours de l'argent pour l'entretien, et pour le tribut du Roi Pâle (mois %d de l'an %d) ; 2) agrandissez par petits morceaux, habitations et services ensemble ; 3) un bâtiment à l'arrêt ? il manque des âmes ; 4) le bouton « ? » (en haut à droite) explique chaque crise ; passez la souris sur la date pour voir les détails. Objectif : %d âmes avant la fin de l'an %d." % [
 				eco.MOIS_DU_TRIBUT, eco.PREMIER_AN_DU_TRIBUT, DonneesScenario.OBJECTIF_DE_POPULATION, DonneesScenario.AN_LIMITE]
 	return ""

@@ -70,7 +70,7 @@ func rafraichir() -> void:
 
 	var diagnostic: Variant = ReglesMaisons.diagnostic_de_la_maison(_ville, case_choisie.x, case_choisie.y)
 	var description := _decrire_une_habitation(diagnostic) if diagnostic != null else _decrire_un_batiment(c)
-	var alerte := "\nEN FEU : posez des vigiles à portée avant le mois prochain !" if c.en_feu else ""
+	var alerte := "\nEN FEU : posez des gardiens à portée avant le mois prochain !" if c.en_feu else ""
 
 	_texte.text = description + alerte
 	visible = true
@@ -102,7 +102,7 @@ func _dimensionner() -> void:
 
 func _decrire_une_habitation(d: Dictionary) -> String:
 	var habitants: int = d["habitants"]
-	var lignes: Array[String] = ["%s · %d habitant%s" % [DonneesMaisons.NOM_DU_NIVEAU[d["niveau"]], habitants, "" if habitants <= 1 else "s"]]
+	var lignes: Array[String] = ["%s · %d âme%s" % [DonneesMaisons.NOM_DU_NIVEAU[d["niveau"]], habitants, "" if habitants <= 1 else "s"]]
 
 	if d["niveau_suivant"] == "":
 		lignes.append("Niveau maximum atteint.")
@@ -110,12 +110,12 @@ func _decrire_une_habitation(d: Dictionary) -> String:
 		lignes.append("Pour devenir %s :" % String(DonneesMaisons.NOM_DU_NIVEAU[d["niveau_suivant"]]).to_lower())
 
 		if d["route_exigee"]:
-			lignes.append("%s Route à côté" % _coche(d["touche_une_route"]))
+			lignes.append("%s Chemin à côté" % _coche(d["touche_une_route"]))
 
 		for besoin in d["besoins"]:
 			var precision := ""
 			if besoin["arrete_par_le_grenier"]:
-				precision = " (grenier vide)"
+				precision = " (entrepôt vide)"
 			elif besoin["arrete_faute_de_travailleurs"]:
 				precision = " (à l'arrêt : pas assez de travailleurs)"
 			lignes.append("%s %s%s" % [_coche(besoin["couvert"]), String(DonneesServices.NOM_DU_SERVICE[besoin["service"]]).capitalize(), precision])
@@ -149,7 +149,7 @@ func _decrire_un_batiment(c: Case) -> String:
 
 	# Les routes ne vieillissent pas : leur âge n'intéresse personne.
 	if definition["entretien"] > 0:
-		var vieux := " — vieux (plus de %d), il peut s'effondrer" % DonneesImprevus.DUREE_DE_VIE_EN_MOIS \
+		var vieux := " — vieux (plus de %d), il peut s'ébouler" % DonneesImprevus.DUREE_DE_VIE_EN_MOIS \
 				if ReglesImprevus.est_vieux(c) else ""
 		lignes.append("Âge : %d mois%s" % [c.age, vieux])
 
@@ -164,7 +164,7 @@ func _decrire_un_batiment(c: Case) -> String:
 		lignes.append("Travailleurs : %d" % travailleurs)
 
 	if c.batiment == DonneesBatiments.BATIMENT_GRENIER:
-		lignes.append("Blé de la ville : %d / %d" % [_ville.ble, ReglesVille.capacite_de_stockage(_ville)])
+		lignes.append("Offrandes de la ville : %d / %d" % [_ville.ble, ReglesVille.capacite_de_stockage(_ville)])
 
 	return "\n".join(lignes)
 

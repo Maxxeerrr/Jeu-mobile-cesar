@@ -75,15 +75,15 @@ func _init() -> void:
 ## entretien, service et rayon, travailleurs.
 static func description(id: String) -> String:
 	var definition: Dictionary = DonneesBatiments.BATIMENTS[id]
-	var lignes: Array[String] = ["%s · %d deniers" % [definition["nom"], definition["cout"]]]
+	var lignes: Array[String] = ["%s · %d oboles" % [definition["nom"], definition["cout"]]]
 	if definition["entretien"] > 0:
-		lignes.append("Entretien : %d deniers par mois" % definition["entretien"])
+		lignes.append("Entretien : %d oboles par mois" % definition["entretien"])
 	if definition["service"] != null and definition["rayon"] != null:
 		lignes.append("Apporte : %s, à %d cases" % [DonneesServices.NOM_DU_SERVICE[definition["service"]], definition["rayon"]])
 	if id == DonneesBatiments.BATIMENT_FERME:
-		lignes.append("Produit %d blé par mois (s'il y a un grenier)" % DonneesEconomie.PRODUCTION_DUNE_FERME)
+		lignes.append("Produit %d offrandes par mois (s'il y a un entrepôt)" % DonneesEconomie.PRODUCTION_DUNE_FERME)
 	elif id == DonneesBatiments.BATIMENT_GRENIER:
-		lignes.append("Stocke jusqu'à %d blé" % DonneesEconomie.CAPACITE_DUN_GRENIER)
+		lignes.append("Stocke jusqu'à %d offrandes" % DonneesEconomie.CAPACITE_DUN_GRENIER)
 	if definition["travailleurs"] > 0:
 		lignes.append("Travailleurs : %d" % definition["travailleurs"])
 	if ReglesTrace.est_en_serie(id):

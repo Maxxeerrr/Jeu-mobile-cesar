@@ -365,11 +365,11 @@ func _cacher_l_infobulle() -> void:
 func _decrire_la_case(case_visee: Vector2i) -> String:
 	var c := ReglesCarte.lire_case(ville.carte, case_visee.x, case_visee.y)
 	if c.batiment == Case.AUCUN_BATIMENT:
-		return String(c.terrain).capitalize()
+		return String(DonneesCarte.NOM_DU_TERRAIN.get(c.terrain, String(c.terrain).capitalize()))
 	var diagnostic: Variant = ReglesMaisons.diagnostic_de_la_maison(ville, case_visee.x, case_visee.y)
 	var lignes: Array[String] = []
 	if diagnostic != null:
-		lignes.append("%s · %d hab." % [DonneesMaisons.NOM_DU_NIVEAU[diagnostic["niveau"]], diagnostic["habitants"]])
+		lignes.append("%s · %d âmes" % [DonneesMaisons.NOM_DU_NIVEAU[diagnostic["niveau"]], diagnostic["habitants"]])
 	else:
 		lignes.append(DonneesBatiments.BATIMENTS[c.batiment]["nom"])
 	if c.en_feu:
@@ -499,7 +499,7 @@ func _actualiser_l_apercu_de_la_serie() -> void:
 	if posables.is_empty():
 		_raison_apercu.text = ReglesVille.peut_construire(ville, outil, _serie[0].x, _serie[0].y).message
 	else:
-		_raison_apercu.text = "Relâchez pour construire %d case%s : %d deniers%s" % [
+		_raison_apercu.text = "Relâchez pour construire %d case%s : %d oboles%s" % [
 			posables.size(), "" if posables.size() == 1 else "s",
 			posables.size() * ReglesVille.cout_de(outil),
 			"" if refusees.is_empty() else " (%d ignorée%s)" % [refusees.size(), "" if refusees.size() == 1 else "s"]]
@@ -525,7 +525,7 @@ func viser(x: int, y: int) -> void:
 
 	if verdict.ok:
 		_raison_apercu.text = "Clic : démolir" if outil == BarreDeConstruction.DEMOLIR \
-				else "Clic : construire (%d deniers)" % ReglesVille.cout_de(outil)
+				else "Clic : construire (%d oboles)" % ReglesVille.cout_de(outil)
 	else:
 		_raison_apercu.text = verdict.message
 	_raison_apercu.visible = true
@@ -842,14 +842,14 @@ func rafraichir_l_interface() -> void:
 	var eco := DonneesEconomie
 	jauges.mettre_a_jour([
 		{"nom": "Mécontent.", "valeur": ville.mecontentement, "maximum": eco.MECONTENTEMENT_MAXIMUM, "seuil": eco.SEUIL_DE_REFUS_DE_L_IMPOT},
-		{"nom": "Famine", "valeur": ville.mois_de_famine, "maximum": eco.MOIS_DE_FAMINE_TOLERES + 1, "seuil": -1},
+		{"nom": "Disette", "valeur": ville.mois_de_famine, "maximum": eco.MOIS_DE_FAMINE_TOLERES + 1, "seuil": -1},
 		{"nom": "Dette", "valeur": ville.mois_de_dette, "maximum": eco.MOIS_DE_DETTE_AVANT_DEFAITE, "seuil": -1},
 	])
 	fiche.rafraichir()
 	_rafraichir_la_selection()
 
 
-## La barre du haut. Sur la ligne principale : date, deniers, habitants, blé,
+## La barre du haut. Sur la ligne principale : date, oboles, âmes, offrandes,
 ## tribut et imprévus du mois. Dans les détails : objectif, révolte, famine,
 ## émeute, travailleurs et dépenses.
 func _ecrire_les_finances() -> void:
@@ -861,7 +861,7 @@ func _ecrire_les_finances() -> void:
 	# L'objectif, et le temps qu'il reste pour l'atteindre.
 	var habitants := ReglesMaisons.population(ville)
 	if ville.partie_libre:
-		morceaux.append("Partie libre : %d hab." % habitants)
+		morceaux.append("Partie libre : %d âmes" % habitants)
 	else:
 		morceaux.append("Objectif %d/%d (fin an %d)" % [
 			habitants, DonneesScenario.OBJECTIF_DE_POPULATION, DonneesScenario.AN_LIMITE])
@@ -869,7 +869,7 @@ func _ecrire_les_finances() -> void:
 	# Le mécontentement et la dette ont leur jauge ; reste le message de révolte.
 	var alertes: Array[String] = []
 	if revolte:
-		alertes.append("RÉVOLTE : impôt refusé")
+		alertes.append("TROUBLES : impôt refusé")
 
 	var travail := ReglesMainDOeuvre.bilan(ville)
 	var manque_de_bras: bool = travail["batiments_a_l_arret"] > 0
@@ -882,7 +882,7 @@ func _ecrire_les_finances() -> void:
 	morceaux.append(depenses)
 
 	var mois := ReglesDepenses.mois_avant_le_tribut(ville.date)
-	var tribut := "Tribut à Rome %s : %d" % ["ce mois-ci" if mois == 0 else "dans %d mois" % mois, ReglesDepenses.tribut_prevu(ville)] \
+	var tribut := "Tribut au Roi Pâle %s : %d" % ["ce mois-ci" if mois == 0 else "dans %d mois" % mois, ReglesDepenses.tribut_prevu(ville)] \
 			if tribut_proche else "Tribut dans %d mois" % mois
 
 	# Les alertes passent en premier : la ligne est courte, la fin peut être coupée.
@@ -890,18 +890,18 @@ func _ecrire_les_finances() -> void:
 	if not rapport.is_empty():
 		if rapport["famine"]:
 			var abandons: int = rapport["habitations_abandonnees"]
-			alertes.append("Famine (%d mois)%s" % [ville.mois_de_famine, " : %d habitation(s) abandonnée(s)" % abandons if abandons > 0 else ""])
+			alertes.append("Disette d'offrandes (%d mois)%s" % [ville.mois_de_famine, " : %d habitation(s) abandonnée(s)" % abandons if abandons > 0 else ""])
 
 		imprevus_decrits = _decrire_les_imprevus(rapport)
 
 		if not rapport["emeute"].is_empty():
-			alertes.append("ÉMEUTE : %s détruit(s)" % _noms(rapport["emeute"]))
+			alertes.append("TROUBLES DES OMBRES : %s détruit(s)" % _noms(rapport["emeute"]))
 
 	var alerte: bool = ReglesScenario.objectif_en_alerte(ville) or revolte or manque_de_bras \
 			or (not rapport.is_empty() and (rapport["famine"] or not rapport["emeute"].is_empty()))
 
 	var principale: Array[String] = ["An %d, mois %d" % [ville.date.an, ville.date.mois],
-			"%d deniers" % ville.tresor, "%d hab." % habitants, "%d blé" % ville.ble, tribut]
+			"%d oboles" % ville.tresor, "%d âmes" % habitants, "%d offrandes" % ville.ble, tribut]
 	principale.append_array(imprevus_decrits)
 	barre_haut.ecrire(" · ".join(principale), tribut_proche or not imprevus_decrits.is_empty())
 
@@ -927,18 +927,18 @@ func _decrire_les_imprevus(rapport: Dictionary) -> Array[String]:
 			en_feu += 1
 
 	if en_feu > 0:
-		messages.append("FEU : %d bâtiment(s) en feu, vigiles !" % en_feu)
+		messages.append("FLAMME ERRANTE : %d bâtiment(s) en feu, gardiens !" % en_feu)
 	if not imprevus["batiments_brules"].is_empty():
-		messages.append("Incendie : %s détruit(s)" % _noms(imprevus["batiments_brules"]))
+		messages.append("Flamme errante : %s détruit(s)" % _noms(imprevus["batiments_brules"]))
 	if not imprevus["feux_eteints"].is_empty():
-		messages.append("%d feu(x) éteint(s) par les vigiles" % imprevus["feux_eteints"].size())
+		messages.append("%d feu(x) éteint(s) par les gardiens" % imprevus["feux_eteints"].size())
 	if imprevus["crue"]:
-		messages.append("CRUE : %d ferme(s) inondée(s)" % imprevus["fermes_inondees"].size())
+		messages.append("DÉBORDEMENT DU FLEUVE : %d jardin(s) inondé(s)" % imprevus["fermes_inondees"].size())
 	if ville.mauvaise_recolte:
-		messages.append("MAUVAISE RÉCOLTE cette année !" if imprevus["mauvaise_recolte_annoncee"] else "Mauvaise récolte")
+		messages.append("OFFRANDES GÂTÉES cette année !" if imprevus["mauvaise_recolte_annoncee"] else "Offrandes gâtées")
 	if not imprevus["epidemie"].is_empty():
-		messages.append("ÉPIDÉMIE : %d habitation(s) abandonnée(s)" % imprevus["epidemie"].size())
+		messages.append("CONTAGION D'OUBLI : %d habitation(s) abandonnée(s)" % imprevus["epidemie"].size())
 	if not imprevus["effondrements"].is_empty():
-		messages.append("Effondrement : %s" % _noms(imprevus["effondrements"]))
+		messages.append("Éboulement : %s" % _noms(imprevus["effondrements"]))
 
 	return messages

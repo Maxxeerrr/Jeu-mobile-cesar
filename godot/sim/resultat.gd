@@ -12,9 +12,9 @@ const CASE_VIDE: String = "case-vide"
 
 const MESSAGES: Dictionary = {
 	HORS_CARTE: "Cette case est en dehors de la carte.",
-	TERRAIN_INTERDIT: "On ne peut construire que sur l’herbe.",
+	TERRAIN_INTERDIT: "On ne peut construire que sur la terre des morts.",
 	CASE_OCCUPEE: "Il y a déjà un bâtiment sur cette case.",
-	FONDS_INSUFFISANTS: "Pas assez de deniers.",
+	FONDS_INSUFFISANTS: "Pas assez d’oboles.",
 	CASE_VIDE: "Il n’y a rien à démolir sur cette case.",
 }
 

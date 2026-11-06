@@ -12,6 +12,13 @@ const TERRAIN_EAU: String = "eau"
 const LARGEUR_CARTE: int = 32
 const HAUTEUR_CARTE: int = 32
 
+## Le nom de chaque terrain, montré au joueur (royaume des morts, THEME_MORTS.md).
+const NOM_DU_TERRAIN: Dictionary = {
+	"herbe": "Terre des morts",
+	"eau": "Fleuve d'Oubli",
+	"rocher": "Rocher",
+}
+
 ## Seule l'herbe est constructible (REGLES.md, section 1).
 const TERRAIN_CONSTRUCTIBLE: Dictionary = {
 	"herbe": true,

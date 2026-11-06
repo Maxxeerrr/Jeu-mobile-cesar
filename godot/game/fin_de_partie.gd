@@ -102,17 +102,17 @@ func cacher() -> void:
 static func texte_de_la_raison(ville: Ville) -> String:
 	match ville.fin:
 		DonneesScenario.FIN_VICTOIRE:
-			return "Votre ville compte %d habitants : l'objectif de %d est atteint." % [
+			return "Votre ville compte %d âmes : l'objectif de %d est atteint." % [
 				ReglesMaisons.population(ville), DonneesScenario.OBJECTIF_DE_POPULATION]
 		DonneesScenario.FIN_DEFAITE:
 			match ville.raison_de_la_fin:
 				DonneesScenario.RAISON_DETTE:
-					return "Le trésor est resté négatif %d mois d'affilée : Rome vous retire la ville." % DonneesEconomie.MOIS_DE_DETTE_AVANT_DEFAITE
+					return "Le trésor est resté négatif %d mois d'affilée : le Roi Pâle vous retire la ville." % DonneesEconomie.MOIS_DE_DETTE_AVANT_DEFAITE
 				DonneesScenario.RAISON_TEMPS:
-					return "L'an %d est terminé sans avoir atteint %d habitants." % [
+					return "L'an %d est terminé sans avoir atteint %d âmes." % [
 						DonneesScenario.AN_LIMITE, DonneesScenario.OBJECTIF_DE_POPULATION]
 				DonneesScenario.RAISON_VILLE_VIDEE:
-					return "La ville est vide : moins de %d habitants depuis %d mois." % [
+					return "La ville est vide : moins de %d âmes depuis %d mois." % [
 						DonneesScenario.SEUIL_DE_VILLE_VIDE, DonneesScenario.MOIS_DE_VILLE_VIDE_AVANT_DEFAITE]
 	return ""
 
@@ -125,7 +125,7 @@ static func texte_des_chiffres(ville: Ville) -> String:
 			batiments += 1
 	return "\n".join([
 		"Fin : an %d, mois %d" % [ville.fin_an, ville.fin_mois],
-		"Habitants : %d  (record : %d)" % [ReglesMaisons.population(ville), ville.population_max],
-		"Trésor : %d deniers" % ville.tresor,
+		"Âmes : %d  (record : %d)" % [ReglesMaisons.population(ville), ville.population_max],
+		"Trésor : %d oboles" % ville.tresor,
 		"Bâtiments : %d" % batiments,
 	])

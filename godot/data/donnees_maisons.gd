@@ -24,12 +24,12 @@ const HABITANTS_PAR_NIVEAU: Dictionary = {
 
 ## Le nom à montrer au joueur.
 const NOM_DU_NIVEAU: Dictionary = {
-	"parcelle": "Parcelle",
-	"tente": "Tente",
-	"maison": "Maison",
-	"villa": "Villa",
-	"domus": "Domus",
-	"palais": "Palais",
+	"parcelle": "Terrain nu",
+	"tente": "Abri de brume",
+	"maison": "Tombe-maison",
+	"villa": "Caveau",
+	"domus": "Mausolée",
+	"palais": "Palais d'ossements",
 }
 
 ## Il faut tenir les conditions ce nombre de mois avant de monter d'un niveau.
