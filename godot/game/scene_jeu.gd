@@ -69,6 +69,7 @@ func _ready() -> void:
 	get_window().content_scale_factor = Affichage.ECHELLE_INTERFACE
 	get_window().min_size = Affichage.TAILLE_FENETRE_MINIMALE
 	Raccourcis.installer()
+	Curseur.installer()
 	# On reprend la partie sauvegardée, ou on en commence une neuve.
 	var partie_neuve := false
 	if sauvegarde_active:
@@ -130,6 +131,16 @@ func _ready() -> void:
 	aide.nouvelle_partie_demandee.connect(nouvelle_partie)
 	aide.tutoriel_demande.connect(relancer_le_tutoriel)
 	interface.add_child(aide)
+
+	# À l'ouverture, un rideau noir s'efface doucement.
+	var rideau := ColorRect.new()
+	rideau.color = Color(0.03, 0.05, 0.06, 1.0)
+	rideau.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rideau.size = Vector2(4000, 3000)
+	interface.add_child(rideau)
+	var fondu := create_tween()
+	fondu.tween_property(rideau, "modulate:a", 0.0, 0.9).set_ease(Tween.EASE_OUT)
+	fondu.tween_callback(rideau.queue_free)
 
 	# L'écran de fin passe par-dessus tout le reste.
 	fin_de_partie = FinDePartie.new()
