@@ -167,3 +167,27 @@ func test_le_texte_colore_perd_ses_balises_en_alerte() -> void:
 	assert_true(texte.contains("[color=#"))
 	assert_eq(Affichage.sans_couleur(texte), "An 1 · 100 oboles · 5 âmes")
 	assert_eq(Affichage.sans_couleur("rien à retirer"), "rien à retirer")
+
+
+# ─── G1 : sol organique ───
+
+func test_le_sol_se_recuit_quand_un_abri_devient_une_tombe_maison() -> void:
+	var p := AidesDeTest.positions_du_terrain(ville.carte, "herbe", true)[0]
+	assert_true(ReglesVille.construire(ville, "parcelle", p.x, p.y).ok)
+	var c := ReglesCarte.lire_case(ville.carte, p.x, p.y)
+	c.maison.niveau = "tente"
+	dessin.rafraichir()
+	assert_eq(dessin._masque.get_pixelv(p).b, 1.0)
+	dessin._vue_du_sol.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	c.maison.niveau = "maison"
+	dessin.rafraichir()
+	assert_eq(dessin._masque.get_pixelv(p).b, 0.0, "plus de terre retournée sous une tombe-maison")
+	assert_eq(dessin._vue_du_sol.render_target_update_mode, SubViewport.UPDATE_ONCE, "le sol est recuit")
+
+
+func test_il_n_y_a_plus_de_joint_entre_les_cases() -> void:
+	# Seul le bord de la carte garde son contour : 2 × (largeur + hauteur) segments.
+	var p := AidesDeTest.positions_du_terrain(ville.carte, "herbe", true)[0]
+	assert_true(ReglesVille.construire(ville, DonneesBatiments.BATIMENT_ROUTE, p.x, p.y).ok)
+	dessin.rafraichir()
+	assert_eq(dessin._aretes_du_contour().size() / 2, 2 * (ville.carte.largeur + ville.carte.hauteur))

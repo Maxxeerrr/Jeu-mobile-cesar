@@ -10,8 +10,9 @@ extends Node2D
 ##   débordements → effets (flammes, fumée, poussière…) → marques (sélection,
 ##   aperçu, imprévus).
 ##
-## Le sol est dessiné par le code, en aplats avec un contour noir (STYLE.md §6) ;
-## les bâtiments sont les gravures de 256 px, lissées (les images du sol ne servent plus).
+## Le sol est dessiné par le code (STYLE.md §6) : depuis G1 « moins de cubes », un seul dessin
+## pour toute la carte (game/shader_du_sol.gd), sans contour de case ; seul le bord de la carte
+## garde un trait noir. Les bâtiments sont les gravures de 256 px, lissées.
 
 const SHADER_EAU := """
 shader_type canvas_item;
@@ -46,6 +47,14 @@ var _vue_des_contours: SubViewport
 var _classes_cuites: PackedStringArray = PackedStringArray()
 var _cases_cuites: Array[Vector2i] = []
 var _falaise: Node2D
+## La terre, le sable des chemins et la terre retournée des parcelles (un seul polygone, G1).
+var _terrain: Node2D
+## Le masque du sol (un pixel par case : chemin, eau, terre retournée) tel qu'il a été cuit.
+var _masque: Image
+var _texture_du_masque: ImageTexture
+var _bruit: ImageTexture
+## Une texture blanche d'un pixel : sans texture, un polygone ne transmet pas ses UV au shader.
+var _blanc: ImageTexture
 var _sol: Node2D
 var _eau: Node2D
 var _contours: Node2D
@@ -133,6 +142,12 @@ func _init(ville: Ville) -> void:
 	_ville = ville
 	_ordre = Affichage.ordre_de_dessin(ville.carte.largeur, ville.carte.hauteur)
 	_calculer_les_classes()
+	_masque = MasqueDuSol.fabriquer(ville.carte)
+	_texture_du_masque = MasqueDuSol.texture(_masque)
+	_bruit = MasqueDuSol.bruit(128, 7)
+	var pixel := Image.create(1, 1, false, Image.FORMAT_RGBA8)
+	pixel.fill(Color.WHITE)
+	_blanc = ImageTexture.create_from_image(pixel)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	# Seuls les bâtiments ont des images : le sol est dessiné par le code.
 	for nom in Affichage.IMAGES_DE_BATIMENTS + Affichage.noms_des_variantes():
@@ -149,6 +164,8 @@ func _init(ville: Ville) -> void:
 	add_child(RochersFlottants.new(Affichage.taille_du_monde(ville.carte.largeur, ville.carte.hauteur)))
 	_vue_du_sol = _creer_une_vue_cuite()
 	_falaise = _calque(_dessiner_la_falaise, _vue_du_sol)
+	_terrain = _calque(_dessiner_le_terrain, _vue_du_sol)
+	_terrain.material = ShaderDuSol.materiau(_texture_du_masque, _bruit, ville.carte.largeur, ville.carte.hauteur)
 	_sol = _calque(_dessiner_le_sol, _vue_du_sol)
 	_eau = _calque(_dessiner_l_eau)
 	_eau.material = _materiau_eau(shader, 1.0)
@@ -214,11 +231,18 @@ func _creer_une_vue_cuite() -> SubViewport:
 
 ## Refait les textures du sol si la carte a changé depuis la dernière fois.
 func _recuire_si_besoin() -> void:
-	if _classes == _classes_cuites and _cases_a_lueur == _cases_cuites:
+	# Le masque change aussi quand un abri de brume devient une tombe-maison (la terre
+	# retournée disparaît), sans que la sorte de sol de la case change.
+	var masque := MasqueDuSol.fabriquer(_ville.carte)
+	var masque_change := masque.get_data() != _masque.get_data()
+	if _classes == _classes_cuites and _cases_a_lueur == _cases_cuites and not masque_change:
 		return
 	_classes_cuites = _classes.duplicate()
 	_cases_cuites = _cases_a_lueur.duplicate()
-	for calque in [_falaise, _sol, _contours]:
+	if masque_change:
+		_masque = masque
+		_texture_du_masque.update(masque)
+	for calque in [_falaise, _terrain, _sol, _contours]:
 		(calque as Node2D).queue_redraw()
 	for vue in [_vue_du_sol, _vue_des_contours]:
 		(vue as SubViewport).render_target_update_mode = SubViewport.UPDATE_ONCE
@@ -374,11 +398,18 @@ func _process(_delta: float) -> void:
 		_ecume.queue_redraw()
 
 
+## Toute la terre de la carte en un seul polygone ; le shader du sol y peint le sable des
+## chemins et la terre retournée d'après le masque.
+func _dessiner_le_terrain(calque: Node2D) -> void:
+	var coins := ShaderDuSol.losange_de_la_carte(_ville.carte.largeur, _ville.carte.hauteur)
+	calque.draw_colored_polygon(coins, Color.WHITE, PackedVector2Array(UV_DU_LOSANGE), _blanc)
+
+
+## Le décor posé sur la terre : herbe, fleurs, os, cristaux, rochers, et de rares détails
+## dans le sable des chemins. Le fond lui-même est dessiné par _dessiner_le_terrain.
 func _dessiner_le_sol(calque: Node2D) -> void:
 	# Tout est d'abord rassemblé, puis dessiné en quelques appels : un maillage pour les
-	# formes (terre, berges, décor) et quelques lots de traits.
-	var fonds := Lot.new()
-	var berges := Lot.new()
+	# formes et quelques lots de traits.
 	var decor := Lot.new()
 	var fins := Traits.new()
 	var noirs := Traits.new()
@@ -388,35 +419,19 @@ func _dessiner_le_sol(calque: Node2D) -> void:
 		for x in _ville.carte.largeur:
 			var classe := _classe_du_sol(x, y)
 			var h := absi(hash(Vector3i(x, y, 99)))
-
-			# Les chemins et les terrains nus sont posés à plat ; l'eau a son propre
-			# calque (elle ondule), dessous il y a de la terre des morts.
-			var fond := Affichage.COULEUR_TERRE_DES_MORTS
-			var motif := Affichage.COULEUR_TERRE_MOTIF
-			if classe == DonneesBatiments.BATIMENT_ROUTE:
-				fond = Affichage.COULEUR_CHEMIN
-				motif = Affichage.COULEUR_CHEMIN_MOTIF
-			elif classe == DonneesMaisons.NIVEAU_LE_PLUS_BAS:
-				fond = Affichage.COULEUR_TERRAIN_NU
-				motif = Affichage.COULEUR_TERRAIN_NU_MOTIF
-			else:
-				# La terre n'est pas d'un seul ton : chaque case est un peu plus claire ou plus sombre.
-				fond = fond.lightened((h % 7 - 3) * 0.012)
-			fonds.polygone(Affichage.losange_retreci(x, y, -RECOUVREMENT), fond)
-
 			if classe == DonneesCarte.TERRAIN_EAU:
 				continue
 			if classe == Affichage.TERRAIN_ROCHER:
 				_dessiner_un_rocher(decor, noirs, x, y)
 				continue
-			_motif_du_sol(fins, x, y, motif)
-			_berges_et_bordures(berges, x, y, classe)
+			if classe == DonneesBatiments.BATIMENT_ROUTE:
+				_detail_du_sable(decor, os_noirs, os_pales, x, y)
+				continue
 			if classe == "herbe" and ReglesCarte.lire_case(_ville.carte, x, y).batiment == Case.AUCUN_BATIMENT:
+				_motif_du_sol(fins, x, y, Affichage.COULEUR_TERRE_MOTIF)
 				_dessiner_la_vegetation(decor, fins, os_noirs, os_pales, x, y, h)
 
-	fonds.ajouter(berges)
-	fonds.ajouter(decor)
-	_maillage_du_sol = fonds.maillage()
+	_maillage_du_sol = decor.maillage()
 	calque.draw_mesh(_maillage_du_sol, null)
 	fins.dessiner(calque, 0.5)
 	noirs.dessiner(calque, 0.7)
@@ -424,27 +439,30 @@ func _dessiner_le_sol(calque: Node2D) -> void:
 	os_pales.dessiner(calque, 1.0)
 
 
-## Le long d'une case d'eau, la terre est plus sombre et mouillée (la berge) ; au bord d'un
-## chemin, une bordure plus foncée le fait paraître pavé.
-func _berges_et_bordures(berges: Lot, x: int, y: int, classe: String) -> void:
-	var coins := Affichage.losange(x, y) # haut, droite, bas, gauche
-	var centre := Affichage.centre_sol(x, y)
-	var voisines := [_classe_du_sol(x, y - 1), _classe_du_sol(x + 1, y), _classe_du_sol(x, y + 1), _classe_du_sol(x - 1, y)]
-	var aretes := [[coins[0], coins[1]], [coins[1], coins[2]], [coins[2], coins[3]], [coins[3], coins[0]]]
-	for i in 4:
-		var voisine: String = voisines[i]
-		var couleur := Color.TRANSPARENT
-		var epaisseur := 0.2
-		if voisine == DonneesCarte.TERRAIN_EAU:
-			couleur = Affichage.COULEUR_RIVE
-			epaisseur = 0.26
-		elif classe == DonneesBatiments.BATIMENT_ROUTE and voisine != DonneesBatiments.BATIMENT_ROUTE and voisine != CLASSE_DEHORS:
-			couleur = Affichage.COULEUR_BORDURE_CHEMIN
-		if couleur.a == 0.0:
-			continue
-		var a: Vector2 = aretes[i][0]
-		var b: Vector2 = aretes[i][1]
-		berges.polygone(PackedVector2Array([a, b, b.lerp(centre, epaisseur), a.lerp(centre, epaisseur)]), couleur)
+## Une case de chemin sur douze environ porte un détail dans le sable des âmes : un visage
+## effacé (ses yeux luisent parfois d'un peu de turquoise), des traces de pas, ou un petit os.
+## Toujours le même pour une case donnée.
+func _detail_du_sable(decor: Lot, os_noirs: Traits, os_pales: Traits, x: int, y: int) -> void:
+	var h := absi(hash(Vector3i(x, y, 96)))
+	if h % 12 != 0:
+		return
+	var c := Affichage.centre_sol(x, y) + Vector2(((h >> 6) % 9 - 4) * 0.8, ((h >> 10) % 5 - 2) * 0.6)
+	var creux := Affichage.COULEUR_SABLE.darkened(0.35)
+	match (h >> 14) % 3:
+		0:
+			var yeux := creux.lerp(Affichage.COULEUR_ACCENT, 0.35) if (h >> 18) % 3 == 0 else creux
+			decor.polygone(_petit_losange(c + Vector2(-1.5, -0.6), 0.7), yeux)
+			decor.polygone(_petit_losange(c + Vector2(1.5, -0.6), 0.7), yeux)
+			decor.polygone(PackedVector2Array([c + Vector2(-0.8, 1.0), c + Vector2(0, 0.6), c + Vector2(0.8, 1.0), c + Vector2(0, 1.6)]), creux)
+		1:
+			for k in 3:
+				var pas := c + Vector2(-3.0 + k * 2.6, -0.8 + k * 1.1 + (0.5 if k % 2 == 0 else -0.5))
+				decor.polygone(_petit_losange(pas, 0.6), creux)
+		_:
+			var bout_a := c + Vector2(-1.8, -0.5)
+			var bout_b := c + Vector2(1.8, 0.5)
+			os_noirs.ajouter(bout_a, bout_b, Color(0.05, 0.05, 0.05))
+			os_pales.ajouter(bout_a, bout_b, Affichage.COULEUR_ASPHODELE)
 
 
 ## Un petit losange (pour une fleur, un nœud d'os…).
@@ -579,46 +597,25 @@ func _classe_du_sol(x: int, y: int) -> String:
 	return _classes[y * _ville.carte.largeur + x]
 
 
-## Le contour noir : épais entre deux sortes de sol et au bord de la carte, un joint
-## fin entre deux cases de même sorte. Chaque arête n'est tracée qu'une fois ; toutes sont
-## rassemblées, puis dessinées en trois appels (épais, fin, écume).
+## Le contour noir du bord de la carte (au-dessus de la falaise) : le seul qui reste depuis
+## G1, pour que le sol ne montre plus la grille. Deux points par segment.
+func _aretes_du_contour() -> PackedVector2Array:
+	var aretes := PackedVector2Array()
+	var largeur := _ville.carte.largeur
+	var hauteur := _ville.carte.hauteur
+	for x in largeur:
+		var haut := Affichage.losange(x, 0)
+		var bas := Affichage.losange(x, hauteur - 1)
+		aretes.append_array([haut[3], haut[0], bas[1], bas[2]])
+	for y in hauteur:
+		var gauche := Affichage.losange(0, y)
+		var droite := Affichage.losange(largeur - 1, y)
+		aretes.append_array([gauche[2], gauche[3], droite[0], droite[1]])
+	return aretes
+
+
 func _dessiner_les_contours(calque: Node2D) -> void:
-	var epais := PackedVector2Array()
-	var fin := PackedVector2Array()
-	var ecume := PackedVector2Array()
-	for y in _ville.carte.hauteur:
-		for x in _ville.carte.largeur:
-			var classe := _classe_du_sol(x, y)
-			var coins := Affichage.losange(x, y) # haut, droite, bas, gauche
-			var centre := Affichage.centre_sol(x, y)
-			# Haut-droite (voisine y - 1) et haut-gauche (x - 1) : toujours ; les deux arêtes
-			# du bas sont le haut des voisines, sauf au bord de la carte.
-			_arete(epais, fin, ecume, coins[0], coins[1], classe, _classe_du_sol(x, y - 1), true, centre)
-			_arete(epais, fin, ecume, coins[3], coins[0], classe, _classe_du_sol(x - 1, y), true, centre)
-			_arete(epais, fin, ecume, coins[1], coins[2], classe, _classe_du_sol(x + 1, y), false, centre)
-			_arete(epais, fin, ecume, coins[2], coins[3], classe, _classe_du_sol(x, y + 1), false, centre)
-	if not fin.is_empty():
-		calque.draw_multiline(fin, Color(Affichage.COULEUR_CONTOUR_SOL, 0.35), Affichage.EPAISSEUR_JOINT_SOL, true)
-	if not ecume.is_empty():
-		calque.draw_multiline(ecume, Affichage.COULEUR_ECUME, 0.5, true)
-	if not epais.is_empty():
-		calque.draw_multiline(epais, Affichage.COULEUR_CONTOUR_SOL, Affichage.EPAISSEUR_CONTOUR_SOL, true)
-
-
-func _arete(epais: PackedVector2Array, fin: PackedVector2Array, ecume: PackedVector2Array, depart: Vector2, arrivee: Vector2,
-		classe: String, classe_voisine: String, toujours: bool, centre: Vector2) -> void:
-	var au_bord := classe_voisine == CLASSE_DEHORS
-	if not toujours and not au_bord:
-		return
-	# Entre l'eau et la terre, une ligne d'écume claire, du côté de l'eau.
-	if (classe == DonneesCarte.TERRAIN_EAU) != (classe_voisine == DonneesCarte.TERRAIN_EAU) and not au_bord:
-		var milieu := (depart + arrivee) / 2.0
-		var vers_le_centre := (centre - milieu).normalized() * (0.9 if classe == DonneesCarte.TERRAIN_EAU else -0.9)
-		ecume.append(depart + vers_le_centre)
-		ecume.append(arrivee + vers_le_centre)
-	var segments := epais if (au_bord or classe_voisine != classe) else fin
-	segments.append(depart)
-	segments.append(arrivee)
+	calque.draw_multiline(_aretes_du_contour(), Affichage.COULEUR_CONTOUR_SOL, Affichage.EPAISSEUR_CONTOUR_SOL, true)
 
 
 ## L'eau du fleuve d'Oubli : un aplat bleu-vert sombre avec des reflets turquoise,
@@ -666,6 +663,9 @@ func _dessiner_les_batiments(calque: Node2D) -> void:
 		if c.batiment == Case.AUCUN_BATIMENT:
 			continue
 		var nom_image := Affichage.variante(_nom_de_l_image(c), x, y)
+		if nom_image == DonneesMaisons.NIVEAU_LE_PLUS_BAS:
+			_dessiner_une_stele(calque, x, y)
+			continue
 		if nom_image in Affichage.POSES_A_PLAT:
 			continue
 
@@ -705,6 +705,26 @@ func _dessiner_les_batiments(calque: Node2D) -> void:
 			var lettre: String = Affichage.LETTRE_BATIMENT.get(c.batiment, "?")
 			calque.draw_string(police, Vector2(rect.position.x, rect.position.y + t * 0.72), lettre,
 					HORIZONTAL_ALIGNMENT_CENTER, t, int(t * 0.6), Affichage.COULEUR_TEXTE)
+
+
+## La petite stèle vierge d'une parcelle qui attend ses âmes, plantée au fond du lot.
+func _dessiner_une_stele(calque: Node2D, x: int, y: int) -> void:
+	var pied := Affichage.centre_sol(x, y) + Vector2(1.5, -Affichage.HAUTEUR_CASE * 0.18)
+	var l := 2.0
+	var h := 5.5
+	# L'ombre au sol, puis le flanc droit (plus sombre) et la face avant (pâle), haut arrondi.
+	calque.draw_set_transform(pied + Vector2(1.2, 0.2), 0.0, Vector2(1.0, 0.45))
+	calque.draw_circle(Vector2.ZERO, 2.6, Color(0, 0, 0, 0.3))
+	calque.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var face := PackedVector2Array([pied + Vector2(-l, 0), pied + Vector2(-l, -h + 1.2), pied + Vector2(-l * 0.6, -h + 0.2),
+			pied + Vector2(0, -h - 0.2), pied + Vector2(l * 0.6, -h + 0.2), pied + Vector2(l, -h + 1.2), pied + Vector2(l, 0)])
+	var flanc := PackedVector2Array([pied + Vector2(l, 0), pied + Vector2(l, -h + 1.2), pied + Vector2(l + 1.0, -h + 1.6), pied + Vector2(l + 1.0, -0.5)])
+	calque.draw_colored_polygon(flanc, Affichage.COULEUR_STELE_OMBRE)
+	calque.draw_colored_polygon(face, Affichage.COULEUR_STELE)
+	var contour := face.duplicate()
+	contour.append(face[0])
+	calque.draw_polyline(contour, Affichage.COULEUR_CONTOUR_SOL, 0.4, true)
+	calque.draw_polyline(PackedVector2Array([flanc[1], flanc[2], flanc[3], flanc[0]]), Affichage.COULEUR_CONTOUR_SOL, 0.4, true)
 
 
 ## La hauteur de l'eau d'un débordement, en part du côté du sprite : un bloc d'eau

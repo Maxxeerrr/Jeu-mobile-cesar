@@ -126,25 +126,25 @@ const COULEUR_FLEUVE := Color("1f4a52")
 const COULEUR_FLEUVE_REFLET := Color("3fcfc0")
 const COULEUR_ROCHER := Color("8d9190")
 const COULEUR_ROCHER_OMBRE := Color("5b5f5f")
-const COULEUR_CHEMIN := Color("d9d1bb")
-const COULEUR_CHEMIN_MOTIF := Color("bfb59b")
-const COULEUR_TERRAIN_NU := Color("8c8670")
-const COULEUR_TERRAIN_NU_MOTIF := Color("77715d")
-const COULEUR_RIVE := Color("48554f")
-const COULEUR_BORDURE_CHEMIN := Color("a89f86")
+## G1 « moins de cubes » : le chemin d'ombre est un sable des âmes, sombre et granuleux ;
+## une parcelle (et l'abri de brume) est posée sur de la terre fraîchement retournée, avec une
+## stèle vierge. Bords fondus par le shader du sol (game/shader_du_sol.gd), sans contour.
+const COULEUR_SABLE := Color("625a4f")
+const COULEUR_SABLE_GRAIN := Color("4a433a")
+const COULEUR_TERRE_RETOURNEE := Color("2f2a24")
+const COULEUR_SILLON := Color("4b4237")
+const COULEUR_STELE := Color("bdb9aa")
+const COULEUR_STELE_OMBRE := Color("8a877b")
 const COULEUR_BRIN := Color("7d8774")
 const COULEUR_ASPHODELE := Color("ece8d6")
-const COULEUR_ECUME := Color(0.55, 0.97, 0.92, 0.55)
 const COULEUR_FALAISE_GAUCHE := Color("343a37")
 const COULEUR_FALAISE_DROITE := Color("252a28")
 const COULEUR_FALAISE_STRIES := Color("181b1a")
 ## L'épaisseur de terre sous la carte, vue de côté sur ses deux bords du bas.
 const HAUTEUR_FALAISE: float = 9.0
 const COULEUR_CONTOUR_SOL := Color("111111")
-## Épaisseur (dans le monde) du contour entre deux sortes de sol, et du joint fin
-## entre deux cases de même sorte.
+## Épaisseur (dans le monde) du contour du bord de la carte (le seul qui reste, G1).
 const EPAISSEUR_CONTOUR_SOL: float = 0.9
-const EPAISSEUR_JOINT_SOL: float = 0.3
 
 ## Les images : terrains, bâtiments et niveaux d'habitation.
 ## Les 22 sprites des bâtiments et des niveaux d'habitation sont les gravures
@@ -360,7 +360,8 @@ static func ames(nombre: int) -> String:
 
 
 ## La miniature d'un bâtiment du menu : son sprite, ou pour le chemin et le terrain (posés à plat,
-## sans sprite) un losange de la couleur du sol, dessiné ici. Null si on n'a rien à montrer.
+## sans sprite) un losange de sable des âmes ou de terre retournée (avec sa stèle), dessiné ici.
+## Null si on n'a rien à montrer.
 static var _icones_plates: Dictionary = {}
 
 
@@ -371,22 +372,33 @@ static func miniature_du_menu(id: String) -> Texture2D:
 		return null
 	if _icones_plates.has(id):
 		return _icones_plates[id]
-	var fond := COULEUR_CHEMIN if id == DonneesBatiments.BATIMENT_ROUTE else COULEUR_TERRAIN_NU
-	var grain := COULEUR_CHEMIN_MOTIF if id == DonneesBatiments.BATIMENT_ROUTE else COULEUR_TERRAIN_NU_MOTIF
+	var chemin := id == DonneesBatiments.BATIMENT_ROUTE
 	var cote := 96
 	var vue := Image.create(cote, cote, false, Image.FORMAT_RGBA8)
 	var milieu := cote / 2.0
 	for y in cote:
 		for x in cote:
-			# Un losange deux fois plus large que haut, centré, avec un contour noir.
+			# Un losange deux fois plus large que haut, centré, aux bords fondus (pas de contour).
 			var distance := absf(x + 0.5 - milieu) / (cote * 0.46) + absf(y + 0.5 - milieu) / (cote * 0.23)
-			if distance <= 1.0:
-				var couleur := fond
-				if distance > 0.9:
-					couleur = COULEUR_CONTOUR_SOL
-				elif int(x + y * 2) % 11 == 0:
-					couleur = grain
-				vue.set_pixel(x, y, couleur)
+			if distance > 1.0:
+				continue
+			var grain := absi(hash(Vector2i(x, y))) % 100
+			var couleur: Color
+			if chemin:
+				couleur = COULEUR_SABLE if grain > 30 else COULEUR_SABLE_GRAIN
+			else:
+				couleur = COULEUR_SILLON if (x + y * 2) % 9 < 2 else COULEUR_TERRE_RETOURNEE
+			couleur.a = clampf((1.0 - distance) * 8.0, 0.0, 1.0)
+			vue.set_pixel(x, y, couleur)
+	if not chemin:
+		# La stèle vierge, plantée au fond du lot.
+		for y in range(26, 50):
+			for x in range(42, 54):
+				var arrondi := y < 30 and absf(x - 47.5) > 3.5 + (y - 26)
+				if arrondi:
+					continue
+				var bord := x == 42 or x == 53 or y == 49 or (y < 31 and absf(x - 47.5) > 2.5 + (y - 26))
+				vue.set_pixel(x, y, COULEUR_CONTOUR_SOL if bord else (COULEUR_STELE_OMBRE if x > 49 else COULEUR_STELE))
 	var texture := ImageTexture.create_from_image(vue)
 	_icones_plates[id] = texture
 	return texture

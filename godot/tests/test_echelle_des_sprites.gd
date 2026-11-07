@@ -33,12 +33,13 @@ func test_le_clic_exact_est_inchange_avec_les_marges() -> void:
 
 
 func test_les_couleurs_du_sol_sont_des_aplats_opaques() -> void:
-	for couleur in [Affichage.COULEUR_TERRE_DES_MORTS, Affichage.COULEUR_FLEUVE, Affichage.COULEUR_CHEMIN,
-			Affichage.COULEUR_TERRAIN_NU, Affichage.COULEUR_ROCHER, Affichage.COULEUR_CONTOUR_SOL]:
+	for couleur in [Affichage.COULEUR_TERRE_DES_MORTS, Affichage.COULEUR_FLEUVE, Affichage.COULEUR_SABLE,
+			Affichage.COULEUR_TERRE_RETOURNEE, Affichage.COULEUR_STELE, Affichage.COULEUR_ROCHER, Affichage.COULEUR_CONTOUR_SOL]:
 		assert_eq(couleur.a, 1.0)
-	# Le contour est sombre, le chemin d'ombre est clair (os pâle) : on les distingue.
 	assert_lt(Affichage.COULEUR_CONTOUR_SOL.get_luminance(), 0.1)
-	assert_gt(Affichage.COULEUR_CHEMIN.get_luminance(), 0.6)
+	# G1 : le chemin d'ombre est un sable des âmes sombre ; la terre retournée est plus sombre que l'herbe.
+	assert_lt(Affichage.COULEUR_SABLE.get_luminance(), 0.4)
+	assert_lt(Affichage.COULEUR_TERRE_RETOURNEE.get_luminance(), Affichage.COULEUR_TERRE_DES_MORTS.get_luminance())
 
 
 # ─── G1 : la taille du dessin suit le niveau de la maison ───

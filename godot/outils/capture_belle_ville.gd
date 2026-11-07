@@ -69,6 +69,8 @@ func _ecarter_le_curseur() -> void:
 func _composer() -> void:
 	var ville := _scene.ville
 	ville.tresor = 100000000
+	# Le temps est arrêté : sinon les maisons perdent leurs niveaux pendant les captures.
+	_scene.changer_la_vitesse("pause")
 	# Une grille de chemins (lignes et colonnes) et des blocs d'habitations entre eux.
 	for x in range(13, 26):
 		for y in [11, 15, 19]:
