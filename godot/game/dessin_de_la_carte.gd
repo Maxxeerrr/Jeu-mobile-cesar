@@ -242,6 +242,19 @@ func _recuire_si_besoin() -> void:
 		(vue as SubViewport).render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
+## G4 : la force des lueurs turquoise sous les bâtiments (1 en brume claire, plus dans le sombre).
+## Les lueurs sont dessinées à leur force maximale, puis atténuées par l'opacité du calque.
+var force_des_lueurs: float = 1.0
+const FORCE_MAXIMALE_DES_LUEURS: float = 1.6
+
+
+## G4 : la lumière de l'année (voir LumiereDuRoyaume) ; `mois` est le mois de l'année en continu.
+## Elle teinte toute la carte (l'interface, dans un autre calque, n'est pas touchée).
+func appliquer_la_lumiere(mois: float) -> void:
+	modulate = LumiereDuRoyaume.teinte(mois)
+	force_des_lueurs = LumiereDuRoyaume.force_des_lueurs(mois)
+
+
 ## Largeur du dessin, dans le monde.
 func largeur() -> float:
 	return Affichage.taille_du_monde(_ville.carte.largeur, _ville.carte.hauteur).x
@@ -260,7 +273,7 @@ func _dessiner_les_lueurs(calque: Node2D) -> void:
 		var centre := Affichage.centre_sol(p.x, p.y)
 		var rect := Rect2(centre - Vector2(Affichage.TAILLE_CASE * 0.95, Affichage.HAUTEUR_CASE * 0.95),
 				Vector2(Affichage.TAILLE_CASE * 1.9, Affichage.HAUTEUR_CASE * 1.9))
-		calque.draw_texture_rect(texture, rect, false, Color(0.25, 0.9, 0.82, 0.30))
+		calque.draw_texture_rect(texture, rect, false, Color(0.25, 0.9, 0.82, 0.30 * FORCE_MAXIMALE_DES_LUEURS))
 
 
 ## Un voile de brume tiré d'un bruit lisse, répété sur toute la carte ; il dérive lentement.
@@ -379,7 +392,7 @@ func _process(_delta: float) -> void:
 	var region := _brume.region_rect
 	region.position += Vector2(4.0, 1.2) * _delta
 	_brume.region_rect = region
-	_lueurs.modulate.a = 0.85 + 0.15 * sin(Time.get_ticks_msec() / 1000.0 * 1.4)
+	_lueurs.modulate.a = (0.85 + 0.15 * sin(Time.get_ticks_msec() / 1000.0 * 1.4)) * force_des_lueurs / FORCE_MAXIMALE_DES_LUEURS
 	# Les traces s'effacent avec le temps de jeu, les halos pulsent.
 	if effets.a_des_traces() or not _cases_a_montrer.is_empty():
 		_traces.queue_redraw()

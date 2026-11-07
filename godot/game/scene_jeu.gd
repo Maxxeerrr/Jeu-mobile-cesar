@@ -259,6 +259,7 @@ func _process(delta: float) -> void:
 	# pas en pause.
 	if dessin != null and _horloge != null and _horloge.wait_time > 0.0:
 		dessin.effets.avancement_du_mois = 1.0 - _horloge.time_left / _horloge.wait_time
+		dessin.appliquer_la_lumiere(LumiereDuRoyaume.mois_continu(ville.date.mois, dessin.effets.avancement_du_mois))
 	if commandes == null or _un_ecran_couvre_le_jeu():
 		return
 	# Ctrl+Z est un raccourci : la touche Z ne doit pas en plus bouger la carte.
