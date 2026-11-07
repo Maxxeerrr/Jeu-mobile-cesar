@@ -1,8 +1,8 @@
 """Télécharge des images générées sur Scenario (outil de développement, pas le jeu).
 
 Lit un fichier de liste : une ligne par image, « nom_du_fichier adresse ». N'accepte que les
-adresses du serveur de Scenario (https://cdn.cloud.scenario.com/), et n'écrit que dans le
-dossier de la liste.
+adresses du serveur de Scenario (https://cdn.cloud.scenario.com/), et n'écrit que des images
+ou des sons (.png, .wav, .mp3, .m4a) dans le dossier de la liste.
 
 Utilisation (depuis la racine du dépôt) :
     python godot/outils/telecharger_scenario.py assets_ia/g3/_adresses.txt
@@ -27,7 +27,7 @@ def main() -> int:
             if not ligne or ligne.startswith("#"):
                 continue
             nom, adresse = ligne.split(maxsplit=1)
-            if not adresse.startswith(PREFIXE_PERMIS) or os.path.basename(nom) != nom or not nom.endswith(".png"):
+            if not adresse.startswith(PREFIXE_PERMIS) or os.path.basename(nom) != nom or not nom.endswith((".png", ".wav", ".mp3", ".m4a")):
                 print(f"{nom} : refusé (adresse ou nom non permis)")
                 erreurs += 1
                 continue
