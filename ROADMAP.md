@@ -332,13 +332,14 @@ Aucune règle de jeu ne change : tout est de l'affichage (`godot/game/`).
 | # | Chantier | Contenu |
 |---|---|---|
 | G1 | Moins de cubes | Sol sans quadrillage, chemins en sable des âmes, fleuve laiteux, parcelles en terre retournée, taille des maisons selon le niveau |
-| G2 | Aléas | Feu et débordement réhabillés pour le royaume des morts, vraies animations |
+| G2 | Aléas | Les cinq imprévus mis en scène (feu d'âme, débordement, offrandes gâtées, contagion, éboulement), halo au sol |
 | G3 | Bâtiments | Variantes et silhouettes des bâtiments qui n'en ont pas |
 | G4 | Ambiances | Lumière, météo, fleuve vivant, horizon |
 | G5 | Sons et musiques | Pistes et bruitages proposés via Scenario, choisis à l'écoute avec Max |
 | G6 | Nouveautés visuelles | Liste d'idées proposée à Max |
 
 - [x] **G1 — Moins de cubes** *(2026-11-07, validé par Max)* — Opus / élevé. Conception : `docs/superpowers/specs/2026-11-07-moins-de-cubes-design.md`. **Terminé quand** Max a vu les captures avant / après, les tests passent et le joueur automatique donne les mêmes 10 ans.
+- [ ] **G2 — Aléas** — Opus / élevé. Conception : `docs/superpowers/specs/2026-11-07-g2-aleas-design.md` ; plan : `docs/superpowers/plans/2026-11-07-g2-aleas.md`. **Terminé quand** Max a vu les captures de chaque aléa, les tests passent et le joueur automatique donne les mêmes 10 ans.
 
 ---
 
