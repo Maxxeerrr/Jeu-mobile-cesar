@@ -77,9 +77,18 @@ func temps_de_jeu() -> float:
 
 
 ## Un mois de jeu vient de passer (la scène l'appelle avant de prévenir des imprévus).
+## À ×2, deux mois passent dans la même image : le temps des effets n'avance que d'un « top »
+## d'horloge, sinon une trace née au premier mois disparaîtrait aussitôt.
 func nouveau_mois() -> void:
+	var image := Engine.get_process_frames()
+	if image == _image_du_dernier_mois:
+		return
+	_image_du_dernier_mois = image
 	mois_ecoules += 1
 	avancement_du_mois = 0.0
+
+
+var _image_du_dernier_mois: int = -1
 
 
 func ajouter_une_trace(p: Vector2i, sorte: String) -> void:
@@ -117,18 +126,18 @@ func signaler_des_destructions(cases: Array[Vector2i], cause: String) -> void:
 			_effondrements[p] = {"image": _dessins[p]["image"], "echelle": _dessins[p]["echelle"],
 					"debut": _maintenant(), "cause": cause}
 		if cause == CAUSE_FEU:
-			_lancer(_braises(), _haut_du_batiment(p))
+			_lancer(_braises(), _haut_d_avant(p))
 			for voisine in [p + Vector2i(1, 0), p + Vector2i(-1, 0), p + Vector2i(0, 1), p + Vector2i(0, -1)]:
 				if ReglesCarte.est_dans_la_carte(_ville.carte, voisine.x, voisine.y) \
 						and ReglesCarte.lire_case(_ville.carte, voisine.x, voisine.y).en_feu:
 					var vers := Affichage.centre_sol(voisine.x, voisine.y) - Affichage.centre_sol(p.x, p.y)
-					_lancer(_etincelles_vers(vers), _haut_du_batiment(p))
+					_lancer(_etincelles_vers(vers), _haut_d_avant(p))
 		elif cause == CAUSE_EBOULEMENT:
 			# Le bâtiment tremble, puis tombe dans un nuage de poussière.
 			var pied := Affichage.centre_sol(p.x, p.y)
 			get_tree().create_timer(TREMBLEMENT).timeout.connect(func() -> void: _lancer(_poussiere_d_eboulement(), pied))
 		elif cause == CAUSE_REVOLTE:
-			_lancer(_fumee_de_ruine(), _haut_du_batiment(p))
+			_lancer(_fumee_de_ruine(), _haut_d_avant(p))
 
 
 ## La teinte des jardins : pâlis et brunis pendant une année d'offrandes gâtées, normaux sinon.
@@ -167,7 +176,7 @@ func signaler_une_contagion(cases: Array[Vector2i]) -> void:
 		centre += Affichage.centre_sol(p.x, p.y)
 		if _dessins.has(p):
 			_effacements[p] = {"image": _dessins[p]["image"], "echelle": _dessins[p]["echelle"], "debut": _maintenant()}
-		_lancer(_volutes_d_ames(), _haut_du_batiment(p))
+		_lancer(_volutes_d_ames(), _haut_d_avant(p))
 	_brumes.append({"centre": centre / cases.size(), "debut": _maintenant()})
 
 
@@ -230,12 +239,13 @@ func synchroniser() -> void:
 
 			# Une trace disparaît dès qu'on reconstruit dessus ; on retient le dessin de chaque
 			# bâtiment debout, pour l'animer s'il est détruit.
-			if c.batiment != Case.AUCUN_BATIMENT:
-				if avant[0] == Case.AUCUN_BATIMENT:
-					_traces.erase(p)
-				var nom := c.maison.niveau if c.maison != null else c.batiment
-				if not nom in Affichage.POSES_A_PLAT:
-					_dessins[p] = {"image": Affichage.variante(nom, x, y), "echelle": Affichage.echelle_de_la_case(c)}
+			if c.batiment != Case.AUCUN_BATIMENT and avant[0] == Case.AUCUN_BATIMENT:
+				_traces.erase(p)
+			var nom := "" if c.batiment == Case.AUCUN_BATIMENT else (c.maison.niveau if c.maison != null else c.batiment)
+			if nom == "" or nom in Affichage.POSES_A_PLAT:
+				_dessins.erase(p)
+			else:
+				_dessins[p] = {"image": Affichage.variante(nom, x, y), "echelle": Affichage.echelle_de_la_case(c)}
 
 			if not _premiere_fois:
 				var change_de_batiment: bool = avant[0] != c.batiment
@@ -514,6 +524,16 @@ func _haut_du_batiment(p: Vector2i) -> Vector2:
 		nom = c.batiment
 	# Un tiers de la hauteur du bâtiment sous son sommet : le sommet change d'un sprite à l'autre.
 	var haut := Affichage.haut_visible_du_sprite(Affichage.variante(nom, p.x, p.y))
+	return Vector2(rect.get_center().x, rect.position.y + rect.size.y * (haut + (1.0 - haut) * 0.35))
+
+
+## Le haut du bâtiment qui se tenait sur la case avant sa destruction (d'après son dernier
+## dessin) : braises, fumée et volutes partent de son toit, pas de celui d'un sprite par défaut.
+func _haut_d_avant(p: Vector2i) -> Vector2:
+	if not _dessins.has(p):
+		return _haut_du_batiment(p)
+	var rect := Affichage.rect_debout(p.x, p.y, float(_dessins[p]["echelle"]))
+	var haut := Affichage.haut_visible_du_sprite(String(_dessins[p]["image"]))
 	return Vector2(rect.get_center().x, rect.position.y + rect.size.y * (haut + (1.0 - haut) * 0.35))
 
 

@@ -86,12 +86,22 @@ func test_le_feu_grandit_avec_le_mois() -> void:
 	assert_lte(effets.intensite_du_feu(p), 1.0)
 
 
-func test_a_vitesse_double_le_feu_ne_reste_pas_bloque() -> void:
+func test_a_vitesse_double_un_feu_ne_au_second_mois_grandit_pendant_le_top_suivant() -> void:
+	# À ×2, deux mois passent dans la même image : le temps de jeu n'avance que d'un top.
+	effets.nouveau_mois()
+	effets.nouveau_mois()
 	var p := _un_puits_en_feu()
+	assert_almost_eq(effets.intensite_du_feu(p), 0.25, 0.0001)
+	effets.avancement_du_mois = 0.9
+	assert_gt(effets.intensite_du_feu(p), 0.9)
+
+
+func test_a_vitesse_double_une_trace_du_premier_mois_reste_visible() -> void:
+	var p := _herbe()
 	effets.nouveau_mois()
+	effets.ajouter_une_trace(p, EffetsDeLaCarte.TRACE_GRAVATS)
 	effets.nouveau_mois()
-	effets.synchroniser()
-	assert_almost_eq(effets.intensite_du_feu(p), 1.0, 0.0001)
+	assert_almost_eq(effets.force_de_la_trace(p), 1.0, 0.0001)
 
 
 func test_un_feu_charge_d_une_sauvegarde_s_affiche() -> void:
@@ -228,3 +238,25 @@ func test_la_brume_part_du_centre_du_groupe() -> void:
 	effets.signaler_une_contagion([a, b])
 	var attendu := (Affichage.centre_sol(a.x, a.y) + Affichage.centre_sol(b.x, b.y)) / 2.0
 	assert_eq(effets.centres_des_brumes(), [attendu])
+
+
+# ─── Relecture : dessins mémorisés ───
+
+func test_un_dessin_n_est_plus_memorise_quand_la_case_est_videe() -> void:
+	var p := _herbe()
+	assert_true(ReglesVille.construire(ville, "puits", p.x, p.y).ok)
+	effets.synchroniser()
+	ReglesVille.demolir(ville, p.x, p.y)
+	effets.synchroniser()
+	assert_true(effets.dessin_d_avant(p).is_empty())
+
+
+func test_les_volutes_d_un_abri_partent_de_son_toit() -> void:
+	var p := _herbe()
+	assert_true(ReglesVille.construire(ville, "parcelle", p.x, p.y).ok)
+	var c := ReglesCarte.lire_case(ville.carte, p.x, p.y)
+	c.maison.niveau = "tente"
+	effets.synchroniser()
+	var haut_de_l_abri := effets._haut_du_batiment(p)
+	c.maison.niveau = "parcelle"
+	assert_almost_eq(effets._haut_d_avant(p).y, haut_de_l_abri.y, 0.01)

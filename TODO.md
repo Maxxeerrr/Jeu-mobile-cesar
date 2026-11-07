@@ -215,3 +215,13 @@ veut la règle : tout est noté ici, du plus important au moins important.
 
 ## Idée de Max (2026-11-07, après G1)
 - Agrandir la carte (« on verra plus tard »). À traiter dans un chantier à part : ça touche `data/` (taille de la carte, donc une règle) et l'équilibrage.
+
+## G2 « aléas » — petits points laissés par la relecture (2026-11-07)
+- Le halo des cases touchées est sous les bâtiments : un bâtiment encore debout (feu éteint, jardin inondé) le cache en partie.
+- Les effondrements et les maisons qui s'effacent sont dessinés par-dessus tous les bâtiments (un bâtiment devant ne les cache pas).
+- Ctrl+Z qui rétablit un bâtiment en feu : le feu repart de sa plus petite taille.
+- La flamme-repère n'a pas tout à fait la même taille à l'écran aux zooms extrêmes.
+- Effondrements et effacements rechargent leur image à chaque image (en cache, mais à mémoriser).
+- La conception de G2 dit que la révolte « garde poussière et fumée » : elle laisse maintenant un effondrement et des gravats.
+- `_fumee()` règle deux fois sa vitesse de départ.
+- (Vient d'avant G2) À ×2, un feu né au premier des deux mois est réglé au second : le joueur ne le voit jamais.
