@@ -37,3 +37,10 @@ Aucune image, aucun nom ni aucun son ne vient de Caesar III ou d'un autre jeu.
 Le sol, le fleuve, les rochers, l'herbe et les fleurs, les os, les cristaux, la falaise, les rochers flottants, la brume, les lueurs,
 les lucioles, les âmes errantes, la vignette, l'icône du jeu (`assets/icone/icone_gravure_256.png`, faite avec le sprite du sanctuaire)
 et le curseur de souris sont dessinés par du code du projet : ils lui appartiennent.
+
+## G3 « bâtiments » (2026-11-07)
+14 images de plus générées par Max via Scenario (GPT Image 2.5 Flare, prompts dans
+`godot/outils/prompts_gravure.json`) : nouvelles silhouettes de `ecole`, `forum`, `vigiles`,
+`temple`, `grandTemple`, `arene`, `odeon` et variantes `fontaine_2`, `bassin_2`, `petitAutel_2`,
+`temple_2`, `thermes_2`, `ecole_2`, `theatre_2`. Choisies par Max sur 28 propositions
+(planche : `assets_ia/g3/_planche.png`). Anciennes images : `assets_ia/proposes/*_avant_g3.png`.

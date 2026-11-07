@@ -17,9 +17,11 @@ func test_chaque_variante_annoncee_existe_et_est_une_vraie_image() -> void:
 		var image := texture.get_image()
 		assert_eq(image.get_pixelv(Vector2i(0, 0)).a, 0.0, "%s : coin transparent" % nom)
 		var utilise := image.get_used_rect()
-		assert_almost_eq(float(utilise.size.x) / taille.x, Affichage.LARGEUR_BATIMENT_DANS_L_IMAGE, 0.04, "%s : largeur normalisée" % nom)
+		# Comme pour les images principales : une tour (limitée par la hauteur) peut être plus étroite.
+		if float(utilise.size.y) / taille.y < 0.94:
+			assert_almost_eq(float(utilise.size.x) / taille.x, Affichage.LARGEUR_BATIMENT_DANS_L_IMAGE, 0.04, "%s : largeur normalisée" % nom)
 		assert_gte(utilise.end.y, int(taille.y) - 1, "%s : le pied touche le bas" % nom)
-	assert_eq(total, 11, "11 variantes cette nuit")
+	assert_eq(total, 18, "11 variantes la nuit 2, 7 de plus en G3")
 
 
 func test_les_variantes_ne_concernent_que_des_habitations_ou_des_batiments_connus() -> void:
@@ -53,3 +55,8 @@ func test_le_tableau_du_script_python_est_le_meme() -> void:
 	var texte := FileAccess.get_file_as_string("res://outils/preparer_sprites.py")
 	for nom in Affichage.VARIANTES:
 		assert_true(texte.contains("\"%s\": %d" % [nom, Affichage.VARIANTES[nom]]), "%s dans preparer_sprites.py" % nom)
+
+
+func test_g3_les_services_souvent_poses_ont_une_variante() -> void:
+	for nom in ["fontaine", "bassin", "petitAutel", "temple", "thermes", "ecole", "theatre"]:
+		assert_eq(int(Affichage.VARIANTES.get(nom, 1)), 2, "%s doit avoir 2 dessins" % nom)

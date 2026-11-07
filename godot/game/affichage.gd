@@ -183,7 +183,7 @@ const IMAGES_DE_BATIMENTS: Array[String] = [
 
 ## Les habitations et les services les plus répétés ont plusieurs dessins (`tente`, `tente_2`…) : un quartier
 ## n'est plus une suite de copies. Valeur = nombre de dessins (le premier porte le nom du niveau).
-const VARIANTES: Dictionary = {"tente": 2, "maison": 2, "villa": 3, "domus": 2, "palais": 2, "puits": 2, "marche": 2, "ferme": 2, "grenier": 2, "vigiles": 2}
+const VARIANTES: Dictionary = {"tente": 2, "maison": 2, "villa": 3, "domus": 2, "palais": 2, "puits": 2, "marche": 2, "ferme": 2, "grenier": 2, "vigiles": 2, "fontaine": 2, "bassin": 2, "petitAutel": 2, "temple": 2, "thermes": 2, "ecole": 2, "theatre": 2}
 
 ## Un bâtiment sans image : couleur et lettre de secours (vides depuis S13).
 const COULEUR_BATIMENT: Dictionary = {}

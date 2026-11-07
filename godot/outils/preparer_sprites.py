@@ -37,7 +37,7 @@ MARGE = 6
 
 # Les variantes des habitations et des services les plus répétés (autre dessin, même rôle) : `<id>_2`, `<id>_3`.
 # Doit rester égal à Affichage.VARIANTES (un test le vérifie).
-VARIANTES = {"tente": 2, "maison": 2, "villa": 3, "domus": 2, "palais": 2, "puits": 2, "marche": 2, "ferme": 2, "grenier": 2, "vigiles": 2}
+VARIANTES = {"tente": 2, "maison": 2, "villa": 3, "domus": 2, "palais": 2, "puits": 2, "marche": 2, "ferme": 2, "grenier": 2, "vigiles": 2, "fontaine": 2, "bassin": 2, "petitAutel": 2, "temple": 2, "thermes": 2, "ecole": 2, "theatre": 2}
 
 IDENTIFIANTS = [
     "tente", "maison", "villa", "domus", "palais", "ferme", "grenier", "marche", "puits",
