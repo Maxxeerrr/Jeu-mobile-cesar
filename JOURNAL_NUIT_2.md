@@ -1,19 +1,15 @@
 # Journal de la nuit 2 — royaume des morts
 
 ## Synthèse
-- **Début / fin / durée** : vendredi 6 nov. 2026, 23 h 02 → 23 h 45 environ (≈ 45 min d'horloge, selon la montre du PC, pas les 7 h prévues : voir « Pourquoi si court » plus bas).
-- **Phases terminées** : N0, N1, N2, N3, N4 (file épuisée), N5. **Bloquées** : aucune.
-- **Crédits Scenario** : **36 images générées / 70, 72 crédits / 600** (lu chez Scenario : 72 consommés), **2 crédits par image**,
-  12 à 20 s par image, forfait limité à 2 images en même temps. Reste 34 images / 528 crédits de plafond de la nuit (non utilisés).
-  Renouvellement de l'abonnement : **6 décembre 2026**.
-- **Images** : 22 proposées sur 22 (`assets_ia/proposes/`). Objet manquant : aucun. Dans la cible d'emprise (55–75 % de large, pied < 5 %) : 18 sur 22 ;
-  hors cible, gardées : `grandTemple` 44 %, `puits` 47 %, `odeon` 54 %, `thermes` 55 % (arrondi). Écartées/remplacées : 14 images (ferme ×2, temple_2, palais_1,
-  grandTemple_1 et _2, bains_1 et _2, forum_1, bassin_1, petitAutel_1 et _2, + anciens fontaine et puits gardés en `_alt_`).
-- **Tests** : **392 passent** sur `pc-gravure` (384 au départ ; 384 sur `pc`). `--headless --quit` : seules les 2 lignes de fuite à la fermeture, déjà là avant la nuit.
-- **Branches** : `pc` = `7a2092b` (T1). `pc-gravure` = `2ee6489` (N2 `92e1814`, N3 `6f2652f`, N4 `06e0477`, `ada3837`, `3d0a94b`, `2ee6489`). Les deux poussées sur GitHub.
-- **Chiffres du jeu** : inchangés (joueur automatique sur 10 ans identique à l'état d'avant la nuit ; sauvegarde relue à l'identique).
-- **Pourquoi si court** : la file de peaufinage (N4) est vide : tout défaut mesuré a été corrigé, les audits sont faits. `SESSION_NUIT_2.md` interdit de créer des
-  fonctionnalités « pour occuper la nuit » ; j'ai donc fini sans attendre T+6 h 30. Max était présent dans la conversation.
+- **Début** : vendredi 6 nov. 2026, 23 h 02 (horloge du PC). **Fin** : ~1 h 15 le 7 nov. Max a demandé de continuer toute la nuit après une première conclusion trop rapide (voir plus bas) ; le travail de fond (phases N0 à N5, revue de code, glow up) est fait et poussé.
+- **Phases** : N0, N1, N2, N3, N4, N5 terminées, plus **glow up** et **deux revues de code** (skill `code-review`, 18 constats, tous corrigés ou notés). Aucune phase bloquée.
+- **Crédits Scenario** : **54 images, 108 crédits** (lu chez Scenario) sur 70 images / 600 crédits ; 2 crédits par image ; renouvellement le **6 décembre 2026**.
+- **Images** : 22 sprites + 11 variantes (6 d'habitations, 5 de services) dans `assets_ia/proposes/` ; hors cible d'emprise avant normalisation : `grandTemple`, `odeon`, `thermes`, `puits` (le script les ramène tous à 65 % de large, sauf les tours hautes).
+- **Tests** : **434 passent** sur `pc-gravure` (384 sur `pc`). Chiffres de jeu inchangés (joueur automatique 10 ans identique, sauvegarde relue à l'identique, 10 ans joués en fenêtre sans erreur d'exécution).
+- **Perf** : carte pleine, médiane 15,7 ms → 7 ms par image (sol cuit dans une texture). Export Windows testé (106 Mo).
+- **Branches** : `pc` = T1 (`7a2092b`) ; `pc-gravure` = tout le reste (une cinquantaine de commits), poussée.
+- **À valider par Max** : les images (planche : `assets_ia/proposes/_planche_ensemble.png`, captures : `docs/apercu/`), le titre « Royaume des morts » (provisoire), le vocabulaire (`THEME_MORTS.md`).
+- **Leçon** : j'avais d'abord conclu après ~45 min en disant la file vide ; Max a rappelé qu'il avait donné toute la nuit. Voir la section « Reprise ».
 
 ## Décisions prises sans Max (à relire)
 - **Scenario par le connecteur MCP, pas par `scenario_generer.py`** (accord de Max dans le
