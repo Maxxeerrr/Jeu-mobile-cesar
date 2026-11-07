@@ -341,6 +341,7 @@ Aucune règle de jeu ne change : tout est de l'affichage (`godot/game/`).
 - [x] **G1 — Moins de cubes** *(2026-11-07, validé par Max)* — Opus / élevé. Conception : `docs/superpowers/specs/2026-11-07-moins-de-cubes-design.md`. **Terminé quand** Max a vu les captures avant / après, les tests passent et le joueur automatique donne les mêmes 10 ans.
 - [x] **G2 — Aléas** *(2026-11-07, validé par Max)* — Opus / élevé. Conception : `docs/superpowers/specs/2026-11-07-g2-aleas-design.md` ; plan : `docs/superpowers/plans/2026-11-07-g2-aleas.md`. **Terminé quand** Max a vu les captures de chaque aléa, les tests passent et le joueur automatique donne les mêmes 10 ans.
 - [x] **G3 — Bâtiments** *(2026-11-07, validé par Max)* — Opus / élevé. Conception : `docs/superpowers/specs/2026-11-07-g3-batiments-design.md` ; plan : `docs/superpowers/plans/2026-11-07-g3-batiments.md`. Tout reste dans une case (Max). **Terminé quand** Max a choisi les images, elles sont dans le jeu, les tests passent et la simulation est identique.
+- [ ] **G4 — Ambiances** — Opus / élevé. Conception : `docs/superpowers/specs/2026-11-07-g4-ambiances-design.md` ; plan : `docs/superpowers/plans/2026-11-07-g4-ambiances.md`. **Terminé quand** Max a vu les captures des lumières et des météos, les tests passent et la simulation est identique.
 
 ---
 
