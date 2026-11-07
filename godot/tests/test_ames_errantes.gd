@@ -70,3 +70,27 @@ func test_quand_les_chemins_disparaissent_les_ames_aussi() -> void:
 		ReglesVille.raser(ville, p.x, p.y)
 	ames.rafraichir()
 	assert_eq(ames.nombre_d_ames(), 0)
+
+
+# ─── G1 : une traînée de fantôme ───
+
+func test_une_ame_laisse_une_trainee_qui_ne_s_allonge_pas_sans_fin() -> void:
+	_poser_des_chemins(20)
+	_peupler(5)
+	ames.rafraichir()
+	assert_gt(ames.nombre_d_ames(), 0)
+	for i in 40:
+		ames._process(0.05)
+	for ame in ames._ames:
+		assert_between((ame["trainee"] as PackedVector2Array).size(), 1, AmesErrantes.LONGUEUR_DE_TRAINEE)
+
+
+func test_la_trainee_suit_l_ame() -> void:
+	_poser_des_chemins(20)
+	_peupler(5)
+	ames.rafraichir()
+	for i in 40:
+		ames._process(0.05)
+	var ame: Dictionary = ames._ames[0]
+	var trainee: PackedVector2Array = ame["trainee"]
+	assert_ne(trainee[trainee.size() - 1], trainee[trainee.size() - 2], "l'âme avance, sa traînée aussi")

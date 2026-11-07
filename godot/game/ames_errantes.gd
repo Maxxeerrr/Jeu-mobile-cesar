@@ -14,6 +14,10 @@ const AMES_DE_LA_VILLE_PAR_LUEUR: int = 5
 ## Cases de chemin parcourues par seconde.
 const VITESSE: float = 0.6
 const VOISINES: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+## G1 : chaque âme laisse derrière elle une petite traînée de fantôme (ses positions passées).
+const LONGUEUR_DE_TRAINEE: int = 8
+## Secondes entre deux points de la traînée.
+const PAS_DE_TRAINEE: float = 0.05
 
 var _ville: Ville
 ## Les cases de chemin (clé) : celles où une âme peut marcher.
@@ -73,6 +77,9 @@ func _placer(ame: Dictionary) -> void:
 	ame["depart"] = depart
 	ame["arrivee"] = _voisine(depart, Vector2i(-99, -99))
 	ame["avancement"] = _hasard.randf()
+	# Replacée ailleurs : sa traînée repart de zéro (sinon elle traverserait la carte).
+	ame["trainee"] = PackedVector2Array()
+	ame["minuteur"] = 0.0
 
 
 ## Une case de chemin voisine, au hasard, en évitant celle d'où l'on vient (sauf impasse).
@@ -95,6 +102,14 @@ func _process(delta: float) -> void:
 			ame["avancement"] = float(ame["avancement"]) - 1.0
 			ame["depart"] = ame["arrivee"]
 			ame["arrivee"] = _voisine(ame["depart"], venue)
+		ame["minuteur"] = float(ame["minuteur"]) + delta
+		if float(ame["minuteur"]) >= PAS_DE_TRAINEE:
+			ame["minuteur"] = 0.0
+			var trainee: PackedVector2Array = ame["trainee"]
+			trainee.append(position_de(ame))
+			if trainee.size() > LONGUEUR_DE_TRAINEE:
+				trainee.remove_at(0)
+			ame["trainee"] = trainee
 	queue_redraw()
 
 
@@ -109,6 +124,12 @@ func position_de(ame: Dictionary) -> Vector2:
 func _draw() -> void:
 	var halo := Affichage.disque_flou(16)
 	for ame in _ames:
+		# La traînée : des lueurs de plus en plus petites et pâles, de la plus récente à la plus ancienne.
+		var trainee: PackedVector2Array = ame["trainee"]
+		for k in trainee.size():
+			var part := float(k + 1) / float(LONGUEUR_DE_TRAINEE + 1)
+			var cote := 2.0 + 5.0 * part
+			draw_texture_rect(halo, Rect2(trainee[k] - Vector2(cote, cote) / 2.0, Vector2(cote, cote)), false, Color(0.3, 1.0, 0.9, 0.28 * part))
 		var p := position_de(ame)
 		var scintillement := 0.7 + 0.3 * sin(Time.get_ticks_msec() / 1000.0 * 5.0 + float(ame["phase"]))
 		draw_texture_rect(halo, Rect2(p - Vector2(5, 5), Vector2(10, 10)), false, Color(0.3, 1.0, 0.9, 0.45 * scintillement))
