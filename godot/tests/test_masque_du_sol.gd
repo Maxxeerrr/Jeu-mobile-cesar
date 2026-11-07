@@ -63,3 +63,29 @@ func test_le_bruit_est_pret_tout_de_suite() -> void:
 	assert_eq(image.get_size(), Vector2i(64, 64))
 	# Pas une image vide : le bruit varie.
 	assert_ne(image.get_pixel(3, 5), image.get_pixel(40, 21))
+
+
+# ─── Deux chemins en diagonale ne se touchent pas (le jeu ne les relie pas) ───
+
+## Un masque 4 × 4 vide, avec du chemin (rouge) sur ces cases.
+func _masque_avec_chemins(cases: Array[Vector2i]) -> Image:
+	var m := Image.create(4, 4, false, Image.FORMAT_RGBA8)
+	m.fill(Color(0, 0, 0, 1))
+	for p in cases:
+		m.set_pixelv(p, Color(1, 0, 0, 1))
+	return m
+
+
+func test_deux_chemins_en_diagonale_ne_forment_pas_de_pont() -> void:
+	var m := _masque_avec_chemins([Vector2i(1, 1), Vector2i(2, 2)])
+	# Le coin partagé est le point (2, 2) en cases. Même avec le bruit le plus fort (+0,175),
+	# on doit rester sous le seuil bas du sable (0,40).
+	assert_lt(ShaderDuSol.valeur_du_chemin(m, Vector2(2.0, 2.0)) + 0.175, 0.40)
+	# Le centre d'une case de chemin reste du sable franc.
+	assert_gt(ShaderDuSol.valeur_du_chemin(m, Vector2(1.5, 1.5)), 0.6)
+
+
+func test_deux_chemins_cote_a_cote_restent_relies() -> void:
+	var m := _masque_avec_chemins([Vector2i(1, 1), Vector2i(2, 1)])
+	# Entre les centres de deux cases voisines, le sable est continu.
+	assert_almost_eq(ShaderDuSol.valeur_du_chemin(m, Vector2(2.0, 1.5)), 1.0, 0.001)

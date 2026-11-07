@@ -42,6 +42,7 @@ const FACTEUR_DE_LA_TEXTURE_DU_SOL: float = 4.0
 var _vue_du_sol: SubViewport
 ## Le maillage du sol doit rester référencé : le dessin n'en garde que l'identifiant, et il serait libéré.
 var _maillage_du_sol: ArrayMesh
+var _maillage_des_steles: ArrayMesh
 var _vue_des_contours: SubViewport
 ## Ce qui était dessiné la dernière fois : si rien n'a changé, on ne refait pas les textures.
 var _classes_cuites: PackedStringArray = PackedStringArray()
@@ -426,11 +427,16 @@ func _dessiner_le_sol(calque: Node2D) -> void:
 	var noirs := Traits.new()
 	var os_noirs := Traits.new()
 	var os_pales := Traits.new()
+	var steles := Lot.new()
+	var contours_des_steles := Traits.new()
 	for y in _ville.carte.hauteur:
 		for x in _ville.carte.largeur:
 			var classe := _classe_du_sol(x, y)
 			var h := absi(hash(Vector3i(x, y, 99)))
 			if classe == DonneesCarte.TERRAIN_EAU:
+				continue
+			if classe == DonneesMaisons.NIVEAU_LE_PLUS_BAS:
+				_dessiner_une_stele(steles, contours_des_steles, x, y)
 				continue
 			if classe == Affichage.TERRAIN_ROCHER:
 				_dessiner_un_rocher(decor, noirs, x, y)
@@ -449,6 +455,10 @@ func _dessiner_le_sol(calque: Node2D) -> void:
 	noirs.dessiner(calque, 0.7)
 	os_noirs.dessiner(calque, 1.7)
 	os_pales.dessiner(calque, 1.0)
+	# Les stèles par-dessus le décor (elles sont debout), avec leur fin contour noir.
+	_maillage_des_steles = steles.maillage()
+	calque.draw_mesh(_maillage_des_steles, null)
+	contours_des_steles.dessiner(calque, 0.4)
 
 
 ## Sous chaque bâtiment debout, une tache de terre aux bords irréguliers et deux ou trois
@@ -698,9 +708,7 @@ func _dessiner_les_batiments(calque: Node2D) -> void:
 		if c.batiment == Case.AUCUN_BATIMENT:
 			continue
 		var nom_image := Affichage.variante(_nom_de_l_image(c), x, y)
-		if nom_image == DonneesMaisons.NIVEAU_LE_PLUS_BAS:
-			_dessiner_une_stele(calque, x, y)
-			continue
+		# Chemins et parcelles sont à plat ; la stèle d'une parcelle est cuite avec le sol.
 		if nom_image in Affichage.POSES_A_PLAT:
 			continue
 
@@ -743,24 +751,28 @@ func _dessiner_les_batiments(calque: Node2D) -> void:
 					HORIZONTAL_ALIGNMENT_CENTER, t, int(t * 0.6), Affichage.COULEUR_TEXTE)
 
 
-## La petite stèle vierge d'une parcelle qui attend ses âmes, plantée au fond du lot.
-func _dessiner_une_stele(calque: Node2D, x: int, y: int) -> void:
+## La petite stèle vierge d'une parcelle qui attend ses âmes, plantée au fond du lot. Elle est
+## cuite avec le sol (rien ne bouge) : redessinée à chaque image, des centaines de parcelles
+## coûtaient plusieurs millisecondes.
+func _dessiner_une_stele(decor: Lot, contours: Traits, x: int, y: int) -> void:
 	var pied := Affichage.centre_sol(x, y) + Vector2(1.5, -Affichage.HAUTEUR_CASE * 0.18)
 	var l := 2.0
 	var h := 5.5
 	# L'ombre au sol, puis le flanc droit (plus sombre) et la face avant (pâle), haut arrondi.
-	calque.draw_set_transform(pied + Vector2(1.2, 0.2), 0.0, Vector2(1.0, 0.45))
-	calque.draw_circle(Vector2.ZERO, 2.6, Color(0, 0, 0, 0.3))
-	calque.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var ombre := PackedVector2Array()
+	for k in 10:
+		var angle := TAU * k / 10.0
+		ombre.append(pied + Vector2(1.2, 0.2) + Vector2(cos(angle) * 2.6, sin(angle) * 2.6 * 0.45))
+	decor.polygone(ombre, Color(0, 0, 0, 0.3))
 	var face := PackedVector2Array([pied + Vector2(-l, 0), pied + Vector2(-l, -h + 1.2), pied + Vector2(-l * 0.6, -h + 0.2),
 			pied + Vector2(0, -h - 0.2), pied + Vector2(l * 0.6, -h + 0.2), pied + Vector2(l, -h + 1.2), pied + Vector2(l, 0)])
 	var flanc := PackedVector2Array([pied + Vector2(l, 0), pied + Vector2(l, -h + 1.2), pied + Vector2(l + 1.0, -h + 1.6), pied + Vector2(l + 1.0, -0.5)])
-	calque.draw_colored_polygon(flanc, Affichage.COULEUR_STELE_OMBRE)
-	calque.draw_colored_polygon(face, Affichage.COULEUR_STELE)
-	var contour := face.duplicate()
-	contour.append(face[0])
-	calque.draw_polyline(contour, Affichage.COULEUR_CONTOUR_SOL, 0.4, true)
-	calque.draw_polyline(PackedVector2Array([flanc[1], flanc[2], flanc[3], flanc[0]]), Affichage.COULEUR_CONTOUR_SOL, 0.4, true)
+	decor.polygone(flanc, Affichage.COULEUR_STELE_OMBRE)
+	decor.polygone(face, Affichage.COULEUR_STELE)
+	for k in face.size():
+		contours.ajouter(face[k], face[(k + 1) % face.size()], Affichage.COULEUR_CONTOUR_SOL)
+	for k in range(1, 4):
+		contours.ajouter(flanc[k], flanc[(k + 1) % 4], Affichage.COULEUR_CONTOUR_SOL)
 
 
 ## La hauteur de l'eau d'un débordement, en part du côté du sprite : un bloc d'eau
@@ -841,7 +853,7 @@ func _dessiner_les_marques(calque: Node2D) -> void:
 			_dessiner_la_zone(calque, survol, sous_le_curseur.batiment, 0.7)
 
 	if _quadrillage_visible():
-		for arete in aretes_du_quadrillage(case_visee):
+		for arete in aretes_du_quadrillage(_centre_du_quadrillage()):
 			calque.draw_line(arete["de"], arete["a"], Color(Affichage.COULEUR_TEXTE, 0.35 * float(arete["force"])), 0.5, true)
 
 	if case_visee.x >= 0:
@@ -853,7 +865,17 @@ func _dessiner_les_marques(calque: Node2D) -> void:
 ## Le quadrillage ne se montre que pendant la pose (un bâtiment en main, une case visée) :
 ## le reste du temps, le sol ne montre pas la grille (G1).
 func _quadrillage_visible() -> bool:
-	return case_visee.x >= 0 and outil_apercu != ""
+	return (case_visee.x >= 0 and outil_apercu != "") or not (serie_posable.is_empty() and serie_refusee.is_empty())
+
+
+## La case autour de laquelle tracer la grille : la case visée, ou pendant le tracé d'une série
+## (chemin glissé), la dernière case de la série.
+func _centre_du_quadrillage() -> Vector2i:
+	if case_visee.x >= 0:
+		return case_visee
+	if not serie_refusee.is_empty():
+		return serie_refusee[serie_refusee.size() - 1]
+	return serie_posable[serie_posable.size() - 1]
 
 
 ## Les arêtes des cases autour de `centre` (jusqu'à RAYON_DU_QUADRILLAGE cases, sur la carte),

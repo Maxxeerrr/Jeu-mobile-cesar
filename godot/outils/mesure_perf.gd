@@ -43,7 +43,9 @@ func _remplir_la_carte() -> void:
 				ReglesVille.construire(ville, services[compte % services.size()], x, y)
 				compte += 1
 			else:
-				if ReglesVille.construire(ville, "parcelle", x, y).ok:
+				# « -- parcelles » : les habitations restent des parcelles vides (stèles), comme en
+				# début de partie quand on trace les lots avant les chemins.
+				if ReglesVille.construire(ville, "parcelle", x, y).ok and not OS.get_cmdline_user_args().has("parcelles"):
 					ReglesCarte.lire_case(ville.carte, x, y).maison.niveau = niveaux[(x * 7 + y * 3) % niveaux.size()]
 	_scene.dessin.rafraichir()
 	_scene.rafraichir_l_interface()

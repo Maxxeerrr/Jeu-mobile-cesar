@@ -19,6 +19,36 @@ uniform vec4 couleur_sable_grain : source_color;
 uniform vec4 couleur_terre_retournee : source_color;
 uniform vec4 couleur_sillon : source_color;
 
+float lire_chemin(ivec2 c) {
+	ivec2 taille = textureSize(masque, 0);
+	return texelFetch(masque, clamp(c, ivec2(0), taille - 1), 0).r;
+}
+
+// Même calcul que ShaderDuSol.valeur_du_chemin (testé en GDScript) : un lissage entre les
+// centres des cases, sauf quand deux chemins ne se touchent que par un coin (le jeu ne les
+// relie pas) : chacun garde alors sa tache, sans pont de sable entre eux.
+float valeur_du_chemin(vec2 cases) {
+	vec2 p = cases - 0.5;
+	vec2 i = floor(p);
+	vec2 f = p - i;
+	ivec2 k = ivec2(i);
+	float a = lire_chemin(k);
+	float b = lire_chemin(k + ivec2(1, 0));
+	float c = lire_chemin(k + ivec2(0, 1));
+	float d = lire_chemin(k + ivec2(1, 1));
+	float wa = (1.0 - f.x) * (1.0 - f.y);
+	float wb = f.x * (1.0 - f.y);
+	float wc = (1.0 - f.x) * f.y;
+	float wd = f.x * f.y;
+	if (a > 0.5 && d > 0.5 && b < 0.5 && c < 0.5) {
+		return max(wa, wd) * 0.85;
+	}
+	if (b > 0.5 && c > 0.5 && a < 0.5 && d < 0.5) {
+		return max(wb, wc) * 0.85;
+	}
+	return a * wa + b * wb + c * wc + d * wd;
+}
+
 // Un nombre au hasard, toujours le même pour une cellule donnée (le grain du sable).
 float au_hasard(vec2 cellule) {
 	return fract(sin(dot(cellule, vec2(12.9898, 78.233))) * 43758.5453);
@@ -40,7 +70,7 @@ void fragment() {
 	c = mix(c, retournee, terre);
 
 	// Le sable des âmes : des bords qui ondulent et débordent un peu, un grain fin.
-	float sable = smoothstep(0.40, 0.60, m.r + n * 0.35);
+	float sable = smoothstep(0.40, 0.60, valeur_du_chemin(cases) + n * 0.35);
 	float grain = au_hasard(floor(cases * 40.0));
 	vec3 sable_c = mix(couleur_sable_grain.rgb, couleur_sable.rgb, step(0.3, grain));
 	sable_c *= 0.92 + 0.16 * n_large;
@@ -49,6 +79,30 @@ void fragment() {
 	COLOR = vec4(c, 1.0);
 }
 """
+
+## La part de chemin au point `point` (en cases : (x + 0,5, y + 0,5) est le centre de la case
+## (x, y)), lue dans le canal rouge du masque. Copie exacte du calcul du shader, pour le tester.
+static func valeur_du_chemin(masque: Image, point: Vector2) -> float:
+	var p := point - Vector2(0.5, 0.5)
+	var i := p.floor()
+	var f := p - i
+	var k := Vector2i(i)
+	var lire := func(c: Vector2i) -> float:
+		return masque.get_pixel(clampi(c.x, 0, masque.get_width() - 1), clampi(c.y, 0, masque.get_height() - 1)).r
+	var a: float = lire.call(k)
+	var b: float = lire.call(k + Vector2i(1, 0))
+	var c: float = lire.call(k + Vector2i(0, 1))
+	var d: float = lire.call(k + Vector2i(1, 1))
+	var wa := (1.0 - f.x) * (1.0 - f.y)
+	var wb := f.x * (1.0 - f.y)
+	var wc := (1.0 - f.x) * f.y
+	var wd := f.x * f.y
+	if a > 0.5 and d > 0.5 and b < 0.5 and c < 0.5:
+		return maxf(wa, wd) * 0.85
+	if b > 0.5 and c > 0.5 and a < 0.5 and d < 0.5:
+		return maxf(wb, wc) * 0.85
+	return a * wa + b * wb + c * wc + d * wd
+
 
 ## Le fleuve d'Oubli (animé, pas cuit) : une eau laiteuse lue dans le canal vert du masque,
 ## une berge arrondie qui ondule doucement, des volutes lentes et une frange de brume côté terre.

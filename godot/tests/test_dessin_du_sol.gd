@@ -257,3 +257,13 @@ func test_le_sol_se_recuit_quand_une_maison_grandit_pour_agrandir_sa_tache_de_te
 	c.maison.niveau = "palais"
 	dessin.rafraichir()
 	assert_eq(dessin._vue_du_sol.render_target_update_mode, SubViewport.UPDATE_ONCE)
+
+
+func test_le_quadrillage_reste_pendant_le_trace_d_une_serie() -> void:
+	# En traçant un chemin au glissé, la case visée est effacée et l'aperçu passe en série :
+	# la grille doit rester, centrée sur la dernière case de la série.
+	dessin.case_visee = Vector2i(-1, -1)
+	dessin.serie_posable = [Vector2i(5, 5), Vector2i(6, 5)]
+	dessin.serie_refusee = [Vector2i(7, 5)]
+	assert_true(dessin._quadrillage_visible())
+	assert_eq(dessin._centre_du_quadrillage(), Vector2i(7, 5))
