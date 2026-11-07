@@ -52,7 +52,7 @@ func _init() -> void:
 	_bouton_tutoriel = Bouton.new("Revoir le tutoriel", func() -> void: tutoriel_demande.emit())
 	add_child(_bouton_tutoriel)
 
-	# Couper ou remettre le son (musique et bruitages).
+	# Couper ou remettre le son (les bruitages).
 	_bouton_son = Bouton.new("", _basculer_le_son)
 	add_child(_bouton_son)
 	_ecrire_le_bouton_son()
@@ -236,7 +236,7 @@ Ctrl+Z : « Retour ». Échap : annuler, ou fermer cette aide. F11 : plein écra
 		"LA SAUVEGARDE
 Votre partie est sauvegardée toute seule, après chaque action et chaque mois, et reprise au prochain lancement. Le bouton « Nouvelle partie » (en haut de cette fiche, à cliquer deux fois) efface tout et recommence à zéro. « Revoir le tutoriel » relance les conseils du début.
 
-Le bouton « Son » (en haut de cette fiche) coupe ou remet la musique et les bruitages.
+Le bouton « Son » (en haut de cette fiche) coupe ou remet les bruitages.
 
 Le jeu est en pause pendant que vous lisez.",
 	]

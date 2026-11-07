@@ -1,6 +1,7 @@
 class_name Sons
 extends Node
-## Les sons du jeu (S14) : bruitages des actions et musique d'ambiance.
+## Les sons du jeu (S14) : bruitages des actions. La musique d'ambiance synthétisée a été
+## retirée à la demande de Max (2026-11-07) ; une vraie musique viendra avec G5.
 ## Les fichiers sont fabriqués par `outils/creer_sons.py` (synthèse, aucun droit
 ## à payer). Le joueur coupe ou remet le son depuis l'Aide ; ce choix est
 ## rangé à part de la partie (`user://son_coupe`).
@@ -10,8 +11,7 @@ extends Node
 const DOSSIER: String = "res://assets/sons/"
 const BRUITAGES: Array[String] = ["pose", "demolition", "evolution", "feu", "alerte", "clic", "victoire", "defaite"]
 const CHEMIN_SON_COUPE: String = "user://son_coupe"
-## Volumes en décibels : la musique reste discrète derrière les bruitages.
-const VOLUME_MUSIQUE: float = -16.0
+## Volume des bruitages, en décibels.
 const VOLUME_BRUITAGES: float = -6.0
 ## Plusieurs voix : deux bruitages rapprochés ne se coupent pas.
 const VOIX: int = 4
@@ -23,7 +23,8 @@ var coupe: bool = false
 var _flux: Dictionary = {}
 var _voix: Array[AudioStreamPlayer] = []
 var _prochaine_voix: int = 0
-var _musique: AudioStreamPlayer
+## Pas de musique pour l'instant (G5) : reste nul.
+var _musique: AudioStreamPlayer = null
 
 
 func _ready() -> void:
@@ -40,19 +41,6 @@ func _ready() -> void:
 		lecteur.volume_db = VOLUME_BRUITAGES
 		add_child(lecteur)
 		_voix.append(lecteur)
-
-	_musique = AudioStreamPlayer.new()
-	_musique.volume_db = VOLUME_MUSIQUE
-	if ResourceLoader.exists(DOSSIER + "musique.wav"):
-		_musique.stream = load(DOSSIER + "musique.wav")
-	# La musique tourne en boucle.
-	_musique.finished.connect(func() -> void:
-		if not coupe:
-			_musique.play()
-	)
-	add_child(_musique)
-	if not coupe:
-		_musique.play()
 
 
 func _exit_tree() -> void:
@@ -80,7 +68,6 @@ static func jouer_si_possible(nom: String) -> void:
 func basculer() -> void:
 	coupe = not coupe
 	if coupe:
-		_musique.stop()
 		var fichier := FileAccess.open(CHEMIN_SON_COUPE, FileAccess.WRITE)
 		if fichier != null:
 			fichier.store_string("1")
@@ -88,4 +75,3 @@ func basculer() -> void:
 	else:
 		if FileAccess.file_exists(CHEMIN_SON_COUPE):
 			DirAccess.remove_absolute(CHEMIN_SON_COUPE)
-		_musique.play()
