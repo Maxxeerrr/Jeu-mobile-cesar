@@ -92,3 +92,24 @@ Mesuré et fixé la nuit du 6 au 7 novembre ; les constantes sont dans `godot/ga
 - **Animations** : pose (surgit du sol, rebond, anneau de lumière), ruines en cendres, éclats d'os et braises.
 - **Variantes** des habitations : plusieurs dessins par niveau (`Affichage.VARIANTES`), choisis case par case.
 - **Curseur** de souris : flèche d'os à lueur turquoise, dessinée par le code (`game/curseur.gd`).
+
+## 11. G1 « moins de cubes » (2026-11-07)
+
+Le sol ne montre plus la grille. Tout est de l'affichage (`godot/game/`), aucune règle ne change.
+Conception : `docs/superpowers/specs/2026-11-07-moins-de-cubes-design.md`.
+
+- **Sol** : un seul dessin pour toute la carte (`game/shader_du_sol.gd`), lu dans un masque d'un
+  pixel par case (`game/masque_du_sol.gd`) agrandi avec un lissage et un bruit : angles arrondis,
+  bords qui ondulent. Plus de contour de case ; seul le bord de la carte garde son trait noir.
+- **Chemins d'ombre** : sable des âmes sombre et granuleux (`COULEUR_SABLE` 625a4f, grain
+  4a433a), bords fondus ; une case sur douze porte un visage effacé, des traces de pas ou un os.
+- **Fleuve d'Oubli** : eau laiteuse gris-turquoise (7a9995, profond 5a7774, volutes cfe9e4),
+  berge arrondie, frange de brume côté terre ; de temps en temps une âme perdue remonte
+  (`game/ames_du_fleuve.gd`, 3 au plus).
+- **Parcelles** : terre retournée (2f2a24, sillons 4b4237) et petite stèle vierge ; la terre
+  reste sous l'abri de brume.
+- **Maisons** : la taille du dessin suit le niveau — abri 0,60 · tombe-maison 0,72 · caveau 0,84 ·
+  mausolée 0,95 · palais 1,0 (`Affichage.ECHELLE_DU_DESSIN`). Une tache de terre et des cailloux
+  ancrent chaque bâtiment (cuits avec le sol).
+- **Quadrillage** : seulement pendant la pose, autour du curseur (4 cases), qui s'estompe.
+- **Âmes errantes** : une petite traînée de fantôme derrière chacune.

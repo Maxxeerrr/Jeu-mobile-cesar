@@ -1,12 +1,17 @@
-# Aperçu du jeu (nuit du 6 au 7 novembre 2026)
+# Aperçu du jeu
 
-Trois captures du jeu **sur la branche `pc-gravure`**, d'une ville composée par un outil
-(`godot/outils/capture_belle_ville.gd`), en 1920 × 1080 : vue large, moyenne, rapprochée.
+Captures du jeu **sur la branche `pc-gravure`**, d'une ville composée par un outil
+(`godot/outils/capture_belle_ville.gd`, jeu en pause), en 1920 × 1080 : vue large, moyenne,
+rapprochée, et (depuis G1) pendant la pose d'un puits.
+
+- `01_…` à `03_…` (racine) : nuit du 6 au 7 novembre 2026 (les trois vues étaient identiques :
+  l'outil zoomait déjà au maximum, corrigé en G1).
+- `g1_avant/` et `g1_apres/` : le chantier G1 « moins de cubes » (2026-11-07), avant / après.
 
 Pour les refaire : depuis `godot/`, avec une fenêtre (pas en `--headless`) :
 
 ```
-Godot_v4.7.1-stable_win64_console.exe --resolution 1920x1080 -s outils/capture_belle_ville.gd -- ../docs/apercu
+Godot_v4.7.1-stable_win64_console.exe --resolution 1920x1080 -s outils/capture_belle_ville.gd -- ../docs/apercu/<dossier>
 ```
 
 Les sprites de bâtiments sont des **propositions** à valider par Max (`JOURNAL_NUIT_2.md`).
