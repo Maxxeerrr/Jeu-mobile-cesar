@@ -339,7 +339,7 @@ Aucune règle de jeu ne change : tout est de l'affichage (`godot/game/`).
 | G6 | Nouveautés visuelles | Liste d'idées proposée à Max |
 
 - [x] **G1 — Moins de cubes** *(2026-11-07, validé par Max)* — Opus / élevé. Conception : `docs/superpowers/specs/2026-11-07-moins-de-cubes-design.md`. **Terminé quand** Max a vu les captures avant / après, les tests passent et le joueur automatique donne les mêmes 10 ans.
-- [ ] **G2 — Aléas** — Opus / élevé. Conception : `docs/superpowers/specs/2026-11-07-g2-aleas-design.md` ; plan : `docs/superpowers/plans/2026-11-07-g2-aleas.md`. **Terminé quand** Max a vu les captures de chaque aléa, les tests passent et le joueur automatique donne les mêmes 10 ans.
+- [x] **G2 — Aléas** *(2026-11-07, validé par Max)* — Opus / élevé. Conception : `docs/superpowers/specs/2026-11-07-g2-aleas-design.md` ; plan : `docs/superpowers/plans/2026-11-07-g2-aleas.md`. **Terminé quand** Max a vu les captures de chaque aléa, les tests passent et le joueur automatique donne les mêmes 10 ans.
 
 ---
 
