@@ -123,6 +123,7 @@ func _ready() -> void:
 		# Ouvrir une catégorie ajoute une rangée de boutons : la carte doit
 		# se replier pour ne pas passer dessous.
 		ranger()
+		_surligner_le_menu_du_tuto()
 	)
 	interface.add_child(barre)
 
@@ -735,6 +736,17 @@ func _rafraichir_le_tuto() -> void:
 	tutoriel.rafraichir(ville)
 	if aide.visible or fin_de_partie.visible:
 		tutoriel.visible = false
+	_surligner_le_menu_du_tuto()
+
+
+## Pendant le tutoriel, le bouton à cliquer pulse en turquoise.
+func _surligner_le_menu_du_tuto() -> void:
+	if barre == null:
+		return
+	var menu := {} if not ReglesTuto.est_actif(ville) else Tutoriel.menu_a_montrer(ReglesTuto.etape_actuelle(ville)["id"])
+	var batiments: Array[String] = []
+	batiments.assign(menu.get("batiments", []))
+	barre.surligner(String(menu.get("categorie", "")), batiments)
 
 
 # ─── Le temps ───

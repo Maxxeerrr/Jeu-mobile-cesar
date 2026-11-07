@@ -10,6 +10,8 @@ var _choisi := false
 var _disponible := true
 ## La miniature (un sprite) au-dessus du texte, s'il y en a une.
 var _icone: TextureRect
+## L'animation de surbrillance (tutoriel), ou null.
+var _pouls: Tween
 var _hauteur_icone: float = 0.0
 
 
@@ -48,6 +50,23 @@ func ajouter_une_icone(texture: Texture2D, hauteur: float) -> void:
 func deplacer(x: float, y: float, largeur: float, hauteur: float) -> void:
 	position = Vector2(x, y)
 	size = Vector2(largeur, hauteur)
+
+
+## Fait pulser le bouton en turquoise (le tutoriel montre ainsi où cliquer), ou arrête.
+func surligner(oui: bool) -> void:
+	if _pouls != null:
+		_pouls.kill()
+		_pouls = null
+	self_modulate = Color.WHITE
+	if not oui:
+		return
+	_pouls = create_tween().set_loops()
+	_pouls.tween_property(self, "self_modulate", Color(0.5, 1.6, 1.5), 0.55).set_trans(Tween.TRANS_SINE)
+	_pouls.tween_property(self, "self_modulate", Color.WHITE, 0.55).set_trans(Tween.TRANS_SINE)
+
+
+func est_surligne() -> bool:
+	return _pouls != null
 
 
 ## Met le bouton en évidence quand c'est lui qui est choisi.

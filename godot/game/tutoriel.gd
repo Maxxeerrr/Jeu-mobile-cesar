@@ -197,6 +197,21 @@ func _gui_input(evenement: InputEvent) -> void:
 			accept_event()
 
 
+## Où cliquer dans le menu pour cette étape : la catégorie et les bâtiments, ou {} s'il n'y a rien à
+## montrer. Les catégories viennent de data/ : le tutoriel n'en invente aucune.
+static func menu_a_montrer(id: String) -> Dictionary:
+	var batiments: Array[String] = []
+	match id:
+		"route": batiments = ["route"]
+		"maisons": batiments = ["parcelle"]
+		"eau": batiments = ["puits"]
+		"ble": batiments = ["ferme", "grenier"]
+		"marche": batiments = ["marche"]
+		"vigiles": batiments = ["vigiles"]
+		_: return {}
+	return {"categorie": DonneesBatiments.BATIMENTS[batiments[0]]["categorie"], "batiments": batiments}
+
+
 ## Le titre court d'une étape.
 static func titre_de_l_etape(id: String) -> String:
 	match id:

@@ -341,6 +341,39 @@ static func ames(nombre: int) -> String:
 	return "%d âme%s" % [nombre, "" if nombre <= 1 else "s"]
 
 
+## La miniature d'un bâtiment du menu : son sprite, ou pour le chemin et le terrain (posés à plat,
+## sans sprite) un losange de la couleur du sol, dessiné ici. Null si on n'a rien à montrer.
+static var _icones_plates: Dictionary = {}
+
+
+static func miniature_du_menu(id: String) -> Texture2D:
+	if IMAGES_DE_BATIMENTS.has(id):
+		return image(id)
+	if not POSES_A_PLAT.has(id):
+		return null
+	if _icones_plates.has(id):
+		return _icones_plates[id]
+	var fond := COULEUR_CHEMIN if id == DonneesBatiments.BATIMENT_ROUTE else COULEUR_TERRAIN_NU
+	var grain := COULEUR_CHEMIN_MOTIF if id == DonneesBatiments.BATIMENT_ROUTE else COULEUR_TERRAIN_NU_MOTIF
+	var cote := 96
+	var vue := Image.create(cote, cote, false, Image.FORMAT_RGBA8)
+	var milieu := cote / 2.0
+	for y in cote:
+		for x in cote:
+			# Un losange deux fois plus large que haut, centré, avec un contour noir.
+			var distance := absf(x + 0.5 - milieu) / (cote * 0.46) + absf(y + 0.5 - milieu) / (cote * 0.23)
+			if distance <= 1.0:
+				var couleur := fond
+				if distance > 0.9:
+					couleur = COULEUR_CONTOUR_SOL
+				elif int(x + y * 2) % 11 == 0:
+					couleur = grain
+				vue.set_pixel(x, y, couleur)
+	var texture := ImageTexture.create_from_image(vue)
+	_icones_plates[id] = texture
+	return texture
+
+
 ## Charge une image du dossier des sprites, ou null si elle n'existe pas.
 static func image(nom: String) -> Texture2D:
 	var chemin := DOSSIER_IMAGES + nom + ".png"

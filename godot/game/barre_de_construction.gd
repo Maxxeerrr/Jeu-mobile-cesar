@@ -60,8 +60,8 @@ func _init() -> void:
 			var definition: Dictionary = DonneesBatiments.BATIMENTS[batiment]
 			var bouton_batiment := Bouton.new("%s\n%d" % [definition["nom"], definition["cout"]],
 					func() -> void: _choisir(batiment))
-			var miniature := Affichage.image(batiment)
-			if miniature != null and Affichage.IMAGES_DE_BATIMENTS.has(batiment):
+			var miniature := Affichage.miniature_du_menu(batiment)
+			if miniature != null:
 				bouton_batiment.ajouter_une_icone(miniature, Affichage.HAUTEUR_MINIATURE)
 			_boutons_batiment[batiment] = bouton_batiment
 			_brancher_l_infobulle(bouton_batiment, description(batiment))
@@ -200,6 +200,24 @@ func _montrer_les_batiments() -> void:
 		visibles = DonneesBatiments.batiments_de_la_categorie(_categorie_ouverte)
 	for cle in _boutons_batiment:
 		(_boutons_batiment[cle] as Bouton).visible = visibles.has(cle)
+
+
+## Fait pulser ce qu'il faut cliquer : les boutons de ces bâtiments si leur catégorie est ouverte,
+## sinon le bouton de la catégorie. `categorie` vide : plus rien ne pulse. Ne dit rien de plus que
+## ce qu'on voit (aucune règle), c'est un guide pour le tutoriel.
+func surligner(categorie: String, batiments: Array[String]) -> void:
+	for cle in _boutons_categorie:
+		(_boutons_categorie[cle] as Bouton).surligner(false)
+	for cle in _boutons_batiment:
+		(_boutons_batiment[cle] as Bouton).surligner(false)
+	if categorie == "" or outil == DEMOLIR:
+		return
+	if _categorie_ouverte == categorie:
+		for id in batiments:
+			if _boutons_batiment.has(id) and id != outil:
+				(_boutons_batiment[id] as Bouton).surligner(true)
+	elif _boutons_categorie.has(categorie):
+		(_boutons_categorie[categorie] as Bouton).surligner(true)
 
 
 ## Les rectangles de la barre qui arrêtent la souris (pour ne pas viser la carte dessous).
