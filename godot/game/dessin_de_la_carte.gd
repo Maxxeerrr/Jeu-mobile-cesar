@@ -62,6 +62,9 @@ var ames: AmesErrantes
 var ames_du_fleuve: AmesDuFleuve
 ## G4 : la météo (décor), choisie par la scène au début de chaque mois.
 var meteo: Meteo
+## G4 : la barque du passeur sur le fleuve, et les âmes qui arrivent du ciel.
+var passeur: Passeur
+var arrivee_des_ames: ArriveeDesAmes
 var _marques: Node2D
 
 ## Une ferme est-elle inondée en ce moment ? (pour animer l'écume)
@@ -163,6 +166,8 @@ func _init(ville: Ville) -> void:
 	# De temps en temps, une âme perdue remonte du fleuve.
 	ames_du_fleuve = AmesDuFleuve.new(ville)
 	add_child(ames_du_fleuve)
+	passeur = Passeur.new(ville.carte)
+	add_child(passeur)
 	_vue_des_contours = _creer_une_vue_cuite()
 	_contours = _calque(_dessiner_les_contours, _vue_des_contours)
 	# La brume dérive sur le sol, et chaque bâtiment éclaire la terre autour de lui.
@@ -189,6 +194,8 @@ func _init(ville: Ville) -> void:
 
 	meteo = Meteo.new(Affichage.taille_du_monde(ville.carte.largeur, ville.carte.hauteur))
 	add_child(meteo)
+	arrivee_des_ames = ArriveeDesAmes.new(ville)
+	add_child(arrivee_des_ames)
 
 	_marques = _calque(_dessiner_les_marques)
 	_marques.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -374,6 +381,7 @@ func rafraichir() -> void:
 	effets.synchroniser()
 	ames.rafraichir()
 	ames_du_fleuve.rafraichir()
+	arrivee_des_ames.rafraichir()
 	ames_du_fleuve.agite = _il_y_a_une_crue
 	(_eau.material as ShaderMaterial).set_shader_parameter("agitation", 1.0 if _il_y_a_une_crue else 0.0)
 	for calque in [_eau, _lueurs, _traces, _batiments, _ecume, _marques]:
