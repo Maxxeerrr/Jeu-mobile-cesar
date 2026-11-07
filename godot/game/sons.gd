@@ -9,7 +9,9 @@ extends Node
 ## Ne décide rien du jeu : on lui dit quoi jouer.
 
 const DOSSIER: String = "res://assets/sons/"
-const BRUITAGES: Array[String] = ["pose", "demolition", "evolution", "feu", "alerte", "clic", "victoire", "defaite"]
+## G5 : bruitages générés avec Scenario (Mirelo SFX), choisis par Max ; 4 nouveaux pour les aléas.
+const BRUITAGES: Array[String] = ["pose", "demolition", "evolution", "feu", "alerte", "clic", "victoire", "defaite",
+		"eboulement", "contagion", "debordement", "feu_eteint"]
 const CHEMIN_SON_COUPE: String = "user://son_coupe"
 ## Volume des bruitages, en décibels.
 const VOLUME_BRUITAGES: float = -6.0
@@ -56,6 +58,34 @@ func jouer(nom: String) -> void:
 	_prochaine_voix = (_prochaine_voix + 1) % _voix.size()
 	lecteur.stream = _flux[nom]
 	lecteur.play()
+
+
+## Les bruitages d'un mois qui vient de passer : la fin de partie couvre tout le reste ; sinon
+## les dangers (alerte, feu, imprévus), puis les bonnes nouvelles (une maison qui monte).
+## `detruites` : des bâtiments ont disparu (feu, éboulement ou révolte).
+static func bruitages_du_mois(rapport: Dictionary, detruites: bool, montees: int, fin: String) -> Array[String]:
+	var noms: Array[String] = []
+	if fin != DonneesScenario.FIN_AUCUNE:
+		noms.append("victoire" if fin == DonneesScenario.FIN_VICTOIRE else "defaite")
+		return noms
+	var imprevus: Dictionary = rapport["imprevus"]
+	if rapport["famine"] or not rapport["emeute"].is_empty():
+		noms.append("alerte")
+	if not imprevus["nouveaux_feux"].is_empty():
+		noms.append("feu")
+	if not imprevus["feux_eteints"].is_empty():
+		noms.append("feu_eteint")
+	if not imprevus["effondrements"].is_empty():
+		noms.append("eboulement")
+	elif detruites:
+		noms.append("demolition")
+	if imprevus["crue"]:
+		noms.append("debordement")
+	if not imprevus["epidemie"].is_empty():
+		noms.append("contagion")
+	if montees > 0:
+		noms.append("evolution")
+	return noms
 
 
 ## Pour les boutons : joue si un lecteur existe (pas dans les tests).

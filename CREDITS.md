@@ -44,3 +44,9 @@ et le curseur de souris sont dessinés par du code du projet : ils lui appartien
 `temple`, `grandTemple`, `arene`, `odeon` et variantes `fontaine_2`, `bassin_2`, `petitAutel_2`,
 `temple_2`, `thermes_2`, `ecole_2`, `theatre_2`. Choisies par Max sur 28 propositions
 (planche : `assets_ia/g3/_planche.png`). Anciennes images : `assets_ia/proposes/*_avant_g3.png`.
+
+## G5 « sons » (2026-11-07)
+Les 8 bruitages synthétisés (S14) sont remplacés par des sons générés par Max via Scenario
+(Mirelo SFX 2.0, texte → son), et 4 sont ajoutés pour les aléas (éboulement, contagion,
+débordement, feu éteint). Choisis par Max à l'écoute (`assets_ia/g5/ecoute.html`, hors git).
+Les anciens sons restent dans l'historique git ; `godot/outils/creer_sons.py` ne sert plus.

@@ -796,19 +796,11 @@ func _au_top_d_horloge() -> void:
 ## reste ; sinon les dangers (alerte, feu, destructions), puis les bonnes
 ## nouvelles (une maison qui monte).
 func _jouer_les_sons_du_mois(detruites: Array[Vector2i]) -> void:
-	var r := _dernier_rapport
-	if ville.fin != DonneesScenario.FIN_AUCUNE:
-		sons.jouer("victoire" if ville.fin == DonneesScenario.FIN_VICTOIRE else "defaite")
-		return
-	var famine_qui_commence: bool = r["famine"] and ville.mois_de_famine == 1
-	if famine_qui_commence or not r["emeute"].is_empty():
-		sons.jouer("alerte")
-	if not r["imprevus"]["nouveaux_feux"].is_empty():
-		sons.jouer("feu")
-	if not detruites.is_empty():
-		sons.jouer("demolition")
-	if dessin.effets.montees > 0:
-		sons.jouer("evolution")
+	var r := _dernier_rapport.duplicate()
+	# L'alerte de famine ne sonne qu'au premier mois de famine.
+	r["famine"] = r["famine"] and ville.mois_de_famine == 1
+	for nom in Sons.bruitages_du_mois(r, not detruites.is_empty(), dessin.effets.montees, ville.fin):
+		sons.jouer(nom)
 
 
 ## Un mois passe : la simulation avance, l'écran suit.
