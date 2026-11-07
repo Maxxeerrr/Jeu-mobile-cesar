@@ -67,6 +67,8 @@ var _cases_a_lueur: Array[Vector2i] = []
 var _echelles_a_lueur: PackedFloat32Array = PackedFloat32Array()
 var _echelles_cuites: PackedFloat32Array = PackedFloat32Array()
 var _batiments: Node2D
+## G2 : traces des imprévus et halo des cases touchées, au sol sous les bâtiments.
+var _traces: Node2D
 var _inondation: Node2D
 var _ecume: Node2D
 var effets: EffetsDeLaCarte
@@ -185,6 +187,9 @@ func _init(ville: Ville) -> void:
 	add_child(_brume)
 	_lueurs = _calque(_dessiner_les_lueurs)
 	_lueurs.material = Affichage.materiau_additif()
+	# Les traces des imprévus (brûlure, gravats, terre mouillée) et le halo des cases touchées :
+	# au sol, sous les bâtiments.
+	_traces = _calque(_dessiner_les_traces)
 	# Les âmes errantes flottent au ras des chemins : dessinées avant les bâtiments, elles sont
 	# cachées par ceux qui se tiennent devant elles.
 	ames = AmesErrantes.new(ville)
@@ -379,7 +384,7 @@ func rafraichir() -> void:
 	effets.synchroniser()
 	ames.rafraichir()
 	ames_du_fleuve.rafraichir()
-	for calque in [_eau, _lueurs, _batiments, _inondation, _ecume, _marques]:
+	for calque in [_eau, _lueurs, _traces, _batiments, _inondation, _ecume, _marques]:
 		(calque as Node2D).queue_redraw()
 
 
@@ -403,6 +408,9 @@ func _process(_delta: float) -> void:
 	region.position += Vector2(4.0, 1.2) * _delta
 	_brume.region_rect = region
 	_lueurs.modulate.a = 0.85 + 0.15 * sin(Time.get_ticks_msec() / 1000.0 * 1.4)
+	# Les traces s'effacent avec le temps de jeu, les halos pulsent.
+	if effets.a_des_traces() or not _cases_a_montrer.is_empty():
+		_traces.queue_redraw()
 	# La sélection pulse : on redessine les marques tant qu'il y en a une.
 	if case_choisie.x >= 0:
 		_marques.queue_redraw()
@@ -752,6 +760,26 @@ func _dessiner_les_batiments(calque: Node2D) -> void:
 					HORIZONTAL_ALIGNMENT_CENTER, t, int(t * 0.6), Affichage.COULEUR_TEXTE)
 
 
+## Au sol, sous les bâtiments : les traces des imprévus, puis un halo qui pulse sur chaque case
+## touchée ce mois-ci (un bâtiment détruit laisse une case vide, mais le joueur doit voir où
+## c'était). Plus de losange : il ramenait la grille.
+func _dessiner_les_traces(calque: Node2D) -> void:
+	if effets != null:
+		effets.dessiner_les_traces(calque)
+	if _cases_a_montrer.is_empty():
+		return
+	var pouls := 0.6 + 0.4 * sin(Time.get_ticks_msec() / 1000.0 * 3.0)
+	var halo := Affichage.disque_flou(64)
+	var t := Affichage.TAILLE_CASE
+	for p in _cases_a_montrer:
+		var centre := Affichage.centre_sol(p.x, p.y)
+		calque.draw_texture_rect(halo, Rect2(centre - Vector2(t * 0.7, t * 0.35), Vector2(t * 1.4, t * 0.7)), false,
+				Color(Affichage.COULEUR_TEXTE_ALERTE, 0.45 * pouls))
+		calque.draw_set_transform(centre, 0.0, Vector2(1.0, 0.5))
+		calque.draw_arc(Vector2.ZERO, t * (0.42 + 0.06 * pouls), 0.0, TAU, 32, Color(Affichage.COULEUR_TEXTE_ALERTE, 0.7 * pouls), 1.0, true)
+		calque.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
 ## La petite stèle vierge d'une parcelle qui attend ses âmes, plantée au fond du lot. Elle est
 ## cuite avec le sol (rien ne bouge) : redessinée à chaque image, des centaines de parcelles
 ## coûtaient plusieurs millisecondes.
@@ -832,11 +860,6 @@ func _dessiner_l_ecume(calque: Node2D) -> void:
 
 
 func _dessiner_les_marques(calque: Node2D) -> void:
-	# Les cases des imprévus : un bâtiment détruit laisse une case vide, mais
-	# le joueur doit voir où c'était.
-	for p in _cases_a_montrer:
-		_losange(calque, p, Color.TRANSPARENT, Affichage.COULEUR_IMPREVU, 1.5, 1.0)
-
 	if case_choisie.x >= 0:
 		# La sélection pulse doucement.
 		var pouls := 0.65 + 0.35 * sin(Time.get_ticks_msec() / 1000.0 * 4.0)

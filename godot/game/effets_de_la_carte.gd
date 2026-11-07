@@ -10,10 +10,18 @@ extends Node2D
 const DUREE_DE_LA_POSE: float = 0.5
 const DUREE_DE_L_ANNEAU: float = 0.8
 
-## Combien de temps (en secondes) une ruine reste noircie et fumante.
-const DUREE_DES_RUINES: float = 20.0
 ## Durée d'un rebond de montée de niveau, en secondes.
 const DUREE_DU_REBOND: float = 0.45
+
+## G2 : pourquoi un bâtiment a été détruit (chaque cause a sa mise en scène).
+const CAUSE_FEU: String = "feu"
+const CAUSE_EBOULEMENT: String = "eboulement"
+const CAUSE_REVOLTE: String = "revolte"
+## Les traces laissées au sol, qui s'effacent en mois de jeu (pas pendant la pause).
+const TRACE_BRULURE: String = "brulure"
+const TRACE_GRAVATS: String = "gravats"
+const TRACE_MOUILLE: String = "mouille"
+const DUREE_DES_TRACES_EN_MOIS: float = 1.0
 
 var _ville: Ville
 ## Ce qu'on a vu la dernière fois : case → [bâtiment, rang du niveau].
@@ -21,8 +29,15 @@ var _vu: Dictionary = {}
 var _premiere_fois := true
 ## Les feux en cours : case → [flammes, fumée].
 var _feux: Dictionary = {}
-## Les ruines : case → instant de la destruction (secondes).
-var _ruines: Dictionary = {}
+## Le temps de jeu : mois écoulés depuis l'ouverture, et avancement du mois en cours (0..1),
+## que la scène recopie de son horloge à chaque image (il ne bouge donc pas en pause).
+var mois_ecoules: int = 0
+var avancement_du_mois: float = 0.0
+## Les traces au sol : case → {sorte, debut (temps de jeu)}.
+var _traces: Dictionary = {}
+## Le dernier dessin vu de chaque case bâtie : case → {image, echelle}. Quand on apprend
+## qu'un bâtiment a été détruit, il a déjà disparu de la ville : on l'anime d'après ce souvenir.
+var _dessins: Dictionary = {}
 ## Les bâtiments qui viennent d'être posés : case → instant de la pose (secondes).
 var _poses: Dictionary = {}
 ## Les rebonds : case → instant du début (secondes).
@@ -41,11 +56,46 @@ func _maintenant() -> float:
 	return Time.get_ticks_msec() / 1000.0
 
 
-## Un incendie ou un effondrement vient de détruire ces cases.
-func signaler_des_destructions(cases: Array[Vector2i]) -> void:
+## Le temps de jeu, en mois (voir avancement_du_mois).
+func temps_de_jeu() -> float:
+	return float(mois_ecoules) + avancement_du_mois
+
+
+## Un mois de jeu vient de passer (la scène l'appelle avant de prévenir des imprévus).
+func nouveau_mois() -> void:
+	mois_ecoules += 1
+	avancement_du_mois = 0.0
+
+
+func ajouter_une_trace(p: Vector2i, sorte: String) -> void:
+	_traces[p] = {"sorte": sorte, "debut": temps_de_jeu()}
+
+
+## 1 quand la trace vient d'apparaître, 0 quand elle a disparu (ou s'il n'y en a pas).
+func force_de_la_trace(p: Vector2i) -> float:
+	if not _traces.has(p):
+		return 0.0
+	var force := 1.0 - (temps_de_jeu() - float(_traces[p]["debut"])) / DUREE_DES_TRACES_EN_MOIS
+	if force <= 0.0:
+		_traces.erase(p)
+		return 0.0
+	return minf(force, 1.0)
+
+
+func sorte_de_trace(p: Vector2i) -> String:
+	return String(_traces[p]["sorte"]) if _traces.has(p) else ""
+
+
+## Le dernier dessin vu sur cette case : {image, echelle}, ou vide.
+func dessin_d_avant(p: Vector2i) -> Dictionary:
+	return _dessins.get(p, {})
+
+
+## Des imprévus (ou une révolte) viennent de détruire ces cases.
+func signaler_des_destructions(cases: Array[Vector2i], cause: String) -> void:
 	for p in cases:
-		_ruines[p] = _maintenant()
 		_detruites_par_un_imprevu[p] = true
+		ajouter_une_trace(p, TRACE_BRULURE if cause == CAUSE_FEU else TRACE_GRAVATS)
 		_lancer(_fumee_de_ruine(), _haut_du_batiment(p))
 
 
@@ -64,9 +114,14 @@ func synchroniser() -> void:
 			if c.en_feu:
 				feux_actuels[p] = true
 
-			# Une ruine disparaît dès qu'on reconstruit dessus.
+			# Une trace disparaît dès qu'on reconstruit dessus ; on retient le dessin de chaque
+			# bâtiment debout, pour l'animer s'il est détruit.
 			if c.batiment != Case.AUCUN_BATIMENT:
-				_ruines.erase(p)
+				if avant[0] == Case.AUCUN_BATIMENT:
+					_traces.erase(p)
+				var nom := c.maison.niveau if c.maison != null else c.batiment
+				if not nom in Affichage.POSES_A_PLAT:
+					_dessins[p] = {"image": Affichage.variante(nom, x, y), "echelle": Affichage.echelle_de_la_case(c)}
 
 			if not _premiere_fois:
 				var change_de_batiment: bool = avant[0] != c.batiment
@@ -147,39 +202,55 @@ func _process(_delta: float) -> void:
 	for p in _poses.keys():
 		if _maintenant() - float(_poses[p]) > DUREE_DE_L_ANNEAU:
 			_poses.erase(p)
-	if not _ruines.is_empty() or not _poses.is_empty() or avait_des_poses:
+	if not _poses.is_empty() or avait_des_poses:
 		queue_redraw()
 
 
-## Les ruines : un tas de cendres et d'os, avec des braises qui palpitent, qui s'efface doucement.
-func _draw() -> void:
+func a_des_traces() -> bool:
+	return not _traces.is_empty()
+
+
+## Les traces au sol, dessinées SOUS les bâtiments (le calque `_traces` de la carte appelle
+## cette fonction) : brûlure, gravats, terre mouillée. Formes organiques, sans losange.
+func dessiner_les_traces(calque: CanvasItem) -> void:
 	var maintenant := _maintenant()
-	_dessiner_les_anneaux(maintenant)
-	for p in _ruines.keys():
-		var age := maintenant - float(_ruines[p])
-		if age > DUREE_DES_RUINES:
-			_ruines.erase(p)
+	for p in _traces.keys():
+		var force := force_de_la_trace(p)
+		if force <= 0.0:
 			continue
-		var force := 1.0 - age / DUREE_DES_RUINES
-		var coins := Affichage.losange_retreci(p.x, p.y, 2.0)
-		draw_colored_polygon(coins, Color(0.07, 0.08, 0.08, 0.8 * force))
+		var sorte: String = _traces[p]["sorte"]
 		var centre := Affichage.centre_sol(p.x, p.y)
-		for i in 7:
-			var graine := absi(hash(Vector3i(p.x, p.y, i)))
-			var u := 0.2 + (graine % 60) / 100.0
-			var v := 0.2 + ((graine >> 8) % 60) / 100.0
-			var point := coins[0] + (coins[1] - coins[0]) * u + (coins[3] - coins[0]) * v
-			if i % 3 == 0:
-				# Un éclat d'os : un petit triangle pâle à contour noir.
-				var a := PackedVector2Array([point + Vector2(-1.6, 0.6), point + Vector2(0.2, -1.4), point + Vector2(1.7, 0.7)])
-				draw_colored_polygon(a, Color(0.85, 0.82, 0.72, force))
-				a.append(a[0])
-				draw_polyline(a, Color(0.05, 0.05, 0.05, force), 0.4)
-			else:
-				# Une braise : un point chaud qui palpite.
-				var braise := 0.5 + 0.5 * sin(maintenant * 4.0 + graine)
-				draw_circle(point, 0.9 + 0.5 * braise, Color(1.0, 0.45, 0.12, force * (0.4 + 0.6 * braise)))
-		draw_circle(centre, 5.0, Color(0.1, 0.1, 0.1, 0.25 * force))
+		var graine := absi(hash(p))
+		var t := Affichage.TAILLE_CASE
+		match sorte:
+			TRACE_MOUILLE:
+				calque.draw_colored_polygon(Affichage.tache_d_ancrage(centre, t * 0.55, graine), Color(0.16, 0.19, 0.19, 0.6 * force))
+			TRACE_BRULURE:
+				calque.draw_colored_polygon(Affichage.tache_d_ancrage(centre, t * 0.5, graine), Color(0.07, 0.06, 0.08, 0.8 * force))
+				calque.draw_colored_polygon(Affichage.tache_d_ancrage(centre, t * 0.32, graine + 1), Color(0.13, 0.11, 0.14, 0.8 * force))
+				for i in 6:
+					var h := absi(hash(Vector3i(p.x, p.y, i)))
+					var point := centre + Vector2((h % 19 - 9) * 0.9, ((h >> 8) % 9 - 4) * 0.8)
+					var braise := 0.5 + 0.5 * sin(maintenant * 3.0 + h)
+					calque.draw_circle(point, 0.7 + 0.4 * braise, Color(Affichage.COULEUR_FLAMME_D_AME, force * (0.35 + 0.5 * braise)))
+			_:
+				calque.draw_colored_polygon(Affichage.tache_d_ancrage(centre, t * 0.48, graine), Color(0.27, 0.25, 0.22, 0.85 * force))
+				for i in 8:
+					var h := absi(hash(Vector3i(p.x, p.y, 30 + i)))
+					var point := centre + Vector2((h % 21 - 10) * 0.9, ((h >> 8) % 11 - 5) * 0.75)
+					if i % 3 == 0:
+						# Un éclat d'os pâle.
+						calque.draw_colored_polygon(PackedVector2Array([point + Vector2(-1.4, 0.5), point + Vector2(0.2, -1.2), point + Vector2(1.5, 0.6)]),
+								Color(0.85, 0.82, 0.72, force))
+					else:
+						# Une pierre.
+						var cote := 1.0 + (h >> 12) % 3 * 0.4
+						calque.draw_colored_polygon(PackedVector2Array([point + Vector2(-cote, 0), point + Vector2(0, -cote * 0.7),
+								point + Vector2(cote, 0), point + Vector2(0, cote * 0.6)]), Color(Affichage.COULEUR_ROCHER, force))
+
+
+func _draw() -> void:
+	_dessiner_les_anneaux(_maintenant())
 
 
 ## Un anneau de lumière turquoise qui s'élargit sur le sol autour d'un bâtiment qu'on vient de poser.

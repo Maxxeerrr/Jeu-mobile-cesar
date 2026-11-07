@@ -107,10 +107,15 @@ const COULEUR_BORD_FICHE := Color("4aa79c")
 
 ## Contour d'un bâtiment en feu.
 const COULEUR_FEU := Color("ff7a1a")
+## G2 : la flamme errante est un feu d'âme, violet pâle (le turquoise est déjà la couleur des
+## âmes et de l'interface) ; ses cendres sont grises.
+const COULEUR_FLAMME_D_AME := Color("c9b3ff")
+const COULEUR_FLAMME_D_AME_SOMBRE := Color("7b52d6")
+const COULEUR_CENDRE := Color("8a8a8f")
+## La brume grise de la contagion d'oubli.
+const COULEUR_BRUME_D_OUBLI := Color("b8bcbc")
 ## Contour d'une ferme inondée.
 const COULEUR_INONDATION := Color("5fb8ff")
-## Contour des cases touchées par un imprévu le mois dernier.
-const COULEUR_IMPREVU := Color("ffe14a")
 ## Contour de la case dont la fiche d'info est ouverte.
 const COULEUR_SELECTION := Color.WHITE
 

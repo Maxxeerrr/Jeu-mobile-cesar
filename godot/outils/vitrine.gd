@@ -126,7 +126,7 @@ func _incendie() -> void:
 
 func _ruine() -> void:
 	var cases: Array[Vector2i] = [Vector2i(17, 13)]
-	_scene.dessin.effets.signaler_des_destructions(cases)
+	_scene.dessin.effets.signaler_des_destructions(cases, EffetsDeLaCarte.CAUSE_FEU)
 	ReglesVille.raser(_scene.ville, 17, 13)
 	_scene.dessin.rafraichir()
 

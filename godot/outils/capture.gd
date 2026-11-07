@@ -334,7 +334,7 @@ func _mettre_le_feu(case_visee: Vector2i) -> void:
 ## Un bâtiment brûle pour de bon : il disparaît et laisse une ruine fumante.
 func _bruler(case_visee: Vector2i) -> void:
 	var cases: Array[Vector2i] = [case_visee]
-	_scene.dessin.effets.signaler_des_destructions(cases)
+	_scene.dessin.effets.signaler_des_destructions(cases, EffetsDeLaCarte.CAUSE_FEU)
 	ReglesVille.raser(_scene.ville, case_visee.x, case_visee.y)
 	_scene.dessin.rafraichir()
 

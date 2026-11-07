@@ -255,6 +255,10 @@ func _input(evenement: InputEvent) -> void:
 
 ## Les flèches (ou ZQSD) déplacent la carte tant qu'on les tient.
 func _process(delta: float) -> void:
+	# Le temps de jeu des effets (traces, feux qui grandissent) suit l'horloge : il ne bouge
+	# pas en pause.
+	if dessin != null and _horloge != null and _horloge.wait_time > 0.0:
+		dessin.effets.avancement_du_mois = 1.0 - _horloge.time_left / _horloge.wait_time
 	if commandes == null or _un_ecran_couvre_le_jeu():
 		return
 	# Ctrl+Z est un raccourci : la touche Z ne doit pas en plus bouger la carte.
@@ -803,10 +807,16 @@ func passer_un_mois() -> void:
 	sauvegarder()
 
 	var imprevus: Dictionary = _dernier_rapport["imprevus"]
+	dessin.effets.nouveau_mois()
 	var detruites: Array[Vector2i] = []
-	for perdu in imprevus["batiments_brules"] + imprevus["effondrements"] + _dernier_rapport["emeute"]:
-		detruites.append(Vector2i(perdu["x"], perdu["y"]))
-	dessin.effets.signaler_des_destructions(detruites)
+	for cause in [[imprevus["batiments_brules"], EffetsDeLaCarte.CAUSE_FEU],
+			[imprevus["effondrements"], EffetsDeLaCarte.CAUSE_EBOULEMENT],
+			[_dernier_rapport["emeute"], EffetsDeLaCarte.CAUSE_REVOLTE]]:
+		var cases: Array[Vector2i] = []
+		for perdu in cause[0]:
+			cases.append(Vector2i(perdu["x"], perdu["y"]))
+		dessin.effets.signaler_des_destructions(cases, cause[1])
+		detruites.append_array(cases)
 
 	var a_montrer: Array[Vector2i] = detruites.duplicate()
 	a_montrer.append_array(imprevus["feux_eteints"])
