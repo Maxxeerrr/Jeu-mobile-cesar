@@ -60,22 +60,6 @@ func test_hors_de_la_carte_la_classe_est_dehors() -> void:
 	assert_eq(dessin._classe_du_sol(0, ville.carte.hauteur), DessinDeLaCarte.CLASSE_DEHORS)
 
 
-func test_le_bloc_d_eau_a_six_points_et_reste_sur_sa_case() -> void:
-	var bloc := dessin._bloc_d_eau(10, 10)
-	assert_eq(bloc.size(), 6)
-	var losange := Affichage.losange(10, 10)
-	var cadre := Rect2(losange[3], Vector2.ZERO)
-	for p in losange:
-		cadre = cadre.expand(p)
-	# Un peu plus large que le losange (recouvrement), jamais plus d'un millimètre de plus,
-	# et surélevé de la hauteur d'eau seulement.
-	for p in bloc:
-		assert_gte(p.x, cadre.position.x - 0.5)
-		assert_lte(p.x, cadre.end.x + 0.5)
-		assert_gte(p.y, cadre.position.y - Affichage.COTE_DU_SPRITE * DessinDeLaCarte.HAUTEUR_D_EAU - 0.5)
-		assert_lte(p.y, cadre.end.y + 0.5)
-
-
 func test_les_sprites_ont_tous_la_largeur_visee_sauf_les_tours_limitees_par_la_hauteur() -> void:
 	for nom in Affichage.IMAGES_DE_BATIMENTS:
 		var image := Affichage.image(nom).get_image()
@@ -272,3 +256,14 @@ func test_le_quadrillage_reste_pendant_le_trace_d_une_serie() -> void:
 func test_les_ames_errantes_passent_derriere_les_batiments() -> void:
 	# Elles flottent sur les chemins, au ras du sol : un bâtiment devant elles doit les cacher.
 	assert_lt(dessin.ames.get_index(), dessin._batiments.get_index())
+
+
+func test_le_fleuve_s_agite_pendant_un_debordement() -> void:
+	dessin.rafraichir()
+	assert_eq(dessin._eau.material.get_shader_parameter("agitation"), 0.0)
+	assert_false(dessin.ames_du_fleuve.agite)
+	var p := AidesDeTest.positions_du_terrain(ville.carte, "herbe", true)[0]
+	ReglesCarte.lire_case(ville.carte, p.x, p.y).mois_d_inondation = 2
+	dessin.rafraichir()
+	assert_eq(dessin._eau.material.get_shader_parameter("agitation"), 1.0)
+	assert_true(dessin.ames_du_fleuve.agite)

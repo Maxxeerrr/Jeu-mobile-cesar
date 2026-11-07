@@ -151,3 +151,30 @@ func test_la_poussiere_part_quand_le_batiment_tombe() -> void:
 	await wait_seconds(EffetsDeLaCarte.TREMBLEMENT + 0.15)
 	var nuages := effets.get_children().filter(func(n: Node) -> bool: return String(n.name).begins_with("Poussiere"))
 	assert_gt(nuages.size(), 0, "un nuage de poussière s'est levé")
+
+
+# ─── Débordement du fleuve ───
+
+func test_un_jardin_qui_seche_laisse_une_terre_mouillee() -> void:
+	var p := _herbe()
+	assert_true(ReglesVille.construire(ville, "ferme", p.x, p.y).ok)
+	var c := ReglesCarte.lire_case(ville.carte, p.x, p.y)
+	c.mois_d_inondation = 2
+	effets.synchroniser()
+	assert_eq(effets.sorte_de_trace(p), "")
+	c.mois_d_inondation = 0
+	effets.synchroniser()
+	assert_eq(effets.sorte_de_trace(p), EffetsDeLaCarte.TRACE_MOUILLE)
+
+
+func test_les_ames_perdues_remontent_plus_souvent_pendant_un_debordement() -> void:
+	var fleuve := AmesDuFleuve.new(ville)
+	add_child_autofree(fleuve)
+	fleuve.agite = true
+	for i in 20:
+		assert_lte(fleuve._prochaine_attente(), AmesDuFleuve.ATTENTE_MAXIMALE / 2.0)
+	fleuve.agite = false
+	var plus_longue := 0.0
+	for i in 40:
+		plus_longue = maxf(plus_longue, fleuve._prochaine_attente())
+	assert_gt(plus_longue, AmesDuFleuve.ATTENTE_MAXIMALE / 2.0)

@@ -43,6 +43,8 @@ var _traces: Dictionary = {}
 ## Le dernier dessin vu de chaque case bâtie : case → {image, echelle}. Quand on apprend
 ## qu'un bâtiment a été détruit, il a déjà disparu de la ville : on l'anime d'après ce souvenir.
 var _dessins: Dictionary = {}
+## Les cases inondées au dernier passage : quand l'eau se retire, la terre reste mouillée.
+var _inondees: Dictionary = {}
 ## Les bâtiments qui viennent d'être posés : case → instant de la pose (secondes).
 var _poses: Dictionary = {}
 ## Les rebonds : case → instant du début (secondes).
@@ -161,6 +163,11 @@ func synchroniser() -> void:
 
 			if c.en_feu:
 				feux_actuels[p] = true
+			if c.mois_d_inondation > 0:
+				_inondees[p] = true
+			elif _inondees.has(p):
+				_inondees.erase(p)
+				ajouter_une_trace(p, TRACE_MOUILLE)
 
 			# Une trace disparaît dès qu'on reconstruit dessus ; on retient le dessin de chaque
 			# bâtiment debout, pour l'animer s'il est détruit.

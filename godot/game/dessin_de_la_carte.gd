@@ -14,21 +14,6 @@ extends Node2D
 ## pour toute la carte (game/shader_du_sol.gd), sans contour de case ; seul le bord de la carte
 ## garde un trait noir. Les bâtiments sont les gravures de 256 px, lissées.
 
-const SHADER_EAU := """
-shader_type canvas_item;
-// L'eau ondule : on décale doucement l'image avec des vagues, et on ajoute
-// des reflets qui passent. Rien ne bouge dans la simulation.
-uniform float opacite = 1.0;
-void fragment() {
-	vec2 uv = UV;
-	uv.x += sin(TIME * 1.3 + UV.y * 6.2832 + FRAGCOORD.y * 0.015) * 0.035;
-	uv.y += cos(TIME * 0.9 + UV.x * 6.2832) * 0.025;
-	vec4 c = texture(TEXTURE, fract(uv));
-	float reflet = 0.07 * sin(TIME * 2.0 + FRAGCOORD.x * 0.04 + FRAGCOORD.y * 0.025);
-	COLOR = vec4(c.rgb + reflet, c.a * opacite);
-}
-"""
-
 var _ville: Ville
 ## Les cases dans l'ordre où les dessiner (du fond vers l'avant).
 var _ordre: Array[Vector2i] = []
@@ -69,7 +54,6 @@ var _echelles_cuites: PackedFloat32Array = PackedFloat32Array()
 var _batiments: Node2D
 ## G2 : traces des imprévus et halo des cases touchées, au sol sous les bâtiments.
 var _traces: Node2D
-var _inondation: Node2D
 var _ecume: Node2D
 var effets: EffetsDeLaCarte
 ## Les âmes qui flânent sur les chemins (décor).
@@ -162,11 +146,6 @@ func _init(ville: Ville) -> void:
 		var texture := Affichage.image(nom)
 		if texture != null:
 			_images[nom] = texture
-	# L'eau du fleuve d'Oubli est fabriquée ici : aplat bleu-vert et reflets turquoise.
-	_images["eau"] = _texture_du_fleuve()
-
-	var shader := Shader.new()
-	shader.code = SHADER_EAU
 
 	# Des rochers flottent dans le vide, derrière tout le reste.
 	add_child(RochersFlottants.new(Affichage.taille_du_monde(ville.carte.largeur, ville.carte.hauteur)))
@@ -197,8 +176,6 @@ func _init(ville: Ville) -> void:
 	_batiments = _calque(_dessiner_les_batiments)
 	# Les sprites sont lissés ; ni le sol, ni les particules, ni les textes ne changent.
 	_batiments.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	_inondation = _calque(_dessiner_les_inondations)
-	_inondation.material = _materiau_eau(shader, 0.85)
 	_ecume = _calque(_dessiner_l_ecume)
 
 	effets = EffetsDeLaCarte.new(ville)
@@ -263,13 +240,6 @@ func _recuire_si_besoin() -> void:
 		(calque as Node2D).queue_redraw()
 	for vue in [_vue_du_sol, _vue_des_contours]:
 		(vue as SubViewport).render_target_update_mode = SubViewport.UPDATE_ONCE
-
-
-func _materiau_eau(shader: Shader, opacite: float) -> ShaderMaterial:
-	var materiau := ShaderMaterial.new()
-	materiau.shader = shader
-	materiau.set_shader_parameter("opacite", opacite)
-	return materiau
 
 
 ## Largeur du dessin, dans le monde.
@@ -384,7 +354,9 @@ func rafraichir() -> void:
 	effets.synchroniser()
 	ames.rafraichir()
 	ames_du_fleuve.rafraichir()
-	for calque in [_eau, _lueurs, _traces, _batiments, _inondation, _ecume, _marques]:
+	ames_du_fleuve.agite = _il_y_a_une_crue
+	(_eau.material as ShaderMaterial).set_shader_parameter("agitation", 1.0 if _il_y_a_une_crue else 0.0)
+	for calque in [_eau, _lueurs, _traces, _batiments, _ecume, _marques]:
 		(calque as Node2D).queue_redraw()
 
 
@@ -626,6 +598,7 @@ func _calculer_les_classes() -> void:
 	_classes.resize(largeur * _ville.carte.hauteur)
 	_cases_a_lueur.clear()
 	_echelles_a_lueur.clear()
+	_il_y_a_une_crue = false
 	for y in _ville.carte.hauteur:
 		for x in largeur:
 			var c := ReglesCarte.lire_case(_ville.carte, x, y)
@@ -633,6 +606,8 @@ func _calculer_les_classes() -> void:
 				_cases_a_lueur.append(Vector2i(x, y))
 				_echelles_a_lueur.append(Affichage.echelle_de_la_case(c))
 			var classe := String(c.terrain)
+			if c.mois_d_inondation > 0:
+				_il_y_a_une_crue = true
 			if c.terrain == DonneesCarte.TERRAIN_EAU or c.mois_d_inondation > 0:
 				classe = DonneesCarte.TERRAIN_EAU
 			else:
@@ -673,32 +648,9 @@ func _dessiner_les_contours(calque: Node2D) -> void:
 	calque.draw_multiline(_aretes_du_contour(), Affichage.COULEUR_CONTOUR_SOL, Affichage.EPAISSEUR_CONTOUR_SOL, true)
 
 
-## L'eau d'un débordement (le bloc d'eau sur une ferme) : un aplat laiteux avec des reflets
-## pâles, qui se raccorde sur ses bords (l'ondulation de l'eau l'anime).
-func _texture_du_fleuve() -> Texture2D:
-	var cote := 64
-	var image := Image.create(cote, cote, false, Image.FORMAT_RGBA8)
-	image.fill(Affichage.COULEUR_FLEUVE)
-	for i in 16:
-		var h := absi(hash(Vector3i(i, 7, 3)))
-		var ligne := h % cote
-		var debut := (h >> 6) % cote
-		var longueur := 5 + (h >> 12) % 8
-		var clair := i % 3 == 0
-		var couleur := Affichage.COULEUR_FLEUVE.lerp(Affichage.COULEUR_FLEUVE_REFLET, 0.85 if clair else 0.35)
-		for k in longueur:
-			image.set_pixel((debut + k) % cote, ligne, couleur)
-	return ImageTexture.create_from_image(image)
-
-
 ## Le fleuve d'Oubli entier en un seul polygone : son shader lit le masque (les cases d'eau,
 ## et celles d'une ferme inondée, qui se raccordent au fleuve) et arrondit la berge.
 func _dessiner_l_eau(calque: Node2D) -> void:
-	_il_y_a_une_crue = false
-	for c in _ville.carte.cases:
-		if c.mois_d_inondation > 0:
-			_il_y_a_une_crue = true
-			break
 	var coins := ShaderDuSol.losange_de_la_carte(_ville.carte.largeur, _ville.carte.hauteur)
 	calque.draw_colored_polygon(coins, Color.WHITE, PackedVector2Array(UV_DU_LOSANGE), _blanc)
 
@@ -746,7 +698,12 @@ func _dessiner_les_batiments(calque: Node2D) -> void:
 		if c.en_feu:
 			teinte = Color(effets.teinte_du_feu(p), teinte.a)
 
-		if _images.has(nom_image):
+		if _images.has(nom_image) and c.mois_d_inondation > 0:
+			# Les pieds dans l'eau : seul ce qui dépasse de la surface se voit.
+			var image: Texture2D = _images[nom_image]
+			var morceaux := dessin_enfonce(rect, image.get_size())
+			calque.draw_texture_rect_region(image, morceaux[0], morceaux[1], teinte)
+		elif _images.has(nom_image):
 			calque.draw_texture_rect(_images[nom_image], rect, false, teinte)
 		else:
 			# Pas encore d'image : un bloc de couleur avec une lettre.
@@ -802,58 +759,35 @@ func _dessiner_une_stele(decor: Lot, contours: Traits, x: int, y: int) -> void:
 		contours.ajouter(flanc[k], flanc[(k + 1) % 4], Affichage.COULEUR_CONTOUR_SOL)
 
 
-## La hauteur de l'eau d'un débordement, en part du côté du sprite : un bloc d'eau
-## posé sur la case (nuit 2 : avant, un rectangle plus large que la case).
-const HAUTEUR_D_EAU: float = 0.2
+## Un jardin inondé a les pieds dans l'eau (G2) : son dessin est enfoncé de cette part de sa
+## hauteur, et on n'en voit que ce qui dépasse de la surface.
+const ENFONCEMENT_DANS_L_EAU: float = 0.18
 
 
-func _dessiner_les_inondations(calque: Node2D) -> void:
-	# Le bas du jardin est sous l'eau (qui ondule elle aussi).
-	for y in _ville.carte.hauteur:
-		for x in _ville.carte.largeur:
-			if ReglesCarte.lire_case(_ville.carte, x, y).mois_d_inondation > 0:
-				var bloc := _bloc_d_eau(x, y)
-				var cadre := Rect2(bloc[0], Vector2.ZERO)
-				for point in bloc:
-					cadre = cadre.expand(point)
-				var uv := PackedVector2Array()
-				for point in bloc:
-					uv.append((point - cadre.position) / cadre.size)
-				calque.draw_colored_polygon(bloc, Color.WHITE, uv, _images["eau"])
+## Le rectangle d'un dessin enfoncé dans l'eau et la part de l'image à montrer (son haut).
+static func dessin_enfonce(rect: Rect2, taille_de_l_image: Vector2) -> Array[Rect2]:
+	var enfoncement := rect.size.y * ENFONCEMENT_DANS_L_EAU
+	var dest := Rect2(rect.position + Vector2(0, enfoncement), Vector2(rect.size.x, rect.size.y - enfoncement))
+	var source := Rect2(Vector2.ZERO, Vector2(taille_de_l_image.x, taille_de_l_image.y * (1.0 - ENFONCEMENT_DANS_L_EAU)))
+	return [dest, source]
 
 
-## Le bloc d'eau sur la case : le losange de la case et le même losange relevé de la
-## hauteur d'eau, d'où une surface (le dessus) et des flancs. Points dans l'ordre :
-## gauche, gauche relevé, haut relevé, droite relevée, droite, bas.
-func _bloc_d_eau(x: int, y: int) -> PackedVector2Array:
-	var coins := Affichage.losange_retreci(x, y, -RECOUVREMENT) # haut, droite, bas, gauche
-	var monte := Vector2(0, -Affichage.COTE_DU_SPRITE * HAUTEUR_D_EAU)
-	return PackedVector2Array([coins[3], coins[3] + monte, coins[0] + monte, coins[1] + monte, coins[1], coins[2]])
-
-
+## Des ronds dans l'eau qui s'élargissent à la ligne de flottaison d'un jardin inondé
+## (dessinés par-dessus le jardin : c'est la surface de l'eau).
 func _dessiner_l_ecume(calque: Node2D) -> void:
 	var temps := Time.get_ticks_msec() / 1000.0
 	for y in _ville.carte.hauteur:
 		for x in _ville.carte.largeur:
-			if ReglesCarte.lire_case(_ville.carte, x, y).mois_d_inondation == 0:
+			var c := ReglesCarte.lire_case(_ville.carte, x, y)
+			if c.mois_d_inondation == 0 or c.batiment == Case.AUCUN_BATIMENT:
 				continue
-			var bloc := _bloc_d_eau(x, y)
-
-			# La ligne d'écume, qui ondule le long du bord de la surface (gauche relevé,
-			# haut relevé, droite relevée).
-			var points := PackedVector2Array()
-			for i in 9:
-				var point := bloc[1].lerp(bloc[2], i / 4.0) if i <= 4 else bloc[2].lerp(bloc[3], (i - 4) / 4.0)
-				points.append(point + Vector2(0, sin(temps * 3.0 + point.x * 0.45 + y) * 0.6))
-			calque.draw_polyline(points, Color(0.9, 0.97, 1.0, 0.75), 1.0)
-
-			# Des ronds dans l'eau qui s'élargissent autour du jardin, sur la surface.
-			var milieu := (bloc[1] + bloc[3]) / 2.0 + Vector2(0, Affichage.HAUTEUR_CASE / 2.0)
+			var taille := Affichage.echelle_de_la_case(c)
+			var milieu := Affichage.centre_sol(x, y) + Vector2(0, Affichage.HAUTEUR_CASE * 0.15 * taille)
 			for vague in 2:
 				var avancement := fposmod(temps / 2.4 + vague * 0.5 + x * 0.13, 1.0)
 				calque.draw_set_transform(milieu, 0.0, Vector2(1.0, 0.5))
-				calque.draw_arc(Vector2.ZERO, Affichage.TAILLE_CASE * (0.18 + 0.16 * avancement), 0.0, TAU, 24,
-						Color(0.9, 0.97, 1.0, 0.45 * (1.0 - avancement)), 0.8)
+				calque.draw_arc(Vector2.ZERO, Affichage.TAILLE_CASE * taille * (0.3 + 0.2 * avancement), 0.0, TAU, 28,
+						Color(Affichage.COULEUR_FLEUVE_REFLET, 0.6 * (1.0 - avancement)), 0.8, true)
 				calque.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

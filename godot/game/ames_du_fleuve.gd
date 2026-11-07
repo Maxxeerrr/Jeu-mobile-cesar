@@ -20,6 +20,8 @@ var _eau: Array[Vector2i] = []
 var _ames: Array[Dictionary] = []
 var _attente: float = 0.0
 var _hasard := RandomNumberGenerator.new()
+## G2 : pendant un débordement du fleuve, les âmes perdues remontent deux fois plus souvent.
+var agite: bool = false
 
 
 func _init(ville: Ville) -> void:
@@ -54,7 +56,7 @@ func _process(delta: float) -> void:
 	_ames = _ames.filter(func(ame: Dictionary) -> bool: return float(ame["age"]) < DUREE)
 	_attente -= delta
 	if _attente <= 0.0:
-		_attente = _hasard.randf_range(ATTENTE_MINIMALE, ATTENTE_MAXIMALE)
+		_attente = _prochaine_attente()
 		if not _eau.is_empty() and _ames.size() < MAXIMUM:
 			_ames.append({
 				"case": _eau[_hasard.randi() % _eau.size()],
@@ -62,6 +64,12 @@ func _process(delta: float) -> void:
 				"decalage": Vector2(_hasard.randf_range(-5.0, 5.0), _hasard.randf_range(-1.5, 1.5)),
 			})
 	queue_redraw()
+
+
+## L'attente avant la prochaine remontée (deux fois plus courte quand le fleuve déborde).
+func _prochaine_attente() -> float:
+	var attente := _hasard.randf_range(ATTENTE_MINIMALE, ATTENTE_MAXIMALE)
+	return attente / 2.0 if agite else attente
 
 
 func _draw() -> void:

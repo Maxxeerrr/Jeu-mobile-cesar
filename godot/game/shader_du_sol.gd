@@ -114,6 +114,8 @@ uniform vec2 taille_carte = vec2(32.0, 32.0);
 uniform vec4 couleur_eau : source_color;
 uniform vec4 couleur_profonde : source_color;
 uniform vec4 couleur_volute : source_color;
+// G2 : 1 pendant un débordement du fleuve (volutes plus rapides et plus marquées, eau plus sombre).
+uniform float agitation = 0.0;
 
 void fragment() {
 	vec2 cases = UV * taille_carte;
@@ -123,12 +125,13 @@ void fragment() {
 	float eau = smoothstep(0.42, 0.58, v);
 
 	// Deux lectures du bruit qui glissent en sens contraires : des volutes lentes.
-	float a = texture(bruit, cases / 3.0 + vec2(TIME * 0.025, TIME * 0.012)).r;
-	float b = texture(bruit, cases / 4.0 - vec2(TIME * 0.018, -TIME * 0.02) + vec2(0.5)).r;
-	float volute = smoothstep(0.52, 0.85, (a + b) * 0.5 + 0.06 * sin(TIME * 0.5));
+	float vitesse = 1.0 + 2.5 * agitation;
+	float a = texture(bruit, cases / 3.0 + vec2(TIME * 0.025, TIME * 0.012) * vitesse).r;
+	float b = texture(bruit, cases / 4.0 - vec2(TIME * 0.018, -TIME * 0.02) * vitesse + vec2(0.5)).r;
+	float volute = smoothstep(0.52, 0.85, (a + b) * 0.5 + 0.06 * sin(TIME * 0.5 * vitesse));
 	float profondeur = smoothstep(0.65, 1.0, v);
-	vec3 c = mix(couleur_eau.rgb, couleur_profonde.rgb, profondeur * 0.6);
-	c = mix(c, couleur_volute.rgb, volute * 0.3);
+	vec3 c = mix(couleur_eau.rgb, couleur_profonde.rgb, profondeur * 0.6 + 0.25 * agitation);
+	c = mix(c, couleur_volute.rgb, volute * (0.3 + 0.25 * agitation));
 
 	// La frange de brume, sur la terre le long de la berge.
 	float brume = smoothstep(0.20, 0.42, v) * (1.0 - eau) * 0.4;
@@ -150,6 +153,7 @@ static func materiau_du_fleuve(masque: Texture2D, bruit: Texture2D, largeur: int
 	m.set_shader_parameter("couleur_eau", Affichage.COULEUR_FLEUVE)
 	m.set_shader_parameter("couleur_profonde", Affichage.COULEUR_FLEUVE_PROFOND)
 	m.set_shader_parameter("couleur_volute", Affichage.COULEUR_FLEUVE_REFLET)
+	m.set_shader_parameter("agitation", 0.0)
 	return m
 
 
