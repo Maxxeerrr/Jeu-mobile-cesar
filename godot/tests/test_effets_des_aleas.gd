@@ -65,3 +65,57 @@ func test_une_destruction_laisse_une_trace_selon_sa_cause() -> void:
 	ReglesVille.demolir(ville, p.x, p.y)
 	effets.signaler_des_destructions([p], EffetsDeLaCarte.CAUSE_EBOULEMENT)
 	assert_eq(effets.sorte_de_trace(p), EffetsDeLaCarte.TRACE_GRAVATS)
+
+
+# ─── Flamme errante ───
+
+func _un_puits_en_feu() -> Vector2i:
+	var p := _herbe()
+	assert_true(ReglesVille.construire(ville, "puits", p.x, p.y).ok)
+	effets.synchroniser()
+	ReglesCarte.lire_case(ville.carte, p.x, p.y).en_feu = true
+	effets.synchroniser()
+	return p
+
+
+func test_le_feu_grandit_avec_le_mois() -> void:
+	var p := _un_puits_en_feu()
+	var au_debut := effets.intensite_du_feu(p)
+	effets.avancement_du_mois = 0.9
+	assert_gt(effets.intensite_du_feu(p), au_debut)
+	assert_lte(effets.intensite_du_feu(p), 1.0)
+
+
+func test_a_vitesse_double_le_feu_ne_reste_pas_bloque() -> void:
+	var p := _un_puits_en_feu()
+	effets.nouveau_mois()
+	effets.nouveau_mois()
+	effets.synchroniser()
+	assert_almost_eq(effets.intensite_du_feu(p), 1.0, 0.0001)
+
+
+func test_un_feu_charge_d_une_sauvegarde_s_affiche() -> void:
+	var p := _herbe()
+	assert_true(ReglesVille.construire(ville, "puits", p.x, p.y).ok)
+	ReglesCarte.lire_case(ville.carte, p.x, p.y).en_feu = true
+	var neufs := EffetsDeLaCarte.new(ville)
+	add_child_autofree(neufs)
+	neufs.synchroniser()
+	assert_gt(neufs.intensite_du_feu(p), 0.0)
+
+
+func test_le_batiment_noircit() -> void:
+	var p := _un_puits_en_feu()
+	var au_debut := effets.teinte_du_feu(p).get_luminance()
+	effets.nouveau_mois()
+	assert_lt(effets.teinte_du_feu(p).get_luminance(), au_debut - 0.2)
+
+
+func test_un_feu_detruit_s_effondre_et_laisse_une_brulure() -> void:
+	var p := _un_puits_en_feu()
+	ReglesVille.raser(ville, p.x, p.y)
+	effets.signaler_des_destructions([p], EffetsDeLaCarte.CAUSE_FEU)
+	effets.synchroniser()
+	assert_true(effets.est_en_train_de_s_effondrer(p))
+	assert_eq(effets.sorte_de_trace(p), EffetsDeLaCarte.TRACE_BRULURE)
+	assert_eq(effets.intensite_du_feu(p), 0.0)

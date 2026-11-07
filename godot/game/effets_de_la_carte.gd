@@ -27,8 +27,13 @@ var _ville: Ville
 ## Ce qu'on a vu la dernière fois : case → [bâtiment, rang du niveau].
 var _vu: Dictionary = {}
 var _premiere_fois := true
-## Les feux en cours : case → [flammes, fumée].
+## Les feux en cours : case → {emetteurs: [flammes, fumée, cendres], naissance (temps de jeu)}.
 var _feux: Dictionary = {}
+## Les bâtiments qui s'effondrent : case → {image, echelle, debut (secondes réelles), cause}.
+var _effondrements: Dictionary = {}
+## Durée d'un effondrement (secondes réelles) ; un éboulement tremble d'abord TREMBLEMENT secondes.
+const DUREE_DE_L_EFFONDREMENT: float = 0.8
+const TREMBLEMENT: float = 0.5
 ## Le temps de jeu : mois écoulés depuis l'ouverture, et avancement du mois en cours (0..1),
 ## que la scène recopie de son horloge à chaque image (il ne bouge donc pas en pause).
 var mois_ecoules: int = 0
@@ -91,12 +96,51 @@ func dessin_d_avant(p: Vector2i) -> Dictionary:
 	return _dessins.get(p, {})
 
 
-## Des imprévus (ou une révolte) viennent de détruire ces cases.
+## Des imprévus (ou une révolte) viennent de détruire ces cases : le bâtiment (d'après son
+## dernier dessin) s'effondre, une trace reste au sol. Un feu envoie des étincelles vers les
+## voisins qu'il vient d'embraser.
 func signaler_des_destructions(cases: Array[Vector2i], cause: String) -> void:
 	for p in cases:
 		_detruites_par_un_imprevu[p] = true
 		ajouter_une_trace(p, TRACE_BRULURE if cause == CAUSE_FEU else TRACE_GRAVATS)
-		_lancer(_fumee_de_ruine(), _haut_du_batiment(p))
+		if _dessins.has(p):
+			_effondrements[p] = {"image": _dessins[p]["image"], "echelle": _dessins[p]["echelle"],
+					"debut": _maintenant(), "cause": cause}
+		if cause == CAUSE_FEU:
+			_lancer(_braises(), _haut_du_batiment(p))
+			for voisine in [p + Vector2i(1, 0), p + Vector2i(-1, 0), p + Vector2i(0, 1), p + Vector2i(0, -1)]:
+				if ReglesCarte.est_dans_la_carte(_ville.carte, voisine.x, voisine.y) \
+						and ReglesCarte.lire_case(_ville.carte, voisine.x, voisine.y).en_feu:
+					var vers := Affichage.centre_sol(voisine.x, voisine.y) - Affichage.centre_sol(p.x, p.y)
+					_lancer(_etincelles_vers(vers), _haut_du_batiment(p))
+		elif cause == CAUSE_REVOLTE:
+			_lancer(_fumee_de_ruine(), _haut_du_batiment(p))
+
+
+## Les gardiens ont éteint ces feux : une bouffée de brume turquoise.
+func signaler_des_feux_eteints(cases: Array[Vector2i]) -> void:
+	for p in cases:
+		_lancer(_brume_d_extinction(), _haut_du_batiment(p))
+
+
+func est_en_train_de_s_effondrer(p: Vector2i) -> bool:
+	return _effondrements.has(p)
+
+
+## La force d'un feu : 0,25 quand il prend, 1 à la fin du mois que le joueur a pour réagir.
+## 0 s'il n'y a pas de feu.
+func intensite_du_feu(p: Vector2i) -> float:
+	if not _feux.has(p):
+		return 0.0
+	return clampf(0.25 + 0.75 * (temps_de_jeu() - float(_feux[p]["naissance"])), 0.25, 1.0)
+
+
+## La teinte d'un bâtiment en feu : il noircit à mesure que le feu grandit, et vacille.
+func teinte_du_feu(p: Vector2i) -> Color:
+	var vacillement := 0.5 + 0.5 * sin(_maintenant() * 11.0 + p.x * 1.7 + p.y * 2.3)
+	var teinte := Color.WHITE.lerp(Color(0.38, 0.33, 0.45), 0.85 * intensite_du_feu(p))
+	var lueur := 0.92 + 0.08 * vacillement
+	return Color(teinte.r * lueur, teinte.g * lueur, teinte.b * (lueur + 0.04), 1.0)
 
 
 ## Compare la ville à la dernière fois et anime ce qui a changé.
@@ -139,19 +183,24 @@ func synchroniser() -> void:
 	_premiere_fois = false
 	_detruites_par_un_imprevu.clear()
 
-	# Les feux : on allume ceux qui démarrent, on éteint ceux qui sont finis.
+	# Les feux : on allume ceux qui démarrent (même au premier passage : une partie rechargée
+	# peut avoir un feu en cours), on éteint ceux qui sont finis.
 	for p in feux_actuels:
 		if not _feux.has(p):
-			var flammes := _flammes()
+			var haut := _haut_du_batiment(p)
+			var flammes := _flammes_d_ame()
 			var fumee := _fumee()
-			flammes.position = _haut_du_batiment(p) + Vector2(0, Affichage.TAILLE_CASE * 0.25)
-			fumee.position = _haut_du_batiment(p)
+			var cendres := _cendres()
+			flammes.position = haut + Vector2(0, Affichage.TAILLE_CASE * 0.25)
+			fumee.position = haut
+			cendres.position = haut
 			add_child(fumee)
+			add_child(cendres)
 			add_child(flammes)
-			_feux[p] = [flammes, fumee]
+			_feux[p] = {"emetteurs": [flammes, fumee, cendres], "naissance": temps_de_jeu()}
 	for p in _feux.keys():
 		if not feux_actuels.has(p):
-			for emetteur in _feux[p]:
+			for emetteur in _feux[p]["emetteurs"]:
 				_eteindre(emetteur)
 			_feux.erase(p)
 
@@ -202,7 +251,20 @@ func _process(_delta: float) -> void:
 	for p in _poses.keys():
 		if _maintenant() - float(_poses[p]) > DUREE_DE_L_ANNEAU:
 			_poses.erase(p)
-	if not _poses.is_empty() or avait_des_poses:
+	# Les feux grandissent avec le mois (plus de flammes, plus hautes, plus larges).
+	for p in _feux:
+		var i := intensite_du_feu(p)
+		var flammes: CPUParticles2D = _feux[p]["emetteurs"][0]
+		flammes.scale_amount_min = (2.0 + 2.0 * i) * TAILLE_DU_DISQUE
+		flammes.scale_amount_max = (4.0 + 4.0 * i) * TAILLE_DU_DISQUE
+		flammes.initial_velocity_min = 15.0 + 20.0 * i
+		flammes.initial_velocity_max = 25.0 + 30.0 * i
+		flammes.emission_rect_extents = Vector2(6.0 + 6.0 * i, 3.0 + 2.0 * i)
+	var avait_des_effondrements := not _effondrements.is_empty()
+	for p in _effondrements.keys():
+		if _maintenant() - float(_effondrements[p]["debut"]) > _duree_de_l_effondrement(p):
+			_effondrements.erase(p)
+	if not _poses.is_empty() or avait_des_poses or not _feux.is_empty() or avait_des_effondrements:
 		queue_redraw()
 
 
@@ -250,7 +312,79 @@ func dessiner_les_traces(calque: CanvasItem) -> void:
 
 
 func _draw() -> void:
-	_dessiner_les_anneaux(_maintenant())
+	var maintenant := _maintenant()
+	_dessiner_les_anneaux(maintenant)
+	_dessiner_les_effondrements(maintenant)
+	_dessiner_les_reperes_de_feu(maintenant)
+
+
+func _duree_de_l_effondrement(p: Vector2i) -> float:
+	var tremble: bool = _effondrements[p]["cause"] == CAUSE_EBOULEMENT
+	return DUREE_DE_L_EFFONDREMENT + (TREMBLEMENT if tremble else 0.0)
+
+
+## Un bâtiment détruit s'enfonce dans le sol en s'assombrissant (on n'en dessine que la partie
+## encore au-dessus du sol). Un éboulement tremble et se fissure d'abord.
+func _dessiner_les_effondrements(maintenant: float) -> void:
+	for p in _effondrements:
+		var e: Dictionary = _effondrements[p]
+		var texture := Affichage.image(String(e["image"]))
+		if texture == null:
+			continue
+		var age := maintenant - float(e["debut"])
+		var tremble: bool = e["cause"] == CAUSE_EBOULEMENT
+		var debut_de_la_chute := TREMBLEMENT if tremble else 0.0
+		var chute := clampf((age - debut_de_la_chute) / DUREE_DE_L_EFFONDREMENT, 0.0, 1.0)
+		var rect := Affichage.rect_debout(p.x, p.y, float(e["echelle"]))
+		if tremble and age < TREMBLEMENT:
+			rect.position.x += sin(age * 70.0) * 0.9
+		var taille := texture.get_size()
+		var reste := 1.0 - chute
+		var dest := Rect2(rect.position + Vector2(0, rect.size.y * chute), Vector2(rect.size.x, rect.size.y * reste))
+		var source := Rect2(Vector2.ZERO, Vector2(taille.x, taille.y * reste))
+		var sombre := 1.0 - 0.6 * chute
+		var teinte := Color(sombre * 0.75, sombre * 0.68, sombre * 0.85) if e["cause"] == CAUSE_FEU else Color(sombre, sombre, sombre)
+		if reste > 0.01:
+			draw_texture_rect_region(texture, dest, source, teinte)
+		if tremble and age < TREMBLEMENT + 0.3:
+			_dessiner_les_fissures(p, rect, minf(age / TREMBLEMENT, 1.0))
+
+
+## Trois fissures sombres qui s'allongent sur la façade d'un bâtiment qui va s'ébouler.
+func _dessiner_les_fissures(p: Vector2i, rect: Rect2, avancement: float) -> void:
+	for i in 3:
+		var h := absi(hash(Vector3i(p.x, p.y, 70 + i)))
+		var depart := rect.position + Vector2(rect.size.x * (0.3 + (h % 40) / 100.0), rect.size.y * (0.45 + ((h >> 8) % 30) / 100.0))
+		var points := PackedVector2Array([depart])
+		for k in 3:
+			var g := absi(hash(Vector3i(h, k, 3)))
+			points.append(points[k] + Vector2((g % 7 - 3) * 0.6, 2.2) * avancement)
+		draw_polyline(points, Color(0.05, 0.05, 0.06, 0.9), 0.5, true)
+
+
+## Au-dessus de chaque bâtiment en feu, une petite flamme violette qui se voit même dézoomé :
+## sa taille à l'écran reste à peu près la même quel que soit le zoom.
+func _dessiner_les_reperes_de_feu(maintenant: float) -> void:
+	if _feux.is_empty():
+		return
+	var zoom := maxf(get_global_transform().get_scale().x, 0.01)
+	var k := clampf(7.0 / zoom, 2.5, 14.0)
+	var halo := Affichage.disque_flou(32)
+	for p in _feux:
+		var flottement := sin(maintenant * 3.0 + p.x) * k * 0.15
+		var base := _haut_du_batiment(p) - Vector2(0, k * 1.6 + flottement)
+		draw_texture_rect(halo, Rect2(base - Vector2(k, k * 1.2), Vector2(k * 2.0, k * 2.0)), false, Color(Affichage.COULEUR_FLAMME_D_AME_SOMBRE, 0.55))
+		var flamme := PackedVector2Array()
+		for i in 14:
+			var angle := TAU * i / 14.0
+			# Une goutte renversée : ronde en bas, pointue en haut.
+			var r := k * 0.42 * (1.0 - 0.55 * maxf(0.0, -sin(angle)))
+			flamme.append(base + Vector2(cos(angle) * r, sin(angle) * r * 1.2 - maxf(0.0, -sin(angle)) * k * 0.55))
+		draw_colored_polygon(flamme, Affichage.COULEUR_FLAMME_D_AME)
+		var contour := flamme.duplicate()
+		contour.append(flamme[0])
+		draw_polyline(contour, Affichage.COULEUR_FLAMME_D_AME_SOMBRE, maxf(0.3, k * 0.08), true)
+		draw_circle(base + Vector2(0, k * 0.1), k * 0.16, Color(1, 1, 1, 0.9))
 
 
 ## Un anneau de lumière turquoise qui s'élargit sur le sol autour d'un bâtiment qu'on vient de poser.
@@ -311,16 +445,73 @@ func _degrade(couleurs: Array[Color]) -> Gradient:
 	return degrade
 
 
-func _flammes() -> CPUParticles2D:
+## La flamme errante : un feu d'âme, blanc au cœur, violet pâle puis violet sombre (G2).
+func _flammes_d_ame() -> CPUParticles2D:
 	var e := _emetteur(56, 0.9)
-	e.emission_rect_extents = Vector2(11, 5)
+	e.emission_rect_extents = Vector2(8, 4)
 	e.spread = 12.0
 	e.gravity = Vector2(0, -60)
-	e.initial_velocity_min = 25.0
-	e.initial_velocity_max = 45.0
-	e.scale_amount_min = 3.0 * TAILLE_DU_DISQUE
-	e.scale_amount_max = 6.0 * TAILLE_DU_DISQUE
-	e.color_ramp = _degrade([Color(1, 0.95, 0.55), Color(1, 0.6, 0.12), Color(0.85, 0.2, 0.05, 0.8), Color(0.3, 0.05, 0.0, 0.0)])
+	e.initial_velocity_min = 20.0
+	e.initial_velocity_max = 35.0
+	e.scale_amount_min = 2.5 * TAILLE_DU_DISQUE
+	e.scale_amount_max = 5.0 * TAILLE_DU_DISQUE
+	e.color_ramp = _degrade([Color(1, 1, 1), Affichage.COULEUR_FLAMME_D_AME, Color(Affichage.COULEUR_FLAMME_D_AME_SOMBRE, 0.8),
+			Color(0.15, 0.05, 0.25, 0.0)])
+	e.material = Affichage.materiau_additif()
+	return e
+
+
+## Des flocons de cendre grise qui retombent autour d'un bâtiment en feu.
+func _cendres() -> CPUParticles2D:
+	var e := _emetteur(10, 2.6)
+	e.emission_rect_extents = Vector2(14, 6)
+	e.direction = Vector2(0, 1)
+	e.spread = 30.0
+	e.gravity = Vector2(2, 6)
+	e.initial_velocity_min = 2.0
+	e.initial_velocity_max = 6.0
+	e.scale_amount_min = 0.8 * TAILLE_DU_DISQUE
+	e.scale_amount_max = 1.5 * TAILLE_DU_DISQUE
+	e.color_ramp = _degrade([Color(Affichage.COULEUR_CENDRE, 0.0), Color(Affichage.COULEUR_CENDRE, 0.85), Color(Affichage.COULEUR_CENDRE, 0.0)])
+	return e
+
+
+## Les braises violettes d'un bâtiment qui s'effondre dans les flammes.
+func _braises() -> CPUParticles2D:
+	var e := _etincelles()
+	e.amount = 14
+	e.lifetime = 1.0
+	e.emission_rect_extents = Vector2(10, 6)
+	e.color_ramp = _degrade([Color(1, 1, 1), Affichage.COULEUR_FLAMME_D_AME, Color(Affichage.COULEUR_FLAMME_D_AME_SOMBRE, 0.0)])
+	return e
+
+
+## Des étincelles qui sautent en arc vers une case voisine (celle qui prend feu à son tour).
+func _etincelles_vers(vers: Vector2) -> CPUParticles2D:
+	var e := _braises()
+	e.amount = 10
+	e.direction = (vers.normalized() + Vector2(0, -0.8)).normalized()
+	e.spread = 12.0
+	e.gravity = Vector2(0, 45)
+	e.initial_velocity_min = vers.length() * 1.0
+	e.initial_velocity_max = vers.length() * 1.4
+	e.emission_rect_extents = Vector2(2, 2)
+	return e
+
+
+## La brume turquoise qui éteint un feu (les gardiens sont arrivés à temps).
+func _brume_d_extinction() -> CPUParticles2D:
+	var e := _emetteur(18, 1.4)
+	e.one_shot = true
+	e.explosiveness = 0.85
+	e.emission_rect_extents = Vector2(10, 6)
+	e.spread = 180.0
+	e.gravity = Vector2(0, -8)
+	e.initial_velocity_min = 6.0
+	e.initial_velocity_max = 14.0
+	e.scale_amount_min = 4.0 * TAILLE_DU_DISQUE
+	e.scale_amount_max = 8.0 * TAILLE_DU_DISQUE
+	e.color_ramp = _degrade([Color(0.55, 1.0, 0.92, 0.8), Color(0.45, 0.95, 0.88, 0.5), Color(0.4, 0.9, 0.85, 0.0)])
 	e.material = Affichage.materiau_additif()
 	return e
 
@@ -336,7 +527,8 @@ func _fumee() -> CPUParticles2D:
 	e.scale_amount_max = 8.0 * TAILLE_DU_DISQUE
 	e.initial_velocity_min = 15.0
 	e.initial_velocity_max = 25.0
-	e.color_ramp = _degrade([Color(0.12, 0.16, 0.17, 0.35), Color(0.2, 0.25, 0.26, 0.75), Color(0.4, 0.46, 0.46, 0.0)])
+	# Une fumée de cendres grises (G2), plus de fumée bleutée.
+	e.color_ramp = _degrade([Color(0.16, 0.16, 0.18, 0.35), Color(0.3, 0.3, 0.32, 0.75), Color(Affichage.COULEUR_CENDRE, 0.0)])
 	return e
 
 

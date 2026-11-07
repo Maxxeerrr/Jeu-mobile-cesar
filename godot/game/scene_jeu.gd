@@ -817,6 +817,7 @@ func passer_un_mois() -> void:
 			cases.append(Vector2i(perdu["x"], perdu["y"]))
 		dessin.effets.signaler_des_destructions(cases, cause[1])
 		detruites.append_array(cases)
+	dessin.effets.signaler_des_feux_eteints(imprevus["feux_eteints"])
 
 	var a_montrer: Array[Vector2i] = detruites.duplicate()
 	a_montrer.append_array(imprevus["feux_eteints"])

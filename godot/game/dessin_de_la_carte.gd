@@ -706,7 +706,6 @@ func _dessiner_l_eau(calque: Node2D) -> void:
 func _dessiner_les_batiments(calque: Node2D) -> void:
 	var police := ThemeDB.fallback_font
 	var t := Affichage.TAILLE_CASE
-	var maintenant := Time.get_ticks_msec() / 1000.0
 
 	# Du fond de la carte vers l'avant, diagonale par diagonale : ceux de
 	# devant cachent le pied de ceux de derrière.
@@ -739,14 +738,13 @@ func _dessiner_les_batiments(calque: Node2D) -> void:
 			calque.draw_circle(Vector2.ZERO, t * 0.42 * taille, Color(0, 0, 0, 0.28))
 			calque.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
-		# Un bâtiment à l'arrêt, faute de travailleurs, est grisé ; un
-		# bâtiment en feu vacille, teinté d'orange.
+		# Un bâtiment à l'arrêt, faute de travailleurs, est grisé ; un bâtiment en feu noircit
+		# à mesure que la flamme errante grandit, et vacille (G2).
 		var teinte := Color(1, 1, 1, effets.opacite_de_pose(p))
 		if c.est_a_l_arret():
 			teinte = Color(0.5, 0.5, 0.52, teinte.a)
 		if c.en_feu:
-			var vacillement := 0.5 + 0.5 * sin(maintenant * 13.0 + x * 1.7 + y * 2.3)
-			teinte = Color(1.0, 0.62 + 0.18 * vacillement, 0.45 + 0.1 * vacillement, teinte.a)
+			teinte = Color(effets.teinte_du_feu(p), teinte.a)
 
 		if _images.has(nom_image):
 			calque.draw_texture_rect(_images[nom_image], rect, false, teinte)
