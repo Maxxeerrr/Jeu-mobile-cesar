@@ -35,9 +35,9 @@ HAUTEUR_MAXI = 0.95
 # Marge gardée autour de la partie visible (liseré presque transparent), en pixels de 1024.
 MARGE = 6
 
-# Les variantes des habitations (même niveau, autre dessin) : `<id>_2`, `<id>_3`.
+# Les variantes des habitations et des services les plus répétés (autre dessin, même rôle) : `<id>_2`, `<id>_3`.
 # Doit rester égal à Affichage.VARIANTES (un test le vérifie).
-VARIANTES = {"tente": 2, "maison": 2, "villa": 3, "domus": 2, "palais": 2}
+VARIANTES = {"tente": 2, "maison": 2, "villa": 3, "domus": 2, "palais": 2, "puits": 2, "marche": 2, "ferme": 2, "grenier": 2, "vigiles": 2}
 
 IDENTIFIANTS = [
     "tente", "maison", "villa", "domus", "palais", "ferme", "grenier", "marche", "puits",

@@ -19,12 +19,14 @@ func test_chaque_variante_annoncee_existe_et_est_une_vraie_image() -> void:
 		var utilise := image.get_used_rect()
 		assert_almost_eq(float(utilise.size.x) / taille.x, Affichage.LARGEUR_BATIMENT_DANS_L_IMAGE, 0.04, "%s : largeur normalisée" % nom)
 		assert_gte(utilise.end.y, int(taille.y) - 1, "%s : le pied touche le bas" % nom)
-	assert_eq(total, 6, "6 variantes cette nuit")
+	assert_eq(total, 11, "11 variantes cette nuit")
 
 
-func test_les_variantes_ne_concernent_que_des_habitations() -> void:
+func test_les_variantes_ne_concernent_que_des_habitations_ou_des_batiments_connus() -> void:
 	for nom in Affichage.VARIANTES:
-		assert_true(DonneesMaisons.HABITANTS_PAR_NIVEAU.has(nom), "%s n'est pas un niveau d'habitation" % nom)
+		var connu: bool = DonneesMaisons.HABITANTS_PAR_NIVEAU.has(nom) or DonneesBatiments.BATIMENTS.has(nom)
+		assert_true(connu, "%s n'est ni un niveau d'habitation ni un bâtiment" % nom)
+		assert_gte(int(Affichage.VARIANTES[nom]), 2, "%s : au moins 2 dessins" % nom)
 
 
 func test_le_choix_est_stable_pour_une_case() -> void:
