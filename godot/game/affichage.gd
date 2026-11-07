@@ -218,9 +218,27 @@ static func rect_sol(x: int, y: int) -> Rect2:
 
 ## Le rectangle d'un bâtiment debout sur la case (x, y) : un carré de COTE_DU_SPRITE
 ## dont le bas (le pied du bâtiment) est posé sur la pointe du bas de son losange.
-static func rect_debout(x: int, y: int) -> Rect2:
+## Avec une échelle plus petite que 1 (maison pauvre), le carré rétrécit et son pied
+## rentre vers le milieu de la case : il reste du sol tout autour.
+static func rect_debout(x: int, y: int, echelle: float = 1.0) -> Rect2:
 	var c := centre_sol(x, y)
-	return Rect2(c.x - COTE_DU_SPRITE / 2.0, c.y + HAUTEUR_CASE / 2.0 - COTE_DU_SPRITE, COTE_DU_SPRITE, COTE_DU_SPRITE)
+	var cote := COTE_DU_SPRITE * echelle
+	var pied := c.y + HAUTEUR_CASE / 2.0 * echelle
+	return Rect2(c.x - cote / 2.0, pied - cote, cote, cote)
+
+
+## G1 « moins de cubes » : la taille du dessin d'une maison suit son niveau (présentation,
+## pas une règle). Un quartier pauvre est aéré, un quartier riche dense. Absent = 1,0.
+const ECHELLE_DU_DESSIN: Dictionary = {"tente": 0.60, "maison": 0.72, "villa": 0.84, "domus": 0.95, "palais": 1.0}
+
+
+static func echelle_du_dessin(nom: String) -> float:
+	return float(ECHELLE_DU_DESSIN.get(nom, 1.0))
+
+
+## L'échelle du dessin d'une case : le niveau de sa maison, sinon son bâtiment.
+static func echelle_de_la_case(c: Case) -> float:
+	return echelle_du_dessin(c.maison.niveau if c.maison != null else c.batiment)
 
 
 ## La case dont le losange contient ce point du monde (elle peut être hors de

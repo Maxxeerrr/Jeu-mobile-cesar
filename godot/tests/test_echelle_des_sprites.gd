@@ -39,3 +39,58 @@ func test_les_couleurs_du_sol_sont_des_aplats_opaques() -> void:
 	# Le contour est sombre, le chemin d'ombre est clair (os pâle) : on les distingue.
 	assert_lt(Affichage.COULEUR_CONTOUR_SOL.get_luminance(), 0.1)
 	assert_gt(Affichage.COULEUR_CHEMIN.get_luminance(), 0.6)
+
+
+# ─── G1 : la taille du dessin suit le niveau de la maison ───
+
+func test_les_maisons_pauvres_sont_plus_petites_que_les_riches() -> void:
+	var tailles: Array = []
+	for n in ["tente", "maison", "villa", "domus", "palais"]:
+		tailles.append(Affichage.echelle_du_dessin(n))
+	assert_eq(tailles, [0.60, 0.72, 0.84, 0.95, 1.0])
+
+
+func test_un_service_garde_sa_taille() -> void:
+	assert_eq(Affichage.echelle_du_dessin("puits"), 1.0)
+
+
+func test_a_l_echelle_1_le_rect_est_celui_d_avant() -> void:
+	assert_eq(Affichage.rect_debout(3, 4, 1.0), Affichage.rect_debout(3, 4))
+	var c := Affichage.centre_sol(3, 4)
+	assert_almost_eq(Affichage.rect_debout(3, 4).end.y, c.y + Affichage.HAUTEUR_CASE / 2.0, 0.001)
+
+
+func test_une_petite_maison_est_centree_et_son_pied_rentre_dans_la_case() -> void:
+	var r := Affichage.rect_debout(3, 4, 0.6)
+	var c := Affichage.centre_sol(3, 4)
+	assert_almost_eq(r.get_center().x, c.x, 0.001)
+	assert_almost_eq(r.size.x, Affichage.COTE_DU_SPRITE * 0.6, 0.001)
+	assert_almost_eq(r.end.y, c.y + Affichage.HAUTEUR_CASE * 0.3, 0.001)
+
+
+func _case_d_habitation(ville: Ville) -> Vector2i:
+	ville.tresor = 100000
+	var p := AidesDeTest.premiere_case(ville.carte, "herbe")
+	assert_true(ReglesVille.construire(ville, "parcelle", p.x, p.y).ok)
+	return p
+
+
+func test_l_echelle_d_une_case_suit_le_niveau_de_sa_maison() -> void:
+	var ville := ReglesVille.creer_ville()
+	var p := _case_d_habitation(ville)
+	var c := ReglesCarte.lire_case(ville.carte, p.x, p.y)
+	c.maison.niveau = "tente"
+	assert_eq(Affichage.echelle_de_la_case(c), 0.60)
+
+
+func test_les_flammes_d_une_petite_maison_partent_de_son_toit() -> void:
+	# Le haut d'un abri de brume est plus bas que celui d'un palais sur la même case.
+	var ville := ReglesVille.creer_ville()
+	var p := _case_d_habitation(ville)
+	var effets := EffetsDeLaCarte.new(ville)
+	add_child_autofree(effets)
+	var c := ReglesCarte.lire_case(ville.carte, p.x, p.y)
+	c.maison.niveau = "tente"
+	var haut_tente: float = effets._haut_du_batiment(p).y
+	c.maison.niveau = "palais"
+	assert_lt(effets._haut_du_batiment(p).y, haut_tente)

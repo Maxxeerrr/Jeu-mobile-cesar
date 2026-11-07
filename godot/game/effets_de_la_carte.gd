@@ -199,8 +199,8 @@ func _dessiner_les_anneaux(maintenant: float) -> void:
 
 ## Le haut d'un bâtiment debout sur la case.
 func _haut_du_batiment(p: Vector2i) -> Vector2:
-	var rect := Affichage.rect_debout(p.x, p.y)
 	var c := ReglesCarte.lire_case(_ville.carte, p.x, p.y)
+	var rect := Affichage.rect_debout(p.x, p.y, Affichage.echelle_de_la_case(c))
 	var nom := ""
 	if c.maison != null:
 		nom = c.maison.niveau

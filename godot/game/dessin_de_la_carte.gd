@@ -669,19 +669,21 @@ func _dessiner_les_batiments(calque: Node2D) -> void:
 		if nom_image in Affichage.POSES_A_PLAT:
 			continue
 
-		var rect := Affichage.rect_debout(x, y)
+		# La taille du dessin suit le niveau d'une maison (G1).
+		var taille := Affichage.echelle_de_la_case(c)
+		var rect := Affichage.rect_debout(x, y, taille)
 
-		# Un rebond quand l'habitation vient de monter de niveau.
+		# Un rebond quand l'habitation vient de monter de niveau : le pied reste en place.
 		var echelle := effets.echelle_de_rebond(p)
 		if echelle != 1.0:
-			var cote := Affichage.COTE_DU_SPRITE
+			var cote := rect.size.x
 			var base := Vector2(rect.get_center().x, rect.end.y)
 			rect = Rect2(base - Vector2(cote * echelle / 2.0, cote * echelle), Vector2(cote, cote) * echelle)
 
 		# L'ombre au sol, sous le bâtiment (pas dans l'eau d'une crue).
 		if c.mois_d_inondation == 0:
 			calque.draw_set_transform(Affichage.centre_sol(x, y), 0.0, Vector2(1.0, 0.5))
-			calque.draw_circle(Vector2.ZERO, t * 0.42, Color(0, 0, 0, 0.28))
+			calque.draw_circle(Vector2.ZERO, t * 0.42 * taille, Color(0, 0, 0, 0.28))
 			calque.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 		# Un bâtiment à l'arrêt, faute de travailleurs, est grisé ; un
