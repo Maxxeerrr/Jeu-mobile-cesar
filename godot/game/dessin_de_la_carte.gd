@@ -154,6 +154,8 @@ func _init(ville: Ville) -> void:
 	_terrain = _calque(_dessiner_le_terrain, _vue_du_sol)
 	_terrain.material = ShaderDuSol.materiau(_texture_du_masque, _bruit, ville.carte.largeur, ville.carte.hauteur)
 	_sol = _calque(_dessiner_le_sol, _vue_du_sol)
+	# G4 : le fleuve tombe en cascade dans le vide là où il touche un bord du bas.
+	add_child(Cascade.new(ville.carte))
 	_eau = _calque(_dessiner_l_eau)
 	_eau.material = ShaderDuSol.materiau_du_fleuve(_texture_du_masque, _bruit, ville.carte.largeur, ville.carte.hauteur)
 	# De temps en temps, une âme perdue remonte du fleuve.

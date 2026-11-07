@@ -24,6 +24,8 @@ var aide: Aide
 var fin_de_partie: FinDePartie
 var tutoriel: Tutoriel
 var vignette: Vignette
+## G4 : le néant autour de l'île (fond fixe, derrière la carte).
+var horizon: Horizon
 var jauges: JaugesDeDanger
 var sons: Sons
 var ecran_titre: EcranTitre
@@ -87,6 +89,8 @@ func _ready() -> void:
 	# Première photo de la ville : les animations partent de là.
 	dessin.rafraichir()
 
+	horizon = Horizon.new()
+	add_child(horizon)
 	var interface := CanvasLayer.new()
 	add_child(interface)
 
@@ -259,7 +263,9 @@ func _process(delta: float) -> void:
 	# pas en pause.
 	if dessin != null and _horloge != null and _horloge.wait_time > 0.0:
 		dessin.effets.avancement_du_mois = 1.0 - _horloge.time_left / _horloge.wait_time
-		dessin.appliquer_la_lumiere(LumiereDuRoyaume.mois_continu(ville.date.mois, dessin.effets.avancement_du_mois))
+		var mois_de_l_annee := LumiereDuRoyaume.mois_continu(ville.date.mois, dessin.effets.avancement_du_mois)
+		dessin.appliquer_la_lumiere(mois_de_l_annee)
+		horizon.appliquer_la_lumiere(mois_de_l_annee)
 	if commandes == null or _un_ecran_couvre_le_jeu():
 		return
 	# Ctrl+Z est un raccourci : la touche Z ne doit pas en plus bouger la carte.
@@ -854,6 +860,7 @@ func ranger() -> void:
 	var ecran := get_viewport().get_visible_rect().size
 
 	vignette.placer(ecran)
+	horizon.placer(ecran)
 	barre_haut.placer(ecran.x)
 	fiche.placer(barre_haut.hauteur())
 	jauges.placer(ecran.x, barre_haut.hauteur())
