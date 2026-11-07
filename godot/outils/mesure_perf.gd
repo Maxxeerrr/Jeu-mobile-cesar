@@ -47,6 +47,8 @@ func _remplir_la_carte() -> void:
 				# début de partie quand on trace les lots avant les chemins.
 				if ReglesVille.construire(ville, "parcelle", x, y).ok and not OS.get_cmdline_user_args().has("parcelles"):
 					ReglesCarte.lire_case(ville.carte, x, y).maison.niveau = niveaux[(x * 7 + y * 3) % niveaux.size()]
+	# « -- gatees » : une année d'offrandes gâtées (chaque jardin lâche des spores, G2).
+	ville.mauvaise_recolte = OS.get_cmdline_user_args().has("gatees")
 	_scene.dessin.rafraichir()
 	_scene.rafraichir_l_interface()
 	print("Cases bâties : ", ville.carte.cases.filter(func(c: Case) -> bool: return c.batiment != Case.AUCUN_BATIMENT).size(), " ; âmes errantes : ", _scene.dessin.ames.nombre_d_ames())
@@ -94,7 +96,7 @@ func _couper_les_couches_demandees() -> void:
 func _demarrer() -> void:
 	_couper_les_couches_demandees()
 	var dessin: Node = _scene.dessin
-	for nom in ["_sol", "_eau", "_contours", "_lueurs", "_batiments", "_marques", "_ecume", "_inondation"]:
+	for nom in ["_sol", "_eau", "_contours", "_lueurs", "_batiments", "_marques", "_ecume", "_traces"]:
 		_redessins[nom] = 0
 		var calque: Node2D = dessin.get(nom)
 		calque.draw.connect(func() -> void: _redessins[nom] += 1)

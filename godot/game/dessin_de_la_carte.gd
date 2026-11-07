@@ -786,6 +786,12 @@ func _dessiner_l_ecume(calque: Node2D) -> void:
 				continue
 			var taille := Affichage.echelle_de_la_case(c)
 			var milieu := Affichage.centre_sol(x, y) + Vector2(0, Affichage.HAUTEUR_CASE * 0.15 * taille)
+			# Une nappe d'eau laiteuse recouvre le pied du jardin (son champ occupe toute la case :
+			# l'eau du fleuve, dessinée dessous, ne se verrait pas).
+			var nappe := Affichage.tache_d_ancrage(milieu, Affichage.TAILLE_CASE * 0.5 * taille, absi(hash(Vector2i(x, y))))
+			calque.draw_colored_polygon(nappe, Color(Affichage.COULEUR_FLEUVE, 0.82))
+			var reflet := Affichage.tache_d_ancrage(milieu - Vector2(1.5, 0.8), Affichage.TAILLE_CASE * 0.22 * taille, absi(hash(Vector2i(y, x))))
+			calque.draw_colored_polygon(reflet, Color(Affichage.COULEUR_FLEUVE_REFLET, 0.35 + 0.15 * sin(temps * 1.3 + x)))
 			for vague in 2:
 				var avancement := fposmod(temps / 2.4 + vague * 0.5 + x * 0.13, 1.0)
 				calque.draw_set_transform(milieu, 0.0, Vector2(1.0, 0.5))

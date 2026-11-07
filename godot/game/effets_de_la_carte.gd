@@ -412,10 +412,10 @@ func _dessiner_l_oubli(maintenant: float) -> void:
 		var rayon := Affichage.TAILLE_CASE * (0.6 + 2.0 * t)
 		var force := sin(PI * t)
 		var centre: Vector2 = b["centre"]
-		draw_texture_rect(halo, Rect2(centre - Vector2(rayon, rayon * 0.5), Vector2(rayon * 2.0, rayon)), false,
-				Color(Affichage.COULEUR_BRUME_D_OUBLI, 0.55 * force))
+		draw_texture_rect(halo, Rect2(centre - Vector2(rayon, rayon * 0.6), Vector2(rayon * 2.0, rayon * 1.2)), false,
+				Color(Affichage.COULEUR_BRUME_D_OUBLI, 0.85 * force))
 		draw_set_transform(centre, 0.0, Vector2(1.0, 0.5))
-		draw_arc(Vector2.ZERO, rayon * 0.9, 0.0, TAU, 40, Color(Affichage.COULEUR_BRUME_D_OUBLI, 0.6 * force), 1.4, true)
+		draw_arc(Vector2.ZERO, rayon * 0.9, 0.0, TAU, 40, Color(Affichage.COULEUR_BRUME_D_OUBLI, 0.8 * force), 2.6, true)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -469,7 +469,7 @@ func _dessiner_les_reperes_de_feu(maintenant: float) -> void:
 	if _feux.is_empty():
 		return
 	var zoom := maxf(get_global_transform().get_scale().x, 0.01)
-	var k := clampf(7.0 / zoom, 2.5, 14.0)
+	var k := clampf(11.0 / zoom, 4.0, 18.0)
 	var halo := Affichage.disque_flou(32)
 	for p in _feux:
 		var flottement := sin(maintenant * 3.0 + p.x) * k * 0.15
@@ -556,9 +556,10 @@ func _flammes_d_ame() -> CPUParticles2D:
 	e.initial_velocity_max = 35.0
 	e.scale_amount_min = 2.5 * TAILLE_DU_DISQUE
 	e.scale_amount_max = 5.0 * TAILLE_DU_DISQUE
-	e.color_ramp = _degrade([Color(1, 1, 1), Affichage.COULEUR_FLAMME_D_AME, Color(Affichage.COULEUR_FLAMME_D_AME_SOMBRE, 0.8),
-			Color(0.15, 0.05, 0.25, 0.0)])
-	e.material = Affichage.materiau_additif()
+	# Mélange normal, pas additif : sur une façade claire, des flammes additives saturaient en
+	# blanc et on perdait le violet.
+	e.color_ramp = _degrade([Color(0.93, 0.88, 1.0, 0.95), Color(Affichage.COULEUR_FLAMME_D_AME, 0.9),
+			Color(Affichage.COULEUR_FLAMME_D_AME_SOMBRE, 0.75), Color(0.25, 0.12, 0.45, 0.0)])
 	return e
 
 

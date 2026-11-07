@@ -113,3 +113,24 @@ Conception : `docs/superpowers/specs/2026-11-07-moins-de-cubes-design.md`.
   ancrent chaque bâtiment (cuits avec le sol).
 - **Quadrillage** : seulement pendant la pose, autour du curseur (4 cases), qui s'estompe.
 - **Âmes errantes** : une petite traînée de fantôme derrière chacune.
+
+## 12. G2 « aléas » (2026-11-07)
+
+Les cinq imprévus ont leur mise en scène ; aucune règle ne change (`REGLES.md` §11).
+Conception : `docs/superpowers/specs/2026-11-07-g2-aleas-design.md`. Captures : `docs/apercu/g2/`.
+
+- **Flamme errante** : feu d'âme violet (`COULEUR_FLAMME_D_AME` c9b3ff → 7b52d6), en mélange
+  normal (pas additif : il saturait en blanc). Il grandit pendant le mois de jeu et le bâtiment
+  noircit ; une petite flamme-repère flotte au-dessus (taille fixe à l'écran). Fumée de cendres
+  grises, flocons qui retombent. Éteint : brume turquoise. Détruit : le bâtiment s'enfonce, laisse
+  une brûlure (braises violettes) ; étincelles vers le voisin qui prend feu.
+- **Éboulement** : tremblement 0,5 s et fissures, chute 0,8 s, nuage de poussière, gravats.
+- **Débordement** : nappe d'eau laiteuse sur le pied du jardin (dessin enfoncé), ronds dans
+  l'eau, fleuve agité (uniforme `agitation`), âmes perdues 2× plus fréquentes ; terre mouillée
+  quand l'eau se retire.
+- **Offrandes gâtées** : jardins pâlis et brunis, bouffées de spores grises (4 particules).
+- **Contagion d'oubli** : brume grise qui s'étend, maisons qui pâlissent et s'effacent, volutes
+  d'âmes qui montent.
+- **Cases touchées** : halo au sol qui pulse (couleur d'alerte), plus de losange jaune.
+- Les traces au sol (brûlure, gravats, terre mouillée) s'effacent en **1 mois de jeu** : elles
+  ne bougent pas pendant la pause.
