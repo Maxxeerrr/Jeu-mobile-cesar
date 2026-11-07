@@ -122,8 +122,12 @@ const COULEUR_APERCU_REFUSE := Color("d9534f")
 ## (rendu mesuré sur captures, voir STYLE.md §4).
 const COULEUR_TERRE_DES_MORTS := Color("5e6659")
 const COULEUR_TERRE_MOTIF := Color("4d5548")
-const COULEUR_FLEUVE := Color("1f4a52")
-const COULEUR_FLEUVE_REFLET := Color("3fcfc0")
+## G1 : le fleuve d'Oubli est fait d'âmes perdues : une eau laiteuse gris-turquoise pâle,
+## désaturée, un peu plus sombre que les âmes errantes pour qu'elles se détachent dessus.
+const COULEUR_FLEUVE := Color("7a9995")
+const COULEUR_FLEUVE_PROFOND := Color("5a7774")
+## Les volutes à la surface et la frange de brume le long de la berge.
+const COULEUR_FLEUVE_REFLET := Color("cfe9e4")
 const COULEUR_ROCHER := Color("8d9190")
 const COULEUR_ROCHER_OMBRE := Color("5b5f5f")
 ## G1 « moins de cubes » : le chemin d'ombre est un sable des âmes, sombre et granuleux ;

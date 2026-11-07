@@ -68,6 +68,8 @@ var _ecume: Node2D
 var effets: EffetsDeLaCarte
 ## Les âmes qui flânent sur les chemins (décor).
 var ames: AmesErrantes
+## Les âmes perdues qui remontent du fleuve (décor, G1).
+var ames_du_fleuve: AmesDuFleuve
 var _marques: Node2D
 
 ## Une ferme est-elle inondée en ce moment ? (pour animer l'écume)
@@ -168,7 +170,10 @@ func _init(ville: Ville) -> void:
 	_terrain.material = ShaderDuSol.materiau(_texture_du_masque, _bruit, ville.carte.largeur, ville.carte.hauteur)
 	_sol = _calque(_dessiner_le_sol, _vue_du_sol)
 	_eau = _calque(_dessiner_l_eau)
-	_eau.material = _materiau_eau(shader, 1.0)
+	_eau.material = ShaderDuSol.materiau_du_fleuve(_texture_du_masque, _bruit, ville.carte.largeur, ville.carte.hauteur)
+	# De temps en temps, une âme perdue remonte du fleuve.
+	ames_du_fleuve = AmesDuFleuve.new(ville)
+	add_child(ames_du_fleuve)
 	_vue_des_contours = _creer_une_vue_cuite()
 	_contours = _calque(_dessiner_les_contours, _vue_des_contours)
 	# La brume dérive sur le sol, et chaque bâtiment éclaire la terre autour de lui.
@@ -366,6 +371,7 @@ func rafraichir() -> void:
 	_recuire_si_besoin()
 	effets.synchroniser()
 	ames.rafraichir()
+	ames_du_fleuve.rafraichir()
 	for calque in [_eau, _lueurs, _batiments, _inondation, _ecume, _marques]:
 		(calque as Node2D).queue_redraw()
 
@@ -603,14 +609,16 @@ func _aretes_du_contour() -> PackedVector2Array:
 	var aretes := PackedVector2Array()
 	var largeur := _ville.carte.largeur
 	var hauteur := _ville.carte.hauteur
+	# Coins d'un losange : haut, droite, bas, gauche. La rangée y = 0 forme le bord en haut à
+	# droite de la carte, la colonne x = 0 le bord en haut à gauche, etc.
 	for x in largeur:
-		var haut := Affichage.losange(x, 0)
-		var bas := Affichage.losange(x, hauteur - 1)
-		aretes.append_array([haut[3], haut[0], bas[1], bas[2]])
+		var premiere := Affichage.losange(x, 0)
+		var derniere := Affichage.losange(x, hauteur - 1)
+		aretes.append_array([premiere[0], premiere[1], derniere[2], derniere[3]])
 	for y in hauteur:
-		var gauche := Affichage.losange(0, y)
-		var droite := Affichage.losange(largeur - 1, y)
-		aretes.append_array([gauche[2], gauche[3], droite[0], droite[1]])
+		var premiere := Affichage.losange(0, y)
+		var derniere := Affichage.losange(largeur - 1, y)
+		aretes.append_array([premiere[3], premiere[0], derniere[1], derniere[2]])
 	return aretes
 
 
@@ -618,8 +626,8 @@ func _dessiner_les_contours(calque: Node2D) -> void:
 	calque.draw_multiline(_aretes_du_contour(), Affichage.COULEUR_CONTOUR_SOL, Affichage.EPAISSEUR_CONTOUR_SOL, true)
 
 
-## L'eau du fleuve d'Oubli : un aplat bleu-vert sombre avec des reflets turquoise,
-## qui se raccorde sur ses bords (l'ondulation de l'eau l'anime).
+## L'eau d'un débordement (le bloc d'eau sur une ferme) : un aplat laiteux avec des reflets
+## pâles, qui se raccorde sur ses bords (l'ondulation de l'eau l'anime).
 func _texture_du_fleuve() -> Texture2D:
 	var cote := 64
 	var image := Image.create(cote, cote, false, Image.FORMAT_RGBA8)
@@ -636,17 +644,16 @@ func _texture_du_fleuve() -> Texture2D:
 	return ImageTexture.create_from_image(image)
 
 
+## Le fleuve d'Oubli entier en un seul polygone : son shader lit le masque (les cases d'eau,
+## et celles d'une ferme inondée, qui se raccordent au fleuve) et arrondit la berge.
 func _dessiner_l_eau(calque: Node2D) -> void:
 	_il_y_a_une_crue = false
-	for y in _ville.carte.hauteur:
-		for x in _ville.carte.largeur:
-			var c := ReglesCarte.lire_case(_ville.carte, x, y)
-			# Une ferme inondée a les pieds dans l'eau : sa case devient de l'eau,
-			# qui se raccorde à la rivière.
-			if c.mois_d_inondation > 0:
-				_il_y_a_une_crue = true
-			if c.terrain == DonneesCarte.TERRAIN_EAU or c.mois_d_inondation > 0:
-				_image_au_sol(calque, _images["eau"], x, y)
+	for c in _ville.carte.cases:
+		if c.mois_d_inondation > 0:
+			_il_y_a_une_crue = true
+			break
+	var coins := ShaderDuSol.losange_de_la_carte(_ville.carte.largeur, _ville.carte.hauteur)
+	calque.draw_colored_polygon(coins, Color.WHITE, PackedVector2Array(UV_DU_LOSANGE), _blanc)
 
 
 func _dessiner_les_batiments(calque: Node2D) -> void:

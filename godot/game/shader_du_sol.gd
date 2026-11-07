@@ -50,15 +50,60 @@ void fragment() {
 }
 """
 
-static var _shader: Shader
+## Le fleuve d'Oubli (animé, pas cuit) : une eau laiteuse lue dans le canal vert du masque,
+## une berge arrondie qui ondule doucement, des volutes lentes et une frange de brume côté terre.
+const CODE_DU_FLEUVE := """
+shader_type canvas_item;
+uniform sampler2D masque : filter_linear, repeat_disable;
+uniform sampler2D bruit : filter_linear, repeat_enable;
+uniform vec2 taille_carte = vec2(32.0, 32.0);
+uniform vec4 couleur_eau : source_color;
+uniform vec4 couleur_profonde : source_color;
+uniform vec4 couleur_volute : source_color;
+
+void fragment() {
+	vec2 cases = UV * taille_carte;
+	float m = texture(masque, UV).g;
+	float n = texture(bruit, cases / 5.0 + vec2(TIME * 0.006, 0.0)).r - 0.5;
+	float v = m + n * 0.3;
+	float eau = smoothstep(0.42, 0.58, v);
+
+	// Deux lectures du bruit qui glissent en sens contraires : des volutes lentes.
+	float a = texture(bruit, cases / 3.0 + vec2(TIME * 0.025, TIME * 0.012)).r;
+	float b = texture(bruit, cases / 4.0 - vec2(TIME * 0.018, -TIME * 0.02) + vec2(0.5)).r;
+	float volute = smoothstep(0.52, 0.85, (a + b) * 0.5 + 0.06 * sin(TIME * 0.5));
+	float profondeur = smoothstep(0.65, 1.0, v);
+	vec3 c = mix(couleur_eau.rgb, couleur_profonde.rgb, profondeur * 0.6);
+	c = mix(c, couleur_volute.rgb, volute * 0.3);
+
+	// La frange de brume, sur la terre le long de la berge.
+	float brume = smoothstep(0.20, 0.42, v) * (1.0 - eau) * 0.4;
+	float alpha = eau + (1.0 - eau) * brume;
+	vec3 rgb = (c * eau + couleur_volute.rgb * (1.0 - eau) * brume) / max(alpha, 0.001);
+	COLOR = vec4(rgb, alpha);
+}
+"""
+
+
+static func materiau_du_fleuve(masque: Texture2D, bruit: Texture2D, largeur: int, hauteur: int) -> ShaderMaterial:
+	var shader := Shader.new()
+	shader.code = CODE_DU_FLEUVE
+	var m := ShaderMaterial.new()
+	m.shader = shader
+	m.set_shader_parameter("masque", masque)
+	m.set_shader_parameter("bruit", bruit)
+	m.set_shader_parameter("taille_carte", Vector2(largeur, hauteur))
+	m.set_shader_parameter("couleur_eau", Affichage.COULEUR_FLEUVE)
+	m.set_shader_parameter("couleur_profonde", Affichage.COULEUR_FLEUVE_PROFOND)
+	m.set_shader_parameter("couleur_volute", Affichage.COULEUR_FLEUVE_REFLET)
+	return m
 
 
 static func materiau(masque: Texture2D, bruit: Texture2D, largeur: int, hauteur: int) -> ShaderMaterial:
-	if _shader == null:
-		_shader = Shader.new()
-		_shader.code = CODE
+	var shader := Shader.new()
+	shader.code = CODE
 	var m := ShaderMaterial.new()
-	m.shader = _shader
+	m.shader = shader
 	m.set_shader_parameter("masque", masque)
 	m.set_shader_parameter("bruit", bruit)
 	m.set_shader_parameter("taille_carte", Vector2(largeur, hauteur))

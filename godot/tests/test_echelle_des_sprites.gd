@@ -95,3 +95,9 @@ func test_les_flammes_d_une_petite_maison_partent_de_son_toit() -> void:
 	var haut_tente: float = effets._haut_du_batiment(p).y
 	c.maison.niveau = "palais"
 	assert_lt(effets._haut_du_batiment(p).y, haut_tente)
+
+
+func test_le_fleuve_est_laiteux_et_plus_bleu() -> void:
+	# G1 : une eau gris-turquoise pâle, désaturée, plus claire qu'avant (1f4a52).
+	assert_lt(Affichage.COULEUR_FLEUVE.s, 0.35)
+	assert_gt(Affichage.COULEUR_FLEUVE.get_luminance(), 0.35)

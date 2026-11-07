@@ -191,3 +191,16 @@ func test_il_n_y_a_plus_de_joint_entre_les_cases() -> void:
 	assert_true(ReglesVille.construire(ville, DonneesBatiments.BATIMENT_ROUTE, p.x, p.y).ok)
 	dessin.rafraichir()
 	assert_eq(dessin._aretes_du_contour().size() / 2, 2 * (ville.carte.largeur + ville.carte.hauteur))
+
+
+func test_le_contour_suit_le_bord_exterieur_de_la_carte() -> void:
+	# Chaque segment a la carte d'un côté et le vide de l'autre (pas de trait à l'intérieur).
+	var aretes := dessin._aretes_du_contour()
+	var centre := (Affichage.losange(0, 0)[0] + Affichage.losange(ville.carte.largeur - 1, ville.carte.hauteur - 1)[2]) / 2.0
+	for i in range(0, aretes.size(), 2):
+		var milieu := (aretes[i] + aretes[i + 1]) / 2.0
+		var vers_le_dehors := (milieu - centre).normalized()
+		var dedans := Affichage.case_sous(milieu - vers_le_dehors)
+		var dehors := Affichage.case_sous(milieu + vers_le_dehors)
+		assert_true(dedans.x >= 0 and dedans.y >= 0 and dedans.x < ville.carte.largeur and dedans.y < ville.carte.hauteur, "segment %d : pas de carte dedans" % i)
+		assert_false(dehors.x >= 0 and dehors.y >= 0 and dehors.x < ville.carte.largeur and dehors.y < ville.carte.hauteur, "segment %d : de la carte dehors" % i)
