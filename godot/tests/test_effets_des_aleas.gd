@@ -198,3 +198,33 @@ func test_les_spores_s_arretent_avec_l_annee() -> void:
 	ville.mauvaise_recolte = false
 	effets.synchroniser()
 	assert_eq(effets.nombre_de_jardins_qui_sporulent(), 0)
+
+
+# ─── Contagion d'oubli ───
+
+func _une_maison_abandonnee(p: Vector2i) -> void:
+	assert_true(ReglesVille.construire(ville, "parcelle", p.x, p.y).ok)
+	ReglesCarte.lire_case(ville.carte, p.x, p.y).maison.niveau = "maison"
+	effets.synchroniser()
+	ReglesCarte.lire_case(ville.carte, p.x, p.y).maison.niveau = "parcelle"
+
+
+func test_une_maison_contaminee_s_efface() -> void:
+	var p := _herbe()
+	_une_maison_abandonnee(p)
+	effets.signaler_une_contagion([p])
+	assert_true(effets.est_en_train_de_s_effacer(p))
+	effets._effacements[p]["debut"] = float(effets._effacements[p]["debut"]) - 10.0
+	effets._process(0.016)
+	assert_false(effets.est_en_train_de_s_effacer(p))
+
+
+func test_la_brume_part_du_centre_du_groupe() -> void:
+	var cases := AidesDeTest.positions_du_terrain(ville.carte, "herbe", true)
+	var a: Vector2i = cases[0]
+	var b: Vector2i = cases[1]
+	_une_maison_abandonnee(a)
+	_une_maison_abandonnee(b)
+	effets.signaler_une_contagion([a, b])
+	var attendu := (Affichage.centre_sol(a.x, a.y) + Affichage.centre_sol(b.x, b.y)) / 2.0
+	assert_eq(effets.centres_des_brumes(), [attendu])

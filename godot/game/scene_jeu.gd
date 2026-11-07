@@ -818,6 +818,7 @@ func passer_un_mois() -> void:
 		dessin.effets.signaler_des_destructions(cases, cause[1])
 		detruites.append_array(cases)
 	dessin.effets.signaler_des_feux_eteints(imprevus["feux_eteints"])
+	dessin.effets.signaler_une_contagion(imprevus["epidemie"])
 
 	var a_montrer: Array[Vector2i] = detruites.duplicate()
 	a_montrer.append_array(imprevus["feux_eteints"])

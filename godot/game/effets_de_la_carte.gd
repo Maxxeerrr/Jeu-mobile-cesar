@@ -47,6 +47,12 @@ var _dessins: Dictionary = {}
 var _inondees: Dictionary = {}
 ## Les jardins d'une année d'offrandes gâtées qui lâchent des spores : case → émetteur.
 var _spores: Dictionary = {}
+## Contagion d'oubli : les maisons qui s'effacent (case → {image, echelle, debut}) et les vagues
+## de brume grise ({centre, debut}), en secondes réelles.
+var _effacements: Dictionary = {}
+var _brumes: Array[Dictionary] = []
+const DUREE_DE_L_EFFACEMENT: float = 1.5
+const DUREE_DE_LA_BRUME: float = 2.2
 ## Les bâtiments qui viennent d'être posés : case → instant de la pose (secondes).
 var _poses: Dictionary = {}
 ## Les rebonds : case → instant du début (secondes).
@@ -149,6 +155,31 @@ func _synchroniser_les_spores() -> void:
 			elif _spores.has(p) and not (_ville.mauvaise_recolte and jardin):
 				_eteindre(_spores[p])
 				_spores.erase(p)
+
+
+## Une contagion d'oubli vient d'abandonner ces maisons : une vague de brume grise part du
+## centre du groupe, chaque maison se décolore et s'efface, ses âmes s'échappent en volutes.
+func signaler_une_contagion(cases: Array[Vector2i]) -> void:
+	if cases.is_empty():
+		return
+	var centre := Vector2.ZERO
+	for p in cases:
+		centre += Affichage.centre_sol(p.x, p.y)
+		if _dessins.has(p):
+			_effacements[p] = {"image": _dessins[p]["image"], "echelle": _dessins[p]["echelle"], "debut": _maintenant()}
+		_lancer(_volutes_d_ames(), _haut_du_batiment(p))
+	_brumes.append({"centre": centre / cases.size(), "debut": _maintenant()})
+
+
+func est_en_train_de_s_effacer(p: Vector2i) -> bool:
+	return _effacements.has(p)
+
+
+func centres_des_brumes() -> Array[Vector2]:
+	var centres: Array[Vector2] = []
+	for b in _brumes:
+		centres.append(b["centre"])
+	return centres
 
 
 ## Les gardiens ont éteint ces feux : une bouffée de brume turquoise.
@@ -304,7 +335,12 @@ func _process(_delta: float) -> void:
 	for p in _effondrements.keys():
 		if _maintenant() - float(_effondrements[p]["debut"]) > _duree_de_l_effondrement(p):
 			_effondrements.erase(p)
-	if not _poses.is_empty() or avait_des_poses or not _feux.is_empty() or avait_des_effondrements:
+	var avait_de_l_oubli := not _effacements.is_empty() or not _brumes.is_empty()
+	for p in _effacements.keys():
+		if _maintenant() - float(_effacements[p]["debut"]) > DUREE_DE_L_EFFACEMENT:
+			_effacements.erase(p)
+	_brumes = _brumes.filter(func(b: Dictionary) -> bool: return _maintenant() - float(b["debut"]) <= DUREE_DE_LA_BRUME)
+	if not _poses.is_empty() or avait_des_poses or not _feux.is_empty() or avait_des_effondrements or avait_de_l_oubli:
 		queue_redraw()
 
 
@@ -355,7 +391,32 @@ func _draw() -> void:
 	var maintenant := _maintenant()
 	_dessiner_les_anneaux(maintenant)
 	_dessiner_les_effondrements(maintenant)
+	_dessiner_l_oubli(maintenant)
 	_dessiner_les_reperes_de_feu(maintenant)
+
+
+## La contagion d'oubli : les maisons touchées pâlissent vers le gris et s'effacent, sous une
+## vague de brume grise qui s'étend sur deux cases autour du groupe.
+func _dessiner_l_oubli(maintenant: float) -> void:
+	for p in _effacements:
+		var e: Dictionary = _effacements[p]
+		var texture := Affichage.image(String(e["image"]))
+		if texture == null:
+			continue
+		var t := clampf((maintenant - float(e["debut"])) / DUREE_DE_L_EFFACEMENT, 0.0, 1.0)
+		var gris := Color(1, 1, 1).lerp(Affichage.COULEUR_BRUME_D_OUBLI, t)
+		draw_texture_rect(texture, Affichage.rect_debout(p.x, p.y, float(e["echelle"])), false, Color(gris, 1.0 - t))
+	var halo := Affichage.disque_flou(64)
+	for b in _brumes:
+		var t := clampf((maintenant - float(b["debut"])) / DUREE_DE_LA_BRUME, 0.0, 1.0)
+		var rayon := Affichage.TAILLE_CASE * (0.6 + 2.0 * t)
+		var force := sin(PI * t)
+		var centre: Vector2 = b["centre"]
+		draw_texture_rect(halo, Rect2(centre - Vector2(rayon, rayon * 0.5), Vector2(rayon * 2.0, rayon)), false,
+				Color(Affichage.COULEUR_BRUME_D_OUBLI, 0.55 * force))
+		draw_set_transform(centre, 0.0, Vector2(1.0, 0.5))
+		draw_arc(Vector2.ZERO, rayon * 0.9, 0.0, TAU, 40, Color(Affichage.COULEUR_BRUME_D_OUBLI, 0.6 * force), 1.4, true)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _duree_de_l_effondrement(p: Vector2i) -> float:
@@ -594,6 +655,23 @@ func _poussiere() -> CPUParticles2D:
 	e.scale_amount_min = 2.0 * TAILLE_DU_DISQUE
 	e.scale_amount_max = 4.0 * TAILLE_DU_DISQUE
 	e.color_ramp = _degrade([Color(0.82, 0.86, 0.82, 0.75), Color(0.62, 0.68, 0.66, 0.0)])
+	return e
+
+
+## Les âmes d'une maison abandonnée s'échappent : trois volutes pâles qui montent lentement.
+func _volutes_d_ames() -> CPUParticles2D:
+	var e := _emetteur(3, 2.2)
+	e.one_shot = true
+	e.explosiveness = 0.5
+	e.emission_rect_extents = Vector2(6, 3)
+	e.spread = 20.0
+	e.gravity = Vector2(0, -6)
+	e.initial_velocity_min = 6.0
+	e.initial_velocity_max = 10.0
+	e.scale_amount_min = 3.0 * TAILLE_DU_DISQUE
+	e.scale_amount_max = 4.5 * TAILLE_DU_DISQUE
+	e.color_ramp = _degrade([Color(0.85, 1.0, 0.97, 0.0), Color(0.85, 1.0, 0.97, 0.9), Color(0.5, 0.95, 0.88, 0.0)])
+	e.material = Affichage.materiau_additif()
 	return e
 
 
