@@ -178,3 +178,23 @@ func test_les_ames_perdues_remontent_plus_souvent_pendant_un_debordement() -> vo
 	for i in 40:
 		plus_longue = maxf(plus_longue, fleuve._prochaine_attente())
 	assert_gt(plus_longue, AmesDuFleuve.ATTENTE_MAXIMALE / 2.0)
+
+
+# ─── Offrandes gâtées ───
+
+func test_les_jardins_fletrissent_pendant_une_annee_gatee() -> void:
+	ville.mauvaise_recolte = false
+	assert_eq(effets.teinte_d_un_jardin(), Color.WHITE)
+	ville.mauvaise_recolte = true
+	assert_lt(effets.teinte_d_un_jardin().get_luminance(), 0.85)
+
+
+func test_les_spores_s_arretent_avec_l_annee() -> void:
+	var p := _herbe()
+	assert_true(ReglesVille.construire(ville, "ferme", p.x, p.y).ok)
+	ville.mauvaise_recolte = true
+	effets.synchroniser()
+	assert_eq(effets.nombre_de_jardins_qui_sporulent(), 1)
+	ville.mauvaise_recolte = false
+	effets.synchroniser()
+	assert_eq(effets.nombre_de_jardins_qui_sporulent(), 0)

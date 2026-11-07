@@ -45,6 +45,8 @@ var _traces: Dictionary = {}
 var _dessins: Dictionary = {}
 ## Les cases inondées au dernier passage : quand l'eau se retire, la terre reste mouillée.
 var _inondees: Dictionary = {}
+## Les jardins d'une année d'offrandes gâtées qui lâchent des spores : case → émetteur.
+var _spores: Dictionary = {}
 ## Les bâtiments qui viennent d'être posés : case → instant de la pose (secondes).
 var _poses: Dictionary = {}
 ## Les rebonds : case → instant du début (secondes).
@@ -123,6 +125,32 @@ func signaler_des_destructions(cases: Array[Vector2i], cause: String) -> void:
 			_lancer(_fumee_de_ruine(), _haut_du_batiment(p))
 
 
+## La teinte des jardins : pâlis et brunis pendant une année d'offrandes gâtées, normaux sinon.
+func teinte_d_un_jardin() -> Color:
+	return Color(0.8, 0.72, 0.56) if _ville.mauvaise_recolte else Color.WHITE
+
+
+func nombre_de_jardins_qui_sporulent() -> int:
+	return _spores.size()
+
+
+## Pendant une année gâtée, chaque jardin lâche de temps en temps une bouffée de spores grises ;
+## elles s'arrêtent avec l'année (ou quand le jardin disparaît).
+func _synchroniser_les_spores() -> void:
+	for y in _ville.carte.hauteur:
+		for x in _ville.carte.largeur:
+			var p := Vector2i(x, y)
+			var jardin := ReglesCarte.lire_case(_ville.carte, x, y).batiment == DonneesBatiments.BATIMENT_FERME
+			if _ville.mauvaise_recolte and jardin and not _spores.has(p):
+				var e := _spores_grises()
+				e.position = _haut_du_batiment(p)
+				add_child(e)
+				_spores[p] = e
+			elif _spores.has(p) and not (_ville.mauvaise_recolte and jardin):
+				_eteindre(_spores[p])
+				_spores.erase(p)
+
+
 ## Les gardiens ont éteint ces feux : une bouffée de brume turquoise.
 func signaler_des_feux_eteints(cases: Array[Vector2i]) -> void:
 	for p in cases:
@@ -193,6 +221,7 @@ func synchroniser() -> void:
 
 	_premiere_fois = false
 	_detruites_par_un_imprevu.clear()
+	_synchroniser_les_spores()
 
 	# Les feux : on allume ceux qui démarrent (même au premier passage : une partie rechargée
 	# peut avoir un feu en cours), on éteint ceux qui sont finis.
@@ -565,6 +594,22 @@ func _poussiere() -> CPUParticles2D:
 	e.scale_amount_min = 2.0 * TAILLE_DU_DISQUE
 	e.scale_amount_max = 4.0 * TAILLE_DU_DISQUE
 	e.color_ramp = _degrade([Color(0.82, 0.86, 0.82, 0.75), Color(0.62, 0.68, 0.66, 0.0)])
+	return e
+
+
+## Quelques spores grises qui s'échappent d'un jardin gâté, par bouffées (peu de particules :
+## une ville peut avoir beaucoup de jardins).
+func _spores_grises() -> CPUParticles2D:
+	var e := _emetteur(4, 3.0)
+	e.explosiveness = 0.7
+	e.emission_rect_extents = Vector2(9, 4)
+	e.spread = 50.0
+	e.gravity = Vector2(1.5, -3)
+	e.initial_velocity_min = 2.0
+	e.initial_velocity_max = 5.0
+	e.scale_amount_min = 1.2 * TAILLE_DU_DISQUE
+	e.scale_amount_max = 2.4 * TAILLE_DU_DISQUE
+	e.color_ramp = _degrade([Color(0.62, 0.66, 0.55, 0.0), Color(0.62, 0.66, 0.55, 0.7), Color(0.5, 0.52, 0.45, 0.0)])
 	return e
 
 

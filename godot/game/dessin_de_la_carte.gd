@@ -697,6 +697,9 @@ func _dessiner_les_batiments(calque: Node2D) -> void:
 			teinte = Color(0.5, 0.5, 0.52, teinte.a)
 		if c.en_feu:
 			teinte = Color(effets.teinte_du_feu(p), teinte.a)
+		elif c.batiment == DonneesBatiments.BATIMENT_FERME:
+			# Une année d'offrandes gâtées : le jardin pâlit et brunit.
+			teinte *= effets.teinte_d_un_jardin()
 
 		if _images.has(nom_image) and c.mois_d_inondation > 0:
 			# Les pieds dans l'eau : seul ce qui dépasse de la surface se voit.
