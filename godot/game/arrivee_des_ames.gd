@@ -58,7 +58,7 @@ func rafraichir() -> void:
 	for i in nombre:
 		if gagnantes.is_empty() or _ames.size() >= MAXIMUM:
 			break
-		_ames.append({"case": gagnantes[_hasard.randi() % gagnantes.size()], "age": -_hasard.randf_range(0.0, 0.8),
+		_ames.append({"case": gagnantes[_hasard.randi() % gagnantes.size()], "age": -_hasard.randf_range(0.0, 0.5),
 				"decalage": Vector2(_hasard.randf_range(-4.0, 4.0), 0)})
 	set_process(not _ames.is_empty())
 
@@ -86,5 +86,5 @@ func _draw() -> void:
 		for k in 3:
 			var trace := pos - Vector2(0, (k + 1) * 2.5)
 			draw_texture_rect(halo, Rect2(trace - Vector2(2, 2), Vector2(4, 4)), false, Color(0.4, 1.0, 0.9, 0.25 * a / (k + 1)))
-		draw_texture_rect(halo, Rect2(pos - Vector2(4, 4), Vector2(8, 8)), false, Color(0.4, 1.0, 0.9, 0.6 * a))
-		draw_circle(pos, 0.8, Color(0.9, 1.0, 0.97, a))
+		draw_texture_rect(halo, Rect2(pos - Vector2(6, 6), Vector2(12, 12)), false, Color(0.4, 1.0, 0.9, 0.8 * a))
+		draw_circle(pos, 1.1, Color(0.9, 1.0, 0.97, a))

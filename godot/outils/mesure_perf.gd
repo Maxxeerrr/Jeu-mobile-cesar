@@ -49,6 +49,10 @@ func _remplir_la_carte() -> void:
 					ReglesCarte.lire_case(ville.carte, x, y).maison.niveau = niveaux[(x * 7 + y * 3) % niveaux.size()]
 	# « -- gatees » : une année d'offrandes gâtées (chaque jardin lâche des spores, G2).
 	ville.mauvaise_recolte = OS.get_cmdline_user_args().has("gatees")
+	# « -- cendres » / « -- cristaux » : une météo en cours (G4).
+	for sorte in Meteo.SORTES:
+		if OS.get_cmdline_user_args().has(sorte):
+			_scene.dessin.meteo.changer(sorte)
 	_scene.dessin.rafraichir()
 	_scene.rafraichir_l_interface()
 	print("Cases bâties : ", ville.carte.cases.filter(func(c: Case) -> bool: return c.batiment != Case.AUCUN_BATIMENT).size(), " ; âmes errantes : ", _scene.dessin.ames.nombre_d_ames())
@@ -70,6 +74,15 @@ func _couper_les_couches_demandees() -> void:
 					if enfant is RochersFlottants:
 						enfant.visible = false
 						enfant.set_process(false)
+			"horizon":
+				_scene.horizon.visible = false
+			"cascade":
+				for enfant in dessin.get_children():
+					if enfant is Cascade:
+						enfant.visible = false
+			"passeur":
+				dessin.passeur.visible = false
+				dessin.passeur.set_process(false)
 			"brume":
 				dessin._brume.visible = false
 			"lucioles":

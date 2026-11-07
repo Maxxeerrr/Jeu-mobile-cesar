@@ -84,28 +84,41 @@ func _position_et_direction() -> Array:
 
 
 ## La barque : une coque sombre allongée dans le sens du courant, le passeur (une silhouette pâle
-## encapuchonnée) et sa lanterne turquoise au bout d'une perche, avec un petit sillage.
+## encapuchonnée) debout à l'arrière, et sa lanterne turquoise au bout d'une perche, avec un sillage.
+## Elle est dessinée un peu plus grande que nature, pour se voir à distance.
+const TAILLE: float = 1.8
+
+
 func _draw() -> void:
 	if _avancement < 0.0:
 		return
 	var pd := _position_et_direction()
-	var p: Vector2 = pd[0] + Vector2(0, sin(Time.get_ticks_msec() / 1000.0 * 1.6) * 0.3)
+	var centre: Vector2 = pd[0] + Vector2(0, sin(Time.get_ticks_msec() / 1000.0 * 1.6) * 0.3)
 	var d: Vector2 = pd[1]
-	var cote := Vector2(-d.y, d.x) * 0.5
-	var long := d * 4.5
-	draw_colored_polygon(PackedVector2Array([p - long * 0.6 + d * 0.5, p - long * 0.3 - cote * 2.0, p + long * 0.6 - cote * 1.4,
-			p + long, p + long * 0.6 + cote * 1.4, p - long * 0.3 + cote * 2.0]), Color(0.12, 0.13, 0.14))
-	# Le sillage.
-	draw_line(p - long * 0.7 - cote * 1.6, p - long * 1.6 - cote * 3.0, Color(Affichage.COULEUR_FLEUVE_REFLET, 0.5), 0.5, true)
-	draw_line(p - long * 0.7 + cote * 1.6, p - long * 1.6 + cote * 3.0, Color(Affichage.COULEUR_FLEUVE_REFLET, 0.5), 0.5, true)
-	# Le passeur, debout à l'arrière.
-	var pied := p - long * 0.25
-	draw_colored_polygon(PackedVector2Array([pied + Vector2(-1.1, 0), pied + Vector2(-0.6, -4.2), pied + Vector2(0, -5.0),
-			pied + Vector2(0.6, -4.2), pied + Vector2(1.1, 0)]), Color(0.86, 0.84, 0.78))
-	draw_circle(pied + Vector2(0, -4.1), 0.45, Color(0.05, 0.05, 0.06))
-	# La perche et la lanterne.
-	var bout := pied + Vector2(2.6, -5.5)
-	draw_line(pied + Vector2(0.8, -2.0), bout, Color(0.75, 0.72, 0.64), 0.35, true)
+	# Au sol (aplati comme une case) : sillage puis coque, tournés dans le sens du courant.
+	var sol := Transform2D(d.angle(), Vector2.ONE * TAILLE, 0.0, Vector2.ZERO)
+	sol = Transform2D(0.0, Vector2(1.0, 0.5), 0.0, centre) * sol
+	draw_set_transform_matrix(sol)
+	draw_line(Vector2(-3.0, -1.0), Vector2(-7.5, -2.6), Color(Affichage.COULEUR_FLEUVE_REFLET, 0.6), 0.6, true)
+	draw_line(Vector2(-3.0, 1.0), Vector2(-7.5, 2.6), Color(Affichage.COULEUR_FLEUVE_REFLET, 0.6), 0.6, true)
+	var coque := PackedVector2Array()
+	for k in 16:
+		var angle := TAU * k / 16.0
+		# Une coque en amande : pointue à l'avant, arrondie à l'arrière.
+		var x := cos(angle) * (4.5 if cos(angle) > 0.0 else 3.2)
+		coque.append(Vector2(x, sin(angle) * 1.5 * (1.0 - 0.35 * maxf(0.0, cos(angle)))))
+	draw_colored_polygon(coque, Color(0.11, 0.12, 0.13))
+	var bord := coque.duplicate()
+	bord.append(coque[0])
+	draw_polyline(bord, Color(0.32, 0.3, 0.27), 0.35, true)
+	# Debout : le passeur à l'arrière, sa perche et sa lanterne.
+	draw_set_transform(centre - d * Vector2(1.0, 0.5) * TAILLE * 1.4, 0.0, Vector2.ONE * TAILLE)
+	draw_colored_polygon(PackedVector2Array([Vector2(-1.0, 0), Vector2(-0.6, -3.8), Vector2(0, -4.6),
+			Vector2(0.6, -3.8), Vector2(1.0, 0)]), Color(0.86, 0.84, 0.78))
+	draw_circle(Vector2(0, -3.7), 0.42, Color(0.05, 0.05, 0.06))
+	var bout := Vector2(2.4, -5.2)
+	draw_line(Vector2(0.7, -1.8), bout, Color(0.75, 0.72, 0.64), 0.3, true)
 	var halo := Affichage.disque_flou(16)
-	draw_texture_rect(halo, Rect2(bout - Vector2(3, 3), Vector2(6, 6)), false, Color(0.4, 1.0, 0.9, 0.7))
-	draw_circle(bout, 0.6, Color(0.85, 1.0, 0.97))
+	draw_texture_rect(halo, Rect2(bout - Vector2(2.5, 2.5), Vector2(5, 5)), false, Color(0.4, 1.0, 0.9, 0.75))
+	draw_circle(bout, 0.5, Color(0.85, 1.0, 0.97))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

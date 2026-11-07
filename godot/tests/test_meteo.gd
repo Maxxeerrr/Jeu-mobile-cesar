@@ -35,3 +35,11 @@ func test_changer_de_meteo_allume_et_eteint_les_effets() -> void:
 	assert_true(meteo.particules_actives())
 	meteo.changer("")
 	assert_false(meteo.particules_actives())
+
+
+func test_la_pluie_suit_la_carte() -> void:
+	# Comme les autres effets de la carte : sinon elle tombe hors de l'écran quand on zoome.
+	var meteo := Meteo.new(Vector2(800, 400))
+	add_child_autofree(meteo)
+	assert_true(meteo._cendres.local_coords)
+	assert_true(meteo._cristaux.local_coords)

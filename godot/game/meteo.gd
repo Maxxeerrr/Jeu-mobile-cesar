@@ -32,15 +32,17 @@ static func meteo_du_mois(an: int, mois: int, imprevu_montre: bool) -> String:
 
 func _init(monde: Vector2) -> void:
 	_hasard.seed = 20261107
-	_cendres = _pluie(monde, 70, Color(0.78, 0.78, 0.8), Color(0.55, 0.55, 0.58), 9.0, false)
-	_cristaux = _pluie(monde, 50, Color(0.75, 1.0, 0.96), Color(0.35, 0.95, 0.88), 18.0, true)
+	_cendres = _pluie(monde, 420, Color(0.86, 0.86, 0.88), Color(0.62, 0.62, 0.66), 9.0, false, 0.35, 0.6)
+	_cristaux = _pluie(monde, 320, Color(0.8, 1.0, 0.97), Color(0.35, 0.95, 0.88), 18.0, true, 0.25, 0.45)
 	add_child(_cendres)
 	add_child(_cristaux)
 
 
 ## Une pluie qui tombe en biais sur toute la carte.
-func _pluie(monde: Vector2, nombre: int, clair: Color, sombre: Color, vitesse: float, brillante: bool) -> CPUParticles2D:
+func _pluie(monde: Vector2, nombre: int, clair: Color, sombre: Color, vitesse: float, brillante: bool, taille_min: float, taille_max: float) -> CPUParticles2D:
 	var e := CPUParticles2D.new()
+	# Les particules suivent la carte quand on la fait glisser ou qu'on zoome.
+	e.local_coords = true
 	e.position = monde / 2.0 - Vector2(0, monde.y * 0.1)
 	e.emitting = false
 	e.amount = nombre
@@ -53,14 +55,14 @@ func _pluie(monde: Vector2, nombre: int, clair: Color, sombre: Color, vitesse: f
 	e.gravity = Vector2(0, vitesse * 0.3)
 	e.initial_velocity_min = vitesse * 0.8
 	e.initial_velocity_max = vitesse * 1.2
-	e.scale_amount_min = 0.08
-	e.scale_amount_max = 0.18
+	e.scale_amount_min = taille_min
+	e.scale_amount_max = taille_max
 	e.texture = Affichage.disque_flou(16)
 	e.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	var rampe := Gradient.new()
 	rampe.set_color(0, Color(clair, 0.0))
 	rampe.set_color(1, Color(sombre, 0.0))
-	rampe.add_point(0.2, Color(clair, 0.8))
+	rampe.add_point(0.2, Color(clair, 0.9))
 	rampe.add_point(0.8, Color(sombre, 0.6))
 	e.color_ramp = rampe
 	if brillante:

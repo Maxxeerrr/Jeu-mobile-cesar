@@ -143,3 +143,16 @@ sanctuaire et grand sanctuaire (flèches), fosse des spectres (arène ronde), sa
 (rotonde). Les tours sont limitées par la hauteur (95 % de l'image) : elles n'occupent qu'un
 tiers de la largeur de la case et laissent du sol autour. Variantes ajoutées : fontaine, bassin,
 autel, sanctuaire, bains de flamme froide, salle des registres, théâtre d'ombres (18 variantes).
+
+## 14. G4 « ambiances » (2026-11-07)
+
+- **Lumière de l'année** (`game/lumiere_du_royaume.gd`) : brume claire (mois 1-3), crépuscule
+  (4-6), nuit des âmes (7-9), aube pâle (10-12), en continu ; écart de luminosité ≤ 15 % ; les
+  lueurs des bâtiments montent jusqu'à ×1,6 dans le sombre. Teinte la carte et l'horizon, jamais
+  l'interface ; figée en pause.
+- **Horizon** (`game/horizon.gd`) : dégradé profond, aurore turquoise et violette, âmes lointaines
+  qui scintillent, éclairs. **Cascade** (`game/cascade.gd`) là où le fleuve touche un bord du bas.
+- **Météo** (`game/meteo.gd`) : ≈ 1 mois sur 4, tirée de la date (jamais du hasard du jeu), jamais
+  avec un imprévu : cendres, brume épaisse, éclairs, cristaux.
+- **Vie** : barque du passeur (`game/passeur.gd`, toutes les 40 à 90 s) ; âmes qui descendent du
+  ciel quand la ville gagne des habitants (`game/arrivee_des_ames.gd`, 12 au plus).
