@@ -62,6 +62,9 @@ var _lueurs: Node2D
 var _brume: Sprite2D
 ## Les cases où se tient un bâtiment debout (elles ont une lueur au sol), recalculées avec les classes.
 var _cases_a_lueur: Array[Vector2i] = []
+## L'échelle du dessin de chacune de ces cases (la tache de terre du pied en dépend).
+var _echelles_a_lueur: PackedFloat32Array = PackedFloat32Array()
+var _echelles_cuites: PackedFloat32Array = PackedFloat32Array()
 var _batiments: Node2D
 var _inondation: Node2D
 var _ecume: Node2D
@@ -240,10 +243,12 @@ func _recuire_si_besoin() -> void:
 	# retournée disparaît), sans que la sorte de sol de la case change.
 	var masque := MasqueDuSol.fabriquer(_ville.carte)
 	var masque_change := masque.get_data() != _masque.get_data()
-	if _classes == _classes_cuites and _cases_a_lueur == _cases_cuites and not masque_change:
+	if _classes == _classes_cuites and _cases_a_lueur == _cases_cuites and _echelles_a_lueur == _echelles_cuites \
+			and not masque_change:
 		return
 	_classes_cuites = _classes.duplicate()
 	_cases_cuites = _cases_a_lueur.duplicate()
+	_echelles_cuites = _echelles_a_lueur.duplicate()
 	if masque_change:
 		_masque = masque
 		_texture_du_masque.update(masque)
@@ -437,12 +442,33 @@ func _dessiner_le_sol(calque: Node2D) -> void:
 				_motif_du_sol(fins, x, y, Affichage.COULEUR_TERRE_MOTIF)
 				_dessiner_la_vegetation(decor, fins, os_noirs, os_pales, x, y, h)
 
+	_ancrer_les_batiments(decor)
 	_maillage_du_sol = decor.maillage()
 	calque.draw_mesh(_maillage_du_sol, null)
 	fins.dessiner(calque, 0.5)
 	noirs.dessiner(calque, 0.7)
 	os_noirs.dessiner(calque, 1.7)
 	os_pales.dessiner(calque, 1.0)
+
+
+## Sous chaque bâtiment debout, une tache de terre aux bords irréguliers et deux ou trois
+## cailloux : il sort du sol au lieu d'être une boîte posée dessus. Cuit avec le sol (rien ne
+## bouge) ; sa taille suit celle du dessin (le sol est recuit quand une maison change de niveau).
+func _ancrer_les_batiments(decor: Lot) -> void:
+	var t := Affichage.TAILLE_CASE
+	for i in _cases_a_lueur.size():
+		var p := _cases_a_lueur[i]
+		if ReglesCarte.lire_case(_ville.carte, p.x, p.y).mois_d_inondation > 0:
+			continue
+		var taille := _echelles_a_lueur[i]
+		var centre := Affichage.centre_sol(p.x, p.y)
+		var graine := absi(hash(p))
+		decor.polygone(Affichage.tache_d_ancrage(centre, t * 0.45 * taille, graine), Affichage.COULEUR_TERRE_RETOURNEE)
+		for k in 2 + graine % 2:
+			var angle := TAU * float(absi(hash(Vector2i(graine, 20 + k))) % 100) / 100.0
+			var caillou := centre + Vector2(cos(angle) * t * 0.42 * taille, sin(angle) * t * 0.21 * taille)
+			decor.polygone(_petit_losange(caillou, 0.8), Affichage.COULEUR_ROCHER_OMBRE)
+			decor.polygone(_petit_losange(caillou - Vector2(0.15, 0.2), 0.5), Affichage.COULEUR_ROCHER)
 
 
 ## Une case de chemin sur douze environ porte un détail dans le sable des âmes : un visage
@@ -580,11 +606,13 @@ func _calculer_les_classes() -> void:
 	var largeur := _ville.carte.largeur
 	_classes.resize(largeur * _ville.carte.hauteur)
 	_cases_a_lueur.clear()
+	_echelles_a_lueur.clear()
 	for y in _ville.carte.hauteur:
 		for x in largeur:
 			var c := ReglesCarte.lire_case(_ville.carte, x, y)
 			if c.batiment != Case.AUCUN_BATIMENT and not _nom_de_l_image(c) in Affichage.POSES_A_PLAT:
 				_cases_a_lueur.append(Vector2i(x, y))
+				_echelles_a_lueur.append(Affichage.echelle_de_la_case(c))
 			var classe := String(c.terrain)
 			if c.terrain == DonneesCarte.TERRAIN_EAU or c.mois_d_inondation > 0:
 				classe = DonneesCarte.TERRAIN_EAU
@@ -687,18 +715,9 @@ func _dessiner_les_batiments(calque: Node2D) -> void:
 			var base := Vector2(rect.get_center().x, rect.end.y)
 			rect = Rect2(base - Vector2(cote * echelle / 2.0, cote * echelle), Vector2(cote, cote) * echelle)
 
-		# Le pied dans une tache de terre et quelques cailloux, puis l'ombre au sol (pas dans
-		# l'eau d'une crue).
+		# L'ombre au sol, sous le bâtiment (pas dans l'eau d'une crue). La tache de terre du
+		# pied est cuite avec le sol (_ancrer_les_batiments).
 		if c.mois_d_inondation == 0:
-			var centre := Affichage.centre_sol(x, y)
-			var graine := absi(hash(p))
-			calque.draw_colored_polygon(Affichage.tache_d_ancrage(centre, t * 0.45 * taille, graine),
-					Color(Affichage.COULEUR_TERRE_RETOURNEE, 0.75))
-			for k in 2 + graine % 2:
-				var angle := TAU * float(absi(hash(Vector2i(graine, 20 + k))) % 100) / 100.0
-				var caillou := centre + Vector2(cos(angle) * t * 0.42 * taille, sin(angle) * t * 0.21 * taille)
-				calque.draw_circle(caillou, 0.75, Affichage.COULEUR_ROCHER_OMBRE)
-				calque.draw_circle(caillou - Vector2(0.15, 0.2), 0.45, Affichage.COULEUR_ROCHER)
 			calque.draw_set_transform(Affichage.centre_sol(x, y), 0.0, Vector2(1.0, 0.5))
 			calque.draw_circle(Vector2.ZERO, t * 0.42 * taille, Color(0, 0, 0, 0.28))
 			calque.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

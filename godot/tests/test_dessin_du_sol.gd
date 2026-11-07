@@ -245,3 +245,15 @@ func test_la_tache_d_ancrage_reste_autour_du_pied() -> void:
 	for p in t:
 		assert_lt(absf(p.x - 100.0), 11.01)
 		assert_lt(absf(p.y - 50.0), 5.51)
+
+
+func test_le_sol_se_recuit_quand_une_maison_grandit_pour_agrandir_sa_tache_de_terre() -> void:
+	var p := AidesDeTest.positions_du_terrain(ville.carte, "herbe", true)[0]
+	assert_true(ReglesVille.construire(ville, "parcelle", p.x, p.y).ok)
+	var c := ReglesCarte.lire_case(ville.carte, p.x, p.y)
+	c.maison.niveau = "maison"
+	dessin.rafraichir()
+	dessin._vue_du_sol.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	c.maison.niveau = "palais"
+	dessin.rafraichir()
+	assert_eq(dessin._vue_du_sol.render_target_update_mode, SubViewport.UPDATE_ONCE)
