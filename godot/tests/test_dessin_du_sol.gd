@@ -204,3 +204,44 @@ func test_le_contour_suit_le_bord_exterieur_de_la_carte() -> void:
 		var dehors := Affichage.case_sous(milieu + vers_le_dehors)
 		assert_true(dedans.x >= 0 and dedans.y >= 0 and dedans.x < ville.carte.largeur and dedans.y < ville.carte.hauteur, "segment %d : pas de carte dedans" % i)
 		assert_false(dehors.x >= 0 and dehors.y >= 0 and dehors.x < ville.carte.largeur and dehors.y < ville.carte.hauteur, "segment %d : de la carte dehors" % i)
+
+
+# ─── G1 : quadrillage pendant la pose, ancrage ───
+
+func test_pas_de_quadrillage_sans_outil() -> void:
+	dessin.case_visee = Vector2i(5, 5)
+	dessin.outil_apercu = ""
+	assert_false(dessin._quadrillage_visible())
+	dessin.outil_apercu = "puits"
+	assert_true(dessin._quadrillage_visible())
+	dessin.case_visee = Vector2i(-1, -1)
+	assert_false(dessin._quadrillage_visible())
+
+
+func test_le_quadrillage_entoure_la_case_visee_et_s_estompe() -> void:
+	var aretes := dessin.aretes_du_quadrillage(Vector2i(10, 10))
+	var r := Affichage.RAYON_DU_QUADRILLAGE
+	assert_gt(aretes.size(), 0)
+	assert_lte(aretes.size(), (2 * r + 1) * (2 * r + 1) * 4)
+	var plus_forte := 0.0
+	for a in aretes:
+		assert_between(float(a["force"]), 0.0, 1.0)
+		plus_forte = maxf(plus_forte, a["force"])
+	assert_almost_eq(plus_forte, 1.0, 0.001)
+
+
+func test_le_quadrillage_s_arrete_au_bord_de_la_carte() -> void:
+	var monde := Rect2(Vector2.ZERO, Affichage.taille_du_monde(ville.carte.largeur, ville.carte.hauteur))
+	for a in dessin.aretes_du_quadrillage(Vector2i(0, 0)):
+		assert_true(monde.grow(0.01).has_point(a["de"]) and monde.grow(0.01).has_point(a["a"]))
+	# Au coin, il y a moins de cases qu'au milieu.
+	assert_lt(dessin.aretes_du_quadrillage(Vector2i(0, 0)).size(), dessin.aretes_du_quadrillage(Vector2i(10, 10)).size())
+
+
+func test_la_tache_d_ancrage_reste_autour_du_pied() -> void:
+	var t := Affichage.tache_d_ancrage(Vector2(100, 50), 10.0, 7)
+	assert_eq(t, Affichage.tache_d_ancrage(Vector2(100, 50), 10.0, 7), "toujours la même pour une case")
+	assert_gte(t.size(), 8)
+	for p in t:
+		assert_lt(absf(p.x - 100.0), 11.01)
+		assert_lt(absf(p.y - 50.0), 5.51)

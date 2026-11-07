@@ -236,6 +236,21 @@ static func rect_debout(x: int, y: int, echelle: float = 1.0) -> Rect2:
 const ECHELLE_DU_DESSIN: Dictionary = {"tente": 0.60, "maison": 0.72, "villa": 0.84, "domus": 0.95, "palais": 1.0}
 
 
+## Le quadrillage n'apparaît que pendant la pose, autour de la case visée, sur ce nombre de cases.
+const RAYON_DU_QUADRILLAGE: int = 4
+
+
+## Une tache de terre aux bords irréguliers sous le pied d'un bâtiment : il sort du sol au lieu
+## d'être une boîte posée dessus. Toujours la même pour une graine donnée ; aplatie (isométrie).
+static func tache_d_ancrage(centre: Vector2, rayon: float, graine: int) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for k in 10:
+		var angle := TAU * k / 10.0
+		var r := rayon * (0.8 + 0.3 * float(absi(hash(Vector2i(graine, k))) % 100) / 100.0)
+		points.append(centre + Vector2(cos(angle) * r, sin(angle) * r * 0.5))
+	return points
+
+
 static func echelle_du_dessin(nom: String) -> float:
 	return float(ECHELLE_DU_DESSIN.get(nom, 1.0))
 

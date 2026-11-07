@@ -687,8 +687,18 @@ func _dessiner_les_batiments(calque: Node2D) -> void:
 			var base := Vector2(rect.get_center().x, rect.end.y)
 			rect = Rect2(base - Vector2(cote * echelle / 2.0, cote * echelle), Vector2(cote, cote) * echelle)
 
-		# L'ombre au sol, sous le bâtiment (pas dans l'eau d'une crue).
+		# Le pied dans une tache de terre et quelques cailloux, puis l'ombre au sol (pas dans
+		# l'eau d'une crue).
 		if c.mois_d_inondation == 0:
+			var centre := Affichage.centre_sol(x, y)
+			var graine := absi(hash(p))
+			calque.draw_colored_polygon(Affichage.tache_d_ancrage(centre, t * 0.45 * taille, graine),
+					Color(Affichage.COULEUR_TERRE_RETOURNEE, 0.75))
+			for k in 2 + graine % 2:
+				var angle := TAU * float(absi(hash(Vector2i(graine, 20 + k))) % 100) / 100.0
+				var caillou := centre + Vector2(cos(angle) * t * 0.42 * taille, sin(angle) * t * 0.21 * taille)
+				calque.draw_circle(caillou, 0.75, Affichage.COULEUR_ROCHER_OMBRE)
+				calque.draw_circle(caillou - Vector2(0.15, 0.2), 0.45, Affichage.COULEUR_ROCHER)
 			calque.draw_set_transform(Affichage.centre_sol(x, y), 0.0, Vector2(1.0, 0.5))
 			calque.draw_circle(Vector2.ZERO, t * 0.42 * taille, Color(0, 0, 0, 0.28))
 			calque.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -811,10 +821,40 @@ func _dessiner_les_marques(calque: Node2D) -> void:
 		if sous_le_curseur.batiment != Case.AUCUN_BATIMENT:
 			_dessiner_la_zone(calque, survol, sous_le_curseur.batiment, 0.7)
 
+	if _quadrillage_visible():
+		for arete in aretes_du_quadrillage(case_visee):
+			calque.draw_line(arete["de"], arete["a"], Color(Affichage.COULEUR_TEXTE, 0.35 * float(arete["force"])), 0.5, true)
+
 	if case_visee.x >= 0:
 		_dessiner_la_zone_du_service(calque)
 		_losange(calque, case_visee, Color(couleur_apercu, 0.55), couleur_apercu, 2.0)
 		_dessiner_le_fantome(calque)
+
+
+## Le quadrillage ne se montre que pendant la pose (un bâtiment en main, une case visée) :
+## le reste du temps, le sol ne montre pas la grille (G1).
+func _quadrillage_visible() -> bool:
+	return case_visee.x >= 0 and outil_apercu != ""
+
+
+## Les arêtes des cases autour de `centre` (jusqu'à RAYON_DU_QUADRILLAGE cases, sur la carte),
+## chacune avec une force qui vaut 1 sur la case visée et s'estompe avec la distance.
+## Chaque case donne ses deux arêtes du haut ; celles du bas seulement au bord de la zone.
+func aretes_du_quadrillage(centre: Vector2i) -> Array[Dictionary]:
+	var aretes: Array[Dictionary] = []
+	var r := Affichage.RAYON_DU_QUADRILLAGE
+	for y in range(maxi(0, centre.y - r), mini(_ville.carte.hauteur, centre.y + r + 1)):
+		for x in range(maxi(0, centre.x - r), mini(_ville.carte.largeur, centre.x + r + 1)):
+			var distance := maxi(absi(x - centre.x), absi(y - centre.y))
+			var force := 1.0 - float(distance) / float(r + 1)
+			var coins := Affichage.losange(x, y) # haut, droite, bas, gauche
+			aretes.append({"de": coins[0], "a": coins[1], "force": force})
+			aretes.append({"de": coins[3], "a": coins[0], "force": force})
+			if x == centre.x + r or x == _ville.carte.largeur - 1:
+				aretes.append({"de": coins[1], "a": coins[2], "force": force})
+			if y == centre.y + r or y == _ville.carte.hauteur - 1:
+				aretes.append({"de": coins[2], "a": coins[3], "force": force})
+	return aretes
 
 
 ## La zone que couvrira le service en main : toutes les cases à portée (un carré autour du

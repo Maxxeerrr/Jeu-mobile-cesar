@@ -8,6 +8,7 @@ extends "res://outils/capture.gd"
 
 const NIVEAUX: Array[String] = ["tente", "maison", "villa", "domus", "palais"]
 const CENTRE := Vector2i(19, 16)
+const CASE_DE_POSE := Vector2i(17, 23)
 
 
 func _initialize() -> void:
@@ -36,6 +37,13 @@ func _initialize() -> void:
 		func() -> void: _ecarter_le_curseur(),
 		func() -> void: _attendre(40),
 		func() -> void: _capturer("ville_rapprochee"),
+		# Pendant la pose : un puits en main, le curseur sur une case libre au sud de la ville
+		# (le quadrillage n'apparaît qu'à ce moment-là, autour du curseur).
+		func() -> void: _molette(_point_de_case(CENTRE), false, 4),
+		func() -> void: _scene.barre.outil = "puits",
+		func() -> void: _bouger(_point_de_case(CASE_DE_POSE)),
+		func() -> void: _attendre(20),
+		func() -> void: _capturer("pendant_la_pose"),
 		func() -> void: quit(),
 	]
 
