@@ -324,6 +324,24 @@ Les idées de `IDEES_MECANIQUES.md` restent **en réserve** jusqu'à la fin de P
 
 ---
 
+## Glow up n°2 (décidé par Max le 2026-11-07, branche `pc-gravure`)
+
+Un chantier à la fois, réflexion poussée, validation de Max avant le suivant.
+Aucune règle de jeu ne change : tout est de l'affichage (`godot/game/`).
+
+| # | Chantier | Contenu |
+|---|---|---|
+| G1 | Moins de cubes | Sol sans quadrillage, chemins en sable des âmes, fleuve laiteux, parcelles en terre retournée, taille des maisons selon le niveau |
+| G2 | Aléas | Feu et débordement réhabillés pour le royaume des morts, vraies animations |
+| G3 | Bâtiments | Variantes et silhouettes des bâtiments qui n'en ont pas |
+| G4 | Ambiances | Lumière, météo, fleuve vivant, horizon |
+| G5 | Sons et musiques | Pistes et bruitages proposés via Scenario, choisis à l'écoute avec Max |
+| G6 | Nouveautés visuelles | Liste d'idées proposée à Max |
+
+- [ ] **G1 — Moins de cubes** — Opus / élevé. Conception : `docs/superpowers/specs/2026-11-07-moins-de-cubes-design.md`. **Terminé quand** Max a vu les captures avant / après, les tests passent et le joueur automatique donne les mêmes 10 ans.
+
+---
+
 ## Phase 6 — Un écran plus simple (décidé par Max le 2026-11-02)
 
 Max trouve le jeu « trop niche » : dès le début, trop de choses à l'écran.
