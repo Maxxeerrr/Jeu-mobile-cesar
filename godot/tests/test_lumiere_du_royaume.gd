@@ -41,3 +41,9 @@ func test_la_carte_prend_la_lumiere_mais_pas_l_interface() -> void:
 	var nuit: float = dessin.force_des_lueurs
 	dessin.appliquer_la_lumiere(2.0)
 	assert_gt(nuit, dessin.force_des_lueurs)
+
+
+func test_a_vitesse_double_la_lumiere_avance_de_deux_mois_par_tour_sans_sauter() -> void:
+	# Pendant un tour à ×2, deux mois passent : la lumière glisse de mois à mois + 2.
+	assert_almost_eq(LumiereDuRoyaume.mois_continu(5, 0.5, 2), 6.0, 0.0001)
+	assert_almost_eq(LumiereDuRoyaume.mois_continu(5, 1.0, 2), LumiereDuRoyaume.mois_continu(7, 0.0, 2), 0.0001)

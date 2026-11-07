@@ -71,7 +71,19 @@ func _process(delta: float) -> void:
 		if _avancement >= _chemin.size() - 1:
 			_avancement = -1.0
 			_attente = _hasard.randf_range(ATTENTE_MINIMALE, ATTENTE_MAXIMALE)
-	queue_redraw()
+			_vient_d_arriver = true
+	if _doit_redessiner():
+		queue_redraw()
+		_vient_d_arriver = false
+
+
+## La barque vient d'arriver au bout : un dernier redessin pour l'effacer.
+var _vient_d_arriver: bool = false
+
+
+## Pendant l'attente, rien à dessiner : on ne redessine que la barque en route (et une fois à l'arrivée).
+func _doit_redessiner() -> bool:
+	return en_route() or _vient_d_arriver
 
 
 func _position_et_direction() -> Array:

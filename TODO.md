@@ -225,3 +225,11 @@ veut la règle : tout est noté ici, du plus important au moins important.
 - La conception de G2 dit que la révolte « garde poussière et fumée » : elle laisse maintenant un effondrement et des gravats.
 - `_fumee()` règle deux fois sa vitesse de départ.
 - (Vient d'avant G2) À ×2, un feu né au premier des deux mois est réglé au second : le joueur ne le voit jamais.
+
+## G4 « ambiances » — petits points laissés par la relecture (2026-11-07)
+- Ctrl+Z après une démolition fait descendre des âmes du ciel (la maison revient avec ses habitants).
+- Passeur : le départ est la case d'eau au bord la plus proche du coin ; une mare isolée au bord l'empêcherait de passer (sans risque avec la carte actuelle). Il ignore la crue.
+- Cascade : une longue chute n'a qu'un petit nuage de brume en son milieu ; la fusion des arêtes suppose qu'elles arrivent dans l'ordre.
+- La lumière teinte aussi les repères de jeu dessinés sur la carte (aperçus vert/rouge, halos d'imprévu) : léger (≤ 16 %), à surveiller.
+- Passer de ×1 à ×2 au milieu d'un mois fait avancer la lumière d'un petit cran.
+- À vérifier un jour : les particules tirent-elles dans le hasard global de Godot (sans effet en jeu, `randomize()`) ?

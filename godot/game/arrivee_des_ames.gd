@@ -46,7 +46,7 @@ func rafraichir() -> void:
 			var c := ReglesCarte.lire_case(_ville.carte, x, y)
 			if c.maison == null:
 				continue
-			var n: int = int(DonneesMaisons.HABITANTS_PAR_NIVEAU.get(c.maison.niveau, 0))
+			var n: int = ReglesMaisons.habitants_de(c.maison)
 			var p := Vector2i(x, y)
 			habitants[p] = n
 			population += n

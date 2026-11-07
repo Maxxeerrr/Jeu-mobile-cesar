@@ -30,6 +30,17 @@ static func meteo_du_mois(an: int, mois: int, imprevu_montre: bool) -> String:
 	return SORTES[(h >> 8) % SORTES.size()]
 
 
+## Un imprévu se voit-il sur la carte ? Des cases montrées ce mois-ci, un bâtiment en feu, ou un
+## jardin encore inondé : la météo ne doit pas s'y mêler (on les confondrait).
+static func imprevu_visible(ville: Ville, cases_montrees: Array[Vector2i]) -> bool:
+	if not cases_montrees.is_empty():
+		return true
+	for c in ville.carte.cases:
+		if c.en_feu or c.mois_d_inondation > 0:
+			return true
+	return false
+
+
 func _init(monde: Vector2) -> void:
 	_hasard.seed = 20261107
 	_cendres = _pluie(monde, 420, Color(0.86, 0.86, 0.88), Color(0.62, 0.62, 0.66), 9.0, false, 0.35, 0.6)

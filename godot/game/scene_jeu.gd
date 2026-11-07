@@ -26,6 +26,8 @@ var tutoriel: Tutoriel
 var vignette: Vignette
 ## G4 : le néant autour de l'île (fond fixe, derrière la carte).
 var horizon: Horizon
+## Combien de mois passent par tour d'horloge (pour que la lumière glisse sans sauter à ×2).
+var _mois_par_tour: int = 1
 var jauges: JaugesDeDanger
 var sons: Sons
 var ecran_titre: EcranTitre
@@ -88,7 +90,8 @@ func _ready() -> void:
 	add_child(dessin)
 	# Première photo de la ville : les animations partent de là.
 	dessin.rafraichir()
-	dessin.meteo.changer(Meteo.meteo_du_mois(ville.date.an, ville.date.mois, false))
+	var rien: Array[Vector2i] = []
+	dessin.meteo.changer(Meteo.meteo_du_mois(ville.date.an, ville.date.mois, Meteo.imprevu_visible(ville, rien)))
 
 	horizon = Horizon.new()
 	add_child(horizon)
@@ -264,7 +267,10 @@ func _process(delta: float) -> void:
 	# pas en pause.
 	if dessin != null and _horloge != null and _horloge.wait_time > 0.0:
 		dessin.effets.avancement_du_mois = 1.0 - _horloge.time_left / _horloge.wait_time
-		var mois_de_l_annee := LumiereDuRoyaume.mois_continu(ville.date.mois, dessin.effets.avancement_du_mois)
+		# En pause, on garde le pas de la dernière vitesse (sinon la lumière sauterait).
+		if _vitesse != "pause":
+			_mois_par_tour = int(DonneesTemps.VITESSES[_vitesse])
+		var mois_de_l_annee := LumiereDuRoyaume.mois_continu(ville.date.mois, dessin.effets.avancement_du_mois, _mois_par_tour)
 		dessin.appliquer_la_lumiere(mois_de_l_annee)
 		horizon.appliquer_la_lumiere(mois_de_l_annee)
 		horizon.eclairer(dessin.meteo.eclair)
@@ -834,7 +840,7 @@ func passer_un_mois() -> void:
 	a_montrer.append_array(imprevus["fermes_inondees"])
 	a_montrer.append_array(imprevus["epidemie"])
 	dessin.montrer_les_cases(a_montrer)
-	dessin.meteo.changer(Meteo.meteo_du_mois(ville.date.an, ville.date.mois, not a_montrer.is_empty()))
+	dessin.meteo.changer(Meteo.meteo_du_mois(ville.date.an, ville.date.mois, Meteo.imprevu_visible(ville, a_montrer)))
 
 	if ville.fin != DonneesScenario.FIN_AUCUNE:
 		_montrer_la_fin()

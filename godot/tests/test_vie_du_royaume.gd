@@ -55,3 +55,12 @@ func test_les_ames_descendent_vers_des_maisons_occupees() -> void:
 	assert_gt(arrivee.nombre_en_vol(), 0)
 	for ame in arrivee._ames:
 		assert_eq(ame["case"], p)
+
+
+func test_le_passeur_ne_redessine_pas_quand_il_attend() -> void:
+	var passeur := Passeur.new(ville.carte)
+	add_child_autofree(passeur)
+	passeur._attente = 1000.0
+	passeur._process(0.1)
+	assert_false(passeur.en_route())
+	assert_false(passeur._doit_redessiner(), "pas de redessin pendant l'attente")

@@ -16,9 +16,10 @@ const SAISONS: Array = [
 const LUEURS: Array[float] = [1.0, 1.2, 1.6, 1.15]
 
 
-## Le mois de l'année en continu (1 au début du mois 1, 12,99 à la fin du mois 12).
-static func mois_continu(mois: int, avancement_du_mois: float) -> float:
-	return float(mois) + clampf(avancement_du_mois, 0.0, 1.0)
+## Le mois de l'année en continu (1 au début du mois 1, 12,99 à la fin du mois 12). À ×2, un tour
+## d'horloge fait passer deux mois : la lumière avance alors de deux mois pendant le tour, sans saut.
+static func mois_continu(mois: int, avancement_du_tour: float, mois_par_tour: int = 1) -> float:
+	return float(mois) + clampf(avancement_du_tour, 0.0, 1.0) * mois_par_tour
 
 
 ## Les deux saisons qui encadrent ce moment de l'année, et la part de la seconde (0..1, adoucie).

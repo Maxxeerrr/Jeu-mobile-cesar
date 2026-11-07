@@ -43,3 +43,20 @@ func test_la_pluie_suit_la_carte() -> void:
 	add_child_autofree(meteo)
 	assert_true(meteo._cendres.local_coords)
 	assert_true(meteo._cristaux.local_coords)
+
+
+func test_un_feu_ou_une_inondation_en_cours_compte_comme_un_imprevu_visible() -> void:
+	var ville := ReglesVille.creer_ville()
+	ville.tresor = 100000
+	var vide: Array[Vector2i] = []
+	assert_false(Meteo.imprevu_visible(ville, vide))
+	var p := AidesDeTest.positions_du_terrain(ville.carte, "herbe", true)[0]
+	ReglesVille.construire(ville, "puits", p.x, p.y)
+	ReglesCarte.lire_case(ville.carte, p.x, p.y).en_feu = true
+	assert_true(Meteo.imprevu_visible(ville, vide))
+	ReglesCarte.lire_case(ville.carte, p.x, p.y).en_feu = false
+	ReglesCarte.lire_case(ville.carte, p.x, p.y).mois_d_inondation = 2
+	assert_true(Meteo.imprevu_visible(ville, vide))
+	ReglesCarte.lire_case(ville.carte, p.x, p.y).mois_d_inondation = 0
+	var montrees: Array[Vector2i] = [p]
+	assert_true(Meteo.imprevu_visible(ville, montrees))
