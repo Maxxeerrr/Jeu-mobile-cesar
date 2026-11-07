@@ -185,6 +185,10 @@ func _init(ville: Ville) -> void:
 	add_child(_brume)
 	_lueurs = _calque(_dessiner_les_lueurs)
 	_lueurs.material = Affichage.materiau_additif()
+	# Les âmes errantes flottent au ras des chemins : dessinées avant les bâtiments, elles sont
+	# cachées par ceux qui se tiennent devant elles.
+	ames = AmesErrantes.new(ville)
+	add_child(ames)
 	_batiments = _calque(_dessiner_les_batiments)
 	# Les sprites sont lissés ; ni le sol, ni les particules, ni les textes ne changent.
 	_batiments.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -194,9 +198,6 @@ func _init(ville: Ville) -> void:
 
 	effets = EffetsDeLaCarte.new(ville)
 	add_child(effets)
-
-	ames = AmesErrantes.new(ville)
-	add_child(ames)
 
 	add_child(_creer_les_lucioles())
 

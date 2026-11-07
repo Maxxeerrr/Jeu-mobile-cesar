@@ -267,3 +267,8 @@ func test_le_quadrillage_reste_pendant_le_trace_d_une_serie() -> void:
 	dessin.serie_refusee = [Vector2i(7, 5)]
 	assert_true(dessin._quadrillage_visible())
 	assert_eq(dessin._centre_du_quadrillage(), Vector2i(7, 5))
+
+
+func test_les_ames_errantes_passent_derriere_les_batiments() -> void:
+	# Elles flottent sur les chemins, au ras du sol : un bâtiment devant elles doit les cacher.
+	assert_lt(dessin.ames.get_index(), dessin._batiments.get_index())

@@ -212,3 +212,6 @@ veut la règle : tout est noté ici, du plus important au moins important.
 - `game/dessin_de_la_carte.gd` : un commentaire parle encore d'eau « bleu-vert » ; `_image_au_sol` n'a plus d'appelant.
 - La stèle n'a pas de fondu à la pose de la parcelle.
 - Chemins (sable) et terre ont presque la même luminosité : seuls la teinte et le grain les séparent (à juger par Max).
+
+## Idée de Max (2026-11-07, après G1)
+- Agrandir la carte (« on verra plus tard »). À traiter dans un chantier à part : ça touche `data/` (taille de la carte, donc une règle) et l'équilibrage.

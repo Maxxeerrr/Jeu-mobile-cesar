@@ -338,7 +338,7 @@ Aucune règle de jeu ne change : tout est de l'affichage (`godot/game/`).
 | G5 | Sons et musiques | Pistes et bruitages proposés via Scenario, choisis à l'écoute avec Max |
 | G6 | Nouveautés visuelles | Liste d'idées proposée à Max |
 
-- [ ] **G1 — Moins de cubes** — Opus / élevé. Conception : `docs/superpowers/specs/2026-11-07-moins-de-cubes-design.md`. **Terminé quand** Max a vu les captures avant / après, les tests passent et le joueur automatique donne les mêmes 10 ans.
+- [x] **G1 — Moins de cubes** *(2026-11-07, validé par Max)* — Opus / élevé. Conception : `docs/superpowers/specs/2026-11-07-moins-de-cubes-design.md`. **Terminé quand** Max a vu les captures avant / après, les tests passent et le joueur automatique donne les mêmes 10 ans.
 
 ---
 
