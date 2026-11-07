@@ -134,3 +134,12 @@ Conception : `docs/superpowers/specs/2026-11-07-g2-aleas-design.md`. Captures : 
 - **Cases touchées** : halo au sol qui pulse (couleur d'alerte), plus de losange jaune.
 - Les traces au sol (brûlure, gravats, terre mouillée) s'effacent en **1 mois de jeu** : elles
   ne bougent pas pendant la pause.
+
+## 13. G3 « bâtiments » (2026-11-07)
+
+Tout reste dans une case (décision de Max). Nouvelles silhouettes : salle des registres (tour
+d'archives), tribunal des âmes (balance sous des arches d'os), poste des gardiens (tour de guet),
+sanctuaire et grand sanctuaire (flèches), fosse des spectres (arène ronde), salle des murmures
+(rotonde). Les tours sont limitées par la hauteur (95 % de l'image) : elles n'occupent qu'un
+tiers de la largeur de la case et laissent du sol autour. Variantes ajoutées : fontaine, bassin,
+autel, sanctuaire, bains de flamme froide, salle des registres, théâtre d'ombres (18 variantes).
