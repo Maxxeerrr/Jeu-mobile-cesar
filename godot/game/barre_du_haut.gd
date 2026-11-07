@@ -26,6 +26,8 @@ const LARGEUR_VITESSE: float = 42.0
 const LARGEUR_RETOUR: float = 54.0
 const LARGEUR_IMPOT: float = 86.0
 const LARGEUR_AIDE: float = 26.0
+## Plus petit que cela, le texte devient illisible : on le coupe plutôt que de le rétrécir davantage.
+const TAILLE_MINIMALE_DU_TEXTE: int = 7
 const VITESSES_AFFICHEES: Array = [["pause", "Pause"], ["x1", "×1"], ["x2", "×2"]]
 
 var _texte: RichTextLabel
@@ -114,6 +116,7 @@ func placer(largeur_ecran: float) -> void:
 	_bouton_impot.deplacer(droite, ECART, LARGEUR_IMPOT, HAUTEUR_BOUTON)
 
 	_texte.size.x = droite - _texte.position.x - ECART
+	_ajuster_la_taille_du_texte()
 	_texte_finances.size.x = largeur_ecran - _texte_finances.position.x - ECART
 
 
@@ -160,6 +163,17 @@ func ecrire(texte: String, alerte: bool = false) -> void:
 	# En alerte, tout le texte passe en couleur d'alerte : on retire les couleurs des ressources.
 	_texte.text = Affichage.sans_couleur(texte) if alerte else texte
 	_texte.add_theme_color_override("default_color", Affichage.COULEUR_TEXTE_ALERTE if alerte else Affichage.COULEUR_TEXTE)
+	_ajuster_la_taille_du_texte()
+
+
+## Le texte rétrécit (jusqu'à un minimum) quand il est trop long pour la place disponible :
+## un texte coupé net cacherait justement les alertes, qui sont à la fin.
+func _ajuster_la_taille_du_texte() -> void:
+	var taille := Affichage.TAILLE_TEXTE_PETIT
+	_texte.add_theme_font_size_override("normal_font_size", taille)
+	while taille > TAILLE_MINIMALE_DU_TEXTE and _texte.get_content_width() > _texte.size.x:
+		taille -= 1
+		_texte.add_theme_font_size_override("normal_font_size", taille)
 
 
 ## La deuxième ligne, en couleur d'alerte si la ville est en danger.
