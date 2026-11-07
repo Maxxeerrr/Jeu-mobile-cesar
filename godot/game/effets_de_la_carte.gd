@@ -113,6 +113,10 @@ func signaler_des_destructions(cases: Array[Vector2i], cause: String) -> void:
 						and ReglesCarte.lire_case(_ville.carte, voisine.x, voisine.y).en_feu:
 					var vers := Affichage.centre_sol(voisine.x, voisine.y) - Affichage.centre_sol(p.x, p.y)
 					_lancer(_etincelles_vers(vers), _haut_du_batiment(p))
+		elif cause == CAUSE_EBOULEMENT:
+			# Le bâtiment tremble, puis tombe dans un nuage de poussière.
+			var pied := Affichage.centre_sol(p.x, p.y)
+			get_tree().create_timer(TREMBLEMENT).timeout.connect(func() -> void: _lancer(_poussiere_d_eboulement(), pied))
 		elif cause == CAUSE_REVOLTE:
 			_lancer(_fumee_de_ruine(), _haut_du_batiment(p))
 
@@ -554,6 +558,19 @@ func _poussiere() -> CPUParticles2D:
 	e.scale_amount_min = 2.0 * TAILLE_DU_DISQUE
 	e.scale_amount_max = 4.0 * TAILLE_DU_DISQUE
 	e.color_ramp = _degrade([Color(0.82, 0.86, 0.82, 0.75), Color(0.62, 0.68, 0.66, 0.0)])
+	return e
+
+
+## Le gros nuage de poussière d'un éboulement : plus large et plus long qu'à la construction.
+func _poussiere_d_eboulement() -> CPUParticles2D:
+	var e := _poussiere()
+	e.name = "Poussiere"
+	e.amount = 30
+	e.lifetime = 1.4
+	e.emission_rect_extents = Vector2(16, 6)
+	e.scale_amount_min = 3.0 * TAILLE_DU_DISQUE
+	e.scale_amount_max = 7.0 * TAILLE_DU_DISQUE
+	e.color_ramp = _degrade([Color(0.72, 0.7, 0.64, 0.85), Color(0.55, 0.53, 0.48, 0.0)])
 	return e
 
 

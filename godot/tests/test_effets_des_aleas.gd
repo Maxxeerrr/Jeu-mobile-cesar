@@ -119,3 +119,35 @@ func test_un_feu_detruit_s_effondre_et_laisse_une_brulure() -> void:
 	assert_true(effets.est_en_train_de_s_effondrer(p))
 	assert_eq(effets.sorte_de_trace(p), EffetsDeLaCarte.TRACE_BRULURE)
 	assert_eq(effets.intensite_du_feu(p), 0.0)
+
+
+# ─── Éboulement ───
+
+func _un_puits_eboule() -> Vector2i:
+	var p := _herbe()
+	assert_true(ReglesVille.construire(ville, "puits", p.x, p.y).ok)
+	effets.synchroniser()
+	ReglesVille.raser(ville, p.x, p.y)
+	effets.signaler_des_destructions([p], EffetsDeLaCarte.CAUSE_EBOULEMENT)
+	return p
+
+
+func test_un_eboulement_tremble_avant_de_tomber() -> void:
+	var p := _un_puits_eboule()
+	assert_true(effets.est_en_train_de_s_effondrer(p))
+	assert_gt(effets._duree_de_l_effondrement(p), EffetsDeLaCarte.DUREE_DE_L_EFFONDREMENT)
+	assert_eq(effets.sorte_de_trace(p), EffetsDeLaCarte.TRACE_GRAVATS)
+
+
+func test_l_effondrement_se_termine() -> void:
+	var p := _un_puits_eboule()
+	effets._effondrements[p]["debut"] = float(effets._effondrements[p]["debut"]) - 10.0
+	effets._process(0.016)
+	assert_false(effets.est_en_train_de_s_effondrer(p))
+
+
+func test_la_poussiere_part_quand_le_batiment_tombe() -> void:
+	var p := _un_puits_eboule()
+	await wait_seconds(EffetsDeLaCarte.TREMBLEMENT + 0.15)
+	var nuages := effets.get_children().filter(func(n: Node) -> bool: return String(n.name).begins_with("Poussiere"))
+	assert_gt(nuages.size(), 0, "un nuage de poussière s'est levé")
