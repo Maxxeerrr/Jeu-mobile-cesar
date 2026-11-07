@@ -88,6 +88,7 @@ func _ready() -> void:
 	add_child(dessin)
 	# Première photo de la ville : les animations partent de là.
 	dessin.rafraichir()
+	dessin.meteo.changer(Meteo.meteo_du_mois(ville.date.an, ville.date.mois, false))
 
 	horizon = Horizon.new()
 	add_child(horizon)
@@ -266,6 +267,7 @@ func _process(delta: float) -> void:
 		var mois_de_l_annee := LumiereDuRoyaume.mois_continu(ville.date.mois, dessin.effets.avancement_du_mois)
 		dessin.appliquer_la_lumiere(mois_de_l_annee)
 		horizon.appliquer_la_lumiere(mois_de_l_annee)
+		horizon.eclairer(dessin.meteo.eclair)
 	if commandes == null or _un_ecran_couvre_le_jeu():
 		return
 	# Ctrl+Z est un raccourci : la touche Z ne doit pas en plus bouger la carte.
@@ -832,6 +834,7 @@ func passer_un_mois() -> void:
 	a_montrer.append_array(imprevus["fermes_inondees"])
 	a_montrer.append_array(imprevus["epidemie"])
 	dessin.montrer_les_cases(a_montrer)
+	dessin.meteo.changer(Meteo.meteo_du_mois(ville.date.an, ville.date.mois, not a_montrer.is_empty()))
 
 	if ville.fin != DonneesScenario.FIN_AUCUNE:
 		_montrer_la_fin()

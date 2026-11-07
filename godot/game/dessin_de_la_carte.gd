@@ -60,6 +60,8 @@ var effets: EffetsDeLaCarte
 var ames: AmesErrantes
 ## Les âmes perdues qui remontent du fleuve (décor, G1).
 var ames_du_fleuve: AmesDuFleuve
+## G4 : la météo (décor), choisie par la scène au début de chaque mois.
+var meteo: Meteo
 var _marques: Node2D
 
 ## Une ferme est-elle inondée en ce moment ? (pour animer l'écume)
@@ -184,6 +186,9 @@ func _init(ville: Ville) -> void:
 	add_child(effets)
 
 	add_child(_creer_les_lucioles())
+
+	meteo = Meteo.new(Affichage.taille_du_monde(ville.carte.largeur, ville.carte.hauteur))
+	add_child(meteo)
 
 	_marques = _calque(_dessiner_les_marques)
 	_marques.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -391,6 +396,9 @@ func _process(_delta: float) -> void:
 	if effets.a_des_batiments_animes():
 		_batiments.queue_redraw()
 	# La brume avance doucement ; les lueurs au sol respirent.
+	# La brume épaissit quand la météo l'annonce (transition douce).
+	var brume_voulue := 2.6 if meteo.sorte == "brume" else 1.0
+	_brume.self_modulate.a = move_toward(_brume.self_modulate.a, brume_voulue, _delta * 0.5)
 	var region := _brume.region_rect
 	region.position += Vector2(4.0, 1.2) * _delta
 	_brume.region_rect = region
