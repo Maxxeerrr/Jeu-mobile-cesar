@@ -9,6 +9,17 @@ extends Node2D
 ## Combien de temps (en secondes) un bâtiment met à surgir du sol, et son anneau de lumière à s'éteindre.
 const DUREE_DE_LA_POSE: float = 0.5
 const DUREE_DE_L_ANNEAU: float = 0.8
+## L'instant de l'impact (secondes après le début de la pose) : le bâtiment touche le sol,
+## c'est là que partent la poussière et l'anneau, pas avant.
+const MOMENT_DE_L_IMPACT: float = 0.3
+## Toute la vie d'une pose : l'impact, puis l'anneau qui s'éteint.
+const DUREE_TOTALE_DE_LA_POSE: float = MOMENT_DE_L_IMPACT + DUREE_DE_L_ANNEAU
+## Pose en série : chaque case démarre un peu après la précédente (petite vague), sans dépasser un maximum.
+const DECALAGE_PAR_CASE: float = 0.03
+const DECALAGE_MAXIMAL: float = 0.4
+## Écrasement et étirement : part de la hauteur gagnée en montant, perdue à l'atterrissage.
+const ETIREMENT_A_LA_MONTEE: float = 0.12
+const ECRASEMENT_A_L_IMPACT: float = 0.14
 
 ## Durée d'un rebond de montée de niveau, en secondes.
 const DUREE_DU_REBOND: float = 0.45
@@ -221,6 +232,8 @@ func teinte_du_feu(p: Vector2i) -> Color:
 func synchroniser() -> void:
 	var feux_actuels := {}
 	montees = 0
+	# Combien de bâtiments sont posés dans ce passage (une pose en série les décale un peu).
+	var poses_dans_ce_passage := 0
 
 	for y in _ville.carte.hauteur:
 		for x in _ville.carte.largeur:
@@ -250,9 +263,14 @@ func synchroniser() -> void:
 			if not _premiere_fois:
 				var change_de_batiment: bool = avant[0] != c.batiment
 				if change_de_batiment and not _detruites_par_un_imprevu.has(p):
-					_lancer(_poussiere(), Affichage.centre_sol(x, y))
 					if c.batiment != Case.AUCUN_BATIMENT:
-						_poses[p] = _maintenant()
+						# La poussière part à l'impact, pas au début de la pose.
+						var decalage := minf(poses_dans_ce_passage * DECALAGE_PAR_CASE, DECALAGE_MAXIMAL)
+						poses_dans_ce_passage += 1
+						_poses[p] = _maintenant() + decalage
+						_lancer_plus_tard(decalage + MOMENT_DE_L_IMPACT, Affichage.centre_sol(x, y))
+					else:
+						_lancer(_poussiere(), Affichage.centre_sol(x, y))
 				elif rang > avant[1] and avant[1] >= 0 and rang > 0:
 					_rebonds[p] = _maintenant()
 					montees += 1
@@ -293,7 +311,7 @@ func a_des_batiments_animes() -> bool:
 	if not _feux.is_empty():
 		return true
 	for p in _poses.keys():
-		if _maintenant() - float(_poses[p]) > DUREE_DE_L_ANNEAU:
+		if _maintenant() - float(_poses[p]) > DUREE_TOTALE_DE_LA_POSE:
 			_poses.erase(p)
 	if not _poses.is_empty():
 		return true
@@ -326,11 +344,34 @@ func echelle_de_rebond(p: Vector2i) -> float:
 	return 1.0 + 0.22 * sin(PI * avancement) * (1.0 - avancement * 0.5)
 
 
+## La forme d'un bâtiment qu'on pose : (largeur, hauteur) en part de sa taille normale.
+## Il s'étire en hauteur en surgissant, puis s'écrase à l'impact avant de se redresser
+## (le volume reste à peu près le même : plus haut = plus étroit). Ailleurs : (1, 1).
+func deformation_de_pose(p: Vector2i) -> Vector2:
+	var echelle := echelle_de_rebond(p)
+	if not _poses.has(p):
+		return Vector2(echelle, echelle)
+	var age := _maintenant() - float(_poses[p])
+	var deformation := 0.0
+	if age < MOMENT_DE_L_IMPACT:
+		deformation = ETIREMENT_A_LA_MONTEE * sin(PI * clampf(age / MOMENT_DE_L_IMPACT, 0.0, 1.0))
+	elif age < DUREE_DE_LA_POSE:
+		deformation = -ECRASEMENT_A_L_IMPACT * sin(PI * (age - MOMENT_DE_L_IMPACT) / (DUREE_DE_LA_POSE - MOMENT_DE_L_IMPACT))
+	return Vector2(echelle * (1.0 - deformation * 0.6), echelle * (1.0 + deformation))
+
+
+## Lance de la poussière dans quelques instants (le bâtiment ne touche le sol qu'à l'impact).
+func _lancer_plus_tard(delai: float, position_monde: Vector2) -> void:
+	var minuteur := create_tween()
+	minuteur.tween_interval(delai)
+	minuteur.tween_callback(func() -> void: _lancer(_poussiere(), position_monde))
+
+
 func _process(_delta: float) -> void:
 	# On retire les poses finies (leur anneau a fini de s'étendre) ; un dernier redessin efface le dernier anneau.
 	var avait_des_poses := not _poses.is_empty()
 	for p in _poses.keys():
-		if _maintenant() - float(_poses[p]) > DUREE_DE_L_ANNEAU:
+		if _maintenant() - float(_poses[p]) > DUREE_TOTALE_DE_LA_POSE:
 			_poses.erase(p)
 	# Les feux grandissent avec le mois (plus de flammes, plus hautes, plus larges).
 	for p in _feux:
@@ -501,8 +542,9 @@ func _dessiner_les_reperes_de_feu(maintenant: float) -> void:
 ## Un anneau de lumière turquoise qui s'élargit sur le sol autour d'un bâtiment qu'on vient de poser.
 func _dessiner_les_anneaux(maintenant: float) -> void:
 	for p in _poses.keys():
-		var age := maintenant - float(_poses[p])
-		if age > DUREE_DE_L_ANNEAU:
+		# L'anneau naît à l'impact, pas au début de la pose.
+		var age := maintenant - float(_poses[p]) - MOMENT_DE_L_IMPACT
+		if age < 0.0 or age > DUREE_DE_L_ANNEAU:
 			continue
 		var avancement := age / DUREE_DE_L_ANNEAU
 		draw_set_transform(Affichage.centre_sol(p.x, p.y), 0.0, Vector2(1.0, 0.5))

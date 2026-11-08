@@ -52,6 +52,45 @@ func test_le_dernier_anneau_de_pose_est_efface() -> void:
 	dessin.rafraichir()
 	assert_true(dessin.effets._poses.has(case_libre))
 	# L'anneau a fini de s'étendre : la pose est retirée, et un redessin efface l'anneau.
-	dessin.effets._poses[case_libre] = Time.get_ticks_msec() / 1000.0 - EffetsDeLaCarte.DUREE_DE_L_ANNEAU - 0.1
+	dessin.effets._poses[case_libre] = Time.get_ticks_msec() / 1000.0 - EffetsDeLaCarte.DUREE_TOTALE_DE_LA_POSE - 0.1
 	dessin.effets._process(0.016)
 	assert_false(dessin.effets._poses.has(case_libre), "la pose finie est retirée")
+
+
+func test_il_s_etire_en_montant_puis_s_ecrase_a_l_impact() -> void:
+	ReglesVille.construire(ville, "puits", case_libre.x, case_libre.y)
+	dessin.rafraichir()
+	var maintenant := Time.get_ticks_msec() / 1000.0
+	# En montée : plus haut que large, par rapport à l'échelle de base.
+	dessin.effets._poses[case_libre] = maintenant - EffetsDeLaCarte.MOMENT_DE_L_IMPACT * 0.5
+	var monte := dessin.effets.deformation_de_pose(case_libre)
+	assert_gt(monte.y, monte.x, "étiré en hauteur en montant")
+	# Juste après l'impact : plus large que haut.
+	var milieu := (EffetsDeLaCarte.MOMENT_DE_L_IMPACT + EffetsDeLaCarte.DUREE_DE_LA_POSE) / 2.0
+	dessin.effets._poses[case_libre] = maintenant - milieu
+	var ecrase := dessin.effets.deformation_de_pose(case_libre)
+	assert_lt(ecrase.y, ecrase.x, "écrasé à l'impact")
+	# Fini : forme normale.
+	dessin.effets._poses[case_libre] = maintenant - 10.0
+	assert_eq(dessin.effets.deformation_de_pose(case_libre), Vector2.ONE)
+
+
+func test_pas_d_anneau_ni_de_poussiere_avant_l_impact() -> void:
+	ReglesVille.construire(ville, "puits", case_libre.x, case_libre.y)
+	var avant := dessin.effets.get_child_count()
+	dessin.rafraichir()
+	assert_eq(dessin.effets.get_child_count(), avant, "pas de poussière tout de suite")
+
+
+func test_une_pose_en_serie_est_decalee_case_par_case() -> void:
+	var libres := AidesDeTest.positions_du_terrain(ville.carte, "herbe", true)
+	assert_gte(libres.size(), 3, "il faut trois cases libres")
+	for i in 3:
+		assert_true(ReglesVille.construire(ville, "puits", libres[i].x, libres[i].y).ok)
+	dessin.rafraichir()
+	var debuts: Array[float] = []
+	for i in 3:
+		debuts.append(float(dessin.effets._poses[libres[i]]))
+	assert_gt(debuts[1], debuts[0], "la deuxième démarre après la première")
+	assert_gt(debuts[2], debuts[1], "la troisième après la deuxième")
+	assert_lte(debuts[2] - debuts[0], 2.0 * EffetsDeLaCarte.DECALAGE_PAR_CASE + 0.05)

@@ -708,11 +708,11 @@ func _dessiner_les_batiments(calque: Node2D) -> void:
 		var rect := Affichage.rect_debout(x, y, taille)
 
 		# Un rebond quand l'habitation vient de monter de niveau : le pied reste en place.
-		var echelle := effets.echelle_de_rebond(p)
-		if echelle != 1.0:
+		var echelle := effets.deformation_de_pose(p)
+		if echelle != Vector2.ONE:
 			var cote := rect.size.x
 			var base := Vector2(rect.get_center().x, rect.end.y)
-			rect = Rect2(base - Vector2(cote * echelle / 2.0, cote * echelle), Vector2(cote, cote) * echelle)
+			rect = Rect2(base - Vector2(cote * echelle.x / 2.0, cote * echelle.y), Vector2(cote * echelle.x, cote * echelle.y))
 
 		# L'ombre au sol, sous le bâtiment (pas dans l'eau d'une crue). La tache de terre du
 		# pied est cuite avec le sol (_ancrer_les_batiments).
