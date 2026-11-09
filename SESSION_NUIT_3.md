@@ -20,6 +20,14 @@ Max a joué la version `pc-gravure` et son verdict est net :
 
 Le but de la nuit : quand Max rouvrira le jeu, il doit se dire « ça ressemble à un vrai jeu ».
 
+### PRIORITÉ ABSOLUE : l'interface (HUD)
+Max l'a dit : **sans une interface dans le thème, la direction artistique du jeu n'existe pas.**
+L'interface est donc **la priorité n°1 de la nuit**, avant la couleur, la vie et le reste :
+- elle passe **la première** (R1) et reçoit **le plus de temps** (2 h 30) et **le plus de budget d'images** ;
+- **on ne quitte pas R1 tant que la « porte HUD » (§4, R1) n'est pas franchie** ;
+- si la nuit prend du retard, **on sacrifie R3 puis R4, jamais R1** ;
+- un **deuxième passage sur l'interface** est obligatoire en fin de nuit (R5, voir plus bas), avec un œil neuf.
+
 ## 1. Autorisation, règles et limites
 
 Max a validé ce plan à l'avance. **Pour cette session uniquement**, ce document remplace :
@@ -98,7 +106,10 @@ et note dans le journal lesquels tu as utilisés et pourquoi.
   10, arrête les images et continue sans. Limite du forfait : 2 images en même temps.
   Le téléchargement d'une image générée se fait avec la fonction `telecharger` de
   `godot/outils/scenario_generer.py` (seule exception au « pas de réseau »).
-- **Maximum 3 essais par objet.** À **80 %** du plafond (96 images ou 320 crédits) : plus de
+- **Réserve pour l'interface : au moins 60 images et 200 crédits du plafond sont à elle** (icônes, ornements,
+  textures, emblème). Les sprites de bâtiments en couleur (R2) et l'image titre (R4) n'ont que le reste.
+  Pour les éléments de l'interface, **jusqu'à 4 essais** sont permis (au lieu de 3).
+- **Maximum 3 essais par objet** (4 pour l'interface). À **80 %** du plafond (96 images ou 320 crédits) : plus de
   nouvelle image, sauf une repasse pour un objet inutilisable.
 - Les images de la nuit vont dans `assets_ia/nuit3/` ; ce qui est retenu, dans
   `assets_ia/proposes_v2/`. **Les sprites de `godot/assets/sprites/` ne sont remplacés que si le
@@ -227,14 +238,18 @@ captures « avant » (R0) et « après » (chaque étape) dans `docs/refonte/` (
 
 ## 4. Phases et budget de temps
 
-### R0 — Préparation et conception (T+0 h 00 à 1 h 15) — *réfléchis longuement*
+### R0 — Préparation et conception (T+0 h 00 à 1 h 00) — *réfléchis longuement*
 1. `date` → journal. `git fetch`, choix de la base, création de `pc-refonte` (§1, Branches).
 2. Lis les documents listés en tête. Tests GUT et `$G --headless --quit` : note les chiffres.
 3. **Inventaire des skills / agents / outils** disponibles (§1, « Réfléchir avant d'agir »).
 4. **Diagnostic** : lance les captures actuelles, regarde-les (Read sur les PNG), remplis la
    **grille de revue de départ**. Liste ce qui est « moche » avec tes yeux, pas avec ceux du
    dernier journal.
-5. **Écris `DESIGN_REFONTE.md`** (à la racine) : verdict de Max résumé ; principes (5 maximum) ;
+5. **Écris `DESIGN_REFONTE.md`** (à la racine). **Sa première et sa plus grande partie est le « kit d'interface »** :
+   liste complète des composants (cadre de panneau, bandeau du haut, bouton à 5 états, grille de catégories,
+   ligne de bâtiment, jauge, pastille d'alerte, infobulle, fenêtre, mini-carte, journal, curseurs), pour chacun :
+   matière, couleurs (hexadécimal), liseré, coins, taille de texte, icône, et comment il est fabriqué (code ou
+   image). C'est la **bible de l'interface** : tout l'écran doit s'en déduire. Puis : verdict de Max résumé ; principes (5 maximum) ;
    **palette v2** (codes hexadécimaux et rôle de chaque couleur) ; **2 ou 3 variantes** de mise en
    page du HUD (schéma texte, avantages / inconvénients) puis **ton choix justifié** ; choix entre
    les deux voies de coloration des sprites (§2.B) ; liste des **assets à produire** (icônes,
@@ -245,7 +260,7 @@ captures « avant » (R0) et « après » (chaque étape) dans `docs/refonte/` (
    48 px. Si les icônes sont illisibles ou incohérentes après 3 essais : icônes **dessinées par le
    code** (formes simples gravées), et note-le.
 
-### R1 — Interface (T+1 h 15 à 3 h 15) — tag `refonte-R1`
+### R1 — Interface (T+1 h 00 à 3 h 30) — tag `refonte-R1` — **PRIORITÉ N°1**
 Cahier des charges §2.A. Ordre : (1) thème commun (cadres, boutons, états) ; (2) barre du haut ;
 (3) panneau latéral : catégories, liste de bâtiments, information, journal ; (4) mini-carte ;
 (5) fenêtres (aide, tutoriel, pause, fin de partie, fiche) ; (6) 1280×720 et 1920×1080.
@@ -253,21 +268,37 @@ Tests : mise en page (rectangles du HUD qui ne se chevauchent pas, dans l'écran
 mini-carte → case et case → mini-carte, clic exact conservé avec le panneau. Captures, grille de
 revue, commit, tag.
 
-### R2 — Couleur, sol, air (T+3 h 15 à 4 h 45) — tag `refonte-R2`
+**Porte HUD (obligatoire avant de passer à R2).** Tous ces points doivent être vrais, **preuves en captures
+1920×1080 et 1280×720** dans `docs/refonte/` :
+1. critères 5 (cohérence) et 6 (lisibilité) de la grille à **2 sur 2** ;
+2. **tous les composants du kit** de `DESIGN_REFONTE.md` existent et sont visibles à l'écran (rien « à faire plus tard ») ;
+3. **chaque écran** passe dans la même matière : jeu, menu de construction, infobulle, fiche, aide, tutoriel,
+   pause, fin de partie, écran titre (les boutons) ;
+4. cinq états de bouton vérifiés (normal, survol, appuyé, désactivé, actif) ;
+5. **test du regard neuf** : tu regardes la capture comme quelqu'un qui n'a jamais vu le jeu et tu écris en
+   deux phrases ce que tu y vois ; si tu y lis « prototype » ou « rectangles gris », la porte n'est pas franchie.
+Si la porte n'est pas franchie à T+3 h 30, **continue R1** : R3 puis R4 seront réduits en conséquence.
+
+### R2 — Couleur, sol, air (T+3 h 30 à 4 h 45) — tag `refonte-R2`
 Cahier des charges §2.B. Ordre : (1) palette v2 en constantes ; (2) sol plus sombre et plus
 contrasté, chemins ; (3) socles colorés par catégorie ; (4) sprites : voie choisie en R0 ;
 (5) décor autour des bâtiments ; (6) captures, grille, commit, tag.
 
-### R3 — Vie et retours (T+4 h 45 à 6 h 00) — tag `refonte-R3`
+### R3 — Vie et retours (T+4 h 45 à 5 h 45) — tag `refonte-R3` *(réduit en premier si retard)*
 Cahier des charges §2.C et §2.D. Ordre : flammes et fumées ; âmes qui vont quelque part ; barques ;
 chiffres flottants ; effets ; sons ; journal des messages relié aux événements. Contrôle perf
 et endurance à chaque ajout de mouvement.
 
-### R4 — Premier regard (T+6 h 00 à 6 h 30, ou plus tôt) — tag `refonte-R4`
+### R4 — Premier regard (T+5 h 45 à 6 h 15, ou plus tôt) — tag `refonte-R4` *(réduit en second si retard)*
 Cahier des charges §2.E : écran titre au titre « Asphodèle », 30 premières secondes.
 
 ### R5 — File d'amélioration (à partir de la fin de R4, ou intercalée si R1–R4 finissent plus tôt)
-Traite **dans l'ordre**, **à la grille de revue** : prends le **critère le plus bas**, améliore-le,
+**Passage obligatoire n°1 : l'interface, avec un œil neuf (au moins 45 minutes, réparties si besoin).** Relance les
+captures de tous les écrans, refais la porte HUD de R1 point par point, et corrige : alignements au pixel, espacements
+irréguliers, textes trop petits ou collés au bord, icônes de styles différents, états de bouton oubliés, infobulles,
+fenêtres qui ne suivent pas la matière, coins ou liserés qui ne se raccordent pas, couleurs hors de la palette.
+Un défaut d'interface passe **avant** tout autre.
+Ensuite, traite **dans l'ordre**, **à la grille de revue** : prends le **critère le plus bas**, améliore-le,
 reprends la mesure, commit. Pistes quand un critère est bas (liste non exhaustive, rien d'obligatoire) :
 - infobulles et fiches au nouveau thème ; curseur selon l'outil (poser, démolir, sélection) ;
   contour / surbrillance du bâtiment survolé ; file d'alertes (pastilles qui se tassent) ;
