@@ -20,6 +20,26 @@ Max a joué la version `pc-gravure` et son verdict est net :
 
 Le but de la nuit : quand Max rouvrira le jeu, il doit se dire « ça ressemble à un vrai jeu ».
 
+### AMBITION : Max veut être SURPRIS (demande explicite du 2026-11-09)
+Au réveil, Max allume le jeu et il doit avoir **l'impression d'un autre jeu**, avec **une autre ambiance**. **Pas
+quelques petites modifications.** Une refonte timide, même propre, est un **échec** de cette nuit.
+- **Sois audacieux dès le premier passage**, puis affine. C'est sans risque : tout est sur une branche à part,
+  avec un tag par étape ; Max peut annuler n'importe quelle étape. **Ne te bride pas par prudence.**
+- **R0 doit fixer une « direction d'ambiance »** dans `DESIGN_REFONTE.md` : l'ambiance en trois mots, le
+  « moodboard en mots » (lumière, matières, couleurs, sons, rythme), et **trois images-signatures** (trois moments
+  de l'écran dont Max se souviendra : par exemple le menu principal, la ville au crépuscule, l'arrivée des âmes).
+- **Ambiance globale, pas seulement des objets** : étalonnage des couleurs de tout l'écran (teinte dominante, contraste,
+  ombres colorées), **lumières** qui éclairent le décor (halo additif des lanternes et des flammes, qui colore les
+  bâtiments et le sol autour), **brume en plusieurs couches** (proche, lointaine, au sol), **cycle d'ambiance lent**
+  (nuit turquoise → crépuscule violet → braises rouges, au fil des mois du jeu, sans effet sur les règles),
+  décor lointain vivant (le vide étoilé, les îles flottantes, un horizon), et une **ambiance sonore** (boucle de fond
+  par synthèse de code : bourdon grave, vent, souffles, clochettes lointaines).
+- **Test de la surprise (obligatoire en fin de R2 et en fin de nuit).** Fais une **image avant / après côte à côte**
+  (`docs/refonte/avant_apres_*.png`, même ville, même taille d'écran) et décris-la **comme quelqu'un qui n'a jamais
+  vu le jeu** : « est-ce le même jeu ? » Si la réponse honnête est « oui, c'est le même avec un nouvel habillage »,
+  **la surprise n'est pas là** : trouve ce qui change le moins (couleur globale ? lumière ? interface ? mouvement ?) et
+  pousse-le plus fort. Note le verdict dans le journal.
+
 ### PRIORITÉ ABSOLUE : l'interface (HUD)
 Max l'a dit : **sans une interface dans le thème, la direction artistique du jeu n'existe pas.**
 L'interface est donc **la priorité n°1 de la nuit**, avant la couleur, la vie et le reste :
@@ -255,9 +275,10 @@ captures « avant » (R0) et « après » (chaque étape) dans `docs/refonte/` (
 | 8 | **Vie** : ≥ 4 sortes de mouvements en même temps | capture vidéo courte ou images successives |
 | 9 | **Performance** : médiane ≤ 10 ms, 10 ans d'endurance sans erreur | `mesure_perf.gd`, `endurance.gd` |
 | 10 | **Premier regard** : écran titre et 30 premières secondes | captures |
+| 11 | **Surprise** : l'image avant / après donne l'impression d'un autre jeu, d'une autre ambiance | image côte à côte, verdict honnête |
 
 - **Règle d'or** : un changement ne doit **jamais baisser** le total. L'objectif de la nuit est
-  d'arriver à **16 sur 20 ou plus**, et surtout à **plus de 8 points au-dessus** de la mesure de départ.
+  d'arriver à **18 sur 22 ou plus**, et surtout à **plus de 9 points au-dessus** de la mesure de départ.
   Sois sévère et honnête : une note gonflée ne sert pas Max, qui jugera lui-même au matin.
 - Ajoute la **critique d'ensemble en une phrase** : « un joueur qui voit ça pour la première fois,
   qu'est-ce qui le gêne en premier ? » Corrige ça avant le reste.
@@ -306,10 +327,10 @@ revue, commit, tag.
    deux phrases ce que tu y vois ; si tu y lis « prototype » ou « rectangles gris », la porte n'est pas franchie.
 Si la porte n'est pas franchie à T+3 h 30, **continue R1** : R3 puis R4 seront réduits en conséquence.
 
-### R2 — Couleur, sol, air (T+3 h 30 à 4 h 45) — tag `refonte-R2`
-Cahier des charges §2.B. Ordre : (1) palette v2 en constantes ; (2) sol plus sombre et plus
+### R2 — Couleur, ambiance, sol, air (T+3 h 30 à 4 h 45) — tag `refonte-R2`
+Cahier des charges §2.B. Ordre : (0) **étalonnage global, lumières et brume en couches** (§ Ambition) ; (1) palette v2 en constantes ; (2) sol plus sombre et plus
 contrasté, chemins ; (3) socles colorés par catégorie ; (4) sprites : voie choisie en R0 ;
-(5) décor autour des bâtiments ; (6) captures, grille, commit, tag.
+(5) décor autour des bâtiments ; (6) captures, grille, **test de la surprise**, commit, tag.
 
 ### R3 — Vie et retours (T+4 h 45 à 5 h 45) — tag `refonte-R3` *(réduit en premier si retard)*
 Cahier des charges §2.C et §2.D. Ordre : flammes et fumées ; âmes qui vont quelque part ; barques ;
@@ -361,7 +382,7 @@ retours, sons de synthèse, écran titre dessiné par le code. Note la raison da
 ## Synthèse (à remplir à la fin)
 - Début / fin / durée :
 - Phases terminées : R0, R1, ...   Bloquées :
-- Grille de revue : départ X / 20 → arrivée Y / 20 (tableau critère par critère)
+- Grille de revue : départ X / 22 → arrivée Y / 22 (tableau critère par critère)
 - Crédits : images X / 120, crédits Y / 400, solde estimé
 - Skills / agents utilisés et pourquoi :
 - Tests : N passent (départ : M) ; perf médiane ; endurance ; simulation 10 ans identique : oui / non

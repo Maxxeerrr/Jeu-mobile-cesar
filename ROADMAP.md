@@ -338,6 +338,12 @@ Les idées de `IDEES_MECANIQUES.md` restent **en réserve** jusqu'à la fin de P
 - **Terminé quand :** grille ≥ 16/20, tests au vert, simulation 10 ans identique, Max a joué et décidé.
 - **Décision de Max :** *(à remplir au matin)*
 
+### [ ] Session Steam de test — App ID 480 *(demandée par Max le 2026-11-09, après la nuit 3)*
+- **But :** lancer le jeu depuis Steam et tester les fonctions Steam (succès, sauvegardes dans le nuage) avec l'identifiant de test de Valve, sans payer.
+- **Avant :** Max télécharge GodotSteam (version compatible Godot 4.7.1, à vérifier) dans `godot/addons/` ; accord sur la nouvelle dépendance (règle 5) donné le 2026-11-09.
+- **Terminé quand :** le jeu se lance depuis Steam avec `steam_appid.txt` = 480 et un succès de test se débloque ; les tests passent sans Steam ouvert.
+- **Décision de Max :** *(à remplir)*
+
 ## Phase 6 — Un écran plus simple (décidé par Max le 2026-11-02)
 
 Max trouve le jeu « trop niche » : dès le début, trop de choses à l'écran.
