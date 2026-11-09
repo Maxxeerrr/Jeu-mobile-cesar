@@ -72,6 +72,8 @@ var _rebonds: Dictionary = {}
 var _detruites_par_un_imprevu: Dictionary = {}
 ## Combien d'habitations sont montées de niveau au dernier rafraîchissement (pour le son).
 var montees: int = 0
+## Nuit 3 : les cases des maisons qui viennent de monter (pour leur « + rang » flottant).
+var cases_montees: Array[Vector2i] = []
 
 
 func _init(ville: Ville) -> void:
@@ -232,6 +234,7 @@ func teinte_du_feu(p: Vector2i) -> Color:
 func synchroniser() -> void:
 	var feux_actuels := {}
 	montees = 0
+	cases_montees.clear()
 	# Combien de bâtiments sont posés dans ce passage (une pose en série les décale un peu).
 	var poses_dans_ce_passage := 0
 
@@ -274,6 +277,7 @@ func synchroniser() -> void:
 				elif rang > avant[1] and avant[1] >= 0 and rang > 0:
 					_rebonds[p] = _maintenant()
 					montees += 1
+					cases_montees.append(p)
 					_lancer(_etincelles(), _haut_du_batiment(p))
 
 			_vu[p] = [c.batiment, rang]

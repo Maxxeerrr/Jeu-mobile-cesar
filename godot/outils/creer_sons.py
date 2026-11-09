@@ -179,7 +179,56 @@ def musique():
     return s[:int(TAUX * duree)]
 
 
+# ─── Nuit 3 : l'ambiance de fond, en boucle (bourdon, vent, souffles, clochettes lointaines) ───
+
+def ambiance():
+    """40 secondes qui bouclent sans couture : le bourdon et ses respirations tombent juste sur
+    40 s (nombres entiers de cycles), le vent et les souffles sont fondus d'un bout sur l'autre."""
+    duree = 40.0
+    marge = 4.0
+    n = int(TAUX * duree)
+    s = [0.0] * int(TAUX * (duree + marge))
+    # Le bourdon : deux notes graves (55 et 82,5 Hz) et un souffle lent (périodes de 8 et 10 s).
+    for i in range(len(s)):
+        t = i / TAUX
+        souffle = 0.6 + 0.25 * math.sin(2 * math.pi * t / 8.0) + 0.15 * math.sin(2 * math.pi * t / 10.0)
+        s[i] += 0.16 * souffle * (math.sin(2 * math.pi * 55.0 * t) + 0.55 * math.sin(2 * math.pi * 82.5 * t)
+                                  + 0.2 * math.sin(2 * math.pi * 110.0 * t + 0.4))
+    # Le vent : un bruit très filtré, dont la force monte et descend lentement.
+    vent = bruit(duree + marge, graine=11, passe_bas=0.02)
+    for i in range(len(s)):
+        t = i / TAUX
+        force = 0.5 + 0.5 * math.sin(2 * math.pi * t / 13.0 + 1.3) * math.sin(2 * math.pi * t / 7.0)
+        s[i] += 1.6 * vent[i] * (0.35 + 0.65 * max(0.0, force))
+    # Des souffles : des bouffées d'air qui passent (bruit filtré, montée et descente douces).
+    r = random.Random(23)
+    for k in range(6):
+        debut = r.uniform(0.0, duree - 3.0)
+        longueur = r.uniform(2.0, 3.5)
+        b = bruit(longueur, graine=40 + k, passe_bas=0.05)
+        b = [e * math.sin(math.pi * i / len(b)) ** 2 for i, e in enumerate(b)]
+        mixer(s, b, debut, 1.4)
+    # Des clochettes lointaines, rares, avec deux échos.
+    for k, (moment, nom) in enumerate([(5.0, "D6"), (17.5, "A5"), (26.0, "F6"), (34.0, "C6")]):
+        cloche = enveloppe(pince(note(nom), 3.5, 0.9, 500 + k), 0.002, 1.2)
+        for echo, volume in ((0.0, 0.11), (0.33, 0.05), (0.71, 0.025)):
+            mixer(s, cloche, moment + echo, volume)
+    # La boucle : la fin (au-delà de 40 s) est fondue sur le début.
+    m = int(TAUX * marge)
+    for i in range(m):
+        a = i / m
+        s[i] = s[i] * a + s[n + i] * (1.0 - a)
+    return s[:n]
+
+
 if __name__ == "__main__":
+    import sys
+    # « --ambiance » : ne fabrique que l'ambiance de la nuit 3 (les bruitages choisis par Max en G5,
+    # générés avec Scenario, ne doivent pas être écrasés).
+    if "--ambiance" in sys.argv:
+        ecrire("ambiance", ambiance())
+        print("son : ambiance")
+        sys.exit(0)
     for nom, f in [("pose", son_pose), ("demolition", son_demolition), ("evolution", son_evolution),
                    ("feu", son_feu), ("alerte", son_alerte), ("clic", son_clic),
                    ("victoire", son_victoire), ("defaite", son_defaite), ("musique", musique)]:

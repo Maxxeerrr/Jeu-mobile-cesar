@@ -307,3 +307,37 @@ func test_l_etalonnage_glisse_et_change_de_teinte_selon_la_saison() -> void:
 	var fin: Color = LumiereDuRoyaume.etalonnage(12.999)["ombres"]
 	var debut: Color = LumiereDuRoyaume.etalonnage(1.0)["ombres"]
 	assert_almost_eq(fin.r, debut.r, 0.01, "pas de saut d'une année à l'autre")
+
+
+# ─── Vie et retours (R3) ───
+
+func test_seuls_vivres_culture_et_bains_fument() -> void:
+	var ville := ReglesVille.creer_ville()
+	ville.tresor = 100000
+	ville.main_d_oeuvre_ignoree = true
+	for b in [["temple", 10, 10], ["puits", 12, 10], ["ferme", 14, 10], ["thermes", 16, 10], ["vigiles", 18, 10]]:
+		ReglesVille.construire(ville, b[0], b[1], b[2])
+	var sortes: Array[String] = []
+	for s in Fumees.sources_de(ville):
+		sortes.append(String(s["sorte"]))
+	assert_true(sortes.has("culture"), "le sanctuaire fume (encens)")
+	assert_true(sortes.has("vivres"), "le jardin fume")
+	assert_true(sortes.has("sante"), "les bains fument (vapeur)")
+	assert_eq(sortes.size(), 3, "ni le puits ni les gardiens")
+
+
+func test_les_chiffres_flottants_s_effacent() -> void:
+	var c := ChiffresFlottants.new()
+	add_child_autofree(c)
+	c.ajouter("−150", Affichage.HUD_OR, Vector2(10, 10))
+	assert_eq(c.nombre(), 1)
+	await wait_seconds(ChiffresFlottants.DUREE + 0.3)
+	assert_eq(c.nombre(), 0, "effacé après sa durée")
+
+
+func test_un_vol_de_chauves_souris_passe_puis_s_en_va() -> void:
+	var v := ChauvesSouris.new(Vector2(1000, 600))
+	add_child_autofree(v)
+	assert_false(v.en_vol())
+	v.lancer_maintenant()
+	assert_true(v.en_vol())

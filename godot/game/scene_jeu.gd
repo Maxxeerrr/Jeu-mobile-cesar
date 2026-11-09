@@ -683,8 +683,12 @@ func viser(x: int, y: int) -> void:
 func valider() -> void:
 	if not _serie.is_empty():
 		if barre.outil != BarreDeConstruction.AUCUN_OUTIL:
-			if ReglesVille.construire_en_serie(ville, barre.outil, _serie) > 0:
+			var posees := ReglesVille.construire_en_serie(ville, barre.outil, _serie)
+			if posees > 0:
 				sons.jouer("pose")
+				var fin: Vector2i = _serie[_serie.size() - 1]
+				dessin.chiffres.ajouter("−%d" % (posees * ReglesVille.cout_de(barre.outil)), Affichage.HUD_OR,
+						Affichage.centre_sol(fin.x, fin.y) + Vector2(0, -10), 0.25)
 		sauvegarder()
 		abandonner_l_apercu()
 		dessin.rafraichir()
@@ -704,6 +708,9 @@ func valider() -> void:
 
 	if resultat.ok:
 		sons.jouer("demolition" if outil == BarreDeConstruction.DEMOLIR else "pose")
+		if outil != BarreDeConstruction.DEMOLIR:
+			dessin.chiffres.ajouter("−%d" % ReglesVille.cout_de(outil), Affichage.HUD_OR,
+					Affichage.centre_sol(cible.x, cible.y) + Vector2(0, -Affichage.TAILLE_CASE * 0.9), 0.25)
 		abandonner_l_apercu()
 	else:
 		viser(cible.x, cible.y)
@@ -1018,6 +1025,7 @@ func passer_un_mois() -> void:
 	rafraichir_l_interface()
 	_jouer_les_sons_du_mois(detruites)
 	_ecrire_le_journal_du_mois()
+	_montrer_les_chiffres_du_mois()
 
 	# Le trésor et le blé ont changé : un aperçu affiché peut être devenu
 	# faux, on le recalcule.
@@ -1177,6 +1185,18 @@ func _ecrire_le_journal_du_mois() -> void:
 	var montees: int = dessin.effets.montees
 	if montees > 0:
 		journal.ajouter("%d habitation%s monte%s en rang." % [montees, "s" if montees > 1 else "", "nt" if montees > 1 else ""], Journal.GRAVITE_BON, date)
+
+
+## Nuit 3 : ce qui a changé ce mois-ci, en chiffres qui montent de la carte et sous les oboles.
+func _montrer_les_chiffres_du_mois() -> void:
+	var k := 0
+	for p in dessin.effets.cases_montees:
+		dessin.chiffres.ajouter("+ rang", Affichage.ETAT_BON, Affichage.centre_sol(p.x, p.y) + Vector2(0, -Affichage.TAILLE_CASE * 1.1), minf(k * 0.08, 0.8))
+		k += 1
+	if not _dernier_rapport.is_empty() and _dernier_rapport["tribut"] > 0:
+		var centre := MiniCarte.centre_de_la_ville(ville, Vector2(dessin.largeur(), dessin.hauteur()))
+		dessin.chiffres.ajouter("Sacrifice −%d" % _dernier_rapport["tribut"], Affichage.ETAT_DANGER.lightened(0.2), centre + Vector2(0, -24))
+	barre_haut.signaler_les_oboles(int(_variations.get("oboles", 0)))
 
 
 ## Les chiffres du moment (pour calculer la variation d'un mois à l'autre).

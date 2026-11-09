@@ -73,6 +73,11 @@ var meteo: Meteo
 var passeur: Passeur
 var arrivee_des_ames: ArriveeDesAmes
 var _marques: Node2D
+## Nuit 3 : les chiffres qui montent de la carte (coût d'une pose, « + rang »…).
+var chiffres: ChiffresFlottants
+## Nuit 3 : fumées et encens qui montent des bâtiments, et les vols de chauves-souris.
+var fumees: Fumees
+var chauves_souris: ChauvesSouris
 
 ## Une ferme est-elle inondée en ce moment ? (pour animer l'écume)
 var _il_y_a_une_crue := false
@@ -196,6 +201,9 @@ func _init(ville: Ville) -> void:
 	_lampes = _calque(_dessiner_les_lampes)
 	_lampes.material = Affichage.materiau_additif()
 	_lampes.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	fumees = Fumees.new(ville)
+	add_child(fumees)
+	fumees.rafraichir()
 	_ecume = _calque(_dessiner_l_ecume)
 
 	effets = EffetsDeLaCarte.new(ville)
@@ -207,11 +215,15 @@ func _init(ville: Ville) -> void:
 
 	meteo = Meteo.new(Affichage.taille_du_monde(ville.carte.largeur, ville.carte.hauteur))
 	add_child(meteo)
+	chauves_souris = ChauvesSouris.new(Affichage.taille_du_monde(ville.carte.largeur, ville.carte.hauteur))
+	add_child(chauves_souris)
 	arrivee_des_ames = ArriveeDesAmes.new(ville)
 	add_child(arrivee_des_ames)
 
 	_marques = _calque(_dessiner_les_marques)
 	_marques.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	chiffres = ChiffresFlottants.new()
+	add_child(chiffres)
 
 
 ## Les vues cuites s'agrandissent d'un facteur : on le règle une fois dans l'arbre (le moteur
@@ -441,6 +453,7 @@ func _losange(calque: Node2D, p: Vector2i, remplissage: Color, contour: Color, e
 func rafraichir() -> void:
 	_calculer_les_classes()
 	decor = DecorDeLaVille.calculer(_ville.carte)
+	fumees.rafraichir()
 	_recuire_si_besoin()
 	effets.synchroniser()
 	ames.rafraichir()

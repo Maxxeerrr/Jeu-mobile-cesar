@@ -276,6 +276,21 @@ func mettre_a_jour(d: Dictionary) -> void:
 	placer(_largeur_ecran)
 
 
+## Nuit 3 : la variation du mois glisse sous la pastille des oboles et s'efface (vert : gagné, rouge : perdu).
+func signaler_les_oboles(delta: int) -> void:
+	if delta == 0 or not is_inside_tree():
+		return
+	var etiquette := ThemeHud.texte(Affichage.TEXTE_HUD, Affichage.ETAT_BON if delta > 0 else Affichage.ETAT_DANGER)
+	etiquette.text = ("+%d" % delta) if delta > 0 else ("%d" % delta)
+	add_child(etiquette)
+	var rect := Rect2(_oboles.position, _oboles.size)
+	etiquette.position = Vector2(rect.position.x + 22.0, rect.end.y - 2.0)
+	var fondu := etiquette.create_tween().set_parallel()
+	fondu.tween_property(etiquette, "position:y", rect.end.y + 14.0, 1.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	fondu.tween_property(etiquette, "modulate:a", 0.0, 1.6).set_ease(Tween.EASE_IN)
+	fondu.chain().tween_callback(etiquette.queue_free)
+
+
 ## Met en évidence la vitesse en cours.
 func marquer_la_vitesse(vitesse: String) -> void:
 	for cle in _boutons_vitesse:

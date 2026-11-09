@@ -31,7 +31,9 @@ func _initialize() -> void:
 		func() -> void: _capturer("ville_large"),
 		func() -> void: _molette(_point_de_case(CENTRE), true, 5),
 		func() -> void: _ecarter_le_curseur(),
-		func() -> void: _attendre(40),
+		# Nuit 3 : un vol de chauves-souris passe pendant la vue moyenne.
+		func() -> void: _scene.dessin.chauves_souris.lancer_maintenant(),
+		func() -> void: _attendre(200),
 		func() -> void: _capturer("ville_moyenne"),
 		func() -> void: _molette(_point_de_case(CENTRE), true, 10),
 		func() -> void: _ecarter_le_curseur(),

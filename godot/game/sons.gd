@@ -30,6 +30,10 @@ var _voix: Array[AudioStreamPlayer] = []
 var _prochaine_voix: int = 0
 ## Pas de musique pour l'instant (G5) : reste nul.
 var _musique: AudioStreamPlayer = null
+## Nuit 3 : l'ambiance de fond en boucle (bourdon, vent, souffles, clochettes), par synthèse
+## (`outils/creer_sons.py --ambiance`). Réglée par le curseur « Ambiance » des options.
+const VOLUME_AMBIANCE: float = -15.0
+var _ambiance: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -47,10 +51,28 @@ func _ready() -> void:
 		add_child(lecteur)
 		_voix.append(lecteur)
 
+	var chemin_ambiance := DOSSIER + "ambiance.wav"
+	# Sans écran (tests, contrôles en ligne de commande), pas d'ambiance : le moteur la garderait à la fermeture.
+	if ResourceLoader.exists(chemin_ambiance) and DisplayServer.get_name() != "headless":
+		var flux := load(chemin_ambiance) as AudioStreamWAV
+		if flux != null:
+			flux = flux.duplicate()
+			flux.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			flux.loop_begin = 0
+			flux.loop_end = int(flux.get_length() * flux.mix_rate)
+			_ambiance = AudioStreamPlayer.new()
+			_ambiance.stream = flux
+			add_child(_ambiance)
+			_regler_l_ambiance()
+
 
 func _exit_tree() -> void:
 	if instance == self:
 		instance = null
+	# L'ambiance joue encore quand le jeu se ferme : on l'arrête, sinon le moteur garde son flux.
+	if _ambiance != null:
+		_ambiance.stop()
+		_ambiance.stream = null
 
 
 ## Joue un bruitage (s'il existe et si le son n'est pas coupé).
@@ -97,6 +119,19 @@ func regler_les_volumes(effets: float, ambiance: float) -> void:
 	volume_ambiance = ambiance
 	for lecteur in _voix:
 		lecteur.volume_db = VOLUME_BRUITAGES + Reglages.en_decibels(effets)
+	_regler_l_ambiance()
+
+
+## L'ambiance joue en continu, sauf son coupé ou curseur à zéro.
+func _regler_l_ambiance() -> void:
+	if _ambiance == null:
+		return
+	_ambiance.volume_db = VOLUME_AMBIANCE + Reglages.en_decibels(volume_ambiance)
+	var doit_jouer := not coupe and volume_ambiance > 0.001
+	if doit_jouer and not _ambiance.playing:
+		_ambiance.play()
+	elif not doit_jouer and _ambiance.playing:
+		_ambiance.stop()
 
 
 ## Pour les boutons : joue si un lecteur existe (pas dans les tests).
@@ -108,6 +143,7 @@ static func jouer_si_possible(nom: String) -> void:
 ## Coupe ou remet tout le son ; le choix est retenu pour les prochaines parties.
 func basculer() -> void:
 	coupe = not coupe
+	_regler_l_ambiance()
 	if coupe:
 		var fichier := FileAccess.open(CHEMIN_SON_COUPE, FileAccess.WRITE)
 		if fichier != null:
