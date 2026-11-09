@@ -59,8 +59,8 @@ Max a validé ce plan à l'avance. **Pour cette session uniquement**, ce documen
 
 **Les autres règles restent en vigueur.** En particulier :
 - **Règle 8, appliquée à la lettre.** On s'inspire de l'**organisation générale** d'une interface
-  de city-builder classique (barre latérale à droite avec mini-carte, grille de boutons à icônes
-  par catégorie, panneau d'information, bandeau de messages, barre du haut avec ressources et date).
+  de city-builder classique (**compact**, voir les références de Max en §2 : mini-carte en bas à gauche, onglets et plateau de bâtiments en bas,
+  boutons à icônes par catégorie, panneau d'information, bandeau de messages, barre du haut avec ressources et date).
   C'est un usage de la grammaire du genre, pas une copie. **Interdit** : reproduire un dessin,
   une icône, une police, une disposition au pixel près, un nom (« Conseillers », « Sénat »…) ou un
   son de Caesar III ou de SimCity. Les mots viennent de `THEME_MORTS.md` ; un mot manquant :
@@ -167,12 +167,44 @@ et note dans le journal lesquels tu as utilisés et pourquoi.
 
 ## 2. Ce qu'on veut (cahier des charges)
 
+### Références visuelles de Max (2026-11-09) — **à regarder avant tout** (`Read` sur les deux PNG)
+Max a fourni deux images de concept générées avec ChatGPT. **Ce sont des références d'ambiance, jamais des assets** : on
+n'en recopie ni pixel, ni icône, ni texte (règle 8) ; tout est redessiné par le code et par Scenario.
+- `docs/references/ref1_taille_hud_pas_les_couleurs.png` : **Max veut CETTE TAILLE et CETTE DISCRÉTION de HUD**
+  (compact, la ville occupe presque tout l'écran), **mais PAS ses couleurs** : le bandeau blanc et bleu clair du bas, les
+  pastilles cyan vif, le visage vert, l'aspect « logiciel » sont **refusés**. L'**espacement des bâtiments** de cette image
+  lui convient (îlots aérés, routes lisibles, arbres et jardins entre les bâtiments) : c'est la cible pour R2.
+- `docs/references/ref2_style_du_jeu.png` : **c'est la référence de STYLE et d'ambiance** : interface sombre (pierre
+  d'ardoise, métal patiné), accents turquoise lumineux, touches d'or chaud pour les lampes et les ressources, cadres fins
+  avec coins ouvragés, onglets de catégories à icône + nom, **plateau de bâtiments avec miniatures, noms et flèches**
+  de défilement, panneau d'objectifs à pastilles de statut, mini-carte en bas à gauche avec ses boutons.
+  Les **bâtiments et le style global** des deux images conviennent à Max « plus ou moins » : on garde nos sprites
+  gravure (Scenario), on s'inspire de la **lumière** et de la **densité d'ambiance**, pas du rendu 3D lisse.
+- **Conséquence sur le cahier des charges ci-dessous : le HUD est COMPACT.** Le grand panneau latéral droit de 20 % est
+  **abandonné** au profit de la disposition suivante (à affiner en R0, en le justifiant) :
+  1. **Haut gauche** : emblème rond (la couronne sur un col vide du Roi Sans-Tête, jamais un crâne) + petites pastilles
+     de ressources (icône gravée, chiffre, variation par mois) ; **haut droit** : boutons ronds (aide, vues, journal,
+     réglages / menu) + commandes de vitesse (pause, ×1, ×2) + date et compte à rebours du tribut juste dessous.
+  2. **Panneau d'objectifs** replié sur le côté (pastilles de statut, bouton pour le fermer et le rouvrir).
+  3. **Bas centre** : onglets de catégories (icône + nom) puis **plateau de bâtiments** (miniature, nom, coût au survol
+     ou sous le nom, flèches de défilement). Un seul étage visible ; la ville reste visible au-dessus.
+  4. **Bas gauche** : mini-carte cliquable avec 3 à 5 boutons ronds (centrer, zoom, vues d'information).
+  5. **Fiche du bâtiment sélectionné et journal des messages** : petite fenêtre qui apparaît au besoin, repliable ; le
+     journal garde ses derniers événements en pastilles colorées par gravité.
+  6. **Hauteur totale occupée par le HUD ≤ 20 % de l'écran** (en comptant haut + bas), **largeur latérale ≤ 12 %** ;
+     mesure-le sur capture et note-le dans le journal.
+- **Couleurs du HUD (décision de Max : « à revoir »)** : fond **sombre** (ardoise / encre bleu-vert très foncé, jamais
+  noir pur), **cadres** en métal patiné ou os pâle, **accent actif turquoise**, **or chaud** réservé aux oboles et aux
+  lampes, **vert / ambre / rouge** réservés aux états (bon / attention / danger). **Jamais de blanc franc ni de fond clair.**
+  Le contraste texte / fond doit rester lisible (clair sur sombre). Définis ces teintes dans `Affichage` et fais valider
+  l'ensemble par une capture « avant / après » côte à côte avec `ref2_style_du_jeu.png`.
+
 ### A. Interface (HUD) dans le thème — le chantier n°1
-Organisation générale proposée (à affiner en R0 si tu trouves mieux, en le justifiant) :
+Organisation générale proposée (**les références visuelles ci-dessus l'emportent sur la disposition qui suit** : en cas de désaccord, le HUD compact prévaut ; garde du texte ci-dessous le contenu : mini-carte cliquable, boutons de vue, catégories à icônes, fiche d'information, journal) :
 - **Barre du haut** : un bandeau en « matière » (pierre sombre, os, fer, liseré de flamme) avec
   **icônes gravées** + chiffres pour oboles, âmes, offrandes ; date ; compte à rebours du tribut ;
   commandes de vitesse en boutons à icônes (pause / ×1 / ×2). Alertes en pastilles colorées.
-- **Panneau latéral droit** (≈ 20 % de la largeur à 1920×1080, adapté à 1280×720), de haut en bas :
+- **(Remplacé par le HUD compact ci-dessus : plus de grand panneau latéral.)** Contenu à répartir dans les zones compactes :
   1. **mini-carte** dessinée par le code à partir de la grille (couleurs par type de case), avec le
      cadre de la caméra ; **un clic dessus déplace la caméra** ;
   2. **boutons de vue / information** (si les données publiques le permettent : couverture des
@@ -189,7 +221,7 @@ Organisation générale proposée (à affiner en R0 si tu trouves mieux, en le j
   ornements** (coins, emblèmes, textures de pierre/os) générés avec Scenario, mêmes règles de
   style que les sprites. Les icônes doivent être **lisibles à 32–48 px** : fais un essai sur une
   planche de 6 icônes avant de produire le reste, mesure et regarde à taille réelle.
-- Le panneau latéral **réduit la zone de carte** : la caméra, les limites et le **clic exact
+- Les panneaux **réduisent un peu la zone de carte** : la caméra, les limites et le **clic exact
   sur les cases** doivent rester justes, et **aucun clic ne traverse un panneau**.
 
 ### A2. Menu principal, menu pause, options, crédits — **à construire de toute pièce**
@@ -254,7 +286,7 @@ Garde la **performance** : médiane ≤ 10 ms par image sur carte pleine (`outil
 ### D. Retours quand on joue
 - **Chiffres flottants** (+ oboles au tribut, − au coût de construction), couleur par nature.
 - **Effets** : montée de niveau d'une habitation, bâtiment desservi, alerte qui apparaît,
-  feu / crue plus dramatiques ; **messages dans le journal** du panneau latéral.
+  feu / crue plus dramatiques ; **messages dans le journal** du HUD.
 - **Sons** : `game/sons.gd` et `outils/creer_sons.py` existent déjà ; améliore **par synthèse de
   code seulement** (clic de bouton, pose, démolition, tribut, alerte, montée de niveau, ambiance
   douce en boucle). Aucun son d'un autre jeu, aucun fichier téléchargé. Volume réglable si c'est
@@ -303,6 +335,7 @@ captures « avant » (R0) et « après » (chaque étape) dans `docs/refonte/` (
 
 ### R0 — Préparation et conception (T+0 h 00 à 1 h 00) — *réfléchis longuement*
 1. `date` → journal. `git fetch`, choix de la base, création de `pc-refonte` (§1, Branches).
+1 bis. **Regarde `docs/references/ref1_…png` et `ref2_…png`** (`Read`), décris en 10 lignes dans le journal ce que tu en retiens (taille du HUD, palette, espacement, onglets, plateau), et fais-en le point de départ de `DESIGN_REFONTE.md`.
 2. Lis les documents listés en tête. Tests GUT et `$G --headless --quit` : note les chiffres.
 3. **Inventaire des skills / agents / outils** disponibles (§1, « Réfléchir avant d'agir »).
 4. **Diagnostic** : lance les captures actuelles, regarde-les (Read sur les PNG), remplis la
@@ -325,7 +358,7 @@ captures « avant » (R0) et « après » (chaque étape) dans `docs/refonte/` (
 
 ### R1 — Interface (T+1 h 00 à 3 h 30) — tag `refonte-R1` — **PRIORITÉ N°1**
 Cahier des charges §2.A. Ordre : (1) thème commun (cadres, boutons, états) ; (2) barre du haut ;
-(3) panneau latéral : catégories, liste de bâtiments, information, journal ; (4) mini-carte ;
+(3) bas de l'écran : onglets, plateau de bâtiments, fiche d'information, journal ; (4) mini-carte ;
 (5) **menu principal, menu pause, options, crédits, confirmation** (§2.A2) ; (6) fenêtres (aide, tutoriel, fin de partie, fiche) ; (7) 1280×720 et 1920×1080.
 Tests : mise en page (rectangles du HUD qui ne se chevauchent pas, dans l'écran), **quels boutons du menu principal
 existent avec ou sans sauvegarde, lecture et écriture de `reglages.cfg`**, conversion
