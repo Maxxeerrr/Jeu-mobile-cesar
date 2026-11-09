@@ -1,0 +1,115 @@
+class_name DecorDeLaVille
+extends RefCounted
+## Nuit 3 : le décor qui donne de l'« air » à la ville (DESIGN_REFONTE.md, palette v2 et §2.B du
+## cahier des charges) : lanternes, arbres morts, cyprès, asphodèles, bancs d'os, murets, grilles,
+## urnes, bougies, paniers d'offrandes, posés **sur les cases d'herbe vides voisines d'un bâtiment**.
+##
+## - Déterministe : la graine est la case (jamais le hasard du jeu) ; la même ville a toujours le
+##   même décor.
+## - Sans effet sur le jeu : n'occupe pas de case (on construit par-dessus, il disparaît), ne change
+##   aucune règle ; jamais sur un chemin (un chemin est un bâtiment, sa case n'est pas vide).
+## - Le genre du décor suit la catégorie du voisin : paniers d'offrandes près des vivres, urnes près
+##   de l'oubli, bougies près du souvenir, grilles près des gardiens, bancs et fleurs près des maisons.
+
+## Les éléments : leur hauteur à l'écran (en largeur de case) et leur lumière (transparente : aucune).
+const ELEMENTS: Dictionary = {
+	"lanterne": {"hauteur": 0.62, "lumiere": Color(1.0, 0.72, 0.32), "flamme": 0.82},
+	"lanterne_os": {"hauteur": 0.56, "lumiere": Color(0.3, 0.95, 0.85), "flamme": 0.4},
+	"bougies": {"hauteur": 0.30, "lumiere": Color(0.65, 0.45, 1.0), "flamme": 0.75},
+	"urne": {"hauteur": 0.46, "lumiere": Color(0.3, 0.95, 0.85), "flamme": 0.88},
+	"arbre_mort": {"hauteur": 0.66, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
+	"cypres": {"hauteur": 0.72, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
+	"asphodeles": {"hauteur": 0.34, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
+	"muret": {"hauteur": 0.34, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
+	"banc": {"hauteur": 0.26, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
+	"offrandes": {"hauteur": 0.32, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
+	"grille": {"hauteur": 0.40, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
+}
+
+## Ce qu'on pose près de chaque catégorie de voisin (le premier est le plus fréquent).
+const CHOIX_PAR_CATEGORIE: Dictionary = {
+	"habitation": ["asphodeles", "banc", "lanterne", "arbre_mort", "cypres", "asphodeles"],
+	"vivres": ["offrandes", "asphodeles", "lanterne", "offrandes"],
+	"sante": ["urne", "lanterne_os", "cypres", "asphodeles"],
+	"culture": ["bougies", "cypres", "urne", "grille"],
+	"securite": ["lanterne", "grille", "muret", "lanterne"],
+	"chemin": ["lanterne", "lanterne_os", "arbre_mort", "cypres"],
+}
+
+## Part des cases d'herbe voisines d'un bâtiment qui reçoivent un décor (sur 100) ; le long d'un
+## chemin seulement, c'est plus rare (des lanternes de loin en loin).
+const CHANCE_PRES_D_UN_BATIMENT: int = 58
+const CHANCE_LE_LONG_D_UN_CHEMIN: int = 14
+
+const DOSSIER: String = "res://assets/decor/"
+const VOISINS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
+		Vector2i(1, 1), Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1)]
+
+
+## La catégorie d'affichage d'une case bâtie : « habitation », une catégorie de bâtiment, « chemin »,
+## ou "" (vide). Le terrain nu sans maison compte comme habitation (on y attend des âmes).
+static func categorie_de_la_case(c: Case) -> String:
+	if c.batiment == Case.AUCUN_BATIMENT:
+		return ""
+	if c.batiment == DonneesBatiments.BATIMENT_ROUTE:
+		return "chemin"
+	if c.maison != null or c.batiment == "parcelle":
+		return "habitation"
+	return String(DonneesBatiments.BATIMENTS[c.batiment]["categorie"])
+
+
+## Le décor de toute la carte : { case: { nom, decalage (en fraction de case), miroir } }.
+static func calculer(carte: Carte) -> Dictionary:
+	var decor := {}
+	for y in carte.hauteur:
+		for x in carte.largeur:
+			var c := ReglesCarte.lire_case(carte, x, y)
+			if c.batiment != Case.AUCUN_BATIMENT or c.terrain != "herbe" or c.mois_d_inondation > 0:
+				continue
+			var voisin := ""
+			var chemin := false
+			for d in VOISINS:
+				if not ReglesCarte.est_dans_la_carte(carte, x + d.x, y + d.y):
+					continue
+				var cat := categorie_de_la_case(ReglesCarte.lire_case(carte, x + d.x, y + d.y))
+				if cat == "chemin":
+					chemin = true
+				elif cat != "" and voisin == "":
+					voisin = cat
+			if voisin == "" and not chemin:
+				continue
+			var h := absi(hash(Vector3i(x, y, 313)))
+			var chance := CHANCE_PRES_D_UN_BATIMENT if voisin != "" else CHANCE_LE_LONG_D_UN_CHEMIN
+			if h % 100 >= chance:
+				continue
+			var liste: Array = CHOIX_PAR_CATEGORIE[voisin if voisin != "" else "chemin"]
+			var nom: String = liste[(h / 100) % liste.size()]
+			var dx := (float((h / 7) % 100) / 100.0 - 0.5) * 0.36
+			var dy := (float((h / 13) % 100) / 100.0 - 0.5) * 0.36
+			decor[Vector2i(x, y)] = {"nom": nom, "decalage": Vector2(dx, dy), "miroir": (h / 3) % 2 == 0}
+	return decor
+
+
+## Le point du monde où se pose le pied d'un élément de décor.
+static func pied(case_: Vector2i, element: Dictionary) -> Vector2:
+	var d: Vector2 = element["decalage"]
+	# Un décalage dans la case : d.x le long de x (vers le bas à droite), d.y le long de y.
+	return Affichage.centre_sol(case_.x, case_.y) + Vector2((d.x - d.y) * Affichage.TAILLE_CASE / 2.0,
+			(d.x + d.y) * Affichage.HAUTEUR_CASE / 2.0)
+
+
+## Le rectangle du dessin d'un élément (son image est carrée, pied en bas au milieu).
+static func rect(case_: Vector2i, element: Dictionary) -> Rect2:
+	var cote := Affichage.TAILLE_CASE * float(ELEMENTS[element["nom"]]["hauteur"])
+	var p := pied(case_, element)
+	return Rect2(p.x - cote / 2.0, p.y - cote, cote, cote)
+
+
+static var _images: Dictionary = {}
+
+
+static func image(nom: String) -> Texture2D:
+	if not _images.has(nom):
+		var chemin := DOSSIER + nom + ".png"
+		_images[nom] = load(chemin) if ResourceLoader.exists(chemin) else null
+	return _images[nom]

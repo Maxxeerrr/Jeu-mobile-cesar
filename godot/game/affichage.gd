@@ -165,8 +165,10 @@ const COULEUR_APERCU_REFUSE := Color("d9534f")
 ## Le sol « gravé » est dessiné par le code (STYLE.md §6), pas par des images :
 ## aplats de couleur avec un contour noir. Couleurs relevées la nuit du 2026-11-06
 ## (rendu mesuré sur captures, voir STYLE.md §4).
-const COULEUR_TERRE_DES_MORTS := Color("5e6659")
-const COULEUR_TERRE_MOTIF := Color("4d5548")
+## Nuit 3 : le sol passe plus sombre et plus froid (bleu-vert) : il est calme, les bâtiments et
+## leurs lampes ressortent dessus (DESIGN_REFONTE.md §4). Avant : 5e6659 / 4d5548.
+const COULEUR_TERRE_DES_MORTS := Color("414f4c")
+const COULEUR_TERRE_MOTIF := Color("36433f")
 ## G1 : le fleuve d'Oubli est fait d'âmes perdues : une eau laiteuse gris-turquoise pâle,
 ## désaturée, un peu plus sombre que les âmes errantes pour qu'elles se détachent dessus.
 const COULEUR_FLEUVE := Color("7a9995")
@@ -184,7 +186,7 @@ const COULEUR_TERRE_RETOURNEE := Color("2f2a24")
 const COULEUR_SILLON := Color("4b4237")
 const COULEUR_STELE := Color("bdb9aa")
 const COULEUR_STELE_OMBRE := Color("8a877b")
-const COULEUR_BRIN := Color("7d8774")
+const COULEUR_BRIN := Color("5f6d66")
 const COULEUR_ASPHODELE := Color("ece8d6")
 const COULEUR_FALAISE_GAUCHE := Color("343a37")
 const COULEUR_FALAISE_DROITE := Color("252a28")

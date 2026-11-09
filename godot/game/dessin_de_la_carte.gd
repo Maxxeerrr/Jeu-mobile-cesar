@@ -52,6 +52,10 @@ var _cases_a_lueur: Array[Vector2i] = []
 var _echelles_a_lueur: PackedFloat32Array = PackedFloat32Array()
 var _echelles_cuites: PackedFloat32Array = PackedFloat32Array()
 var _batiments: Node2D
+## Nuit 3 : les lampes des bâtiments et du décor (lumière additive, qui vacille).
+var _lampes: Node2D
+## Nuit 3 : le décor posé autour des bâtiments (voir DecorDeLaVille).
+var decor: Dictionary = {}
 ## G2 : traces des imprévus et halo des cases touchées, au sol sous les bâtiments.
 var _traces: Node2D
 var _ecume: Node2D
@@ -182,9 +186,13 @@ func _init(ville: Ville) -> void:
 	# cachées par ceux qui se tiennent devant elles.
 	ames = AmesErrantes.new(ville)
 	add_child(ames)
+	decor = DecorDeLaVille.calculer(ville.carte)
 	_batiments = _calque(_dessiner_les_batiments)
 	# Les sprites sont lissés ; ni le sol, ni les particules, ni les textes ne changent.
 	_batiments.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_lampes = _calque(_dessiner_les_lampes)
+	_lampes.material = Affichage.materiau_additif()
+	_lampes.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_ecume = _calque(_dessiner_l_ecume)
 
 	effets = EffetsDeLaCarte.new(ville)
@@ -284,10 +292,59 @@ func hauteur() -> float:
 func _dessiner_les_lueurs(calque: Node2D) -> void:
 	var texture := Affichage.disque_flou(64)
 	for p in _cases_a_lueur:
+		# Nuit 3 : la flaque de lumière prend la couleur de la catégorie (ambre des vivres, turquoise
+		# de l'oubli, violet du souvenir, braise des gardiens, or pâle des maisons) et déborde sur le sol.
+		var couleur := couleur_de_la_lampe(ReglesCarte.lire_case(_ville.carte, p.x, p.y))
 		var centre := Affichage.centre_sol(p.x, p.y)
-		var rect := Rect2(centre - Vector2(Affichage.TAILLE_CASE * 0.95, Affichage.HAUTEUR_CASE * 0.95),
-				Vector2(Affichage.TAILLE_CASE * 1.9, Affichage.HAUTEUR_CASE * 1.9))
-		calque.draw_texture_rect(texture, rect, false, Color(0.25, 0.9, 0.82, 0.30 * FORCE_MAXIMALE_DES_LUEURS))
+		var rayon := Vector2(Affichage.TAILLE_CASE, Affichage.HAUTEUR_CASE) * 1.25
+		calque.draw_texture_rect(texture, Rect2(centre - rayon, rayon * 2.0), false, Color(couleur, 0.26 * FORCE_MAXIMALE_DES_LUEURS))
+	for p in decor:
+		var element: Dictionary = decor[p]
+		var lumiere: Color = DecorDeLaVille.ELEMENTS[element["nom"]]["lumiere"]
+		if lumiere.a <= 0.0:
+			continue
+		var pied := DecorDeLaVille.pied(p, element)
+		var rayon := Vector2(Affichage.TAILLE_CASE, Affichage.HAUTEUR_CASE) * 0.75
+		calque.draw_texture_rect(texture, Rect2(pied - rayon, rayon * 2.0), false, Color(lumiere, 0.32 * FORCE_MAXIMALE_DES_LUEURS))
+
+
+## La couleur de la lampe d'un bâtiment : celle de sa catégorie (palette v2).
+static func couleur_de_la_lampe(c: Case) -> Color:
+	var categorie := DecorDeLaVille.categorie_de_la_case(c)
+	return Affichage.COULEUR_DE_CATEGORIE.get(categorie, Affichage.COULEUR_DE_CATEGORIE["habitation"])
+
+
+## Les lampes, par-dessus les bâtiments : une lueur aux fenêtres de chaque bâtiment et la flamme
+## des lanternes, urnes et bougies du décor. Chacune vacille à son rythme (graine = sa case).
+func _dessiner_les_lampes(calque: Node2D) -> void:
+	var texture := Affichage.disque_flou(32)
+	var temps := Time.get_ticks_msec() / 1000.0
+	var force := force_des_lueurs / FORCE_MAXIMALE_DES_LUEURS
+	for i in _cases_a_lueur.size():
+		var p := _cases_a_lueur[i]
+		var c := ReglesCarte.lire_case(_ville.carte, p.x, p.y)
+		if c.est_a_l_arret() or c.en_feu:
+			continue
+		var graine := float(absi(hash(p)) % 1000)
+		var vacille := 0.8 + 0.12 * sin(temps * (1.7 + graine * 0.001) + graine) + 0.08 * sin(temps * 5.3 + graine * 1.7)
+		var rect := Affichage.rect_debout(p.x, p.y, _echelles_a_lueur[i])
+		var ou := Vector2(rect.get_center().x, rect.end.y - rect.size.y * 0.3)
+		var rayon := rect.size.x * 0.32
+		calque.draw_texture_rect(texture, Rect2(ou - Vector2(rayon, rayon), Vector2(rayon, rayon) * 2.0), false,
+				Color(couleur_de_la_lampe(c), 0.28 * vacille * (0.6 + 0.4 * force)))
+	for p in decor:
+		var element: Dictionary = decor[p]
+		var definition: Dictionary = DecorDeLaVille.ELEMENTS[element["nom"]]
+		var lumiere: Color = definition["lumiere"]
+		if lumiere.a <= 0.0:
+			continue
+		var graine := float(absi(hash(p)) % 1000)
+		var vacille := 0.75 + 0.15 * sin(temps * 2.3 + graine) + 0.1 * sin(temps * 7.1 + graine * 2.3)
+		var r := DecorDeLaVille.rect(p, element)
+		var ou := Vector2(r.get_center().x, r.end.y - r.size.y * float(definition["flamme"]))
+		var rayon := r.size.y * 0.32
+		calque.draw_texture_rect(texture, Rect2(ou - Vector2(rayon, rayon), Vector2(rayon, rayon) * 2.0), false,
+				Color(lumiere, 0.75 * vacille))
 
 
 ## Un voile de brume tiré d'un bruit lisse, répété sur toute la carte ; il dérive lentement.
@@ -377,6 +434,7 @@ func _losange(calque: Node2D, p: Vector2i, remplissage: Color, contour: Color, e
 ## de ce qui a changé (construction, montée de niveau, feu…).
 func rafraichir() -> void:
 	_calculer_les_classes()
+	decor = DecorDeLaVille.calculer(_ville.carte)
 	_recuire_si_besoin()
 	effets.synchroniser()
 	ames.rafraichir()
@@ -384,7 +442,7 @@ func rafraichir() -> void:
 	arrivee_des_ames.rafraichir()
 	ames_du_fleuve.agite = _il_y_a_une_crue
 	(_eau.material as ShaderMaterial).set_shader_parameter("agitation", 1.0 if _il_y_a_une_crue else 0.0)
-	for calque in [_eau, _lueurs, _traces, _batiments, _ecume, _marques]:
+	for calque in [_eau, _lueurs, _traces, _batiments, _ecume, _marques, _lampes]:
 		(calque as Node2D).queue_redraw()
 
 
@@ -399,6 +457,8 @@ func rafraichir_les_marques() -> void:
 
 
 func _process(_delta: float) -> void:
+	# Les lampes vacillent, chacune à son rythme : on les redessine à chaque image (un seul lot).
+	_lampes.queue_redraw()
 	# Les bâtiments en feu vacillent et ceux qui montent de niveau rebondissent :
 	# il faut alors les redessiner à chaque image.
 	if effets.a_des_batiments_animes():
@@ -486,6 +546,11 @@ func _ancrer_les_batiments(decor: Lot) -> void:
 		var centre := Affichage.centre_sol(p.x, p.y)
 		var graine := absi(hash(p))
 		decor.polygone(Affichage.tache_d_ancrage(centre, t * 0.45 * taille, graine), Affichage.COULEUR_TERRE_RETOURNEE)
+		# Nuit 3 : un socle, une dalle de la couleur de la catégorie (la logique des « zones »), sombre
+		# et discrète, avec un liseré plus vif : on lit la ville par couleurs.
+		var couleur := couleur_de_la_lampe(ReglesCarte.lire_case(_ville.carte, p.x, p.y))
+		decor.polygone(Affichage.losange_retreci(p.x, p.y, 2.2), couleur.darkened(0.62))
+		decor.polygone(Affichage.losange_retreci(p.x, p.y, 3.6), couleur.darkened(0.74))
 		for k in 2 + graine % 2:
 			var angle := TAU * float(absi(hash(Vector2i(graine, 20 + k))) % 100) / 100.0
 			var caillou := centre + Vector2(cos(angle) * t * 0.42 * taille, sin(angle) * t * 0.21 * taille)
@@ -696,6 +761,8 @@ func _dessiner_les_batiments(calque: Node2D) -> void:
 		var x := p.x
 		var y := p.y
 		var c := ReglesCarte.lire_case(_ville.carte, x, y)
+		if decor.has(p):
+			_dessiner_un_element_de_decor(calque, p, decor[p])
 		if c.batiment == Case.AUCUN_BATIMENT:
 			continue
 		var nom_image := Affichage.variante(_nom_de_l_image(c), x, y)
@@ -747,6 +814,21 @@ func _dessiner_les_batiments(calque: Node2D) -> void:
 			var lettre: String = Affichage.LETTRE_BATIMENT.get(c.batiment, "?")
 			calque.draw_string(police, Vector2(rect.position.x, rect.position.y + t * 0.72), lettre,
 					HORIZONTAL_ALIGNMENT_CENTER, t, int(t * 0.6), Affichage.COULEUR_TEXTE)
+
+
+## Un élément de décor debout sur sa case, avec une petite ombre au pied (voir DecorDeLaVille).
+func _dessiner_un_element_de_decor(calque: Node2D, p: Vector2i, element: Dictionary) -> void:
+	var image := DecorDeLaVille.image(element["nom"])
+	if image == null:
+		return
+	var rect := DecorDeLaVille.rect(p, element)
+	var pied := DecorDeLaVille.pied(p, element)
+	calque.draw_set_transform(pied, 0.0, Vector2(1.0, 0.45))
+	calque.draw_circle(Vector2.ZERO, rect.size.x * 0.26, Color(0, 0, 0, 0.3))
+	calque.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if element["miroir"]:
+		rect = Rect2(rect.end.x, rect.position.y, -rect.size.x, rect.size.y)
+	calque.draw_texture_rect(image, rect, false)
 
 
 ## Au sol, sous les bâtiments : les traces des imprévus, puis un halo qui pulse sur chaque case

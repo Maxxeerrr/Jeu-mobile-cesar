@@ -26,6 +26,8 @@ var tutoriel: Tutoriel
 var vignette: Vignette
 ## G4 : le néant autour de l'île (fond fixe, derrière la carte).
 var horizon: Horizon
+## Nuit 3 : l'étalonnage de tout l'écran de jeu (nuit, ombres colorées, halo).
+var etalonnage: Etalonnage
 ## Combien de mois passent par tour d'horloge (pour que la lumière glisse sans sauter à ×2).
 var _mois_par_tour: int = 1
 ## Nuit 3 : le HUD compact (mini-carte, objectifs, journal).
@@ -114,7 +116,11 @@ func _ready() -> void:
 
 	horizon = Horizon.new()
 	add_child(horizon)
+	# Nuit 3 : l'étalonnage de l'écran (la ville et le néant) ; l'interface est au-dessus, intacte.
+	etalonnage = Etalonnage.new()
+	add_child(etalonnage)
 	var interface := CanvasLayer.new()
+	interface.layer = 2
 	add_child(interface)
 
 	# Le voile des bords de l'écran passe sous toute l'interface.
@@ -327,6 +333,7 @@ func _process(delta: float) -> void:
 		var mois_de_l_annee := LumiereDuRoyaume.mois_continu(ville.date.mois, dessin.effets.avancement_du_mois, _mois_par_tour)
 		dessin.appliquer_la_lumiere(mois_de_l_annee)
 		horizon.appliquer_la_lumiere(mois_de_l_annee)
+		etalonnage.appliquer(mois_de_l_annee)
 		horizon.eclairer(dessin.meteo.eclair)
 	if mini_carte != null:
 		mini_carte.suivre_la_camera()

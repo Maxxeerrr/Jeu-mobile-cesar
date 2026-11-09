@@ -35,6 +35,27 @@ static func teinte(mois: float) -> Color:
 	return (SAISONS[e[0]][1] as Color).lerp(SAISONS[e[1]][1], e[2])
 
 
+## Nuit 3 : l'étalonnage de l'écran par saison (game/etalonnage.gd) : teinte des ombres, teinte des
+## lumières, force de la nuit. Nuit turquoise → crépuscule violet → braises → aube bleue.
+const ETALONNAGES: Array = [
+	[Color(0.10, 0.50, 0.50), Color(1.00, 0.93, 0.80), 0.50],   # nuit turquoise (mois 1-3)
+	[Color(0.42, 0.20, 0.58), Color(1.00, 0.84, 0.86), 0.58],   # crépuscule violet (4-6)
+	[Color(0.55, 0.16, 0.10), Color(1.00, 0.76, 0.56), 0.66],   # braises rouges (7-9)
+	[Color(0.16, 0.30, 0.50), Color(0.94, 0.96, 1.00), 0.46],   # aube bleue (10-12)
+]
+
+
+static func etalonnage(mois: float) -> Dictionary:
+	var e := _entre(mois)
+	var a: Array = ETALONNAGES[e[0]]
+	var b: Array = ETALONNAGES[e[1]]
+	return {
+		"ombres": (a[0] as Color).lerp(b[0], e[2]),
+		"lumieres": (a[1] as Color).lerp(b[1], e[2]),
+		"nuit": lerpf(a[2], b[2], e[2]),
+	}
+
+
 static func force_des_lueurs(mois: float) -> float:
 	var e := _entre(mois)
 	return lerpf(LUEURS[e[0]], LUEURS[e[1]], e[2])

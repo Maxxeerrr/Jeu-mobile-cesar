@@ -248,3 +248,62 @@ func test_le_panneau_lateral_ne_depasse_pas_12_pourcent() -> void:
 	panneau.placer(Vector2(853.33, 480), 29)
 	assert_true(panneau.size.x <= 853.33 * 0.12 + 0.01, "largeur %.1f" % panneau.size.x)
 	assert_true(Rect2(0, 0, 853.33, 480).encloses(panneau.get_rect()), "dans l'écran")
+
+
+# ─── Décor et lumière (R2) ───
+
+func test_le_decor_est_deterministe_et_jamais_sur_un_batiment() -> void:
+	var ville := ReglesVille.creer_ville()
+	ville.tresor = 100000
+	for x in range(10, 20):
+		ReglesVille.construire(ville, "route", x, 15)
+		ReglesVille.construire(ville, "parcelle", x, 14)
+	ReglesVille.construire(ville, "puits", 12, 16)
+	ReglesVille.construire(ville, "temple", 16, 17)
+	var a := DecorDeLaVille.calculer(ville.carte)
+	var b := DecorDeLaVille.calculer(ville.carte)
+	assert_eq(a.size(), b.size(), "même ville, même décor")
+	assert_gt(a.size(), 0, "il y a du décor")
+	for p in a:
+		var c := ReglesCarte.lire_case(ville.carte, p.x, p.y)
+		assert_eq(c.batiment, Case.AUCUN_BATIMENT, "jamais sur un bâtiment ni un chemin")
+		assert_eq(c.terrain, "herbe")
+		assert_true(DecorDeLaVille.ELEMENTS.has(a[p]["nom"]))
+		assert_eq(a[p]["nom"], b[p]["nom"])
+
+
+func test_pas_de_decor_loin_de_la_ville() -> void:
+	var ville := ReglesVille.creer_ville()
+	assert_eq(DecorDeLaVille.calculer(ville.carte).size(), 0, "carte vide : pas de décor")
+
+
+func test_au_moins_un_decor_pour_trois_batiments() -> void:
+	var ville := ReglesVille.creer_ville()
+	ville.tresor = 100000
+	for x in range(8, 24, 4):
+		for y in range(8, 24, 4):
+			ReglesVille.construire(ville, "puits", x, y)
+	var batiments := 0
+	for c in ville.carte.cases:
+		if c.batiment != Case.AUCUN_BATIMENT:
+			batiments += 1
+	var decor := DecorDeLaVille.calculer(ville.carte)
+	assert_true(decor.size() * 3 >= batiments, "%d décors pour %d bâtiments" % [decor.size(), batiments])
+
+
+func test_chaque_element_de_decor_a_son_image() -> void:
+	for nom in DecorDeLaVille.ELEMENTS:
+		assert_not_null(DecorDeLaVille.image(nom), nom)
+	for cat in DecorDeLaVille.CHOIX_PAR_CATEGORIE:
+		for nom in DecorDeLaVille.CHOIX_PAR_CATEGORIE[cat]:
+			assert_true(DecorDeLaVille.ELEMENTS.has(nom), "%s : %s" % [cat, nom])
+
+
+func test_l_etalonnage_glisse_et_change_de_teinte_selon_la_saison() -> void:
+	var turquoise: Color = LumiereDuRoyaume.etalonnage(2.0)["ombres"]
+	var braises: Color = LumiereDuRoyaume.etalonnage(8.0)["ombres"]
+	assert_gt(turquoise.g, turquoise.r, "nuit turquoise : plus de vert-bleu")
+	assert_gt(braises.r, braises.b, "braises : plus de rouge")
+	var fin: Color = LumiereDuRoyaume.etalonnage(12.999)["ombres"]
+	var debut: Color = LumiereDuRoyaume.etalonnage(1.0)["ombres"]
+	assert_almost_eq(fin.r, debut.r, 0.01, "pas de saut d'une année à l'autre")

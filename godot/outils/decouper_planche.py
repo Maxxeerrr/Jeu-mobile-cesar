@@ -8,7 +8,8 @@ carré avec une petite marge, puis réduite à la taille voulue (lissage de qual
 Utilisation (depuis la racine du dépôt) :
     python godot/outils/decouper_planche.py <planche.png> <colonnes> <lignes> <dossier> nom1 nom2 ...
     (un nom par case, de gauche à droite puis de haut en bas ; « - » saute une case)
-Option : --taille N (128 par défaut) ; --apercu fichier.png (planche de contrôle à 32 et 48 px).
+Options : --taille N (128 par défaut) ; --apercu fichier.png (planche de contrôle à 32 et 48 px) ;
+--pied (décor debout : le motif touche le bas du carré, centré en largeur).
 """
 import argparse
 import os
@@ -33,6 +34,7 @@ def main() -> int:
     p.add_argument("noms", nargs="+")
     p.add_argument("--taille", type=int, default=128)
     p.add_argument("--apercu", default="")
+    p.add_argument("--pied", action="store_true", help="pose le motif en bas du carré (décor debout), au lieu de le centrer")
     a = p.parse_args()
 
     planche = Image.open(a.planche).convert("RGBA")
@@ -51,7 +53,8 @@ def main() -> int:
         motif = case.crop(boite)
         cote = int(max(motif.size) * (1 + 2 * MARGE))
         carre = Image.new("RGBA", (cote, cote), (0, 0, 0, 0))
-        carre.paste(motif, ((cote - motif.width) // 2, (cote - motif.height) // 2))
+        y = cote - motif.height - 1 if a.pied else (cote - motif.height) // 2
+        carre.paste(motif, ((cote - motif.width) // 2, y))
         carre = carre.resize((a.taille, a.taille), Image.LANCZOS)
         chemin = os.path.join(a.dossier, nom + ".png")
         carre.save(chemin)
