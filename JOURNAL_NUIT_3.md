@@ -170,6 +170,30 @@ grise sur un sol gris ». C'est d'abord l'interface, puis l'absence de couleur.
   · 7 Retours 1 · 8 Vie 1 (lampes qui vacillent, 2 brumes, âmes, lucioles, mais peu visibles sur une image) ·
   9 Perf 2 · 10 Premier regard 1 · 11 Surprise **2** → **17 / 22**.
 
+## Phase R3 — vie et retours (23:23 → 23:36)
+- **Chiffres flottants** (`game/chiffres_flottants.gd`) : « −150 » en or au-dessus de ce qu'on pose (total
+  d'un tracé au bout du tracé), « + rang » en vert au-dessus des maisons qui montent, « Sacrifice −225 » au
+  centre de la ville le mois du sacrifice ; la variation des oboles du mois glisse sous la pastille.
+- **Fumées** (`game/fumees.gd`) : fumée tiède des vivres, encens violet de la culture, vapeur turquoise des
+  bains ; volutes décalées d'un bâtiment à l'autre.
+- **Chauves-souris d'os** (`game/chauves_souris.gd`) : un vol de 4 à 7 toutes les 18 à 40 s, qui bat des ailes.
+- **Pèlerins** : une âme errante sur trois part du pas d'une maison, suit le plus court chemin vers un
+  service, en prend la couleur et y entre dans un éclat.
+- **Ambiance sonore** (`outils/creer_sons.py --ambiance` → `assets/sons/ambiance.wav`) : 40 s en boucle
+  sans couture (bourdon 55 / 82,5 Hz qui respire, vent filtré, 6 souffles, 4 clochettes lointaines avec échos) ;
+  saut à la couture 462 contre un pas moyen de 597 (inaudible). Volume « Ambiance » des options, −15 dB de base.
+  **Décision sans Max** : Max avait fait retirer la musique synthétisée le 2026-11-07 ; ceci n'est pas une
+  mélodie mais un fond d'air, demandé par `SESSION_NUIT_3.md`. Curseur « Ambiance » à 0 pour l'éteindre.
+  Les bruitages G5 (choisis par Max) ne sont **pas** refaits : l'outil n'écrit que l'ambiance avec `--ambiance`.
+- **Journal** relié aux événements depuis R1.
+- **Endurance** (10 ans réels avec l'affichage) : aucune erreur de script. `--headless --quit` : un nouvel
+  avertissement (flux d'ambiance gardé à la fermeture) trouvé et corrigé (pas d'ambiance sans écran).
+- **Tests** : 546 (+5 : fumées par catégorie, chiffres qui s'effacent, vol de chauves-souris, plus court
+  chemin des pèlerins, nom de menace sur une ligne — ce dernier a trouvé « Mécontentement » coupé en deux).
+- **Grille après R3** : 7 Retours **2** (pose : chiffre + son + rebond ; mois : journal, chiffres, sons ;
+  imprévus : effets G2 + journal) · 8 Vie **2** (lampes qui vacillent, 2 brumes, fumées et encens, âmes et
+  pèlerins, chauves-souris, lucioles, barque) → **19 / 22**.
+
 ## Peaufinage
 | Défaut | Effet (a/b/c/d) | Capture | Commit | Utile ? |
 |---|---|---|---|---|
