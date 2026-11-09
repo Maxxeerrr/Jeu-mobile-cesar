@@ -205,6 +205,12 @@ veut la règle : tout est noté ici, du plus important au moins important.
 - **Barre du haut** : le texte rétrécit (jusqu'à 7 pt) quand il est trop long ; au-delà, il est coupé net sans « … ». Corrigé en partie la nuit 2.
 - **Titre du jeu** : `Affichage.NOM_DU_JEU` et `project.godot` disent « Royaume des morts » (provisoire) ; `export_presets.cfg` dit encore « Jeu romain ». À harmoniser quand Max choisit.
 
+- **Fonctions Steam avec l'App ID de test 480 (« Spacewar »)** *(demandé par Max le 2026-11-09, après la refonte)* :
+  ajouter GodotSteam (nouvelle dépendance, accord de Max donné ; **vérifier la compatibilité avec Godot 4.7.1** avant),
+  `steam_appid.txt` contenant `480` à côté de l'exe, succès et sauvegardes dans le nuage à tester. **Max télécharge
+  lui-même le module** (Claude Code n'a pas le réseau) et le pose dans `godot/addons/`. Avant cela : ajouter l'export
+  comme « jeu non-Steam » pour juger le jeu dans Steam (sans module).
+
 ## G1 « moins de cubes » — petits points laissés par la relecture (2026-11-07)
 - La tache de terre au pied des bâtiments a la couleur de la terre retournée des parcelles ; une teinte « gravats » distincte serait plus lisible.
 - Chaque montée de niveau d'une maison recuit toute la texture du sol (un pic par mois, pas mesuré).

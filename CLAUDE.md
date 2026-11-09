@@ -54,6 +54,11 @@ godot/
     elle ne change que des **textes affichés** (data, game, messages de sim, vocabulaire de
     `REGLES.md`), jamais un chiffre, une règle ni un identifiant interne.
 
+12. **Session de refonte visuelle (nuit 3) :** exception décrite dans `SESSION_NUIT_3.md` : elle
+    touche `game/`, `assets/`, `outils/`, `assets_ia/` et la documentation, **jamais** `godot/sim/`,
+    `REGLES.md` ni un chiffre de jeu. L'organisation de l'interface s'inspire des city-builders en
+    général ; aucun dessin, nom ni son de Caesar III ou de SimCity n'est repris (règle 8).
+
 ## Fin de session — checklist obligatoire
 1. Lancer les tests GUT et vérifier que le projet s'ouvre sans erreur : tout doit passer.
 2. M'expliquer en 3 à 5 étapes comment vérifier moi-même que ça marche.

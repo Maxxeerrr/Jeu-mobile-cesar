@@ -24,6 +24,10 @@ morts**, en **gravure** (`THEME_MORTS.md`, `STYLE.md`). Le vocabulaire proposé 
   rochers flottants), brume, lueurs, lucioles, vignette, aperçu fantôme avec zone de service, âmes errantes, pose animée, variantes d'habitations, écran titre à emblème, curseur.
   Sol cuit dans une texture : **2× plus rapide** (carte pleine 7 ms par image). 427 tests. Détail : `JOURNAL_NUIT_2.md` ; images : `docs/apercu/`.
 
+**Décidé le 2026-11-09 :** Max garde les bâtiments Scenario mais trouve le reste « moche et terne »
+(interface hors thème, bâtiments collés, peu de couleur, ville statique). Une **nuit 3** de refonte
+visuelle complète est écrite dans `SESSION_NUIT_3.md` (branche `pc-refonte`, grille de revue, 7 h).
+
 **Reste, dans l'ordre :**
 1. **Max joue** `pc` (textes) puis `pc-gravure` (images, sol) et valide ou refuse chaque image (`JOURNAL_NUIT_2.md`, checklist du matin).
 2. Si oui : fusionner `pc-gravure` dans `pc` ; regénérer les sprites refusés (P6) ; relire `THEME_MORTS.md` (vocabulaire provisoire) et choisir le **titre du jeu** (`TODO.md`).

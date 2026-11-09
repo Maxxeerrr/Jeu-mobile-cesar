@@ -28,7 +28,14 @@
       "Bash(git push -u origin pc-gravure)",
       "Bash(git push origin pc-gravure)",
       "Bash(python godot/outils/*)",
-      "Bash(py godot/outils/*)"
+      "Bash(py godot/outils/*)",
+      "Bash(git switch -c pc-refonte)",
+      "Bash(git switch pc-refonte)",
+      "Bash(git push -u origin pc-refonte)",
+      "Bash(git push origin pc-refonte)",
+      "Bash(git pull origin pc-gravure)",
+      "Bash(git merge-base *)",
+      "Bash(git revert *)"
     ],
     "deny": [
       "Bash(git push origin main*)",
@@ -52,6 +59,30 @@
       "Bash(set)",
       "Bash(echo *SCENARIO*)",
       "Bash(setx *)"
+    ]
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python .claude/hooks/nuit.py debut",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python .claude/hooks/nuit.py fin",
+            "timeout": 20
+          }
+        ]
+      }
     ]
   }
 }

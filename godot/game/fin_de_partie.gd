@@ -107,7 +107,7 @@ static func texte_de_la_raison(ville: Ville) -> String:
 		DonneesScenario.FIN_DEFAITE:
 			match ville.raison_de_la_fin:
 				DonneesScenario.RAISON_DETTE:
-					return "Le trésor est resté négatif %d mois d'affilée : le Roi Pâle vous retire la ville." % DonneesEconomie.MOIS_DE_DETTE_AVANT_DEFAITE
+					return "Le trésor est resté négatif %d mois d'affilée : le Roi Sans-Tête vous retire la ville." % DonneesEconomie.MOIS_DE_DETTE_AVANT_DEFAITE
 				DonneesScenario.RAISON_TEMPS:
 					return "L'an %d est terminé sans avoir atteint %d âmes." % [
 						DonneesScenario.AN_LIMITE, DonneesScenario.OBJECTIF_DE_POPULATION]

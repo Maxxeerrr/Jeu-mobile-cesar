@@ -346,6 +346,26 @@ Aucune règle de jeu ne change : tout est de l'affichage (`godot/game/`).
 
 ---
 
+## Refonte visuelle (décidée par Max le 2026-11-09)
+
+### [ ] Nuit 3 — Refonte visuelle complète : `SESSION_NUIT_3.md`
+- **Pourquoi :** après la nuit 2, Max garde les bâtiments Scenario mais juge tout le reste « moche,
+  terne, pas donne envie de jouer » (HUD hors thème, bâtiments collés, pas de couleur, ville statique).
+- **Contenu :** HUD thématique (barre du haut, HUD compact : mini-carte en bas à gauche, onglets et plateau de
+  bâtiments en bas, objectifs, informations, journal ; références dans docs/references/), palette v2 colorée, socles par catégorie, décor entre les bâtiments,
+  vie (flammes, fumées, âmes, barques), retours (chiffres flottants, effets, sons de synthèse),
+  écran titre. Références : SimCity (énergie), organisation générale des city-builders (règle 8).
+- **Méthode :** 7 h autonomes, branche `pc-refonte`, grille de revue notée avant / après,
+  tags `refonte-R1` à `R4`, Max juge et fusionne.
+- **Terminé quand :** grille ≥ 18/22, tests au vert, simulation 10 ans identique, Max a joué et décidé.
+- **Décision de Max :** *(à remplir au matin)*
+
+### [ ] Session Steam de test — App ID 480 *(demandée par Max le 2026-11-09, après la nuit 3)*
+- **But :** lancer le jeu depuis Steam et tester les fonctions Steam (succès, sauvegardes dans le nuage) avec l'identifiant de test de Valve, sans payer.
+- **Avant :** Max télécharge GodotSteam (version compatible Godot 4.7.1, à vérifier) dans `godot/addons/` ; accord sur la nouvelle dépendance (règle 5) donné le 2026-11-09.
+- **Terminé quand :** le jeu se lance depuis Steam avec `steam_appid.txt` = 480 et un succès de test se débloque ; les tests passent sans Steam ouvert.
+- **Décision de Max :** *(à remplir)*
+
 ## Phase 6 — Un écran plus simple (décidé par Max le 2026-11-02)
 
 Max trouve le jeu « trop niche » : dès le début, trop de choses à l'écran.

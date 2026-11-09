@@ -12,7 +12,7 @@
 ## 1. En une phrase
 Tu es **l'intendant d'une province du royaume des morts** : tu accueilles des âmes,
 tu leur bâtis des quartiers, tu leur fournis oubli, offrandes, souvenirs et
-veillées pour qu'elles montent en rang, et tu paies le tribut au souverain.
+veillées pour qu'elles montent en rang, et tu offres son sacrifice au souverain.
 
 ## 2. Ton (PROVISOIRE)
 - **Sombre mais cosy, avec une pointe d'ironie administrative** : on gère des
@@ -31,7 +31,7 @@ veillées pour qu'elles montent en rang, et tu paies le tribut au souverain.
   Concurrents à ne pas copier : *The HELL: City Builder of the Dead*, *Sintopia*,
   *Nova Roma*, *Roman Triumph*. Notre différence : la boucle civique de Caesar III
   dans un au-delà **administratif et satirique**, pas un enfer de combats.
-- **Le souverain** : « le Roi Pâle » (remplace l'Empereur et « Rome »).
+- **Le souverain** : « le Roi Sans-Tête » (remplace l'Empereur et « Rome » ; choisi par Max le 2026-11-09, il remplace « Roi Pâle », trop proche du Pale King de Hollow Knight, et « Roi déchu », qui est le titre français de Viego dans LoL). Un roi qui ne voit rien, n'entend rien, mais réclame son sacrifice : couronne posée sur un col vide, jamais de crâne (règle de `STYLE.md`).
 - **Le fleuve** : « le fleuve d'Oubli » (remplace la rivière/le Tibre).
 
 ## 4. Vocabulaire (PROVISOIRE) — Rome → royaume des morts
@@ -42,8 +42,8 @@ veillées pour qu'elles montent en rang, et tu paies le tribut au souverain.
 | deniers | **oboles** | la monnaie ; texte seulement |
 | habitants | **âmes** | |
 | blé (stock, production, famine) | **offrandes** | « famine » → « disette d'offrandes » |
-| tribut à Rome / à l'Empire | **tribut au Roi Pâle** | |
-| Rome, l'Empire, l'Empereur | **le Roi Pâle**, **le royaume** | |
+| tribut à Rome / à l'Empire | **sacrifice au Roi Sans-Tête** | choisi par Max le 2026-11-09 (« tribut » ne fait plus assez royaume des morts). **Texte affiché seulement** : `REGLES.md`, les identifiants du code et les tests gardent « tribut ». |
+| Rome, l'Empire, l'Empereur | **le Roi Sans-Tête**, **le royaume** | |
 | rivière, eau (terrain) | **fleuve d'Oubli** | |
 | révolte, émeute | **troubles des ombres** | |
 
@@ -108,4 +108,4 @@ veillées pour qu'elles montent en rang, et tu paies le tribut au souverain.
 
 ## 6. Idées de mécaniques (toujours en réserve)
 Voir `IDEES_MECANIQUES.md` : elles s'écrivent très bien dans ce monde (audit du
-Roi Pâle, décrets absurdes, jugement des âmes). **Pas avant la fin de P6.**
+Roi Sans-Tête, décrets absurdes, jugement des âmes). **Pas avant la fin de P6.**
