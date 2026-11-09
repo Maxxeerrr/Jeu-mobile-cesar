@@ -137,6 +137,7 @@ func _init() -> void:
 	_bouton_impot = Bouton.new("", func() -> void: impot_change.emit())
 	_bouton_impot.icone_a_gauche(ThemeHud.icone("impot"), 15)
 	_bouton_impot.clip_text = false
+	_bouton_impot.serre()
 	_brancher_la_bulle(_bouton_impot, "Impôt des âmes : un clic change le taux (bas, normal, haut).\nPlus haut rapporte plus, mais mécontente.")
 	add_child(_bouton_impot)
 

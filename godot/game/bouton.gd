@@ -17,6 +17,7 @@ var _disponible := true
 var _rond := false
 var _principal := false
 var _onglet := false
+var _serre := false
 ## La miniature (un sprite) au-dessus du texte, s'il y en a une.
 var _icone: TextureRect
 ## L'animation de surbrillance (tutoriel), ou null.
@@ -29,6 +30,8 @@ var glyphe: String = ""
 func _init(libelle: String = "", au_clic: Callable = Callable()) -> void:
 	text = libelle
 	focus_mode = Control.FOCUS_NONE
+	# Les icônes gravées sont réduites : lissées, pas pixelisées.
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	clip_text = true
 	add_theme_font_size_override("font_size", Affichage.TEXTE_HUD)
 	add_theme_color_override("font_outline_color", Color(0.02, 0.04, 0.05, 0.8))
@@ -47,7 +50,7 @@ func en_rond(icone_ou_glyphe: Variant) -> Bouton:
 	_rond = true
 	text = ""
 	if icone_ou_glyphe is Texture2D:
-		icon = icone_ou_glyphe
+		icon = ThemeHud.icone_a_taille(icone_ou_glyphe, 16)
 		expand_icon = true
 		icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	else:
@@ -58,7 +61,7 @@ func en_rond(icone_ou_glyphe: Variant) -> Bouton:
 
 ## Une icône à gauche du texte (onglets de catégorie, boutons des menus).
 func icone_a_gauche(texture: Texture2D, cote: float) -> Bouton:
-	icon = texture
+	icon = ThemeHud.icone_a_taille(texture, int(cote))
 	expand_icon = false
 	add_theme_constant_override("icon_max_width", int(cote))
 	add_theme_constant_override("h_separation", 4)
@@ -77,6 +80,13 @@ func principal(oui: bool = true) -> Bouton:
 func onglet() -> Bouton:
 	_onglet = true
 	add_theme_font_size_override("font_size", Affichage.TEXTE_HUD_MIN)
+	_appliquer_le_style()
+	return self
+
+
+## Un bouton serré (pastille de la barre du haut) : pas de marge en haut ni en bas.
+func serre() -> Bouton:
+	_serre = true
 	_appliquer_le_style()
 	return self
 
@@ -168,7 +178,7 @@ func _appliquer_le_style() -> void:
 			style.content_margin_bottom = 2.0
 		if _rond:
 			style.set_content_margin_all(3)
-		elif _onglet:
+		elif _onglet or _serre:
 			# Un onglet est bas : le texte ne doit pas le faire grandir.
 			style.content_margin_top = 0
 			style.content_margin_bottom = 0

@@ -23,13 +23,13 @@ const AUCUN_OUTIL: String = ""
 const MARGE: float = 3.0
 const ECART: float = 3.0
 ## La place laissée à gauche pour la mini-carte et ses boutons.
-const LARGEUR_RESERVEE_A_GAUCHE: float = 150.0
+const LARGEUR_RESERVEE_A_GAUCHE: float = 146.0
 const HAUTEUR_ONGLET: float = 17.0
 const LARGEUR_ONGLET: float = 74.0
 const HAUTEUR_PLATEAU: float = 47.0
-const LARGEUR_CARTE: float = 110.0
+const LARGEUR_CARTE: float = 112.0
 ## La miniature, à gauche du nom dans chaque carte du plateau.
-const COTE_MINIATURE: float = 35.0
+const COTE_MINIATURE: float = 32.0
 const LARGEUR_FLECHE: float = 15.0
 
 const TEXTE_DEMOLIR: String = "Démolir\nUn clic sur un bâtiment le rase.\n« Retour » (Ctrl+Z) le remet."
@@ -71,12 +71,15 @@ func _init() -> void:
 			var carte := Bouton.new("", func() -> void: _choisir(batiment))
 			# Une carte : la miniature à gauche, le nom (deux lignes) et le coût en or à droite.
 			var miniature := ThemeHud.image_d_icone(Affichage.miniature_du_menu(batiment), COTE_MINIATURE)
-			miniature.position = Vector2(2, 2)
+			miniature.position = Vector2(2, (HAUTEUR_PLATEAU - 6.0 - COTE_MINIATURE) / 2.0)
 			carte.add_child(miniature)
 			var nom := ThemeHud.texte(Affichage.TEXTE_HUD_MIN, Affichage.HUD_TEXTE)
 			nom.text = String(definition["nom"])
 			nom.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			nom.add_theme_constant_override("line_spacing", -2)
+			# Deux lignes au plus (le nom complet est dans la bulle) : jamais par-dessus le prix.
+			nom.max_lines_visible = 2
+			nom.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			nom.position = Vector2(COTE_MINIATURE + 4.0, 1.0)
 			nom.size = Vector2(LARGEUR_CARTE - COTE_MINIATURE - 7.0, 26.0)
 			carte.add_child(nom)

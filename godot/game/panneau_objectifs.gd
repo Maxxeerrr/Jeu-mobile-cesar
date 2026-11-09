@@ -82,8 +82,8 @@ func mettre_a_jour(d: Dictionary) -> void:
 		_note("d'ici la fin de l'an %d" % d["an_limite"])
 
 	var mois: int = d["sacrifice_mois"]
-	var quand := "ce mois-ci" if mois == 0 else "dans %d mois" % mois
-	_ligne("Sacrifice %s" % quand, Affichage.ETAT_ATTENTION if mois <= 2 else Affichage.ETAT_BON)
+	var quand := "ce mois-ci" if mois == 0 else "%d mois" % mois
+	_ligne("Sacrifice : %s" % quand, Affichage.ETAT_ATTENTION if mois <= 2 else Affichage.ETAT_BON)
 	_note("%d oboles à payer" % d["sacrifice_montant"])
 
 	var arret: int = d["a_l_arret"]

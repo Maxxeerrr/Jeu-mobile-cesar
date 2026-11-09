@@ -127,6 +127,27 @@ static func icone(nom: String) -> Texture2D:
 	return load(chemin) if ResourceLoader.exists(chemin) else null
 
 
+static var _icones_a_taille: Dictionary = {}
+
+
+## La même icône, qui **annonce** une taille de `cote` points (l'image reste fine et lissée). Sans
+## cela, un bouton à icône prendrait pour taille minimale celle de l'image (128 px).
+static func icone_a_taille(texture: Texture2D, cote: int) -> Texture2D:
+	if texture == null:
+		return null
+	var cle := [texture.get_rid(), cote]
+	if _icones_a_taille.has(cle):
+		return _icones_a_taille[cle]
+	var image := texture.get_image()
+	if image.is_compressed():
+		image.decompress()
+	image.generate_mipmaps()
+	var petite := ImageTexture.create_from_image(image)
+	petite.set_size_override(Vector2i(cote, cote))
+	_icones_a_taille[cle] = petite
+	return petite
+
+
 ## Une image d'icône lissée, qui ne capte pas la souris.
 static func image_d_icone(nom_ou_texture: Variant, cote: float) -> TextureRect:
 	var image := TextureRect.new()

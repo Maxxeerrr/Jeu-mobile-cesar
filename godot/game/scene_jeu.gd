@@ -739,6 +739,7 @@ func _fermer_l_ecran_titre() -> void:
 ## Montre l'écran de victoire ou de défaite, et arrête le temps.
 func _montrer_la_fin() -> void:
 	changer_la_vitesse("pause")
+	_cacher_l_infobulle()
 	tutoriel.visible = false
 	abandonner_l_apercu()
 	fiche.cacher()
@@ -817,6 +818,7 @@ func reprendre() -> void:
 
 ## Ouvre une fenêtre par-dessus tout le reste.
 func _ouvrir(fenetre: Fenetre) -> void:
+	_cacher_l_infobulle()
 	_au_dessus(fenetre)
 	fenetre.ouvrir(get_viewport().get_visible_rect().size)
 

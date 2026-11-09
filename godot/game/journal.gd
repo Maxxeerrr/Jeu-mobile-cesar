@@ -82,25 +82,26 @@ func ajouter(texte: String, gravite: String, date: String) -> void:
 		_remplir_la_liste()
 
 
-## Fabrique une pastille et la range dans `parent` (il faut qu'elle y soit pour mesurer son texte).
-func _fabriquer_une_pastille(texte: String, gravite: String, largeur: float, parent: Node) -> Panel:
-	var p := Panel.new()
+## Fabrique une pastille et la range dans `parent`. C'est un conteneur : sa hauteur suit son texte
+## (une, deux ou trois lignes) toute seule.
+func _fabriquer_une_pastille(texte: String, gravite: String, largeur: float, parent: Node) -> PanelContainer:
+	var p := PanelContainer.new()
 	var style := ThemeHud.bulle()
+	style.content_margin_left = 10
+	style.content_margin_top = 3
+	style.content_margin_bottom = 4
 	p.add_theme_stylebox_override("panel", style)
 	var etiquette := ThemeHud.texte(Affichage.TEXTE_HUD_MIN, Affichage.HUD_TEXTE)
 	etiquette.text = texte
 	etiquette.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	etiquette.position = Vector2(10, 3)
-	etiquette.size = Vector2(largeur - 15.0, 0)
+	etiquette.custom_minimum_size = Vector2(largeur - 17.0, 0)
 	p.add_child(etiquette)
 	var couleur := couleur_de(gravite)
 	p.draw.connect(func() -> void:
 		p.draw_rect(Rect2(3, 3, 2.5, p.size.y - 6), couleur)
 		p.draw_rect(Rect2(3, 3, 2.5, p.size.y - 6), Color(couleur, 0.35), false, 1.0))
+	p.custom_minimum_size = Vector2(largeur, 0)
 	parent.add_child(p)
-	var hauteur := etiquette.get_combined_minimum_size().y + 7.0
-	p.size = Vector2(largeur, hauteur)
-	p.custom_minimum_size = p.size
 	return p
 
 
@@ -111,22 +112,22 @@ func _process(delta: float) -> void:
 	for p in _pastilles:
 		p["age"] += delta
 		var age: float = p["age"]
-		var noeud: Panel = p["noeud"]
+		var noeud: Control = p["noeud"]
 		noeud.modulate.a = clampf(age / 0.25, 0.0, 1.0) * clampf((DUREE_D_UNE_PASTILLE - age) / DUREE_DU_FONDU, 0.0, 1.0)
 		if age >= DUREE_D_UNE_PASTILLE:
 			a_retirer.append(p)
 	for p in a_retirer:
 		_pastilles.erase(p)
 		(p["noeud"] as Node).queue_free()
-	if not a_retirer.is_empty():
-		_ranger_les_pastilles()
+	# Rangées à chaque image : la hauteur d'une pastille n'est connue qu'une fois son texte mis en page.
+	_ranger_les_pastilles()
 
 
 ## Les pastilles s'empilent en bas à droite, la plus récente en bas.
 func _ranger_les_pastilles() -> void:
 	var y := _bas_libre
 	for i in range(_pastilles.size() - 1, -1, -1):
-		var noeud: Panel = _pastilles[i]["noeud"]
+		var noeud: Control = _pastilles[i]["noeud"]
 		y -= noeud.size.y
 		noeud.position = Vector2(_ecran.x - LARGEUR_PASTILLE - 4.0, y)
 		y -= 3.0
@@ -154,7 +155,7 @@ func montrer_la_fenetre(oui: bool) -> void:
 	_fenetre.visible = oui
 	# La liste complète remplace les pastilles (elles disent la même chose).
 	for p in _pastilles:
-		(p["noeud"] as Panel).visible = not oui
+		(p["noeud"] as Control).visible = not oui
 	if oui:
 		_remplir_la_liste()
 
