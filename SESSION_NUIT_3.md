@@ -190,8 +190,8 @@ Garde la **performance** : médiane ≤ 10 ms par image sur carte pleine (`outil
 ### E. Premier regard
 - **Écran titre** : une vraie image d'accroche générée avec Scenario (porte du royaume, fleuve
   d'Oubli, silhouette de ville, passeur), en 16:9, avec le titre dessiné par le code (**ne demande
-  jamais de texte à l'IA**). Boutons dans le nouveau thème. **Titre du jeu : « Obole »** (choisi par Max le 2026-11-09,
-  encore provisoire) avec un sous-titre court dans le thème, par exemple « Cité du royaume des morts ».
+  jamais de texte à l'IA**). Boutons dans le nouveau thème. **Titre du jeu : « Asphodèle »** (choisi par Max le 2026-11-09,
+  encore provisoire ; « Obole » écarté : trop proche du jeu Steam « O.B.O.L ») avec un sous-titre court dans le thème, par exemple « Cité du royaume des morts ».
   C'est un changement de **texte affiché** : la constante `Affichage.NOM_DU_JEU`, l'écran titre, le titre
   de la fenêtre **posé par le code** (`DisplayServer.window_set_title`) et les mentions dans `README.md` et
   `STYLE.md`. **Ne change surtout pas `application/config/name` dans `project.godot`** : ce nom détermine le
@@ -264,7 +264,7 @@ chiffres flottants ; effets ; sons ; journal des messages relié aux événement
 et endurance à chaque ajout de mouvement.
 
 ### R4 — Premier regard (T+6 h 00 à 6 h 30, ou plus tôt) — tag `refonte-R4`
-Cahier des charges §2.E : écran titre au titre « Obole », 30 premières secondes.
+Cahier des charges §2.E : écran titre au titre « Asphodèle », 30 premières secondes.
 
 ### R5 — File d'amélioration (à partir de la fin de R4, ou intercalée si R1–R4 finissent plus tôt)
 Traite **dans l'ordre**, **à la grille de revue** : prends le **critère le plus bas**, améliore-le,
