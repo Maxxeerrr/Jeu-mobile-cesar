@@ -22,3 +22,7 @@ __pycache__/
 .claude/nuit_stop.txt
 .claude/nuit_blocages.txt
 .claude/nuit_verrou.log
+
+# Clés de signature Android : ne JAMAIS les mettre dans git (voir docs/CLE_SIGNATURE.md)
+*.keystore
+*.jks
