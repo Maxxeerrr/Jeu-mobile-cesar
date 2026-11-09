@@ -1,0 +1,319 @@
+# SESSION_NUIT_3.md — Nuit 3 (7 heures) : refonte visuelle complète
+
+> Écrit le 2026-11-09 pour une session Claude Code qui travaille **seule pendant 7 heures**
+> (lancement prévu vers 23 h). Max dort : personne ne répond aux questions.
+> À lire d'abord : `THEME_MORTS.md`, `STYLE.md` (surtout §4 et §10), `PROMPTS_IMAGES.md`,
+> `JOURNAL_NUIT_2.md`, `REPRISE.md`, et les captures de `docs/apercu/`.
+
+## 0. Pourquoi cette nuit (le verdict de Max, à prendre au sérieux)
+
+Max a joué la version `pc-gravure` et son verdict est net :
+- **Les bâtiments faits avec Scenario sont bons : on les garde.**
+- **Tout le reste est « moche », terne, et ne donne pas envie de jouer.**
+- Précisément : l'**interface (HUD)** n'est pas dans le thème ; les **bâtiments sont trop
+  collés** les uns aux autres ; il manque de la **couleur** ; la ville est **statique et pauvre**.
+- Références demandées : **SimCity** pour l'énergie (ville colorée, vivante, qui répond quand on
+  joue) et **Caesar III pour l'organisation de l'interface** (voir §1, avec une limite stricte).
+- Il veut une **refonte complète et intéressante**, pas un nouveau vernis. La nuit 2 a déjà fait
+  un « glow up » (turquoise, brume, lucioles) : **ça n'a pas suffi**. Sois plus ambitieux, mais
+  prouve chaque amélioration (grille de revue, §3).
+
+Le but de la nuit : quand Max rouvrira le jeu, il doit se dire « ça ressemble à un vrai jeu ».
+
+## 1. Autorisation, règles et limites
+
+Max a validé ce plan à l'avance. **Pour cette session uniquement**, ce document remplace :
+- règle 1 de `CLAUDE.md` (une seule tâche) → tu enchaînes les phases R0 à R5 ;
+- règle 3 (plan d'abord, attendre la validation) → le plan est ce document, tu le suis ;
+- règle 12 (nouvelle, voir `CLAUDE.md`) : la refonte visuelle touche `game/`, `assets/`, `outils/`,
+  `assets_ia/` et la documentation. **Jamais** `godot/sim/`, ni `godot/data/` (sauf si un nom
+  affiché manque, voir plus bas), ni `REGLES.md`, ni un chiffre de jeu.
+
+**Les autres règles restent en vigueur.** En particulier :
+- **Règle 8, appliquée à la lettre.** On s'inspire de l'**organisation générale** d'une interface
+  de city-builder classique (barre latérale à droite avec mini-carte, grille de boutons à icônes
+  par catégorie, panneau d'information, bandeau de messages, barre du haut avec ressources et date).
+  C'est un usage de la grammaire du genre, pas une copie. **Interdit** : reproduire un dessin,
+  une icône, une police, une disposition au pixel près, un nom (« Conseillers », « Sénat »…) ou un
+  son de Caesar III ou de SimCity. Les mots viennent de `THEME_MORTS.md` ; un mot manquant :
+  prends le plus simple et cohérent, et note-le dans le journal (« Termes ajoutés »).
+- **Règle 7** : PC d'abord, 16:9 (1920×1080 de base, vérifie aussi 1280×720), toute action au clic,
+  le survol informe seulement.
+- **Règle 5** : aucune dépendance (module, addon). Pas de police téléchargée (pas de réseau) :
+  utilise la police par défaut de Godot, rendue plus belle par la taille, le contour et l'ombre.
+- Pas de `curl`, `wget`, requête écrite à la main. Pas de clé affichée, écrite ou commitée.
+
+### Le temps : tu as 7 heures, utilise-les
+- **Dès le début**, lance `date` et note l'heure dans `JOURNAL_NUIT_3.md` (« Début »). Relance
+  `date` avant chaque phase et au moins toutes les 30 minutes.
+- **Ne conclus pas avant T+6 h 30**, sauf BLOQUÉ. Quand une phase finit en avance, passe à la
+  suivante, puis à la **file d'amélioration (§4, phase R5)** : elle est faite pour absorber tout
+  le temps restant, et elle ne se vide pas sur une grille de revue honnête.
+- **Les 30 dernières minutes** : phase de fin uniquement. Rien de nouveau.
+- Une amélioration est faite si elle **améliore un point de la grille de revue** ou corrige un
+  **défaut constaté** (capture, test, mesure). **Un changement = un commit.** Si une mesure ou
+  la grille empire, **annule** (`git revert`) et note-le. Une idée hors grille → `TODO.md`.
+
+### Réfléchir avant d'agir (demande explicite de Max)
+La phase R0 est faite pour **penser longuement avant de coder**. Réfléchis en profondeur, compare
+plusieurs options, écris tes raisons. **Au tout début**, fais l'inventaire de **tous les skills,
+agents et outils** que tu as (planification, brainstorming, design d'interface, revue de code,
+etc. ; le dossier `docs/superpowers/` contient aussi des plans et spécifications). **Utilise ceux qui
+servent** pour concevoir (R0), pour relire ton code (phase finale) et pour vérifier ton travail,
+et note dans le journal lesquels tu as utilisés et pourquoi.
+
+### Quand personne ne répond
+1. **Ne pose aucune question.** Prends l'option la plus prudente et facile à défaire, note-la
+   dans `JOURNAL_NUIT_3.md` (« Décisions prises sans Max »).
+2. **Trois essais maximum** par problème. Au-delà : annule les changements non commités de la
+   phase, écris « BLOQUÉ » et la raison, passe à une phase qui n'en dépend pas. Jamais
+   « BLOQUÉ → tout arrêter » avant T+6 h 30 s'il reste quelque chose de possible.
+3. **Un seul fil de travail** sur les mêmes fichiers. Les sous-agents sont permis pour **relire**
+   (lecture seule), pas pour écrire en parallèle.
+4. **Si ton contexte est compacté** : relis ce fichier, `DESIGN_REFONTE.md` et `JOURNAL_NUIT_3.md`.
+   Le journal fait foi pour savoir où tu en es.
+
+### Garde-fous (interdits)
+- Travailler, committer ou pousser sur `main`. `push --force`, `reset --hard`, `clean`, `rm -rf`.
+- Modifier `godot/sim/`, `godot/addons/`, `REGLES.md`. Changer un chiffre de jeu, une règle, un
+  identifiant interne, une clé de sauvegarde. **Si l'affichage a besoin d'une donnée que `sim/`
+  ne donne pas : ne touche pas à `sim/`**, calcule-la dans `game/` à partir de l'état public,
+  ou renonce à cette fonction et note-le dans `TODO.md`.
+- Modifier `godot/tests/` pour « faire passer » un test qui détecte une vraie régression. Les
+  tests d'affichage qui dépendent des anciens emplacements (barres, boutons) peuvent être
+  **adaptés**, chaque cas noté dans le journal ; ajoute de **nouveaux** tests pour tout code qui
+  calcule quelque chose (mise en page, mini-carte, conversions de coordonnées).
+- Toucher à l'export Android. Supprimer un fichier, sauf un fichier d'essai créé cette nuit
+  ou un fichier d'interface **remplacé** par sa version refaite (note-le).
+- Changer de mécanique : rien de `IDEES_MECANIQUES.md` (audit, décrets…) cette nuit.
+
+### Argent : plafond unique de la nuit (Scenario)
+- **Solde du forfait : environ 1 390 crédits** (1 500 moins 108 dépensés la nuit 2).
+  **Plafond de la nuit : 120 images et 400 crédits, tous appels réunis.** Tiens le compteur à la
+  main dans `JOURNAL_NUIT_3.md` et relis la consommation réelle chez Scenario après chaque lot
+  (outil `usage` du connecteur).
+- **Accès : le connecteur Scenario (MCP)**, comme la nuit 2 (voir `JOURNAL_NUIT_2.md`, « Décisions
+  prises sans Max »). Modèle `model_openai-gpt-image-2-5-flare`, qualité **low**, fond **transparent**.
+  Fais un `dry_run` d'abord : le coût attendu était de **2 crédits par image** ; si c'est plus de
+  10, arrête les images et continue sans. Limite du forfait : 2 images en même temps.
+  Le téléchargement d'une image générée se fait avec la fonction `telecharger` de
+  `godot/outils/scenario_generer.py` (seule exception au « pas de réseau »).
+- **Maximum 3 essais par objet.** À **80 %** du plafond (96 images ou 320 crédits) : plus de
+  nouvelle image, sauf une repasse pour un objet inutilisable.
+- Les images de la nuit vont dans `assets_ia/nuit3/` ; ce qui est retenu, dans
+  `assets_ia/proposes_v2/`. **Les sprites de `godot/assets/sprites/` ne sont remplacés que si le
+  nouveau est meilleur à la grille de revue** ; l'ancien reste dans l'historique git.
+
+### Branches
+- Base : si `pc` contient déjà le dernier commit de `pc-gravure`
+  (`git merge-base --is-ancestor origin/pc-gravure origin/pc`), pars de `pc` ; sinon de **`pc-gravure`**.
+- Crée **`pc-refonte`** à partir de cette base (`git switch -c pc-refonte`), pousse-la
+  (`git push -u origin pc-refonte`). **Tout se fait sur `pc-refonte`.** Max juge au matin et fusionne
+  lui-même. Un **tag local** par étape : `refonte-R1`, `refonte-R2`… (retour en arrière facile).
+
+### Avant chaque commit (obligatoire)
+1. Tests GUT depuis `godot/` : `$G --headless -s addons/gut/gut_cmdln.gd -gdir=res://tests -gexit`.
+   Tout doit passer (référence au départ : celle que tu mesures en R0).
+2. `$G --headless --quit` sans erreur ni avertissement nouveau.
+3. Commit en français, push de `pc-refonte`, entrée dans `JOURNAL_NUIT_3.md`.
+(`$G` = `C:\Godot\Godot_v4.7.1-stable_win64_console.exe`.)
+
+## 2. Ce qu'on veut (cahier des charges)
+
+### A. Interface (HUD) dans le thème — le chantier n°1
+Organisation générale proposée (à affiner en R0 si tu trouves mieux, en le justifiant) :
+- **Barre du haut** : un bandeau en « matière » (pierre sombre, os, fer, liseré de flamme) avec
+  **icônes gravées** + chiffres pour oboles, âmes, offrandes ; date ; compte à rebours du tribut ;
+  commandes de vitesse en boutons à icônes (pause / ×1 / ×2). Alertes en pastilles colorées.
+- **Panneau latéral droit** (≈ 20 % de la largeur à 1920×1080, adapté à 1280×720), de haut en bas :
+  1. **mini-carte** dessinée par le code à partir de la grille (couleurs par type de case), avec le
+     cadre de la caméra ; **un clic dessus déplace la caméra** ;
+  2. **boutons de vue / information** (si les données publiques le permettent : couverture des
+     services colorée sur la carte, comme l'aperçu de zone déjà présent) ;
+  3. **grille de catégories à icônes** (Base, Vivres, Santé, Culture, Sécurité, Démolir) puis la
+     liste des bâtiments de la catégorie, avec miniature, nom et coût ;
+  4. **panneau d'information** : bâtiment ou case sélectionnée (remplace la fiche flottante si
+     c'est plus lisible) et **journal des messages** (derniers événements, couleurs par gravité).
+- **Matière commune** : tous les panneaux, boutons, infobulles, fenêtres (aide, tutoriel, fin de
+  partie, pause) partagent la **même construction** (cadre, coins, liseré, fond) dans un seul
+  fichier de thème (`game/theme_hud.gd` ou équivalent). États des boutons : normal, survol,
+  appuyé, désactivé, **actif** (turquoise). Les valeurs vont dans `Affichage`, pas ailleurs.
+- **Moyens** : cadres et fonds dessinés par le code (sûr, net à toutes les tailles) ; **icônes et
+  ornements** (coins, emblèmes, textures de pierre/os) générés avec Scenario, mêmes règles de
+  style que les sprites. Les icônes doivent être **lisibles à 32–48 px** : fais un essai sur une
+  planche de 6 icônes avant de produire le reste, mesure et regarde à taille réelle.
+- Le panneau latéral **réduit la zone de carte** : la caméra, les limites et le **clic exact
+  sur les cases** doivent rester justes, et **aucun clic ne traverse un panneau**.
+
+### B. Couleur et « air » dans la ville
+- **Palette v2** : on garde l'os pâle, la pierre et le turquoise comme base gravure, mais on
+  ajoute **au moins quatre autres familles de teintes** à rôle clair : lumière chaude **ambre**
+  (lanternes, offrandes), **violet** (souvenir, religion), **vert maladif** (oubli), **rouge
+  sombre** (Roi Pâle, danger) … à toi de les choisir et de les justifier. Associe chaque
+  **catégorie de bâtiment à une couleur** lisible d'un coup d'œil (lueur, socle ou détail).
+- **Socle coloré** : chaque case construite reçoit un socle / dalle de sa couleur de catégorie
+  (la logique « zones » de SimCity), assez subtil pour ne pas écraser les sprites.
+- **Sprites en couleur** : les sprites actuels sont presque monochromes. Deux voies, à comparer
+  en R0 puis choisir : (1) **teinte et lueur par code** par catégorie ; (2) **nouvelles versions
+  Scenario** avec accents de couleur par catégorie (même style, même emprise 55–75 %, mêmes
+  mesures que la nuit 2 : `traiter_sprites.py`). Les 22 sprites + variantes coûteraient environ
+  70 crédits : c'est dans le budget. Garde les anciens en alternative.
+- **Air entre les bâtiments** : décor posé **autour** des bâtiments, par code ou petits sprites :
+  tombes, lanternes, arbres morts, petits murets, jardins, touffes d'asphodèles, marqueurs.
+  Déterministe (graine = coordonnées de case, **jamais** le hasard de `sim/`), **sans effet sur le
+  jeu** (n'occupe pas de case, ne change aucune règle). Cible : au moins un élément de décor pour
+  trois bâtiments dans une ville moyenne, jamais sur le chemin d'une route.
+- **Sol** : plus de variété (chemins en pierre ou en os avec raccords, zones de terre différentes,
+  contraste plus fort entre sol et bâtiments : le sol doit être **plus sombre et plus calme** que
+  les bâtiments pour que ceux-ci ressortent). Relief aux bords de la carte déjà amorcé : garde ce
+  qui marche.
+
+### C. Vie
+Plusieurs mouvements visibles **en même temps** dans une ville moyenne (au moins quatre sortes) :
+- **flammes** qui vacillent (lueur qui pulse, décalée d'un bâtiment à l'autre) ;
+- **fumée / brume** qui monte de certains bâtiments (selon la catégorie) ;
+- **âmes** qui marchent avec un but visible entre une habitation et un service ou un marché
+  (décor déterministe ; elles ne représentent pas de calcul de `sim/`) ;
+- **barques** et passeur sur le fleuve d'Oubli ; **oiseaux / chauves-souris** lointains ;
+- animation douce des bâtiments (respiration de lueur), éclairage d'ambiance qui varie lentement.
+Garde la **performance** : médiane ≤ 10 ms par image sur carte pleine (`outils/mesure_perf.gd`).
+
+### D. Retours quand on joue
+- **Chiffres flottants** (+ oboles au tribut, − au coût de construction), couleur par nature.
+- **Effets** : montée de niveau d'une habitation, bâtiment desservi, alerte qui apparaît,
+  feu / crue plus dramatiques ; **messages dans le journal** du panneau latéral.
+- **Sons** : `game/sons.gd` et `outils/creer_sons.py` existent déjà ; améliore **par synthèse de
+  code seulement** (clic de bouton, pose, démolition, tribut, alerte, montée de niveau, ambiance
+  douce en boucle). Aucun son d'un autre jeu, aucun fichier téléchargé. Volume réglable si c'est
+  simple (menu pause).
+
+### E. Premier regard
+- **Écran titre** : une vraie image d'accroche générée avec Scenario (porte du royaume, fleuve
+  d'Oubli, silhouette de ville, passeur), en 16:9, avec le titre dessiné par le code (**ne demande
+  jamais de texte à l'IA**). Boutons dans le nouveau thème. Titre du jeu : **laisse
+  « Royaume des morts » (provisoire)** et propose 5 idées de titres dans le journal.
+- **Premières 30 secondes** : le tutoriel et la première partie doivent avoir de l'allure (ville
+  de départ lisible, premier bâtiment qui surgit avec effet, premières âmes qui arrivent).
+
+## 3. La grille de revue (ta boussole, à remplir en R0 puis à chaque étape)
+
+Note chaque critère de 0 (mauvais) à 2 (bon) **sur des captures** (`outils/capture.gd`,
+`capture_belle_ville.gd`, 1920×1080 et 1280×720), avec une phrase de justification. Sauve les
+captures « avant » (R0) et « après » (chaque étape) dans `docs/refonte/` (ça fait aussi la vitrine).
+
+| # | Critère | Comment le vérifier |
+|---|---|---|
+| 1 | **Lisible en 1 seconde** : on distingue les types de bâtiments | capture moyenne, sans lire un texte |
+| 2 | **Contraste bâtiment / sol** | écart de luminance moyen mesuré par un petit script d'outils |
+| 3 | **Couleur** : au moins 5 familles de teintes, chacune avec un rôle | palette relevée sur capture |
+| 4 | **Air** : décor autour des bâtiments, pas de « mur » de blocs | comptage décor / bâtiments |
+| 5 | **HUD cohérent** : même matière partout, icônes de même main | captures de tous les écrans |
+| 6 | **HUD lisible** à 1280×720 : rien de coupé, texte ≥ 14 px, rien qui chevauche | captures + test de mise en page |
+| 7 | **Retours** : chaque action importante a un effet visuel ou sonore | liste d'actions testées |
+| 8 | **Vie** : ≥ 4 sortes de mouvements en même temps | capture vidéo courte ou images successives |
+| 9 | **Performance** : médiane ≤ 10 ms, 10 ans d'endurance sans erreur | `mesure_perf.gd`, `endurance.gd` |
+| 10 | **Premier regard** : écran titre et 30 premières secondes | captures |
+
+- **Règle d'or** : un changement ne doit **jamais baisser** le total. L'objectif de la nuit est
+  d'arriver à **16 sur 20 ou plus**, et surtout à **plus de 8 points au-dessus** de la mesure de départ.
+  Sois sévère et honnête : une note gonflée ne sert pas Max, qui jugera lui-même au matin.
+- Ajoute la **critique d'ensemble en une phrase** : « un joueur qui voit ça pour la première fois,
+  qu'est-ce qui le gêne en premier ? » Corrige ça avant le reste.
+
+## 4. Phases et budget de temps
+
+### R0 — Préparation et conception (T+0 h 00 à 1 h 15) — *réfléchis longuement*
+1. `date` → journal. `git fetch`, choix de la base, création de `pc-refonte` (§1, Branches).
+2. Lis les documents listés en tête. Tests GUT et `$G --headless --quit` : note les chiffres.
+3. **Inventaire des skills / agents / outils** disponibles (§1, « Réfléchir avant d'agir »).
+4. **Diagnostic** : lance les captures actuelles, regarde-les (Read sur les PNG), remplis la
+   **grille de revue de départ**. Liste ce qui est « moche » avec tes yeux, pas avec ceux du
+   dernier journal.
+5. **Écris `DESIGN_REFONTE.md`** (à la racine) : verdict de Max résumé ; principes (5 maximum) ;
+   **palette v2** (codes hexadécimaux et rôle de chaque couleur) ; **2 ou 3 variantes** de mise en
+   page du HUD (schéma texte, avantages / inconvénients) puis **ton choix justifié** ; choix entre
+   les deux voies de coloration des sprites (§2.B) ; liste des **assets à produire** (icônes,
+   ornements, image titre, sprites) avec nombre d'images et coût estimé ; risques et plan B.
+6. Crée `JOURNAL_NUIT_3.md` avec le modèle (§6). Commit + push. **Ne code pas l'interface avant
+   que `DESIGN_REFONTE.md` soit écrit.**
+7. **Essai d'assets** : une planche de 6 icônes (une par catégorie) avec Scenario, lue à 32 et
+   48 px. Si les icônes sont illisibles ou incohérentes après 3 essais : icônes **dessinées par le
+   code** (formes simples gravées), et note-le.
+
+### R1 — Interface (T+1 h 15 à 3 h 15) — tag `refonte-R1`
+Cahier des charges §2.A. Ordre : (1) thème commun (cadres, boutons, états) ; (2) barre du haut ;
+(3) panneau latéral : catégories, liste de bâtiments, information, journal ; (4) mini-carte ;
+(5) fenêtres (aide, tutoriel, pause, fin de partie, fiche) ; (6) 1280×720 et 1920×1080.
+Tests : mise en page (rectangles du HUD qui ne se chevauchent pas, dans l'écran), conversion
+mini-carte → case et case → mini-carte, clic exact conservé avec le panneau. Captures, grille de
+revue, commit, tag.
+
+### R2 — Couleur, sol, air (T+3 h 15 à 4 h 45) — tag `refonte-R2`
+Cahier des charges §2.B. Ordre : (1) palette v2 en constantes ; (2) sol plus sombre et plus
+contrasté, chemins ; (3) socles colorés par catégorie ; (4) sprites : voie choisie en R0 ;
+(5) décor autour des bâtiments ; (6) captures, grille, commit, tag.
+
+### R3 — Vie et retours (T+4 h 45 à 6 h 00) — tag `refonte-R3`
+Cahier des charges §2.C et §2.D. Ordre : flammes et fumées ; âmes qui vont quelque part ; barques ;
+chiffres flottants ; effets ; sons ; journal des messages relié aux événements. Contrôle perf
+et endurance à chaque ajout de mouvement.
+
+### R4 — Premier regard (T+6 h 00 à 6 h 30, ou plus tôt) — tag `refonte-R4`
+Cahier des charges §2.E : écran titre, 30 premières secondes. 5 idées de titres dans le journal.
+
+### R5 — File d'amélioration (à partir de la fin de R4, ou intercalée si R1–R4 finissent plus tôt)
+Traite **dans l'ordre**, **à la grille de revue** : prends le **critère le plus bas**, améliore-le,
+reprends la mesure, commit. Pistes quand un critère est bas (liste non exhaustive, rien d'obligatoire) :
+- infobulles et fiches au nouveau thème ; curseur selon l'outil (poser, démolir, sélection) ;
+  contour / surbrillance du bâtiment survolé ; file d'alertes (pastilles qui se tassent) ;
+- variantes de chemin (droite, virage, carrefour) ; rivage et ponts décoratifs ;
+- éclairage d'ambiance qui change au fil des mois ; lueurs plus fortes la nuit ;
+- transitions (ouverture / fermeture de panneau, fondus) ; zoom plus doux ;
+- tutoriel remis au thème avec flèches / surbrillance ; écran de fin plus marquant ;
+- cohérence de l'ensemble des icônes (planche 48 px) ; textes qui débordent à 1280×720 ;
+- tests utiles pour tout le code écrit cette nuit ; suppression de tout test trompeur écrit cette nuit.
+
+### Fin (T+6 h 30 à 7 h 00)
+1. **Revue de code** : lance le skill ou l'agent de revue de code que tu as sur ton propre diff
+   (`git diff <base>..pc-refonte`) ; corrige les vrais problèmes, note le reste dans `TODO.md`.
+2. Audits en lecture seule : `outils/simuler_partie.gd` (**le résultat doit être identique** aux
+   10 ans de la nuit 2 : aucun chiffre de jeu n'a changé), `outils/verifier_sauvegarde.gd`,
+   `outils/endurance.gd`, `outils/mesure_perf.gd`. Export Windows de debug testé.
+3. Documentation : `STYLE.md` (nouvelle §11 « Refonte visuelle » : palette v2, thème du HUD,
+   règles du décor), `README.md`, `REPRISE.md`, `ROADMAP.md`, `CREDITS.md`, `TODO.md` à jour.
+4. Dernier contrôle : tests, `--headless --quit`, `git status` propre, `pc-refonte` poussée.
+5. **Synthèse en tête de `JOURNAL_NUIT_3.md`** (§6), **avec la grille avant / après**, l'heure
+   de fin (`date`), les crédits, les décisions à relire, la checklist du matin. Stop.
+
+## 5. Si Scenario ne marche pas
+Si le connecteur est indisponible, si le premier `dry_run` échoue 3 fois ou si le coût dépasse
+10 crédits par image : **aucune génération**. Fais tout le reste : thème du HUD, cadres,
+icônes dessinées par le code, mini-carte, couleur et socles **par code**, décor par code, vie,
+retours, sons de synthèse, écran titre dessiné par le code. Note la raison dans le journal.
+
+## 6. Modèle de `JOURNAL_NUIT_3.md`
+```
+# Journal de la nuit 3 — refonte visuelle
+
+## Synthèse (à remplir à la fin)
+- Début / fin / durée :
+- Phases terminées : R0, R1, ...   Bloquées :
+- Grille de revue : départ X / 20 → arrivée Y / 20 (tableau critère par critère)
+- Crédits : images X / 120, crédits Y / 400, solde estimé
+- Skills / agents utilisés et pourquoi :
+- Tests : N passent (départ : M) ; perf médiane ; endurance ; simulation 10 ans identique : oui / non
+- Branches : pc-refonte (commits ...), tags refonte-R1 à R4
+- Ce qui reste moche à mon avis (honnête) :
+
+## Décisions prises sans Max (à relire)
+## Termes ajoutés au vocabulaire (à relire)
+## Idées de titres du jeu
+## Checklist du matin pour Max
+1. `git fetch` ; `git switch pc-refonte` ; `git pull` ; lancer le jeu, jouer 10 minutes.
+2. Regarder `docs/refonte/` (avant / après) et la grille de revue ci-dessus.
+3. Dire ce qui plaît / déplaît : on garde l'étape (tag) ou on revient en arrière (`git switch refonte-R1`…).
+4. Si tu aimes : fusionner `pc-refonte` dans `pc` (Max seulement).
+5. Scenario : crédits restants, renouvellement le 6 décembre.
+
+## Phase R0 ... R5 (une entrée par phase : fait, tests, grille, problèmes)
+```

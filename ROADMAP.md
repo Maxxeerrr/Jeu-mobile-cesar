@@ -324,6 +324,20 @@ Les idées de `IDEES_MECANIQUES.md` restent **en réserve** jusqu'à la fin de P
 
 ---
 
+## Refonte visuelle (décidée par Max le 2026-11-09)
+
+### [ ] Nuit 3 — Refonte visuelle complète : `SESSION_NUIT_3.md`
+- **Pourquoi :** après la nuit 2, Max garde les bâtiments Scenario mais juge tout le reste « moche,
+  terne, pas donne envie de jouer » (HUD hors thème, bâtiments collés, pas de couleur, ville statique).
+- **Contenu :** HUD thématique (barre du haut, panneau latéral à droite avec mini-carte, catégories à
+  icônes, informations, journal), palette v2 colorée, socles par catégorie, décor entre les bâtiments,
+  vie (flammes, fumées, âmes, barques), retours (chiffres flottants, effets, sons de synthèse),
+  écran titre. Références : SimCity (énergie), organisation générale des city-builders (règle 8).
+- **Méthode :** 7 h autonomes, branche `pc-refonte`, grille de revue notée avant / après,
+  tags `refonte-R1` à `R4`, Max juge et fusionne.
+- **Terminé quand :** grille ≥ 16/20, tests au vert, simulation 10 ans identique, Max a joué et décidé.
+- **Décision de Max :** *(à remplir au matin)*
+
 ## Phase 6 — Un écran plus simple (décidé par Max le 2026-11-02)
 
 Max trouve le jeu « trop niche » : dès le début, trop de choses à l'écran.
