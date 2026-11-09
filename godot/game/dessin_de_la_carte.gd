@@ -1007,6 +1007,8 @@ func _dessiner_les_marques(calque: Node2D) -> void:
 		var sous_le_curseur := ReglesCarte.lire_case(_ville.carte, survol.x, survol.y)
 		if sous_le_curseur.batiment != Case.AUCUN_BATIMENT:
 			_dessiner_la_zone(calque, survol, sous_le_curseur.batiment, 0.7)
+			# Nuit 3 : la case survolée est cernée d'un liseré turquoise (on sait ce que la bulle décrit).
+			_losange(calque, survol, Color(Affichage.HUD_ACTIF, 0.10), Color(Affichage.HUD_ACTIF, 0.7), 1.2, 1.0)
 
 	if _quadrillage_visible():
 		for arete in aretes_du_quadrillage(_centre_du_quadrillage()):
