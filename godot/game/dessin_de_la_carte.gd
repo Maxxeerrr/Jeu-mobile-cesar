@@ -346,9 +346,9 @@ func _dessiner_les_lampes(calque: Node2D) -> void:
 		var vacille := 0.8 + 0.12 * sin(temps * (1.7 + graine * 0.001) + graine) + 0.08 * sin(temps * 5.3 + graine * 1.7)
 		var rect := Affichage.rect_debout(p.x, p.y, _echelles_a_lueur[i])
 		var ou := Vector2(rect.get_center().x, rect.end.y - rect.size.y * 0.3)
-		var rayon := rect.size.x * 0.32
+		var rayon := rect.size.x * 0.38
 		calque.draw_texture_rect(texture, Rect2(ou - Vector2(rayon, rayon), Vector2(rayon, rayon) * 2.0), false,
-				Color(couleur_de_la_lampe(c), 0.28 * vacille * (0.6 + 0.4 * force)))
+				Color(couleur_de_la_lampe(c), 0.31 * vacille * (0.6 + 0.4 * force)))
 	for p in decor:
 		var element: Dictionary = decor[p]
 		var definition: Dictionary = DecorDeLaVille.ELEMENTS[element["nom"]]

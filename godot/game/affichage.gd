@@ -167,8 +167,8 @@ const COULEUR_APERCU_REFUSE := Color("d9534f")
 ## (rendu mesuré sur captures, voir STYLE.md §4).
 ## Nuit 3 : le sol passe plus sombre et plus froid (bleu-vert) : il est calme, les bâtiments et
 ## leurs lampes ressortent dessus (DESIGN_REFONTE.md §4). Avant : 5e6659 / 4d5548.
-const COULEUR_TERRE_DES_MORTS := Color("414f4c")
-const COULEUR_TERRE_MOTIF := Color("36433f")
+const COULEUR_TERRE_DES_MORTS := Color("35413f")
+const COULEUR_TERRE_MOTIF := Color("2c3734")
 ## G1 : le fleuve d'Oubli est fait d'âmes perdues : une eau laiteuse gris-turquoise pâle,
 ## désaturée, un peu plus sombre que les âmes errantes pour qu'elles se détachent dessus.
 const COULEUR_FLEUVE := Color("7a9995")
