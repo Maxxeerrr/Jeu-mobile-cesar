@@ -177,10 +177,12 @@ func _initialize() -> void:
 		func() -> void: _capturer("details_en_haut"),
 		func() -> void: _cliquer(Vector2(150, 14)),
 		func() -> void: _provoquer_la_fin(DonneesScenario.FIN_VICTOIRE, ""),
+		func() -> void: _attendre_images(50),
 		func() -> void: _capturer("ecran_victoire"),
 		func() -> void: _cliquer_bouton(_scene.fin_de_partie._bouton_continuer),
 		func() -> void: _capturer("partie_libre"),
 		func() -> void: _provoquer_la_fin(DonneesScenario.FIN_DEFAITE, DonneesScenario.RAISON_DETTE),
+		func() -> void: _attendre_images(50),
 		func() -> void: _capturer("ecran_defaite_dette"),
 		func() -> void: quit(),
 	]
@@ -194,7 +196,7 @@ func _process(_delta: float) -> bool:
 		return false
 	var etape: Callable = _etapes.pop_front()
 	etape.call()
-	_attente = 6
+	_attente = maxi(_attente, 6)
 	return false
 
 

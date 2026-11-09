@@ -18,14 +18,29 @@ var _raison: Label
 var _chiffres: Label
 var _bouton_continuer: Bouton
 var _bouton_nouvelle_partie: Bouton
+## Nuit 3 : l'image d'accroche en fond (assombrie), l'emblème du Roi Sans-Tête au-dessus du titre,
+## et un titre qui luit (or pour la victoire, braise pour la défaite).
+var _accroche: TextureRect
+var _embleme: TextureRect
+var _gagne := false
+var _temps := 0.0
 
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
 
+	if ResourceLoader.exists(EcranTitre.IMAGE_D_ACCROCHE):
+		_accroche = TextureRect.new()
+		_accroche.texture = load(EcranTitre.IMAGE_D_ACCROCHE)
+		_accroche.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_accroche.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		_accroche.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_accroche.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_accroche.modulate = Color(0.55, 0.6, 0.62)
+		add_child(_accroche)
 	_fond = ColorRect.new()
-	_fond.color = Color(0.01, 0.03, 0.04, 0.7)
+	_fond.color = Color(0.01, 0.03, 0.04, 0.55)
 	_fond.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_fond)
 
@@ -33,8 +48,13 @@ func _init() -> void:
 	_boite.add_theme_stylebox_override("panel", ThemeHud.panneau(true))
 	add_child(_boite)
 
-	_titre = ThemeHud.texte(32)
+	_embleme = ThemeHud.image_d_icone("sacrifice", 44.0)
+	_boite.add_child(_embleme)
+	_titre = ThemeHud.texte(34)
 	_titre.add_theme_constant_override("outline_size", 5)
+	_titre.add_theme_constant_override("shadow_outline_size", 12)
+	_titre.add_theme_constant_override("shadow_offset_x", 0)
+	_titre.add_theme_constant_override("shadow_offset_y", 0)
 	_titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_boite.add_child(_titre)
 
@@ -60,39 +80,63 @@ func placer(ecran: Vector2) -> void:
 	size = ecran
 	_fond.position = Vector2.ZERO
 	_fond.size = ecran
+	if _accroche != null:
+		_accroche.position = Vector2.ZERO
+		_accroche.size = ecran
 
-	var hauteur := 284.0
+	var hauteur := 300.0
 	_boite.size = Vector2(LARGEUR_BOITE, hauteur)
-	_boite.position = Vector2((ecran.x - LARGEUR_BOITE) / 2.0, maxf(8.0, (ecran.y - hauteur) / 2.0))
+	_boite.position = Vector2((ecran.x - LARGEUR_BOITE) / 2.0, maxf(8.0, (ecran.y - hauteur) / 2.0)).round()
 
-	_titre.position = Vector2(0, 14)
-	_titre.size = Vector2(LARGEUR_BOITE, 40)
-	_raison.position = Vector2(20, 62)
-	_raison.size = Vector2(LARGEUR_BOITE - 40, 40)
-	_chiffres.position = Vector2(20, 116)
-	_chiffres.size = Vector2(LARGEUR_BOITE - 40, 100)
+	_embleme.position = Vector2((LARGEUR_BOITE - 44.0) / 2.0, 10)
+	_embleme.size = Vector2(44, 44)
+	_titre.position = Vector2(0, 54)
+	_titre.size = Vector2(LARGEUR_BOITE, 44)
+	_raison.position = Vector2(24, 112)
+	_raison.size = Vector2(LARGEUR_BOITE - 48, 40)
+	_chiffres.position = Vector2(24, 152)
+	_chiffres.size = Vector2(LARGEUR_BOITE - 48, 84)
 
 	var gagne := _bouton_continuer.visible
-	var largeur_bouton := 190.0
+	var largeur_bouton := 180.0
+	var y := hauteur - 44.0
 	if gagne:
-		_bouton_continuer.deplacer(20, hauteur - 52, largeur_bouton, 40)
-		_bouton_nouvelle_partie.deplacer(LARGEUR_BOITE - 20 - largeur_bouton, hauteur - 52, largeur_bouton, 40)
+		_bouton_continuer.deplacer(24, y, largeur_bouton, 28)
+		_bouton_nouvelle_partie.deplacer(LARGEUR_BOITE - 24 - largeur_bouton, y, largeur_bouton, 28)
 	else:
-		_bouton_nouvelle_partie.deplacer((LARGEUR_BOITE - largeur_bouton) / 2.0, hauteur - 52, largeur_bouton, 40)
+		_bouton_nouvelle_partie.deplacer((LARGEUR_BOITE - largeur_bouton) / 2.0, y, largeur_bouton, 28)
+	_boite.queue_redraw()
 
 
 ## Montre la fin de cette ville (victoire ou défaite).
 func montrer(ville: Ville, ecran: Vector2) -> void:
 	var gagne := ville.fin == DonneesScenario.FIN_VICTOIRE
 
-	_titre.text = "VICTOIRE !" if gagne else "DÉFAITE"
-	_titre.add_theme_color_override("font_color", Affichage.HUD_OR if gagne else Affichage.ETAT_DANGER.lightened(0.15))
+	_gagne = gagne
+	_titre.text = "Victoire" if gagne else "Défaite"
+	_titre.add_theme_color_override("font_color", Affichage.HUD_OR.lightened(0.15) if gagne else Affichage.ETAT_DANGER.lightened(0.2))
+	_titre.add_theme_color_override("font_shadow_color", Color(Affichage.HUD_OR if gagne else Affichage.ETAT_DANGER, 0.5))
+	_bouton_nouvelle_partie.principal(not gagne)
 	_raison.text = texte_de_la_raison(ville)
 	_chiffres.text = texte_des_chiffres(ville)
 	_bouton_continuer.visible = gagne
 
 	placer(ecran)
 	visible = true
+	# Un fondu d'entrée : la ville s'efface derrière, la boîte apparaît.
+	modulate.a = 0.0
+	create_tween().tween_property(self, "modulate:a", 1.0, 0.6).set_ease(Tween.EASE_OUT)
+	(_bouton_continuer if gagne else _bouton_nouvelle_partie).grab_focus()
+
+
+func _ready() -> void:
+	_boite.draw.connect(func() -> void:
+		# Un filet d'or sous le titre, avec un losange au milieu.
+		var y := 104.0
+		var milieu := LARGEUR_BOITE / 2.0
+		_boite.draw_line(Vector2(60, y), Vector2(LARGEUR_BOITE - 60, y), Color(Affichage.HUD_OR, 0.55), 0.8, true)
+		var c := Vector2(milieu, y)
+		_boite.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -2.4), c + Vector2(2.4, 0), c + Vector2(0, 2.4), c + Vector2(-2.4, 0)]), Affichage.HUD_OR))
 
 
 func cacher() -> void:
