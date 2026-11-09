@@ -365,6 +365,23 @@ reprends la mesure, commit. Pistes quand un critère est bas (liste non exhausti
 - cohérence de l'ensemble des icônes (planche 48 px) ; textes qui débordent à 1280×720 ;
 - tests utiles pour tout le code écrit cette nuit ; suppression de tout test trompeur écrit cette nuit.
 
+### Peaufiner, oui, mais de façon UTILE (demande de Max)
+Un détail ne vaut le coup que si **un joueur le verrait ou le sentirait**. Avant chaque correctif de peaufinage :
+1. **Classe-le par effet** et prends toujours le plus haut : (a) ce qu'on voit dans les 10 premières minutes
+   (menu, tutoriel, premières constructions, interface) ; (b) ce qu'on voit **tout le temps** (barre du haut, panneau,
+   bâtiments, sol, mouvements) ; (c) les états rares (feu, crue, ruine, fin de partie) ; (d) les micro-défauts
+   de quelques pixels, seulement s'ils sont visibles à 100 % ou dans une zone très regardée.
+2. **Preuve** : le message de commit nomme le défaut et les captures avant / après (`docs/refonte/…`). **Pas de
+   changement qu'on ne voit pas sur une capture ou qu'aucun test ne mesure** : c'est du bruit, ne le fais pas.
+3. **Aucune régression** : tests au vert, grille de revue qui ne baisse pas, performance (`mesure_perf.gd`) intacte. Sinon, annule.
+4. **Pas de réécriture « pour faire joli »** : n'ouvre pas du code qui marche pour le reformuler. Pas de
+   renommage, pas de déplacement de fichiers, pas de changement de style de code sans défaut associé.
+5. Quand les défauts visibles sont épuisés, **passe à un chantier de profondeur** plutôt que de gratter :
+   plus de variantes d'habitations et de décor (avec les crédits qui restent), animations plus riches, effets de
+   « sensation de jeu » (retours, rythme, transitions), tutoriel et premières 30 secondes encore plus soignés,
+   écran de fin de partie, ambiance sonore plus riche. Ces chantiers sont ce qui donne envie de jouer.
+6. Tiens dans `JOURNAL_NUIT_3.md` un tableau « Peaufinage » : défaut | effet (a/b/c/d) | capture | commit | utile ? (oui / annulé).
+
 ### La ronde des détails (inépuisable : elle remplit tout le temps qui reste)
 Quand tout le reste est fait, **recommence cette ronde en boucle**, en cherchant **plus fin à chaque tour**
 (le verrou te renvoie un sujet à chaque refus de t'arrêter). Un défaut trouvé = un changement = un commit.
