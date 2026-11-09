@@ -185,6 +185,11 @@ n'en recopie ni pixel, ni icône, ni texte (règle 8) ; tout est redessiné par 
   n'affiche que ce qui existe dans `REGLES.md` et dans les données publiques de `sim/`** (oboles, âmes, offrandes, date,
   tribut, etc.), avec le vocabulaire de `THEME_MORTS.md`. N'ajoute ni ressource, ni jauge, ni catégorie de bâtiments
   inventée : si un élément de l'image manque à la simulation, note une ligne dans `TODO.md`, ne le fabrique pas.
+- **Vocabulaire (2026-11-09)** : le **tribut** s'appelle maintenant, à l'écran, **le sacrifice au Roi Sans-Tête** (déjà changé
+  dans `game/` et `THEME_MORTS.md`, texte seulement ; les identifiants du code, `REGLES.md` et les tests gardent « tribut »).
+  Le HUD et les messages disent « sacrifice ». Si en travaillant tu vois d'autres mots qui sonnent encore « Rome » ou
+  « SimCity » à l'écran, **ne les change pas toi-même** : liste-les avec une proposition dans « Termes ajoutés au vocabulaire
+  (à relire) » du journal, Max tranchera.
 - **Conséquence sur le cahier des charges ci-dessous : le HUD est COMPACT.** Le grand panneau latéral droit de 20 % est
   **abandonné** au profit de la disposition suivante (à affiner en R0, en le justifiant) :
   1. **Haut gauche** : emblème rond (la couronne sur un col vide du Roi Sans-Tête, jamais un crâne) + petites pastilles

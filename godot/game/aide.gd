@@ -151,10 +151,10 @@ Pour le sauver : posez un %s (menu Sécurité). Il éteint les feux dans un rayo
 			imp.DISTANCE_DE_LA_RIVIERE_QUI_PROTEGE, String(b["vigiles"]["nom"]).to_lower(), b["vigiles"]["rayon"]],
 
 		"""LE MÉCONTENTEMENT ET LES TROUBLES DES OMBRES
-La jauge monte chaque mois avec : la disette d'offrandes (+%d), l'impôt haut (+%d), un trésor négatif (+%d), chaque habitation sans oubli (+%d, au plus +%d), un tribut impayé (+%d).
+La jauge monte chaque mois avec : la disette d'offrandes (+%d), l'impôt haut (+%d), un trésor négatif (+%d), chaque habitation sans oubli (+%d, au plus +%d), un sacrifice impayé (+%d).
 Elle baisse de %d par mois s'il n'y a aucune de ces causes, et l'impôt bas la fait baisser de %d de plus.
 À %d, les âmes refusent l'impôt. À %d, ce sont les troubles des ombres : les %d bâtiments les plus chers sont détruits, puis la jauge retombe à %d.
-Pour la calmer : passez l'impôt sur « Bas », amenez l'oubli partout, apportez des offrandes à la ville et gardez de quoi payer le tribut.""" % [
+Pour la calmer : passez l'impôt sur « Bas », amenez l'oubli partout, apportez des offrandes à la ville et gardez de quoi payer le sacrifice.""" % [
 			eco.MECONTENTEMENT_FAMINE, eco.MECONTENTEMENT_DU_TAUX["haut"], eco.MECONTENTEMENT_TRESOR_NEGATIF,
 			eco.MECONTENTEMENT_PAR_HABITATION_SANS_EAU, eco.MECONTENTEMENT_SANS_EAU_AU_PLUS, eco.MECONTENTEMENT_TRIBUT_IMPAYE,
 			-eco.MECONTENTEMENT_CALME, -eco.MECONTENTEMENT_DU_TAUX["bas"],
@@ -210,15 +210,15 @@ La barre du haut montre votre avancée, et passe en couleur d'alerte pendant les
 			DonneesScenario.MOIS_DE_VILLE_VIDE_AVANT_DEFAITE, DonneesScenario.SEUIL_DE_VILLE_PEUPLEE,
 			DonneesScenario.MOIS_D_ALERTE_AVANT_LA_LIMITE],
 
-		"""LE TRIBUT ET LA DETTE
-À partir de l'an %d, le Roi Sans-Tête prend chaque mois %d un tribut de %d oboles par âme. La barre du haut prévient %d mois avant.
+		"""LE SACRIFICE ET LA DETTE
+À partir de l'an %d, le Roi Sans-Tête prend chaque mois %d un sacrifice de %d oboles par âme. La barre du haut prévient %d mois avant.
 Chaque bâtiment coûte aussi un entretien tous les mois. Le trésor peut passer sous zéro, mais après %d mois d'affilée en dette, la partie est perdue.
 Pour tenir : mettez de côté avant le mois %d, et n'empilez pas les bâtiments chers sans âmes pour payer.""" % [
 			eco.PREMIER_AN_DU_TRIBUT, eco.MOIS_DU_TRIBUT, eco.TRIBUT_PAR_HABITANT, eco.MOIS_D_AVERTISSEMENT_DU_TRIBUT,
 			eco.MOIS_DE_DETTE_AVANT_DEFAITE, eco.MOIS_DU_TRIBUT],
 
 		"LES BARRES
-En haut : la date, vos oboles, vos âmes, vos offrandes, le tribut et les imprévus du mois. Passez la souris sur la date (ou cliquez-la) pour voir les détails : objectif, mécontentement, travailleurs, entretien ; ils s'affichent tout seuls quand il y a une alerte. Les boutons règlent l'impôt, la vitesse du temps, « Retour » (défaire) et « ? » (cette aide).
+En haut : la date, vos oboles, vos âmes, vos offrandes, le sacrifice et les imprévus du mois. Passez la souris sur la date (ou cliquez-la) pour voir les détails : objectif, mécontentement, travailleurs, entretien ; ils s'affichent tout seuls quand il y a une alerte. Les boutons règlent l'impôt, la vitesse du temps, « Retour » (défaire) et « ? » (cette aide).
 En bas : les catégories de bâtiments ; cliquez-en une pour voir ses bâtiments (nom et prix). Passez la souris sur un bâtiment pour lire ce qu'il apporte.",
 
 		"CONSTRUIRE

@@ -919,12 +919,12 @@ func _ecrire_les_finances() -> void:
 
 	var depenses := "Entretien %d/mois" % ReglesDepenses.entretien_du_mois(ville)
 	if not rapport.is_empty() and rapport["tribut"] > 0:
-		depenses += " · Tribut payé : %d%s" % [rapport["tribut"], " (impayé !)" if rapport["tribut_impaye"] else ""]
+		depenses += " · Sacrifice payé : %d%s" % [rapport["tribut"], " (impayé !)" if rapport["tribut_impaye"] else ""]
 	morceaux.append(depenses)
 
 	var mois := ReglesDepenses.mois_avant_le_tribut(ville.date)
-	var tribut := "Tribut au Roi Sans-Tête %s : %d" % ["ce mois-ci" if mois == 0 else "dans %d mois" % mois, ReglesDepenses.tribut_prevu(ville)] \
-			if tribut_proche else "Tribut dans %d mois" % mois
+	var tribut := "Sacrifice au Roi Sans-Tête %s : %d" % ["ce mois-ci" if mois == 0 else "dans %d mois" % mois, ReglesDepenses.tribut_prevu(ville)] \
+			if tribut_proche else "Sacrifice dans %d mois" % mois
 
 	# Les alertes passent en premier : la ligne est courte, la fin peut être coupée.
 	var imprevus_decrits: Array[String] = []
