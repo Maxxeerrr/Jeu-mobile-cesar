@@ -74,12 +74,20 @@ Max a validé ce plan à l'avance. **Pour cette session uniquement**, ce documen
 ### Le temps : tu as 7 heures, utilise-les
 - **Dès le début**, lance `date` et note l'heure dans `JOURNAL_NUIT_3.md` (« Début »). Relance
   `date` avant chaque phase et au moins toutes les 30 minutes.
-- **Ne conclus pas avant T+6 h 30**, sauf BLOQUÉ. Quand une phase finit en avance, passe à la
-  suivante, puis à la **file d'amélioration (§4, phase R5)** : elle est faite pour absorber tout
-  le temps restant, et elle ne se vide pas sur une grille de revue honnête.
+- **RÈGLE STRICTE ET INCONTOURNABLE : 7 heures de travail.** Ne conclus **jamais** avant **T+6 h 30**, que tout
+  soit fini ou non, que tu juges le résultat excellent ou non. (La nuit 2 devait durer 7 h et s'est arrêtée au
+  bout d'environ 45 minutes parce que tu avais déclaré ta file vide : **c'est exactement ce qu'il ne faut plus
+  faire**.) La seule exception est un échec **technique** (outil cassé, plus de crédits d'utilisation).
+  **Un verrou technique applique cette règle** : un « hook » (`.claude/hooks/nuit.py`) vérifie l'heure à chaque fois que tu
+  essaies de t'arrêter, et **refuse** tant que 6 h 30 ne sont pas écoulées, en te renvoyant un sujet de la
+  « ronde des détails » (§4). Tu verras le message « LA NUIT N'EST PAS FINIE » : ce n'est pas une erreur,
+  **c'est l'ordre de continuer**. Ne cherche pas à le contourner et ne modifie pas ces fichiers.
+  Quand une phase finit en avance, passe à la suivante, puis à la **file d'amélioration (§4, phase R5)**
+  et à la **ronde des détails (§4)** : elles ne se vident pas.
 - **Les 30 dernières minutes** : phase de fin uniquement. Rien de nouveau.
 - Une amélioration est faite si elle **améliore un point de la grille de revue** ou corrige un
-  **défaut constaté** (capture, test, mesure). **Un changement = un commit.** Si une mesure ou
+  **défaut constaté** (capture, test, mesure). **Max veut que tu peaufines le moindre petit détail** :
+  un défaut d'un pixel, visible sur une capture agrandie à 400 %, **compte** comme un défaut. **Un changement = un commit.** Si une mesure ou
   la grille empire, **annule** (`git revert`) et note-le. Une idée hors grille → `TODO.md`.
 
 ### Réfléchir avant d'agir (demande explicite de Max)
@@ -357,7 +365,29 @@ reprends la mesure, commit. Pistes quand un critère est bas (liste non exhausti
 - cohérence de l'ensemble des icônes (planche 48 px) ; textes qui débordent à 1280×720 ;
 - tests utiles pour tout le code écrit cette nuit ; suppression de tout test trompeur écrit cette nuit.
 
-### Fin (T+6 h 30 à 7 h 00)
+### La ronde des détails (inépuisable : elle remplit tout le temps qui reste)
+Quand tout le reste est fait, **recommence cette ronde en boucle**, en cherchant **plus fin à chaque tour**
+(le verrou te renvoie un sujet à chaque refus de t'arrêter). Un défaut trouvé = un changement = un commit.
+1. **Interface au pixel** : captures agrandies à 400 % ; alignements, espacements réguliers, texte collé au bord,
+   icônes centrées à l'œil, liserés et coins qui se raccordent, cinq états de chaque bouton.
+2. **Résolutions** : 1280×720, 1366×768, 1600×900, 1920×1080, 2560×1440 ; fenêtre redimensionnée à la souris ;
+   débordements, chevauchements, textes illisibles.
+3. **Bâtiments** : pour chacun des 22, pose, survol, sélection, ruine, feu, crue, socle coloré.
+4. **Couleurs** : toute couleur écrite en dur dans `game/` hors des constantes de `Affichage` ; contraste de chaque texte.
+5. **Mouvements** : saccades, départs synchronisés, éléments qui traversent un bâtiment, pics de temps par image
+   (`outils/mesure_perf.gd`).
+6. **Menus** : principal, pause, options, crédits, confirmation ; clavier (Entrée, Échap, focus visible), bords des
+   boutons, avec et sans sauvegarde, durée et cohérence des fondus.
+7. **Textes** : fautes, accords, mots de Rome oubliés, termes absents de `THEME_MORTS.md`, mots coupés ou trop longs.
+8. **Sons** : niveaux relatifs, ambiance en boucle sans coupure audible, volume des options appliqué.
+9. **Ambiance** : refaire l'image avant / après et pousser plus fort ce qui change le moins.
+10. **Tests et robustesse** : tests des cas limites (carte pleine, partie vide, sauvegarde absente ou abîmée, clic
+    au bord d'un panneau), `endurance.gd`, `verifier_sauvegarde.gd`, `simuler_partie.gd` (résultat identique).
+11. **Revue de code** : relire son propre diff, simplifier, supprimer le code mort, commenter en français simple.
+12. **Documentation** : `STYLE.md`, `README.md`, `REPRISE.md`, `ROADMAP.md`, `CREDITS.md`, `TODO.md`, `JOURNAL_NUIT_3.md`.
+À chaque refus du verrou, écris dans le journal : « Tentation de conclure à T+X : refusée, je fais : … ».
+
+### Fin (T+6 h 30 à 7 h 00) — *le verrou ne s'ouvre qu'à T+6 h 30*
 1. **Revue de code** : lance le skill ou l'agent de revue de code que tu as sur ton propre diff
    (`git diff <base>..pc-refonte`) ; corrige les vrais problèmes, note le reste dans `TODO.md`.
 2. Audits en lecture seule : `outils/simuler_partie.gd` (**le résultat doit être identique** aux

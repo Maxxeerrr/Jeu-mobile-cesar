@@ -16,3 +16,9 @@ Thumbs.db
 # Journaux
 *.log
 __pycache__/
+
+# Verrou de la nuit 3 (état local)
+.claude/nuit_debut.txt
+.claude/nuit_stop.txt
+.claude/nuit_blocages.txt
+.claude/nuit_verrou.log
