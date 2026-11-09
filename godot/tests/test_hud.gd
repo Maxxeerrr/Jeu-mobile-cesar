@@ -341,3 +341,18 @@ func test_un_vol_de_chauves_souris_passe_puis_s_en_va() -> void:
 	assert_false(v.en_vol())
 	v.lancer_maintenant()
 	assert_true(v.en_vol())
+
+
+func test_les_noms_des_menaces_tiennent_sur_une_ligne() -> void:
+	var panneau := PanneauObjectifs.new()
+	add_child_autofree(panneau)
+	panneau.mettre_a_jour({"ames": 30, "objectif": 1500, "an_limite": 10, "partie_libre": false, "sacrifice_mois": 11,
+			"sacrifice_montant": 90, "travailleurs_utilises": 0, "travailleurs_disponibles": 15, "a_l_arret": 0, "entretien": 0,
+			"menaces": [{"nom": "Mécontentement", "valeur": 65, "maximum": 100, "seuil": 80}]})
+	await wait_frames(2)
+	var trouve := false
+	for etiquette in panneau.find_children("*", "Label", true, false):
+		if (etiquette as Label).text == "Mécontentement":
+			trouve = true
+			assert_eq((etiquette as Label).get_line_count(), 1, "pas coupé au milieu du mot")
+	assert_true(trouve)

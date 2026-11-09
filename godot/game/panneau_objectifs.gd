@@ -11,7 +11,7 @@ signal fermeture_demandee
 
 ## 102 points : 12 % de la largeur de l'écran (plafond de DESIGN_REFONTE.md §6).
 const LARGEUR: float = 102.0
-const MARGE: float = 6.0
+const MARGE: float = 5.0
 
 ## Une jauge : rainure creuse, remplissage ambre → rouge, marque de seuil en os.
 class Jauge:
@@ -72,7 +72,7 @@ func mettre_a_jour(d: Dictionary) -> void:
 		var etat := Affichage.ETAT_BON if ames >= objectif else (Affichage.ETAT_DANGER if d.get("objectif_en_alerte", false) else Affichage.ETAT_ATTENTION)
 		_ligne("Âmes %d/%d" % [ames, objectif], etat)
 		var barre := Jauge.new()
-		barre.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - 10.0, 5.0)
+		barre.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - 9.0, 5.0)
 		barre.rapport = clampf(float(ames) / float(maxi(objectif, 1)), 0.0, 1.0)
 		var marge := MarginContainer.new()
 		marge.add_theme_constant_override("margin_left", 10)
@@ -102,9 +102,15 @@ func mettre_a_jour(d: Dictionary) -> void:
 		_ligne("Aucune menace", Affichage.ETAT_BON)
 	for m in menaces:
 		var rapport := clampf(float(m["valeur"]) / float(m["maximum"]), 0.0, 1.0)
-		_ligne(String(m["nom"]), Affichage.ETAT_ATTENTION.lerp(Affichage.ETAT_DANGER, rapport))
+		# Le nom d'une menace prend toute la largeur (sa jauge dit déjà son état) : « Mécontentement »
+		# tient ainsi sur une ligne.
+		var nom := ThemeHud.texte(Affichage.TEXTE_HUD_MIN, Affichage.ETAT_ATTENTION.lerp(Affichage.ETAT_DANGER, rapport).lightened(0.25))
+		nom.text = String(m["nom"])
+		nom.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		nom.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0, 0)
+		_boite.add_child(nom)
 		var jauge := Jauge.new()
-		jauge.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - 10.0, 5.0)
+		jauge.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - 9.0, 5.0)
 		jauge.rapport = rapport
 		jauge.seuil = float(m["seuil"]) / float(m["maximum"]) if m["seuil"] >= 0 else -1.0
 		var marge := MarginContainer.new()
@@ -125,7 +131,7 @@ func _espace(hauteur: float) -> Control:
 ## Une ligne : une pastille d'état, puis le texte.
 func _ligne(texte: String, etat: Color) -> void:
 	var ligne := HBoxContainer.new()
-	ligne.add_theme_constant_override("separation", 4)
+	ligne.add_theme_constant_override("separation", 3)
 	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var pastille := Control.new()
 	pastille.custom_minimum_size = Vector2(6, 12)
@@ -139,7 +145,7 @@ func _ligne(texte: String, etat: Color) -> void:
 	var etiquette := ThemeHud.texte(Affichage.TEXTE_HUD_MIN, Affichage.HUD_TEXTE)
 	etiquette.text = texte
 	etiquette.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	etiquette.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - 10.0, 0)
+	etiquette.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - 9.0, 0)
 	ligne.add_child(etiquette)
 	_boite.add_child(ligne)
 
@@ -149,7 +155,7 @@ func _note(texte: String) -> void:
 	var etiquette := ThemeHud.texte(Affichage.TEXTE_HUD_MIN, Affichage.HUD_TEXTE_DISCRET)
 	etiquette.text = texte
 	etiquette.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	etiquette.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - 10.0, 0)
+	etiquette.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - 9.0, 0)
 	var marge := MarginContainer.new()
 	marge.add_theme_constant_override("margin_left", 10)
 	marge.mouse_filter = Control.MOUSE_FILTER_IGNORE

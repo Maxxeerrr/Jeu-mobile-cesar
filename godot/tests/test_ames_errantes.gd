@@ -94,3 +94,18 @@ func test_la_trainee_suit_l_ame() -> void:
 	var ame: Dictionary = ames._ames[0]
 	var trainee: PackedVector2Array = ame["trainee"]
 	assert_ne(trainee[trainee.size() - 1], trainee[trainee.size() - 2], "l'âme avance, sa traînée aussi")
+
+
+func test_nuit3_le_plus_court_chemin_suit_les_chemins() -> void:
+	var chemins := {}
+	for x in range(0, 5):
+		chemins[Vector2i(x, 0)] = true
+	for y in range(0, 4):
+		chemins[Vector2i(4, y)] = true
+	var trajet := AmesErrantes.chemin_le_plus_court(chemins, Vector2i(0, 0), Vector2i(4, 3))
+	assert_eq(trajet.size(), 8, "5 cases en x puis 3 en y")
+	assert_eq(trajet[0], Vector2i(0, 0))
+	assert_eq(trajet[-1], Vector2i(4, 3))
+	for i in trajet.size() - 1:
+		assert_eq((trajet[i + 1] - trajet[i]).abs().x + (trajet[i + 1] - trajet[i]).abs().y, 1, "pas à pas")
+	assert_eq(AmesErrantes.chemin_le_plus_court(chemins, Vector2i(0, 0), Vector2i(9, 9)).size(), 0, "hors des chemins")

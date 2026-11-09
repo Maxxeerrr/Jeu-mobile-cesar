@@ -6,6 +6,10 @@ extends Node2D
 ##
 ## Chaque âme va de case de chemin en case de chemin, au hasard, sans faire demi-tour
 ## sauf au bout d'une impasse.
+##
+## Nuit 3 : une âme sur trois est un **pèlerin** : elle part du pas de la porte d'une maison et
+## suit le plus court chemin vers un service (sanctuaire, marché, bains…), prend la couleur de ce
+## service, puis y entre dans un petit éclat de lumière ; une autre repart d'une maison.
 
 ## Nombre maximal d'âmes qui flânent (au-delà, la carte serait chargée sans rien apprendre).
 const MAXIMUM: int = 40
@@ -22,8 +26,16 @@ const PAS_DE_TRAINEE: float = 0.05
 var _ville: Ville
 ## Les cases de chemin (clé) : celles où une âme peut marcher.
 var _chemins: Dictionary = {}
-## Chaque âme : {depart, arrivee, avancement, phase, vitesse}.
+## Chaque âme : {depart, arrivee, avancement, phase, vitesse} ; un pèlerin a en plus
+## {chemin (cases restantes), couleur, entree (secondes depuis qu'elle entre, ou -1)}.
 var _ames: Array[Dictionary] = []
+## Nuit 3 : une âme sur ce nombre est un pèlerin.
+const UN_PELERIN_SUR: int = 3
+## Durée de l'entrée dans le service (l'âme s'efface dans un éclat).
+const DUREE_DE_L_ENTREE: float = 0.7
+## Les chemins au pas d'une porte de maison, et ceux au pas d'un service (case → couleur).
+var _portes_des_maisons: Array[Vector2i] = []
+var _portes_des_services: Dictionary = {}
 var _hasard := RandomNumberGenerator.new()
 
 
@@ -42,6 +54,7 @@ func rafraichir() -> void:
 		for x in _ville.carte.largeur:
 			if ReglesCarte.lire_case(_ville.carte, x, y).batiment == DonneesBatiments.BATIMENT_ROUTE:
 				_chemins[Vector2i(x, y)] = true
+	_trouver_les_portes()
 
 	# Sans chemin, personne ne flâne.
 	if _chemins.is_empty():
@@ -59,7 +72,8 @@ func rafraichir() -> void:
 	while _ames.size() > voulues:
 		_ames.pop_back()
 	while _ames.size() < voulues:
-		var ame := {"phase": _hasard.randf() * TAU, "vitesse": _hasard.randf_range(0.7, 1.3)}
+		var ame := {"phase": _hasard.randf() * TAU, "vitesse": _hasard.randf_range(0.7, 1.3),
+				"pelerin": _ames.size() % UN_PELERIN_SUR == 0}
 		_placer(ame)
 		_ames.append(ame)
 	set_process(not _ames.is_empty())
@@ -70,8 +84,74 @@ func nombre_d_ames() -> int:
 	return _ames.size()
 
 
-## Pose l'âme sur un chemin au hasard, en route vers une voisine.
+## Les cases de chemin qui touchent une maison, et celles qui touchent un service (avec sa couleur).
+func _trouver_les_portes() -> void:
+	_portes_des_maisons.clear()
+	_portes_des_services.clear()
+	for case_ in _chemins:
+		for d in VOISINES:
+			var v: Vector2i = case_ + d
+			if not ReglesCarte.est_dans_la_carte(_ville.carte, v.x, v.y):
+				continue
+			var c := ReglesCarte.lire_case(_ville.carte, v.x, v.y)
+			var categorie := DecorDeLaVille.categorie_de_la_case(c)
+			if categorie == "habitation" and c.maison != null:
+				_portes_des_maisons.append(case_)
+			elif categorie != "" and categorie != "chemin" and categorie != "habitation":
+				_portes_des_services[case_] = Affichage.COULEUR_DE_CATEGORIE.get(categorie, Affichage.HUD_ACTIF)
+
+
+## Le plus court chemin de `depart` à `arrivee` en suivant les chemins (cases voisines par un
+## côté), départ compris ; vide si on ne peut pas y aller. Un parcours en largeur, simple.
+static func chemin_le_plus_court(chemins: Dictionary, depart: Vector2i, arrivee: Vector2i) -> Array[Vector2i]:
+	var vide: Array[Vector2i] = []
+	if not chemins.has(depart) or not chemins.has(arrivee):
+		return vide
+	var venu_de := {depart: depart}
+	var file: Array[Vector2i] = [depart]
+	while not file.is_empty():
+		var courant: Vector2i = file.pop_front()
+		if courant == arrivee:
+			var trajet: Array[Vector2i] = [courant]
+			while trajet[0] != depart:
+				trajet.push_front(venu_de[trajet[0]])
+			return trajet
+		for d in VOISINES:
+			var v: Vector2i = courant + d
+			if chemins.has(v) and not venu_de.has(v):
+				venu_de[v] = courant
+				file.append(v)
+	return vide
+
+
+## Un pèlerin part du pas d'une maison vers un service ; renvoie false s'il n'y a pas de trajet.
+func _donner_un_but(ame: Dictionary) -> bool:
+	if _portes_des_maisons.is_empty() or _portes_des_services.is_empty():
+		return false
+	var services: Array = _portes_des_services.keys()
+	for essai in 4:
+		var depart: Vector2i = _portes_des_maisons[_hasard.randi() % _portes_des_maisons.size()]
+		var but: Vector2i = services[_hasard.randi() % services.size()]
+		var trajet := chemin_le_plus_court(_chemins, depart, but)
+		if trajet.size() >= 3:
+			ame["depart"] = trajet[0]
+			ame["arrivee"] = trajet[1]
+			trajet = trajet.slice(2)
+			ame["chemin"] = trajet
+			ame["couleur"] = _portes_des_services[but]
+			ame["entree"] = -1.0
+			ame["avancement"] = 0.0
+			ame["trainee"] = PackedVector2Array()
+			ame["minuteur"] = 0.0
+			return true
+	return false
+
+
+## Pose l'âme sur un chemin au hasard, en route vers une voisine (un pèlerin, lui, part d'une maison).
 func _placer(ame: Dictionary) -> void:
+	if ame.get("pelerin", false) and _donner_un_but(ame):
+		return
+	ame.erase("chemin")
 	var cases: Array = _chemins.keys()
 	var depart: Vector2i = cases[_hasard.randi() % cases.size()]
 	ame["depart"] = depart
@@ -96,12 +176,27 @@ func _voisine(case_actuelle: Vector2i, venue_de: Vector2i) -> Vector2i:
 
 func _process(delta: float) -> void:
 	for ame in _ames:
+		# Un pèlerin arrivé entre dans le service : il s'efface, puis un autre part d'une maison.
+		if ame.has("chemin") and float(ame["entree"]) >= 0.0:
+			ame["entree"] = float(ame["entree"]) + delta
+			if float(ame["entree"]) >= DUREE_DE_L_ENTREE:
+				_placer(ame)
+			continue
 		ame["avancement"] = float(ame["avancement"]) + delta * VITESSE * float(ame["vitesse"])
 		if float(ame["avancement"]) >= 1.0:
 			var venue: Vector2i = ame["depart"]
 			ame["avancement"] = float(ame["avancement"]) - 1.0
 			ame["depart"] = ame["arrivee"]
-			ame["arrivee"] = _voisine(ame["depart"], venue)
+			if ame.has("chemin"):
+				var reste: Array[Vector2i] = ame["chemin"]
+				if reste.is_empty():
+					ame["arrivee"] = ame["depart"]
+					ame["avancement"] = 0.0
+					ame["entree"] = 0.0
+				else:
+					ame["arrivee"] = reste.pop_front()
+			else:
+				ame["arrivee"] = _voisine(ame["depart"], venue)
 		ame["minuteur"] = float(ame["minuteur"]) + delta
 		if float(ame["minuteur"]) >= PAS_DE_TRAINEE:
 			ame["minuteur"] = 0.0
@@ -124,13 +219,25 @@ func position_de(ame: Dictionary) -> Vector2:
 func _draw() -> void:
 	var halo := Affichage.disque_flou(16)
 	for ame in _ames:
+		# Un pèlerin prend la couleur du service où il va.
+		var teinte := Color(0.3, 1.0, 0.9)
+		var opacite := 1.0
+		var eclat := 0.0
+		if ame.has("chemin"):
+			teinte = (ame["couleur"] as Color).lightened(0.2)
+			if float(ame["entree"]) >= 0.0:
+				var e := float(ame["entree"]) / DUREE_DE_L_ENTREE
+				opacite = 1.0 - e
+				eclat = sin(PI * e)
 		# La traînée : des lueurs de plus en plus petites et pâles, de la plus récente à la plus ancienne.
 		var trainee: PackedVector2Array = ame["trainee"]
 		for k in trainee.size():
 			var part := float(k + 1) / float(LONGUEUR_DE_TRAINEE + 1)
 			var cote := 2.0 + 5.0 * part
-			draw_texture_rect(halo, Rect2(trainee[k] - Vector2(cote, cote) / 2.0, Vector2(cote, cote)), false, Color(0.3, 1.0, 0.9, 0.28 * part))
+			draw_texture_rect(halo, Rect2(trainee[k] - Vector2(cote, cote) / 2.0, Vector2(cote, cote)), false, Color(teinte, 0.28 * part * opacite))
 		var p := position_de(ame)
 		var scintillement := 0.7 + 0.3 * sin(Time.get_ticks_msec() / 1000.0 * 5.0 + float(ame["phase"]))
-		draw_texture_rect(halo, Rect2(p - Vector2(5, 5), Vector2(10, 10)), false, Color(0.3, 1.0, 0.9, 0.45 * scintillement))
-		draw_circle(p, 0.9, Color(0.85, 1.0, 0.97, 0.95))
+		var cote_halo := 10.0 + eclat * 14.0
+		draw_texture_rect(halo, Rect2(p - Vector2(cote_halo, cote_halo) / 2.0, Vector2(cote_halo, cote_halo)), false,
+				Color(teinte, (0.45 * scintillement + 0.4 * eclat) * maxf(opacite, eclat)))
+		draw_circle(p, 0.9, Color(teinte.lightened(0.6), 0.95 * opacite))
