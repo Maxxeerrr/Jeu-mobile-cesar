@@ -190,8 +190,13 @@ Garde la **performance** : médiane ≤ 10 ms par image sur carte pleine (`outil
 ### E. Premier regard
 - **Écran titre** : une vraie image d'accroche générée avec Scenario (porte du royaume, fleuve
   d'Oubli, silhouette de ville, passeur), en 16:9, avec le titre dessiné par le code (**ne demande
-  jamais de texte à l'IA**). Boutons dans le nouveau thème. Titre du jeu : **laisse
-  « Royaume des morts » (provisoire)** et propose 5 idées de titres dans le journal.
+  jamais de texte à l'IA**). Boutons dans le nouveau thème. **Titre du jeu : « Obole »** (choisi par Max le 2026-11-09,
+  encore provisoire) avec un sous-titre court dans le thème, par exemple « Cité du royaume des morts ».
+  C'est un changement de **texte affiché** : la constante `Affichage.NOM_DU_JEU`, l'écran titre, le titre
+  de la fenêtre **posé par le code** (`DisplayServer.window_set_title`) et les mentions dans `README.md` et
+  `STYLE.md`. **Ne change surtout pas `application/config/name` dans `project.godot`** : ce nom détermine le
+  dossier de sauvegarde de Godot, et le changer ferait perdre les parties de Max. Ne renomme ni
+  fichier, ni export, ni identifiant.
 - **Premières 30 secondes** : le tutoriel et la première partie doivent avoir de l'allure (ville
   de départ lisible, premier bâtiment qui surgit avec effet, premières âmes qui arrivent).
 
@@ -259,7 +264,7 @@ chiffres flottants ; effets ; sons ; journal des messages relié aux événement
 et endurance à chaque ajout de mouvement.
 
 ### R4 — Premier regard (T+6 h 00 à 6 h 30, ou plus tôt) — tag `refonte-R4`
-Cahier des charges §2.E : écran titre, 30 premières secondes. 5 idées de titres dans le journal.
+Cahier des charges §2.E : écran titre au titre « Obole », 30 premières secondes.
 
 ### R5 — File d'amélioration (à partir de la fin de R4, ou intercalée si R1–R4 finissent plus tôt)
 Traite **dans l'ordre**, **à la grille de revue** : prends le **critère le plus bas**, améliore-le,
@@ -307,7 +312,6 @@ retours, sons de synthèse, écran titre dessiné par le code. Note la raison da
 
 ## Décisions prises sans Max (à relire)
 ## Termes ajoutés au vocabulaire (à relire)
-## Idées de titres du jeu
 ## Checklist du matin pour Max
 1. `git fetch` ; `git switch pc-refonte` ; `git pull` ; lancer le jeu, jouer 10 minutes.
 2. Regarder `docs/refonte/` (avant / après) et la grille de revue ci-dessus.
