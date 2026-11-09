@@ -10,9 +10,11 @@ const DECALAGE_CURSEUR := Vector2(14, 16)
 
 
 func _init() -> void:
-	add_theme_font_size_override("font_size", Affichage.TAILLE_TEXTE_PETIT)
-	add_theme_color_override("font_color", Affichage.COULEUR_TEXTE)
-	add_theme_stylebox_override("normal", Affichage.boite(Color(Affichage.COULEUR_FOND_BARRE, 0.95), Affichage.COULEUR_BORD_FICHE, 1))
+	add_theme_font_size_override("font_size", Affichage.TEXTE_HUD_MIN)
+	add_theme_color_override("font_color", Affichage.HUD_TEXTE)
+	add_theme_color_override("font_outline_color", Color(0.02, 0.04, 0.05, 0.8))
+	add_theme_constant_override("outline_size", 2)
+	add_theme_stylebox_override("normal", ThemeHud.bulle())
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
 
@@ -28,6 +30,15 @@ func montrer_pres_du_curseur(texte: String, curseur: Vector2) -> void:
 func montrer_au_dessus(texte: String, cible: Rect2) -> void:
 	_ecrire(texte)
 	_poser(Vector2(cible.get_center().x - size.x / 2.0, cible.position.y - size.y - MARGE_ECRAN))
+
+
+## Montre la bulle juste sous un rectangle (une pastille de la barre du haut).
+func montrer_en_dessous(texte: String, cible: Rect2) -> void:
+	if texte == "":
+		cacher()
+		return
+	_ecrire(texte)
+	_poser(Vector2(cible.get_center().x - size.x / 2.0, cible.end.y + MARGE_ECRAN))
 
 
 func cacher() -> void:

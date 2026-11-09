@@ -1,0 +1,206 @@
+class_name MiniCarte
+extends Control
+## La mini-carte (nuit 3), en bas à gauche : toute la carte en petit, dessinée par le code à partir
+## de la grille (sol, fleuve, rochers, et chaque bâtiment dans la couleur de sa catégorie), avec
+## le cadre de ce que montre la caméra. Un clic (ou un glissé) dessus déplace la caméra.
+## À côté, trois boutons ronds : recentrer, zoomer, dézoomer.
+##
+## Elle ne décide rien : elle lit la ville et pousse la caméra.
+
+signal camera_deplacee
+signal survol_commence(texte: String, rect: Rect2)
+signal survol_fini
+
+const LARGEUR: float = 122.0
+const HAUTEUR: float = 64.0
+const COTE_BOUTON: float = 19.0
+const ECART: float = 3.0
+## Définition de l'image de la carte (pixels), refaite seulement quand la ville change.
+const RESOLUTION := Vector2i(176, 92)
+
+const COULEUR_SOL := Color("3c4743")
+const COULEUR_EAU := Color("5f8e8a")
+const COULEUR_ROCHER := Color("6d7270")
+const COULEUR_VIDE := Color(0, 0, 0, 0)
+
+var _ville: Ville
+var _commandes: CommandesDeCamera
+var _cadre: Panel
+var _texture: ImageTexture
+var _image: Image
+var _boutons: Array[Bouton] = []
+var _glisse := false
+
+
+func _init(ville: Ville) -> void:
+	_ville = ville
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cadre = Panel.new()
+	_cadre.add_theme_stylebox_override("panel", ThemeHud.panneau(true))
+	_cadre.mouse_filter = Control.MOUSE_FILTER_STOP
+	_cadre.gui_input.connect(_au_clic)
+	_cadre.draw.connect(_dessiner_la_carte)
+	add_child(_cadre)
+	_image = Image.create(RESOLUTION.x, RESOLUTION.y, false, Image.FORMAT_RGBA8)
+	_texture = ImageTexture.create_from_image(_image)
+
+	var reglages := [["centrer", "Recentrer sur la ville", _recentrer], ["plus", "Rapprocher (+ ou molette)", func() -> void: _zoomer(true)],
+			["moins", "Éloigner (- ou molette)", func() -> void: _zoomer(false)]]
+	for r in reglages:
+		var icone: Variant = ThemeHud.icone(r[0]) if r[0] == "centrer" else r[0]
+		var bouton := Bouton.new("", r[2]).en_rond(icone)
+		var texte: String = r[1]
+		bouton.mouse_entered.connect(func() -> void: survol_commence.emit(texte, bouton.get_global_rect()))
+		bouton.mouse_exited.connect(func() -> void: survol_fini.emit())
+		_boutons.append(bouton)
+		add_child(bouton)
+
+
+func brancher(commandes: CommandesDeCamera) -> void:
+	_commandes = commandes
+
+
+## En bas à gauche de l'écran.
+func placer(ecran: Vector2) -> void:
+	position = Vector2.ZERO
+	size = ecran
+	_cadre.position = Vector2(ECART, ecran.y - HAUTEUR - ECART)
+	_cadre.size = Vector2(LARGEUR, HAUTEUR)
+	var x := ECART + LARGEUR + ECART
+	var y := ecran.y - ECART - (COTE_BOUTON + ECART) * _boutons.size() + ECART
+	for b in _boutons:
+		b.deplacer(x, y, COTE_BOUTON, COTE_BOUTON)
+		y += COTE_BOUTON + ECART
+	_cadre.queue_redraw()
+
+
+func zones_occupees() -> Array[Rect2]:
+	var zones: Array[Rect2] = [_cadre.get_global_rect()]
+	for b in _boutons:
+		zones.append(b.get_global_rect())
+	return zones
+
+
+## La partie du cadre où l'on dessine la carte (le monde entier y tient, sans déformation).
+func _rect_de_la_carte() -> Rect2:
+	var dedans := Rect2(Vector2(4, 4), _cadre.size - Vector2(8, 8))
+	if _commandes == null:
+		return dedans
+	var monde := _commandes.taille_du_monde()
+	var echelle := minf(dedans.size.x / monde.x, dedans.size.y / monde.y)
+	var taille := monde * echelle
+	return Rect2(dedans.position + (dedans.size - taille) / 2.0, taille)
+
+
+## Passe d'un point du monde à un point de la mini-carte (dans le cadre), et l'inverse.
+static func monde_vers_mini(point: Vector2, monde: Vector2, rect: Rect2) -> Vector2:
+	return rect.position + point / monde * rect.size
+
+
+static func mini_vers_monde(point: Vector2, monde: Vector2, rect: Rect2) -> Vector2:
+	return (point - rect.position) / rect.size * monde
+
+
+## La couleur d'une case sur la mini-carte : sa catégorie si elle est bâtie, sinon son terrain.
+static func couleur_de_la_case(c: Case) -> Color:
+	if c.batiment != Case.AUCUN_BATIMENT:
+		if c.en_feu:
+			return Affichage.COULEUR_FLAMME_D_AME
+		if c.maison != null:
+			return Affichage.COULEUR_DE_CATEGORIE["habitation"]
+		var categorie: String = DonneesBatiments.BATIMENTS[c.batiment]["categorie"]
+		var couleur: Color = Affichage.COULEUR_DE_CATEGORIE.get(categorie, Affichage.HUD_OS)
+		return couleur.darkened(0.25) if c.batiment == DonneesBatiments.BATIMENT_ROUTE else couleur
+	match c.terrain:
+		DonneesCarte.TERRAIN_EAU:
+			return COULEUR_EAU
+		Affichage.TERRAIN_ROCHER:
+			return COULEUR_ROCHER
+	return COULEUR_SOL
+
+
+## Refait l'image de la carte (après une construction, un mois qui passe…).
+func rafraichir() -> void:
+	if _commandes == null:
+		return
+	var monde := _commandes.taille_du_monde()
+	for py in RESOLUTION.y:
+		for px in RESOLUTION.x:
+			var point := Vector2((px + 0.5) / RESOLUTION.x * monde.x, (py + 0.5) / RESOLUTION.y * monde.y)
+			var case_ := Affichage.case_sous(point)
+			if not ReglesCarte.est_dans_la_carte(_ville.carte, case_.x, case_.y):
+				_image.set_pixel(px, py, COULEUR_VIDE)
+				continue
+			_image.set_pixel(px, py, couleur_de_la_case(ReglesCarte.lire_case(_ville.carte, case_.x, case_.y)))
+	_texture.update(_image)
+	_cadre.queue_redraw()
+
+
+## Le cadre de la caméra a bougé : on redessine (sans refaire l'image).
+func suivre_la_camera() -> void:
+	_cadre.queue_redraw()
+
+
+func _dessiner_la_carte() -> void:
+	if _commandes == null:
+		return
+	var rect := _rect_de_la_carte()
+	_cadre.draw_texture_rect(_texture, rect, false)
+	var monde := _commandes.taille_du_monde()
+	var vue := _commandes.vue_du_monde()
+	var a := monde_vers_mini(vue.position, monde, rect)
+	var b := monde_vers_mini(vue.end, monde, rect)
+	var cadre := Rect2(a, b - a).intersection(rect.grow(1.0))
+	_cadre.draw_rect(cadre, Color(0, 0, 0, 0.5), false, 2.0)
+	_cadre.draw_rect(cadre, Affichage.HUD_OS, false, 0.8)
+
+
+func _au_clic(evenement: InputEvent) -> void:
+	if evenement is InputEventMouseButton:
+		var clic := evenement as InputEventMouseButton
+		if clic.button_index != MOUSE_BUTTON_LEFT:
+			return
+		_glisse = clic.pressed
+		if clic.pressed:
+			_viser(clic.position)
+	elif evenement is InputEventMouseMotion and _glisse:
+		_viser((evenement as InputEventMouseMotion).position)
+
+
+func _viser(point_dans_le_cadre: Vector2) -> void:
+	if _commandes == null:
+		return
+	var rect := _rect_de_la_carte()
+	var p := Vector2(clampf(point_dans_le_cadre.x, rect.position.x, rect.end.x), clampf(point_dans_le_cadre.y, rect.position.y, rect.end.y))
+	_commandes.centrer_sur(mini_vers_monde(p, _commandes.taille_du_monde(), rect))
+	_cadre.queue_redraw()
+	camera_deplacee.emit()
+
+
+func _recentrer() -> void:
+	if _commandes == null:
+		return
+	_commandes.centrer_sur(centre_de_la_ville(_ville, _commandes.taille_du_monde()))
+	_cadre.queue_redraw()
+	camera_deplacee.emit()
+
+
+## Le milieu des cases bâties (hors chemins), ou le milieu de la carte si rien n'est bâti.
+static func centre_de_la_ville(ville: Ville, monde: Vector2) -> Vector2:
+	var somme := Vector2.ZERO
+	var n := 0
+	for y in ville.carte.hauteur:
+		for x in ville.carte.largeur:
+			var c := ReglesCarte.lire_case(ville.carte, x, y)
+			if c.batiment != Case.AUCUN_BATIMENT and c.batiment != DonneesBatiments.BATIMENT_ROUTE:
+				somme += Affichage.centre_sol(x, y)
+				n += 1
+	return monde / 2.0 if n == 0 else somme / n
+
+
+func _zoomer(vers_l_avant: bool) -> void:
+	if _commandes == null:
+		return
+	_commandes.zoomer_au_milieu(vers_l_avant)
+	_cadre.queue_redraw()
+	camera_deplacee.emit()

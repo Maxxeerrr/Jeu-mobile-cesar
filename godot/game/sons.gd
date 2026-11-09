@@ -22,6 +22,9 @@ const VOIX: int = 4
 static var instance: Sons
 
 var coupe: bool = false
+## Volumes réglés dans les options (0 à 1), en plus du volume général.
+var volume_effets: float = 1.0
+var volume_ambiance: float = 0.7
 var _flux: Dictionary = {}
 var _voix: Array[AudioStreamPlayer] = []
 var _prochaine_voix: int = 0
@@ -86,6 +89,14 @@ static func bruitages_du_mois(rapport: Dictionary, detruites: bool, montees: int
 	if montees > 0:
 		noms.append("evolution")
 	return noms
+
+
+## Les volumes des options : bruitages et ambiance (l'ambiance sonore arrive en R3).
+func regler_les_volumes(effets: float, ambiance: float) -> void:
+	volume_effets = effets
+	volume_ambiance = ambiance
+	for lecteur in _voix:
+		lecteur.volume_db = VOLUME_BRUITAGES + Reglages.en_decibels(effets)
 
 
 ## Pour les boutons : joue si un lecteur existe (pas dans les tests).

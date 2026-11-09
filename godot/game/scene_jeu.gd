@@ -28,10 +28,27 @@ var vignette: Vignette
 var horizon: Horizon
 ## Combien de mois passent par tour d'horloge (pour que la lumière glisse sans sauter à ×2).
 var _mois_par_tour: int = 1
-var jauges: JaugesDeDanger
+## Nuit 3 : le HUD compact (mini-carte, objectifs, journal).
+var mini_carte: MiniCarte
+var objectifs: PanneauObjectifs
+var journal: Journal
+## Le joueur veut voir les objectifs (le bouton du haut les ouvre et les ferme).
+var _objectifs_voulus := true
+## Les chiffres du début du mois, pour montrer leur variation dans la barre du haut.
+var _chiffres_d_avant: Dictionary = {}
+var _variations: Dictionary = {}
 var sons: Sons
 var ecran_titre: EcranTitre
 var _vitesse_avant_le_titre: String = ""
+## Nuit 3 : les fenêtres des menus (pause, options, crédits, confirmation) et le calque de l'interface.
+var menu_pause: Fenetre
+var options: Fenetre
+var credits: Fenetre
+var confirmation: Fenetre
+var _interface: CanvasLayer
+var _partie_neuve := false
+## La vitesse d'avant l'ouverture du menu de pause.
+var _vitesse_avant_le_menu: String = ""
 ## La vitesse d'avant l'ouverture de l'aide, remise à sa fermeture.
 var _vitesse_avant_l_aide: String = ""
 var _raison_apercu: Label
@@ -66,6 +83,8 @@ var hasard: Callable = Hasard.du_jeu()
 func _ready() -> void:
 	sons = Sons.new()
 	add_child(sons)
+	Reglages.actuels = Reglages.lire() if sauvegarde_active else Reglages.new()
+	Reglages.actuels.appliquer(get_window() if sauvegarde_active else null)
 
 	randomize()
 	RenderingServer.set_default_clear_color(Affichage.COULEUR_FOND)
@@ -106,8 +125,14 @@ func _ready() -> void:
 	fiche.fermee.connect(_rafraichir_la_selection)
 	interface.add_child(fiche)
 
-	jauges = JaugesDeDanger.new()
-	interface.add_child(jauges)
+	mini_carte = MiniCarte.new(ville)
+	interface.add_child(mini_carte)
+	objectifs = PanneauObjectifs.new()
+	objectifs.fermeture_demandee.connect(basculer_les_objectifs)
+	interface.add_child(objectifs)
+	journal = Journal.new()
+	journal.fermeture_demandee.connect(basculer_le_journal)
+	interface.add_child(journal)
 
 	tutoriel = Tutoriel.new()
 	tutoriel.suivant_demande.connect(_tuto_suivant)
@@ -120,6 +145,9 @@ func _ready() -> void:
 	barre_haut.impot_change.connect(changer_l_impot)
 	barre_haut.aide_demandee.connect(ouvrir_l_aide)
 	barre_haut.taille_changee.connect(ranger)
+	barre_haut.objectifs_demandes.connect(basculer_les_objectifs)
+	barre_haut.journal_demande.connect(basculer_le_journal)
+	barre_haut.menu_demande.connect(ouvrir_le_menu)
 	interface.add_child(barre_haut)
 
 	barre = BarreDeConstruction.new()
@@ -156,8 +184,8 @@ func _ready() -> void:
 	fin_de_partie.continuer_demande.connect(continuer_a_jouer)
 	fin_de_partie.nouvelle_partie_demandee.connect(nouvelle_partie)
 
-	_raison_apercu = Affichage.texte(14)
-	_raison_apercu.add_theme_stylebox_override("normal", Affichage.boite(Color(0, 0, 0, 0.6)))
+	_raison_apercu = ThemeHud.texte(Affichage.TEXTE_HUD + 1, Affichage.HUD_TEXTE)
+	_raison_apercu.add_theme_stylebox_override("normal", ThemeHud.bulle())
 	_raison_apercu.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_raison_apercu.visible = false
 	interface.add_child(_raison_apercu)
@@ -172,19 +200,45 @@ func _ready() -> void:
 			dessin.rafraichir_les_marques()
 		infobulle.montrer_au_dessus(texte, rect))
 	barre.survol_fini.connect(_cacher_l_infobulle)
+	for source in [barre_haut, mini_carte]:
+		source.survol_commence.connect(func(texte: String, rect: Rect2) -> void:
+			_case_de_l_infobulle = Vector2i(-1, -1)
+			infobulle.montrer_en_dessous(texte, rect) if source == barre_haut else infobulle.montrer_au_dessus(texte, rect))
+		source.survol_fini.connect(_cacher_l_infobulle)
 	interface.add_child(fin_de_partie)
 
+	_partie_neuve = partie_neuve
+	_interface = interface
 	ecran_titre = EcranTitre.new()
 	ecran_titre.continuer_demande.connect(_fermer_l_ecran_titre)
-	ecran_titre.nouvelle_partie_demandee.connect(func() -> void:
-		if partie_neuve:
-			_fermer_l_ecran_titre()
-		else:
-			nouvelle_partie()
-	)
+	ecran_titre.nouvelle_partie_demandee.connect(_nouvelle_partie_depuis_le_menu)
+	ecran_titre.comment_jouer_demande.connect(func() -> void:
+		_au_dessus(aide)
+		aide.montrer())
+	ecran_titre.options_demandees.connect(_ouvrir_les_options)
+	ecran_titre.credits_demandes.connect(func() -> void: _ouvrir(credits))
+	ecran_titre.quitter_demande.connect(quitter)
 	interface.add_child(ecran_titre)
+	# Sur le menu principal, le HUD du jeu s'efface : seule la ville vit derrière.
+	ecran_titre.visibility_changed.connect(func() -> void:
+		for noeud in [barre_haut, barre, mini_carte, journal]:
+			(noeud as CanvasItem).visible = not ecran_titre.visible
+		_rafraichir_le_tuto()
+		_ranger_le_cote_droit())
+
+	menu_pause = Menus.pause(reprendre, _ouvrir_les_options, _comment_jouer_depuis_la_pause, _retour_au_menu_principal, quitter)
+	interface.add_child(menu_pause)
+	options = Menus.options(Reglages.actuels, get_window(), func() -> void: options.fermer())
+	interface.add_child(options)
+	credits = Menus.credits(func() -> void: credits.fermer())
+	interface.add_child(credits)
+	confirmation = Menus.confirmation("Effacer la partie en cours ?",
+			"La ville actuelle sera perdue pour de bon. Les réglages sont gardés.",
+			"Effacer et recommencer", nouvelle_partie, "Garder ma partie", func() -> void: confirmation.fermer())
+	interface.add_child(confirmation)
 
 	commandes = CommandesDeCamera.new(dessin, dessin.largeur(), dessin.hauteur())
+	mini_carte.brancher(commandes)
 
 	ranger()
 	commandes.cadrer_au_depart()
@@ -211,7 +265,7 @@ func _ready() -> void:
 		titre_deja_montre = true
 		_vitesse_avant_le_titre = _vitesse
 		changer_la_vitesse("pause")
-		ecran_titre.montrer(not partie_neuve, get_viewport().get_visible_rect().size)
+		ecran_titre.montrer(not partie_neuve, get_viewport().get_visible_rect().size, _resume_de_la_partie())
 
 
 # ─── La souris et le clavier ───
@@ -274,6 +328,8 @@ func _process(delta: float) -> void:
 		dessin.appliquer_la_lumiere(mois_de_l_annee)
 		horizon.appliquer_la_lumiere(mois_de_l_annee)
 		horizon.eclairer(dessin.meteo.eclair)
+	if mini_carte != null:
+		mini_carte.suivre_la_camera()
 	if commandes == null or _un_ecran_couvre_le_jeu():
 		return
 	# Ctrl+Z est un raccourci : la touche Z ne doit pas en plus bouger la carte.
@@ -288,22 +344,45 @@ func _process(delta: float) -> void:
 
 ## Un écran plein (titre, aide, fin de partie) est-il ouvert par-dessus le jeu ?
 func _un_ecran_couvre_le_jeu() -> bool:
-	return ecran_titre.visible or aide.visible or fin_de_partie.visible
+	return ecran_titre.visible or aide.visible or fin_de_partie.visible or _fenetre_du_dessus() != null
+
+
+## La fenêtre de menu ouverte la plus haute (confirmation, options, crédits, pause), ou null.
+func _fenetre_du_dessus() -> Fenetre:
+	if menu_pause == null:
+		return null
+	for f in [confirmation, options, credits, menu_pause]:
+		if (f as Fenetre).est_ouverte():
+			return f
+	return null
+
+
+## Rien à annuler (pas de tracé, rien en main, pas de fiche, pas de catégorie ouverte) : Échap
+## ouvre alors le menu de pause.
+func rien_a_annuler() -> bool:
+	return not _trace_en_cours and barre.outil == BarreDeConstruction.AUCUN_OUTIL 			and not fiche.visible and not barre.a_une_categorie_ouverte()
 
 
 func _touche_du_clavier(touche: InputEventKey) -> void:
 	if touche.is_action_pressed(Raccourcis.PLEIN_ECRAN):
 		_basculer_le_plein_ecran()
 		return
-	if ecran_titre.visible or fin_de_partie.visible:
-		return
+	# Échap, dans l'ordre : la fenêtre du dessus recule, puis l'aide se ferme, puis on annule ce qui
+	# est en cours (tracé, bâtiment en main, fiche, catégorie) ; s'il n'y a plus rien, le menu s'ouvre.
 	if touche.is_action_pressed(Raccourcis.ANNULER):
-		if aide.visible:
+		var dessus := _fenetre_du_dessus()
+		if dessus != null:
+			dessus.retour_demande.emit()
+		elif aide.visible:
 			aide.cacher()
+		elif ecran_titre.visible or fin_de_partie.visible:
+			pass
+		elif rien_a_annuler():
+			ouvrir_le_menu()
 		else:
 			annuler()
 		return
-	if aide.visible:
+	if _un_ecran_couvre_le_jeu():
 		return
 
 	if touche.is_action_pressed(Raccourcis.PAUSE):
@@ -468,16 +547,26 @@ func _est_sur_la_carte(position_ecran: Vector2) -> bool:
 		return false
 	if _un_ecran_couvre_le_jeu():
 		return false
-	if barre_haut.get_global_rect().has_point(position_ecran):
-		return false
-	if tutoriel.visible and tutoriel.get_global_rect().has_point(position_ecran):
-		return false
-	if fiche.visible and fiche.get_global_rect().has_point(position_ecran):
-		return false
-	for zone in barre.zones_occupees():
+	for zone in zones_de_l_interface():
 		if zone.has_point(position_ecran):
 			return false
 	return true
+
+
+## Tous les rectangles de l'interface qui arrêtent la souris : un clic dedans ne vise jamais la carte.
+func zones_de_l_interface() -> Array[Rect2]:
+	var zones: Array[Rect2] = []
+	zones.append_array(barre_haut.zones_occupees())
+	zones.append_array(barre.zones_occupees())
+	zones.append_array(mini_carte.zones_occupees())
+	zones.append_array(journal.zones_occupees())
+	if tutoriel.visible:
+		zones.append(tutoriel.get_global_rect())
+	if fiche.visible:
+		zones.append(fiche.get_global_rect())
+	if objectifs.visible:
+		zones.append(objectifs.get_global_rect())
+	return zones
 
 
 ## Un clic sur la carte, à cet endroit de l'écran.
@@ -706,6 +795,79 @@ func ouvrir_l_aide() -> void:
 	aide.montrer()
 
 
+## Le menu de pause (bouton « menu » ou Échap quand il n'y a rien à annuler) : le temps s'arrête.
+func ouvrir_le_menu() -> void:
+	if menu_pause.est_ouverte():
+		reprendre()
+		return
+	abandonner_l_apercu()
+	_cacher_l_infobulle()
+	_vitesse_avant_le_menu = _vitesse
+	changer_la_vitesse("pause")
+	_ouvrir(menu_pause)
+
+
+## « Reprendre » : le menu se ferme, le temps repart à sa vitesse d'avant.
+func reprendre() -> void:
+	menu_pause.fermer()
+	if _vitesse_avant_le_menu != "":
+		changer_la_vitesse(_vitesse_avant_le_menu)
+		_vitesse_avant_le_menu = ""
+
+
+## Ouvre une fenêtre par-dessus tout le reste.
+func _ouvrir(fenetre: Fenetre) -> void:
+	_au_dessus(fenetre)
+	fenetre.ouvrir(get_viewport().get_visible_rect().size)
+
+
+## Passe un élément de l'interface au premier plan.
+func _au_dessus(noeud: Node) -> void:
+	_interface.move_child(noeud, -1)
+
+
+func _ouvrir_les_options() -> void:
+	_ouvrir(options)
+
+
+func _comment_jouer_depuis_la_pause() -> void:
+	menu_pause.fermer()
+	_vitesse_avant_l_aide = _vitesse_avant_le_menu
+	_vitesse_avant_le_menu = ""
+	_au_dessus(aide)
+	aide.montrer()
+
+
+## « Retour au menu principal » : la partie est rangée, le menu principal revient (temps arrêté).
+func _retour_au_menu_principal() -> void:
+	menu_pause.fermer()
+	sauvegarder()
+	_vitesse_avant_le_titre = _vitesse_avant_le_menu
+	_vitesse_avant_le_menu = ""
+	_au_dessus(ecran_titre)
+	ecran_titre.montrer(true, get_viewport().get_visible_rect().size, _resume_de_la_partie())
+
+
+## « Nouvelle partie » depuis le menu principal : une partie neuve jamais touchée se lance tout de
+## suite ; sinon on demande d'abord (« Effacer la partie en cours ? »).
+func _nouvelle_partie_depuis_le_menu() -> void:
+	if not ecran_titre.a_une_partie():
+		_fermer_l_ecran_titre()
+	else:
+		_ouvrir(confirmation)
+
+
+## Une ligne qui résume la partie, sous « Continuer ».
+func _resume_de_la_partie() -> String:
+	return "An %d, mois %d · %s" % [ville.date.an, ville.date.mois, Affichage.ames(ReglesMaisons.population(ville))]
+
+
+## « Quitter » : la partie est rangée, puis le jeu se ferme.
+func quitter() -> void:
+	sauvegarder()
+	get_tree().quit()
+
+
 func _a_la_fermeture_de_l_aide() -> void:
 	if _vitesse_avant_l_aide != "":
 		changer_la_vitesse(_vitesse_avant_l_aide)
@@ -753,8 +915,10 @@ func _apres_un_changement_du_tuto() -> void:
 ## Écrit l'étape en cours, sauf quand un écran (Aide, fin de partie) est ouvert.
 func _rafraichir_le_tuto() -> void:
 	tutoriel.rafraichir(ville)
-	if aide.visible or fin_de_partie.visible:
+	if aide.visible or fin_de_partie.visible or (ecran_titre != null and ecran_titre.visible):
 		tutoriel.visible = false
+	if objectifs != null:
+		_ranger_le_cote_droit()
 	_surligner_le_menu_du_tuto()
 
 
@@ -810,8 +974,12 @@ func passer_un_mois() -> void:
 		changer_la_vitesse("pause")
 		return
 
+	var avant := _chiffres()
 	_dernier_rapport = ReglesTemps.passer_un_mois(ville, hasard)
 	sauvegarder()
+	var apres := _chiffres()
+	for cle in apres:
+		_variations[cle] = int(apres[cle]) - int(avant[cle])
 
 	var imprevus: Dictionary = _dernier_rapport["imprevus"]
 	dessin.effets.nouveau_mois()
@@ -840,6 +1008,7 @@ func passer_un_mois() -> void:
 	dessin.rafraichir()
 	rafraichir_l_interface()
 	_jouer_les_sons_du_mois(detruites)
+	_ecrire_le_journal_du_mois()
 
 	# Le trésor et le blé ont changé : un aperçu affiché peut être devenu
 	# faux, on le recalcule.
@@ -864,19 +1033,44 @@ func ranger() -> void:
 	horizon.placer(ecran)
 	barre_haut.placer(ecran.x)
 	fiche.placer(barre_haut.hauteur())
-	jauges.placer(ecran.x, barre_haut.hauteur())
 	barre.placer(ecran)
+	mini_carte.placer(ecran)
 
-	var haut := Affichage.HAUTEUR_BARRE_HAUT
+	var haut := barre_haut.hauteur()
 	var zone := Rect2(0, haut, ecran.x, ecran.y - haut - barre.hauteur_occupee())
 	commandes.definir_la_zone(zone)
 	aide.placer(zone)
 	tutoriel.placer(ecran.x, barre_haut.hauteur(), ecran.y - barre.hauteur_occupee())
+	_ranger_le_cote_droit()
 	if fin_de_partie.visible:
 		fin_de_partie.placer(ecran)
 	if ecran_titre.visible:
 		ecran_titre.placer(ecran)
+	for f in [menu_pause, options, credits, confirmation]:
+		if f != null and (f as Fenetre).visible:
+			(f as Fenetre).placer(ecran)
 	_placer_la_raison()
+
+
+## Le côté droit : objectifs (cachés sous le tutoriel ou la liste du journal), pastilles du journal.
+func _ranger_le_cote_droit() -> void:
+	var ecran := get_viewport().get_visible_rect().size
+	objectifs.visible = _objectifs_voulus and not tutoriel.visible and not journal.fenetre_ouverte() 			and not (ecran_titre != null and ecran_titre.visible)
+	objectifs.placer(ecran, barre_haut.hauteur())
+	journal.placer(ecran, barre_haut.hauteur(), ecran.y - barre.hauteur_occupee() - 6.0)
+	barre_haut.marquer_les_panneaux(objectifs.visible, journal.fenetre_ouverte())
+
+
+func basculer_les_objectifs() -> void:
+	_objectifs_voulus = not (objectifs.visible)
+	if _objectifs_voulus and journal.fenetre_ouverte():
+		journal.montrer_la_fenetre(false)
+	_ranger_le_cote_droit()
+
+
+func basculer_le_journal() -> void:
+	journal.montrer_la_fenetre(not journal.fenetre_ouverte())
+	_ranger_le_cote_droit()
 
 
 func _placer_la_raison() -> void:
@@ -898,111 +1092,84 @@ func rafraichir_l_interface() -> void:
 	if ReglesTuto.mettre_a_jour(ville):
 		_apres_un_changement_du_tuto()
 	_rafraichir_le_tuto()
-	barre_haut.ecrire_l_impot("Impôt : %s" % DonneesEconomie.NOM_DU_TAUX[ville.taux_d_impot])
 	_ecrire_les_finances()
 	barre_haut.rendre_le_defaire_disponible(ReglesVille.peut_annuler(ville))
-	var eco := DonneesEconomie
-	jauges.mettre_a_jour([
-		{"nom": "Mécontent.", "valeur": ville.mecontentement, "maximum": eco.MECONTENTEMENT_MAXIMUM, "seuil": eco.SEUIL_DE_REFUS_DE_L_IMPOT},
-		{"nom": "Disette", "valeur": ville.mois_de_famine, "maximum": eco.MOIS_DE_FAMINE_TOLERES + 1, "seuil": -1},
-		{"nom": "Dette", "valeur": ville.mois_de_dette, "maximum": eco.MOIS_DE_DETTE_AVANT_DEFAITE, "seuil": -1},
-	])
 	fiche.rafraichir()
 	_rafraichir_la_selection()
+	mini_carte.rafraichir()
+	barre.marquer_les_prix(ville.tresor)
+	_ranger_le_cote_droit()
 
 
-## La barre du haut. Sur la ligne principale : date, oboles, âmes, offrandes,
-## tribut et imprévus du mois. Dans les détails : objectif, révolte, famine,
-## émeute, travailleurs et dépenses.
+## La barre du haut (ressources, date, sacrifice) et le panneau des objectifs (objectif, sacrifice,
+## travailleurs, entretien, menaces). Tout est lu dans la simulation ; rien n'est calculé ici
+## sauf la variation des ressources depuis le début du mois (simple différence de chiffres).
 func _ecrire_les_finances() -> void:
 	var rapport := _dernier_rapport
-	var morceaux: Array[String] = []
-	var revolte := ReglesMecontentement.refus_de_l_impot(ville)
-	var tribut_proche := ReglesDepenses.tribut_en_approche(ville.date)
-
-	# L'objectif, et le temps qu'il reste pour l'atteindre.
 	var habitants := ReglesMaisons.population(ville)
-	if ville.partie_libre:
-		morceaux.append("Partie libre : %s" % Affichage.ames(habitants))
-	else:
-		morceaux.append("Objectif %d/%d (fin an %d)" % [
-			habitants, DonneesScenario.OBJECTIF_DE_POPULATION, DonneesScenario.AN_LIMITE])
-
-	# Le mécontentement et la dette ont leur jauge ; reste le message de révolte.
-	var alertes: Array[String] = []
-	if revolte:
-		alertes.append("TROUBLES : impôt refusé")
-
 	var travail := ReglesMainDOeuvre.bilan(ville)
-	var manque_de_bras: bool = travail["batiments_a_l_arret"] > 0
-	morceaux.append("Travailleurs %d/%d%s" % [travail["utilises"], travail["disponibles"],
-			" (%d bâtiment(s) à l'arrêt)" % travail["batiments_a_l_arret"] if manque_de_bras else ""])
-
-	var depenses := "Entretien %d/mois" % ReglesDepenses.entretien_du_mois(ville)
-	if not rapport.is_empty() and rapport["tribut"] > 0:
-		depenses += " · Sacrifice payé : %d%s" % [rapport["tribut"], " (impayé !)" if rapport["tribut_impaye"] else ""]
-	morceaux.append(depenses)
-
+	var entretien := ReglesDepenses.entretien_du_mois(ville)
 	var mois := ReglesDepenses.mois_avant_le_tribut(ville.date)
-	var tribut := "Sacrifice au Roi Sans-Tête %s : %d" % ["ce mois-ci" if mois == 0 else "dans %d mois" % mois, ReglesDepenses.tribut_prevu(ville)] \
-			if tribut_proche else "Sacrifice dans %d mois" % mois
+	var tribut_proche := ReglesDepenses.tribut_en_approche(ville.date)
+	var montant := ReglesDepenses.tribut_prevu(ville)
 
-	# Les alertes passent en premier : la ligne est courte, la fin peut être coupée.
-	var imprevus_decrits: Array[String] = []
+	var details_oboles: Array[String] = ["Trésor : %d oboles" % ville.tresor]
 	if not rapport.is_empty():
-		if rapport["famine"]:
-			var abandons: int = rapport["habitations_abandonnees"]
-			alertes.append("Disette d'offrandes (%d mois)%s" % [ville.mois_de_famine, " : %d habitation(s) abandonnée(s)" % abandons if abandons > 0 else ""])
+		details_oboles.append("Impôts du dernier mois : +%d" % rapport["impots"])
+	details_oboles.append("Entretien : −%d par mois" % entretien)
+	details_oboles.append("Sacrifice au Roi Sans-Tête %s : %d" % ["ce mois-ci" if mois == 0 else "dans %d mois" % mois, montant])
+	if ville.mois_de_dette > 0:
+		details_oboles.append("Dette depuis %d mois !" % ville.mois_de_dette)
 
-		imprevus_decrits = _decrire_les_imprevus(rapport)
+	var details_ames: Array[String] = ["Âmes : %d (record : %d)" % [habitants, ville.population_max],
+			"Travailleurs : %d / %d" % [travail["utilises"], travail["disponibles"]]]
+	if not ville.partie_libre:
+		details_ames.append("Objectif : %d âmes avant la fin de l'an %d" % [DonneesScenario.OBJECTIF_DE_POPULATION, DonneesScenario.AN_LIMITE])
 
-		if not rapport["emeute"].is_empty():
-			alertes.append("TROUBLES DES OMBRES : %s détruit(s)" % _noms(rapport["emeute"]))
+	var details_offrandes: Array[String] = ["Offrandes : %d (entrepôts : %d au plus)" % [ville.ble, ReglesVille.capacite_de_stockage(ville)]]
+	if not rapport.is_empty():
+		details_offrandes.append("Le dernier mois : +%d produites, −%d données aux âmes" % [rapport["ble_stocke"], rapport["ble_consomme"]])
+	if ville.mois_de_famine > 0:
+		details_offrandes.append("Disette d'offrandes depuis %d mois !" % ville.mois_de_famine)
 
-	var alerte: bool = ReglesScenario.objectif_en_alerte(ville) or revolte or manque_de_bras \
-			or (not rapport.is_empty() and (rapport["famine"] or not rapport["emeute"].is_empty()))
+	barre_haut.mettre_a_jour({
+		"oboles": ville.tresor, "ames": habitants, "offrandes": ville.ble,
+		"avec_variations": not _variations.is_empty(),
+		"oboles_var": _variations.get("oboles", 0), "ames_var": _variations.get("ames", 0), "offrandes_var": _variations.get("offrandes", 0),
+		"details_oboles": "\n".join(details_oboles), "details_ames": "\n".join(details_ames), "details_offrandes": "\n".join(details_offrandes),
+		"date": "An %d, mois %d" % [ville.date.an, ville.date.mois],
+		"sacrifice": ("Sacrifice : %d, ce mois-ci" % montant if mois == 0 else "Sacrifice dans %d mois" % mois),
+		"sacrifice_proche": tribut_proche,
+		"details_date": "Un mois passe toutes les %d secondes (à ×1).\nSacrifice au Roi Sans-Tête %s : %d oboles." % [
+				int(DonneesTemps.DUREE_DUN_MOIS_MS / 1000.0), "ce mois-ci" if mois == 0 else "dans %d mois" % mois, montant],
+		"impot": String(DonneesEconomie.NOM_DU_TAUX[ville.taux_d_impot]),
+	})
 
-	var principale: Array[String] = ["An %d, mois %d" % [ville.date.an, ville.date.mois],
-			Affichage.coloree("%d oboles" % ville.tresor, Affichage.COULEUR_OBOLES),
-			Affichage.coloree(Affichage.ames(habitants), Affichage.COULEUR_AMES),
-			Affichage.coloree("%d offrandes" % ville.ble, Affichage.COULEUR_OFFRANDES), tribut]
-	principale.append_array(imprevus_decrits)
-	barre_haut.ecrire(" · ".join(principale), tribut_proche or not imprevus_decrits.is_empty())
-
-	alertes.append_array(morceaux)
-	barre_haut.ecrire_les_finances("  ·  ".join(alertes), alerte)
-
-
-## Les noms des bâtiments perdus, séparés par des virgules.
-func _noms(perdus: Array) -> String:
-	var noms: Array[String] = []
-	for perdu in perdus:
-		noms.append(DonneesBatiments.BATIMENTS[perdu["batiment"]]["nom"])
-	return ", ".join(noms)
+	var eco := DonneesEconomie
+	objectifs.mettre_a_jour({
+		"ames": habitants, "objectif": DonneesScenario.OBJECTIF_DE_POPULATION, "an_limite": DonneesScenario.AN_LIMITE,
+		"partie_libre": ville.partie_libre, "objectif_en_alerte": ReglesScenario.objectif_en_alerte(ville),
+		"sacrifice_mois": mois, "sacrifice_montant": montant,
+		"travailleurs_utilises": travail["utilises"], "travailleurs_disponibles": travail["disponibles"],
+		"a_l_arret": travail["batiments_a_l_arret"], "entretien": entretien,
+		"menaces": [
+			{"nom": "Mécontentement" + (" : impôt refusé !" if ReglesMecontentement.refus_de_l_impot(ville) else ""), "valeur": ville.mecontentement, "maximum": eco.MECONTENTEMENT_MAXIMUM, "seuil": eco.SEUIL_DE_REFUS_DE_L_IMPOT},
+			{"nom": "Disette d'offrandes", "valeur": ville.mois_de_famine, "maximum": eco.MOIS_DE_FAMINE_TOLERES + 1, "seuil": -1},
+			{"nom": "Dette", "valeur": ville.mois_de_dette, "maximum": eco.MOIS_DE_DETTE_AVANT_DEFAITE, "seuil": -1},
+		],
+	})
 
 
-## Les imprévus du mois, en quelques mots chacun.
-func _decrire_les_imprevus(rapport: Dictionary) -> Array[String]:
-	var imprevus: Dictionary = rapport["imprevus"]
-	var messages: Array[String] = []
-	var en_feu := 0
-	for c in ville.carte.cases:
-		if c.en_feu:
-			en_feu += 1
+## Les événements du mois, dans le journal (et ses pastilles).
+func _ecrire_le_journal_du_mois() -> void:
+	var date := "An %d, mois %d" % [ville.date.an, ville.date.mois]
+	for m in Journal.messages_du_mois(_dernier_rapport, ville):
+		journal.ajouter(m["texte"], m["gravite"], date)
+	var montees: int = dessin.effets.montees
+	if montees > 0:
+		journal.ajouter("%d habitation%s monte%s en rang." % [montees, "s" if montees > 1 else "", "nt" if montees > 1 else ""], Journal.GRAVITE_BON, date)
 
-	if en_feu > 0:
-		messages.append("FLAMME ERRANTE : %d bâtiment(s) en feu, gardiens !" % en_feu)
-	if not imprevus["batiments_brules"].is_empty():
-		messages.append("Flamme errante : %s détruit(s)" % _noms(imprevus["batiments_brules"]))
-	if not imprevus["feux_eteints"].is_empty():
-		messages.append("%d feu(x) éteint(s) par les gardiens" % imprevus["feux_eteints"].size())
-	if imprevus["crue"]:
-		messages.append("DÉBORDEMENT DU FLEUVE : %d jardin(s) inondé(s)" % imprevus["fermes_inondees"].size())
-	if ville.mauvaise_recolte:
-		messages.append("OFFRANDES GÂTÉES cette année !" if imprevus["mauvaise_recolte_annoncee"] else "Offrandes gâtées")
-	if not imprevus["epidemie"].is_empty():
-		messages.append("CONTAGION D'OUBLI : %d habitation(s) abandonnée(s)" % imprevus["epidemie"].size())
-	if not imprevus["effondrements"].is_empty():
-		messages.append("Éboulement : %s" % _noms(imprevus["effondrements"]))
 
-	return messages
+## Les chiffres du moment (pour calculer la variation d'un mois à l'autre).
+func _chiffres() -> Dictionary:
+	return {"oboles": ville.tresor, "ames": ReglesMaisons.population(ville), "offrandes": ville.ble}

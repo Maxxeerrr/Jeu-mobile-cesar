@@ -1,0 +1,70 @@
+class_name Reglages
+extends RefCounted
+## Les réglages du joueur (nuit 3, menu Options) : volumes et plein écran.
+##
+## Rangés à part, dans `user://reglages.cfg` (un `ConfigFile`), **jamais dans la sauvegarde de
+## la partie** : effacer une partie ne touche pas aux réglages, et l'inverse. Rien ici n'est une
+## règle du jeu.
+
+const CHEMIN: String = "user://reglages.cfg"
+const SECTION: String = "reglages"
+
+const VOLUME_GENERAL_PAR_DEFAUT: float = 0.8
+const VOLUME_EFFETS_PAR_DEFAUT: float = 1.0
+const VOLUME_AMBIANCE_PAR_DEFAUT: float = 0.7
+const PLEIN_ECRAN_PAR_DEFAUT: bool = false
+
+## Volumes de 0 (muet) à 1 (plein).
+var volume_general: float = VOLUME_GENERAL_PAR_DEFAUT
+var volume_effets: float = VOLUME_EFFETS_PAR_DEFAUT
+var volume_ambiance: float = VOLUME_AMBIANCE_PAR_DEFAUT
+var plein_ecran: bool = PLEIN_ECRAN_PAR_DEFAUT
+
+## Les réglages du jeu en cours (lus au lancement).
+static var actuels: Reglages
+
+
+## Lit les réglages ; un fichier absent ou abîmé donne les valeurs par défaut.
+static func lire(chemin: String = CHEMIN) -> Reglages:
+	var r := Reglages.new()
+	var fichier := ConfigFile.new()
+	if fichier.load(chemin) != OK:
+		return r
+	r.volume_general = clampf(float(fichier.get_value(SECTION, "volume_general", VOLUME_GENERAL_PAR_DEFAUT)), 0.0, 1.0)
+	r.volume_effets = clampf(float(fichier.get_value(SECTION, "volume_effets", VOLUME_EFFETS_PAR_DEFAUT)), 0.0, 1.0)
+	r.volume_ambiance = clampf(float(fichier.get_value(SECTION, "volume_ambiance", VOLUME_AMBIANCE_PAR_DEFAUT)), 0.0, 1.0)
+	r.plein_ecran = bool(fichier.get_value(SECTION, "plein_ecran", PLEIN_ECRAN_PAR_DEFAUT))
+	return r
+
+
+func ecrire(chemin: String = CHEMIN) -> Error:
+	var fichier := ConfigFile.new()
+	fichier.set_value(SECTION, "volume_general", volume_general)
+	fichier.set_value(SECTION, "volume_effets", volume_effets)
+	fichier.set_value(SECTION, "volume_ambiance", volume_ambiance)
+	fichier.set_value(SECTION, "plein_ecran", plein_ecran)
+	return fichier.save(chemin)
+
+
+## Remet les valeurs par défaut (bouton « Rétablir »).
+func retablir() -> void:
+	volume_general = VOLUME_GENERAL_PAR_DEFAUT
+	volume_effets = VOLUME_EFFETS_PAR_DEFAUT
+	volume_ambiance = VOLUME_AMBIANCE_PAR_DEFAUT
+	plein_ecran = PLEIN_ECRAN_PAR_DEFAUT
+
+
+## Un volume de 0 à 1 en décibels (0 → silence).
+static func en_decibels(volume: float) -> float:
+	return -80.0 if volume <= 0.001 else linear_to_db(volume)
+
+
+## Applique les volumes (bus principal, bruitages, ambiance) et le mode de la fenêtre.
+func appliquer(fenetre: Window) -> void:
+	AudioServer.set_bus_volume_db(0, en_decibels(volume_general))
+	if Sons.instance != null:
+		Sons.instance.regler_les_volumes(volume_effets, volume_ambiance)
+	if fenetre != null and DisplayServer.get_name() != "headless":
+		var voulu := Window.MODE_FULLSCREEN if plein_ecran else Window.MODE_WINDOWED
+		if fenetre.mode != voulu and not (fenetre.mode == Window.MODE_MAXIMIZED and not plein_ecran):
+			fenetre.mode = voulu

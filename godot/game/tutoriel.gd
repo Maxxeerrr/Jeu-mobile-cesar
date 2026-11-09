@@ -45,9 +45,12 @@ var _a_lire := true
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	add_theme_stylebox_override("panel", Affichage.boite(Color(Affichage.COULEUR_FOND_BARRE, 0.96), COULEUR_TITRE, 2))
+	var style := ThemeHud.panneau(true)
+	style.bord = Affichage.HUD_ACTIF.darkened(0.2)
+	style.lueur = Color(Affichage.HUD_ACTIF, 0.35)
+	add_theme_stylebox_override("panel", style)
 
-	_titre = Affichage.texte(12, COULEUR_TITRE)
+	_titre = ThemeHud.texte(Affichage.TEXTE_HUD + 1, Affichage.HUD_TITRE)
 	_titre.position = Vector2(MARGE_INTERNE, 4)
 	_titre.clip_text = true
 	add_child(_titre)
@@ -58,12 +61,12 @@ func _init() -> void:
 	_defilement.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_defilement)
 
-	_texte = Affichage.texte(11)
+	_texte = ThemeHud.texte(Affichage.TEXTE_HUD, Affichage.HUD_TEXTE)
 	_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_texte.custom_minimum_size.x = LARGEUR - MARGE_INTERNE * 2.0 - 14.0
 	_defilement.add_child(_texte)
 
-	_avancement = Affichage.texte(11, Color("a8d890"))
+	_avancement = ThemeHud.texte(Affichage.TEXTE_HUD, Affichage.ETAT_BON)
 	add_child(_avancement)
 
 	_bouton_suivant = Bouton.new("", func() -> void: suivant_demande.emit())

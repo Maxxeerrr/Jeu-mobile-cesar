@@ -119,6 +119,46 @@ const COULEUR_INONDATION := Color("5fb8ff")
 ## Contour de la case dont la fiche d'info est ouverte.
 const COULEUR_SELECTION := Color.WHITE
 
+# ─── Palette v2 (nuit 3, DESIGN_REFONTE.md §4) ───
+## Interface : ardoise bleu-vert, métal patiné, os pâle, turquoise pour l'actif, or pour les oboles.
+const HUD_ENCRE := Color("1a262b")
+const HUD_ENCRE_PROFONDE := Color("0f171a")
+const HUD_PLAQUE := Color("22323a")
+const HUD_PLAQUE_SURVOL := Color("2b4148")
+const HUD_PLAQUE_APPUI := Color("163238")
+const HUD_METAL := Color("6f6a58")
+const HUD_OS := Color("c9bd98")
+const HUD_LISERE := Color("2c6f6a")
+const HUD_TEXTE := Color("ece4cf")
+const HUD_TEXTE_DISCRET := Color("93a19b")
+const HUD_TITRE := Color("a8ece1")
+const HUD_ACTIF := Color("3fcfc0")
+const HUD_FOND_ACTIF := Color("1d5a5c")
+const HUD_OR := Color("e6b85c")
+const HUD_OR_SOMBRE := Color("8a6a2c")
+const ETAT_BON := Color("7fd48a")
+const ETAT_ATTENTION := Color("e8b04a")
+const ETAT_DANGER := Color("e0564a")
+## Opacité des panneaux posés sur la ville (on devine la ville au travers, à peine).
+const HUD_OPACITE: float = 0.94
+
+## La ville : une couleur par catégorie (socles, lampes, halos). La couleur vient de la lumière.
+const COULEUR_DE_CATEGORIE: Dictionary = {
+	"base": Color("cbbf9f"),
+	"habitation": Color("f0d49a"),
+	"vivres": Color("e89a3c"),
+	"sante": Color("3fcfc0"),
+	"culture": Color("9b7be0"),
+	"securite": Color("d65a3a"),
+}
+## Maladie, offrandes gâtées : le vert maladif.
+const COULEUR_MALADIVE := Color("a3b84e")
+
+## Tailles de texte de l'interface refaite (en points ; 10 pt = 15 px à 1280×720, le minimum lisible).
+const TEXTE_HUD_MIN: int = 10
+const TEXTE_HUD: int = 11
+const TEXTE_HUD_TITRE: int = 15
+
 const COULEUR_APERCU_POSSIBLE := Color("4caf50")
 const COULEUR_APERCU_REFUSE := Color("d9534f")
 

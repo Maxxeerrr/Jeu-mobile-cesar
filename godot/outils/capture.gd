@@ -28,10 +28,19 @@ func _initialize() -> void:
 	_attente = 30
 	_etapes = [
 		func() -> void: _capturer("depart"),
-		func() -> void: _scene.ecran_titre.montrer(true, _scene.get_viewport().get_visible_rect().size),
+		func() -> void: _scene.ecran_titre.montrer(true, _scene.get_viewport().get_visible_rect().size, "An 1, mois 1 · 0 âme"),
+		func() -> void: _attendre_images(30),
 		func() -> void: _capturer("ecran_titre"),
 		func() -> void: _cliquer_bouton(_scene.ecran_titre._bouton_nouvelle_partie),
+		func() -> void: _attendre_images(20),
 		func() -> void: _capturer("ecran_titre_confirmation"),
+		func() -> void: _cliquer_bouton(_scene.confirmation.contenu.get_child(1)),
+		func() -> void: _attendre_images(20),
+		func() -> void: _cliquer_bouton(_scene.ecran_titre._bouton_credits),
+		func() -> void: _attendre_images(20),
+		func() -> void: _capturer("credits"),
+		func() -> void: _touche(KEY_ESCAPE),
+		func() -> void: _attendre_images(20),
 		func() -> void: _cliquer_bouton(_scene.ecran_titre._bouton_continuer),
 		# Une catégorie, une maison : l'aperçu suit le curseur, un clic pose.
 		func() -> void: _cliquer_bouton(_scene.barre._boutons_categorie["base"]),
@@ -78,8 +87,8 @@ func _initialize() -> void:
 		func() -> void: _capturer("ville"),
 		func() -> void: _survoler(_point_de_case(Vector2i(17, 16))),
 		func() -> void: _capturer("infobulle_de_la_carte"),
-		func() -> void: _survoler(Vector2(60, 10)),
-		func() -> void: _capturer("details_au_survol_de_la_date"),
+		func() -> void: _survoler(_scene.barre_haut._oboles.get_global_rect().get_center()),
+		func() -> void: _capturer("details_au_survol_des_oboles"),
 		func() -> void: _survoler(_point_de_case(Vector2i(10, 20))),
 		func() -> void: _cliquer_bouton(_scene.barre._boutons_categorie["culture"]),
 		func() -> void: _survoler(_scene.barre._boutons_batiment["temple"].get_global_rect().get_center()),
@@ -118,6 +127,19 @@ func _initialize() -> void:
 		func() -> void: _touche(KEY_2),
 		func() -> void: _capturer("vitesse_x2_touche_2"),
 		func() -> void: _touche(KEY_1),
+		# Le menu de pause (Échap, rien à annuler), puis les options, puis le journal.
+		func() -> void: _touche(KEY_ESCAPE),
+		func() -> void: _attendre_images(20),
+		func() -> void: _capturer("menu_pause"),
+		func() -> void: _cliquer_bouton(_scene.menu_pause.contenu.get_child(2)),
+		func() -> void: _attendre_images(20),
+		func() -> void: _capturer("options"),
+		func() -> void: _touche(KEY_ESCAPE),
+		func() -> void: _touche(KEY_ESCAPE),
+		func() -> void: _attendre_images(20),
+		func() -> void: _cliquer_bouton(_scene.barre_haut._bouton_journal),
+		func() -> void: _capturer("journal"),
+		func() -> void: _cliquer_bouton(_scene.barre_haut._bouton_journal),
 		# L'aide : elle se fait défiler à la molette, Échap la ferme.
 		func() -> void: _cliquer_bouton(_scene.barre_haut._bouton_aide),
 		func() -> void: _capturer("aide"),
@@ -171,6 +193,11 @@ func _process(_delta: float) -> bool:
 	etape.call()
 	_attente = 6
 	return false
+
+
+## Laisse passer quelques images (fin d'un fondu de fenêtre) avant l'étape suivante.
+func _attendre_images(images: int) -> void:
+	_attente = images
 
 
 ## Enregistre l'écran tel que le joueur le voit.

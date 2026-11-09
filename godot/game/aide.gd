@@ -21,6 +21,9 @@ var _bouton_fermer: Bouton
 var _bouton_nouvelle_partie: Bouton
 var _bouton_tutoriel: Bouton
 var _bouton_son: Bouton
+var _titre: Label
+## Largeur maximale de la fenêtre d'aide (au-delà, les lignes seraient trop longues à lire).
+const LARGEUR_MAXIMALE: float = 600.0
 ## « Nouvelle partie » demande une confirmation : un premier toucher arme le
 ## bouton, un second le valide (on perd sinon toute la ville sans le vouloir).
 var _nouvelle_partie_armee := false
@@ -28,7 +31,13 @@ var _nouvelle_partie_armee := false
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	add_theme_stylebox_override("panel", Affichage.boite(Color(Affichage.COULEUR_FOND_BARRE, 0.97), Affichage.COULEUR_BORD_FICHE, 1))
+	var style := ThemeHud.panneau(true)
+	style.fond_haut = Color(Affichage.HUD_ENCRE, 0.98)
+	style.fond_bas = Color(Affichage.HUD_ENCRE_PROFONDE, 0.98)
+	add_theme_stylebox_override("panel", style)
+	_titre = ThemeHud.texte(Affichage.TEXTE_HUD_TITRE, Affichage.HUD_TITRE)
+	_titre.text = "Comment jouer"
+	add_child(_titre)
 
 	# Le défilement au doigt est géré ici (voir _gui_input) : celui de Godot
 	# ne marche qu'au doigt sur téléphone, pas à la souris sur PC.
@@ -37,13 +46,13 @@ func _init() -> void:
 	_defilement.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_defilement)
 
-	_texte = Affichage.texte(12)
+	_texte = ThemeHud.texte(Affichage.TEXTE_HUD + 1, Affichage.HUD_TEXTE)
 	_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_texte.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_texte.text = texte_de_l_aide()
 	_defilement.add_child(_texte)
 
-	_bouton_fermer = Bouton.new("X", cacher)
+	_bouton_fermer = Bouton.new("", cacher).en_rond("fermer")
 	add_child(_bouton_fermer)
 
 	_bouton_nouvelle_partie = Bouton.new("", _au_toucher_nouvelle_partie)
@@ -63,14 +72,19 @@ func _init() -> void:
 
 ## Prend tout l'écran entre les deux barres, avec une petite marge.
 func placer(zone: Rect2) -> void:
-	position = zone.position + Vector2(8, 8)
-	size = zone.size - Vector2(16, 16)
-	_defilement.position = Vector2(12, 38)
-	_defilement.size = size - Vector2(12 + 12, 38 + 10)
-	_bouton_fermer.deplacer(size.x - 34, 3, 30, 28)
-	_bouton_nouvelle_partie.deplacer(size.x - 34 - 6 - 150, 3, 150, 28)
-	_bouton_tutoriel.deplacer(size.x - 34 - 6 - 150 - 6 - 130, 3, 130, 28)
-	_bouton_son.deplacer(size.x - 34 - 6 - 150 - 6 - 130 - 6 - 90, 3, 90, 28)
+	var largeur := minf(zone.size.x - 16.0, LARGEUR_MAXIMALE)
+	position = Vector2(zone.position.x + (zone.size.x - largeur) / 2.0, zone.position.y + 8.0).round()
+	size = Vector2(largeur, zone.size.y - 16.0)
+	_titre.position = Vector2(14, 8)
+	_titre.size = Vector2(160, 22)
+	_defilement.position = Vector2(16, 40)
+	_defilement.size = size - Vector2(16 + 14, 40 + 12)
+	_bouton_fermer.deplacer(size.x - 26, 8, 19, 19)
+	var x := size.x - 26 - 8
+	for b in [[_bouton_nouvelle_partie, 104.0], [_bouton_tutoriel, 118.0], [_bouton_son, 72.0]]:
+		x -= b[1]
+		(b[0] as Bouton).deplacer(x, 7, b[1], 21)
+		x -= 5
 	_ecrire_le_bouton_son()
 
 

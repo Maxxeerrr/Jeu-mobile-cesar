@@ -1,0 +1,168 @@
+class_name PanneauObjectifs
+extends Panel
+## Les objectifs et les menaces (nuit 3), repliables, sur le côté droit sous la barre du haut :
+## l'objectif d'âmes (et l'an limite), le prochain sacrifice au Roi Sans-Tête, les travailleurs,
+## l'entretien, et les jauges des dangers qui montent (mécontentement, disette, dette).
+## Une pastille de couleur dit l'état de chaque ligne (bon, attention, danger).
+##
+## Il ne calcule rien : la scène lui donne les chiffres (lus dans la simulation).
+
+signal fermeture_demandee
+
+const LARGEUR: float = 118.0
+const MARGE: float = 6.0
+
+## Une jauge : rainure creuse, remplissage ambre → rouge, marque de seuil en os.
+class Jauge:
+	extends Control
+	var rapport: float = 0.0
+	var seuil: float = -1.0
+	## Couleur fixe du remplissage (transparente : de l'ambre au rouge selon le remplissage).
+	var couleur := Color(0, 0, 0, 0)
+
+	func _draw() -> void:
+		var r := Rect2(Vector2.ZERO, size)
+		draw_rect(r, Color("0a1012"))
+		var teinte := couleur if couleur.a > 0.0 else Affichage.ETAT_ATTENTION.lerp(Affichage.ETAT_DANGER, rapport)
+		if rapport > 0.0:
+			draw_rect(Rect2(r.position, Vector2(r.size.x * rapport, r.size.y)), teinte)
+			draw_rect(Rect2(r.position, Vector2(r.size.x * rapport, r.size.y * 0.4)), Color(1, 1, 1, 0.18))
+		if seuil >= 0.0:
+			var x := r.size.x * seuil
+			draw_line(Vector2(x, -1), Vector2(x, r.size.y + 1), Affichage.HUD_OS, 1.0)
+		draw_rect(r, Affichage.HUD_METAL.darkened(0.2), false, 0.8)
+
+
+var _boite: VBoxContainer
+var _titre: Label
+var _bouton_fermer: Bouton
+
+
+func _init() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	add_theme_stylebox_override("panel", ThemeHud.panneau(true))
+	_boite = VBoxContainer.new()
+	_boite.add_theme_constant_override("separation", 2)
+	_boite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_boite.position = Vector2(MARGE, MARGE)
+	add_child(_boite)
+	_titre = ThemeHud.texte(Affichage.TEXTE_HUD, Affichage.HUD_TITRE)
+	_titre.text = "Objectifs"
+	add_child(_titre)
+	_bouton_fermer = Bouton.new("", func() -> void: fermeture_demandee.emit()).en_rond("fermer")
+	add_child(_bouton_fermer)
+
+
+## `d` : ames, objectif, an_limite, partie_libre, sacrifice_mois, sacrifice_montant,
+## travailleurs_utilises, travailleurs_disponibles, a_l_arret, entretien, et `menaces`
+## (liste de { nom, valeur, maximum, seuil }).
+func mettre_a_jour(d: Dictionary) -> void:
+	for enfant in _boite.get_children():
+		_boite.remove_child(enfant)
+		enfant.queue_free()
+	_boite.add_child(_espace(14.0))
+
+	var ames: int = d["ames"]
+	var objectif: int = d["objectif"]
+	if d["partie_libre"]:
+		_ligne("Partie libre : %s" % Affichage.ames(ames), Affichage.ETAT_BON)
+	else:
+		var etat := Affichage.ETAT_BON if ames >= objectif else (Affichage.ETAT_DANGER if d.get("objectif_en_alerte", false) else Affichage.ETAT_ATTENTION)
+		_ligne("Âmes %d / %d" % [ames, objectif], etat)
+		var barre := Jauge.new()
+		barre.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - 10.0, 5.0)
+		barre.rapport = clampf(float(ames) / float(maxi(objectif, 1)), 0.0, 1.0)
+		var marge := MarginContainer.new()
+		marge.add_theme_constant_override("margin_left", 10)
+		marge.add_child(barre)
+		marge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_boite.add_child(marge)
+		# La jauge de l'objectif se remplit en turquoise, pas en couleur de danger.
+		barre.couleur = Affichage.HUD_ACTIF
+		_note("d'ici la fin de l'an %d" % d["an_limite"])
+
+	var mois: int = d["sacrifice_mois"]
+	var quand := "ce mois-ci" if mois == 0 else "dans %d mois" % mois
+	_ligne("Sacrifice %s" % quand, Affichage.ETAT_ATTENTION if mois <= 2 else Affichage.ETAT_BON)
+	_note("%d oboles à payer" % d["sacrifice_montant"])
+
+	var arret: int = d["a_l_arret"]
+	_ligne("Travailleurs %d / %d" % [d["travailleurs_utilises"], d["travailleurs_disponibles"]], Affichage.ETAT_DANGER if arret > 0 else Affichage.ETAT_BON)
+	if arret > 0:
+		_note("%d bâtiment%s à l'arrêt" % [arret, "s" if arret > 1 else ""])
+	_ligne("Entretien %d / mois" % d["entretien"], Affichage.HUD_TEXTE_DISCRET)
+
+	var menaces: Array = d["menaces"].filter(func(m: Dictionary) -> bool: return m["valeur"] > 0)
+	_boite.add_child(_espace(2.0))
+	if menaces.is_empty():
+		_ligne("Aucune menace", Affichage.ETAT_BON)
+	for m in menaces:
+		var rapport := clampf(float(m["valeur"]) / float(m["maximum"]), 0.0, 1.0)
+		_ligne(String(m["nom"]), Affichage.ETAT_ATTENTION.lerp(Affichage.ETAT_DANGER, rapport))
+		var jauge := Jauge.new()
+		jauge.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - 10.0, 5.0)
+		jauge.rapport = rapport
+		jauge.seuil = float(m["seuil"]) / float(m["maximum"]) if m["seuil"] >= 0 else -1.0
+		var marge := MarginContainer.new()
+		marge.add_theme_constant_override("margin_left", 10)
+		marge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		marge.add_child(jauge)
+		_boite.add_child(marge)
+	_dimensionner()
+
+
+func _espace(hauteur: float) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(1, hauteur)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return c
+
+
+## Une ligne : une pastille d'état, puis le texte.
+func _ligne(texte: String, etat: Color) -> void:
+	var ligne := HBoxContainer.new()
+	ligne.add_theme_constant_override("separation", 4)
+	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pastille := Control.new()
+	pastille.custom_minimum_size = Vector2(6, 12)
+	pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pastille.draw.connect(func() -> void:
+		var c := Vector2(3, 6.5)
+		pastille.draw_circle(c, 3.2, Color("0a1012"))
+		pastille.draw_circle(c, 2.3, etat)
+		pastille.draw_circle(c + Vector2(-0.7, -0.8), 0.8, Color(1, 1, 1, 0.35)))
+	ligne.add_child(pastille)
+	var etiquette := ThemeHud.texte(Affichage.TEXTE_HUD_MIN, Affichage.HUD_TEXTE)
+	etiquette.text = texte
+	etiquette.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	etiquette.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - 10.0, 0)
+	ligne.add_child(etiquette)
+	_boite.add_child(ligne)
+
+
+## Une précision en petit, sous la ligne d'avant.
+func _note(texte: String) -> void:
+	var etiquette := ThemeHud.texte(Affichage.TEXTE_HUD_MIN, Affichage.HUD_TEXTE_DISCRET)
+	etiquette.text = texte
+	etiquette.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	etiquette.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - 10.0, 0)
+	var marge := MarginContainer.new()
+	marge.add_theme_constant_override("margin_left", 10)
+	marge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	marge.add_child(etiquette)
+	_boite.add_child(marge)
+
+
+func _dimensionner() -> void:
+	_boite.size = Vector2.ZERO
+	var hauteur := _boite.get_combined_minimum_size().y + MARGE * 2.0
+	size = Vector2(LARGEUR, hauteur)
+	_titre.position = Vector2(MARGE + 2.0, MARGE - 2.0)
+	_titre.size = Vector2(LARGEUR - 30.0, 14.0)
+	_bouton_fermer.deplacer(LARGEUR - 18.0, 3.0, 15.0, 15.0)
+
+
+## À droite, juste sous la barre du haut.
+func placer(ecran: Vector2, haut: float) -> void:
+	_dimensionner()
+	position = Vector2(ecran.x - LARGEUR - 3.0, haut + 3.0)

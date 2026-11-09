@@ -25,31 +25,32 @@ func _init() -> void:
 	visible = false
 
 	_fond = ColorRect.new()
-	_fond.color = Color(0, 0, 0, 0.62)
+	_fond.color = Color(0.01, 0.03, 0.04, 0.7)
 	_fond.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_fond)
 
 	_boite = Panel.new()
-	_boite.add_theme_stylebox_override("panel", Affichage.boite(Affichage.COULEUR_FOND_BARRE, Affichage.COULEUR_BORD_FICHE, 2))
+	_boite.add_theme_stylebox_override("panel", ThemeHud.panneau(true))
 	add_child(_boite)
 
-	_titre = Affichage.texte(30)
+	_titre = ThemeHud.texte(32)
+	_titre.add_theme_constant_override("outline_size", 5)
 	_titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_boite.add_child(_titre)
 
-	_raison = Affichage.texte(14)
+	_raison = ThemeHud.texte(Affichage.TEXTE_HUD + 2, Affichage.HUD_TEXTE)
 	_raison.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_raison.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_boite.add_child(_raison)
 
-	_chiffres = Affichage.texte(14)
+	_chiffres = ThemeHud.texte(Affichage.TEXTE_HUD + 1, Affichage.HUD_TEXTE_DISCRET)
 	_chiffres.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_boite.add_child(_chiffres)
 
-	_bouton_continuer = Bouton.new("Continuer à jouer", func() -> void: continuer_demande.emit())
+	_bouton_continuer = Bouton.new("Continuer à jouer", func() -> void: continuer_demande.emit()).principal().accepter_le_clavier()
 	_boite.add_child(_bouton_continuer)
 
-	_bouton_nouvelle_partie = Bouton.new("Nouvelle partie", func() -> void: nouvelle_partie_demandee.emit())
+	_bouton_nouvelle_partie = Bouton.new("Nouvelle partie", func() -> void: nouvelle_partie_demandee.emit()).accepter_le_clavier()
 	_boite.add_child(_bouton_nouvelle_partie)
 
 
@@ -85,7 +86,7 @@ func montrer(ville: Ville, ecran: Vector2) -> void:
 	var gagne := ville.fin == DonneesScenario.FIN_VICTOIRE
 
 	_titre.text = "VICTOIRE !" if gagne else "DÉFAITE"
-	_titre.add_theme_color_override("font_color", Color("a8ece1") if gagne else Affichage.COULEUR_TEXTE_ALERTE)
+	_titre.add_theme_color_override("font_color", Affichage.HUD_OR if gagne else Affichage.ETAT_DANGER.lightened(0.15))
 	_raison.text = texte_de_la_raison(ville)
 	_chiffres.text = texte_des_chiffres(ville)
 	_bouton_continuer.visible = gagne

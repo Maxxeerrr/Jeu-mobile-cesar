@@ -1,18 +1,15 @@
 class_name BarreDeConstruction
 extends Control
-## Le menu de construction, rangé par catégories
-## (traduction de src/game/BarreDeConstruction.ts).
+## Le menu de construction (nuit 3, HUD compact, DESIGN_REFONTE.md §6).
 ##
-## En bas : une rangée de catégories et le bouton Démolir. Cliquer une
-## catégorie ouvre ses bâtiments juste au-dessus.
+## En bas, au milieu : une rangée d'onglets (icône + nom), un par catégorie, plus « Démolir ».
+## Cliquer un onglet ouvre, juste sous lui, le **plateau** de ses bâtiments (miniature, nom,
+## coût en or) ; flèches de défilement s'ils ne tiennent pas tous. Recliquer l'onglet referme
+## le plateau. À gauche, la place de la mini-carte.
 ##
-## Ce rangement n'est pas décoratif : avec dix-neuf bâtiments, une seule
-## rangée donnerait des boutons trop serrés.
-##
-## Il n'y a pas de bouton « Valider » : un clic sur la carte pose le bâtiment
-## en main ; pour les routes et les parcelles, glisser en trace plusieurs.
-## Le bouton « Retour », qui défait la dernière action, est dans la barre du
-## haut. Son nom est volontairement sans rapport avec « Démolir ».
+## Il n'y a pas de bouton « Valider » : un clic sur la carte pose le bâtiment en main ; pour les
+## routes et les parcelles, glisser en trace plusieurs. Le bouton « Retour », qui défait la
+## dernière action, est en haut.
 
 signal outil_change
 ## La souris passe sur un bouton du menu : le texte de son infobulle, et où il est.
@@ -23,53 +20,86 @@ signal survol_fini
 const DEMOLIR: String = "demolir"
 const AUCUN_OUTIL: String = ""
 
-const ECART: float = 2.0
+const MARGE: float = 3.0
+const ECART: float = 3.0
+## La place laissée à gauche pour la mini-carte et ses boutons.
+const LARGEUR_RESERVEE_A_GAUCHE: float = 150.0
+const HAUTEUR_ONGLET: float = 17.0
+const LARGEUR_ONGLET: float = 74.0
+const HAUTEUR_PLATEAU: float = 47.0
+const LARGEUR_CARTE: float = 110.0
+## La miniature, à gauche du nom dans chaque carte du plateau.
+const COTE_MINIATURE: float = 35.0
+const LARGEUR_FLECHE: float = 15.0
 
 const TEXTE_DEMOLIR: String = "Démolir\nUn clic sur un bâtiment le rase.\n« Retour » (Ctrl+Z) le remet."
 
-var _fond_categories: Panel
-var _fond_batiments: Panel
+var _plateau: Panel
 var _boutons_categorie: Dictionary = {}
 var _boutons_batiment: Dictionary = {}
+var _couts: Dictionary = {}
+var _noms: Dictionary = {}
 var _bouton_demolir: Bouton
+var _fleche_gauche: Bouton
+var _fleche_droite: Bouton
 var _categorie_ouverte: String = ""
+## Le premier bâtiment montré dans le plateau (défilement).
+var _debut: int = 0
 var outil: String = AUCUN_OUTIL
-var _taille_ecran := Vector2(640, 360)
+var _taille_ecran := Vector2(853, 480)
 
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	# Les fonds arrêtent la souris : un clic entre deux boutons ne vise pas
-	# la carte cachée dessous.
-	_fond_categories = Panel.new()
-	_fond_categories.add_theme_stylebox_override("panel", Affichage.boite_de_barre(Affichage.COULEUR_FOND_BARRE, false))
-	add_child(_fond_categories)
-	_fond_batiments = Panel.new()
-	_fond_batiments.add_theme_stylebox_override("panel", Affichage.boite_de_barre(Affichage.COULEUR_FOND_BARRE, false))
-	add_child(_fond_batiments)
+	# Le plateau arrête la souris : un clic entre deux cartes ne vise pas la carte cachée dessous.
+	_plateau = Panel.new()
+	var style := ThemeHud.panneau(true)
+	_plateau.add_theme_stylebox_override("panel", style)
+	add_child(_plateau)
 
 	for categorie in DonneesBatiments.CATEGORIES:
 		var cat: String = categorie
 		var bouton := Bouton.new(DonneesBatiments.NOM_DE_LA_CATEGORIE[cat], func() -> void: _ouvrir_la_categorie(cat))
+		bouton.onglet().icone_a_gauche(ThemeHud.icone(cat), 14)
 		_boutons_categorie[cat] = bouton
 		add_child(bouton)
 
 		for id in DonneesBatiments.batiments_de_la_categorie(cat):
 			var batiment: String = id
 			var definition: Dictionary = DonneesBatiments.BATIMENTS[batiment]
-			var bouton_batiment := Bouton.new("%s\n%d" % [definition["nom"], definition["cout"]],
-					func() -> void: _choisir(batiment))
-			var miniature := Affichage.miniature_du_menu(batiment)
-			if miniature != null:
-				bouton_batiment.ajouter_une_icone(miniature, Affichage.HAUTEUR_MINIATURE)
-			_boutons_batiment[batiment] = bouton_batiment
-			_brancher_l_infobulle(bouton_batiment, description(batiment))
-			add_child(bouton_batiment)
+			var carte := Bouton.new("", func() -> void: _choisir(batiment))
+			# Une carte : la miniature à gauche, le nom (deux lignes) et le coût en or à droite.
+			var miniature := ThemeHud.image_d_icone(Affichage.miniature_du_menu(batiment), COTE_MINIATURE)
+			miniature.position = Vector2(2, 2)
+			carte.add_child(miniature)
+			var nom := ThemeHud.texte(Affichage.TEXTE_HUD_MIN, Affichage.HUD_TEXTE)
+			nom.text = String(definition["nom"])
+			nom.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			nom.add_theme_constant_override("line_spacing", -2)
+			nom.position = Vector2(COTE_MINIATURE + 4.0, 1.0)
+			nom.size = Vector2(LARGEUR_CARTE - COTE_MINIATURE - 7.0, 26.0)
+			carte.add_child(nom)
+			_noms[batiment] = nom
+			var cout := ThemeHud.texte(Affichage.TEXTE_HUD_MIN, Affichage.HUD_OR)
+			cout.text = "%d oboles" % definition["cout"]
+			cout.position = Vector2(COTE_MINIATURE + 4.0, HAUTEUR_PLATEAU - 6.0 - 15.0)
+			cout.size = Vector2(LARGEUR_CARTE - COTE_MINIATURE - 7.0, 13.0)
+			carte.add_child(cout)
+			_couts[batiment] = cout
+			_boutons_batiment[batiment] = carte
+			_brancher_l_infobulle(carte, description(batiment))
+			add_child(carte)
 
 	_bouton_demolir = Bouton.new("Démolir", func() -> void: _choisir(DEMOLIR))
+	_bouton_demolir.onglet().icone_a_gauche(ThemeHud.icone("demolir"), 14)
 	_brancher_l_infobulle(_bouton_demolir, TEXTE_DEMOLIR)
 	add_child(_bouton_demolir)
+
+	_fleche_gauche = Bouton.new("", func() -> void: _defiler(-1)).en_rond("gauche")
+	_fleche_droite = Bouton.new("", func() -> void: _defiler(1)).en_rond("droite")
+	add_child(_fleche_gauche)
+	add_child(_fleche_droite)
 
 	_montrer_les_batiments()
 
@@ -99,37 +129,89 @@ func _brancher_l_infobulle(bouton: Bouton, texte: String) -> void:
 	bouton.mouse_exited.connect(func() -> void: survol_fini.emit())
 
 
-## Hauteur occupée en bas de l'écran : une rangée, ou deux si une catégorie est ouverte.
+## Hauteur occupée en bas de l'écran : les onglets, plus le plateau s'il est ouvert.
 func hauteur_occupee() -> float:
-	return Affichage.HAUTEUR_BARRE_BAS + (0.0 if _categorie_ouverte == "" else Affichage.HAUTEUR_RANGEE_BATIMENTS)
+	return MARGE + HAUTEUR_ONGLET + (HAUTEUR_PLATEAU if _categorie_ouverte != "" else 0.0)
 
 
-## Range les boutons pour la taille d'écran actuelle.
+## Le rectangle disponible pour les onglets et le plateau (à droite de la mini-carte).
+func _zone(taille_ecran: Vector2) -> Rect2:
+	var gauche := LARGEUR_RESERVEE_A_GAUCHE
+	return Rect2(gauche, 0, taille_ecran.x - gauche - MARGE, taille_ecran.y)
+
+
+## Range les onglets et le plateau pour la taille d'écran actuelle.
 func placer(taille_ecran: Vector2) -> void:
 	_taille_ecran = taille_ecran
 	position = Vector2.ZERO
 	size = taille_ecran
-	var largeur := taille_ecran.x
-	var hauteur := taille_ecran.y
-	var h := Affichage.HAUTEUR_BARRE_BAS
+	var zone := _zone(taille_ecran)
+	var bas := taille_ecran.y - MARGE
 
-	var rangee: Array = []
+	# Le plateau (s'il est ouvert) est tout en bas ; les onglets posés dessus.
+	var ouvert := _categorie_ouverte != ""
+	var haut_plateau := bas - HAUTEUR_PLATEAU
+	var y_onglets := (haut_plateau if ouvert else bas) - HAUTEUR_ONGLET
+
+	var onglets: Array = []
 	for cat in DonneesBatiments.CATEGORIES:
-		rangee.append(_boutons_categorie[cat])
-	rangee.append(_bouton_demolir)
-	_fond_categories.position = Vector2(0, hauteur - h)
-	_fond_categories.size = Vector2(largeur, h)
-	_placer_une_rangee(rangee, largeur, hauteur - h, h)
+		onglets.append(_boutons_categorie[cat])
+	onglets.append(_bouton_demolir)
+	var largeur_onglets := onglets.size() * LARGEUR_ONGLET + (onglets.size() - 1) * ECART
+	var x0 := zone.position.x + maxf(0.0, (zone.size.x - largeur_onglets) / 2.0)
+	for i in onglets.size():
+		(onglets[i] as Bouton).deplacer(x0 + i * (LARGEUR_ONGLET + ECART), y_onglets, LARGEUR_ONGLET, HAUTEUR_ONGLET)
 
-	_fond_batiments.visible = _categorie_ouverte != ""
-	if _categorie_ouverte != "":
-		var batiments: Array = []
-		for id in DonneesBatiments.batiments_de_la_categorie(_categorie_ouverte):
-			batiments.append(_boutons_batiment[id])
-		var hb := Affichage.HAUTEUR_RANGEE_BATIMENTS
-		_fond_batiments.position = Vector2(0, hauteur - h - hb)
-		_fond_batiments.size = Vector2(largeur, hb)
-		_placer_une_rangee(batiments, largeur, hauteur - h - hb, hb)
+	_plateau.visible = ouvert
+	_fleche_gauche.visible = false
+	_fleche_droite.visible = false
+	if not ouvert:
+		return
+
+	var batiments := DonneesBatiments.batiments_de_la_categorie(_categorie_ouverte)
+	var place := zone.size.x - 12.0
+	var tient := int(floor((place + ECART) / (LARGEUR_CARTE + ECART)))
+	var defile := batiments.size() > tient
+	if defile:
+		tient = int(floor((place - 2.0 * (LARGEUR_FLECHE + ECART) + ECART) / (LARGEUR_CARTE + ECART)))
+	_debut = clampi(_debut, 0, maxi(0, batiments.size() - tient))
+	var montres := mini(tient, batiments.size())
+	var largeur_cartes := montres * LARGEUR_CARTE + (montres - 1) * ECART
+	var largeur_plateau := largeur_cartes + 12.0 + (2.0 * (LARGEUR_FLECHE + ECART) if defile else 0.0)
+	var xp := zone.position.x + (zone.size.x - largeur_plateau) / 2.0
+	_plateau.position = Vector2(xp, haut_plateau)
+	_plateau.size = Vector2(largeur_plateau, HAUTEUR_PLATEAU)
+
+	var x := xp + 6.0
+	if defile:
+		_fleche_gauche.visible = true
+		_fleche_gauche.deplacer(x, haut_plateau + (HAUTEUR_PLATEAU - LARGEUR_FLECHE * 1.6) / 2.0, LARGEUR_FLECHE, LARGEUR_FLECHE * 1.6)
+		_fleche_gauche.rendre_disponible(_debut > 0)
+		x += LARGEUR_FLECHE + ECART
+	for i in batiments.size():
+		var carte: Bouton = _boutons_batiment[batiments[i]]
+		var montre := i >= _debut and i < _debut + montres
+		carte.visible = montre
+		if montre:
+			carte.deplacer(x, haut_plateau + 3.0, LARGEUR_CARTE, HAUTEUR_PLATEAU - 6.0)
+			x += LARGEUR_CARTE + ECART
+	if defile:
+		_fleche_droite.visible = true
+		_fleche_droite.deplacer(x, haut_plateau + (HAUTEUR_PLATEAU - LARGEUR_FLECHE * 1.6) / 2.0, LARGEUR_FLECHE, LARGEUR_FLECHE * 1.6)
+		_fleche_droite.rendre_disponible(_debut + montres < batiments.size())
+
+
+func _defiler(sens: int) -> void:
+	_debut += sens
+	placer(_taille_ecran)
+
+
+## Le coût passe en rouge quand le trésor ne suffit pas (simple comparaison de deux chiffres publics).
+func marquer_les_prix(tresor: int) -> void:
+	for id in _couts:
+		var cout: Label = _couts[id]
+		var trop_cher := tresor < int(DonneesBatiments.BATIMENTS[id]["cout"])
+		cout.add_theme_color_override("font_color", Affichage.ETAT_DANGER if trop_cher else Affichage.HUD_OR)
 
 
 ## Y a-t-il une catégorie ouverte ?
@@ -149,17 +231,10 @@ func fermer_la_categorie() -> void:
 		_ouvrir_la_categorie(_categorie_ouverte)
 
 
-func _placer_une_rangee(boutons: Array, largeur_ecran: float, haut: float, hauteur_rangee: float) -> void:
-	var largeur := (largeur_ecran - ECART * (boutons.size() + 1)) / boutons.size()
-
-	for i in boutons.size():
-		(boutons[i] as Bouton).deplacer(ECART + i * (largeur + ECART), haut + ECART, largeur,
-				hauteur_rangee - ECART * 2.0)
-
-
 ## Ouvre une catégorie, ou la referme si on reclique la même.
 func _ouvrir_la_categorie(categorie: String) -> void:
 	_categorie_ouverte = "" if _categorie_ouverte == categorie else categorie
+	_debut = 0
 
 	# Changer ou refermer une catégorie repose le bâtiment en main : sinon on
 	# le garderait sans voir son bouton, et on poserait un temple en croyant
@@ -220,9 +295,12 @@ func surligner(categorie: String, batiments: Array[String]) -> void:
 		(_boutons_categorie[categorie] as Bouton).surligner(true)
 
 
-## Les rectangles de la barre qui arrêtent la souris (pour ne pas viser la carte dessous).
+## Les rectangles qui arrêtent la souris (pour ne pas viser la carte dessous).
 func zones_occupees() -> Array[Rect2]:
-	var zones: Array[Rect2] = [_fond_categories.get_global_rect()]
-	if _fond_batiments.visible:
-		zones.append(_fond_batiments.get_global_rect())
+	var zones: Array[Rect2] = []
+	for cat in DonneesBatiments.CATEGORIES:
+		zones.append((_boutons_categorie[cat] as Bouton).get_global_rect())
+	zones.append(_bouton_demolir.get_global_rect())
+	if _plateau.visible:
+		zones.append(_plateau.get_global_rect())
 	return zones

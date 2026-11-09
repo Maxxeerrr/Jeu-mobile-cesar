@@ -1,0 +1,172 @@
+class_name Menus
+extends RefCounted
+## Les petites fenêtres des menus (nuit 3), toutes faites avec `Fenetre` : pause, options,
+## crédits et confirmation. Elles ne décident rien : elles préviennent la scène par des signaux
+## (ou des fonctions qu'on leur donne) et la scène agit.
+
+
+## Le menu de pause : Reprendre, Options, Comment jouer, Retour au menu principal, Quitter.
+static func pause(reprendre: Callable, options: Callable, comment_jouer: Callable, menu_principal: Callable, quitter: Callable) -> Fenetre:
+	var f := Fenetre.new("Pause", 220.0)
+	f.ajouter_un_texte("Le temps est arrêté au royaume.", Affichage.TEXTE_HUD_MIN, Affichage.HUD_TEXTE_DISCRET)
+	f.ajouter_un_bouton("Reprendre", reprendre, true)
+	f.ajouter_un_bouton("Options", options)
+	f.ajouter_un_bouton("Comment jouer", comment_jouer)
+	f.ajouter_un_bouton("Retour au menu principal", menu_principal)
+	f.ajouter_un_bouton("Quitter le jeu", quitter)
+	f.retour_demande.connect(reprendre)
+	return f
+
+
+## « Effacer la partie en cours ? » : deux choix, le prudent en premier (il a le focus).
+static func confirmation(question: String, detail: String, texte_oui: String, oui: Callable, texte_non: String, non: Callable) -> Fenetre:
+	var f := Fenetre.new(question, 250.0)
+	f.ajouter_un_texte(detail, Affichage.TEXTE_HUD, Affichage.HUD_TEXTE_DISCRET)
+	f.ajouter_un_bouton(texte_non, non, true)
+	var danger := f.ajouter_un_bouton(texte_oui, oui)
+	danger.add_theme_color_override("font_color", Affichage.ETAT_DANGER.lightened(0.25))
+	danger.add_theme_color_override("font_hover_color", Affichage.ETAT_DANGER.lightened(0.4))
+	f.retour_demande.connect(non)
+	return f
+
+
+## Les crédits : courts, sans nom de jeu existant (source : CREDITS.md).
+static func credits(fermer: Callable) -> Fenetre:
+	var f := Fenetre.new("Crédits", 260.0)
+	f.ajouter_un_texte(Affichage.NOM_DU_JEU, Affichage.TEXTE_HUD_TITRE, Affichage.HUD_OR)
+	f.ajouter_un_texte("Un city-builder du royaume des morts.", Affichage.TEXTE_HUD_MIN, Affichage.HUD_TEXTE_DISCRET)
+	f.ajouter_un_texte("Idée, direction et choix : Max", Affichage.TEXTE_HUD, Affichage.HUD_TEXTE)
+	f.ajouter_un_texte("Code : écrit avec Claude Code", Affichage.TEXTE_HUD, Affichage.HUD_TEXTE)
+	f.ajouter_un_texte("Moteur : Godot Engine 4.7 (licence MIT)", Affichage.TEXTE_HUD_MIN, Affichage.HUD_TEXTE)
+	f.ajouter_un_texte("Tests : GUT (licence MIT)", Affichage.TEXTE_HUD_MIN, Affichage.HUD_TEXTE)
+	f.ajouter_un_texte("Images, icônes et bruitages : générés avec Scenario, choisis par Max", Affichage.TEXTE_HUD_MIN, Affichage.HUD_TEXTE)
+	f.ajouter_un_bouton("Retour", fermer, true)
+	f.retour_demande.connect(fermer)
+	return f
+
+
+## Les options : volumes (général, effets, ambiance), plein écran, Rétablir. Chaque changement
+## est appliqué tout de suite et rangé dans `user://reglages.cfg`.
+static func options(reglages: Reglages, fenetre_du_jeu: Window, fermer: Callable) -> Fenetre:
+	var f := Fenetre.new("Options", 290.0)
+	var curseurs: Dictionary = {}
+	var enregistrer := func() -> void:
+		reglages.appliquer(fenetre_du_jeu)
+		reglages.ecrire()
+	for v in [["volume_general", "Volume général"], ["volume_effets", "Effets"], ["volume_ambiance", "Ambiance"]]:
+		var cle: String = v[0]
+		var ligne := HBoxContainer.new()
+		ligne.add_theme_constant_override("separation", 6)
+		var nom := ThemeHud.texte(Affichage.TEXTE_HUD, Affichage.HUD_TEXTE)
+		nom.text = v[1]
+		nom.custom_minimum_size = Vector2(88, 0)
+		ligne.add_child(nom)
+		var curseur := curseur_de_volume()
+		curseur.value = float(reglages.get(cle))
+		curseur.value_changed.connect(func(valeur: float) -> void:
+			reglages.set(cle, valeur)
+			enregistrer.call())
+		curseurs[cle] = curseur
+		ligne.add_child(curseur)
+		f.contenu.add_child(ligne)
+
+	var ecran := HBoxContainer.new()
+	ecran.add_theme_constant_override("separation", 5)
+	var nom_ecran := ThemeHud.texte(Affichage.TEXTE_HUD, Affichage.HUD_TEXTE)
+	nom_ecran.text = "Affichage"
+	nom_ecran.custom_minimum_size = Vector2(88, 0)
+	ecran.add_child(nom_ecran)
+	var fenetre := Bouton.new("Fenêtre").accepter_le_clavier()
+	var plein := Bouton.new("Plein écran").accepter_le_clavier()
+	for b in [fenetre, plein]:
+		(b as Bouton).clip_text = false
+		(b as Bouton).custom_minimum_size = Vector2(0, Fenetre.HAUTEUR_BOUTON)
+		(b as Bouton).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ecran.add_child(b)
+	var marquer := func() -> void:
+		fenetre.marquer_choisi(not reglages.plein_ecran)
+		plein.marquer_choisi(reglages.plein_ecran)
+	fenetre.pressed.connect(func() -> void:
+		Sons.jouer_si_possible("clic")
+		reglages.plein_ecran = false
+		marquer.call()
+		enregistrer.call())
+	plein.pressed.connect(func() -> void:
+		Sons.jouer_si_possible("clic")
+		reglages.plein_ecran = true
+		marquer.call()
+		enregistrer.call())
+	marquer.call()
+	f.contenu.add_child(ecran)
+
+	var bas := HBoxContainer.new()
+	bas.add_theme_constant_override("separation", 5)
+	var retablir := Bouton.new("Rétablir", func() -> void:
+		reglages.retablir()
+		for cle in curseurs:
+			(curseurs[cle] as HSlider).set_value_no_signal(float(reglages.get(cle)))
+		marquer.call()
+		enregistrer.call()).accepter_le_clavier()
+	var retour := Bouton.new("Retour", fermer).accepter_le_clavier().principal()
+	for b in [retablir, retour]:
+		(b as Bouton).custom_minimum_size = Vector2(0, Fenetre.HAUTEUR_BOUTON)
+		(b as Bouton).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bas.add_child(b)
+	f.contenu.add_child(bas)
+	f.retour_demande.connect(fermer)
+	return f
+
+
+## Un curseur de volume dans la matière de l'interface : rainure creuse, remplissage turquoise,
+## pommeau d'os.
+static func curseur_de_volume() -> HSlider:
+	var curseur := HSlider.new()
+	curseur.min_value = 0.0
+	curseur.max_value = 1.0
+	curseur.step = 0.05
+	curseur.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	curseur.custom_minimum_size = Vector2(120, 18)
+	curseur.focus_mode = Control.FOCUS_ALL
+	var rainure := ThemeHud.creux()
+	rainure.content_margin_top = 2
+	rainure.content_margin_bottom = 2
+	var plein := StyleBoxFlat.new()
+	plein.bg_color = Affichage.HUD_ACTIF.darkened(0.15)
+	plein.set_corner_radius_all(1)
+	plein.content_margin_top = 2
+	plein.content_margin_bottom = 2
+	curseur.add_theme_stylebox_override("slider", rainure)
+	curseur.add_theme_stylebox_override("grabber_area", plein)
+	curseur.add_theme_stylebox_override("grabber_area_highlight", plein)
+	var pommeau := pommeau_d_os(false)
+	curseur.add_theme_icon_override("grabber", pommeau)
+	curseur.add_theme_icon_override("grabber_highlight", pommeau_d_os(true))
+	return curseur
+
+
+static var _pommeaux: Dictionary = {}
+
+
+## Le pommeau rond du curseur (dessiné une fois) ; `vif` : au survol, cerclé de turquoise.
+static func pommeau_d_os(vif: bool) -> Texture2D:
+	if _pommeaux.has(vif):
+		return _pommeaux[vif]
+	var cote := 30
+	var image := Image.create(cote, cote, false, Image.FORMAT_RGBA8)
+	var centre := Vector2(cote, cote) / 2.0
+	for y in cote:
+		for x in cote:
+			var d := Vector2(x + 0.5, y + 0.5).distance_to(centre)
+			var couleur := Color(0, 0, 0, 0)
+			if d < 13.5:
+				couleur = (Affichage.HUD_ACTIF if vif else Color("0b1012"))
+			if d < 11.5:
+				var lumiere := clampf(1.0 - (y / float(cote)), 0.0, 1.0)
+				couleur = Affichage.HUD_OS.darkened(0.25).lerp(Affichage.HUD_OS.lightened(0.2), lumiere)
+			couleur.a *= clampf(14.0 - d, 0.0, 1.0)
+			image.set_pixel(x, y, couleur)
+	var texture := ImageTexture.create_from_image(image)
+	# Dessiné fin (30 px), montré à 12 points : net une fois l'écran agrandi.
+	texture.set_size_override(Vector2i(12, 12))
+	_pommeaux[vif] = texture
+	return texture

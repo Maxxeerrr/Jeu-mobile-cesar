@@ -12,13 +12,17 @@ extends Panel
 
 signal fermee
 
-const LARGEUR: float = 230.0
+const LARGEUR: float = 196.0
 const MARGE_INTERNE: float = 8.0
+## La miniature du bâtiment, à gauche du titre.
+const COTE_MINIATURE: float = 30.0
 const AUCUNE_CASE := Vector2i(-1, -1)
 
 var _ville: Ville
 var _texte: RichTextLabel
 var _bouton_fermer: Bouton
+var _miniature: TextureRect
+var _titre: Label
 var case_choisie := AUCUNE_CASE
 var _haut: float = 0.0
 
@@ -26,7 +30,15 @@ var _haut: float = 0.0
 func _init(ville: Ville) -> void:
 	_ville = ville
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	add_theme_stylebox_override("panel", Affichage.boite(Color(Affichage.COULEUR_FOND_BARRE, 0.94), Affichage.COULEUR_BORD_FICHE, 1))
+	add_theme_stylebox_override("panel", ThemeHud.panneau(true))
+
+	_miniature = ThemeHud.image_d_icone(null, COTE_MINIATURE)
+	_miniature.position = Vector2(MARGE_INTERNE, MARGE_INTERNE - 2.0)
+	add_child(_miniature)
+	_titre = ThemeHud.texte(Affichage.TEXTE_HUD, Affichage.HUD_TITRE)
+	_titre.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_titre.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	add_child(_titre)
 
 	# Un texte riche : les « oui » en vert, les « non » et l'alerte de feu en rouge-orangé.
 	_texte = RichTextLabel.new()
@@ -34,14 +46,16 @@ func _init(ville: Ville) -> void:
 	_texte.fit_content = true
 	_texte.scroll_active = false
 	_texte.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_texte.add_theme_font_size_override("normal_font_size", 11)
-	_texte.add_theme_color_override("default_color", Affichage.COULEUR_TEXTE)
+	_texte.add_theme_font_size_override("normal_font_size", Affichage.TEXTE_HUD_MIN)
+	_texte.add_theme_color_override("default_color", Affichage.HUD_TEXTE)
+	_texte.add_theme_color_override("font_outline_color", Color(0.02, 0.04, 0.05, 0.8))
+	_texte.add_theme_constant_override("outline_size", 2)
 	_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_texte.position = Vector2(MARGE_INTERNE, MARGE_INTERNE)
-	_texte.size.x = LARGEUR - MARGE_INTERNE * 2.0 - 30.0
+	_texte.position = Vector2(MARGE_INTERNE, MARGE_INTERNE + COTE_MINIATURE + 2.0)
+	_texte.size.x = LARGEUR - MARGE_INTERNE * 2.0
 	add_child(_texte)
 
-	_bouton_fermer = Bouton.new("X", cacher)
+	_bouton_fermer = Bouton.new("", cacher).en_rond("fermer")
 	add_child(_bouton_fermer)
 
 	visible = false
@@ -79,7 +93,15 @@ func rafraichir() -> void:
 	var description := _decrire_une_habitation(diagnostic) if diagnostic != null else _decrire_un_batiment(c)
 	var alerte := ("\n" + Affichage.coloree("EN FEU : posez des gardiens à portée avant le mois prochain !", Affichage.COULEUR_NON)) if c.en_feu else ""
 
-	_texte.text = description + alerte
+	# La première ligne (le nom) devient le titre, à côté de la miniature.
+	var lignes := (description + alerte).split("\n")
+	_titre.text = lignes[0]
+	lignes.remove_at(0)
+	_texte.text = "\n".join(lignes)
+	var nom_image := c.maison.niveau if c.maison != null else c.batiment
+	var dessin := Affichage.image(Affichage.variante(nom_image, case_choisie.x, case_choisie.y)) \
+			if Affichage.IMAGES_DE_BATIMENTS.has(nom_image) else null
+	_miniature.texture = dessin if dessin != null else Affichage.miniature_du_menu(nom_image)
 	visible = true
 	_dimensionner()
 
@@ -101,10 +123,12 @@ func placer(haut: float) -> void:
 func _dimensionner() -> void:
 	# Le texte calcule sa hauteur d'après ses lignes.
 	_texte.size.y = 0
-	var hauteur := maxf(_texte.get_combined_minimum_size().y + MARGE_INTERNE * 2.0, 36.0)
-	position = Vector2(4, _haut + 4)
+	var hauteur := maxf(_texte.get_combined_minimum_size().y + MARGE_INTERNE * 2.0 + COTE_MINIATURE + 2.0, 50.0)
+	position = Vector2(3, _haut + 3)
 	size = Vector2(LARGEUR, hauteur)
-	_bouton_fermer.deplacer(LARGEUR - 30.0, 3, 26, 26)
+	_titre.position = Vector2(MARGE_INTERNE + COTE_MINIATURE + 4.0, MARGE_INTERNE - 2.0)
+	_titre.size = Vector2(LARGEUR - MARGE_INTERNE * 2.0 - COTE_MINIATURE - 24.0, COTE_MINIATURE)
+	_bouton_fermer.deplacer(LARGEUR - 19.0, 4, 15, 15)
 
 
 func _decrire_une_habitation(d: Dictionary) -> String:

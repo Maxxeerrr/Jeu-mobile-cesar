@@ -161,6 +161,17 @@ func finir_le_glisse() -> bool:
 	return not _a_glisse
 
 
+## Place ce point du monde au milieu de la zone de la carte (clic sur la mini-carte).
+func centrer_sur(point_monde: Vector2) -> void:
+	_defilement = point_monde - _zone.size / _zoom / 2.0
+	_ramener_la_vue_dans_la_carte()
+
+
+## La taille du monde (toute la carte, en unités du monde).
+func taille_du_monde() -> Vector2:
+	return Vector2(_largeur_monde, _hauteur_monde)
+
+
 ## Fait glisser la carte comme si on la tirait de ce déplacement (en points
 ## d'écran) : on divise par le zoom, pour qu'un geste de 10 points à l'écran
 ## fasse parcourir 10 points d'écran à la carte, pas 10 unités du monde.

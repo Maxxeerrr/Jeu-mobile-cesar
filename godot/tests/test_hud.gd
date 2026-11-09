@@ -1,0 +1,239 @@
+extends GutTest
+## Nuit 3 : le HUD compact et les menus (affichage seulement, aucune règle).
+
+const CHEMIN_D_ESSAI: String = "user://test_reglages_nuit3.cfg"
+
+
+func after_each() -> void:
+	if FileAccess.file_exists(CHEMIN_D_ESSAI):
+		DirAccess.remove_absolute(CHEMIN_D_ESSAI)
+
+
+# ─── Réglages (user://reglages.cfg) ───
+
+func test_reglages_absents_donnent_les_valeurs_par_defaut() -> void:
+	var r := Reglages.lire("user://fichier_qui_n_existe_pas.cfg")
+	assert_eq(r.volume_general, Reglages.VOLUME_GENERAL_PAR_DEFAUT)
+	assert_eq(r.plein_ecran, Reglages.PLEIN_ECRAN_PAR_DEFAUT)
+
+
+func test_reglages_ecrits_puis_relus() -> void:
+	var r := Reglages.new()
+	r.volume_general = 0.3
+	r.volume_effets = 0.55
+	r.volume_ambiance = 0.0
+	r.plein_ecran = true
+	assert_eq(r.ecrire(CHEMIN_D_ESSAI), OK)
+	var lu := Reglages.lire(CHEMIN_D_ESSAI)
+	assert_almost_eq(lu.volume_general, 0.3, 0.001)
+	assert_almost_eq(lu.volume_effets, 0.55, 0.001)
+	assert_almost_eq(lu.volume_ambiance, 0.0, 0.001)
+	assert_true(lu.plein_ecran)
+
+
+func test_reglages_abimes_ou_hors_limites() -> void:
+	var f := FileAccess.open(CHEMIN_D_ESSAI, FileAccess.WRITE)
+	f.store_string("[reglages]\nvolume_general=7.5\nvolume_effets=-2\n")
+	f.close()
+	var lu := Reglages.lire(CHEMIN_D_ESSAI)
+	assert_eq(lu.volume_general, 1.0, "ramené à 1")
+	assert_eq(lu.volume_effets, 0.0, "ramené à 0")
+	f = FileAccess.open(CHEMIN_D_ESSAI, FileAccess.WRITE)
+	f.store_string("ceci n'est pas un fichier de réglages [[[")
+	f.close()
+	assert_eq(Reglages.lire(CHEMIN_D_ESSAI).volume_general, Reglages.VOLUME_GENERAL_PAR_DEFAUT, "fichier abîmé")
+
+
+func test_retablir_et_decibels() -> void:
+	var r := Reglages.new()
+	r.volume_general = 0.1
+	r.plein_ecran = true
+	r.retablir()
+	assert_eq(r.volume_general, Reglages.VOLUME_GENERAL_PAR_DEFAUT)
+	assert_false(r.plein_ecran)
+	assert_eq(Reglages.en_decibels(0.0), -80.0, "0 = silence")
+	assert_almost_eq(Reglages.en_decibels(1.0), 0.0, 0.001)
+
+
+func test_les_reglages_ne_sont_pas_dans_la_sauvegarde() -> void:
+	assert_ne(Reglages.CHEMIN, Stockage.CHEMIN, "fichiers séparés")
+	assert_true(Reglages.CHEMIN.ends_with("reglages.cfg"))
+
+
+# ─── Mini-carte ───
+
+func test_mini_carte_aller_retour() -> void:
+	var monde := Vector2(1100, 600)
+	var rect := Rect2(4, 4, 114, 56)
+	for p in [Vector2.ZERO, monde, Vector2(300, 77), monde / 2.0]:
+		var mini := MiniCarte.monde_vers_mini(p, monde, rect)
+		assert_true(rect.grow(0.01).has_point(mini), "dans le cadre")
+		assert_almost_eq(MiniCarte.mini_vers_monde(mini, monde, rect).distance_to(p), 0.0, 0.01)
+
+
+func test_mini_carte_couleurs_par_categorie() -> void:
+	var ville := ReglesVille.creer_ville()
+	var sol := Case.new("herbe")
+	var eau := Case.new(DonneesCarte.TERRAIN_EAU)
+	assert_ne(MiniCarte.couleur_de_la_case(sol), MiniCarte.couleur_de_la_case(eau), "sol et fleuve se distinguent")
+	var puits := Case.new("herbe")
+	puits.batiment = "puits"
+	var gardiens := Case.new("herbe")
+	gardiens.batiment = "vigiles"
+	assert_eq(MiniCarte.couleur_de_la_case(puits), Affichage.COULEUR_DE_CATEGORIE["sante"])
+	assert_eq(MiniCarte.couleur_de_la_case(gardiens), Affichage.COULEUR_DE_CATEGORIE["securite"])
+	assert_eq(MiniCarte.centre_de_la_ville(ville, Vector2(100, 50)), Vector2(50, 25), "ville vide : milieu de la carte")
+
+
+func test_chaque_categorie_a_sa_couleur() -> void:
+	for cat in DonneesBatiments.CATEGORIES:
+		assert_true(Affichage.COULEUR_DE_CATEGORIE.has(cat), cat)
+	var vues: Array = []
+	for c in Affichage.COULEUR_DE_CATEGORIE.values():
+		assert_false(vues.has(c), "deux catégories de même couleur")
+		vues.append(c)
+
+
+# ─── Journal ───
+
+func _rapport_vide() -> Dictionary:
+	var imprevus := {"feux_eteints": [], "batiments_brules": [], "nouveaux_feux": [], "crue": false,
+			"fermes_inondees": [], "mauvaise_recolte_annoncee": false, "epidemie": [], "effondrements": []}
+	return {"imprevus": imprevus, "emeute": [], "famine": false, "habitations_abandonnees": 0, "tribut": 0, "tribut_impaye": false}
+
+
+func test_journal_mois_calme() -> void:
+	assert_eq(Journal.messages_du_mois(_rapport_vide(), ReglesVille.creer_ville()).size(), 0)
+	assert_eq(Journal.messages_du_mois({}, ReglesVille.creer_ville()).size(), 0, "pas encore de mois")
+
+
+func test_journal_les_dangers_en_rouge_et_d_abord() -> void:
+	var r := _rapport_vide()
+	r["tribut"] = 120
+	r["imprevus"]["feux_eteints"] = [Vector2i(1, 1)]
+	r["emeute"] = [{"batiment": "temple", "x": 2, "y": 3}]
+	var m := Journal.messages_du_mois(r, ReglesVille.creer_ville())
+	assert_eq(m.size(), 3)
+	assert_eq(m[0]["gravite"], Journal.GRAVITE_DANGER)
+	assert_string_contains(m[0]["texte"], "Sanctuaire")
+	assert_string_contains(m[1]["texte"], "120")
+	assert_eq(m[2]["gravite"], Journal.GRAVITE_BON)
+
+
+func test_journal_garde_un_nombre_limite_de_messages() -> void:
+	var j := Journal.new()
+	add_child_autofree(j)
+	for i in Journal.MESSAGES_GARDES + 5:
+		j.ajouter("message %d" % i, Journal.GRAVITE_INFO, "An 1, mois 1")
+	assert_eq(j.messages.size(), Journal.MESSAGES_GARDES)
+	assert_eq(j.messages[-1]["texte"], "message %d" % (Journal.MESSAGES_GARDES + 4))
+	assert_true(j._pastilles.size() <= Journal.PASTILLES_MAX, "les pastilles se tassent")
+
+
+# ─── Menu principal ───
+
+func test_menu_principal_avec_et_sans_partie() -> void:
+	var menu := EcranTitre.new()
+	add_child_autofree(menu)
+	menu.montrer(false, Vector2(853, 480))
+	assert_eq(menu.boutons_visibles(), ["Jouer", "Comment jouer", "Options", "Crédits", "Quitter"] as Array[String])
+	menu.montrer(true, Vector2(853, 480), "An 2, mois 3 · 40 âmes")
+	assert_eq(menu.boutons_visibles(), ["Continuer", "Nouvelle partie", "Comment jouer", "Options", "Crédits", "Quitter"] as Array[String])
+	assert_true(menu.a_une_partie())
+
+
+func test_menu_principal_tient_a_l_ecran() -> void:
+	var menu := EcranTitre.new()
+	add_child_autofree(menu)
+	menu.montrer(true, Vector2(853, 480), "An 1, mois 1 · 0 âme")
+	var ecran := Rect2(0, 0, 853, 480)
+	for b in [menu._bouton_continuer, menu._bouton_nouvelle_partie, menu._bouton_quitter]:
+		assert_true(ecran.encloses(Rect2((b as Control).position, (b as Control).size)), (b as Bouton).text)
+
+
+# ─── Mise en page du HUD ───
+
+func _rects_du_hud(ecran: Vector2) -> Array[Rect2]:
+	var haut := BarreDuHaut.new()
+	add_child_autofree(haut)
+	haut.mettre_a_jour({"oboles": 18567, "ames": 1240, "offrandes": 228, "date": "An 10, mois 12",
+			"sacrifice": "Sacrifice dans 12 mois", "impot": "Normal", "avec_variations": true, "oboles_var": -1234, "ames_var": 25, "offrandes_var": -8})
+	haut.placer(ecran.x)
+	var bas := BarreDeConstruction.new()
+	add_child_autofree(bas)
+	bas.placer(ecran)
+	bas._ouvrir_la_categorie("culture")
+	var carte := MiniCarte.new(ReglesVille.creer_ville())
+	add_child_autofree(carte)
+	carte.placer(ecran)
+	var rects: Array[Rect2] = []
+	rects.append_array(haut.zones_occupees())
+	rects.append_array(bas.zones_occupees())
+	rects.append_array(carte.zones_occupees())
+	return rects
+
+
+func test_le_hud_tient_dans_l_ecran_sans_chevauchement() -> void:
+	# 16:9 (853 × 480 points) et un écran un peu plus large (16:10 étiré par « expand » : plus haut).
+	for ecran in [Vector2(853.33, 480), Vector2(853.33, 533)]:
+		var rects := _rects_du_hud(ecran)
+		var ecran_rect := Rect2(Vector2.ZERO, ecran)
+		for i in rects.size():
+			assert_true(ecran_rect.encloses(rects[i]), "dans l'écran : %s" % rects[i])
+			for j in range(i + 1, rects.size()):
+				# Le plateau entoure ses cartes : seuls les morceaux d'éléments différents comptent.
+				var inter := rects[i].intersection(rects[j])
+				assert_true(inter.get_area() < 1.0 or rects[i].encloses(rects[j]) or rects[j].encloses(rects[i]),
+						"chevauchement %s / %s" % [rects[i], rects[j]])
+
+
+func test_le_hud_occupe_au_plus_20_pourcent_de_la_hauteur() -> void:
+	var ecran := Vector2(853.33, 480)
+	var haut := BarreDuHaut.new()
+	add_child_autofree(haut)
+	haut.placer(ecran.x)
+	var bas := BarreDeConstruction.new()
+	add_child_autofree(bas)
+	bas.placer(ecran)
+	bas._ouvrir_la_categorie("sante")
+	var hauteur := haut.hauteur() + bas.hauteur_occupee()
+	assert_true(hauteur <= ecran.y * 0.2, "HUD : %.1f points sur %.1f" % [hauteur, ecran.y * 0.2])
+
+
+func test_le_plateau_defile_quand_tout_ne_tient_pas() -> void:
+	var bas := BarreDeConstruction.new()
+	add_child_autofree(bas)
+	bas.placer(Vector2(853.33, 480))
+	bas._ouvrir_la_categorie("culture")
+	var visibles := 0
+	for id in DonneesBatiments.batiments_de_la_categorie("culture"):
+		if (bas._boutons_batiment[id] as Bouton).visible:
+			visibles += 1
+	assert_true(visibles >= 4, "au moins 4 cartes visibles")
+	if visibles < DonneesBatiments.batiments_de_la_categorie("culture").size():
+		assert_true(bas._fleche_droite.visible, "une flèche pour voir la suite")
+		bas._defiler(1)
+		assert_true(bas._fleche_gauche.est_disponible(), "on peut revenir")
+
+
+func test_les_prix_trop_chers_passent_en_rouge() -> void:
+	var bas := BarreDeConstruction.new()
+	add_child_autofree(bas)
+	bas.marquer_les_prix(100)
+	assert_eq((bas._couts["puits"] as Label).get_theme_color("font_color"), Affichage.HUD_OR, "60 ≤ 100")
+	assert_eq((bas._couts["temple"] as Label).get_theme_color("font_color"), Affichage.ETAT_DANGER, "300 > 100")
+
+
+func test_le_bouton_a_cinq_etats() -> void:
+	var b := Bouton.new("Essai")
+	add_child_autofree(b)
+	for etat in ["normal", "hover", "pressed", "disabled", "focus"]:
+		assert_true(b.get_theme_stylebox(etat) is StyleBoxGravure, etat)
+	var normal := b.get_theme_stylebox("normal") as StyleBoxGravure
+	b.marquer_choisi(true)
+	var actif := b.get_theme_stylebox("normal") as StyleBoxGravure
+	assert_eq(actif.bord, Affichage.HUD_ACTIF, "actif : bord turquoise")
+	assert_ne(normal.bord, actif.bord)
+	b.rendre_disponible(false)
+	assert_false(b.est_disponible())
+	assert_eq(b.get_theme_stylebox("hover"), b.get_theme_stylebox("disabled"), "éteint : ne réagit plus au survol")
