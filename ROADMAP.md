@@ -335,7 +335,7 @@ Les idées de `IDEES_MECANIQUES.md` restent **en réserve** jusqu'à la fin de P
   écran titre. Références : SimCity (énergie), organisation générale des city-builders (règle 8).
 - **Méthode :** 7 h autonomes, branche `pc-refonte`, grille de revue notée avant / après,
   tags `refonte-R1` à `R4`, Max juge et fusionne.
-- **Terminé quand :** grille ≥ 16/20, tests au vert, simulation 10 ans identique, Max a joué et décidé.
+- **Terminé quand :** grille ≥ 18/22, tests au vert, simulation 10 ans identique, Max a joué et décidé.
 - **Décision de Max :** *(à remplir au matin)*
 
 ### [ ] Session Steam de test — App ID 480 *(demandée par Max le 2026-11-09, après la nuit 3)*
