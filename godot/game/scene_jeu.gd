@@ -158,6 +158,7 @@ func _ready() -> void:
 
 	barre = BarreDeConstruction.new()
 	barre.outil_change.connect(func() -> void:
+		Curseur.choisir("normal" if barre.outil == BarreDeConstruction.AUCUN_OUTIL 				else ("demolir" if barre.outil == BarreDeConstruction.DEMOLIR else "poser"))
 		abandonner_l_apercu()
 		fiche.cacher()
 		if _case_de_l_infobulle.x >= 0:

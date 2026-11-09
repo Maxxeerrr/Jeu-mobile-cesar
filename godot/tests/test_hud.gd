@@ -356,3 +356,12 @@ func test_les_noms_des_menaces_tiennent_sur_une_ligne() -> void:
 			trouve = true
 			assert_eq((etiquette as Label).get_line_count(), 1, "pas coupé au milieu du mot")
 	assert_true(trouve)
+
+
+func test_le_curseur_change_de_lueur_selon_l_outil() -> void:
+	var normal := Curseur.fabriquer_l_image()
+	var demolir := Curseur.fabriquer_l_image(Curseur.LUEUR_DEMOLIR)
+	# Un pixel de la lueur (hors de la flèche) : turquoise d'un côté, braise de l'autre.
+	var p := Vector2i(1, 6)
+	assert_gt(normal.get_pixelv(p).g, normal.get_pixelv(p).r)
+	assert_gt(demolir.get_pixelv(p).r, demolir.get_pixelv(p).g)
