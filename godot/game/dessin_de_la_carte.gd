@@ -326,7 +326,9 @@ func _dessiner_les_lueurs(calque: Node2D) -> void:
 		var lumiere: Color = DecorDeLaVille.ELEMENTS[element["nom"]]["lumiere"]
 		if lumiere.a <= 0.0:
 			continue
-		var pied := DecorDeLaVille.pied(p, element)
+		# La flaque au sol, sous la flamme (une lanterne pend sur le côté de son poteau).
+		var flamme := DecorDeLaVille.flamme(p, element)
+		var pied := Vector2(flamme.x, DecorDeLaVille.pied(p, element).y)
 		var rayon := Vector2(Affichage.TAILLE_CASE, Affichage.HAUTEUR_CASE) * 0.75
 		calque.draw_texture_rect(texture, Rect2(pied - rayon, rayon * 2.0), false, Color(lumiere, 0.32 * FORCE_MAXIMALE_DES_LUEURS))
 
@@ -375,7 +377,7 @@ func _dessiner_les_lampes(calque: Node2D) -> void:
 		var graine := float(absi(hash(p)) % 1000)
 		var vacille := 0.75 + 0.15 * sin(temps * 2.3 + graine) + 0.1 * sin(temps * 7.1 + graine * 2.3)
 		var r := DecorDeLaVille.rect(p, element)
-		var ou := Vector2(r.get_center().x, r.end.y - r.size.y * float(definition["flamme"]))
+		var ou := DecorDeLaVille.flamme(p, element)
 		var rayon := r.size.y * 0.32
 		calque.draw_texture_rect(texture, Rect2(ou - Vector2(rayon, rayon), Vector2(rayon, rayon) * 2.0), false,
 				Color(lumiere, 0.75 * vacille))
@@ -880,7 +882,8 @@ func _dessiner_un_element_de_decor(calque: Node2D, p: Vector2i, element: Diction
 	calque.draw_circle(Vector2.ZERO, rect.size.x * 0.26, Color(0, 0, 0, 0.3))
 	calque.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if element["miroir"]:
-		rect = Rect2(rect.end.x, rect.position.y, -rect.size.x, rect.size.y)
+		# Retourné : une largeur négative ; Godot garde le bord gauche en place et retourne l'image.
+		rect = Rect2(rect.position.x, rect.position.y, -rect.size.x, rect.size.y)
 	calque.draw_texture_rect(image, rect, false)
 
 

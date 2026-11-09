@@ -272,9 +272,13 @@ func test_le_decor_est_deterministe_et_jamais_sur_un_batiment() -> void:
 		assert_eq(a[p]["nom"], b[p]["nom"])
 
 
-func test_pas_de_decor_loin_de_la_ville() -> void:
+func test_loin_de_la_ville_le_decor_est_clairseme() -> void:
 	var ville := ReglesVille.creer_ville()
-	assert_eq(DecorDeLaVille.calculer(ville.carte).size(), 0, "carte vide : pas de décor")
+	var decor := DecorDeLaVille.calculer(ville.carte)
+	assert_gt(decor.size(), 0, "l'île vit avant la première construction")
+	assert_lt(decor.size(), ville.carte.cases.size() / 10, "mais reste clairsemée (moins d'une case sur dix)")
+	for p in decor:
+		assert_true(DecorDeLaVille.SAUVAGE_DES_BERGES.has(decor[p]["nom"]) or DecorDeLaVille.SAUVAGE_DE_LA_LANDE.has(decor[p]["nom"]))
 
 
 func test_au_moins_un_decor_pour_trois_batiments() -> void:

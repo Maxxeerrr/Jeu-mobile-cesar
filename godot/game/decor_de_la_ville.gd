@@ -11,12 +11,14 @@ extends RefCounted
 ## - Le genre du décor suit la catégorie du voisin : paniers d'offrandes près des vivres, urnes près
 ##   de l'oubli, bougies près du souvenir, grilles près des gardiens, bancs et fleurs près des maisons.
 
-## Les éléments : leur hauteur à l'écran (en largeur de case) et leur lumière (transparente : aucune).
+## Les éléments : leur hauteur à l'écran (en largeur de case) et leur lumière (transparente : aucune) ;
+## pour ceux qui éclairent, où est la flamme dans l'image (mesuré sur les images : hauteur depuis le
+## pied, et écart au milieu en largeur).
 const ELEMENTS: Dictionary = {
-	"lanterne": {"hauteur": 0.62, "lumiere": Color(1.0, 0.72, 0.32), "flamme": 0.82},
-	"lanterne_os": {"hauteur": 0.56, "lumiere": Color(0.3, 0.95, 0.85), "flamme": 0.4},
-	"bougies": {"hauteur": 0.30, "lumiere": Color(0.65, 0.45, 1.0), "flamme": 0.75},
-	"urne": {"hauteur": 0.46, "lumiere": Color(0.3, 0.95, 0.85), "flamme": 0.88},
+	"lanterne": {"hauteur": 0.62, "lumiere": Color(1.0, 0.72, 0.32), "flamme": 0.53, "flamme_x": 0.07},
+	"lanterne_os": {"hauteur": 0.56, "lumiere": Color(0.3, 0.95, 0.85), "flamme": 0.39, "flamme_x": 0.09},
+	"bougies": {"hauteur": 0.30, "lumiere": Color(0.65, 0.45, 1.0), "flamme": 0.58, "flamme_x": 0.03},
+	"urne": {"hauteur": 0.46, "lumiere": Color(0.3, 0.95, 0.85), "flamme": 0.65, "flamme_x": 0.0},
 	"arbre_mort": {"hauteur": 0.66, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
 	"cypres": {"hauteur": 0.72, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
 	"asphodeles": {"hauteur": 0.34, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
@@ -76,9 +78,13 @@ static func calculer(carte: Carte) -> Dictionary:
 					chemin = true
 				elif cat != "" and voisin == "":
 					voisin = cat
-			if voisin == "" and not chemin:
-				continue
 			var h := absi(hash(Vector3i(x, y, 313)))
+			if voisin == "" and not chemin:
+				# Loin de la ville : un décor sauvage clairsemé, un peu plus dense sur les berges du fleuve.
+				var sauvage := _decor_sauvage(carte, x, y, h)
+				if not sauvage.is_empty():
+					decor[Vector2i(x, y)] = sauvage
+				continue
 			var chance := CHANCE_PRES_D_UN_BATIMENT if voisin != "" else CHANCE_LE_LONG_D_UN_CHEMIN
 			if h % 100 >= chance:
 				continue
@@ -88,6 +94,30 @@ static func calculer(carte: Carte) -> Dictionary:
 			var dy := (float((h / 13) % 100) / 100.0 - 0.5) * 0.36
 			decor[Vector2i(x, y)] = {"nom": nom, "decalage": Vector2(dx, dy), "miroir": (h / 3) % 2 == 0}
 	return decor
+
+
+## Le décor sauvage (avant même la première construction, l'île vit) : sur les berges, 9 cases sur
+## 100 (cyprès, asphodèles, arbres morts, et quelques lanternes d'os qui éclairent l'eau) ; ailleurs, 2.
+const CHANCE_SUR_LES_BERGES: int = 9
+const CHANCE_DANS_LA_LANDE: int = 2
+const SAUVAGE_DES_BERGES: Array[String] = ["cypres", "asphodeles", "cypres", "lanterne_os", "arbre_mort"]
+const SAUVAGE_DE_LA_LANDE: Array[String] = ["arbre_mort", "asphodeles", "cypres"]
+
+
+static func _decor_sauvage(carte: Carte, x: int, y: int, h: int) -> Dictionary:
+	var berge := false
+	for d in VOISINS:
+		if ReglesCarte.est_dans_la_carte(carte, x + d.x, y + d.y) \
+				and ReglesCarte.lire_case(carte, x + d.x, y + d.y).terrain == DonneesCarte.TERRAIN_EAU:
+			berge = true
+			break
+	var chance := CHANCE_SUR_LES_BERGES if berge else CHANCE_DANS_LA_LANDE
+	if h % 100 >= chance:
+		return {}
+	var liste: Array[String] = SAUVAGE_DES_BERGES if berge else SAUVAGE_DE_LA_LANDE
+	var dx := (float((h / 7) % 100) / 100.0 - 0.5) * 0.36
+	var dy := (float((h / 13) % 100) / 100.0 - 0.5) * 0.36
+	return {"nom": liste[(h / 100) % liste.size()], "decalage": Vector2(dx, dy), "miroir": (h / 3) % 2 == 0}
 
 
 ## Les jardins devant les maisons modestes (abri, tombe-maison, caveau : leur dessin laisse du sol
@@ -115,6 +145,14 @@ static func pied(case_: Vector2i, element: Dictionary) -> Vector2:
 	# Un décalage dans la case : d.x le long de x (vers le bas à droite), d.y le long de y.
 	return Affichage.centre_sol(case_.x, case_.y) + Vector2((d.x - d.y) * Affichage.TAILLE_CASE / 2.0,
 			(d.x + d.y) * Affichage.HAUTEUR_CASE / 2.0)
+
+
+## Le point du monde où brille la flamme d'un élément (l'image peut être retournée).
+static func flamme(case_: Vector2i, element: Dictionary) -> Vector2:
+	var definition: Dictionary = ELEMENTS[element["nom"]]
+	var r := rect(case_, element)
+	var dx := float(definition.get("flamme_x", 0.0)) * r.size.x * (-1.0 if element["miroir"] else 1.0)
+	return Vector2(r.get_center().x + dx, r.end.y - r.size.y * float(definition.get("flamme", 0.5)))
 
 
 ## Le rectangle du dessin d'un élément (son image est carrée, pied en bas au milieu).
