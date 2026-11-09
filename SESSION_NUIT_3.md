@@ -156,6 +156,30 @@ Organisation générale proposée (à affiner en R0 si tu trouves mieux, en le j
 - Le panneau latéral **réduit la zone de carte** : la caméra, les limites et le **clic exact
   sur les cases** doivent rester justes, et **aucun clic ne traverse un panneau**.
 
+### A2. Menu principal, menu pause, options, crédits — **à construire de toute pièce**
+Aujourd'hui, au lancement, il n'y a qu'une **petite boîte** de 340 px (« Continuer / Nouvelle partie / Son »)
+posée sur la carte assombrie (`game/ecran_titre.gd`). Max veut **un vrai menu de démarrage**, construit
+de zéro dans la matière de l'interface (A). C'est de l'affichage : **rien dans `sim/`**, la sauvegarde
+(`Stockage`) ne change pas.
+- **Menu principal** plein écran : fond vivant (la ville de nuit et la brume en arrière-plan, ou l'image
+  d'accroche de R4), logo / titre « Asphodèle » dessiné par le code, et des **gros boutons** dans la matière du
+  HUD : **Continuer** (seulement s'il existe une sauvegarde, avec un résumé : année, mois, âmes), **Nouvelle partie**,
+  **Comment jouer** (rouvre le tutoriel et l'aide), **Options**, **Crédits**, **Quitter**. Le bouton principal
+  est mis en valeur ; version du jeu en petit dans un coin.
+- **Nouvelle partie quand une partie existe** : une **fenêtre de confirmation** dans le thème (« Effacer la
+  partie en cours ? »), à la place du double-clic actuel.
+- **Menu pause** : touche **Échap** ou bouton de la barre : **Reprendre**, **Options**, **Comment jouer**,
+  **Retour au menu principal**, **Quitter**. Le jeu est en pause derrière (la simulation s'arrête, pas l'affichage).
+  Le bouton « Retour » actuel de la barre du haut mène à ce menu, pas directement au titre.
+- **Options** : volume général (curseur), effets et ambiance séparés si c'est simple, **plein écran / fenêtré**
+  (`DisplayServer`, **sans toucher à `project.godot`**), et un bouton « Rétablir ». Réglages rangés à part dans
+  `user://reglages.cfg` (`ConfigFile`), **jamais dans la sauvegarde de la partie**.
+- **Crédits** : liste courte (le jeu, Godot, GUT, images générées avec Scenario, `CREDITS.md` en source).
+  Aucun nom de jeu existant.
+- **Navigation à la souris et au clavier** : toute action au clic (règle 7), Échap pour revenir, Entrée pour
+  valider, **focus visible** au clavier. Transitions douces (fondu) entre les écrans.
+- Mêmes états de boutons, mêmes cadres, mêmes icônes que le reste du HUD ; un seul composant de bouton.
+
 ### B. Couleur et « air » dans la ville
 - **Palette v2** : on garde l'os pâle, la pierre et le turquoise comme base gravure, mais on
   ajoute **au moins quatre autres familles de teintes** à rôle clair : lumière chaude **ambre**
@@ -199,7 +223,7 @@ Garde la **performance** : médiane ≤ 10 ms par image sur carte pleine (`outil
   simple (menu pause).
 
 ### E. Premier regard
-- **Écran titre** : une vraie image d'accroche générée avec Scenario (porte du royaume, fleuve
+- **Habillage du menu principal** (la structure et les boutons sont faits en R1, §2.A2) : une vraie image d'accroche générée avec Scenario (porte du royaume, fleuve
   d'Oubli, silhouette de ville, passeur), en 16:9, avec le titre dessiné par le code (**ne demande
   jamais de texte à l'IA**). Boutons dans le nouveau thème. **Titre du jeu : « Asphodèle »** (choisi par Max le 2026-11-09,
   encore provisoire ; « Obole » écarté : trop proche du jeu Steam « O.B.O.L ») avec un sous-titre court dans le thème, par exemple « Cité du royaume des morts ».
@@ -263,8 +287,9 @@ captures « avant » (R0) et « après » (chaque étape) dans `docs/refonte/` (
 ### R1 — Interface (T+1 h 00 à 3 h 30) — tag `refonte-R1` — **PRIORITÉ N°1**
 Cahier des charges §2.A. Ordre : (1) thème commun (cadres, boutons, états) ; (2) barre du haut ;
 (3) panneau latéral : catégories, liste de bâtiments, information, journal ; (4) mini-carte ;
-(5) fenêtres (aide, tutoriel, pause, fin de partie, fiche) ; (6) 1280×720 et 1920×1080.
-Tests : mise en page (rectangles du HUD qui ne se chevauchent pas, dans l'écran), conversion
+(5) **menu principal, menu pause, options, crédits, confirmation** (§2.A2) ; (6) fenêtres (aide, tutoriel, fin de partie, fiche) ; (7) 1280×720 et 1920×1080.
+Tests : mise en page (rectangles du HUD qui ne se chevauchent pas, dans l'écran), **quels boutons du menu principal
+existent avec ou sans sauvegarde, lecture et écriture de `reglages.cfg`**, conversion
 mini-carte → case et case → mini-carte, clic exact conservé avec le panneau. Captures, grille de
 revue, commit, tag.
 
@@ -273,7 +298,7 @@ revue, commit, tag.
 1. critères 5 (cohérence) et 6 (lisibilité) de la grille à **2 sur 2** ;
 2. **tous les composants du kit** de `DESIGN_REFONTE.md` existent et sont visibles à l'écran (rien « à faire plus tard ») ;
 3. **chaque écran** passe dans la même matière : jeu, menu de construction, infobulle, fiche, aide, tutoriel,
-   pause, fin de partie, écran titre (les boutons) ;
+   **menu principal, menu pause, options, crédits, confirmation**, fin de partie ;
 4. cinq états de bouton vérifiés (normal, survol, appuyé, désactivé, actif) ;
 5. **test du regard neuf** : tu regardes la capture comme quelqu'un qui n'a jamais vu le jeu et tu écris en
    deux phrases ce que tu y vois ; si tu y lis « prototype » ou « rectangles gris », la porte n'est pas franchie.
@@ -290,7 +315,7 @@ chiffres flottants ; effets ; sons ; journal des messages relié aux événement
 et endurance à chaque ajout de mouvement.
 
 ### R4 — Premier regard (T+5 h 45 à 6 h 15, ou plus tôt) — tag `refonte-R4` *(réduit en second si retard)*
-Cahier des charges §2.E : écran titre au titre « Asphodèle », 30 premières secondes.
+Cahier des charges §2.E : image d'accroche et habillage du menu principal au titre « Asphodèle » (la structure est déjà faite en R1), 30 premières secondes.
 
 ### R5 — File d'amélioration (à partir de la fin de R4, ou intercalée si R1–R4 finissent plus tôt)
 **Passage obligatoire n°1 : l'interface, avec un œil neuf (au moins 45 minutes, réparties si besoin).** Relance les
