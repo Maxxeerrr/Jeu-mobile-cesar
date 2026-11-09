@@ -18,6 +18,8 @@ var _rond := false
 var _principal := false
 var _onglet := false
 var _serre := false
+## Une marge à gauche du texte (pour une icône posée à la main, comme dans les pastilles) ; < 0 : aucune.
+var marge_gauche: float = -1.0
 ## La miniature (un sprite) au-dessus du texte, s'il y en a une.
 var _icone: TextureRect
 ## L'animation de surbrillance (tutoriel), ou null.
@@ -182,6 +184,8 @@ func _appliquer_le_style() -> void:
 			# Un onglet est bas : le texte ne doit pas le faire grandir.
 			style.content_margin_top = 0
 			style.content_margin_bottom = 0
+		if marge_gauche >= 0.0:
+			style.content_margin_left = marge_gauche
 		add_theme_stylebox_override(nom, style)
 	var couleur := Affichage.HUD_TEXTE if _disponible else Affichage.HUD_TEXTE_DISCRET
 	if _choisi:

@@ -135,8 +135,13 @@ func _init() -> void:
 		pastille.mouse_exited.connect(func() -> void: survol_fini.emit())
 
 	_bouton_impot = Bouton.new("", func() -> void: impot_change.emit())
-	_bouton_impot.icone_a_gauche(ThemeHud.icone("impot"), 15)
 	_bouton_impot.clip_text = false
+	# Comme les autres pastilles : l'icône (posée à la main) puis le texte, serrés à gauche.
+	_bouton_impot.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_bouton_impot.marge_gauche = 22.0
+	var icone_impot := ThemeHud.image_d_icone("impot", 17.0)
+	icone_impot.position = Vector2(3, 1.5)
+	_bouton_impot.add_child(icone_impot)
 	_bouton_impot.serre()
 	_brancher_la_bulle(_bouton_impot, "Impôt des âmes : un clic change le taux (bas, normal, haut).\nPlus haut rapporte plus, mais mécontente.")
 	add_child(_bouton_impot)
@@ -202,7 +207,7 @@ func placer(largeur_ecran: float) -> void:
 	for p in [_oboles, _ames, _offrandes]:
 		x += (p as Pastille).ranger(x, y, HAUTEUR_PASTILLE) + ECART
 	_bouton_impot.size = Vector2.ZERO
-	var largeur_impot := maxf(64.0, _bouton_impot.get_combined_minimum_size().x + 6.0)
+	var largeur_impot := _bouton_impot.get_combined_minimum_size().x + 3.0
 	_bouton_impot.deplacer(x, y, largeur_impot, HAUTEUR_PASTILLE)
 
 	# À droite, de droite à gauche : menu, aide, journal, objectifs | retour | vitesses | date.
@@ -217,14 +222,16 @@ func placer(largeur_ecran: float) -> void:
 	_bouton_defaire.deplacer(droite, yr, COTE_ROND, COTE_ROND)
 	droite -= ECART * 3.0
 
-	var largeur_vitesses := COTE_ROND * 3.0 + ECART * 2.0 + 6.0
+	# Les trois vitesses tiennent dans leur plaque (un point de marge tout autour).
+	var cote_vitesse := HAUTEUR_PASTILLE - 2.0
+	var largeur_vitesses := cote_vitesse * 3.0 + 2.0 * 2.0 + 4.0
 	droite -= largeur_vitesses
 	_plaque_vitesses.position = Vector2(droite, y)
 	_plaque_vitesses.size = Vector2(largeur_vitesses, HAUTEUR_PASTILLE)
-	var xv := droite + 3.0
+	var xv := droite + 2.0
 	for v in VITESSES_AFFICHEES:
-		(_boutons_vitesse[v[0]] as Bouton).deplacer(xv, yr, COTE_ROND, COTE_ROND)
-		xv += COTE_ROND + ECART
+		(_boutons_vitesse[v[0]] as Bouton).deplacer(xv, y + 1.0, cote_vitesse, cote_vitesse)
+		xv += cote_vitesse + 2.0
 	droite -= ECART * 2.0
 
 	_texte_date.size = Vector2.ZERO
