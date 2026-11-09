@@ -168,9 +168,11 @@ de zéro dans la matière de l'interface (A). C'est de l'affichage : **rien dans
   est mis en valeur ; version du jeu en petit dans un coin.
 - **Nouvelle partie quand une partie existe** : une **fenêtre de confirmation** dans le thème (« Effacer la
   partie en cours ? »), à la place du double-clic actuel.
-- **Menu pause** : touche **Échap** ou bouton de la barre : **Reprendre**, **Options**, **Comment jouer**,
-  **Retour au menu principal**, **Quitter**. Le jeu est en pause derrière (la simulation s'arrête, pas l'affichage).
-  Le bouton « Retour » actuel de la barre du haut mène à ce menu, pas directement au titre.
+- **Menu pause** : un **nouveau bouton « Menu »** dans la barre du haut, et la touche **Échap** : **Reprendre**,
+  **Options**, **Comment jouer**, **Retour au menu principal**, **Quitter**. Le jeu est en pause derrière (la
+  simulation s'arrête, pas l'affichage). **Attention : le bouton « Retour » de la barre du haut est « annuler la
+  dernière action » (`defaire_demande`) : ne le change pas.** Échap annule déjà une pose en cours
+  (`Raccourcis.ANNULER`) : garde ce comportement en premier ; **Échap n'ouvre le menu que s'il n'y a rien à annuler**.
 - **Options** : volume général (curseur), effets et ambiance séparés si c'est simple, **plein écran / fenêtré**
   (`DisplayServer`, **sans toucher à `project.godot`**), et un bouton « Rétablir ». Réglages rangés à part dans
   `user://reglages.cfg` (`ConfigFile`), **jamais dans la sauvegarde de la partie**.
