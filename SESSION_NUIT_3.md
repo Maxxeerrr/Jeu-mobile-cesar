@@ -85,6 +85,14 @@ Max a validé ce plan à l'avance. **Pour cette session uniquement**, ce documen
   Quand une phase finit en avance, passe à la suivante, puis à la **file d'amélioration (§4, phase R5)**
   et à la **ronde des détails (§4)** : elles ne se vident pas.
 - **Les 30 dernières minutes** : phase de fin uniquement. Rien de nouveau.
+- **Sortie anticipée, seulement si le peaufinage est VRAIMENT épuisé (accord de Max).** Si, **après T+5 h 00**, tu as
+  fait la ronde des détails **deux fois en entier** sans trouver un seul défaut visible de plus, que les chantiers de
+  profondeur (variantes, animations, sensation de jeu, ambiance, sons) sont faits, que la grille est ≥ 18/22 et que
+  la phase « Fin » (revue de code, audits, export Windows, docs, synthèse) est **entièrement terminée**, alors tu peux
+  t'arrêter avant 6 h 30. Pour cela, écris dans `JOURNAL_NUIT_3.md` une ligne exacte `PEAUFINAGE ÉPUISÉ` suivie de la
+  preuve : les deux passages de la ronde (sujet par sujet, « rien trouvé » avec la capture ou la mesure qui le montre) et
+  la liste des chantiers de profondeur faits. Le verrou lit cette ligne. **Une impression de « j'ai fini » n'est pas une
+  preuve** ; avant T+5 h 00 cette sortie n'existe pas.
 - Une amélioration est faite si elle **améliore un point de la grille de revue** ou corrige un
   **défaut constaté** (capture, test, mesure). **Max veut que tu peaufines le moindre petit détail** :
   un défaut d'un pixel, visible sur une capture agrandie à 400 %, **compte** comme un défaut. **Un changement = un commit.** Si une mesure ou

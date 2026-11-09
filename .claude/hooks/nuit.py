@@ -5,7 +5,8 @@ Deux usages :
   python .claude/hooks/nuit.py debut   -> événement « UserPromptSubmit » : note l'heure de départ
                                            quand le message contient « SESSION_NUIT_3 ».
   python .claude/hooks/nuit.py fin     -> événement « Stop » : refuse que Claude Code s'arrête
-                                           tant que 6 h 30 ne se sont pas écoulées.
+                                           tant que 6 h 30 ne se sont pas écoulées, sauf sortie anticipée (après 5 h) si
+                                           JOURNAL_NUIT_3.md contient une ligne « PEAUFINAGE ÉPUISÉ ».
 
 Sortie de secours pour Max : créer le fichier vide .claude/nuit_stop.txt
 (ou supprimer .claude/nuit_debut.txt) : le verrou s'ouvre aussitôt.
@@ -24,6 +25,9 @@ COMPTEUR = DOSSIER / "nuit_blocages.txt"
 JOURNAL = DOSSIER / "nuit_verrou.log"
 MARQUE = "SESSION_NUIT_3"
 DUREE_MINIMALE = 6 * 3600 + 30 * 60      # 6 h 30, les 30 dernières minutes sont la phase finale
+DUREE_ANTICIPEE = 5 * 3600               # sortie anticipée possible à partir de 5 h, avec preuve dans le journal
+JOURNAL_NUIT = DOSSIER.parent / "JOURNAL_NUIT_3.md"
+ATTESTATION = "PEAUFINAGE ÉPUISÉ"
 BLOCAGES_MAX = 600                       # sécurité contre une boucle folle
 
 RONDE = [
@@ -98,6 +102,16 @@ def fin() -> int:
         ecrire_journal(f"Fin autorisée à {ecoule / 3600:.2f} h.")
         return 0
 
+    if ecoule >= DUREE_ANTICIPEE:
+        try:
+            texte = JOURNAL_NUIT.read_text(encoding="utf-8")
+        except Exception:
+            texte = ""
+        # La ligne doit commencer par l'attestation (pas une simple mention dans une phrase)
+        if any(l.strip().lstrip("#*- ").startswith(ATTESTATION) for l in texte.splitlines()):
+            ecrire_journal(f"Fin anticipée autorisée à {ecoule / 3600:.2f} h (peaufinage épuisé attesté).")
+            return 0
+
     try:
         n = int(COMPTEUR.read_text(encoding="utf-8").strip())
     except Exception:
@@ -121,7 +135,7 @@ def fin() -> int:
         f"changement = un commit, annule si la grille ou les tests baissent. Pas de changement invisible. "
         f"Si tu n'en trouves plus, passe à un chantier de profondeur (variantes, animations, sensation de jeu, ambiance). "
         f"Sujet de la ronde pour cette reprise (n° {n + 1}) : {sujet} "
-        f"Quand ce sujet est épuisé, enchaîne sur le suivant de la « ronde des détails » (SESSION_NUIT_3.md, §4). "
+        f"Si, après 5 h, tu as vraiment tout épuisé, la sortie existe : une ligne « {ATTESTATION} » + preuves dans JOURNAL_NUIT_3.md. Quand ce sujet est épuisé, enchaîne sur le suivant de la « ronde des détails » (SESSION_NUIT_3.md, §4). "
         f"Relance `date` avant de reprendre."
     )
     ecrire_journal(f"Fin refusée (n° {n + 1}) à {h} h {m:02d}.")
