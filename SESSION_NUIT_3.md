@@ -180,6 +180,11 @@ n'en recopie ni pixel, ni icône, ni texte (règle 8) ; tout est redessiné par 
   de défilement, panneau d'objectifs à pastilles de statut, mini-carte en bas à gauche avec ses boutons.
   Les **bâtiments et le style global** des deux images conviennent à Max « plus ou moins » : on garde nos sprites
   gravure (Scenario), on s'inspire de la **lumière** et de la **densité d'ambiance**, pas du rendu 3D lisse.
+- **Attention : ces images sont de l'ambiance, pas un cahier des charges de mécaniques.** Elles montrent des éléments qui
+  n'existent pas dans notre jeu (électricité, eau, bois, cristaux, zones, bonheur en %, budget de ville…). **Le HUD
+  n'affiche que ce qui existe dans `REGLES.md` et dans les données publiques de `sim/`** (oboles, âmes, offrandes, date,
+  tribut, etc.), avec le vocabulaire de `THEME_MORTS.md`. N'ajoute ni ressource, ni jauge, ni catégorie de bâtiments
+  inventée : si un élément de l'image manque à la simulation, note une ligne dans `TODO.md`, ne le fabrique pas.
 - **Conséquence sur le cahier des charges ci-dessous : le HUD est COMPACT.** Le grand panneau latéral droit de 20 % est
   **abandonné** au profit de la disposition suivante (à affiner en R0, en le justifiant) :
   1. **Haut gauche** : emblème rond (la couronne sur un col vide du Roi Sans-Tête, jamais un crâne) + petites pastilles
