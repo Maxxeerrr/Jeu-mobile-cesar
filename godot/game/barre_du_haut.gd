@@ -192,6 +192,9 @@ func _init() -> void:
 func _brancher_la_bulle(controle: Control, texte: String) -> void:
 	controle.mouse_entered.connect(func() -> void: survol_commence.emit(texte, controle.get_global_rect()))
 	controle.mouse_exited.connect(func() -> void: survol_fini.emit())
+	# Un clic ouvre souvent quelque chose (journal, aide, menu) : la bulle ne doit pas rester dessus.
+	if controle is BaseButton:
+		(controle as BaseButton).pressed.connect(func() -> void: survol_fini.emit())
 
 
 ## Range tout pour la largeur d'écran actuelle.

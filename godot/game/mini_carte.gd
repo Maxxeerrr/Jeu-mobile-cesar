@@ -52,6 +52,7 @@ func _init(ville: Ville) -> void:
 		var texte: String = r[1]
 		bouton.mouse_entered.connect(func() -> void: survol_commence.emit(texte, bouton.get_global_rect()))
 		bouton.mouse_exited.connect(func() -> void: survol_fini.emit())
+		bouton.pressed.connect(func() -> void: survol_fini.emit())
 		_boutons.append(bouton)
 		add_child(bouton)
 
