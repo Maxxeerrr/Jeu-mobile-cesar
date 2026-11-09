@@ -139,6 +139,37 @@ grise sur un sol gris ». C'est d'abord l'interface, puis l'absence de couleur.
 - **Termes** : aucun mot nouveau hors `THEME_MORTS.md` (« Comment jouer », « Options », « Crédits »,
   « Journal », « Objectifs », « Menaces » sont des mots d'interface ordinaires).
 
+## Phase R2 — couleur, ambiance, sol, air (23:08 → 23:22)
+- **Étalonnage de tout l'écran** (`game/etalonnage.gd`, calque entre la ville et l'interface) : courbe de nuit
+  (tons moyens creusés, lumières gardées), ombres teintées par saison, lumières réchauffées, saturation, halo
+  autour de ce qui brille. **Cycle** : nuit turquoise (mois 1-3) → crépuscule violet (4-6) → braises (7-9) →
+  aube bleue (10-12), qui glisse avec le temps du jeu, figé en pause (`LumiereDuRoyaume.etalonnage`). La teinte
+  G4 de la « nuit des âmes » est réchauffée (sinon les braises restaient bleues) ; ses tests passent toujours.
+- **Lumières** : la flaque de lumière sous chaque bâtiment prend la couleur de sa catégorie et déborde sur le
+  sol ; une **lampe** par bâtiment (aux fenêtres) et la flamme des lanternes, urnes et bougies du décor,
+  qui **vacillent chacune à son rythme** (calque additif `_lampes`). Les bâtiments prennent un reflet (14 %)
+  de leur lampe.
+- **Socles** : une dalle sombre de la couleur de la catégorie sous chaque bâtiment (cuite avec le sol).
+- **Décor** (`game/decor_de_la_ville.gd`) : 11 éléments Scenario (2 planches, 4 crédits) posés sur l'herbe
+  vide voisine des bâtiments, choisis selon le voisin (paniers d'offrandes près des vivres, urnes près de
+  l'oubli, bougies près du souvenir, grilles près des gardiens, bancs, fleurs et arbres près des maisons,
+  lanternes le long des chemins). Déterministe, sans effet sur le jeu. **Écarté** : les tombes de la planche
+  (l'une porte une croix, symbole religieux réel).
+- **Sol** plus sombre et plus froid (`414f4c` au lieu de `5e6659`), fleurs et os du sol plus discrets.
+- **Brume** : une seconde couche, haute et violette, qui passe devant les bâtiments en sens inverse.
+- **Mesures** : contraste bâtiments / sol **0,09 → 0,22** (même vue, `outils/mesurer_contraste.py`) ; perf
+  médiane **5,9 ms** (départ 4,9) ; 541 tests (+5 : décor déterministe, jamais sur un bâtiment, ≥ 1 décor
+  pour 3 bâtiments, chaque élément a son image, étalonnage par saison).
+- **Test de la surprise** (`docs/refonte/avant_apres_R2_ville.png`, `avant_apres_R2_titre.png`) : « À gauche,
+  un prototype en plein jour gris, des rectangles en guise d'interface. À droite, une cité nocturne éclairée
+  par ses lampes, sur une île flottante, avec une interface de jeu d'ardoise. » C'est une autre ambiance.
+  Ce qui change le moins : la forme des bâtiments (mêmes dessins, voulu par Max) et le plan de la ville.
+- **Grille après R2** : 1 Lisible **2** (or des maisons, turquoise de l'oubli, violet du souvenir) · 2 Contraste
+  **1** (0,22) · 3 Couleur **2** (turquoise, or / ambre, violet, braise, vert maladif, + saisons) · 4 Air **1**
+  (décor ≥ 1 pour 3 bâtiments, mais le cœur de ville reste dense : c'est le plan du joueur) · 5 **2** · 6 **2**
+  · 7 Retours 1 · 8 Vie 1 (lampes qui vacillent, 2 brumes, âmes, lucioles, mais peu visibles sur une image) ·
+  9 Perf 2 · 10 Premier regard 1 · 11 Surprise **2** → **17 / 22**.
+
 ## Peaufinage
 | Défaut | Effet (a/b/c/d) | Capture | Commit | Utile ? |
 |---|---|---|---|---|

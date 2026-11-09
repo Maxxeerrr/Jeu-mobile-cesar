@@ -10,7 +10,7 @@ extends RefCounted
 const SAISONS: Array = [
 	[2.0, Color(1.0, 1.0, 0.98)],     # brume claire
 	[5.0, Color(0.98, 0.90, 0.95)],   # crépuscule
-	[8.0, Color(0.84, 0.88, 0.98)],   # nuit des âmes
+	[8.0, Color(1.0, 0.84, 0.79)],    # nuit des âmes (nuit 3 : réchauffée en braises ; avant 0.84, 0.88, 0.98)
 	[11.0, Color(0.93, 0.96, 1.0)],   # aube pâle
 ]
 const LUEURS: Array[float] = [1.0, 1.2, 1.6, 1.15]

@@ -53,7 +53,7 @@ def main() -> int:
     batis = moyenne(capture.crop(tuple(int(v) for v in args[6:10]))) if len(args) == 10 else moyenne_des_sprites()
     ecart = batis - sol
     note = 0 if abs(ecart) < 0.15 else (1 if abs(ecart) < 0.30 else 2)
-    print(f"bâtiments {batis:.3f} · sol {sol:.3f} · écart {ecart:+.3f} → {note} point(s)")
+    print(f"bâtiments {batis:.3f} · sol {sol:.3f} · écart {ecart:+.3f} => {note} point(s)")
     return 0
 
 

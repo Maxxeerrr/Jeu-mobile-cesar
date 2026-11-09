@@ -46,6 +46,9 @@ var _eau: Node2D
 var _contours: Node2D
 var _lueurs: Node2D
 var _brume: Sprite2D
+## Nuit 3 : une seconde brume, haute, qui passe devant les bâtiments (violette, plus lente, en sens
+## inverse) : la profondeur d'une nuit humide.
+var _brume_haute: Sprite2D
 ## Les cases où se tient un bâtiment debout (elles ont une lueur au sol), recalculées avec les classes.
 var _cases_a_lueur: Array[Vector2i] = []
 ## L'échelle du dessin de chacune de ces cases (la tache de terre du pied en dépend).
@@ -198,6 +201,8 @@ func _init(ville: Ville) -> void:
 	effets = EffetsDeLaCarte.new(ville)
 	add_child(effets)
 
+	_brume_haute = _creer_la_brume(0.007, Color(0.55, 0.5, 0.85, 0.0), Color(0.62, 0.58, 0.9, 0.11), 41)
+	add_child(_brume_haute)
 	add_child(_creer_les_lucioles())
 
 	meteo = Meteo.new(Affichage.taille_du_monde(ville.carte.largeur, ville.carte.hauteur))
@@ -348,14 +353,15 @@ func _dessiner_les_lampes(calque: Node2D) -> void:
 
 
 ## Un voile de brume tiré d'un bruit lisse, répété sur toute la carte ; il dérive lentement.
-func _creer_la_brume() -> Sprite2D:
+func _creer_la_brume(frequence: float = 0.012, debut: Color = Color(0.55, 0.85, 0.8, 0.0), fin: Color = Color(0.7, 0.95, 0.9, 0.16), graine: int = 0) -> Sprite2D:
 	var bruit := FastNoiseLite.new()
 	bruit.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	bruit.frequency = 0.012
+	bruit.frequency = frequence
+	bruit.seed = graine
 	bruit.fractal_octaves = 3
 	var rampe := Gradient.new()
-	rampe.set_color(0, Color(0.55, 0.85, 0.8, 0.0))
-	rampe.set_color(1, Color(0.7, 0.95, 0.9, 0.16))
+	rampe.set_color(0, debut)
+	rampe.set_color(1, fin)
 	rampe.set_offset(0, 0.42)
 	var texture := NoiseTexture2D.new()
 	texture.noise = bruit
@@ -470,6 +476,10 @@ func _process(_delta: float) -> void:
 	var region := _brume.region_rect
 	region.position += Vector2(4.0, 1.2) * _delta
 	_brume.region_rect = region
+	var haute := _brume_haute.region_rect
+	haute.position += Vector2(-2.2, 0.6) * _delta
+	_brume_haute.region_rect = haute
+	_brume_haute.self_modulate.a = _brume.self_modulate.a
 	_lueurs.modulate.a = (0.85 + 0.15 * sin(Time.get_ticks_msec() / 1000.0 * 1.4)) * force_des_lueurs / FORCE_MAXIMALE_DES_LUEURS
 	# Les traces s'effacent avec le temps de jeu, les halos pulsent.
 	if effets.a_des_traces() or not _cases_a_montrer.is_empty():
@@ -581,7 +591,7 @@ func _detail_du_sable(decor: Lot, os_noirs: Traits, os_pales: Traits, x: int, y:
 			var bout_a := c + Vector2(-1.8, -0.5)
 			var bout_b := c + Vector2(1.8, 0.5)
 			os_noirs.ajouter(bout_a, bout_b, Color(0.05, 0.05, 0.05))
-			os_pales.ajouter(bout_a, bout_b, Affichage.COULEUR_ASPHODELE)
+			os_pales.ajouter(bout_a, bout_b, Affichage.COULEUR_OS_DU_SOL)
 
 
 ## Un petit losange (pour une fleur, un nœud d'os…).
@@ -600,9 +610,9 @@ func _dessiner_la_vegetation(decor: Lot, fins: Traits, os_noirs: Traits, os_pale
 		var bout_a := o + Vector2(-2.2, -0.6)
 		var bout_b := o + Vector2(2.2, 0.6)
 		os_noirs.ajouter(bout_a, bout_b, Color(0.05, 0.05, 0.05))
-		os_pales.ajouter(bout_a, bout_b, Affichage.COULEUR_ASPHODELE)
-		decor.polygone(_petit_losange(bout_a - Vector2(0.1, 0.1), 0.95), Affichage.COULEUR_ASPHODELE)
-		decor.polygone(_petit_losange(bout_b + Vector2(0.1, 0.1), 0.95), Affichage.COULEUR_ASPHODELE)
+		os_pales.ajouter(bout_a, bout_b, Affichage.COULEUR_OS_DU_SOL)
+		decor.polygone(_petit_losange(bout_a - Vector2(0.1, 0.1), 0.95), Affichage.COULEUR_OS_DU_SOL)
+		decor.polygone(_petit_losange(bout_b + Vector2(0.1, 0.1), 0.95), Affichage.COULEUR_OS_DU_SOL)
 	elif h3 % 100 < 3:
 		var k := c + Vector2(((h3 >> 8) % 13 - 6) * 0.9, ((h3 >> 14) % 5 - 2) * 0.7)
 		decor.polygone(PackedVector2Array([k + Vector2(-1.6, 0.3), k + Vector2(0, -4.0), k + Vector2(1.6, 0.3)]), Color(0.03, 0.12, 0.12))
@@ -790,7 +800,8 @@ func _dessiner_les_batiments(calque: Node2D) -> void:
 
 		# Un bâtiment à l'arrêt, faute de travailleurs, est grisé ; un bâtiment en feu noircit
 		# à mesure que la flamme errante grandit, et vacille (G2).
-		var teinte := Color(1, 1, 1, effets.opacite_de_pose(p))
+		# Nuit 3 : le bâtiment prend un reflet de sa lampe : on lit sa catégorie à la couleur.
+		var teinte := Color(Color.WHITE.lerp(couleur_de_la_lampe(c), REFLET_DE_LA_LAMPE), effets.opacite_de_pose(p))
 		if c.est_a_l_arret():
 			teinte = Color(0.5, 0.5, 0.52, teinte.a)
 		if c.en_feu:
@@ -814,6 +825,10 @@ func _dessiner_les_batiments(calque: Node2D) -> void:
 			var lettre: String = Affichage.LETTRE_BATIMENT.get(c.batiment, "?")
 			calque.draw_string(police, Vector2(rect.position.x, rect.position.y + t * 0.72), lettre,
 					HORIZONTAL_ALIGNMENT_CENTER, t, int(t * 0.6), Affichage.COULEUR_TEXTE)
+
+
+## La part de la couleur de sa lampe que prend un bâtiment (nuit 3).
+const REFLET_DE_LA_LAMPE: float = 0.14
 
 
 ## Un élément de décor debout sur sa case, avec une petite ombre au pied (voir DecorDeLaVille).
