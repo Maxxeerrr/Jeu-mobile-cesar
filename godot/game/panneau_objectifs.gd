@@ -9,7 +9,8 @@ extends Panel
 
 signal fermeture_demandee
 
-const LARGEUR: float = 118.0
+## 102 points : 12 % de la largeur de l'écran (plafond de DESIGN_REFONTE.md §6).
+const LARGEUR: float = 102.0
 const MARGE: float = 6.0
 
 ## Une jauge : rainure creuse, remplissage ambre → rouge, marque de seuil en os.
@@ -65,10 +66,11 @@ func mettre_a_jour(d: Dictionary) -> void:
 	var ames: int = d["ames"]
 	var objectif: int = d["objectif"]
 	if d["partie_libre"]:
-		_ligne("Partie libre : %s" % Affichage.ames(ames), Affichage.ETAT_BON)
+		_ligne("Partie libre", Affichage.ETAT_BON)
+		_note(Affichage.ames(ames))
 	else:
 		var etat := Affichage.ETAT_BON if ames >= objectif else (Affichage.ETAT_DANGER if d.get("objectif_en_alerte", false) else Affichage.ETAT_ATTENTION)
-		_ligne("Âmes %d / %d" % [ames, objectif], etat)
+		_ligne("Âmes %d/%d" % [ames, objectif], etat)
 		var barre := Jauge.new()
 		barre.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - 10.0, 5.0)
 		barre.rapport = clampf(float(ames) / float(maxi(objectif, 1)), 0.0, 1.0)
@@ -79,18 +81,20 @@ func mettre_a_jour(d: Dictionary) -> void:
 		_boite.add_child(marge)
 		# La jauge de l'objectif se remplit en turquoise, pas en couleur de danger.
 		barre.couleur = Affichage.HUD_ACTIF
-		_note("d'ici la fin de l'an %d" % d["an_limite"])
+		_note("jusqu'à l'an %d" % d["an_limite"])
 
 	var mois: int = d["sacrifice_mois"]
-	var quand := "ce mois-ci" if mois == 0 else "%d mois" % mois
-	_ligne("Sacrifice : %s" % quand, Affichage.ETAT_ATTENTION if mois <= 2 else Affichage.ETAT_BON)
-	_note("%d oboles à payer" % d["sacrifice_montant"])
+	_ligne("Sacrifice", Affichage.ETAT_ATTENTION if mois <= 2 else Affichage.ETAT_BON)
+	_note("ce mois-ci" if mois == 0 else "dans %d mois" % mois)
+	_note("%d oboles" % d["sacrifice_montant"])
 
 	var arret: int = d["a_l_arret"]
-	_ligne("Travailleurs %d / %d" % [d["travailleurs_utilises"], d["travailleurs_disponibles"]], Affichage.ETAT_DANGER if arret > 0 else Affichage.ETAT_BON)
+	_ligne("Travailleurs", Affichage.ETAT_DANGER if arret > 0 else Affichage.ETAT_BON)
+	_note("%d / %d" % [d["travailleurs_utilises"], d["travailleurs_disponibles"]])
 	if arret > 0:
 		_note("%d bâtiment%s à l'arrêt" % [arret, "s" if arret > 1 else ""])
-	_ligne("Entretien %d / mois" % d["entretien"], Affichage.HUD_TEXTE_DISCRET)
+	_ligne("Entretien", Affichage.HUD_TEXTE_DISCRET)
+	_note("%d oboles / mois" % d["entretien"])
 
 	var menaces: Array = d["menaces"].filter(func(m: Dictionary) -> bool: return m["valeur"] > 0)
 	_boite.add_child(_espace(2.0))

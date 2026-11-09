@@ -237,3 +237,14 @@ func test_le_bouton_a_cinq_etats() -> void:
 	b.rendre_disponible(false)
 	assert_false(b.est_disponible())
 	assert_eq(b.get_theme_stylebox("hover"), b.get_theme_stylebox("disabled"), "éteint : ne réagit plus au survol")
+
+
+func test_le_panneau_lateral_ne_depasse_pas_12_pourcent() -> void:
+	var panneau := PanneauObjectifs.new()
+	add_child_autofree(panneau)
+	panneau.mettre_a_jour({"ames": 1520, "objectif": 1500, "an_limite": 10, "partie_libre": false, "sacrifice_mois": 23,
+			"sacrifice_montant": 4560, "travailleurs_utilises": 810, "travailleurs_disponibles": 760, "a_l_arret": 12, "entretien": 170,
+			"menaces": [{"nom": "Mécontentement", "valeur": 65, "maximum": 100, "seuil": 80}]})
+	panneau.placer(Vector2(853.33, 480), 29)
+	assert_true(panneau.size.x <= 853.33 * 0.12 + 0.01, "largeur %.1f" % panneau.size.x)
+	assert_true(Rect2(0, 0, 853.33, 480).encloses(panneau.get_rect()), "dans l'écran")

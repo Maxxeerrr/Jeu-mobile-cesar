@@ -1156,7 +1156,7 @@ func _ecrire_les_finances() -> void:
 		"a_l_arret": travail["batiments_a_l_arret"], "entretien": entretien,
 		"menaces": [
 			{"nom": "Mécontentement" + (" : impôt refusé !" if ReglesMecontentement.refus_de_l_impot(ville) else ""), "valeur": ville.mecontentement, "maximum": eco.MECONTENTEMENT_MAXIMUM, "seuil": eco.SEUIL_DE_REFUS_DE_L_IMPOT},
-			{"nom": "Disette d'offrandes", "valeur": ville.mois_de_famine, "maximum": eco.MOIS_DE_FAMINE_TOLERES + 1, "seuil": -1},
+			{"nom": "Disette", "valeur": ville.mois_de_famine, "maximum": eco.MOIS_DE_FAMINE_TOLERES + 1, "seuil": -1},
 			{"nom": "Dette", "valeur": ville.mois_de_dette, "maximum": eco.MOIS_DE_DETTE_AVANT_DEFAITE, "seuil": -1},
 		],
 	})

@@ -98,6 +98,47 @@ grise sur un sol gris ». C'est d'abord l'interface, puis l'absence de couleur.
 - `DESIGN_REFONTE.md` écrit (direction d'ambiance, kit d'interface, palette v2, 3 variantes de HUD, choix A,
   coloration des sprites par la lumière, assets, risques).
 
+## Phase R1 — interface (22:35 → 23:07)
+- **Fait** : `ThemeHud` + `StyleBoxGravure` (la matière : ardoise en dégradé, grain, bord de métal éclairé
+  d'en haut, liseré turquoise, coins en losange d'os, ombre) ; `Bouton` refait (normal, survol, appuyé,
+  désactivé, focus clavier, actif, principal ; médaillon rond ; pictogrammes dessinés par le code) ;
+  **barre du haut compacte** (emblème du Roi Sans-Tête, pastilles oboles / âmes / offrandes avec variation
+  du mois et bulle de détails, impôt, date + sacrifice, vitesses, Retour, objectifs, journal, aide, menu) ;
+  **onglets à icône + plateau** à miniatures (nom sur 2 lignes, prix en or qui passe au rouge si le trésor
+  ne suffit pas, flèches de défilement) ; **mini-carte** (couleurs de catégorie, cadre de la caméra, clic
+  et glissé, recentrer / zoom) ; **objectifs et menaces** (pastilles d'état, jauges) ; **journal** (pastilles
+  qui se tassent et s'effacent + liste complète) ; fiche, infobulles, aide, tutoriel, fin de partie dans la
+  matière ; **menu principal plein écran** (emblème, titre lumineux qui respire, Continuer + résumé, Nouvelle
+  partie / Jouer, Comment jouer, Options, Crédits, Quitter, version) ; **menu pause** (Échap n'ouvre le menu
+  que s'il n'y a rien à annuler) ; **Options** (3 volumes, fenêtre / plein écran, Rétablir, `user://reglages.cfg`) ;
+  **Crédits** ; **confirmation** « Effacer la partie en cours ? » (remplace le double clic).
+- **Icônes** : 3 planches Scenario (18 icônes : 6 catégories, 6 ressources, 6 boutons), 3 images, 6 crédits.
+- **Tests** : 536 (+19 : réglages lus / écrits / abîmés, mini-carte aller-retour et couleurs, journal, menu
+  principal avec / sans partie, HUD dans l'écran sans chevauchement, HUD ≤ 20 % de hauteur, panneau latéral
+  ≤ 12 %, plateau qui défile, prix trop chers, cinq états du bouton). Le test de chevauchement a trouvé un
+  vrai défaut (onglets qui grandissaient sur le plateau), corrigé.
+- **Tests adaptés** : aucun ancien test modifié. `outils/capture.gd` adapté (confirmation, crédits, pause,
+  options, journal ; la « date » survolée devient la pastille des oboles). `jauges_de_danger.gd` supprimé
+  (remplacé par les jauges du panneau des objectifs).
+- **Mesures** : HUD = 29 (haut) + 67 (onglets + plateau ouvert) = **96 pt sur 480 = 20 %** ; plateau fermé :
+  49 pt (10 %). Panneau latéral : **102 pt = 12 %**. Texte le plus petit : 10 pt = **15 px à 1280×720**.
+- **Porte HUD** (captures `docs/refonte/r1_1080/`, `r1_720/`, `r1_ville/`, planche `docs/refonte/kit_d_interface.png`) :
+  1. critère 5 = 2 (une seule matière, icônes de la même main) ; critère 6 = 2 (rien de coupé à 1280×720,
+     texte ≥ 15 px, test de chevauchement) ;
+  2. tous les composants du kit sont à l'écran (planche du kit + captures) ;
+  3. chaque écran passe dans la matière : jeu, construction, infobulle, fiche, aide, tutoriel, menu principal,
+     pause, options, crédits, confirmation, fin de partie ;
+  4. cinq états vérifiés (planche du kit, rangée du haut) ;
+  5. **regard neuf** : « un city-builder nocturne avec une interface d'ardoise et de métal, des icônes gravées
+     et une mini-carte ; l'interface fait jeu fini. La ville, elle, reste grise sur un sol gris : c'est elle
+     qui fait encore prototype. » → **porte franchie** pour l'interface ; la ville est le travail de R2.
+- **Grille après R1** : 1 Lisible 1 · 2 Contraste 0 · 3 Couleur 1 (or, turquoise, état vert/ambre/rouge dans
+  le HUD, mais pas dans la ville) · 4 Air 0 · 5 HUD cohérent **2** · 6 HUD lisible **2** · 7 Retours 1 (journal,
+  variations) · 8 Vie 1 · 9 Perf 2 · 10 Premier regard **1** (vrai menu, mais fond = carte grise) · 11 Surprise 1
+  (l'interface change tout le haut et le bas de l'écran) → **12 / 22**.
+- **Termes** : aucun mot nouveau hors `THEME_MORTS.md` (« Comment jouer », « Options », « Crédits »,
+  « Journal », « Objectifs », « Menaces » sont des mots d'interface ordinaires).
+
 ## Peaufinage
 | Défaut | Effet (a/b/c/d) | Capture | Commit | Utile ? |
 |---|---|---|---|---|
