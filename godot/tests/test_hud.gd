@@ -365,3 +365,23 @@ func test_le_curseur_change_de_lueur_selon_l_outil() -> void:
 	var p := Vector2i(1, 6)
 	assert_gt(normal.get_pixelv(p).g, normal.get_pixelv(p).r)
 	assert_gt(demolir.get_pixelv(p).r, demolir.get_pixelv(p).g)
+
+
+func test_jardins_devant_les_maisons_modestes_seulement() -> void:
+	var ville := ReglesVille.creer_ville()
+	ville.tresor = 100000
+	var avec_jardin := 0
+	for x in range(8, 24):
+		ReglesVille.construire(ville, "route", x, 10)
+		ReglesVille.construire(ville, "parcelle", x, 11)
+	for x in range(8, 24):
+		var c := ReglesCarte.lire_case(ville.carte, x, 11)
+		if c.maison == null:
+			continue
+		c.maison.niveau = "tente"
+		if not DecorDeLaVille.jardin_devant(c, Vector2i(x, 11)).is_empty():
+			avec_jardin += 1
+		c.maison.niveau = "palais"
+		assert_true(DecorDeLaVille.jardin_devant(c, Vector2i(x, 11)).is_empty(), "un palais occupe sa case")
+	assert_gt(avec_jardin, 3, "environ une maison modeste sur deux")
+	assert_lt(avec_jardin, 14)

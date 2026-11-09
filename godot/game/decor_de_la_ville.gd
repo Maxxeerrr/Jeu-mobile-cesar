@@ -90,6 +90,25 @@ static func calculer(carte: Carte) -> Dictionary:
 	return decor
 
 
+## Les jardins devant les maisons modestes (abri, tombe-maison, caveau : leur dessin laisse du sol
+## autour). Une maison sur deux environ, posé au coin avant de sa case, à gauche ou à droite.
+const JARDINS: Array[String] = ["asphodeles", "asphodeles", "banc", "lanterne_os", "lanterne", "offrandes"]
+const ECHELLE_MAXIMALE_POUR_UN_JARDIN: float = 0.85
+
+
+## Le jardin devant la maison de cette case, ou {} (pas de maison modeste, ou pas de jardin ici).
+static func jardin_devant(c: Case, p: Vector2i) -> Dictionary:
+	if c.maison == null or Affichage.echelle_de_la_case(c) > ECHELLE_MAXIMALE_POUR_UN_JARDIN:
+		return {}
+	var h := absi(hash(Vector3i(p.x, p.y, 777)))
+	if h % 100 >= 50:
+		return {}
+	var a_gauche := (h / 100) % 2 == 0
+	# Le coin avant de la case : vers le bas, un peu à gauche ou à droite (fraction de case le long de x, y).
+	var decalage := Vector2(0.36, 0.12) if a_gauche else Vector2(0.12, 0.36)
+	return {"nom": JARDINS[(h / 200) % JARDINS.size()], "decalage": decalage, "miroir": a_gauche}
+
+
 ## Le point du monde où se pose le pied d'un élément de décor.
 static func pied(case_: Vector2i, element: Dictionary) -> Vector2:
 	var d: Vector2 = element["decalage"]

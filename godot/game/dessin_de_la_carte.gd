@@ -59,6 +59,8 @@ var _batiments: Node2D
 var _lampes: Node2D
 ## Nuit 3 : le décor posé autour des bâtiments (voir DecorDeLaVille).
 var decor: Dictionary = {}
+## Le décor et les jardins devant les maisons (pour leurs lumières).
+var _decor_eclaire: Dictionary = {}
 ## G2 : traces des imprévus et halo des cases touchées, au sol sous les bâtiments.
 var _traces: Node2D
 var _ecume: Node2D
@@ -195,6 +197,7 @@ func _init(ville: Ville) -> void:
 	ames = AmesErrantes.new(ville)
 	add_child(ames)
 	decor = DecorDeLaVille.calculer(ville.carte)
+	_decor_eclaire = _decor_et_jardins()
 	_batiments = _calque(_dessiner_les_batiments)
 	# Les sprites sont lissés ; ni le sol, ni les particules, ni les textes ne changent.
 	_batiments.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -315,14 +318,25 @@ func _dessiner_les_lueurs(calque: Node2D) -> void:
 		var centre := Affichage.centre_sol(p.x, p.y)
 		var rayon := Vector2(Affichage.TAILLE_CASE, Affichage.HAUTEUR_CASE) * 1.25
 		calque.draw_texture_rect(texture, Rect2(centre - rayon, rayon * 2.0), false, Color(couleur, 0.26 * FORCE_MAXIMALE_DES_LUEURS))
-	for p in decor:
-		var element: Dictionary = decor[p]
+	for p in _decor_eclaire:
+		var element: Dictionary = _decor_eclaire[p]
 		var lumiere: Color = DecorDeLaVille.ELEMENTS[element["nom"]]["lumiere"]
 		if lumiere.a <= 0.0:
 			continue
 		var pied := DecorDeLaVille.pied(p, element)
 		var rayon := Vector2(Affichage.TAILLE_CASE, Affichage.HAUTEUR_CASE) * 0.75
 		calque.draw_texture_rect(texture, Rect2(pied - rayon, rayon * 2.0), false, Color(lumiere, 0.32 * FORCE_MAXIMALE_DES_LUEURS))
+
+
+## Le décor autour des bâtiments, plus les jardins devant les maisons modestes (cases différentes).
+func _decor_et_jardins() -> Dictionary:
+	var tout := decor.duplicate()
+	for y in _ville.carte.hauteur:
+		for x in _ville.carte.largeur:
+			var jardin := DecorDeLaVille.jardin_devant(ReglesCarte.lire_case(_ville.carte, x, y), Vector2i(x, y))
+			if not jardin.is_empty():
+				tout[Vector2i(x, y)] = jardin
+	return tout
 
 
 ## La couleur de la lampe d'un bâtiment : celle de sa catégorie (palette v2).
@@ -349,8 +363,8 @@ func _dessiner_les_lampes(calque: Node2D) -> void:
 		var rayon := rect.size.x * 0.38
 		calque.draw_texture_rect(texture, Rect2(ou - Vector2(rayon, rayon), Vector2(rayon, rayon) * 2.0), false,
 				Color(couleur_de_la_lampe(c), 0.31 * vacille * (0.6 + 0.4 * force)))
-	for p in decor:
-		var element: Dictionary = decor[p]
+	for p in _decor_eclaire:
+		var element: Dictionary = _decor_eclaire[p]
 		var definition: Dictionary = DecorDeLaVille.ELEMENTS[element["nom"]]
 		var lumiere: Color = definition["lumiere"]
 		if lumiere.a <= 0.0:
@@ -453,6 +467,7 @@ func _losange(calque: Node2D, p: Vector2i, remplissage: Color, contour: Color, e
 func rafraichir() -> void:
 	_calculer_les_classes()
 	decor = DecorDeLaVille.calculer(_ville.carte)
+	_decor_eclaire = _decor_et_jardins()
 	fumees.rafraichir()
 	_recuire_si_besoin()
 	effets.synchroniser()
@@ -830,6 +845,11 @@ func _dessiner_les_batiments(calque: Node2D) -> void:
 			calque.draw_texture_rect_region(image, morceaux[0], morceaux[1], teinte)
 		elif _images.has(nom_image):
 			calque.draw_texture_rect(_images[nom_image], rect, false, teinte)
+			# Nuit 3 : devant une maison modeste, un petit jardin (fleurs, banc, lanterne) sur le sol qui
+			# reste visible : les îlots ne sont plus des murs.
+			var jardin := DecorDeLaVille.jardin_devant(c, p)
+			if not jardin.is_empty():
+				_dessiner_un_element_de_decor(calque, p, jardin)
 		else:
 			# Pas encore d'image : un bloc de couleur avec une lettre.
 			var bloc := rect.grow(-3)
