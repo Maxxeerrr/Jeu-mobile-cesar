@@ -6,3 +6,6 @@
 # Images choisies par la session de nuit : propositions, à valider par Max.
 !proposes/
 !proposes/*
+# Nuit 3 : ce qui est retenu (propositions, à valider par Max).
+!proposes_v2/
+!proposes_v2/**

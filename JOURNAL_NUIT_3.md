@@ -1,0 +1,103 @@
+# Journal de la nuit 3 — refonte visuelle
+
+## Synthèse (à remplir à la fin)
+- Début / fin / durée : début **2026-11-09 22:25** (heure du PC) ; fin : … ; durée : …
+- Phases terminées : …   Bloquées : …
+- Grille de revue : départ **7 / 22** → arrivée … / 22 (tableau plus bas)
+- Crédits : images 1 / 120, crédits 2 / 400, solde estimé ≈ 1 388
+- Skills / agents utilisés et pourquoi : …
+- Tests : … passent (départ : 517) ; perf médiane … (départ 4,9 ms) ; endurance … ; simulation 10 ans identique : …
+- Branches : pc-refonte (commits …), tags refonte-R1 à R4
+- Ce qui reste moche à mon avis (honnête) : …
+
+## Décisions prises sans Max (à relire)
+- **Message de lancement reçu en image** : le verrou (`.claude/hooks/nuit.py`) n'avait pas noté le départ (le
+  texte « SESSION_NUIT_3 » n'était pas lisible par le crochet, et les crochets venaient d'arriver par le `pull`).
+  J'ai écrit moi-même l'heure de départ réelle (22:25:18) dans `.claude/nuit_debut.txt`, pour que la règle des
+  6 h 30 s'applique comme prévu.
+- **Branche `pc-gravure` locale en avance de 40 commits et en retard de 15** : fusion (pas de `rebase`), deux
+  conflits (`TODO.md`, `ROADMAP.md`) résolus en gardant les deux côtés. Modifs locales non commitées mises de
+  côté (`git stash`) : `project.godot` réécrit par l'éditeur (commentaires perdus, aucun réglage utile) **laissé
+  dans le stash** ; les 3 lignes de `.gitignore` pour les clés de signature Android remises et commitées.
+- **Base de `pc-refonte`** : `pc` ne contient pas `pc-gravure` → base = `pc-gravure` (après fusion).
+- **Scenario** : projet « Default Project » de l'organisation de Max (le connecteur demande de nommer le projet ;
+  c'est le seul, celui de la nuit 2).
+
+## Termes ajoutés au vocabulaire (à relire)
+- …
+
+## Checklist du matin pour Max
+1. `git fetch` ; `git switch pc-refonte` ; `git pull` ; lancer le jeu, jouer 10 minutes.
+2. Regarder `docs/refonte/` (avant / après) et la grille de revue ci-dessus.
+3. Dire ce qui plaît / déplaît : on garde l'étape (tag) ou on revient en arrière (`git switch refonte-R1`…).
+4. Si tu aimes : fusionner `pc-refonte` dans `pc` (Max seulement).
+5. Scenario : crédits restants, renouvellement le 6 décembre.
+
+## Compteur Scenario
+| Lot | Images | Crédits | Total images | Total crédits |
+|---|---|---|---|---|
+| R0 essai : planche de 6 icônes de catégories | 1 | 2 | 1 | 2 |
+
+## Grille de revue
+| # | Critère | Départ (R0) | Justification au départ |
+|---|---|---|---|
+| 1 | Lisible en 1 s | 1 | silhouettes distinctes, mais tout est os / gris : maisons et services se confondent de loin |
+| 2 | Contraste bâtiment / sol | 0 | écart de luminance mesuré **0,08** (`outils/mesurer_contraste.py`) : sprites 0,47, sol 0,39 |
+| 3 | Couleur (≥ 5 familles à rôle) | 0 | gris-vert, os, turquoise ; l'or n'est que dans le texte |
+| 4 | Air | 0 | les quartiers forment des murs de blocs ; le décor (os, cailloux) est semé au hasard, pas autour des bâtiments |
+| 5 | HUD cohérent | 1 | une seule matière, mais c'est celle d'un logiciel : rectangles gris, aucune icône |
+| 6 | HUD lisible à 1280×720 | 1 | rien de coupé, mais la ligne du haut rétrécit jusqu'à 7 pt et les jauges écrivent en 8 pt (12 px) |
+| 7 | Retours | 1 | sons et pose animée ; pas de chiffres, pas de journal, imprévus en texte dans la barre |
+| 8 | Vie | 1 | âmes errantes, lucioles, brume, barque, âmes du fleuve : 4 sortes, mais toutes pâles et lentes, peu visibles |
+| 9 | Performance | 2 | médiane **4,9 ms** (carte pleine, `mesure_perf.gd`) |
+| 10 | Premier regard | 0 | petite boîte de 340 pt sur la carte assombrie ; un texte fantôme « Terre des morts » traîne derrière |
+| 11 | Surprise | 0 | (référence) |
+| | **Total** | **7 / 22** | |
+
+**Critique d'ensemble (R0)** : « on dirait un prototype : des rectangles gris en haut et en bas, une ville
+grise sur un sol gris ». C'est d'abord l'interface, puis l'absence de couleur.
+
+## Phase R0 — préparation et conception
+- **22:25** début. `git fetch`, fusion de `pc-gravure`, branche `pc-refonte` créée et poussée.
+- **Tests de départ : 517 / 517** (38 scripts) ; `--headless --quit` sans erreur.
+- **Perf de départ** : médiane 4,87 ms, 95ᵉ centile 34,8 ms (carte pleine).
+- **Simulation 10 ans de départ** (référence pour la fin) : an 10 → 70 âmes, trésor −122, mécontentement 60,
+  33 bâtiments, plan construit à 23 % (sortie complète gardée dans le bloc-notes de session ; elle sera rejouée).
+- **Références de Max (10 lignes)** :
+  1. ref1 : HUD ≈ 15 % de l'écran, tout flotte au-dessus de la ville, rien ne fait « barre pleine largeur ».
+  2. ref1 : en haut à gauche un emblème rond suivi de 4 pastilles (icône + chiffre + variation par mois).
+  3. ref1 : en haut à droite des boutons ronds (vues, objectifs, aide) puis pause / lecture / avance rapide.
+  4. ref1 : date et compte à rebours du tribut sous les boutons, objectifs repliables à droite.
+  5. ref1 : mini-carte en bas à gauche avec 4 boutons ronds empilés ; îlots aérés, jardins entre les bâtiments.
+  6. ref1 refusée pour ses couleurs : blanc, bleu clair, cyan vif, smiley vert.
+  7. ref2 : ardoise sombre bleu-vert, métal patiné, coins ouvragés fins, turquoise lumineux, or pour les ressources.
+  8. ref2 : onglets de catégories à icône + nom, l'onglet actif est relié au plateau en dessous.
+  9. ref2 : plateau de 8 miniatures avec noms, flèches de défilement aux deux bouts.
+  10. ref2 : la ville est éclairée par ses lampes (or + turquoise) dans une nuit bleue : c'est la lumière qui colore.
+- **Inventaire des outils** :
+  - *Skills de conception* : `superpowers:brainstorming` (cadre de réflexion : options, choix justifié — appliqué
+    en écrivant `DESIGN_REFONTE.md` §6 et §7 ; pas de dialogue possible, Max dort), `superpowers:writing-plans`,
+    `game-ui-ux` (HUD, ancres, états des boutons, navigation clavier), `godot-ui-theming` (StyleBox, thème),
+    `game-feel` / `godot-tweening` (retours, R3), `godot-shaders` (étalonnage, R2), `audio-design` / `godot-audio`
+    (ambiance sonore, R3), `artifact-design` (non : rien à publier cette nuit).
+  - *Relecture* : `code-review` et `superpowers:requesting-code-review` (phase finale), agents `Explore` en
+    lecture seule pour relire.
+  - *Outils du dépôt* : `capture.gd`, `capture_belle_ville.gd`, `mesure_perf.gd`, `endurance.gd`,
+    `simuler_partie.gd`, `verifier_sauvegarde.gd`, `telecharger_scenario.py` ; **ajoutés cette nuit** :
+    `outils/decouper_planche.py` (planche d'icônes → icônes), `outils/mesurer_contraste.py` (critère 2).
+  - *Scenario* (connecteur MCP) : `model_run` GPT Image 2.5 Flare, `dry_run` = **2 crédits / image** (≤ 10 : on génère).
+- **Diagnostic, avec mes yeux** (captures `docs/refonte/avant_*`) : barre du haut = une phrase de texte qui
+  rétrécit ; six gros rectangles gris en bas ; la ville est un bloc os/gris sur un sol gris-vert de même valeur ;
+  fiche et infobulles = rectangles à fil turquoise ; écran titre = petite boîte au milieu ; un fantôme de texte
+  « Terre des morts » apparaît derrière la boîte du titre (infobulle de la carte restée visible) ; les jauges sont
+  minuscules ; rien ne bouge assez pour se voir sur une capture.
+- **Essai d'icônes (étape 7)** : une planche de 6 icônes de catégories (stèle, asphodèles, urne d'oubli, cierge,
+  lanterne, pioche) **réussie au premier tirage** ; découpée, regardée à 32 et 48 px sur ardoise
+  (`assets_ia/nuit3/apercu_icones_1_x3.png`) : lisibles, même main, fond vraiment transparent. → voie Scenario
+  retenue pour les icônes.
+- `DESIGN_REFONTE.md` écrit (direction d'ambiance, kit d'interface, palette v2, 3 variantes de HUD, choix A,
+  coloration des sprites par la lumière, assets, risques).
+
+## Peaufinage
+| Défaut | Effet (a/b/c/d) | Capture | Commit | Utile ? |
+|---|---|---|---|---|
