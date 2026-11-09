@@ -8,6 +8,8 @@ extends Control
 ## Elle ne décide rien : elle lit la ville et pousse la caméra.
 
 signal camera_deplacee
+## Le bouton œil : montrer ou cacher la vue des besoins des maisons.
+signal vue_demandee
 signal survol_commence(texte: String, rect: Rect2)
 signal survol_fini
 
@@ -45,9 +47,10 @@ func _init(ville: Ville) -> void:
 	_texture = ImageTexture.create_from_image(_image)
 
 	var reglages := [["centrer", "Recentrer sur la ville", _recentrer], ["plus", "Rapprocher (+ ou molette)", func() -> void: _zoomer(true)],
-			["moins", "Éloigner (- ou molette)", func() -> void: _zoomer(false)]]
+			["moins", "Éloigner (- ou molette)", func() -> void: _zoomer(false)],
+			["vues", VueDesBesoins.LEGENDE, func() -> void: vue_demandee.emit()]]
 	for r in reglages:
-		var icone: Variant = ThemeHud.icone(r[0]) if r[0] == "centrer" else r[0]
+		var icone: Variant = ThemeHud.icone(r[0]) if r[0] in ["centrer", "vues"] else r[0]
 		var bouton := Bouton.new("", r[2]).en_rond(icone)
 		var texte: String = r[1]
 		bouton.mouse_entered.connect(func() -> void: survol_commence.emit(texte, bouton.get_global_rect()))
@@ -55,6 +58,11 @@ func _init(ville: Ville) -> void:
 		bouton.pressed.connect(func() -> void: survol_fini.emit())
 		_boutons.append(bouton)
 		add_child(bouton)
+
+
+## Allume le bouton œil quand la vue des besoins est montrée.
+func marquer_la_vue(montree: bool) -> void:
+	_boutons[_boutons.size() - 1].marquer_choisi(montree)
 
 
 func brancher(commandes: CommandesDeCamera) -> void:

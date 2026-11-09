@@ -385,3 +385,32 @@ func test_jardins_devant_les_maisons_modestes_seulement() -> void:
 		assert_true(DecorDeLaVille.jardin_devant(c, Vector2i(x, 11)).is_empty(), "un palais occupe sa case")
 	assert_gt(avec_jardin, 3, "environ une maison modeste sur deux")
 	assert_lt(avec_jardin, 14)
+
+
+func test_vue_des_besoins_choisit_la_couleur_du_diagnostic() -> void:
+	var base := {"va_redescendre": false, "bloquee_par": "", "niveau_suivant": "maison", "prete_pour_monter": false}
+	assert_eq(VueDesBesoins.etat(base), VueDesBesoins.MANQUE)
+	var prete := base.duplicate()
+	prete["prete_pour_monter"] = true
+	assert_eq(VueDesBesoins.etat(prete), VueDesBesoins.MONTE)
+	var max := base.duplicate()
+	max["niveau_suivant"] = ""
+	assert_eq(VueDesBesoins.etat(max), VueDesBesoins.AU_PLUS_HAUT)
+	var bloquee := prete.duplicate()
+	bloquee["bloquee_par"] = "arene"
+	assert_eq(VueDesBesoins.etat(bloquee), VueDesBesoins.EN_DANGER, "la nuisance passe avant tout")
+	assert_eq(VueDesBesoins.couleur(VueDesBesoins.MANQUE), Affichage.ETAT_ATTENTION)
+
+
+func test_vue_des_besoins_lit_toutes_les_maisons() -> void:
+	var ville := ReglesVille.creer_ville()
+	ville.tresor = 100000
+	for x in range(10, 15):
+		ReglesVille.construire(ville, "route", x, 10)
+		ReglesVille.construire(ville, "parcelle", x, 11)
+	ReglesVille.construire(ville, "puits", 9, 10)
+	var maisons := 0
+	for c in ville.carte.cases:
+		if c.maison != null:
+			maisons += 1
+	assert_eq(VueDesBesoins.etats(ville).size(), maisons)

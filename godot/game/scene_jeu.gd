@@ -133,6 +133,9 @@ func _ready() -> void:
 
 	mini_carte = MiniCarte.new(ville)
 	interface.add_child(mini_carte)
+	mini_carte.vue_demandee.connect(func() -> void:
+		dessin.basculer_la_vue_des_besoins()
+		mini_carte.marquer_la_vue(dessin.vue_des_besoins))
 	objectifs = PanneauObjectifs.new()
 	objectifs.fermeture_demandee.connect(basculer_les_objectifs)
 	interface.add_child(objectifs)
@@ -1188,12 +1191,16 @@ func _ecrire_le_journal_du_mois() -> void:
 		journal.ajouter("%d habitation%s monte%s en rang." % [montees, "s" if montees > 1 else "", "nt" if montees > 1 else ""], Journal.GRAVITE_BON, date)
 
 
+const CHIFFRES_DE_RANG_PAR_MOIS: int = 4
+
+
 ## Nuit 3 : ce qui a changé ce mois-ci, en chiffres qui montent de la carte et sous les oboles.
 func _montrer_les_chiffres_du_mois() -> void:
-	var k := 0
-	for p in dessin.effets.cases_montees:
-		dessin.chiffres.ajouter("+ rang", Affichage.ETAT_BON, Affichage.centre_sol(p.x, p.y) + Vector2(0, -Affichage.TAILLE_CASE * 1.1), minf(k * 0.08, 0.8))
-		k += 1
+	# Quatre « + rang » au plus (le journal dit le nombre) : au-delà, un nuage de textes illisible.
+	var montees: Array[Vector2i] = dessin.effets.cases_montees
+	for k in mini(montees.size(), CHIFFRES_DE_RANG_PAR_MOIS):
+		var p: Vector2i = montees[k * montees.size() / mini(montees.size(), CHIFFRES_DE_RANG_PAR_MOIS)]
+		dessin.chiffres.ajouter("+ rang", Affichage.ETAT_BON, Affichage.centre_sol(p.x, p.y) + Vector2(0, -Affichage.TAILLE_CASE * 1.1), k * 0.15)
 	if not _dernier_rapport.is_empty() and _dernier_rapport["tribut"] > 0:
 		var centre := MiniCarte.centre_de_la_ville(ville, Vector2(dessin.largeur(), dessin.hauteur()))
 		dessin.chiffres.ajouter("Sacrifice −%d" % _dernier_rapport["tribut"], Affichage.ETAT_DANGER.lightened(0.2), centre + Vector2(0, -24))

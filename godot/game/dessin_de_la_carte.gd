@@ -101,6 +101,9 @@ var outil_apercu: String = ""
 ## Aperçu d'une pose en série : les cases qu'on peut poser, et celles qu'on ne peut pas.
 var serie_posable: Array[Vector2i] = []
 var serie_refusee: Array[Vector2i] = []
+## Nuit 3 : la vue des besoins (une pastille de couleur au-dessus de chaque maison).
+var vue_des_besoins := false
+var _etats_des_maisons: Dictionary = {}
 
 
 ## Des formes de couleur rassemblées pour être dessinées d'un seul coup (un maillage).
@@ -469,6 +472,8 @@ func rafraichir() -> void:
 	decor = DecorDeLaVille.calculer(_ville.carte)
 	_decor_eclaire = _decor_et_jardins()
 	fumees.rafraichir()
+	if vue_des_besoins:
+		_etats_des_maisons = VueDesBesoins.etats(_ville)
 	_recuire_si_besoin()
 	effets.synchroniser()
 	ames.rafraichir()
@@ -961,7 +966,32 @@ func _dessiner_l_ecume(calque: Node2D) -> void:
 				calque.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
+## Montre ou cache la vue des besoins.
+func basculer_la_vue_des_besoins() -> void:
+	vue_des_besoins = not vue_des_besoins
+	_etats_des_maisons = VueDesBesoins.etats(_ville) if vue_des_besoins else {}
+	_marques.queue_redraw()
+
+
+## Une pastille de couleur au-dessus de chaque maison (vue des besoins).
+func _dessiner_les_pastilles_des_besoins(calque: Node2D) -> void:
+	for p in _etats_des_maisons:
+		var c := ReglesCarte.lire_case(_ville.carte, p.x, p.y)
+		if c.maison == null:
+			continue
+		var rect := Affichage.rect_debout(p.x, p.y, Affichage.echelle_de_la_case(c))
+		var haut := Affichage.haut_visible_du_sprite(Affichage.variante(c.maison.niveau, p.x, p.y))
+		var centre := Vector2(rect.get_center().x, rect.position.y + rect.size.y * haut - 3.5)
+		var couleur := VueDesBesoins.couleur(_etats_des_maisons[p])
+		calque.draw_circle(centre + Vector2(0, 0.6), 3.2, Color(0, 0, 0, 0.5))
+		calque.draw_circle(centre, 3.0, Color("0b1012"))
+		calque.draw_circle(centre, 2.2, couleur)
+		calque.draw_circle(centre + Vector2(-0.7, -0.8), 0.8, Color(1, 1, 1, 0.45))
+
+
 func _dessiner_les_marques(calque: Node2D) -> void:
+	if vue_des_besoins:
+		_dessiner_les_pastilles_des_besoins(calque)
 	if case_choisie.x >= 0:
 		# La sélection pulse doucement.
 		var pouls := 0.65 + 0.35 * sin(Time.get_ticks_msec() / 1000.0 * 4.0)
