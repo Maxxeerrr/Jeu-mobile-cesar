@@ -25,6 +25,12 @@ const TAILLE_DU_TITRE: int = 44
 const COTE_EMBLEME: float = 54.0
 
 var _fond: Control
+## R4 : l'image d'accroche (Scenario), plein écran, qui s'approche très lentement ; une brume
+## et des lueurs passent devant. Sans image, la ville vit derrière comme avant.
+var _accroche: TextureRect
+var _brume: TextureRect
+var _lueurs: CPUParticles2D
+const IMAGE_D_ACCROCHE: String = "res://assets/interface/accroche.jpg"
 var _embleme: Control
 var _titre: Label
 var _sous_titre: Label
@@ -48,6 +54,23 @@ func _init() -> void:
 
 	# Le fond : un voile qui assombrit surtout la gauche (là où sont les boutons), et une lueur
 	# turquoise derrière le titre. La ville reste visible à droite.
+	if ResourceLoader.exists(IMAGE_D_ACCROCHE):
+		_accroche = TextureRect.new()
+		_accroche.texture = load(IMAGE_D_ACCROCHE)
+		_accroche.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_accroche.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		_accroche.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_accroche.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_accroche)
+		_brume = TextureRect.new()
+		_brume.texture = _texture_de_brume()
+		_brume.stretch_mode = TextureRect.STRETCH_TILE
+		_brume.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_brume.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_brume.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		add_child(_brume)
+		_lueurs = _creer_les_lueurs()
+		add_child(_lueurs)
 	_fond = Control.new()
 	_fond.mouse_filter = Control.MOUSE_FILTER_STOP
 	_fond.draw.connect(_dessiner_le_fond)
@@ -126,6 +149,14 @@ func placer(ecran: Vector2) -> void:
 	size = ecran
 	_fond.position = Vector2.ZERO
 	_fond.size = ecran
+	if _accroche != null:
+		_accroche.size = ecran * 1.06
+		_accroche.pivot_offset = ecran * 0.53
+		_accroche.position = -ecran * 0.03
+		_brume.position = Vector2(-ecran.x * 0.5, ecran.y * 0.35)
+		_brume.size = Vector2(ecran.x * 2.0, ecran.y * 0.7)
+		_lueurs.position = Vector2(ecran.x * 0.6, ecran.y * 0.8)
+		_lueurs.emission_rect_extents = Vector2(ecran.x * 0.45, ecran.y * 0.25)
 
 	var x := maxf(28.0, ecran.x * 0.085)
 	var y := maxf(20.0, ecran.y * 0.12)
@@ -168,6 +199,11 @@ func _process(delta: float) -> void:
 		return
 	_temps += delta
 	_embleme.queue_redraw()
+	if _accroche != null:
+		# L'image s'approche et s'éloigne très lentement (40 s pour un aller-retour).
+		var s := 1.0 + 0.025 * (0.5 - 0.5 * cos(_temps * TAU / 40.0))
+		_accroche.scale = Vector2(s, s)
+		_brume.position.x = -size.x * 0.5 + fposmod(_temps * 9.0, size.x * 0.5)
 	# Le titre respire doucement (sa lueur monte et descend).
 	var souffle := 0.45 + 0.15 * sin(_temps * 1.3)
 	_titre.add_theme_color_override("font_shadow_color", Color(Affichage.HUD_ACTIF, souffle))
@@ -180,6 +216,51 @@ func _dessiner_le_fond() -> void:
 	# Une bande d'or fine le long de la colonne, comme une reliure.
 	var x := maxf(28.0, ecran.x * 0.085) + LARGEUR_COLONNE + 30.0
 	_fond.draw_line(Vector2(x, ecran.y * 0.1), Vector2(x, ecran.y * 0.9), Color(Affichage.HUD_OR, 0.12), 1.0, true)
+
+
+## Une bande de brume douce, qui se répète en largeur (elle glisse devant l'image d'accroche).
+static func _texture_de_brume() -> NoiseTexture2D:
+	var bruit := FastNoiseLite.new()
+	bruit.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	bruit.frequency = 0.006
+	bruit.fractal_octaves = 3
+	var rampe := Gradient.new()
+	rampe.set_color(0, Color(0.6, 0.75, 0.8, 0.0))
+	rampe.set_color(1, Color(0.7, 0.85, 0.9, 0.22))
+	rampe.set_offset(0, 0.45)
+	var texture := NoiseTexture2D.new()
+	texture.noise = bruit
+	texture.color_ramp = rampe
+	texture.seamless = true
+	texture.width = 512
+	texture.height = 256
+	return texture
+
+
+## Des lueurs (des âmes) qui montent doucement devant l'image.
+func _creer_les_lueurs() -> CPUParticles2D:
+	var e := CPUParticles2D.new()
+	e.amount = 40
+	e.lifetime = 8.0
+	e.preprocess = 8.0
+	e.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	e.direction = Vector2(0, -1)
+	e.spread = 40.0
+	e.gravity = Vector2(0, -3.0)
+	e.initial_velocity_min = 3.0
+	e.initial_velocity_max = 9.0
+	e.scale_amount_min = 0.15
+	e.scale_amount_max = 0.4
+	e.texture = Affichage.disque_flou(16)
+	e.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	e.material = Affichage.materiau_additif()
+	var rampe := Gradient.new()
+	rampe.set_color(0, Color(0.4, 1.0, 0.9, 0.0))
+	rampe.set_color(1, Color(0.4, 1.0, 0.9, 0.0))
+	rampe.add_point(0.3, Color(0.5, 1.0, 0.92, 0.8))
+	rampe.add_point(0.7, Color(0.9, 0.8, 0.5, 0.5))
+	e.color_ramp = rampe
+	return e
 
 
 static var _voile: GradientTexture2D
