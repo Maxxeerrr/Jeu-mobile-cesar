@@ -211,7 +211,7 @@ La barre du haut montre votre avancée, et passe en couleur d'alerte pendant les
 			DonneesScenario.MOIS_D_ALERTE_AVANT_LA_LIMITE],
 
 		"""LE TRIBUT ET LA DETTE
-À partir de l'an %d, le Roi Pâle prend chaque mois %d un tribut de %d oboles par âme. La barre du haut prévient %d mois avant.
+À partir de l'an %d, le Roi Sans-Tête prend chaque mois %d un tribut de %d oboles par âme. La barre du haut prévient %d mois avant.
 Chaque bâtiment coûte aussi un entretien tous les mois. Le trésor peut passer sous zéro, mais après %d mois d'affilée en dette, la partie est perdue.
 Pour tenir : mettez de côté avant le mois %d, et n'empilez pas les bâtiments chers sans âmes pour payer.""" % [
 			eco.PREMIER_AN_DU_TRIBUT, eco.MOIS_DU_TRIBUT, eco.TRIBUT_PAR_HABITANT, eco.MOIS_D_AVERTISSEMENT_DU_TRIBUT,

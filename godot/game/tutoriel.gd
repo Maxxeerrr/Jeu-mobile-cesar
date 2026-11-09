@@ -262,6 +262,6 @@ static func texte_de_l_etape(id: String) -> String:
 		"evoluer":
 			return "Cliquez une habitation (sans rien en main) : sa fiche dit ce qui lui manque pour monter. Avec chemin, oubli et offrandes, elle devient une « Tombe-maison » (%d âmes). Attendez qu'une habitation atteigne ce niveau, c'est votre première évolution." % DonneesMaisons.HABITANTS_PAR_NIVEAU["maison"]
 		"conseils":
-			return "Bravo ! Pour la suite : 1) gardez toujours de l'argent pour l'entretien, et pour le tribut du Roi Pâle (mois %d de l'an %d) ; 2) agrandissez par petits morceaux, habitations et services ensemble ; 3) un bâtiment à l'arrêt ? il manque des âmes ; 4) le bouton « ? » (en haut à droite) explique chaque crise ; passez la souris sur la date pour voir les détails. Objectif : %d âmes avant la fin de l'an %d." % [
+			return "Bravo ! Pour la suite : 1) gardez toujours de l'argent pour l'entretien, et pour le tribut du Roi Sans-Tête (mois %d de l'an %d) ; 2) agrandissez par petits morceaux, habitations et services ensemble ; 3) un bâtiment à l'arrêt ? il manque des âmes ; 4) le bouton « ? » (en haut à droite) explique chaque crise ; passez la souris sur la date pour voir les détails. Objectif : %d âmes avant la fin de l'an %d." % [
 				eco.MOIS_DU_TRIBUT, eco.PREMIER_AN_DU_TRIBUT, DonneesScenario.OBJECTIF_DE_POPULATION, DonneesScenario.AN_LIMITE]
 	return ""

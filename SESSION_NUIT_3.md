@@ -149,7 +149,7 @@ Organisation générale proposée (à affiner en R0 si tu trouves mieux, en le j
 - **Palette v2** : on garde l'os pâle, la pierre et le turquoise comme base gravure, mais on
   ajoute **au moins quatre autres familles de teintes** à rôle clair : lumière chaude **ambre**
   (lanternes, offrandes), **violet** (souvenir, religion), **vert maladif** (oubli), **rouge
-  sombre** (Roi Pâle, danger) … à toi de les choisir et de les justifier. Associe chaque
+  sombre** (Roi Sans-Tête, danger) … à toi de les choisir et de les justifier. Associe chaque
   **catégorie de bâtiment à une couleur** lisible d'un coup d'œil (lueur, socle ou détail).
 - **Socle coloré** : chaque case construite reçoit un socle / dalle de sa couleur de catégorie
   (la logique « zones » de SimCity), assez subtil pour ne pas écraser les sprites.

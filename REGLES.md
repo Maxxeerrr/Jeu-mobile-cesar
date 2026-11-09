@@ -176,7 +176,7 @@ Les routes et les parcelles ne coûtent rien.
 - Défaite : **6 mois d'affilée** avec un trésor négatif (déjà écrit en section 7).
   Le compteur repart à zéro dès que le trésor est positif ou nul.
 
-### 10.3 Tribut annuel au Roi Pâle
+### 10.3 Tribut annuel au Roi Sans-Tête
 - Échéance : **au mois 12** de chaque année, **à partir de l'an 2** (l'an 1 est
   exempté, le temps de s'installer).
 - Montant : **3 oboles par âme**, comptés au moment de l'échéance.

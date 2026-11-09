@@ -923,7 +923,7 @@ func _ecrire_les_finances() -> void:
 	morceaux.append(depenses)
 
 	var mois := ReglesDepenses.mois_avant_le_tribut(ville.date)
-	var tribut := "Tribut au Roi Pâle %s : %d" % ["ce mois-ci" if mois == 0 else "dans %d mois" % mois, ReglesDepenses.tribut_prevu(ville)] \
+	var tribut := "Tribut au Roi Sans-Tête %s : %d" % ["ce mois-ci" if mois == 0 else "dans %d mois" % mois, ReglesDepenses.tribut_prevu(ville)] \
 			if tribut_proche else "Tribut dans %d mois" % mois
 
 	# Les alertes passent en premier : la ligne est courte, la fin peut être coupée.
