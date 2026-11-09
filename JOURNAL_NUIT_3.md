@@ -4,7 +4,7 @@
 - Début / fin / durée : début **2026-11-09 22:25** (heure du PC) ; fin : … ; durée : …
 - Phases terminées : …   Bloquées : …
 - Grille de revue : départ **7 / 22** → arrivée … / 22 (tableau plus bas)
-- Crédits : images 1 / 120, crédits 2 / 400, solde estimé ≈ 1 388
+- Crédits : images 7 / 120, crédits 18 / 400, solde estimé ≈ 1 372
 - Skills / agents utilisés et pourquoi : …
 - Tests : … passent (départ : 517) ; perf médiane … (départ 4,9 ms) ; endurance … ; simulation 10 ans identique : …
 - Branches : pc-refonte (commits …), tags refonte-R1 à R4
@@ -37,6 +37,9 @@
 | Lot | Images | Crédits | Total images | Total crédits |
 |---|---|---|---|---|
 | R0 essai : planche de 6 icônes de catégories | 1 | 2 | 1 | 2 |
+| R1 : planches ressources + boutons | 2 | 4 | 3 | 6 |
+| R2 : 2 planches de décor (12 éléments, 11 gardés) | 2 | 4 | 5 | 10 |
+| R4 : 2 images d'accroche 1920×1088, qualité moyenne (4 crédits) | 2 | 8 | 7 | 18 |
 
 ## Grille de revue
 | # | Critère | Départ (R0) | Justification au départ |
@@ -193,6 +196,18 @@ grise sur un sol gris ». C'est d'abord l'interface, puis l'absence de couleur.
 - **Grille après R3** : 7 Retours **2** (pose : chiffre + son + rebond ; mois : journal, chiffres, sons ;
   imprévus : effets G2 + journal) · 8 Vie **2** (lampes qui vacillent, 2 brumes, fumées et encens, âmes et
   pèlerins, chauves-souris, lucioles, barque) → **19 / 22**.
+
+## Phase R4 — premier regard (23:36 → 23:38)
+- **Image d'accroche** (Scenario, 2 essais, 8 crédits) : la cité des morts sur son île flottante, le fleuve
+  d'Oubli qui tombe en cascade dans le vide, le passeur et sa lanterne, une porte d'os éclairée de deux
+  lanternes ambrées, aurore turquoise et violette ; le tiers gauche est un ciel vide, pour le menu. Choisie :
+  `accroche_1` ; l'autre (`accroche_2`, plus « jardin ») est gardée dans `assets_ia/proposes_v2/accroche/`.
+- Le menu principal la montre plein écran (elle s'approche très lentement, 40 s aller-retour), une bande de
+  brume glisse devant et des lueurs montent ; le voile sombre à gauche garde les boutons lisibles.
+- Premières 30 secondes : rideau qui s'efface, ville de départ sous l'étalonnage de nuit, premier bâtiment
+  qui surgit avec son « −coût », premières âmes qui descendent (G4).
+- Image avant / après : `docs/refonte/avant_apres_R4_titre.png`.
+- **Grille après R4** : 10 Premier regard **2** → **20 / 22**.
 
 ## Peaufinage
 | Défaut | Effet (a/b/c/d) | Capture | Commit | Utile ? |
