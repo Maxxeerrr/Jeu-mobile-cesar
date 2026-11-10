@@ -292,3 +292,6 @@ En plus : fumées redessinées 30 fois par seconde. 553 tests ; endurance 10 ans
 ## Dernier contrôle (04:29, état final)
 558 tests ; `--headless --quit` sans erreur ni avertissement ; simulation 10 ans identique ; sauvegarde OK ;
 endurance 10 ans sans erreur ; médiane 6,8 à 9,2 ms ; export Windows de debug refait (`builds/jeu.exe`).
+
+## Fin de la nuit (04:34)
+Dernier contrôle sur l'état livré : 558 tests, `--headless --quit` propre, simulation 10 ans identique, `builds/jeu.exe` refait. `pc-refonte` poussée, rien en attente. Les 20 minutes qui restent jusqu'au verrou (04:55) : aucune nouveauté (règle des 30 dernières minutes).
