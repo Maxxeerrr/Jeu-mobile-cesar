@@ -234,3 +234,12 @@ grise sur un sol gris ». C'est d'abord l'interface, puis l'absence de couleur.
 ## Peaufinage
 | Défaut | Effet (a/b/c/d) | Capture | Commit | Utile ? |
 |---|---|---|---|---|
+| impôt : texte loin de son icône ; vitesses hors de leur plaque | b | barre du haut à 200 % | « pastille d'impôt construite comme les autres » | oui |
+| bulle d'un bouton restée sur la fenêtre qu'il ouvre | a | journal 1280×720 | « la bulle d'un bouton disparaît… » | oui |
+| curseur identique quel que soit l'outil | b | — (test) | « la lueur du curseur dit l'outil » | oui |
+| contraste bâtiments / sol 0,22 | b | mesure | « sol encore un peu plus sombre… 0,30 » | oui |
+| 15 « + rang » d'un coup, illisibles | b | vue des besoins | « quatre « + rang » au plus » | oui |
+| écran de fin terne | c | victoire avant / après | « écran de fin plus marquant » | oui |
+| île vide au premier regard ; décor retourné décalé de son ombre | a | tutoriel, berges à 200 % | « décor sauvage… corrige le décor retourné » | oui |
+| médiane perf montée à 9,3 ms | b | `mesure_perf.gd` | « halo sur un seul anneau » | oui |
+| dômes gris des maisons riches ternes (reflet doré 22 %) | b | comparaison à 200 % | — | **annulé** : effet invisible |
