@@ -185,3 +185,15 @@ ternes après R2, quelques sprites-clés pourront recevoir des accents (plan B, 
 - **Tests d'affichage** liés aux anciens boutons (`_boutons_categorie`, `_boutons_batiment`) : on garde
   ces noms dans la nouvelle barre pour ne rien casser.
 - **Temps** : si R1 déborde, R3 puis R4 sont réduits, jamais R1.
+
+## 10. Ce qui a changé en route (fin de nuit, 2026-11-10)
+- **Panneau latéral** : 102 pt (12 %) au lieu des 112 prévus ; les lignes y sont « nom, puis valeur dessous ».
+- **Plateau** : cartes de 112 pt (miniature à gauche, nom sur deux lignes, prix en or qui rougit si le trésor ne
+  suffit pas) au lieu de miniatures au-dessus du nom : plus lisible à 1280×720.
+- **Vue d'information** : une seule, la vue des besoins des maisons (bouton œil), tirée du diagnostic de la
+  simulation ; aucune autre donnée n'existait sans toucher `sim/`.
+- **Couleur des sprites** : voie 1 confirmée (lumière, socles, reflet de 14 %) ; aucun sprite de bâtiment refait.
+- **Décor** : 17 éléments (3 planches) au lieu des 6 prévus ; jardins devant les maisons modestes et décor
+  sauvage clairsemé sur l'île, ajoutés pour le premier regard.
+- **Couleurs** : sol `35413f` (plus sombre que prévu, contraste 0,30) ; encens gris lilas pour ne pas se confondre
+  avec la flamme errante violette ; aperçu de pose aux couleurs d'état de la palette.
