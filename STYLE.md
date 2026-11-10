@@ -166,7 +166,7 @@ Aucune règle ne change (simulation 10 ans identique).
 - **Interface** : une seule matière (`game/theme_hud.gd`, `game/style_gravure.gd`) : ardoise bleu-vert en dégradé
   (`1a262b` → `0f171a`), grain fin, bord de métal patiné éclairé d'en haut (`6f6a58`), liseré turquoise (`2c6f6a`),
   coins en losange d'os (`c9bd98`). Texte os pâle `ece4cf`, discret `93a19b`, titres `a8ece1`, actif `3fcfc0`,
-  or `e6b85c` (oboles, boutons principaux), états bon `7fd48a` / attention `e8b04a` / danger `e0564a`.
+  or `e6b85c` (oboles, boutons principaux), états bon `7fd48a` / attention `e8b04a` / danger `eb6455`.
   Texte ≥ 10 pt (15 px à 1280×720). Bouton à cinq états + actif + principal (`game/bouton.gd`).
 - **HUD compact** (≤ 20 % de la hauteur, ≤ 12 % de côté) : emblème + pastilles en haut à gauche ; date, vitesses,
   Retour, objectifs, journal, aide, menu en haut à droite ; onglets à icônes + plateau en bas ; mini-carte en bas

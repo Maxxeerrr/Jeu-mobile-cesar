@@ -142,7 +142,8 @@ const HUD_CREUX := Color("0a1012")
 const HUD_TITRE_LUMINEUX := Color("e9f6ee")
 const ETAT_BON := Color("7fd48a")
 const ETAT_ATTENTION := Color("e8b04a")
-const ETAT_DANGER := Color("e0564a")
+## Contraste texte / fond 4,8 (lisible) ; avant e0564a (4,1).
+const ETAT_DANGER := Color("eb6455")
 ## Opacité des panneaux posés sur la ville (on devine la ville au travers, à peine).
 const HUD_OPACITE: float = 0.94
 
