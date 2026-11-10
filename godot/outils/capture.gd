@@ -34,7 +34,7 @@ func _initialize() -> void:
 		func() -> void: _cliquer_bouton(_scene.ecran_titre._bouton_nouvelle_partie),
 		func() -> void: _attendre_images(20),
 		func() -> void: _capturer("ecran_titre_confirmation"),
-		func() -> void: _cliquer_bouton(_scene.confirmation.contenu.get_child(1)),
+		func() -> void: _cliquer_bouton(_scene.confirmation.contenu.get_child(2)),
 		func() -> void: _attendre_images(20),
 		func() -> void: _cliquer_bouton(_scene.ecran_titre._bouton_credits),
 		func() -> void: _attendre_images(20),

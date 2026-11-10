@@ -22,6 +22,7 @@ static func pause(reprendre: Callable, options: Callable, comment_jouer: Callabl
 static func confirmation(question: String, detail: String, texte_oui: String, oui: Callable, texte_non: String, non: Callable) -> Fenetre:
 	var f := Fenetre.new(question, 250.0)
 	f.ajouter_un_texte(detail, Affichage.TEXTE_HUD, Affichage.HUD_TEXTE_DISCRET)
+	f.ajouter_un_espace(3.0)
 	f.ajouter_un_bouton(texte_non, non, true)
 	var danger := f.ajouter_un_bouton(texte_oui, oui)
 	danger.add_theme_color_override("font_color", Affichage.ETAT_DANGER.lightened(0.25))
@@ -40,6 +41,8 @@ static func credits(fermer: Callable) -> Fenetre:
 	f.ajouter_un_texte("Moteur : Godot Engine 4.7 (licence MIT)", Affichage.TEXTE_HUD_MIN, Affichage.HUD_TEXTE)
 	f.ajouter_un_texte("Tests : GUT (licence MIT)", Affichage.TEXTE_HUD_MIN, Affichage.HUD_TEXTE)
 	f.ajouter_un_texte("Images, icônes et bruitages : générés avec Scenario, choisis par Max", Affichage.TEXTE_HUD_MIN, Affichage.HUD_TEXTE)
+	f.ajouter_un_texte("Ambiance sonore : synthèse par le code", Affichage.TEXTE_HUD_MIN, Affichage.HUD_TEXTE)
+	f.ajouter_un_espace()
 	f.ajouter_un_bouton("Retour", fermer, true)
 	f.retour_demande.connect(fermer)
 	return f

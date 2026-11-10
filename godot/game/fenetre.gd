@@ -69,6 +69,14 @@ func ajouter_un_bouton(texte: String, au_clic: Callable, est_principal: bool = f
 	return bouton
 
 
+## Un peu d'air dans le contenu (avant les boutons, par exemple).
+func ajouter_un_espace(hauteur: float = 6.0) -> void:
+	var espace := Control.new()
+	espace.custom_minimum_size = Vector2(1, hauteur)
+	espace.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	contenu.add_child(espace)
+
+
 ## Ajoute un texte au contenu.
 func ajouter_un_texte(texte: String, taille: int = Affichage.TEXTE_HUD, couleur: Color = Affichage.HUD_TEXTE) -> Label:
 	var etiquette := ThemeHud.texte(taille, couleur)
