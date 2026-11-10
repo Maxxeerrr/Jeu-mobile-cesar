@@ -489,3 +489,19 @@ func test_le_compte_a_rebours_pulse_le_mois_du_sacrifice() -> void:
 	haut.mettre_a_jour(d)
 	assert_false(haut.is_processing(), "il se calme ensuite")
 	assert_eq(haut._texte_sacrifice.modulate, Color.WHITE)
+
+
+func test_le_menu_principal_se_parcourt_au_clavier() -> void:
+	var menu := EcranTitre.new()
+	add_child_autofree(menu)
+	menu.montrer(true, Vector2(853, 480), "An 1, mois 1 · 0 âme")
+	await wait_frames(2)
+	assert_eq(get_viewport().gui_get_focus_owner(), menu._bouton_continuer, "Continuer a le focus d'emblée")
+	for b in [menu._bouton_continuer, menu._bouton_nouvelle_partie, menu._bouton_options, menu._bouton_quitter]:
+		assert_eq((b as Bouton).focus_mode, Control.FOCUS_ALL, (b as Bouton).text)
+	var suivant := menu._bouton_continuer.find_valid_focus_neighbor(SIDE_BOTTOM)
+	assert_not_null(suivant, "la flèche du bas mène au bouton suivant")
+	var entree := InputEventKey.new()
+	entree.keycode = KEY_ENTER
+	entree.pressed = true
+	assert_true(entree.is_action_pressed("ui_accept"), "Entrée valide")
