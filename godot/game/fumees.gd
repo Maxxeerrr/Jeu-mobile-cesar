@@ -8,7 +8,8 @@ extends Node2D
 ## Par catégorie : couleur de la volute, nombre de volutes, durée d'une montée (secondes).
 const SORTES: Dictionary = {
 	"vivres": {"couleur": Color(0.7, 0.66, 0.6, 0.5), "nombre": 4, "duree": 4.2},
-	"culture": {"couleur": Color(0.68, 0.52, 1.0, 0.5), "nombre": 4, "duree": 3.6},
+	# Encens pâle, gris lilas, fin : la flamme errante (feu d'âme violet vif) doit rester seule à être violette.
+	"culture": {"couleur": Color(0.78, 0.74, 0.88, 0.3), "nombre": 3, "duree": 4.0},
 	"sante": {"couleur": Color(0.5, 0.95, 0.9, 0.34), "nombre": 3, "duree": 3.0},
 }
 ## Les bâtiments de santé qui fument (les bains ; pas les puits ni les fontaines).
