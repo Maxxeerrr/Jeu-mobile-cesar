@@ -15,7 +15,8 @@ signal survol_fini
 
 const LARGEUR: float = 122.0
 const HAUTEUR: float = 64.0
-const COTE_BOUTON: float = 19.0
+## Quatre boutons empilés sur la hauteur exacte du cadre (ils ne le dépassent plus).
+const COTE_BOUTON: float = 15.0
 const ECART: float = 3.0
 ## Définition de l'image de la carte (pixels), refaite seulement quand la ville change.
 const RESOLUTION := Vector2i(176, 92)
@@ -40,6 +41,8 @@ func _init(ville: Ville) -> void:
 	_cadre = Panel.new()
 	_cadre.add_theme_stylebox_override("panel", ThemeHud.panneau(true))
 	_cadre.mouse_filter = Control.MOUSE_FILTER_STOP
+	# Lissée : sans cela, les bords du losange de la carte font des escaliers.
+	_cadre.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_cadre.gui_input.connect(_au_clic)
 	_cadre.draw.connect(_dessiner_la_carte)
 	add_child(_cadre)
@@ -76,10 +79,11 @@ func placer(ecran: Vector2) -> void:
 	_cadre.position = Vector2(ECART, ecran.y - HAUTEUR - ECART)
 	_cadre.size = Vector2(LARGEUR, HAUTEUR)
 	var x := ECART + LARGEUR + ECART
-	var y := ecran.y - ECART - (COTE_BOUTON + ECART) * _boutons.size() + ECART
+	var y := ecran.y - HAUTEUR - ECART
+	var pas := (HAUTEUR - COTE_BOUTON) / maxf(1.0, _boutons.size() - 1.0)
 	for b in _boutons:
 		b.deplacer(x, y, COTE_BOUTON, COTE_BOUTON)
-		y += COTE_BOUTON + ECART
+		y += pas
 	_cadre.queue_redraw()
 
 

@@ -243,3 +243,5 @@ grise sur un sol gris ». C'est d'abord l'interface, puis l'absence de couleur.
 | île vide au premier regard ; décor retourné décalé de son ombre | a | tutoriel, berges à 200 % | « décor sauvage… corrige le décor retourné » | oui |
 | médiane perf montée à 9,3 ms | b | `mesure_perf.gd` | « halo sur un seul anneau » | oui |
 | dômes gris des maisons riches ternes (reflet doré 22 %) | b | comparaison à 200 % | — | **annulé** : effet invisible |
+
+- Tentation de conclure à T+5 h 04 : refusée, je fais : ronde n° 1 (interface à 400 %).

@@ -72,7 +72,7 @@ func mettre_a_jour(d: Dictionary) -> void:
 		var etat := Affichage.ETAT_BON if ames >= objectif else (Affichage.ETAT_DANGER if d.get("objectif_en_alerte", false) else Affichage.ETAT_ATTENTION)
 		_ligne("Âmes %d/%d" % [ames, objectif], etat)
 		var barre := Jauge.new()
-		barre.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - 9.0, 5.0)
+		barre.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - 13.0, 5.0)
 		barre.rapport = clampf(float(ames) / float(maxi(objectif, 1)), 0.0, 1.0)
 		var marge := MarginContainer.new()
 		marge.add_theme_constant_override("margin_left", 10)
@@ -110,7 +110,7 @@ func mettre_a_jour(d: Dictionary) -> void:
 		nom.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0, 0)
 		_boite.add_child(nom)
 		var jauge := Jauge.new()
-		jauge.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - 9.0, 5.0)
+		jauge.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - 13.0, 5.0)
 		jauge.rapport = rapport
 		jauge.seuil = float(m["seuil"]) / float(m["maximum"]) if m["seuil"] >= 0 else -1.0
 		var marge := MarginContainer.new()
