@@ -57,6 +57,7 @@ var _echelles_cuites: PackedFloat32Array = PackedFloat32Array()
 var _batiments: Node2D
 ## Nuit 3 : les lampes des bâtiments et du décor (lumière additive, qui vacille).
 var _lampes: Node2D
+var _attente_des_lampes: float = 0.0
 ## Nuit 3 : le décor posé autour des bâtiments (voir DecorDeLaVille).
 var decor: Dictionary = {}
 ## Le décor et les jardins devant les maisons (pour leurs lumières).
@@ -498,8 +499,12 @@ func rafraichir_les_marques() -> void:
 
 
 func _process(_delta: float) -> void:
-	# Les lampes vacillent, chacune à son rythme : on les redessine à chaque image (un seul lot).
-	_lampes.queue_redraw()
+	# Les lampes vacillent, chacune à son rythme : 20 fois par seconde suffit à l'œil (carte pleine :
+	# près de mille lampes, les redessiner à chaque image coûtait ~2 ms).
+	_attente_des_lampes -= _delta
+	if _attente_des_lampes <= 0.0:
+		_attente_des_lampes = 0.05
+		_lampes.queue_redraw()
 	# Les bâtiments en feu vacillent et ceux qui montent de niveau rebondissent :
 	# il faut alors les redessiner à chaque image.
 	if effets.a_des_batiments_animes():

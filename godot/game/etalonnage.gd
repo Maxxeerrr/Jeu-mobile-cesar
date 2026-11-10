@@ -25,16 +25,16 @@ uniform float force = 1.0;
 
 void fragment() {
 	vec3 c = texture(ecran, SCREEN_UV).rgb;
-	// Le halo : on regarde autour (deux anneaux de 8 points) ce qui est très clair.
-	vec2 pas = SCREEN_PIXEL_SIZE * 7.0;
+	// Le halo : on regarde autour (un anneau de 8 points, alterné près / loin) ce qui est très clair.
+	// Un seul anneau : l'étalonnage coûtait jusqu'à 2,5 ms par image avec deux.
+	vec2 pas = SCREEN_PIXEL_SIZE * 9.0;
 	vec3 autour = vec3(0.0);
 	for (int i = 0; i < 8; i++) {
 		float a = float(i) * 0.7853982;
-		vec2 d = vec2(cos(a), sin(a));
+		vec2 d = vec2(cos(a), sin(a)) * (i % 2 == 0 ? 1.0 : 2.2);
 		autour += texture(ecran, SCREEN_UV + d * pas).rgb;
-		autour += texture(ecran, SCREEN_UV + d * pas * 2.6).rgb;
 	}
-	autour /= 16.0;
+	autour /= 8.0;
 	vec3 clair = max(autour - vec3(0.55), vec3(0.0)) * 1.8;
 
 	float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
