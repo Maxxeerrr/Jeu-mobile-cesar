@@ -93,9 +93,16 @@ class Embleme:
 		draw_circle(c, r - 2.2, Affichage.HUD_ENCRE)
 		draw_arc(c, r - 2.6, 0, TAU, 40, Color(Affichage.HUD_OR, 0.55), 0.6, true)
 		draw_arc(c, r - 0.6, PI * 1.1, PI * 1.9, 16, Color(Affichage.HUD_OS, 0.6), 0.8, true)
+		# Une lueur d'or qui respire derrière le roi, puis le roi qui remplit le médaillon.
+		var souffle := 0.22 + 0.08 * sin(Time.get_ticks_msec() / 1000.0 * 1.3)
+		var halo := r * 1.5
+		draw_texture_rect(Affichage.disque_flou(32), Rect2(c - Vector2(halo, halo), Vector2(halo, halo) * 2.0), false, Color(Affichage.HUD_OR, souffle))
 		if _icone != null:
-			var cote := r * 1.35
-			draw_texture_rect(_icone, Rect2(c - Vector2(cote, cote) / 2.0, Vector2(cote, cote)), false)
+			var cote := r * 1.72
+			draw_texture_rect(_icone, Rect2(c - Vector2(cote, cote) / 2.0 + Vector2(0, 0.3), Vector2(cote, cote)), false)
+
+	func _process(_delta: float) -> void:
+		queue_redraw()
 
 
 var _embleme: Embleme
