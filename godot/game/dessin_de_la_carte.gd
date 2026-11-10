@@ -104,6 +104,9 @@ var serie_posable: Array[Vector2i] = []
 var serie_refusee: Array[Vector2i] = []
 ## Nuit 3 : la vue des besoins (une pastille de couleur au-dessus de chaque maison).
 var vue_des_besoins := false
+## Nuit 3 : les services tout juste posés montrent leur zone une seconde ({ case: (id, naissance) }).
+var _zones_recentes: Dictionary = {}
+const DUREE_DE_LA_ZONE_RECENTE: float = 1.4
 var _etats_des_maisons: Dictionary = {}
 
 
@@ -525,7 +528,7 @@ func _process(_delta: float) -> void:
 	if effets.a_des_traces() or not _cases_a_montrer.is_empty():
 		_traces.queue_redraw()
 	# La sélection pulse : on redessine les marques tant qu'il y en a une.
-	if case_choisie.x >= 0:
+	if case_choisie.x >= 0 or not _zones_recentes.is_empty():
 		_marques.queue_redraw()
 	# L'écume et les ronds dans l'eau des crues bougent sans cesse.
 	if _il_y_a_une_crue:
@@ -997,7 +1000,28 @@ func _dessiner_les_pastilles_des_besoins(calque: Node2D) -> void:
 		calque.draw_circle(centre + Vector2(-0.7, -0.8), 0.8, Color(1, 1, 1, 0.45))
 
 
+## Un service vient d'être posé : sa zone s'allume puis s'efface (la ville « répond »).
+func montrer_la_zone_posee(p: Vector2i, id: String) -> void:
+	if DonneesBatiments.BATIMENTS.has(id) and DonneesBatiments.BATIMENTS[id]["rayon"] != null:
+		_zones_recentes[p] = [id, Time.get_ticks_msec() / 1000.0]
+		_marques.queue_redraw()
+
+
+func _dessiner_les_zones_recentes(calque: Node2D) -> void:
+	var maintenant := Time.get_ticks_msec() / 1000.0
+	for p in _zones_recentes.keys():
+		var age := maintenant - float(_zones_recentes[p][1])
+		if age > DUREE_DE_LA_ZONE_RECENTE:
+			_zones_recentes.erase(p)
+			continue
+		# Monte vite, puis s'efface doucement.
+		var force := minf(age / 0.15, 1.0) * (1.0 - age / DUREE_DE_LA_ZONE_RECENTE)
+		_dessiner_la_zone(calque, p, String(_zones_recentes[p][0]), force * 1.6)
+
+
 func _dessiner_les_marques(calque: Node2D) -> void:
+	if not _zones_recentes.is_empty():
+		_dessiner_les_zones_recentes(calque)
 	if vue_des_besoins:
 		_dessiner_les_pastilles_des_besoins(calque)
 	if case_choisie.x >= 0:

@@ -723,6 +723,7 @@ func valider() -> void:
 	if resultat.ok:
 		sons.jouer("demolition" if outil == BarreDeConstruction.DEMOLIR else "pose")
 		if outil != BarreDeConstruction.DEMOLIR:
+			dessin.montrer_la_zone_posee(cible, outil)
 			dessin.chiffres.ajouter("−%d" % ReglesVille.cout_de(outil), Affichage.HUD_OR,
 					Affichage.centre_sol(cible.x, cible.y) + Vector2(0, -Affichage.TAILLE_CASE * 0.9), 0.25)
 		abandonner_l_apercu()

@@ -454,3 +454,14 @@ func test_la_mini_carte_colore_chaque_case_a_sa_place() -> void:
 	var p := Affichage.centre_sol(16, 16) / monde * Vector2(MiniCarte.RESOLUTION)
 	assert_eq(carte._image.get_pixel(int(p.x), int(p.y)), Affichage.COULEUR_DE_CATEGORIE["culture"])
 	assert_eq(carte._image.get_pixel(0, 0).a, 0.0, "le coin est hors de la carte")
+
+
+func test_la_zone_d_un_service_pose_s_allume_puis_s_efface() -> void:
+	var ville := ReglesVille.creer_ville()
+	var dessin := DessinDeLaCarte.new(ville)
+	add_child_autofree(dessin)
+	dessin.montrer_la_zone_posee(Vector2i(10, 10), "puits")
+	dessin.montrer_la_zone_posee(Vector2i(12, 10), "route")
+	assert_eq(dessin._zones_recentes.size(), 1, "seul un service (avec un rayon) a une zone")
+	await wait_seconds(DessinDeLaCarte.DUREE_DE_LA_ZONE_RECENTE + 0.3)
+	assert_eq(dessin._zones_recentes.size(), 0, "effacée après sa durée")
