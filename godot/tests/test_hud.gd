@@ -345,6 +345,8 @@ func test_un_vol_de_chauves_souris_passe_puis_s_en_va() -> void:
 	assert_false(v.en_vol())
 	v.lancer_maintenant()
 	assert_true(v.en_vol())
+	await wait_seconds(ChauvesSouris.DUREE + 0.3)
+	assert_false(v.en_vol(), "le vol a traversé et s'en est allé")
 
 
 func test_les_noms_des_menaces_tiennent_sur_une_ligne() -> void:
