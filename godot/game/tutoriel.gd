@@ -257,7 +257,7 @@ static func texte_de_l_etape(id: String) -> String:
 		"ble":
 			return "Menu « Vivres » : posez un Jardin d'asphodèles et un Entrepôt d'offrandes (sans entrepôt, la récolte est perdue). Gardez-les à 3 cases au moins des habitations (trop près, elles ne montent pas au-dessus de « Tombe-maison »), mais pas trop loin pour que les gardiens les protègent. Bord du fleuve : le jardin produit %d offrandes au lieu de %d." % [DonneesImprevus.PRODUCTION_DUNE_FERME_AU_BORD_DE_L_EAU, eco.PRODUCTION_DUNE_FERME]
 		"patience":
-			return "Le jardin et l'entrepôt demandent %d travailleurs : il faut %d âmes, soit au moins %d abris de brume. Le temps tourne en ×2 : surveillez « Travailleurs » dans la barre du haut. Quand ils fonctionnent (plus grisés), l'étape se valide toute seule." % [travailleurs_du_ble, habitants_du_ble, maisons_du_ble]
+			return "Le jardin et l'entrepôt demandent %d travailleurs : il faut %d âmes, soit au moins %d abris de brume. Le temps tourne en ×2 : survolez vos âmes, en haut à gauche, pour voir les travailleurs. Quand ils fonctionnent (plus grisés), l'étape se valide toute seule." % [travailleurs_du_ble, habitants_du_ble, maisons_du_ble]
 		"marche":
 			return "Menu « Vivres » → Marché des oboles : il apporte les offrandes aux habitations à %d cases ou moins. Posez-le à 2 cases au moins des habitations (collé, il les bloque au niveau « Caveau »). Il demande %d travailleurs." % [b["marche"]["rayon"], b["marche"]["travailleurs"]]
 		"vigiles":
@@ -265,6 +265,6 @@ static func texte_de_l_etape(id: String) -> String:
 		"evoluer":
 			return "Cliquez une habitation (sans rien en main) : sa fiche dit ce qui lui manque pour monter. Avec chemin, oubli et offrandes, elle devient une « Tombe-maison » (%d âmes). Attendez qu'une habitation atteigne ce niveau, c'est votre première évolution." % DonneesMaisons.HABITANTS_PAR_NIVEAU["maison"]
 		"conseils":
-			return "Bravo ! Pour la suite : 1) gardez toujours de l'argent pour l'entretien, et pour le sacrifice au Roi Sans-Tête (mois %d de l'an %d) ; 2) agrandissez par petits morceaux, habitations et services ensemble ; 3) un bâtiment à l'arrêt ? il manque des âmes ; 4) le bouton « ? » (en haut à droite) explique chaque crise ; passez la souris sur la date pour voir les détails. Objectif : %d âmes avant la fin de l'an %d." % [
+			return "Bravo ! Pour la suite : 1) gardez toujours de l'argent pour l'entretien, et pour le sacrifice au Roi Sans-Tête (mois %d de l'an %d) ; 2) agrandissez par petits morceaux, habitations et services ensemble ; 3) un bâtiment à l'arrêt ? il manque des âmes ; 4) le bouton du livre (en haut à droite) explique chaque crise ; le panneau des objectifs, à droite, montre les menaces. Objectif : %d âmes avant la fin de l'an %d." % [
 				eco.MOIS_DU_TRIBUT, eco.PREMIER_AN_DU_TRIBUT, DonneesScenario.OBJECTIF_DE_POPULATION, DonneesScenario.AN_LIMITE]
 	return ""

@@ -206,7 +206,7 @@ Pour l'éviter : gardez un trésor positif, et reconstruisez les vieux bâtiment
 		"""LES TRAVAILLEURS
 La moitié des âmes travaille (%d %%). Chaque bâtiment a besoin d'un nombre fixe de travailleurs (la fiche d'info le dit) ; sans eux, il est À L'ARRÊT et grisé : le jardin ne produit plus, le service ne sert plus personne, les gardiens n'éteignent plus rien. L'entretien reste dû.
 Les travailleurs vont d'abord aux vivres (jardins, entrepôts, marchés), puis à l'oubli, aux gardiens, à la purification, et enfin à la culture. Ils sont répartis au début de chaque mois.
-Pour en avoir plus : faites grandir la ville avant de construire de grands bâtiments (fosse des spectres, tribunal des âmes…). La barre du haut affiche « Travailleurs utilisés / disponibles ».""" % [roundi(eco.PART_DES_HABITANTS_QUI_TRAVAILLENT * 100.0)],
+Pour en avoir plus : faites grandir la ville avant de construire de grands bâtiments (fosse des spectres, tribunal des âmes…). Le panneau des objectifs (à droite) affiche « Travailleurs utilisés / disponibles ».""" % [roundi(eco.PART_DES_HABITANTS_QUI_TRAVAILLENT * 100.0)],
 
 		"""LES NUISANCES
 Un jardin ou un entrepôt à %d cases ou moins d'une habitation l'empêche de dépasser le niveau « %s ». Un marché collé à une habitation (%d case) l'empêche de dépasser « %s ».
@@ -218,21 +218,24 @@ Pour des caveaux et des palais : gardez les jardins et les entrepôts à l'écar
 		"""L'OBJECTIF ET LA FIN DE PARTIE
 Victoire : atteindre %d âmes, à la fin de n'importe quel mois, avant la fin de l'an %d. Vous pouvez alors « Continuer à jouer » (partie libre, sans objectif ni limite de temps) ou recommencer.
 Défaite : le trésor reste négatif %d mois d'affilée, ou l'an %d se termine sans l'objectif, ou la ville se vide (moins de %d âmes pendant %d mois après avoir dépassé %d).
-La barre du haut montre votre avancée, et passe en couleur d'alerte pendant les %d derniers mois.""" % [
+Le panneau des objectifs (à droite) montre votre avancée ; sa pastille passe au rouge pendant les %d derniers mois.""" % [
 			DonneesScenario.OBJECTIF_DE_POPULATION, DonneesScenario.AN_LIMITE, eco.MOIS_DE_DETTE_AVANT_DEFAITE,
 			DonneesScenario.AN_LIMITE, DonneesScenario.SEUIL_DE_VILLE_VIDE,
 			DonneesScenario.MOIS_DE_VILLE_VIDE_AVANT_DEFAITE, DonneesScenario.SEUIL_DE_VILLE_PEUPLEE,
 			DonneesScenario.MOIS_D_ALERTE_AVANT_LA_LIMITE],
 
 		"""LE SACRIFICE ET LA DETTE
-À partir de l'an %d, le Roi Sans-Tête prend chaque mois %d un sacrifice de %d oboles par âme. La barre du haut prévient %d mois avant.
+À partir de l'an %d, le Roi Sans-Tête prend chaque mois %d un sacrifice de %d oboles par âme. En haut à droite, sous la date, le compte à rebours passe en ambre %d mois avant.
 Chaque bâtiment coûte aussi un entretien tous les mois. Le trésor peut passer sous zéro, mais après %d mois d'affilée en dette, la partie est perdue.
 Pour tenir : mettez de côté avant le mois %d, et n'empilez pas les bâtiments chers sans âmes pour payer.""" % [
 			eco.PREMIER_AN_DU_TRIBUT, eco.MOIS_DU_TRIBUT, eco.TRIBUT_PAR_HABITANT, eco.MOIS_D_AVERTISSEMENT_DU_TRIBUT,
 			eco.MOIS_DE_DETTE_AVANT_DEFAITE, eco.MOIS_DU_TRIBUT],
 
-		"LES BARRES
-En haut : la date, vos oboles, vos âmes, vos offrandes, le sacrifice et les imprévus du mois. Passez la souris sur la date (ou cliquez-la) pour voir les détails : objectif, mécontentement, travailleurs, entretien ; ils s'affichent tout seuls quand il y a une alerte. Les boutons règlent l'impôt, la vitesse du temps, « Retour » (défaire) et « ? » (cette aide).
+		"L'ÉCRAN
+En haut à gauche : vos oboles, vos âmes et vos offrandes, avec ce qu'elles ont gagné ou perdu le mois dernier ; passez la souris dessus pour les détails. Le bouton de la balance change l'impôt.
+En haut à droite : la date et le compte à rebours du sacrifice, la vitesse du temps, « Retour » (défaire), puis les objectifs, le journal, cette aide et le menu.
+À droite : les objectifs et les menaces (mécontentement, disette, dette). En bas à droite : les derniers événements, qui s'effacent ; le bouton du journal les garde tous.
+En bas à gauche : la carte entière en petit (un clic y déplace la vue) ; l'œil montre les besoins des maisons (vert : elle va monter, ambre : il lui manque quelque chose, rouge : elle va redescendre).
 En bas : les catégories de bâtiments ; cliquez-en une pour voir ses bâtiments (nom et prix). Passez la souris sur un bâtiment pour lire ce qu'il apporte.",
 
 		"CONSTRUIRE
@@ -245,12 +248,12 @@ Clic gauche : choisir, poser, ouvrir une fiche. Clic droit : annuler (tracé, b�
 Déplacer la carte : glisser avec le clic droit ou le clic molette, ou les flèches, ou Z Q S D (W A S D sur un clavier anglais).
 Zoomer : la molette (autour de la souris), ou + et -.
 Espace : pause. 1 : vitesse ×1. 2 : vitesse ×2.
-Ctrl+Z : « Retour ». Échap : annuler, ou fermer cette aide. F11 : plein écran.",
+Ctrl+Z : « Retour ». Échap : annuler ; s'il n'y a rien à annuler, ouvrir le menu. F11 : plein écran.",
 
 		"LA SAUVEGARDE
 Votre partie est sauvegardée toute seule, après chaque action et chaque mois, et reprise au prochain lancement. Le bouton « Nouvelle partie » (en haut de cette fiche, à cliquer deux fois) efface tout et recommence à zéro. « Revoir le tutoriel » relance les conseils du début.
 
-Le bouton « Son » (en haut de cette fiche) coupe ou remet les bruitages.
+Le bouton « Son » (en haut de cette fiche) coupe ou remet le son ; les volumes se règlent dans Menu > Options.
 
 Le jeu est en pause pendant que vous lisez.",
 	]
