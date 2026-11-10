@@ -24,6 +24,8 @@ var _accroche: TextureRect
 var _embleme: TextureRect
 var _gagne := false
 var _temps := 0.0
+## Des lueurs qui montent derrière la boîte : or pour la victoire, braises pour la défaite.
+var _lueurs: CPUParticles2D
 
 
 func _init() -> void:
@@ -44,6 +46,21 @@ func _init() -> void:
 	_fond.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_fond)
 
+	_lueurs = CPUParticles2D.new()
+	_lueurs.amount = 50
+	_lueurs.lifetime = 6.0
+	_lueurs.preprocess = 6.0
+	_lueurs.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	_lueurs.direction = Vector2(0, -1)
+	_lueurs.spread = 30.0
+	_lueurs.gravity = Vector2(0, -4.0)
+	_lueurs.initial_velocity_min = 6.0
+	_lueurs.initial_velocity_max = 16.0
+	_lueurs.scale_amount_min = 0.15
+	_lueurs.scale_amount_max = 0.45
+	_lueurs.texture = Affichage.disque_flou(16)
+	_lueurs.material = Affichage.materiau_additif()
+	add_child(_lueurs)
 	_boite = Panel.new()
 	_boite.add_theme_stylebox_override("panel", ThemeHud.panneau(true))
 	add_child(_boite)
@@ -83,6 +100,8 @@ func placer(ecran: Vector2) -> void:
 	if _accroche != null:
 		_accroche.position = Vector2.ZERO
 		_accroche.size = ecran
+	_lueurs.position = Vector2(ecran.x / 2.0, ecran.y * 0.95)
+	_lueurs.emission_rect_extents = Vector2(ecran.x * 0.45, ecran.y * 0.08)
 
 	var hauteur := 300.0
 	_boite.size = Vector2(LARGEUR_BOITE, hauteur)
@@ -113,6 +132,13 @@ func montrer(ville: Ville, ecran: Vector2) -> void:
 	var gagne := ville.fin == DonneesScenario.FIN_VICTOIRE
 
 	_gagne = gagne
+	var teinte := Affichage.HUD_OR if gagne else Affichage.ETAT_DANGER
+	var rampe := Gradient.new()
+	rampe.set_color(0, Color(teinte, 0.0))
+	rampe.set_color(1, Color(teinte, 0.0))
+	rampe.add_point(0.25, Color(teinte.lightened(0.2), 0.9))
+	rampe.add_point(0.7, Color(teinte, 0.5))
+	_lueurs.color_ramp = rampe
 	_titre.text = "Victoire" if gagne else "Défaite"
 	_titre.add_theme_color_override("font_color", Affichage.HUD_OR.lightened(0.15) if gagne else Affichage.ETAT_DANGER.lightened(0.2))
 	_titre.add_theme_color_override("font_shadow_color", Color(Affichage.HUD_OR if gagne else Affichage.ETAT_DANGER, 0.5))
