@@ -1,14 +1,36 @@
 # Journal de la nuit 3 — refonte visuelle
 
-## Synthèse (à remplir à la fin)
-- Début / fin / durée : début **2026-11-09 22:25** (heure du PC) ; fin : … ; durée : …
-- Phases terminées : …   Bloquées : …
-- Grille de revue : départ **7 / 22** → arrivée … / 22 (tableau plus bas)
-- Crédits : images 7 / 120, crédits 18 / 400, solde estimé ≈ 1 372
-- Skills / agents utilisés et pourquoi : …
-- Tests : … passent (départ : 517) ; perf médiane … (départ 4,9 ms) ; endurance … ; simulation 10 ans identique : …
-- Branches : pc-refonte (commits …), tags refonte-R1 à R4
-- Ce qui reste moche à mon avis (honnête) : …
+## Synthèse
+- **Début / fin / durée** : début 2026-11-09 22:25 ; fin : voir la dernière entrée ; **coupure de 3 h 15** (23:05 →
+  03:21 réel, de 00:05 à 03:21) : la limite d'usage de Claude a été atteinte, la session a repris après sa remise à zéro.
+  Temps de travail effectif ≈ 3 h 40 avant la fin du verrou.
+- **Phases terminées** : R0, R1 (porte HUD franchie), R2, R3, R4, R5 (en partie), Fin. Bloquées : aucune.
+- **Grille de revue : départ 7 / 22 → arrivée 21 / 22**
+
+| # | Critère | Départ | Arrivée | Pourquoi |
+|---|---|---|---|---|
+| 1 | Lisible en 1 s | 1 | 2 | maisons or, oubli turquoise, souvenir violet, vivres ambre, gardiens braise ; vue des besoins |
+| 2 | Contraste bâtiment / sol | 0 | 2 | écart mesuré 0,09 → 0,30 (`outils/mesurer_contraste.py`, même vue) |
+| 3 | Couleur | 0 | 2 | 6 familles à rôle + 4 saisons d'étalonnage |
+| 4 | Air | 0 | 1 | décor autour des bâtiments, jardins, île sauvage ; le cœur d'une ville dense reste un bloc (c'est le plan du joueur) |
+| 5 | HUD cohérent | 1 | 2 | une matière, icônes d'une même main (`docs/refonte/kit_d_interface.png`) |
+| 6 | HUD lisible 1280×720 | 1 | 2 | texte ≥ 15 px, test de chevauchement, 5 résolutions regardées |
+| 7 | Retours | 1 | 2 | chiffres flottants, journal, curseur selon l'outil, sons |
+| 8 | Vie | 1 | 2 | lampes qui vacillent, 2 brumes, fumées, pèlerins, chauves-souris, lucioles, barque |
+| 9 | Performance | 2 | 2 | médiane 4,9 → 6,9 ms (≤ 10), endurance 10 ans sans erreur |
+| 10 | Premier regard | 0 | 2 | menu principal plein écran à image d'accroche |
+| 11 | Surprise | 0 | 2 | `docs/refonte/avant_apres_R2_ville.png`, `avant_apres_R4_titre.png` |
+
+- **Crédits Scenario** : 7 images, 18 crédits (plafond 120 / 400) ; solde estimé ≈ 1 372.
+- **Skills / agents utilisés** : `godot-ui-theming` (StyleBox maison, états, focus), cadre de `superpowers:brainstorming`
+  pour comparer 3 mises en page (DESIGN_REFONTE §6), un agent de relecture en lecture seule sur tout le diff (phase Fin).
+- **Tests** : 550 passent (départ 517) ; simulation 10 ans **identique** ; `verifier_sauvegarde.gd` OK ; endurance
+  10 ans sans erreur de script ; export Windows de debug fabriqué et lancé (300 images, sans erreur).
+- **Branches** : `pc-refonte` poussée ; étiquettes locales `refonte-R1` à `refonte-R4`.
+- **Ce qui reste moche à mon avis (honnête)** : le cœur d'une grande ville reste un mur de bâtiments (une règle :
+  1 case = 1 bâtiment, on ne peut pas aérer sans changer le plan) ; les maisons riches (dômes gris) sont plus ternes
+  que les autres ; la police est celle de Godot (pas de police de caractère gravée, faute de réseau) ; l'emblème du
+  Roi Sans-Tête est petit dans la barre du haut.
 
 ## Décisions prises sans Max (à relire)
 - **Message de lancement reçu en image** : le verrou (`.claude/hooks/nuit.py`) n'avait pas noté le départ (le
