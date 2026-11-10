@@ -79,10 +79,5 @@ func appliquer(mois: float) -> void:
 	_materiau.set_shader_parameter("nuit", e["nuit"])
 
 
-## 0 : rien (écran d'origine) ; 1 : étalonnage complet (pour comparer avant / après).
-func regler_la_force(force: float) -> void:
-	_materiau.set_shader_parameter("force", force)
-
-
 func materiau() -> ShaderMaterial:
 	return _materiau

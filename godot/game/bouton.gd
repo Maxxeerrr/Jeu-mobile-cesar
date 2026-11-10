@@ -3,9 +3,9 @@ extends Button
 ## Le seul bouton de l'interface (nuit 3 : refait dans la matière de `ThemeHud`).
 ##
 ## Cinq états : normal, survol, appuyé, désactivé, focus du clavier ; plus « actif » (le choix
-## en cours, en turquoise). Il peut porter une miniature au-dessus du texte (menu de
-## construction), une icône à gauche, ou n'être qu'un médaillon rond avec une icône ou un
-## pictogramme dessiné par le code (pause, lecture, retour…).
+## en cours, en turquoise). Il peut porter une icône à gauche du texte, ou n'être qu'un
+## médaillon rond avec une icône ou un pictogramme dessiné par le code (pause, lecture,
+## retour…). Les cartes du plateau posent leur miniature elles-mêmes (BarreDeConstruction).
 ##
 ## Il agit au relâchement et non à l'appui : on peut glisser hors du bouton pour changer d'avis.
 
@@ -20,11 +20,8 @@ var _onglet := false
 var _serre := false
 ## Une marge à gauche du texte (pour une icône posée à la main, comme dans les pastilles) ; < 0 : aucune.
 var marge_gauche: float = -1.0
-## La miniature (un sprite) au-dessus du texte, s'il y en a une.
-var _icone: TextureRect
 ## L'animation de surbrillance (tutoriel), ou null.
 var _pouls: Tween
-var _hauteur_icone: float = 0.0
 ## Le pictogramme dessiné par le code ("" : aucun).
 var glyphe: String = ""
 
@@ -99,23 +96,6 @@ func accepter_le_clavier() -> Bouton:
 	return self
 
 
-## Met une miniature au-dessus du texte (le menu de construction montre chaque bâtiment).
-## L'image est lissée ; le texte, lui, n'est pas touché.
-func ajouter_une_icone(texture: Texture2D, hauteur: float) -> void:
-	_hauteur_icone = hauteur
-	_icone = TextureRect.new()
-	_icone.texture = texture
-	_icone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_icone.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_icone.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	_icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_icone.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	_icone.offset_top = 3.0
-	_icone.offset_bottom = 3.0 + hauteur
-	add_child(_icone)
-	_appliquer_le_style()
-
-
 ## Replace et redimensionne le bouton.
 func deplacer(x: float, y: float, largeur: float, hauteur: float) -> void:
 	position = Vector2(x, y)
@@ -147,10 +127,6 @@ func marquer_choisi(choisi: bool) -> void:
 	_appliquer_le_style()
 
 
-func est_choisi() -> bool:
-	return _choisi
-
-
 ## Grise le bouton quand l'action est impossible.
 ##
 ## Il reste à l'écoute de la souris : sinon le clic traverserait le bouton et irait viser une
@@ -174,10 +150,6 @@ func _appliquer_le_style() -> void:
 			etats[nom] = etats["disabled"]
 	for nom in etats:
 		var style: StyleBoxGravure = etats[nom]
-		# Avec une miniature, le texte se place dessous.
-		if _hauteur_icone > 0.0:
-			style.content_margin_top = 4.0 + _hauteur_icone
-			style.content_margin_bottom = 2.0
 		if _rond:
 			style.set_content_margin_all(3)
 		elif _onglet or _serre:
@@ -197,8 +169,6 @@ func _appliquer_le_style() -> void:
 	add_theme_color_override("icon_hover_color", Color(1.15, 1.15, 1.15) if _disponible else Color(1, 1, 1, 0.45))
 	add_theme_color_override("icon_pressed_color", Color(0.85, 0.95, 0.95))
 	add_theme_color_override("icon_focus_color", Color.WHITE)
-	if _icone != null:
-		_icone.modulate.a = 1.0 if _disponible else 0.45
 	queue_redraw()
 
 
