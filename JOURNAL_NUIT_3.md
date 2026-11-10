@@ -270,3 +270,13 @@ En plus : fumées redessinées 30 fois par seconde. 553 tests ; endurance 10 ans
 - Sons (mesurés, pas écoutés) : ambiance ≈ −32 dB effectifs, bruitages −22 à −26 dB : un fond. Le clic de G5 est
   très faible (−47 dB effectifs) : choix de Max, non touché.
 - Profondeur : 3ᵉ planche de décor (champignons lumineux, stèle vierge, cairn à bougie, arche d'os, saule mort, vasque).
+- Textes : l'aide disait « contour orange » (feu) et « contour bleu » (inondation), et décrivait l'ancienne barre
+  du haut (survol de la date, bouton « ? ») ; le tutoriel renvoyait à « Travailleurs dans la barre du haut ». Tout
+  est réécrit pour l'interface actuelle, sans changer un chiffre.
+- L'aide ne recouvre plus les boutons de la mini-carte.
+- Écran de fin : lueurs or (victoire) ou braises (défaite) qui montent.
+- Aperçu de pose aux couleurs d'état de la palette (le vert « logiciel » disparaît).
+- La variation des oboles s'allume dans sa pastille (elle glissait sur la fiche d'information).
+- Journal : la liste ne colle plus au titre. Fenêtres opaques (la pause transparaissait sous les options).
+  Crédits : de l'air avant « Retour », ligne « Ambiance sonore ». Bulle d'un bâtiment du plateau au-dessus des onglets.
+- Essai annulé : planche du kit refaite à l'état final (moins lisible que celle de R1, gardée telle quelle).
