@@ -418,3 +418,39 @@ func test_vue_des_besoins_lit_toutes_les_maisons() -> void:
 		if c.maison != null:
 			maisons += 1
 	assert_eq(VueDesBesoins.etats(ville).size(), maisons)
+
+
+# ─── Relecture de la nuit 3 ───
+
+func test_une_fenetre_rouverte_pendant_son_fondu_est_ouverte() -> void:
+	var f := Fenetre.new("Essai")
+	add_child_autofree(f)
+	f.ouvrir(Vector2(853, 480))
+	f.fermer()
+	assert_false(f.est_ouverte(), "fermée pour le jeu dès le début du fondu")
+	f.ouvrir(Vector2(853, 480))
+	assert_true(f.est_ouverte(), "rouverte aussitôt : ouverte")
+
+
+func test_espace_ne_valide_jamais_un_bouton() -> void:
+	Raccourcis.installer()
+	var espace := InputEventKey.new()
+	espace.keycode = KEY_SPACE
+	espace.physical_keycode = KEY_SPACE
+	espace.pressed = true
+	assert_false(espace.is_action_pressed("ui_accept"), "Espace met en pause, n'efface pas une partie")
+
+
+func test_la_mini_carte_colore_chaque_case_a_sa_place() -> void:
+	var ville := ReglesVille.creer_ville()
+	ville.tresor = 100000
+	ReglesVille.construire(ville, "temple", 16, 16)
+	var carte := MiniCarte.new(ville)
+	add_child_autofree(carte)
+	var commandes := CommandesDeCamera.new(Node2D.new(), Affichage.taille_du_monde(32, 32).x, Affichage.taille_du_monde(32, 32).y)
+	carte.brancher(commandes)
+	carte.rafraichir()
+	var monde := commandes.taille_du_monde()
+	var p := Affichage.centre_sol(16, 16) / monde * Vector2(MiniCarte.RESOLUTION)
+	assert_eq(carte._image.get_pixel(int(p.x), int(p.y)), Affichage.COULEUR_DE_CATEGORIE["culture"])
+	assert_eq(carte._image.get_pixel(0, 0).a, 0.0, "le coin est hors de la carte")

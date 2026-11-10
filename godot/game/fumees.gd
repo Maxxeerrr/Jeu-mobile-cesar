@@ -51,8 +51,14 @@ static func sources_de(ville: Ville) -> Array[Dictionary]:
 	return liste
 
 
-func _process(_delta: float) -> void:
-	if not _sources.is_empty():
+var _attente: float = 0.0
+
+
+## Redessinées 30 fois par seconde (assez pour des volutes lentes, et moins coûteux).
+func _process(delta: float) -> void:
+	_attente -= delta
+	if not _sources.is_empty() and _attente <= 0.0:
+		_attente = 1.0 / 30.0
 		queue_redraw()
 
 

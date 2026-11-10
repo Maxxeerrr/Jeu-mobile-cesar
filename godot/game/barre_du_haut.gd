@@ -312,6 +312,10 @@ func rendre_le_defaire_disponible(disponible: bool) -> void:
 	_bouton_defaire.rendre_disponible(disponible)
 
 
+func rendre_les_objectifs_disponibles(disponible: bool) -> void:
+	_bouton_objectifs.rendre_disponible(disponible)
+
+
 ## Allume le bouton des objectifs ou du journal quand son panneau est ouvert.
 func marquer_les_panneaux(objectifs_ouverts: bool, journal_ouvert: bool) -> void:
 	_bouton_objectifs.marquer_choisi(objectifs_ouverts)

@@ -33,6 +33,9 @@ var _texture: ImageTexture
 var _image: Image
 var _boutons: Array[Bouton] = []
 var _glisse := false
+## Pour chaque pixel de l'image, l'indice de sa case (-1 : hors de la carte). Calculé une fois :
+## refaire l'image ne coûte plus qu'une couleur par case et une copie par pixel.
+var _case_du_pixel := PackedInt32Array()
 
 
 func _init(ville: Ville) -> void:
@@ -137,14 +140,21 @@ func rafraichir() -> void:
 	if _commandes == null:
 		return
 	var monde := _commandes.taille_du_monde()
-	for py in RESOLUTION.y:
-		for px in RESOLUTION.x:
-			var point := Vector2((px + 0.5) / RESOLUTION.x * monde.x, (py + 0.5) / RESOLUTION.y * monde.y)
-			var case_ := Affichage.case_sous(point)
-			if not ReglesCarte.est_dans_la_carte(_ville.carte, case_.x, case_.y):
-				_image.set_pixel(px, py, COULEUR_VIDE)
-				continue
-			_image.set_pixel(px, py, couleur_de_la_case(ReglesCarte.lire_case(_ville.carte, case_.x, case_.y)))
+	var largeur := _ville.carte.largeur
+	if _case_du_pixel.is_empty():
+		_case_du_pixel.resize(RESOLUTION.x * RESOLUTION.y)
+		for py in RESOLUTION.y:
+			for px in RESOLUTION.x:
+				var point := Vector2((px + 0.5) / RESOLUTION.x * monde.x, (py + 0.5) / RESOLUTION.y * monde.y)
+				var case_ := Affichage.case_sous(point)
+				_case_du_pixel[py * RESOLUTION.x + px] = case_.y * largeur + case_.x \
+						if ReglesCarte.est_dans_la_carte(_ville.carte, case_.x, case_.y) else -1
+	var couleurs: Array[Color] = []
+	for c in _ville.carte.cases:
+		couleurs.append(couleur_de_la_case(c))
+	for i in _case_du_pixel.size():
+		var k := _case_du_pixel[i]
+		_image.set_pixel(i % RESOLUTION.x, i / RESOLUTION.x, COULEUR_VIDE if k < 0 else couleurs[k])
 	_texture.update(_image)
 	_cadre.queue_redraw()
 

@@ -77,6 +77,8 @@ func ajouter_un_texte(texte: String, taille: int = Affichage.TEXTE_HUD, couleur:
 
 
 func ouvrir(ecran: Vector2) -> void:
+	# Rouverte pendant son fondu de fermeture : elle est de nouveau ouverte pour le jeu.
+	_fermee_logiquement = false
 	visible = true
 	placer(ecran)
 	if _fondu != null:

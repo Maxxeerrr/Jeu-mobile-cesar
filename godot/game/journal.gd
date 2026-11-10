@@ -74,6 +74,7 @@ func ajouter(texte: String, gravite: String, date: String) -> void:
 	var pastille := _fabriquer_une_pastille(texte, gravite, LARGEUR_PASTILLE, self)
 	pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pastille.modulate.a = 0.0
+	pastille.visible = not _fenetre.visible
 	_pastilles.append({"noeud": pastille, "age": 0.0})
 	while _pastilles.size() > PASTILLES_MAX:
 		(_pastilles.pop_front()["noeud"] as Node).queue_free()

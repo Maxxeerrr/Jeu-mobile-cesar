@@ -245,3 +245,16 @@ grise sur un sol gris ». C'est d'abord l'interface, puis l'absence de couleur.
 | dômes gris des maisons riches ternes (reflet doré 22 %) | b | comparaison à 200 % | — | **annulé** : effet invisible |
 
 - Tentation de conclure à T+5 h 04 : refusée, je fais : ronde n° 1 (interface à 400 %).
+
+## Fin — relecture du code (agent en lecture seule, 03:25 → 03:35)
+8 défauts réels trouvés, **tous corrigés** (3 verrouillés par des tests) :
+1. une fenêtre rouverte pendant son fondu de fermeture comptait pour fermée (Échap ×3 rapide : temps bloqué) ;
+2. F11 ne mettait pas à jour les options (un réglage de volume remettait l'ancien mode) ;
+3. **Espace validait le bouton qui a le focus** : sur l'écran de défaite, Espace (réflexe de pause) effaçait la
+   partie. Espace est retirée de « valider » (Entrée suffit) ;
+4. aide et menu de pause s'écrasaient la vitesse mémorisée (temps bloqué ou ville qui tourne derrière le menu) ;
+5. une pastille du journal apparaissait sur la liste ouverte ;
+6. le bouton Objectifs était inerte pendant le tutoriel (il est maintenant éteint) ;
+7. la mini-carte recalculait 16 192 pixels par action (la case de chaque pixel est maintenant calculée une fois) ;
+8. un pèlerin continuait sur un chemin démoli ou vers un service disparu.
+En plus : fumées redessinées 30 fois par seconde. 553 tests ; endurance 10 ans sans erreur.

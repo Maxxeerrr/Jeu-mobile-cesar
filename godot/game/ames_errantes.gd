@@ -67,7 +67,18 @@ func rafraichir() -> void:
 
 	# Une âme dont le chemin a disparu repart d'un chemin qui existe.
 	for ame in _ames:
-		if not _chemins.has(ame["depart"]) or not _chemins.has(ame["arrivee"]):
+		var perdu: bool = not _chemins.has(ame["depart"]) or not _chemins.has(ame["arrivee"])
+		# Un pèlerin dont le trajet ou le service a disparu repart d'une maison.
+		if not perdu and ame.has("chemin"):
+			var reste: Array[Vector2i] = ame["chemin"]
+			for case_ in reste:
+				if not _chemins.has(case_):
+					perdu = true
+					break
+			var but: Vector2i = reste[reste.size() - 1] if not reste.is_empty() else ame["arrivee"]
+			if not _portes_des_services.has(but):
+				perdu = true
+		if perdu:
 			_placer(ame)
 	while _ames.size() > voulues:
 		_ames.pop_back()

@@ -25,6 +25,12 @@ const RETOUR: StringName = &"retour"
 
 ## Déclare toutes les actions (sans effet si c'est déjà fait).
 static func installer() -> void:
+	# Espace met le temps en pause : elle ne doit jamais « valider » un bouton qui a le focus
+	# (« Nouvelle partie » sur l'écran de fin effacerait la partie). Entrée suffit.
+	for evenement in InputMap.action_get_events("ui_accept"):
+		if evenement is InputEventKey and ((evenement as InputEventKey).keycode == KEY_SPACE \
+				or (evenement as InputEventKey).physical_keycode == KEY_SPACE):
+			InputMap.action_erase_event("ui_accept", evenement)
 	_action(GAUCHE, [_physique(KEY_LEFT), _physique(KEY_A)])
 	_action(DROITE, [_physique(KEY_RIGHT), _physique(KEY_D)])
 	_action(HAUT, [_physique(KEY_UP), _physique(KEY_W)])

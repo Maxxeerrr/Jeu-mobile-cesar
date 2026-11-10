@@ -427,6 +427,10 @@ func _basculer_la_pause() -> void:
 func _basculer_le_plein_ecran() -> void:
 	var fenetre := get_window()
 	fenetre.mode = Window.MODE_WINDOWED if fenetre.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+	# Le choix est aussi celui des options (sinon un réglage de volume remettrait l'ancien mode).
+	Reglages.actuels.plein_ecran = fenetre.mode == Window.MODE_FULLSCREEN
+	if sauvegarde_active:
+		Reglages.actuels.ecrire()
 
 
 ## Clic droit bref ou Échap : on recule d'un pas (tracé en cours, bâtiment en
@@ -821,6 +825,9 @@ func ouvrir_le_menu() -> void:
 	if menu_pause.est_ouverte():
 		reprendre()
 		return
+	# L'aide ouverte se ferme d'abord (elle rend la vitesse d'avant), puis le menu la retient.
+	if aide.visible:
+		aide.cacher()
 	abandonner_l_apercu()
 	_cacher_l_infobulle()
 	_vitesse_avant_le_menu = _vitesse
@@ -849,6 +856,8 @@ func _au_dessus(noeud: Node) -> void:
 
 
 func _ouvrir_les_options() -> void:
+	if options.has_meta("rafraichir"):
+		(options.get_meta("rafraichir") as Callable).call()
 	_ouvrir(options)
 
 
@@ -1082,10 +1091,14 @@ func _ranger_le_cote_droit() -> void:
 	objectifs.placer(ecran, barre_haut.hauteur())
 	journal.placer(ecran, barre_haut.hauteur(), ecran.y - barre.hauteur_occupee() - 6.0)
 	barre_haut.marquer_les_panneaux(objectifs.visible, journal.fenetre_ouverte())
+	# Pendant le tutoriel, sa bulle prend la place des objectifs : le bouton est éteint.
+	barre_haut.rendre_les_objectifs_disponibles(not tutoriel.visible)
 
 
 func basculer_les_objectifs() -> void:
-	_objectifs_voulus = not (objectifs.visible)
+	if tutoriel.visible:
+		return
+	_objectifs_voulus = not _objectifs_voulus
 	if _objectifs_voulus and journal.fenetre_ouverte():
 		journal.montrer_la_fenetre(false)
 	_ranger_le_cote_droit()

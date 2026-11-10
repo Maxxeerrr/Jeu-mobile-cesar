@@ -97,6 +97,8 @@ static func options(reglages: Reglages, fenetre_du_jeu: Window, fermer: Callable
 		marquer.call()
 		enregistrer.call())
 	marquer.call()
+	# La scène rafraîchit les boutons à l'ouverture (F11 a pu changer le mode entre-temps).
+	f.set_meta("rafraichir", marquer)
 	f.contenu.add_child(ecran)
 
 	var bas := HBoxContainer.new()
