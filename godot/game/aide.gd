@@ -175,7 +175,7 @@ Pour la calmer : passez l'impôt sur « Bas », amenez l'oubli partout, apportez
 			eco.SEUIL_DE_REFUS_DE_L_IMPOT, eco.SEUIL_D_EMEUTE, eco.BATIMENTS_DETRUITS_PAR_EMEUTE, eco.MECONTENTEMENT_APRES_EMEUTE],
 
 		"""LE DÉBORDEMENT DU FLEUVE
-Un jardin qui touche le fleuve d'Oubli produit %d offrandes au lieu de %d. Mais chaque année au mois %d, le fleuve peut déborder (%s de risque) : les jardins au bord du fleuve sont inondés (contour bleu) et ne produisent rien pendant %d mois.
+Un jardin qui touche le fleuve d'Oubli produit %d offrandes au lieu de %d. Mais chaque année au mois %d, le fleuve peut déborder (%s de risque) : les jardins au bord du fleuve sont inondés (les pieds dans une eau laiteuse) et ne produisent rien pendant %d mois.
 Pour tenir : gardez aussi des jardins loin du fleuve, et des offrandes d'avance à l'entrepôt.""" % [
 			imp.PRODUCTION_DUNE_FERME_AU_BORD_DE_L_EAU, eco.PRODUCTION_DUNE_FERME, imp.MOIS_DE_LA_CRUE,
 			pourcent.call(imp.CHANCE_DE_CRUE), imp.MOIS_D_INONDATION],
