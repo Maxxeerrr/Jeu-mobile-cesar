@@ -4,7 +4,9 @@
 - **Début / fin / durée** : début 2026-11-09 22:25 ; dernier commit avant la coupure 00:05 ; **coupure de 3 h 15**
   (00:05 → 03:21) : la limite d'usage de Claude a été atteinte, la session a repris après sa remise à zéro ; fin
   vers 04:55 (le verrou des 6 h 30 compte depuis 22:25). Temps de travail effectif ≈ 3 h 15 (22:25 → 00:05, puis 03:21 → 04:55).
-- **Phases terminées** : R0, R1 (porte HUD franchie), R2, R3, R4, R5 (en partie), Fin. Bloquées : aucune.
+- **Phases terminées** : R0, R1 (porte HUD franchie), R2, R3, R4, R5 (une ronde des détails complète, pas deux), Fin. Bloquées : aucune.
+- **Pas de « peaufinage épuisé »** : la ronde n'a été faite qu'une fois (3 h perdues à la limite d'usage) ; la nuit
+  s'arrête au verrou des 6 h 30.
 - **Grille de revue : départ 7 / 22 → arrivée 21 / 22**
 
 | # | Critère | Départ | Arrivée | Pourquoi |
@@ -17,7 +19,7 @@
 | 6 | HUD lisible 1280×720 | 1 | 2 | texte ≥ 15 px, test de chevauchement, 5 résolutions regardées |
 | 7 | Retours | 1 | 2 | chiffres flottants, journal, curseur selon l'outil, sons |
 | 8 | Vie | 1 | 2 | lampes qui vacillent, 2 brumes, fumées, pèlerins, chauves-souris, lucioles, barque |
-| 9 | Performance | 2 | 2 | médiane 4,9 → 6,9 ms (≤ 10), endurance 10 ans sans erreur |
+| 9 | Performance | 2 | 2 | médiane 4,9 → 6,6 à 9,5 ms selon les passages (≤ 10), endurance 10 ans sans erreur |
 | 10 | Premier regard | 0 | 2 | menu principal plein écran à image d'accroche |
 | 11 | Surprise | 0 | 2 | `docs/refonte/avant_apres_R2_ville.png`, `avant_apres_R4_titre.png` |
 
@@ -29,8 +31,8 @@
 - **Branches** : `pc-refonte` poussée ; étiquettes locales `refonte-R1` à `refonte-R4`.
 - **Ce qui reste moche à mon avis (honnête)** : le cœur d'une grande ville reste un mur de bâtiments (une règle :
   1 case = 1 bâtiment, on ne peut pas aérer sans changer le plan) ; les maisons riches (dômes gris) sont plus ternes
-  que les autres ; la police est celle de Godot (pas de police de caractère gravée, faute de réseau) ; l'emblème du
-  Roi Sans-Tête est petit dans la barre du haut.
+  que les autres (un reflet doré plus fort a été essayé : invisible, annulé) ; la police est celle de Godot (pas de
+  police gravée, faute de réseau) ; la performance a peu de marge (6,6 à 9,5 ms selon les passages, plafond 10).
 
 ## Décisions prises sans Max (à relire)
 - **Message de lancement reçu en image** : le verrou (`.claude/hooks/nuit.py`) n'avait pas noté le départ (le
