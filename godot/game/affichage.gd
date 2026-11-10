@@ -163,8 +163,9 @@ const TEXTE_HUD_MIN: int = 10
 const TEXTE_HUD: int = 11
 const TEXTE_HUD_TITRE: int = 15
 
-const COULEUR_APERCU_POSSIBLE := Color("4caf50")
-const COULEUR_APERCU_REFUSE := Color("d9534f")
+## Nuit 3 : l'aperçu de pose prend les couleurs d'état de la palette v2 (avant : 4caf50 / d9534f, trop vifs).
+const COULEUR_APERCU_POSSIBLE := ETAT_BON
+const COULEUR_APERCU_REFUSE := ETAT_DANGER
 
 ## Le sol « gravé » est dessiné par le code (STYLE.md §6), pas par des images :
 ## aplats de couleur avec un contour noir. Couleurs relevées la nuit du 2026-11-06
