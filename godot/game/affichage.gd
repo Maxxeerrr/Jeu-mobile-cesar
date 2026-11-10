@@ -72,41 +72,18 @@ const ZOOM_PAR_CRAN: float = 1.18
 ## Vitesse de la carte avec les flèches ou ZQSD, en points d'écran par seconde.
 const VITESSE_CLAVIER: float = 300.0
 
-## Barre du haut : une seule ligne (date, deniers, boutons) qui prend la place
-## de la carte. La ligne des détails (mécontentement, dépenses, tribut) se pose
-## par-dessus la carte, seulement en cas d'alerte ou si le joueur la demande.
-const HAUTEUR_LIGNE_BOUTONS: float = 26.0
-const HAUTEUR_LIGNE_FINANCES: float = 16.0
-const HAUTEUR_BARRE_HAUT: float = HAUTEUR_LIGNE_BOUTONS
-
-## Hauteur de la rangée des catégories (en bas) et de celle des bâtiments
-## (au-dessus, deux lignes de texte : nom et coût).
-const HAUTEUR_BARRE_BAS: float = 30.0
-const HAUTEUR_RANGEE_BATIMENTS: float = 70.0
-## La miniature d'un bâtiment dans son bouton du menu.
-const HAUTEUR_MINIATURE: float = 34.0
-
 const TAILLE_TEXTE: int = 12
-const TAILLE_TEXTE_PETIT: int = 10
 
-## L'interface suit la gravure du royaume des morts (STYLE.md) : anthracite froid, os pâle
-## pour le texte, turquoise pour tout ce qui est actif.
+## Les couleurs d'avant la nuit 3 encore utilisées (fond de l'écran, texte des étiquettes simples,
+## turquoise de la sélection sur la carte). L'interface, elle, prend la palette v2 plus bas.
 const COULEUR_FOND := Color("101314")
-const COULEUR_FOND_BARRE := Color("1b2022")
 const COULEUR_TEXTE := Color("e9e4d4")
-const COULEUR_TEXTE_DISCRET := Color("8f9a96")
 ## Le turquoise : sélection, survol, bordures importantes.
 const COULEUR_ACCENT := Color("3fcfc0")
 const COULEUR_ACCENT_SOMBRE := Color("1d5a62")
 ## Couleur du texte quand la ville est en danger (révolte, dette, tribut proche).
 const COULEUR_TEXTE_ALERTE := Color("ff8a6a")
-const COULEUR_BOUTON := Color("2a3033")
-const COULEUR_BOUTON_CHOISI := Color("1d5a62")
-const COULEUR_BORD_BOUTON := Color("48514f")
-const COULEUR_BORD_FICHE := Color("4aa79c")
 
-## Contour d'un bâtiment en feu.
-const COULEUR_FEU := Color("ff7a1a")
 ## G2 : la flamme errante est un feu d'âme, violet pâle (le turquoise est déjà la couleur des
 ## âmes et de l'interface) ; ses cendres sont grises.
 const COULEUR_FLAMME_D_AME := Color("c9b3ff")
@@ -114,10 +91,6 @@ const COULEUR_FLAMME_D_AME_SOMBRE := Color("7b52d6")
 const COULEUR_CENDRE := Color("8a8a8f")
 ## La brume grise de la contagion d'oubli.
 const COULEUR_BRUME_D_OUBLI := Color("b8bcbc")
-## Contour d'une ferme inondée.
-const COULEUR_INONDATION := Color("5fb8ff")
-## Contour de la case dont la fiche d'info est ouverte.
-const COULEUR_SELECTION := Color.WHITE
 
 # ─── Palette v2 (nuit 3, DESIGN_REFONTE.md §4) ───
 ## Interface : ardoise bleu-vert, métal patiné, os pâle, turquoise pour l'actif, or pour les oboles.
