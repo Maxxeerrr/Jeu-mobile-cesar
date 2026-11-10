@@ -19,7 +19,7 @@
 | 6 | HUD lisible 1280×720 | 1 | 2 | texte ≥ 15 px, test de chevauchement, 5 résolutions regardées |
 | 7 | Retours | 1 | 2 | chiffres flottants, journal, curseur selon l'outil, sons |
 | 8 | Vie | 1 | 2 | lampes qui vacillent, 2 brumes, fumées, pèlerins, chauves-souris, lucioles, barque |
-| 9 | Performance | 2 | 2 | médiane 4,9 → 6,6 à 9,5 ms selon les passages (≤ 10), endurance 10 ans sans erreur |
+| 9 | Performance | 2 | 2 | médiane 4,9 → 6,6 à 9,9 ms selon les passages (≤ 10), endurance 10 ans sans erreur |
 | 10 | Premier regard | 0 | 2 | menu principal plein écran à image d'accroche |
 | 11 | Surprise | 0 | 2 | `docs/refonte/avant_apres_R2_ville.png`, `avant_apres_R4_titre.png` |
 
@@ -32,7 +32,7 @@
 - **Ce qui reste moche à mon avis (honnête)** : le cœur d'une grande ville reste un mur de bâtiments (une règle :
   1 case = 1 bâtiment, on ne peut pas aérer sans changer le plan) ; les maisons riches (dômes gris) sont plus ternes
   que les autres (un reflet doré plus fort a été essayé : invisible, annulé) ; la police est celle de Godot (pas de
-  police gravée, faute de réseau) ; la performance a peu de marge (6,6 à 9,5 ms selon les passages, plafond 10).
+  police gravée, faute de réseau) ; la performance a peu de marge (6,6 à 9,9 ms selon les passages, plafond 10).
 
 ## Décisions prises sans Max (à relire)
 - **Message de lancement reçu en image** : le verrou (`.claude/hooks/nuit.py`) n'avait pas noté le départ (le
@@ -298,3 +298,5 @@ Dernier contrôle sur l'état livré : 559 tests, `--headless --quit` propre, si
 
 - Tentation de conclure à T+6 h 09 : refusée, je fais : ronde n° 2 (résolutions).
 - Ronde n° 2 (résolutions, 04:35) : 1366×768, 1600×900, 2560×1440 (jeu, plateau, aide, menu principal, fiche) : rien ne déborde, rien ne se chevauche, texte lisible. Rien à corriger.
+- Performance, série de 8 mesures (04:47, état livré) : 6,6 · 6,7 · 6,8 · 7,0 · 7,2 · 9,2 · 9,3 · 9,9 ms. Toujours sous 10 ms, mais un passage sur trois frôle le plafond : **à regarder avant d'ajouter quoi que ce soit qui bouge** (piste : le halo de l'étalonnage, mesuré à ~2 ms).
+- Derniers contrôles en lecture seule (04:40 → 04:47) : endurance, sauvegarde, tous les outils de capture (jeu 1280×720 et 1920×1080, aléas, tutoriel, kit, saisons) sans erreur de script ; 559 tests ; export refait.
