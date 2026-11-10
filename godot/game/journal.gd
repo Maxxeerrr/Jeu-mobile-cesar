@@ -58,7 +58,7 @@ func _init() -> void:
 	_fenetre.add_child(fermer)
 	_defilement = ScrollContainer.new()
 	_defilement.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_defilement.position = Vector2(6, 20)
+	_defilement.position = Vector2(6, 25)
 	_fenetre.add_child(_defilement)
 	_liste = VBoxContainer.new()
 	_liste.add_theme_constant_override("separation", 3)
@@ -145,7 +145,7 @@ func placer(ecran: Vector2, haut: float, bas_libre: float) -> void:
 	var hauteur := clampf(bas_libre - haut - 40.0, 80.0, 230.0)
 	_fenetre.position = Vector2(ecran.x - LARGEUR_FENETRE - 3.0, haut + 3.0)
 	_fenetre.size = Vector2(LARGEUR_FENETRE, hauteur)
-	_defilement.size = Vector2(LARGEUR_FENETRE - 10.0, hauteur - 26.0)
+	_defilement.size = Vector2(LARGEUR_FENETRE - 10.0, hauteur - 31.0)
 
 
 func fenetre_ouverte() -> bool:
