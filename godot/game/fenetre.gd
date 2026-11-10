@@ -31,7 +31,11 @@ func _init(texte_du_titre: String = "", largeur_voulue: float = 230.0) -> void:
 	voile.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(voile)
 	panneau = Panel.new()
-	panneau.add_theme_stylebox_override("panel", ThemeHud.panneau(true))
+	# Opaque : une fenêtre ouverte par-dessus une autre (options sur la pause) ne la laisse pas transparaître.
+	var style := ThemeHud.panneau(true)
+	style.fond_haut = Affichage.HUD_ENCRE
+	style.fond_bas = Affichage.HUD_ENCRE_PROFONDE
+	panneau.add_theme_stylebox_override("panel", style)
 	add_child(panneau)
 	titre = ThemeHud.texte(Affichage.TEXTE_HUD_TITRE, Affichage.HUD_TITRE)
 	titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
