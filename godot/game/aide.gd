@@ -159,7 +159,7 @@ static func texte_de_l_aide() -> String:
 
 		"""LA FLAMME ERRANTE
 Pas de flamme errante la 1re année. Ensuite, tout bâtiment peut prendre feu (%s par mois), sauf les chemins et les terrains nus. Le risque est divisé par %d à portée d'un point d'oubli (puits, fontaine…) ou à %d cases du fleuve d'Oubli.
-Un bâtiment en feu a un contour orange. Il brûle au début du mois suivant, et la flamme peut gagner ses 4 voisins.
+Un bâtiment en feu brûle d'une flamme violette, signalée par une petite flamme au-dessus de lui. Il brûle au début du mois suivant, et la flamme peut gagner ses 4 voisins.
 Pour le sauver : posez un %s (menu Sécurité). Il éteint les feux dans un rayon de %d cases. Mieux : posez-en avant, au milieu des quartiers.""" % [
 			pourcent.call(imp.CHANCE_DE_FEU), imp.DIVISEUR_DE_FEU_PRES_DE_L_EAU,
 			imp.DISTANCE_DE_LA_RIVIERE_QUI_PROTEGE, String(b["vigiles"]["nom"]).to_lower(), b["vigiles"]["rayon"]],

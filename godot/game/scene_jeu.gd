@@ -1076,7 +1076,8 @@ func ranger() -> void:
 	var haut := barre_haut.hauteur()
 	var zone := Rect2(0, haut, ecran.x, ecran.y - haut - barre.hauteur_occupee())
 	commandes.definir_la_zone(zone)
-	aide.placer(zone)
+	# L'aide s'arrête au-dessus de la mini-carte (sinon elle couvre ses boutons).
+	aide.placer(Rect2(zone.position, Vector2(zone.size.x, ecran.y - MiniCarte.HAUTEUR - 2.0 * MiniCarte.ECART - zone.position.y)))
 	tutoriel.placer(ecran.x, barre_haut.hauteur(), ecran.y - barre.hauteur_occupee())
 	_ranger_le_cote_droit()
 	if fin_de_partie.visible:
