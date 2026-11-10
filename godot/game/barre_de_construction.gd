@@ -251,7 +251,24 @@ func _ouvrir_la_categorie(categorie: String) -> void:
 		(_boutons_categorie[cle] as Bouton).marquer_choisi(cle == _categorie_ouverte)
 	_montrer_les_batiments()
 	placer(_taille_ecran)
+	if _categorie_ouverte != "":
+		_faire_apparaitre_le_plateau()
 	outil_change.emit()
+
+
+## Le plateau apparaît en fondu (0,14 s) : on voit qu'il s'ouvre.
+func _faire_apparaitre_le_plateau() -> void:
+	if not is_inside_tree():
+		return
+	var elements: Array[Control] = [_plateau, _fleche_gauche, _fleche_droite]
+	for cle in _boutons_batiment:
+		elements.append(_boutons_batiment[cle])
+	for e in elements:
+		if not e.visible:
+			continue
+		# Un fondu seul (pas de déplacement : les zones de clic restent justes pendant l'animation).
+		e.modulate.a = 0.0
+		e.create_tween().tween_property(e, "modulate:a", 1.0, 0.14).set_ease(Tween.EASE_OUT)
 
 
 ## Choisir un bâtiment, ou le reposer si on retouche le même.
