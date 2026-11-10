@@ -251,3 +251,4 @@ veut la règle : tout est noté ici, du plus important au moins important.
 - L'ancienne constante `Affichage.HAUTEUR_BARRE_HAUT` et quelques couleurs d'avant la palette v2
   (`COULEUR_FOND_BARRE`, `COULEUR_BORD_FICHE`…) restent utilisées par d'anciens fichiers : à ramener à la palette v2.
 - Image d'accroche de réserve (`assets_ia/proposes_v2/accroche/accroche_2.png`) : à choisir par Max.
+- Performance : médiane mesurée entre 6,6 et 9,5 ms selon les passages (carte pleine). Peu de marge sous 10 ms : mesurer avant d'ajouter des animations.

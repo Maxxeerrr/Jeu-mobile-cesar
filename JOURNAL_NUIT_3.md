@@ -280,3 +280,6 @@ En plus : fumées redessinées 30 fois par seconde. 553 tests ; endurance 10 ans
 - Journal : la liste ne colle plus au titre. Fenêtres opaques (la pause transparaissait sous les options).
   Crédits : de l'air avant « Retour », ligne « Ambiance sonore ». Bulle d'un bâtiment du plateau au-dessus des onglets.
 - Essai annulé : planche du kit refaite à l'état final (moins lisible que celle de R1, gardée telle quelle).
+- Performance (04:15) : des mesures entre 6,6 et 9,5 ms sur la même version ; couper le décor ou les fumées ne
+  change rien de net (6,6 à 9,1 ms), donc c'est la machine qui varie, pas une couche. Toujours sous le plafond de
+  10 ms, mais **avec peu de marge** : à surveiller si on ajoute encore des choses qui bougent (noté dans TODO).
