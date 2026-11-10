@@ -3,7 +3,7 @@
 ## Synthèse
 - **Début / fin / durée** : début 2026-11-09 22:25 ; dernier commit avant la coupure 00:05 ; **coupure de 3 h 15**
   (00:05 → 03:21) : la limite d'usage de Claude a été atteinte, la session a repris après sa remise à zéro ; fin
-  vers 04:55 (le verrou des 6 h 30 compte depuis 22:25). Temps de travail effectif ≈ 3 h 15.
+  vers 04:55 (le verrou des 6 h 30 compte depuis 22:25). Temps de travail effectif ≈ 3 h 15 (22:25 → 00:05, puis 03:21 → 04:55).
 - **Phases terminées** : R0, R1 (porte HUD franchie), R2, R3, R4, R5 (en partie), Fin. Bloquées : aucune.
 - **Grille de revue : départ 7 / 22 → arrivée 21 / 22**
 
@@ -24,7 +24,7 @@
 - **Crédits Scenario** : 8 images, 20 crédits (plafond 120 / 400) ; solde estimé ≈ 1 370.
 - **Skills / agents utilisés** : `godot-ui-theming` (StyleBox maison, états, focus), cadre de `superpowers:brainstorming`
   pour comparer 3 mises en page (DESIGN_REFONTE §6), un agent de relecture en lecture seule sur tout le diff (phase Fin : 8 défauts réels trouvés, tous corrigés).
-- **Tests** : 555 passent (départ 517) ; simulation 10 ans **identique** (revérifiée à 03:59) ; `verifier_sauvegarde.gd` OK ; endurance
+- **Tests** : 557 passent (départ 517) ; simulation 10 ans **identique** (revérifiée à 04:29 sur l'état final) ; `verifier_sauvegarde.gd` OK ; endurance
   10 ans sans erreur de script ; export Windows de debug fabriqué et lancé (300 images, sans erreur).
 - **Branches** : `pc-refonte` poussée ; étiquettes locales `refonte-R1` à `refonte-R4`.
 - **Ce qui reste moche à mon avis (honnête)** : le cœur d'une grande ville reste un mur de bâtiments (une règle :
@@ -286,3 +286,7 @@ En plus : fumées redessinées 30 fois par seconde. 553 tests ; endurance 10 ans
 - Robustesse (04:18) : exécutable lancé avec une sauvegarde abîmée et un `reglages.cfg` abîmé : il démarre (partie neuve, réglages par défaut), seul le message prévu « Sauvegarde illisible » s'affiche.
 - Contraste des textes (calculé, seuil 4,5) : texte 12,2 · discret 5,8 · titres 11,6 · or 8,4 · états 7,9 à 8,6 · danger 4,1 → **4,8** (rouge éclairci `eb6455`) · bouton « Effacer » 5,5 · texte sur plaque 10,4.
 - Le mois du sacrifice, le compte à rebours pulse ; l'emblème du roi remplit son médaillon avec une lueur d'or.
+
+## Dernier contrôle (04:29, état final)
+557 tests ; `--headless --quit` sans erreur ni avertissement ; simulation 10 ans identique ; sauvegarde OK ;
+endurance 10 ans sans erreur ; médiane 6,8 à 9,2 ms ; export Windows de debug refait (`builds/jeu.exe`).
