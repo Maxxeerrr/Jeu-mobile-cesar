@@ -286,19 +286,14 @@ func mettre_a_jour(d: Dictionary) -> void:
 	placer(_largeur_ecran)
 
 
-## Nuit 3 : la variation du mois glisse sous la pastille des oboles et s'efface (vert : gagné, rouge : perdu).
+## Nuit 3 : un nouveau mois a changé les oboles : la variation écrite dans la pastille s'allume puis
+## s'apaise (vert : gagné, rouge : perdu). Rien ne déborde de la pastille (la fiche est juste dessous).
 func signaler_les_oboles(delta: int) -> void:
 	if delta == 0 or not is_inside_tree():
 		return
-	var etiquette := ThemeHud.texte(Affichage.TEXTE_HUD, Affichage.ETAT_BON if delta > 0 else Affichage.ETAT_DANGER)
-	etiquette.text = ("+%d" % delta) if delta > 0 else ("%d" % delta)
-	add_child(etiquette)
-	var rect := Rect2(_oboles.position, _oboles.size)
-	etiquette.position = Vector2(rect.position.x + 22.0, rect.end.y - 2.0)
-	var fondu := etiquette.create_tween().set_parallel()
-	fondu.tween_property(etiquette, "position:y", rect.end.y + 14.0, 1.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	fondu.tween_property(etiquette, "modulate:a", 0.0, 1.6).set_ease(Tween.EASE_IN)
-	fondu.chain().tween_callback(etiquette.queue_free)
+	var v := _oboles.variation
+	v.modulate = Color(2.2, 2.2, 2.2)
+	v.create_tween().tween_property(v, "modulate", Color.WHITE, 0.9).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 
 
 ## Met en évidence la vitesse en cours.
