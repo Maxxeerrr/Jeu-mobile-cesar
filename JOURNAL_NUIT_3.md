@@ -284,3 +284,5 @@ En plus : fumées redessinées 30 fois par seconde. 553 tests ; endurance 10 ans
   change rien de net (6,6 à 9,1 ms), donc c'est la machine qui varie, pas une couche. Toujours sous le plafond de
   10 ms, mais **avec peu de marge** : à surveiller si on ajoute encore des choses qui bougent (noté dans TODO).
 - Robustesse (04:18) : exécutable lancé avec une sauvegarde abîmée et un `reglages.cfg` abîmé : il démarre (partie neuve, réglages par défaut), seul le message prévu « Sauvegarde illisible » s'affiche.
+- Contraste des textes (calculé, seuil 4,5) : texte 12,2 · discret 5,8 · titres 11,6 · or 8,4 · états 7,9 à 8,6 · danger 4,1 → **4,8** (rouge éclairci `eb6455`) · bouton « Effacer » 5,5 · texte sur plaque 10,4.
+- Le mois du sacrifice, le compte à rebours pulse ; l'emblème du roi remplit son médaillon avec une lueur d'or.
