@@ -128,7 +128,13 @@ static func description(id: String) -> String:
 
 
 func _brancher_l_infobulle(bouton: Bouton, texte: String) -> void:
-	bouton.mouse_entered.connect(func() -> void: survol_commence.emit(texte, bouton.get_global_rect()))
+	bouton.mouse_entered.connect(func() -> void:
+		# La bulle d'une carte du plateau se pose au-dessus des onglets (elle ne les cache pas).
+		var rect := bouton.get_global_rect()
+		if _plateau.visible and rect.position.y >= _plateau.get_global_rect().position.y:
+			var haut: float = (_boutons_categorie[DonneesBatiments.CATEGORIES[0]] as Bouton).get_global_rect().position.y
+			rect = Rect2(rect.position.x, haut, rect.size.x, rect.end.y - haut)
+		survol_commence.emit(texte, rect))
 	bouton.mouse_exited.connect(func() -> void: survol_fini.emit())
 
 
