@@ -149,6 +149,10 @@ func _ready() -> void:
 	tutoriel.suivant_demande.connect(_tuto_suivant)
 	tutoriel.quitter_demande.connect(_tuto_quitter)
 	interface.add_child(tutoriel)
+	# Les objectifs cèdent la place à la bulle du tutoriel, quel que soit ce qui l'a montrée.
+	tutoriel.visibility_changed.connect(func() -> void:
+		if objectifs != null:
+			_ranger_le_cote_droit())
 
 	barre_haut = BarreDuHaut.new()
 	barre_haut.vitesse_choisie.connect(changer_la_vitesse)
