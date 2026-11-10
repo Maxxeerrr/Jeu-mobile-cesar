@@ -358,7 +358,7 @@ Aucune règle de jeu ne change : tout est de l'affichage (`godot/game/`).
 - **Méthode :** 7 h autonomes, branche `pc-refonte`, grille de revue notée avant / après,
   tags `refonte-R1` à `R4`, Max juge et fusionne.
 - **Terminé quand :** grille ≥ 18/22, tests au vert, simulation 10 ans identique, Max a joué et décidé.
-- **Décision de Max :** *(à remplir au matin)*
+- **Décision de Max (2026-11-10) :** « déjà une belle refonte » ; des retouches suivront. Fusion dans `pc` pas encore décidée.
 
 ### [ ] Session Steam de test — App ID 480 *(demandée par Max le 2026-11-09, après la nuit 3)*
 - **But :** lancer le jeu depuis Steam et tester les fonctions Steam (succès, sauvegardes dans le nuage) avec l'identifiant de test de Valve, sans payer.
