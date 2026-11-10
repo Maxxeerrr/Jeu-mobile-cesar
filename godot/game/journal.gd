@@ -184,6 +184,11 @@ func zones_occupees() -> Array[Rect2]:
 	return zones
 
 
+## « 1 jardin inondé », « 3 jardins inondés » : le nombre et le mot accordé.
+static func accorde(nombre: int, singulier: String, pluriel: String) -> String:
+	return "%d %s" % [nombre, singulier if nombre <= 1 else pluriel]
+
+
 ## Les messages d'un mois qui vient de passer, tirés du rapport de la simulation :
 ## [{ texte, gravite }], les plus graves d'abord. Ne décide rien : il met en mots.
 static func messages_du_mois(rapport: Dictionary, ville: Ville) -> Array[Dictionary]:
@@ -198,27 +203,27 @@ static func messages_du_mois(rapport: Dictionary, ville: Ville) -> Array[Diction
 		return ", ".join(n)
 
 	if not rapport["emeute"].is_empty():
-		liste.append({"texte": "Troubles des ombres : %s détruit(s)." % noms.call(rapport["emeute"]), "gravite": GRAVITE_DANGER})
+		liste.append({"texte": "Troubles des ombres : %s %s." % [noms.call(rapport["emeute"]), "détruit" if rapport["emeute"].size() == 1 else "détruits"], "gravite": GRAVITE_DANGER})
 	if not imprevus["nouveaux_feux"].is_empty():
-		liste.append({"texte": "Flamme errante : %d bâtiment(s) en feu. Des gardiens, vite !" % imprevus["nouveaux_feux"].size(), "gravite": GRAVITE_DANGER})
+		liste.append({"texte": "Flamme errante : %s en feu. Des gardiens, vite !" % accorde(imprevus["nouveaux_feux"].size(), "bâtiment", "bâtiments"), "gravite": GRAVITE_DANGER})
 	if not imprevus["batiments_brules"].is_empty():
 		liste.append({"texte": "La flamme errante a détruit : %s." % noms.call(imprevus["batiments_brules"]), "gravite": GRAVITE_DANGER})
 	if not imprevus["effondrements"].is_empty():
 		liste.append({"texte": "Éboulement : %s." % noms.call(imprevus["effondrements"]), "gravite": GRAVITE_DANGER})
 	if imprevus["crue"]:
-		liste.append({"texte": "Débordement du fleuve : %d jardin(s) inondé(s)." % imprevus["fermes_inondees"].size(), "gravite": GRAVITE_ATTENTION})
+		liste.append({"texte": "Débordement du fleuve : %s." % accorde(imprevus["fermes_inondees"].size(), "jardin inondé", "jardins inondés"), "gravite": GRAVITE_ATTENTION})
 	if not imprevus["epidemie"].is_empty():
-		liste.append({"texte": "Contagion d'oubli : %d habitation(s) abandonnée(s)." % imprevus["epidemie"].size(), "gravite": GRAVITE_DANGER})
+		liste.append({"texte": "Contagion d'oubli : %s." % accorde(imprevus["epidemie"].size(), "habitation abandonnée", "habitations abandonnées"), "gravite": GRAVITE_DANGER})
 	if imprevus["mauvaise_recolte_annoncee"]:
 		liste.append({"texte": "Offrandes gâtées : les jardins produiront moins cette année.", "gravite": GRAVITE_ATTENTION})
 	if rapport["famine"]:
 		var abandons: int = rapport["habitations_abandonnees"]
-		liste.append({"texte": "Disette d'offrandes (%d mois)%s." % [ville.mois_de_famine, " : %d habitation(s) abandonnée(s)" % abandons if abandons > 0 else ""], "gravite": GRAVITE_DANGER})
+		liste.append({"texte": "Disette d'offrandes (%d mois)%s." % [ville.mois_de_famine, " : %s" % accorde(abandons, "habitation abandonnée", "habitations abandonnées") if abandons > 0 else ""], "gravite": GRAVITE_DANGER})
 	if rapport["tribut"] > 0:
 		if rapport["tribut_impaye"]:
 			liste.append({"texte": "Sacrifice au Roi Sans-Tête impayé : %d oboles manquent !" % rapport["tribut"], "gravite": GRAVITE_DANGER})
 		else:
 			liste.append({"texte": "Sacrifice au Roi Sans-Tête payé : %d oboles." % rapport["tribut"], "gravite": GRAVITE_INFO})
 	if not imprevus["feux_eteints"].is_empty():
-		liste.append({"texte": "Les gardiens ont éteint %d feu(x)." % imprevus["feux_eteints"].size(), "gravite": GRAVITE_BON})
+		liste.append({"texte": "Les gardiens ont éteint %s." % accorde(imprevus["feux_eteints"].size(), "feu", "feux"), "gravite": GRAVITE_BON})
 	return liste

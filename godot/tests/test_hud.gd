@@ -465,3 +465,14 @@ func test_la_zone_d_un_service_pose_s_allume_puis_s_efface() -> void:
 	assert_eq(dessin._zones_recentes.size(), 1, "seul un service (avec un rayon) a une zone")
 	await wait_seconds(DessinDeLaCarte.DUREE_DE_LA_ZONE_RECENTE + 0.3)
 	assert_eq(dessin._zones_recentes.size(), 0, "effacée après sa durée")
+
+
+func test_le_journal_accorde_ses_pluriels() -> void:
+	assert_eq(Journal.accorde(1, "feu", "feux"), "1 feu")
+	assert_eq(Journal.accorde(3, "feu", "feux"), "3 feux")
+	var r := _rapport_vide()
+	r["imprevus"]["feux_eteints"] = [Vector2i(1, 1)]
+	var m := Journal.messages_du_mois(r, ReglesVille.creer_ville())
+	assert_eq(m[0]["texte"], "Les gardiens ont éteint 1 feu.")
+	for message in m:
+		assert_false(String(message["texte"]).contains("(s)"), "plus de « (s) »")
