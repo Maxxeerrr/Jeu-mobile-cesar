@@ -519,3 +519,13 @@ func test_sur_la_mini_carte_les_maisons_riches_sont_plus_vives() -> void:
 	riche.maison = EtatMaison.new()
 	riche.maison.niveau = "palais"
 	assert_gt(MiniCarte.couleur_de_la_case(riche).get_luminance(), MiniCarte.couleur_de_la_case(pauvre).get_luminance())
+
+
+func test_chaque_batiment_debout_a_une_couleur_de_lampe() -> void:
+	for id in DonneesBatiments.BATIMENTS:
+		if id in Affichage.POSES_A_PLAT:
+			continue  # posés à plat (chemin, terrain) : pas de lampe
+		var c := Case.new("herbe")
+		c.batiment = id
+		var categorie := DecorDeLaVille.categorie_de_la_case(c)
+		assert_true(Affichage.COULEUR_DE_CATEGORIE.has(categorie), "%s → %s" % [id, categorie])
