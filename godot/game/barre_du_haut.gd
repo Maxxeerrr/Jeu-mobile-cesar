@@ -123,6 +123,8 @@ var _bouton_aide: Bouton
 var _bouton_menu: Bouton
 var _largeur_ecran: float = 853.0
 var _details_date: String = ""
+## Le mois du sacrifice : son compte à rebours pulse (on ne le rate pas).
+var _sacrifice_ce_mois := false
 
 
 func _init() -> void:
@@ -259,6 +261,11 @@ func placer(largeur_ecran: float) -> void:
 	_texte_sacrifice.size = Vector2(ls, HAUTEUR_PASTILLE)
 
 
+func _process(_delta: float) -> void:
+	var t := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * 4.0)
+	_texte_sacrifice.modulate = Color(1, 1, 1).lerp(Color(1.6, 1.3, 1.0), t)
+
+
 ## Hauteur occupée en haut de l'écran.
 func hauteur() -> float:
 	return HAUTEUR + MARGE
@@ -289,6 +296,10 @@ func mettre_a_jour(d: Dictionary) -> void:
 	_texte_sacrifice.text = d["sacrifice"]
 	_texte_sacrifice.add_theme_color_override("font_color", Affichage.ETAT_ATTENTION if d.get("sacrifice_proche", false) else Affichage.HUD_TEXTE_DISCRET)
 	_details_date = d.get("details_date", "")
+	_sacrifice_ce_mois = d.get("sacrifice_ce_mois", false)
+	set_process(_sacrifice_ce_mois)
+	if not _sacrifice_ce_mois:
+		_texte_sacrifice.modulate = Color.WHITE
 	_bouton_impot.text = d["impot"]
 	placer(_largeur_ecran)
 

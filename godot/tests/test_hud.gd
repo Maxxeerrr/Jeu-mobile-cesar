@@ -476,3 +476,16 @@ func test_le_journal_accorde_ses_pluriels() -> void:
 	assert_eq(m[0]["texte"], "Les gardiens ont éteint 1 feu.")
 	for message in m:
 		assert_false(String(message["texte"]).contains("(s)"), "plus de « (s) »")
+
+
+func test_le_compte_a_rebours_pulse_le_mois_du_sacrifice() -> void:
+	var haut := BarreDuHaut.new()
+	add_child_autofree(haut)
+	var d := {"oboles": 10, "ames": 5, "offrandes": 0, "date": "An 2, mois 12", "sacrifice": "Sacrifice : 90, ce mois-ci",
+			"impot": "Normal", "sacrifice_proche": true, "sacrifice_ce_mois": true}
+	haut.mettre_a_jour(d)
+	assert_true(haut.is_processing(), "il pulse ce mois-là")
+	d["sacrifice_ce_mois"] = false
+	haut.mettre_a_jour(d)
+	assert_false(haut.is_processing(), "il se calme ensuite")
+	assert_eq(haut._texte_sacrifice.modulate, Color.WHITE)

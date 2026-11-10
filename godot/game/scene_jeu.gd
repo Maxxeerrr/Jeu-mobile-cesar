@@ -1182,6 +1182,7 @@ func _ecrire_les_finances() -> void:
 		"date": "An %d, mois %d" % [ville.date.an, ville.date.mois],
 		"sacrifice": ("Sacrifice : %d, ce mois-ci" % montant if mois == 0 else "Sacrifice dans %d mois" % mois),
 		"sacrifice_proche": tribut_proche,
+		"sacrifice_ce_mois": tribut_proche and mois == 0,
 		"details_date": "Un mois passe toutes les %d secondes (à ×1).\nSacrifice au Roi Sans-Tête %s : %d oboles." % [
 				int(DonneesTemps.DUREE_DUN_MOIS_MS / 1000.0), "ce mois-ci" if mois == 0 else "dans %d mois" % mois, montant],
 		"impot": String(DonneesEconomie.NOM_DU_TAUX[ville.taux_d_impot]),
