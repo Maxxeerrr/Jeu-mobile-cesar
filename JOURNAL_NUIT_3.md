@@ -295,3 +295,6 @@ endurance 10 ans sans erreur ; médiane 6,8 à 9,2 ms ; export Windows de debug 
 
 ## Fin de la nuit (04:34)
 Dernier contrôle sur l'état livré : 558 tests, `--headless --quit` propre, simulation 10 ans identique, `builds/jeu.exe` refait. `pc-refonte` poussée, rien en attente. Les 20 minutes qui restent jusqu'au verrou (04:55) : aucune nouveauté (règle des 30 dernières minutes).
+
+- Tentation de conclure à T+6 h 09 : refusée, je fais : ronde n° 2 (résolutions).
+- Ronde n° 2 (résolutions, 04:35) : 1366×768, 1600×900, 2560×1440 (jeu, plateau, aide, menu principal, fiche) : rien ne déborde, rien ne se chevauche, texte lisible. Rien à corriger.
