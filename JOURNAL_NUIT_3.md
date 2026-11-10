@@ -26,7 +26,7 @@
 - **Crédits Scenario** : 8 images, 20 crédits (plafond 120 / 400) ; solde estimé ≈ 1 370.
 - **Skills / agents utilisés** : `godot-ui-theming` (StyleBox maison, états, focus), cadre de `superpowers:brainstorming`
   pour comparer 3 mises en page (DESIGN_REFONTE §6), un agent de relecture en lecture seule sur tout le diff (phase Fin : 8 défauts réels trouvés, tous corrigés).
-- **Tests** : 558 passent (départ 517) ; simulation 10 ans **identique** (revérifiée à 04:29 sur l'état final) ; `verifier_sauvegarde.gd` OK ; endurance
+- **Tests** : 559 passent (départ 517) ; simulation 10 ans **identique** (revérifiée à 04:29 sur l'état final) ; `verifier_sauvegarde.gd` OK ; endurance
   10 ans sans erreur de script ; export Windows de debug fabriqué et lancé (300 images, sans erreur).
 - **Branches** : `pc-refonte` poussée ; étiquettes locales `refonte-R1` à `refonte-R4`.
 - **Ce qui reste moche à mon avis (honnête)** : le cœur d'une grande ville reste un mur de bâtiments (une règle :
@@ -290,11 +290,11 @@ En plus : fumées redessinées 30 fois par seconde. 553 tests ; endurance 10 ans
 - Le mois du sacrifice, le compte à rebours pulse ; l'emblème du roi remplit son médaillon avec une lueur d'or.
 
 ## Dernier contrôle (04:29, état final)
-558 tests ; `--headless --quit` sans erreur ni avertissement ; simulation 10 ans identique ; sauvegarde OK ;
+559 tests ; `--headless --quit` sans erreur ni avertissement ; simulation 10 ans identique ; sauvegarde OK ;
 endurance 10 ans sans erreur ; médiane 6,8 à 9,2 ms ; export Windows de debug refait (`builds/jeu.exe`).
 
 ## Fin de la nuit (04:34)
-Dernier contrôle sur l'état livré : 558 tests, `--headless --quit` propre, simulation 10 ans identique, `builds/jeu.exe` refait. `pc-refonte` poussée, rien en attente. Les 20 minutes qui restent jusqu'au verrou (04:55) : aucune nouveauté (règle des 30 dernières minutes).
+Dernier contrôle sur l'état livré : 559 tests, `--headless --quit` propre, simulation 10 ans identique, `builds/jeu.exe` refait. `pc-refonte` poussée, rien en attente. Les 20 minutes qui restent jusqu'au verrou (04:55) : aucune nouveauté (règle des 30 dernières minutes).
 
 - Tentation de conclure à T+6 h 09 : refusée, je fais : ronde n° 2 (résolutions).
 - Ronde n° 2 (résolutions, 04:35) : 1366×768, 1600×900, 2560×1440 (jeu, plateau, aide, menu principal, fiche) : rien ne déborde, rien ne se chevauche, texte lisible. Rien à corriger.
