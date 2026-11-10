@@ -26,16 +26,23 @@ const ELEMENTS: Dictionary = {
 	"banc": {"hauteur": 0.26, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
 	"offrandes": {"hauteur": 0.32, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
 	"grille": {"hauteur": 0.40, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
+	# Troisième planche (fin de la nuit 3).
+	"champignons": {"hauteur": 0.30, "lumiere": Color(0.3, 0.95, 0.85), "flamme": 0.53, "flamme_x": -0.02},
+	"stele": {"hauteur": 0.34, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
+	"cairn": {"hauteur": 0.36, "lumiere": Color(1.0, 0.72, 0.32), "flamme": 0.73, "flamme_x": 0.01},
+	"arche_d_os": {"hauteur": 0.40, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
+	"saule": {"hauteur": 0.70, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
+	"vasque": {"hauteur": 0.36, "lumiere": Color(0.3, 0.95, 0.85), "flamme": 0.73, "flamme_x": 0.0},
 }
 
 ## Ce qu'on pose près de chaque catégorie de voisin (le premier est le plus fréquent).
 const CHOIX_PAR_CATEGORIE: Dictionary = {
-	"habitation": ["asphodeles", "banc", "lanterne", "arbre_mort", "cypres", "asphodeles"],
-	"vivres": ["offrandes", "asphodeles", "lanterne", "offrandes"],
-	"sante": ["urne", "lanterne_os", "cypres", "asphodeles"],
-	"culture": ["bougies", "cypres", "urne", "grille"],
+	"habitation": ["asphodeles", "banc", "lanterne", "arbre_mort", "cypres", "asphodeles", "stele", "saule", "champignons"],
+	"vivres": ["offrandes", "asphodeles", "lanterne", "offrandes", "cairn"],
+	"sante": ["urne", "lanterne_os", "cypres", "asphodeles", "vasque", "champignons"],
+	"culture": ["bougies", "cypres", "urne", "grille", "arche_d_os", "stele", "cairn"],
 	"securite": ["lanterne", "grille", "muret", "lanterne"],
-	"chemin": ["lanterne", "lanterne_os", "arbre_mort", "cypres"],
+	"chemin": ["lanterne", "lanterne_os", "arbre_mort", "cypres", "arche_d_os"],
 }
 
 ## Part des cases d'herbe voisines d'un bâtiment qui reçoivent un décor (sur 100) ; le long d'un
@@ -100,8 +107,8 @@ static func calculer(carte: Carte) -> Dictionary:
 ## 100 (cyprès, asphodèles, arbres morts, et quelques lanternes d'os qui éclairent l'eau) ; ailleurs, 2.
 const CHANCE_SUR_LES_BERGES: int = 9
 const CHANCE_DANS_LA_LANDE: int = 2
-const SAUVAGE_DES_BERGES: Array[String] = ["cypres", "asphodeles", "cypres", "lanterne_os", "arbre_mort"]
-const SAUVAGE_DE_LA_LANDE: Array[String] = ["arbre_mort", "asphodeles", "cypres"]
+const SAUVAGE_DES_BERGES: Array[String] = ["cypres", "asphodeles", "saule", "lanterne_os", "champignons", "saule"]
+const SAUVAGE_DE_LA_LANDE: Array[String] = ["arbre_mort", "asphodeles", "cypres", "champignons", "stele"]
 
 
 static func _decor_sauvage(carte: Carte, x: int, y: int, h: int) -> Dictionary:

@@ -21,7 +21,7 @@
 | 10 | Premier regard | 0 | 2 | menu principal plein écran à image d'accroche |
 | 11 | Surprise | 0 | 2 | `docs/refonte/avant_apres_R2_ville.png`, `avant_apres_R4_titre.png` |
 
-- **Crédits Scenario** : 7 images, 18 crédits (plafond 120 / 400) ; solde estimé ≈ 1 372.
+- **Crédits Scenario** : 8 images, 20 crédits (plafond 120 / 400) ; solde estimé ≈ 1 370.
 - **Skills / agents utilisés** : `godot-ui-theming` (StyleBox maison, états, focus), cadre de `superpowers:brainstorming`
   pour comparer 3 mises en page (DESIGN_REFONTE §6), un agent de relecture en lecture seule sur tout le diff (phase Fin).
 - **Tests** : 550 passent (départ 517) ; simulation 10 ans **identique** ; `verifier_sauvegarde.gd` OK ; endurance
@@ -62,6 +62,7 @@
 | R1 : planches ressources + boutons | 2 | 4 | 3 | 6 |
 | R2 : 2 planches de décor (12 éléments, 11 gardés) | 2 | 4 | 5 | 10 |
 | R4 : 2 images d'accroche 1920×1088, qualité moyenne (4 crédits) | 2 | 8 | 7 | 18 |
+| R5 : 3ᵉ planche de décor (6 éléments, tous gardés) | 1 | 2 | 8 | 20 |
 
 ## Grille de revue
 | # | Critère | Départ (R0) | Justification au départ |
@@ -258,3 +259,14 @@ grise sur un sol gris ». C'est d'abord l'interface, puis l'absence de couleur.
 7. la mini-carte recalculait 16 192 pixels par action (la case de chaque pixel est maintenant calculée une fois) ;
 8. un pèlerin continuait sur un chemin démoli ou vers un service disparu.
 En plus : fumées redessinées 30 fois par seconde. 553 tests ; endurance 10 ans sans erreur.
+
+## Fin — ronde des détails (03:29 → …)
+- 400 % : boutons de la mini-carte alignés sur son cadre, mini-carte lissée, jauge en retrait du bord.
+- Tutoriel : les objectifs cèdent toujours la place à sa bulle.
+- Bâtiments / aléas : l'encens violet se confondait avec la flamme errante → encens gris lilas pâle
+  (`docs/refonte/ronde_encens_contre_feu.png`).
+- Sensation de jeu : la zone d'un service s'allume une seconde à la pose ; le plateau apparaît en fondu (un essai
+  avec déplacement a été refusé par le test de mise en page, gardé en fondu seul).
+- Sons (mesurés, pas écoutés) : ambiance ≈ −32 dB effectifs, bruitages −22 à −26 dB : un fond. Le clic de G5 est
+  très faible (−47 dB effectifs) : choix de Max, non touché.
+- Profondeur : 3ᵉ planche de décor (champignons lumineux, stèle vierge, cairn à bougie, arche d'os, saule mort, vasque).
