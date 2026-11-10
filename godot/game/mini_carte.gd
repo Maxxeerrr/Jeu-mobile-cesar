@@ -123,7 +123,10 @@ static func couleur_de_la_case(c: Case) -> Color:
 		if c.en_feu:
 			return Affichage.COULEUR_FLAMME_D_AME
 		if c.maison != null:
-			return Affichage.COULEUR_DE_CATEGORIE["habitation"]
+			# Plus la maison est haute en rang, plus son or est vif : on voit les quartiers riches.
+			var rang := ReglesMaisons.rang_de(c.maison.niveau)
+			var part := clampf(float(rang) / float(maxi(1, DonneesMaisons.NIVEAUX_MAISON.size() - 1)), 0.0, 1.0)
+			return Affichage.COULEUR_DE_CATEGORIE["habitation"].darkened(0.45).lerp(Affichage.HUD_OR.lightened(0.2), part)
 		var categorie: String = DonneesBatiments.BATIMENTS[c.batiment]["categorie"]
 		var couleur: Color = Affichage.COULEUR_DE_CATEGORIE.get(categorie, Affichage.HUD_OS)
 		return couleur.darkened(0.25) if c.batiment == DonneesBatiments.BATIMENT_ROUTE else couleur

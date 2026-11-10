@@ -505,3 +505,15 @@ func test_le_menu_principal_se_parcourt_au_clavier() -> void:
 	entree.keycode = KEY_ENTER
 	entree.pressed = true
 	assert_true(entree.is_action_pressed("ui_accept"), "Entrée valide")
+
+
+func test_sur_la_mini_carte_les_maisons_riches_sont_plus_vives() -> void:
+	var pauvre := Case.new("herbe")
+	pauvre.batiment = "parcelle"
+	pauvre.maison = EtatMaison.new()
+	pauvre.maison.niveau = "tente"
+	var riche := Case.new("herbe")
+	riche.batiment = "parcelle"
+	riche.maison = EtatMaison.new()
+	riche.maison.niveau = "palais"
+	assert_gt(MiniCarte.couleur_de_la_case(riche).get_luminance(), MiniCarte.couleur_de_la_case(pauvre).get_luminance())
