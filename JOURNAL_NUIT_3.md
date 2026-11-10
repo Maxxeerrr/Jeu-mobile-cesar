@@ -1,9 +1,9 @@
 # Journal de la nuit 3 — refonte visuelle
 
 ## Synthèse
-- **Début / fin / durée** : début 2026-11-09 22:25 ; fin : voir la dernière entrée ; **coupure de 3 h 15** (23:05 →
-  03:21 réel, de 00:05 à 03:21) : la limite d'usage de Claude a été atteinte, la session a repris après sa remise à zéro.
-  Temps de travail effectif ≈ 3 h 40 avant la fin du verrou.
+- **Début / fin / durée** : début 2026-11-09 22:25 ; dernier commit avant la coupure 00:05 ; **coupure de 3 h 15**
+  (00:05 → 03:21) : la limite d'usage de Claude a été atteinte, la session a repris après sa remise à zéro ; fin
+  vers 04:55 (le verrou des 6 h 30 compte depuis 22:25). Temps de travail effectif ≈ 3 h 15.
 - **Phases terminées** : R0, R1 (porte HUD franchie), R2, R3, R4, R5 (en partie), Fin. Bloquées : aucune.
 - **Grille de revue : départ 7 / 22 → arrivée 21 / 22**
 

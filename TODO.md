@@ -246,7 +246,7 @@ veut la règle : tout est noté ici, du plus important au moins important.
   il faut décider laquelle ; la seule vue faite est celle des besoins des maisons (tirée du diagnostic de la simulation).
 - La barre du haut n'a plus le « survol de la date » qui ouvrait la ligne des détails : les détails sont dans les
   bulles des pastilles et dans le panneau des objectifs.
-- Le panneau des objectifs passe sous le tutoriel quand celui-ci est ouvert (ils occupent la même place à droite).
+- Le panneau des objectifs est caché tant que la bulle du tutoriel est ouverte (même place, à droite).
 - Mot « Asphodèle » : à vérifier en marque avant toute sortie publique (déjà noté par Max).
 - L'ancienne constante `Affichage.HAUTEUR_BARRE_HAUT` et quelques couleurs d'avant la palette v2
   (`COULEUR_FOND_BARRE`, `COULEUR_BORD_FICHE`…) restent utilisées par d'anciens fichiers : à ramener à la palette v2.
