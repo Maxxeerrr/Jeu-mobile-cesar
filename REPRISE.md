@@ -28,6 +28,12 @@ morts**, en **gravure** (`THEME_MORTS.md`, `STYLE.md`). Le vocabulaire proposé 
 (interface hors thème, bâtiments collés, peu de couleur, ville statique). Une **nuit 3** de refonte
 visuelle complète est écrite dans `SESSION_NUIT_3.md` (branche `pc-refonte`, grille de revue, 7 h).
 
+**Nuit 3 (2026-11-09 → 10, `SESSION_NUIT_3.md`, résultat dans `JOURNAL_NUIT_3.md`)** : refonte visuelle complète
+sur **`pc-refonte`** (à juger par Max, pas fusionnée ; étiquettes `refonte-R1` à `refonte-R4`) : HUD compact en ardoise,
+menus (principal à image d'accroche, pause, options, crédits, confirmation), mini-carte, journal, objectifs, étalonnage
+de nuit par saison, lampes et socles par catégorie, décor, fumées, pèlerins, chauves-souris, ambiance sonore.
+Simulation 10 ans identique, 550 tests. Grille de revue 7 → 21 / 22.
+
 **Reste, dans l'ordre :**
 1. **Max joue** `pc` (textes) puis `pc-gravure` (images, sol) et valide ou refuse chaque image (`JOURNAL_NUIT_2.md`, checklist du matin).
 2. Si oui : fusionner `pc-gravure` dans `pc` ; regénérer les sprites refusés (P6) ; relire `THEME_MORTS.md` (vocabulaire provisoire) et choisir le **titre du jeu** (`TODO.md`).

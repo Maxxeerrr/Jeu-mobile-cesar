@@ -26,6 +26,14 @@
   appartiennent au projet. Elles pourront être remplacées par des images PixelLab
   (prompts dans `PROMPTS_IMAGES.md`).
 
+## Nuit 3 (2026-11-09) : interface, décor, accroche
+- **18 icônes de l'interface** (`godot/assets/interface/`, 3 planches), **11 éléments de décor**
+  (`godot/assets/decor/`, 2 planches) et **l'image d'accroche** du menu principal (`godot/assets/interface/accroche.jpg`) :
+  générés avec **Scenario** (*GPT Image 2.5 Flare*), découpés par `godot/outils/decouper_planche.py`. Originaux et
+  image d'accroche de réserve : `assets_ia/proposes_v2/`. *Licence : comme les sprites, à vérifier par Max.*
+- **Matière de l'interface, mini-carte, pictogrammes, étalonnage, fumées, chauves-souris** : dessinés par le code.
+- **Ambiance sonore** `ambiance.wav` : synthèse par `godot/outils/creer_sons.py --ambiance` (appartient au projet).
+
 ## Sons (`godot/assets/sons/`)
 - **Tous fabriqués par synthèse** (S14) : pose, démolition, évolution, feu,
   alerte, clic, victoire, défaite, musique d'ambiance. Script :

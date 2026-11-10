@@ -93,6 +93,8 @@ func _ready() -> void:
 	# Tout l'écran (interface et carte) est agrandi d'un seul coup.
 	get_window().content_scale_factor = Affichage.ECHELLE_INTERFACE
 	get_window().min_size = Affichage.TAILLE_FENETRE_MINIMALE
+	# Le titre de la fenêtre (le nom du projet, qui fixe le dossier de sauvegarde, ne change pas).
+	get_window().title = Affichage.NOM_DU_JEU
 	Raccourcis.installer()
 	Curseur.installer()
 	# On reprend la partie sauvegardée, ou on en commence une neuve.

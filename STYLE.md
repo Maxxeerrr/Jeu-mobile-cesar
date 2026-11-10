@@ -156,3 +156,30 @@ autel, sanctuaire, bains de flamme froide, salle des registres, théâtre d'ombr
   avec un imprévu : cendres, brume épaisse, éclairs, cristaux.
 - **Vie** : barque du passeur (`game/passeur.gd`, toutes les 40 à 90 s) ; âmes qui descendent du
   ciel quand la ville gagne des habitants (`game/arrivee_des_ames.gd`, 12 au plus).
+
+## 15. Refonte visuelle (nuit 3, 2026-11-09)
+
+Conception complète : `DESIGN_REFONTE.md` ; déroulé et mesures : `JOURNAL_NUIT_3.md` ; images : `docs/refonte/`.
+Aucune règle ne change (simulation 10 ans identique).
+
+- **Direction** : « nocturne, lumineuse, habitée ». Il fait nuit au royaume, mais la ville brille de ses lampes.
+- **Interface** : une seule matière (`game/theme_hud.gd`, `game/style_gravure.gd`) : ardoise bleu-vert en dégradé
+  (`1a262b` → `0f171a`), grain fin, bord de métal patiné éclairé d'en haut (`6f6a58`), liseré turquoise (`2c6f6a`),
+  coins en losange d'os (`c9bd98`). Texte os pâle `ece4cf`, discret `93a19b`, titres `a8ece1`, actif `3fcfc0`,
+  or `e6b85c` (oboles, boutons principaux), états bon `7fd48a` / attention `e8b04a` / danger `e0564a`.
+  Texte ≥ 10 pt (15 px à 1280×720). Bouton à cinq états + actif + principal (`game/bouton.gd`).
+- **HUD compact** (≤ 20 % de la hauteur, ≤ 12 % de côté) : emblème + pastilles en haut à gauche ; date, vitesses,
+  Retour, objectifs, journal, aide, menu en haut à droite ; onglets à icônes + plateau en bas ; mini-carte en bas
+  à gauche ; objectifs repliables à droite ; journal en pastilles.
+- **Icônes** : gravures Scenario (`godot/assets/interface/`), découpées par `outils/decouper_planche.py`.
+- **Couleur par catégorie** (socle, lampe, flaque de lumière, reflet de 14 % sur le bâtiment) : maisons or pâle
+  `f0d49a`, vivres ambre `e89a3c`, santé turquoise `3fcfc0`, culture violet `9b7be0`, sécurité braise `d65a3a`,
+  chemins os `cbbf9f` ; vert maladif `a3b84e` pour la contagion.
+- **Étalonnage** (`game/etalonnage.gd`) : courbe de nuit, ombres colorées, halo ; nuit turquoise → crépuscule
+  violet → braises → aube bleue au fil des mois. Sol plus sombre `35413f`.
+- **Décor** (`game/decor_de_la_ville.gd`, `godot/assets/decor/`) : 11 éléments Scenario posés sur l'herbe voisine
+  des bâtiments selon leur catégorie, jardins devant les maisons modestes, décor sauvage clairsemé ; déterministe,
+  sans effet sur le jeu, jamais sur un chemin.
+- **Vie** : lampes qui vacillent, deux brumes, fumées / encens / vapeur, pèlerins colorés, chauves-souris d'os,
+  chiffres flottants, ambiance sonore en boucle (`outils/creer_sons.py --ambiance`).
+- **Titre** : « Asphodèle » (provisoire), image d'accroche `godot/assets/interface/accroche.jpg` (Scenario).

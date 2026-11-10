@@ -239,3 +239,15 @@ veut la règle : tout est noté ici, du plus important au moins important.
 - La lumière teinte aussi les repères de jeu dessinés sur la carte (aperçus vert/rouge, halos d'imprévu) : léger (≤ 16 %), à surveiller.
 - Passer de ×1 à ×2 au milieu d'un mois fait avancer la lumière d'un petit cran.
 - À vérifier un jour : les particules tirent-elles dans le hasard global de Godot (sans effet en jeu, `randomize()`) ?
+
+## Nuit 3 « refonte » — points laissés (2026-11-10)
+- Les images de référence de Max montrent des choses que le jeu n'a pas (eau, électricité, zones, bonheur en %,
+  budget) : **rien n'a été inventé**. Si Max veut une « vue » de plus (couverture d'un service sur toute la carte),
+  il faut décider laquelle ; la seule vue faite est celle des besoins des maisons (tirée du diagnostic de la simulation).
+- La barre du haut n'a plus le « survol de la date » qui ouvrait la ligne des détails : les détails sont dans les
+  bulles des pastilles et dans le panneau des objectifs.
+- Le panneau des objectifs passe sous le tutoriel quand celui-ci est ouvert (ils occupent la même place à droite).
+- Mot « Asphodèle » : à vérifier en marque avant toute sortie publique (déjà noté par Max).
+- L'ancienne constante `Affichage.HAUTEUR_BARRE_HAUT` et quelques couleurs d'avant la palette v2
+  (`COULEUR_FOND_BARRE`, `COULEUR_BORD_FICHE`…) restent utilisées par d'anciens fichiers : à ramener à la palette v2.
+- Image d'accroche de réserve (`assets_ia/proposes_v2/accroche/accroche_2.png`) : à choisir par Max.

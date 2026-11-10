@@ -1,4 +1,7 @@
-# Royaume des morts — city-builder (titre provisoire)
+# Asphodèle — city-builder du royaume des morts (titre provisoire)
+
+> Le titre affiché est « Asphodèle » (choisi par Max le 2026-11-09). Le nom du projet Godot reste « Royaume des
+> morts » : il fixe le dossier de sauvegarde. Refonte visuelle de la nuit 3 : `DESIGN_REFONTE.md`, `docs/refonte/`.
 
 > **Pivot PC en cours (branche `pc`, depuis le 2026-11-05) :** le jeu passe de
 > « téléphone » à « PC Windows » (souris + clavier, 1920×1080), en vraie isométrie,

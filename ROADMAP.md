@@ -348,7 +348,7 @@ Aucune règle de jeu ne change : tout est de l'affichage (`godot/game/`).
 
 ## Refonte visuelle (décidée par Max le 2026-11-09)
 
-### [ ] Nuit 3 — Refonte visuelle complète : `SESSION_NUIT_3.md`
+### [x] Nuit 3 — Refonte visuelle complète : `SESSION_NUIT_3.md` *(faite la nuit du 2026-11-09, à juger par Max : `JOURNAL_NUIT_3.md`)*
 - **Pourquoi :** après la nuit 2, Max garde les bâtiments Scenario mais juge tout le reste « moche,
   terne, pas donne envie de jouer » (HUD hors thème, bâtiments collés, pas de couleur, ville statique).
 - **Contenu :** HUD thématique (barre du haut, HUD compact : mini-carte en bas à gauche, onglets et plateau de
