@@ -32,7 +32,7 @@ visuelle complète est écrite dans `SESSION_NUIT_3.md` (branche `pc-refonte`, g
 sur **`pc-refonte`** (à juger par Max, pas fusionnée ; étiquettes `refonte-R1` à `refonte-R4`) : HUD compact en ardoise,
 menus (principal à image d'accroche, pause, options, crédits, confirmation), mini-carte, journal, objectifs, étalonnage
 de nuit par saison, lampes et socles par catégorie, décor, fumées, pèlerins, chauves-souris, ambiance sonore.
-Simulation 10 ans identique, 554 tests. Grille de revue 7 → 21 / 22.
+Simulation 10 ans identique, 555 tests. Grille de revue 7 → 21 / 22.
 
 **Reste, dans l'ordre :**
 1. **Max joue** `pc` (textes) puis `pc-gravure` (images, sol) et valide ou refuse chaque image (`JOURNAL_NUIT_2.md`, checklist du matin).

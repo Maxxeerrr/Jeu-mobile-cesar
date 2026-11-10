@@ -24,7 +24,7 @@
 - **Crédits Scenario** : 8 images, 20 crédits (plafond 120 / 400) ; solde estimé ≈ 1 370.
 - **Skills / agents utilisés** : `godot-ui-theming` (StyleBox maison, états, focus), cadre de `superpowers:brainstorming`
   pour comparer 3 mises en page (DESIGN_REFONTE §6), un agent de relecture en lecture seule sur tout le diff (phase Fin : 8 défauts réels trouvés, tous corrigés).
-- **Tests** : 554 passent (départ 517) ; simulation 10 ans **identique** (revérifiée à 03:59) ; `verifier_sauvegarde.gd` OK ; endurance
+- **Tests** : 555 passent (départ 517) ; simulation 10 ans **identique** (revérifiée à 03:59) ; `verifier_sauvegarde.gd` OK ; endurance
   10 ans sans erreur de script ; export Windows de debug fabriqué et lancé (300 images, sans erreur).
 - **Branches** : `pc-refonte` poussée ; étiquettes locales `refonte-R1` à `refonte-R4`.
 - **Ce qui reste moche à mon avis (honnête)** : le cœur d'une grande ville reste un mur de bâtiments (une règle :
