@@ -995,7 +995,7 @@ func _dessiner_les_pastilles_des_besoins(calque: Node2D) -> void:
 		var centre := Vector2(rect.get_center().x, rect.position.y + rect.size.y * haut - 3.5)
 		var couleur := VueDesBesoins.couleur(_etats_des_maisons[p])
 		calque.draw_circle(centre + Vector2(0, 0.6), 3.2, Color(0, 0, 0, 0.5))
-		calque.draw_circle(centre, 3.0, Color("0b1012"))
+		calque.draw_circle(centre, 3.0, Affichage.HUD_CREUX)
 		calque.draw_circle(centre, 2.2, couleur)
 		calque.draw_circle(centre + Vector2(-0.7, -0.8), 0.8, Color(1, 1, 1, 0.45))
 

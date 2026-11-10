@@ -81,7 +81,7 @@ func _init() -> void:
 	_embleme.draw.connect(_dessiner_l_embleme)
 	add_child(_embleme)
 
-	_titre = ThemeHud.texte(TAILLE_DU_TITRE, Color("e9f6ee"))
+	_titre = ThemeHud.texte(TAILLE_DU_TITRE, Affichage.HUD_TITRE_LUMINEUX)
 	_titre.text = Affichage.NOM_DU_JEU
 	_titre.add_theme_color_override("font_outline_color", Color(0.05, 0.25, 0.25, 0.9))
 	_titre.add_theme_constant_override("outline_size", 6)

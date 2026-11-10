@@ -161,7 +161,7 @@ static func pommeau_d_os(vif: bool) -> Texture2D:
 			var d := Vector2(x + 0.5, y + 0.5).distance_to(centre)
 			var couleur := Color(0, 0, 0, 0)
 			if d < 13.5:
-				couleur = (Affichage.HUD_ACTIF if vif else Color("0b1012"))
+				couleur = (Affichage.HUD_ACTIF if vif else Affichage.HUD_CREUX)
 			if d < 11.5:
 				var lumiere := clampf(1.0 - (y / float(cote)), 0.0, 1.0)
 				couleur = Affichage.HUD_OS.darkened(0.25).lerp(Affichage.HUD_OS.lightened(0.2), lumiere)

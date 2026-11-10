@@ -23,7 +23,7 @@ class Jauge:
 
 	func _draw() -> void:
 		var r := Rect2(Vector2.ZERO, size)
-		draw_rect(r, Color("0a1012"))
+		draw_rect(r, Affichage.HUD_CREUX)
 		var teinte := couleur if couleur.a > 0.0 else Affichage.ETAT_ATTENTION.lerp(Affichage.ETAT_DANGER, rapport)
 		if rapport > 0.0:
 			draw_rect(Rect2(r.position, Vector2(r.size.x * rapport, r.size.y)), teinte)
@@ -138,7 +138,7 @@ func _ligne(texte: String, etat: Color) -> void:
 	pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pastille.draw.connect(func() -> void:
 		var c := Vector2(3, 6.5)
-		pastille.draw_circle(c, 3.2, Color("0a1012"))
+		pastille.draw_circle(c, 3.2, Affichage.HUD_CREUX)
 		pastille.draw_circle(c, 2.3, etat)
 		pastille.draw_circle(c + Vector2(-0.7, -0.8), 0.8, Color(1, 1, 1, 0.35)))
 	ligne.add_child(pastille)

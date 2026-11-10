@@ -131,7 +131,7 @@ func _draw(canvas: RID, rect: Rect2) -> void:
 				Vector2(rect.end.x - biseau * 0.5, rect.end.y - biseau * 0.5), Vector2(rect.position.x + biseau * 0.5, rect.end.y - biseau * 0.5)]:
 			var c: Vector2 = coin
 			var losange := PackedVector2Array([c + Vector2(0, -s), c + Vector2(s, 0), c + Vector2(0, s), c + Vector2(-s, 0)])
-			rs.canvas_item_add_polygon(canvas, losange, PackedColorArray([Color("0b1012")]))
+			rs.canvas_item_add_polygon(canvas, losange, PackedColorArray([Affichage.HUD_CREUX]))
 			var petit := PackedVector2Array([c + Vector2(0, -s + 0.9), c + Vector2(s - 0.9, 0), c + Vector2(0, s - 0.9), c + Vector2(-s + 0.9, 0)])
 			rs.canvas_item_add_polygon(canvas, petit, PackedColorArray([Affichage.HUD_OS, Affichage.HUD_OS, Affichage.HUD_OS.darkened(0.35), Affichage.HUD_OS]))
 

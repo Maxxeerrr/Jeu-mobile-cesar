@@ -136,6 +136,10 @@ const HUD_ACTIF := Color("3fcfc0")
 const HUD_FOND_ACTIF := Color("1d5a5c")
 const HUD_OR := Color("e6b85c")
 const HUD_OR_SOMBRE := Color("8a6a2c")
+## Le noir bleuté des creux (rainures, fonds de pastille, cœur des coins d'os).
+const HUD_CREUX := Color("0a1012")
+## Le titre du jeu, d'un blanc d'os lumineux (menu principal).
+const HUD_TITRE_LUMINEUX := Color("e9f6ee")
 const ETAT_BON := Color("7fd48a")
 const ETAT_ATTENTION := Color("e8b04a")
 const ETAT_DANGER := Color("e0564a")

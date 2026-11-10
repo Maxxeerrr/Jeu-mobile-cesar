@@ -30,7 +30,7 @@ static func plaque() -> StyleBoxGravure:
 ## Un creux sombre (case d'un bâtiment dans le plateau, rainure d'une jauge).
 static func creux() -> StyleBoxGravure:
 	var s := StyleBoxGravure.new()
-	s.fond_haut = Color("0a1012")
+	s.fond_haut = Affichage.HUD_CREUX
 	s.fond_bas = Affichage.HUD_ENCRE_PROFONDE
 	s.bord = Affichage.HUD_METAL.darkened(0.35)
 	s.lisere = Color(0, 0, 0, 0)
