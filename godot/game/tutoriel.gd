@@ -23,7 +23,6 @@ const LARGEUR_REDUITE: float = 190.0
 const MARGE_INTERNE: float = 8.0
 const HAUTEUR_TITRE: float = 24.0
 const HAUTEUR_BOUTON: float = 26.0
-const COULEUR_TITRE := Color("a8ece1")
 
 var _titre: Label
 var _defilement: ScrollContainer

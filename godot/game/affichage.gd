@@ -85,7 +85,6 @@ const COULEUR_FOND := Color("101314")
 const COULEUR_TEXTE := Color("e9e4d4")
 ## Le turquoise : sélection, survol, bordures importantes.
 const COULEUR_ACCENT := Color("3fcfc0")
-const COULEUR_ACCENT_SOMBRE := Color("1d5a62")
 ## Couleur du texte quand la ville est en danger (révolte, dette, tribut proche).
 const COULEUR_TEXTE_ALERTE := Color("ff8a6a")
 
@@ -134,8 +133,6 @@ const COULEUR_DE_CATEGORIE: Dictionary = {
 	"culture": Color("9b7be0"),
 	"securite": Color("d65a3a"),
 }
-## Maladie, offrandes gâtées : le vert maladif.
-const COULEUR_MALADIVE := Color("a3b84e")
 
 ## Tailles de texte de l'interface refaite (en points ; 10 pt = 15 px à 1280×720, le minimum lisible).
 const TEXTE_HUD_MIN: int = 10
@@ -245,12 +242,6 @@ static func losange_retreci(x: int, y: int, marge: float) -> PackedVector2Array:
 	var l := TAILLE_CASE / 2.0 - marge
 	var h := HAUTEUR_CASE / 2.0 - marge / 2.0
 	return PackedVector2Array([c + Vector2(0, -h), c + Vector2(l, 0), c + Vector2(0, h), c + Vector2(-l, 0)])
-
-
-## Le rectangle qui entoure le losange de la case (x, y).
-static func rect_sol(x: int, y: int) -> Rect2:
-	var c := centre_sol(x, y)
-	return Rect2(c - Vector2(TAILLE_CASE, HAUTEUR_CASE) / 2.0, Vector2(TAILLE_CASE, HAUTEUR_CASE))
 
 
 ## Le rectangle d'un bâtiment debout sur la case (x, y) : un carré de COTE_DU_SPRITE
@@ -470,17 +461,6 @@ static func boite(couleur: Color, bord: Color = Color.TRANSPARENT, epaisseur: in
 	style.set_border_width_all(epaisseur)
 	style.set_corner_radius_all(rayon)
 	style.set_content_margin_all(4)
-	return style
-
-
-## Un fond de barre avec un liser d'un seul côté (en haut ou en bas), en turquoise sombre.
-static func boite_de_barre(couleur: Color, liseret_en_bas: bool) -> StyleBoxFlat:
-	var style := boite(couleur)
-	style.border_color = COULEUR_ACCENT_SOMBRE
-	if liseret_en_bas:
-		style.border_width_bottom = 1
-	else:
-		style.border_width_top = 1
 	return style
 
 

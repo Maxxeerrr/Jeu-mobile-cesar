@@ -109,7 +109,7 @@ func _couper_les_couches_demandees() -> void:
 func _demarrer() -> void:
 	_couper_les_couches_demandees()
 	var dessin: Node = _scene.dessin
-	for nom in ["_sol", "_eau", "_contours", "_lueurs", "_batiments", "_marques", "_ecume", "_traces"]:
+	for nom in ["_sol", "_eau", "_contours", "_lueurs", "_batiments", "_marques", "_malediction", "_traces"]:
 		_redessins[nom] = 0
 		var calque: Node2D = dessin.get(nom)
 		calque.draw.connect(func() -> void: _redessins[nom] += 1)

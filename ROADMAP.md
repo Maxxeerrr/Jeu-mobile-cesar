@@ -404,15 +404,12 @@ Un chantier à la fois, mesuré avant et après avec `outils/mesure_detail.gd` (
 - **Preuve :** `tests/test_couverture_de_la_ville.gd` compare les deux calculs sur toutes les cases ; la partie automatique de 10 ans donne un résultat identique avant et après.
 - **Reste, vu en passant :** la sauvegarde en texte coûte environ 10 ms à chaque clic sur carte pleine.
 
-### [ ] O3 — Nettoyage du code — Sonnet / moyen (Fable pour le découpage des gros fichiers)
-- **Objectif :** code mort, doublons, typage manquant, découpage de `scene_jeu.gd` et `dessin_de_la_carte.gd` ; aucun changement de comportement.
+### [~] O3 — Nettoyage du code — Sonnet / moyen (Fable pour le découpage des gros fichiers)
+- **Fait (2026-11-11) :** code mort retiré (3 fonctions, 5 constantes ou variables jamais relues) ; calque `_ecume` renommé `_malediction`. Le typage était déjà propre.
+- **Reste :** découper `scene_jeu.gd` (≈ 1230 lignes) et `dessin_de_la_carte.gd` (≈ 1200 lignes) en fichiers plus petits, sans changer le comportement.
 
 ### [ ] O4 — Bilan — Sonnet / faible
-- **Objectif :** nouvelle série de mesures, journal à jour.
-
-## Refonte « un jeu qui respire » (demandée par Max le 2026-11-11)
-
-Un chantier à la fois, validé par Max sur captures d'écran.
+- **Objectif :** nouvelle série de mesures (`outils/mesure_detail.gd`, `outils/mesure_sim.gd`), **machine au calme** (aucun jeu ouvert : une mesure prise pendant une partie de League of Legends le 2026-11-11 donnait des chiffres 10 à 30 fois trop hauts), journal à jour.
 
 ### [x] V1 — Bâtiments aérés — Fable / moyen
 - **Fait :** bâtiments dessinés à 85 % de leur case (réglage « B » choisi par Max), zoom de départ et zoom maximal rapprochés, bordure sombre le long des chemins. Affichage seul, aucune règle touchée.

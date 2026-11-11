@@ -36,8 +36,6 @@ var objectifs: PanneauObjectifs
 var journal: Journal
 ## Le joueur veut voir les objectifs (le bouton du haut les ouvre et les ferme).
 var _objectifs_voulus := true
-## Les chiffres du début du mois, pour montrer leur variation dans la barre du haut.
-var _chiffres_d_avant: Dictionary = {}
 var _variations: Dictionary = {}
 var sons: Sons
 var ecran_titre: EcranTitre

@@ -69,7 +69,7 @@ var decor: Dictionary = {}
 var _decor_eclaire: Dictionary = {}
 ## G2 : traces des imprévus et halo des cases touchées, au sol sous les bâtiments.
 var _traces: Node2D
-var _ecume: Node2D
+var _malediction: Node2D
 var effets: EffetsDeLaCarte
 ## Les âmes qui flânent sur les chemins (décor).
 var ames: AmesErrantes
@@ -271,7 +271,7 @@ func _init(ville: Ville) -> void:
 	fumees = Fumees.new(ville)
 	add_child(fumees)
 	fumees.rafraichir()
-	_ecume = _calque(_dessiner_la_malediction)
+	_malediction = _calque(_dessiner_la_malediction)
 
 	effets = EffetsDeLaCarte.new(ville)
 	add_child(effets)
@@ -511,18 +511,9 @@ func _creer_les_lucioles() -> CPUParticles2D:
 	return e
 
 
-## Le losange du sol, à peine agrandi : sans cela, de fins traits du fond
-## apparaissent entre deux cases voisines quand on zoome.
-const RECOUVREMENT: float = 0.35
 ## Les coins d'une image carrée, posés sur les coins du losange (haut, droite,
 ## bas, gauche) : l'image du sol est ainsi « couchée » dans la case.
 const UV_DU_LOSANGE := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
-
-
-## Plaque une image carrée sur le losange de la case (x, y).
-func _image_au_sol(calque: Node2D, image: Texture2D, x: int, y: int, couleur: Color = Color.WHITE) -> void:
-	calque.draw_colored_polygon(Affichage.losange_retreci(x, y, -RECOUVREMENT), couleur,
-			PackedVector2Array(UV_DU_LOSANGE), image)
 
 
 ## Un losange plein et son contour (aperçu, sélection…).
@@ -557,7 +548,7 @@ func rafraichir() -> void:
 	# Le fleuve ne déborde plus, mais il se trouble tant que la malédiction dure.
 	ames_du_fleuve.agite = _il_y_a_une_malediction
 	(_eau.material as ShaderMaterial).set_shader_parameter("agitation", 1.0 if _il_y_a_une_malediction else 0.0)
-	for calque in [_eau, _lueurs, _traces, _batiments, _ecume, _marques, _lampes]:
+	for calque in [_eau, _lueurs, _traces, _batiments, _malediction, _marques, _lampes]:
 		(calque as Node2D).queue_redraw()
 
 
@@ -602,7 +593,7 @@ func _process(_delta: float) -> void:
 		_marques.queue_redraw()
 	# Les runes, les volutes et la flamme de la malédiction bougent sans cesse.
 	if _il_y_a_une_malediction:
-		_ecume.queue_redraw()
+		_malediction.queue_redraw()
 
 
 ## Toute la terre de la carte en un seul polygone ; le shader du sol y peint le sable des
