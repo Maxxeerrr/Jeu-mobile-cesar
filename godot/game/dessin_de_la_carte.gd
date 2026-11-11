@@ -101,7 +101,13 @@ var case_choisie := Vector2i(-1, -1)
 var case_visee := Vector2i(-1, -1)
 var couleur_apercu := Affichage.COULEUR_APERCU_POSSIBLE
 ## La case survolée sans rien en main : si c'est un service, on montre sa zone (ou (-1, -1)).
-var survol := Vector2i(-1, -1)
+var survol := Vector2i(-1, -1):
+	set(valeur):
+		if valeur != survol:
+			survol = valeur
+			# Le bâtiment survolé se soulève un peu et s'éclaire : il faut le redessiner.
+			if _batiments != null:
+				_batiments.queue_redraw()
 ## Le bâtiment en main (pour montrer son image et sa zone sous le curseur), ou "".
 var outil_apercu: String = ""
 ## Aperçu d'une pose en série : les cases qu'on peut poser, et celles qu'on ne peut pas.
@@ -868,8 +874,19 @@ func _dessiner_les_batiments(calque: Node2D) -> void:
 	# Rien ne bouge la plupart du temps : on ne demande les animations que s'il y en a.
 	var anime := effets.a_des_batiments_animes()
 	var teinte_des_jardins := effets.teinte_d_un_jardin()
+	# D'abord toutes les ombres portées : la silhouette de chaque bâtiment, couchée au sol vers
+	# l'avant-droite (la lune est derrière, à gauche). Dessinées avant tous les bâtiments, elles
+	# ne passent jamais sur un mur.
+	for f in _fiches:
+		if f.a_un_batiment and f.a_une_image and not f.inonde:
+			var cote := f.rect.size.x
+			calque.draw_set_transform_matrix(Transform2D(Vector2.RIGHT, COUCHER_DE_L_OMBRE,
+					Vector2(f.rect.get_center().x, f.rect.end.y - cote * 0.06)))
+			calque.draw_texture_rect_region(texture, Rect2(-cote / 2.0, -cote, cote, cote), f.region, COULEUR_DE_L_OMBRE_PORTEE)
+	calque.draw_set_transform_matrix(Transform2D.IDENTITY)
 	# Les fiches sont déjà rangées du fond de la carte vers l'avant : ceux de devant cachent
 	# le pied de ceux de derrière.
+	var case_survolee := survol if outil_apercu == "" else Vector2i(-1, -1)
 	for f in _fiches:
 		if f.decor != null:
 			f.decor.dessiner(calque, texture, disque)
@@ -891,6 +908,11 @@ func _dessiner_les_batiments(calque: Node2D) -> void:
 		# Un bâtiment à l'arrêt, faute de travailleurs, est grisé ; un bâtiment en feu noircit
 		# à mesure que la flamme errante grandit, et vacille (G2).
 		var teinte := Color(f.teinte, opacite)
+		if f.case_ == case_survolee:
+			# Sous la souris : un peu plus grand (le pied reste en place) et plus clair.
+			var cote := rect.size.x * SURVOL_AGRANDI
+			rect = Rect2(rect.get_center().x - cote / 2.0, rect.end.y - cote, cote, cote)
+			teinte = Color(teinte.r * SURVOL_ECLAIRE, teinte.g * SURVOL_ECLAIRE, teinte.b * SURVOL_ECLAIRE, opacite)
 		if f.en_feu:
 			teinte = Color(effets.teinte_du_feu(f.case_), opacite)
 		elif f.est_un_jardin:
@@ -971,6 +993,13 @@ func _preparer_les_fiches() -> void:
 ## La part de la couleur de sa lampe que prend un bâtiment (nuit 3).
 const REFLET_DE_LA_LAMPE: float = 0.14
 const COULEUR_DE_L_OMBRE_D_UN_BATIMENT := Color(0, 0, 0, 0.28)
+## L'ombre portée : la silhouette du bâtiment, noire et légère, couchée par cette déformation
+## (ce que devient l'axe vertical de l'image : le haut du bâtiment part en avant, vers la droite).
+const COULEUR_DE_L_OMBRE_PORTEE := Color(0.0, 0.02, 0.05, 0.3)
+const COUCHER_DE_L_OMBRE := Vector2(-0.55, -0.26)
+## Le bâtiment sous la souris : agrandi et éclairci de ces facteurs.
+const SURVOL_AGRANDI: float = 1.06
+const SURVOL_ECLAIRE: float = 1.22
 const COULEUR_DE_L_OMBRE_D_UN_DECOR := Color(0, 0, 0, 0.3)
 
 

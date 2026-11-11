@@ -426,6 +426,10 @@ Un chantier à la fois, validé par Max sur captures d'écran.
 - **Fait :** l'illustration est gardée et s'anime (aurore qui ondule, lanternes qui vacillent, eau qui scintille) ; la colonne devient une stèle gravée, une icône par bouton, entrée en scène des boutons l'un après l'autre, résumé de la partie avec le trésor, fondu avec plongée dans l'image en lançant la partie. Outil `outils/photo_du_menu.gd`.
 - **Non fait :** un titre en lettres ornées (demande une nouvelle police, donc l'accord de Max).
 
+### [x] V4 — Un cran au-dessus (carte blanche de Max) — Fable / moyen
+- **Fait :** ombres portées des bâtiments (leur silhouette couchée au sol), bâtiment survolé agrandi et éclairci, plongée de la caméra en quittant le menu ; menu : profondeur à la souris, reflet qui traverse le titre, boutons qui grossissent au survol, étoiles filantes.
+- **À juger en jeu par Max :** le dosage des animations (non visible sur capture).
+
 ---
 
 ## Après la V1 — interdit d'y toucher avant

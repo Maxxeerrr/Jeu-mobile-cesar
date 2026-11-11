@@ -755,8 +755,24 @@ func abandonner_l_apercu() -> void:
 
 # ─── L'écran titre ───
 
+## En quittant le menu, la caméra part d'un peu plus haut et descend vers la ville (présentation).
+const RECUL_DE_LA_PLONGEE: float = 0.72
+const DUREE_DE_LA_PLONGEE: float = 1.1
+
+
+func _plonger_vers_la_ville() -> void:
+	if not is_inside_tree():
+		return
+	var arrivee := commandes.zoom()
+	var centre := get_viewport().get_visible_rect().size / 2.0
+	var plongee := create_tween()
+	plongee.tween_method(func(z: float) -> void: commandes.zoomer_autour_de(z, centre),
+			arrivee * RECUL_DE_LA_PLONGEE, arrivee, DUREE_DE_LA_PLONGEE).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
 func _fermer_l_ecran_titre() -> void:
 	ecran_titre.cacher()
+	_plonger_vers_la_ville()
 	if _vitesse_avant_le_titre != "":
 		changer_la_vitesse(_vitesse_avant_le_titre)
 		_vitesse_avant_le_titre = ""

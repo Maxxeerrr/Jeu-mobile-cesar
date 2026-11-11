@@ -53,6 +53,23 @@ var _en_depart := false
 ## L'image s'approche pendant le départ (1 = au repos).
 var _plongee: float = 1.0
 const DUREE_DU_DEPART: float = 0.5
+## L'image glisse un peu à l'opposé de la souris (effet de profondeur), au plus de tant de points.
+const PARALLAXE: float = 7.0
+var _decalage := Vector2.ZERO
+## L'étoile filante en cours : { depart, direction, age } (vide = aucune), et l'attente avant la suivante.
+var _etoile: Dictionary = {}
+var _attente_de_l_etoile: float = 2.5
+const DUREE_DE_L_ETOILE: float = 0.9
+
+## Un reflet de lumière traverse le titre de temps en temps.
+const SHADER_DU_TITRE := """
+shader_type canvas_item;
+void fragment() {
+	float passage = fract(TIME / 7.0) * 3.0 - 0.6;
+	float reflet = smoothstep(0.05, 0.0, abs(passage - SCREEN_UV.x - SCREEN_UV.y * 0.25));
+	COLOR.rgb += reflet * 0.55 * COLOR.a;
+}
+"""
 
 ## L'illustration vit : l'aurore ondule dans le ciel, les lanternes vacillent, l'eau du fleuve et
 ## de la cascade scintille. Tout est déduit des couleurs de l'image (chaud = lanterne, pâle = eau),
@@ -129,6 +146,10 @@ func _init() -> void:
 	_titre.add_theme_constant_override("shadow_outline_size", 14)
 	_titre.add_theme_constant_override("shadow_offset_x", 0)
 	_titre.add_theme_constant_override("shadow_offset_y", 0)
+	var reflet := Shader.new()
+	reflet.code = SHADER_DU_TITRE
+	_titre.material = ShaderMaterial.new()
+	(_titre.material as ShaderMaterial).shader = reflet
 	add_child(_titre)
 
 	_sous_titre = ThemeHud.texte(Affichage.TEXTE_HUD + 2, Affichage.HUD_OR)
@@ -160,6 +181,15 @@ func _bouton(texte: String, au_clic: Callable, icone: String = "") -> Bouton:
 	var b := Bouton.new(texte, au_clic).accepter_le_clavier()
 	if icone != "" and ThemeHud.icone(icone) != null:
 		b.icone_a_gauche(ThemeHud.icone(icone), 14.0)
+	# Sous la souris (ou au clavier), le bouton grossit un peu.
+	var grossir := func(echelle: float) -> void:
+		b.pivot_offset = b.size / 2.0
+		if b.is_inside_tree():
+			b.create_tween().tween_property(b, "scale", Vector2(echelle, echelle), 0.12).set_trans(Tween.TRANS_SINE)
+	b.mouse_entered.connect(grossir.bind(1.05))
+	b.mouse_exited.connect(grossir.bind(1.0))
+	b.focus_entered.connect(grossir.bind(1.05))
+	b.focus_exited.connect(grossir.bind(1.0))
 	b.add_theme_font_size_override("font_size", Affichage.TEXTE_HUD + 2)
 	add_child(b)
 	return b
@@ -315,6 +345,21 @@ func _process(delta: float) -> void:
 		# L'image s'approche et s'éloigne très lentement (40 s pour un aller-retour).
 		var s := (1.0 + 0.025 * (0.5 - 0.5 * cos(_temps * TAU / 40.0))) * _plongee
 		_accroche.scale = Vector2(s, s)
+		var souris := get_local_mouse_position() / size - Vector2(0.5, 0.5)
+		_decalage = _decalage.lerp(-souris.clampf(-0.5, 0.5) * 2.0 * PARALLAXE, minf(1.0, delta * 3.0))
+		_accroche.position = -size * 0.03 + _decalage
+	# Une étoile filante de temps en temps, dans le ciel de l'image.
+	if _etoile.is_empty():
+		_attente_de_l_etoile -= delta
+		if _attente_de_l_etoile <= 0.0:
+			_attente_de_l_etoile = randf_range(4.0, 9.0)
+			_etoile = {"depart": Vector2(randf_range(0.42, 0.72) * size.x, randf_range(0.02, 0.14) * size.y),
+					"direction": Vector2(1.0, randf_range(0.25, 0.5)).normalized(), "age": 0.0}
+	else:
+		_etoile["age"] = float(_etoile["age"]) + delta
+		if float(_etoile["age"]) > DUREE_DE_L_ETOILE:
+			_etoile = {}
+		_fond.queue_redraw()
 		_brume.position.x = -size.x * 0.5 + fposmod(_temps * 9.0, size.x * 0.5)
 	# Le titre respire doucement (sa lueur monte et descend).
 	var souffle := 0.45 + 0.15 * sin(_temps * 1.3)
@@ -325,6 +370,13 @@ func _dessiner_le_fond() -> void:
 	var ecran := _fond.size
 	# Voile : très sombre à gauche, transparent vers la droite (la ville se voit). Un dégradé lisse.
 	_fond.draw_texture_rect(_degrade_du_voile(), Rect2(Vector2.ZERO, ecran), false)
+	if not _etoile.is_empty():
+		var t := float(_etoile["age"]) / DUREE_DE_L_ETOILE
+		var tete: Vector2 = _etoile["depart"] + _etoile["direction"] * ecran.x * 0.16 * t
+		var queue: Vector2 = tete - _etoile["direction"] * ecran.x * 0.035
+		var eclat := sin(PI * t)
+		_fond.draw_line(queue, tete, Color(0.8, 1.0, 0.95, 0.5 * eclat), 0.7, true)
+		_fond.draw_circle(tete, 0.8, Color(1, 1, 1, 0.9 * eclat))
 	# La stèle gravée derrière la colonne : une dalle sombre, un double filet d'or, un losange
 	# d'os à chaque coin.
 	var s := _stele
