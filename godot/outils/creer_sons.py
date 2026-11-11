@@ -221,8 +221,30 @@ def ambiance():
     return s[:n]
 
 
+def son_malediction():
+    """La malédiction du Passeur (2026-11-11, remplace le bruit d'eau du débordement) : un glas
+    grave et lointain, un souffle qui descend comme un murmure, puis une corde pincée qui grince."""
+    duree = 2.6
+    base = silence(duree)
+    glas = [0.6 * a + 0.3 * b for a, b in zip(sinus(note("D2"), duree), sinus(note("D2") * 2.01, duree))]
+    mixer(base, enveloppe(glas, attaque=0.02, chute=1.3), 0.0, 0.9)
+    murmure = bruit(duree * 0.8, graine=7, passe_bas=0.05)
+    murmure = [e * math.sin(math.pi * i / len(murmure)) for i, e in enumerate(murmure)]
+    mixer(base, murmure, 0.25, 0.45)
+    chute = sinus(note("A3"), 1.4, glisse=-90.0)
+    mixer(base, enveloppe(chute, attaque=0.3, chute=1.8), 0.4, 0.25)
+    mixer(base, pince(note("C#3"), 1.6, brillance=0.3, graine=3), 1.1, 0.5)
+    return base
+
+
 if __name__ == "__main__":
     import sys
+    # « --malediction » : ne refait que le son de la malédiction du Passeur (le fichier garde son
+    # nom interne « debordement », comme les règles gardent « crue » dans le code).
+    if "--malediction" in sys.argv:
+        ecrire("debordement", son_malediction())
+        print("son : debordement (malédiction du Passeur)")
+        sys.exit(0)
     # « --ambiance » : ne fabrique que l'ambiance de la nuit 3 (les bruitages choisis par Max en G5,
     # générés avec Scenario, ne doivent pas être écrasés).
     if "--ambiance" in sys.argv:
