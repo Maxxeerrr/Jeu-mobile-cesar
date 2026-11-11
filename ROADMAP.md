@@ -387,6 +387,25 @@ Conception : `docs/superpowers/specs/2026-11-02-ecran-plus-simple-design.md`.
 - Max joue une partie (et la fait essayer à quelqu'un qui ne connaît pas le jeu, si possible).
 - **Décision :**
 
+## Optimisation (demandée par Max le 2026-11-11)
+
+Hors des phases : rendre le jeu plus fluide et le code plus propre, sans changer ni règle, ni chiffre, ni image.
+Un chantier à la fois, mesuré avant et après avec `outils/mesure_detail.gd` (carte pleine, 1920×1080).
+
+### [x] O1 — Performance de l'affichage — Fable / moyen
+- **Fait :** les images des bâtiments et du décor sont réunies dans une seule texture (`game/atlas_des_images.gd`) ; le dessin des bâtiments est préparé une fois par changement de ville ; le calque des effets ne garde plus d'anneaux de pose invisibles.
+- **Mesure (carte seule) :** de 1155 à 196 appels de dessin, image médiane de 6,3 à 3,0 ms. Avec l'interface : de 8,2 à 6,0 ms.
+- **Reste, vu en passant :** un changement de ville coûte environ 32 ms sur carte pleine (`dessin.rafraichir()`) ; l'interface fait 447 appels de dessin (dont 227 pour la barre du haut).
+
+### [ ] O2 — Performance de la simulation — Fable / moyen
+- **Objectif :** mesurer le coût d'un mois de jeu et n'optimiser que ce qui pèse ; aucune règle ni chiffre ne change, les tests servent de filet.
+
+### [ ] O3 — Nettoyage du code — Sonnet / moyen (Fable pour le découpage des gros fichiers)
+- **Objectif :** code mort, doublons, typage manquant, découpage de `scene_jeu.gd` et `dessin_de_la_carte.gd` ; aucun changement de comportement.
+
+### [ ] O4 — Bilan — Sonnet / faible
+- **Objectif :** nouvelle série de mesures, journal à jour.
+
 ---
 
 ## Après la V1 — interdit d'y toucher avant

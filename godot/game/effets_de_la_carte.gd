@@ -314,15 +314,22 @@ func synchroniser() -> void:
 func a_des_batiments_animes() -> bool:
 	if not _feux.is_empty():
 		return true
-	for p in _poses.keys():
-		if _maintenant() - float(_poses[p]) > DUREE_TOTALE_DE_LA_POSE:
-			_poses.erase(p)
+	_retirer_les_poses_finies()
 	if not _poses.is_empty():
 		return true
 	for p in _rebonds.keys():
 		if _maintenant() - float(_rebonds[p]) > DUREE_DU_REBOND:
 			_rebonds.erase(p)
 	return not _rebonds.is_empty()
+
+
+## Oublie les poses terminées. Dès qu'une pose est retirée, on redessine : sans cela, le dernier
+## anneau (devenu invisible) resterait en mémoire et serait dessiné pour rien à chaque image.
+func _retirer_les_poses_finies() -> void:
+	for p in _poses.keys():
+		if _maintenant() - float(_poses[p]) > DUREE_TOTALE_DE_LA_POSE:
+			_poses.erase(p)
+			queue_redraw()
 
 
 ## L'opacité d'un bâtiment qui vient d'être posé : il apparaît en fondu (1 sinon).
@@ -374,9 +381,7 @@ func _lancer_plus_tard(delai: float, position_monde: Vector2) -> void:
 func _process(_delta: float) -> void:
 	# On retire les poses finies (leur anneau a fini de s'étendre) ; un dernier redessin efface le dernier anneau.
 	var avait_des_poses := not _poses.is_empty()
-	for p in _poses.keys():
-		if _maintenant() - float(_poses[p]) > DUREE_TOTALE_DE_LA_POSE:
-			_poses.erase(p)
+	_retirer_les_poses_finies()
 	# Les feux grandissent avec le mois (plus de flammes, plus hautes, plus larges).
 	for p in _feux:
 		var i := intensite_du_feu(p)

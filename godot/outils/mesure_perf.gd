@@ -120,6 +120,8 @@ func _demarrer() -> void:
 func _process(delta: float) -> bool:
 	if _attente > 0:
 		_attente -= 1
+		# L'attente ne compte pas dans la première image mesurée.
+		_derniere = Time.get_ticks_usec()
 		return false
 	if not _etapes.is_empty() and not _mesure_en_cours:
 		var etape: Callable = _etapes.pop_front()

@@ -18,6 +18,11 @@ var _ville: Ville
 ## Les cases dans l'ordre où les dessiner (du fond vers l'avant).
 var _ordre: Array[Vector2i] = []
 var _images: Dictionary = {}
+## Les mêmes images, plus celles du décor, réunies dans une seule texture : tout le calque des
+## bâtiments est alors dessiné en quelques appels (voir AtlasDesImages).
+var _atlas := AtlasDesImages.new()
+## Dans l'atlas, le nom d'une image de décor porte ce préfixe (pas de mélange avec un bâtiment).
+const PREFIXE_DU_DECOR: String = "decor/"
 ## La sorte de sol de chaque case (voir _classe_du_sol), recalculée à chaque rafraîchissement.
 var _classes: PackedStringArray = PackedStringArray()
 ## Le sol est « cuit » : dessiné une seule fois dans une texture (et refait seulement quand la
@@ -156,6 +161,44 @@ class Traits:
 			calque.draw_multiline_colors(points, couleurs, epaisseur)
 
 
+## Une image debout prête à être dessinée (un élément de décor ou un jardin) : sa place dans
+## l'atlas, son rectangle dans le monde et l'ovale de son ombre au sol.
+class Pose:
+	var region: Rect2
+	var rect: Rect2
+	var ombre: Rect2
+
+	func dessiner(calque: CanvasItem, texture: Texture2D, disque: Rect2) -> void:
+		calque.draw_texture_rect_region(texture, ombre, disque, COULEUR_DE_L_OMBRE_D_UN_DECOR)
+		calque.draw_texture_rect_region(texture, rect, region)
+
+
+## Tout ce qu'il faut pour dessiner une case du calque des bâtiments, calculé une fois quand la
+## ville change (voir _preparer_les_fiches).
+class Fiche:
+	var case_: Vector2i
+	var decor: Pose
+	var a_un_batiment := false
+	var a_une_image := false
+	var region: Rect2
+	var rect: Rect2
+	var a_une_ombre := false
+	var ombre: Rect2
+	## La teinte au repos : le reflet de la lampe, ou le gris d'un bâtiment à l'arrêt.
+	var teinte := Color.WHITE
+	var en_feu := false
+	var est_un_jardin := false
+	var inonde := false
+	var jardin: Pose
+	## Sans image : un bloc de couleur avec une lettre.
+	var couleur_du_bloc := Color.GRAY
+	var lettre: String = "?"
+
+
+## Les fiches des cases à dessiner, du fond de la carte vers l'avant.
+var _fiches: Array[Fiche] = []
+
+
 func _init(ville: Ville) -> void:
 	_ville = ville
 	_ordre = Affichage.ordre_de_dessin(ville.carte.largeur, ville.carte.hauteur)
@@ -172,6 +215,10 @@ func _init(ville: Ville) -> void:
 		var texture := Affichage.image(nom)
 		if texture != null:
 			_images[nom] = texture
+			_atlas.ajouter(nom, texture)
+	for nom: String in DecorDeLaVille.ELEMENTS:
+		_atlas.ajouter(PREFIXE_DU_DECOR + nom, DecorDeLaVille.image(nom))
+	_atlas.construire()
 
 	# Des rochers flottent dans le vide, derrière tout le reste.
 	add_child(RochersFlottants.new(Affichage.taille_du_monde(ville.carte.largeur, ville.carte.hauteur)))
@@ -204,6 +251,7 @@ func _init(ville: Ville) -> void:
 	ames = AmesErrantes.new(ville)
 	add_child(ames)
 	decor = DecorDeLaVille.calculer(ville.carte)
+	_preparer_les_fiches()
 	_decor_eclaire = _decor_et_jardins()
 	_batiments = _calque(_dessiner_les_batiments)
 	# Les sprites sont lissés ; ni le sol, ni les particules, ni les textes ne changent.
@@ -477,6 +525,7 @@ func rafraichir() -> void:
 	_calculer_les_classes()
 	decor = DecorDeLaVille.calculer(_ville.carte)
 	_decor_eclaire = _decor_et_jardins()
+	_preparer_les_fiches()
 	fumees.rafraichir()
 	if vue_des_besoins:
 		_etats_des_maisons = VueDesBesoins.etats(_ville)
@@ -805,94 +854,130 @@ func _dessiner_l_eau(calque: Node2D) -> void:
 
 
 func _dessiner_les_batiments(calque: Node2D) -> void:
-	var police := ThemeDB.fallback_font
-	var t := Affichage.TAILLE_CASE
-
-	# Du fond de la carte vers l'avant, diagonale par diagonale : ceux de
-	# devant cachent le pied de ceux de derrière.
-	for p in _ordre:
-		var x := p.x
-		var y := p.y
-		var c := ReglesCarte.lire_case(_ville.carte, x, y)
-		if decor.has(p):
-			_dessiner_un_element_de_decor(calque, p, decor[p])
-		if c.batiment == Case.AUCUN_BATIMENT:
+	var texture := _atlas.texture
+	var disque := _atlas.region(AtlasDesImages.DISQUE)
+	# Rien ne bouge la plupart du temps : on ne demande les animations que s'il y en a.
+	var anime := effets.a_des_batiments_animes()
+	var teinte_des_jardins := effets.teinte_d_un_jardin()
+	# Les fiches sont déjà rangées du fond de la carte vers l'avant : ceux de devant cachent
+	# le pied de ceux de derrière.
+	for f in _fiches:
+		if f.decor != null:
+			f.decor.dessiner(calque, texture, disque)
+		if not f.a_un_batiment:
 			continue
-		var nom_image := Affichage.variante(_nom_de_l_image(c), x, y)
-		# Chemins et parcelles sont à plat ; la stèle d'une parcelle est cuite avec le sol.
-		if nom_image in Affichage.POSES_A_PLAT:
-			continue
-
-		# La taille du dessin suit le niveau d'une maison (G1).
-		var taille := Affichage.echelle_de_la_case(c)
-		var rect := Affichage.rect_debout(x, y, taille)
-
-		# Un rebond quand l'habitation vient de monter de niveau : le pied reste en place.
-		var echelle := effets.deformation_de_pose(p)
-		if echelle != Vector2.ONE:
-			var cote := rect.size.x
-			var base := Vector2(rect.get_center().x, rect.end.y)
-			rect = Rect2(base - Vector2(cote * echelle.x / 2.0, cote * echelle.y), Vector2(cote * echelle.x, cote * echelle.y))
-
-		# L'ombre au sol, sous le bâtiment (pas dans l'eau d'une crue). La tache de terre du
-		# pied est cuite avec le sol (_ancrer_les_batiments).
-		if c.mois_d_inondation == 0:
-			calque.draw_set_transform(Affichage.centre_sol(x, y), 0.0, Vector2(1.0, 0.5))
-			calque.draw_circle(Vector2.ZERO, t * 0.42 * taille, Color(0, 0, 0, 0.28))
-			calque.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		var rect := f.rect
+		var opacite := 1.0
+		if anime:
+			# Un rebond quand l'habitation vient de monter de niveau : le pied reste en place.
+			var echelle := effets.deformation_de_pose(f.case_)
+			if echelle != Vector2.ONE:
+				var cote := rect.size.x
+				var base := Vector2(rect.get_center().x, rect.end.y)
+				rect = Rect2(base - Vector2(cote * echelle.x / 2.0, cote * echelle.y), Vector2(cote * echelle.x, cote * echelle.y))
+			opacite = effets.opacite_de_pose(f.case_)
+		if f.a_une_ombre:
+			calque.draw_texture_rect_region(texture, f.ombre, disque, COULEUR_DE_L_OMBRE_D_UN_BATIMENT)
 
 		# Un bâtiment à l'arrêt, faute de travailleurs, est grisé ; un bâtiment en feu noircit
 		# à mesure que la flamme errante grandit, et vacille (G2).
-		# Nuit 3 : le bâtiment prend un reflet de sa lampe : on lit sa catégorie à la couleur.
-		var teinte := Color(Color.WHITE.lerp(couleur_de_la_lampe(c), REFLET_DE_LA_LAMPE), effets.opacite_de_pose(p))
-		if c.est_a_l_arret():
-			teinte = Color(0.5, 0.5, 0.52, teinte.a)
-		if c.en_feu:
-			teinte = Color(effets.teinte_du_feu(p), teinte.a)
-		elif c.batiment == DonneesBatiments.BATIMENT_FERME:
+		var teinte := Color(f.teinte, opacite)
+		if f.en_feu:
+			teinte = Color(effets.teinte_du_feu(f.case_), opacite)
+		elif f.est_un_jardin:
 			# Une année d'offrandes gâtées : le jardin pâlit et brunit.
-			teinte *= effets.teinte_d_un_jardin()
+			teinte *= teinte_des_jardins
 
-		if _images.has(nom_image) and c.mois_d_inondation > 0:
+		if f.a_une_image and f.inonde:
 			# Les pieds dans l'eau : seul ce qui dépasse de la surface se voit.
-			var image: Texture2D = _images[nom_image]
-			var morceaux := dessin_enfonce(rect, image.get_size())
-			calque.draw_texture_rect_region(image, morceaux[0], morceaux[1], teinte)
-		elif _images.has(nom_image):
-			calque.draw_texture_rect(_images[nom_image], rect, false, teinte)
+			var morceaux := dessin_enfonce(rect, f.region.size)
+			calque.draw_texture_rect_region(texture, morceaux[0], Rect2(f.region.position + morceaux[1].position, morceaux[1].size), teinte)
+		elif f.a_une_image:
+			calque.draw_texture_rect_region(texture, rect, f.region, teinte)
+			if f.jardin != null:
+				f.jardin.dessiner(calque, texture, disque)
+		else:
+			# Pas encore d'image : un bloc de couleur avec une lettre.
+			var t := Affichage.TAILLE_CASE
+			var bloc := rect.grow(-3)
+			calque.draw_rect(bloc, f.couleur_du_bloc * teinte)
+			calque.draw_rect(Rect2(bloc.position, Vector2(bloc.size.x, 4)), Color(1, 1, 1, 0.18))
+			calque.draw_string(ThemeDB.fallback_font, Vector2(rect.position.x, rect.position.y + t * 0.72), f.lettre,
+					HORIZONTAL_ALIGNMENT_CENTER, t, int(t * 0.6), Affichage.COULEUR_TEXTE)
+
+
+## Prépare une fois, quand la ville change, tout ce qu'il faut pour dessiner les bâtiments et le
+## décor : le dessin lui-même (rejoué à chaque image pendant un incendie ou un rebond) ne fait
+## alors plus aucun calcul sur la ville.
+func _preparer_les_fiches() -> void:
+	_fiches.clear()
+	var t := Affichage.TAILLE_CASE
+	for p in _ordre:
+		var c := ReglesCarte.lire_case(_ville.carte, p.x, p.y)
+		var a_un_decor := decor.has(p)
+		var nom_image := ""
+		var debout := false
+		if c.batiment != Case.AUCUN_BATIMENT:
+			nom_image = Affichage.variante(_nom_de_l_image(c), p.x, p.y)
+			# Chemins et parcelles sont à plat ; la stèle d'une parcelle est cuite avec le sol.
+			debout = not (nom_image in Affichage.POSES_A_PLAT)
+		if not a_un_decor and not debout:
+			continue
+		var f := Fiche.new()
+		f.case_ = p
+		if a_un_decor:
+			f.decor = _pose_du_decor(p, decor[p])
+		_fiches.append(f)
+		if not debout:
+			continue
+		f.a_un_batiment = true
+		# La taille du dessin suit le niveau d'une maison (G1).
+		var taille := Affichage.echelle_de_la_case(c)
+		f.rect = Affichage.rect_debout(p.x, p.y, taille)
+		# L'ombre au sol, sous le bâtiment (pas dans l'eau d'une crue). La tache de terre du
+		# pied est cuite avec le sol (_ancrer_les_batiments).
+		f.inonde = c.mois_d_inondation > 0
+		f.a_une_ombre = not f.inonde
+		var demi := Vector2(t * 0.42 * taille, t * 0.21 * taille)
+		f.ombre = Rect2(Affichage.centre_sol(p.x, p.y) - demi, demi * 2.0)
+		# Nuit 3 : le bâtiment prend un reflet de sa lampe : on lit sa catégorie à la couleur.
+		f.teinte = Color(0.5, 0.5, 0.52) if c.est_a_l_arret() else Color.WHITE.lerp(couleur_de_la_lampe(c), REFLET_DE_LA_LAMPE)
+		f.en_feu = c.en_feu
+		f.est_un_jardin = c.batiment == DonneesBatiments.BATIMENT_FERME
+		f.a_une_image = _atlas.contient(nom_image)
+		if f.a_une_image:
+			f.region = _atlas.region(nom_image)
 			# Nuit 3 : devant une maison modeste, un petit jardin (fleurs, banc, lanterne) sur le sol qui
 			# reste visible : les îlots ne sont plus des murs.
 			var jardin := DecorDeLaVille.jardin_devant(c, p)
 			if not jardin.is_empty():
-				_dessiner_un_element_de_decor(calque, p, jardin)
+				f.jardin = _pose_du_decor(p, jardin)
 		else:
-			# Pas encore d'image : un bloc de couleur avec une lettre.
-			var bloc := rect.grow(-3)
-			calque.draw_rect(bloc, Color(Affichage.COULEUR_BATIMENT.get(c.batiment, Color.GRAY)) * teinte)
-			calque.draw_rect(Rect2(bloc.position, Vector2(bloc.size.x, 4)), Color(1, 1, 1, 0.18))
-			var lettre: String = Affichage.LETTRE_BATIMENT.get(c.batiment, "?")
-			calque.draw_string(police, Vector2(rect.position.x, rect.position.y + t * 0.72), lettre,
-					HORIZONTAL_ALIGNMENT_CENTER, t, int(t * 0.6), Affichage.COULEUR_TEXTE)
+			f.couleur_du_bloc = Color(Affichage.COULEUR_BATIMENT.get(c.batiment, Color.GRAY))
+			f.lettre = Affichage.LETTRE_BATIMENT.get(c.batiment, "?")
 
 
 ## La part de la couleur de sa lampe que prend un bâtiment (nuit 3).
 const REFLET_DE_LA_LAMPE: float = 0.14
+const COULEUR_DE_L_OMBRE_D_UN_BATIMENT := Color(0, 0, 0, 0.28)
+const COULEUR_DE_L_OMBRE_D_UN_DECOR := Color(0, 0, 0, 0.3)
 
 
-## Un élément de décor debout sur sa case, avec une petite ombre au pied (voir DecorDeLaVille).
-func _dessiner_un_element_de_decor(calque: Node2D, p: Vector2i, element: Dictionary) -> void:
-	var image := DecorDeLaVille.image(element["nom"])
-	if image == null:
-		return
-	var rect := DecorDeLaVille.rect(p, element)
-	var pied := DecorDeLaVille.pied(p, element)
-	calque.draw_set_transform(pied, 0.0, Vector2(1.0, 0.45))
-	calque.draw_circle(Vector2.ZERO, rect.size.x * 0.26, Color(0, 0, 0, 0.3))
-	calque.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+## Un élément de décor debout sur sa case, avec une petite ombre au pied (voir DecorDeLaVille),
+## prêt à être dessiné. Rien si son image manque.
+func _pose_du_decor(p: Vector2i, element: Dictionary) -> Pose:
+	var nom: String = PREFIXE_DU_DECOR + element["nom"]
+	if not _atlas.contient(nom):
+		return null
+	var pose := Pose.new()
+	pose.region = _atlas.region(nom)
+	pose.rect = DecorDeLaVille.rect(p, element)
+	var demi := Vector2(pose.rect.size.x * 0.26, pose.rect.size.x * 0.26 * 0.45)
+	pose.ombre = Rect2(DecorDeLaVille.pied(p, element) - demi, demi * 2.0)
 	if element["miroir"]:
 		# Retourné : une largeur négative ; Godot garde le bord gauche en place et retourne l'image.
-		rect = Rect2(rect.position.x, rect.position.y, -rect.size.x, rect.size.y)
-	calque.draw_texture_rect(image, rect, false)
+		pose.rect = Rect2(pose.rect.position.x, pose.rect.position.y, -pose.rect.size.x, pose.rect.size.y)
+	return pose
 
 
 ## Au sol, sous les bâtiments : les traces des imprévus, puis un halo qui pulse sur chaque case
