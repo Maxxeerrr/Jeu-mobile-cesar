@@ -41,9 +41,11 @@ func rafraichir() -> void:
 	var gagnantes: Array[Vector2i] = []
 	var habitants := {}
 	var population := 0
+	var cases := _ville.carte.cases
+	var largeur := _ville.carte.largeur
 	for y in _ville.carte.hauteur:
-		for x in _ville.carte.largeur:
-			var c := ReglesCarte.lire_case(_ville.carte, x, y)
+		for x in largeur:
+			var c := cases[y * largeur + x]
 			if c.maison == null:
 				continue
 			var n: int = ReglesMaisons.habitants_de(c.maison)

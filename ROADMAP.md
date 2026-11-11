@@ -395,7 +395,8 @@ Un chantier à la fois, mesuré avant et après avec `outils/mesure_detail.gd` (
 ### [x] O1 — Performance de l'affichage — Fable / moyen
 - **Fait :** les images des bâtiments et du décor sont réunies dans une seule texture (`game/atlas_des_images.gd`) ; le dessin des bâtiments est préparé une fois par changement de ville ; le calque des effets ne garde plus d'anneaux de pose invisibles.
 - **Mesure (carte seule) :** de 1155 à 196 appels de dessin, image médiane de 6,3 à 3,0 ms. Avec l'interface : de 8,2 à 6,0 ms.
-- **Reste, vu en passant :** un changement de ville coûte environ 32 ms sur carte pleine (`dessin.rafraichir()`) ; l'interface fait 447 appels de dessin (dont 227 pour la barre du haut).
+- **À-coup au clic :** un changement de ville (`dessin.rafraichir()`) passe de 30 à 19 ms sur carte pleine (lecture directe des cases, rien de recalculé pour une case inchangée).
+- **Reste, vu en passant :** l'interface fait 447 appels de dessin (dont 227 pour la barre du haut) ; la préparation des fiches des bâtiments pèse encore 6 ms.
 
 ### [ ] O2 — Performance de la simulation — Fable / moyen
 - **Objectif :** mesurer le coût d'un mois de jeu et n'optimiser que ce qui pèse ; aucune règle ni chiffre ne change, les tests servent de filet.

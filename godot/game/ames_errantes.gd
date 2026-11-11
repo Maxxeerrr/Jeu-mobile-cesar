@@ -50,9 +50,11 @@ func _init(ville: Ville) -> void:
 ## Compte les chemins et ajuste le nombre d'âmes à la population.
 func rafraichir() -> void:
 	_chemins.clear()
+	var cases := _ville.carte.cases
+	var largeur := _ville.carte.largeur
 	for y in _ville.carte.hauteur:
-		for x in _ville.carte.largeur:
-			if ReglesCarte.lire_case(_ville.carte, x, y).batiment == DonneesBatiments.BATIMENT_ROUTE:
+		for x in largeur:
+			if cases[y * largeur + x].batiment == DonneesBatiments.BATIMENT_ROUTE:
 				_chemins[Vector2i(x, y)] = true
 	_trouver_les_portes()
 
@@ -99,12 +101,18 @@ func nombre_d_ames() -> int:
 func _trouver_les_portes() -> void:
 	_portes_des_maisons.clear()
 	_portes_des_services.clear()
-	for case_ in _chemins:
+	var cases := _ville.carte.cases
+	var largeur := _ville.carte.largeur
+	var hauteur := _ville.carte.hauteur
+	for case_: Vector2i in _chemins:
 		for d in VOISINES:
 			var v: Vector2i = case_ + d
-			if not ReglesCarte.est_dans_la_carte(_ville.carte, v.x, v.y):
+			if v.x < 0 or v.y < 0 or v.x >= largeur or v.y >= hauteur:
 				continue
-			var c := ReglesCarte.lire_case(_ville.carte, v.x, v.y)
+			var c := cases[v.y * largeur + v.x]
+			# Une case vide ou un autre chemin (le cas le plus courant) n'est la porte de rien.
+			if c.batiment == Case.AUCUN_BATIMENT or c.batiment == DonneesBatiments.BATIMENT_ROUTE:
+				continue
 			var categorie := DecorDeLaVille.categorie_de_la_case(c)
 			if categorie == "habitation" and c.maison != null:
 				_portes_des_maisons.append(case_)

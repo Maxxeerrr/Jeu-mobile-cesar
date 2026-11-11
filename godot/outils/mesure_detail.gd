@@ -91,6 +91,8 @@ func _process(delta: float) -> bool:
 			return false
 		_calme = true
 		_derniere = Time.get_ticks_usec()
+		if OS.get_cmdline_user_args().has("etapes"):
+			_chronometrer_les_etapes()
 		if OS.get_cmdline_user_args().has("rafraichir"):
 			# Ce que coûte un changement de la ville (un clic de construction, un mois qui passe).
 			for i in 8:
@@ -159,3 +161,26 @@ func _parent_des_couches() -> Node:
 		if enfant is CanvasLayer and (hud == null or enfant.get_child_count() > hud.get_child_count()):
 			hud = enfant
 	return hud
+
+
+## « -- etapes » : ce que coûte chaque étape de dessin.rafraichir() (moyenne de 20 passages).
+func _chronometrer_les_etapes() -> void:
+	var d: Node = _scene.dessin
+	var etapes := {
+		"classes du sol": d._calculer_les_classes,
+		"décor": func() -> void: d.decor = DecorDeLaVille.calculer(_scene.ville.carte),
+		"décor éclairé": func() -> void: d._decor_eclaire = d._decor_et_jardins(),
+		"fiches des bâtiments": d._preparer_les_fiches,
+		"fumées": d.fumees.rafraichir,
+		"recuire le sol": d._recuire_si_besoin,
+		"effets": d.effets.synchroniser,
+		"âmes errantes": d.ames.rafraichir,
+		"âmes du fleuve": d.ames_du_fleuve.rafraichir,
+		"arrivée des âmes": d.arrivee_des_ames.rafraichir,
+		"TOUT": d.rafraichir,
+	}
+	for nom: String in etapes:
+		var depart := Time.get_ticks_usec()
+		for i in 20:
+			(etapes[nom] as Callable).call()
+		print("Étape %-22s %.2f ms" % [nom, (Time.get_ticks_usec() - depart) / 20000.0])

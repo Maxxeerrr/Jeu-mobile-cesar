@@ -388,9 +388,15 @@ func _dessiner_les_lueurs(calque: Node2D) -> void:
 ## Le décor autour des bâtiments, plus les jardins devant les maisons modestes (cases différentes).
 func _decor_et_jardins() -> Dictionary:
 	var tout := decor.duplicate()
+	var cases := _ville.carte.cases
+	var largeur := _ville.carte.largeur
 	for y in _ville.carte.hauteur:
-		for x in _ville.carte.largeur:
-			var jardin := DecorDeLaVille.jardin_devant(ReglesCarte.lire_case(_ville.carte, x, y), Vector2i(x, y))
+		for x in largeur:
+			var c := cases[y * largeur + x]
+			# Seule une maison peut avoir un jardin : inutile de demander pour les autres cases.
+			if c.maison == null:
+				continue
+			var jardin := DecorDeLaVille.jardin_devant(c, Vector2i(x, y))
 			if not jardin.is_empty():
 				tout[Vector2i(x, y)] = jardin
 	return tout
@@ -797,9 +803,12 @@ func _calculer_les_classes() -> void:
 	_cases_a_lueur.clear()
 	_echelles_a_lueur.clear()
 	_il_y_a_une_crue = false
+	# Lecture directe du tableau des cases : ce parcours de toute la carte est refait à chaque
+	# changement de la ville.
+	var cases := _ville.carte.cases
 	for y in _ville.carte.hauteur:
 		for x in largeur:
-			var c := ReglesCarte.lire_case(_ville.carte, x, y)
+			var c := cases[y * largeur + x]
 			if c.batiment != Case.AUCUN_BATIMENT and not _nom_de_l_image(c) in Affichage.POSES_A_PLAT:
 				_cases_a_lueur.append(Vector2i(x, y))
 				_echelles_a_lueur.append(Affichage.echelle_de_la_case(c))
@@ -912,8 +921,10 @@ func _dessiner_les_batiments(calque: Node2D) -> void:
 func _preparer_les_fiches() -> void:
 	_fiches.clear()
 	var t := Affichage.TAILLE_CASE
+	var cases := _ville.carte.cases
+	var largeur := _ville.carte.largeur
 	for p in _ordre:
-		var c := ReglesCarte.lire_case(_ville.carte, p.x, p.y)
+		var c := cases[p.y * largeur + p.x]
 		var a_un_decor := decor.has(p)
 		var nom_image := ""
 		var debout := false

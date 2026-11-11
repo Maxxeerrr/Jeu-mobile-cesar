@@ -36,9 +36,11 @@ func rafraichir() -> void:
 ## Les bâtiments qui fument, et d'où sort la fumée (le haut visible de leur dessin).
 static func sources_de(ville: Ville) -> Array[Dictionary]:
 	var liste: Array[Dictionary] = []
+	var cases := ville.carte.cases
+	var largeur := ville.carte.largeur
 	for y in ville.carte.hauteur:
-		for x in ville.carte.largeur:
-			var c := ReglesCarte.lire_case(ville.carte, x, y)
+		for x in largeur:
+			var c := cases[y * largeur + x]
 			if c.batiment == Case.AUCUN_BATIMENT or c.est_a_l_arret() or c.en_feu or c.mois_d_inondation > 0:
 				continue
 			var sorte := DecorDeLaVille.categorie_de_la_case(c)

@@ -230,6 +230,10 @@ func teinte_du_feu(p: Vector2i) -> Color:
 	return Color(teinte.r * lueur, teinte.g * lueur, teinte.b * (lueur + 0.04), 1.0)
 
 
+## Ce qu'on « a vu » sur une case jamais visitée : pas de bâtiment, pas de niveau.
+const JAMAIS_VU: Array = [Case.AUCUN_BATIMENT, -1]
+
+
 ## Compare la ville à la dernière fois et anime ce qui a changé.
 func synchroniser() -> void:
 	var feux_actuels := {}
@@ -238,12 +242,16 @@ func synchroniser() -> void:
 	# Combien de bâtiments sont posés dans ce passage (une pose en série les décale un peu).
 	var poses_dans_ce_passage := 0
 
+	var cases := _ville.carte.cases
+	var largeur := _ville.carte.largeur
 	for y in _ville.carte.hauteur:
-		for x in _ville.carte.largeur:
+		for x in largeur:
 			var p := Vector2i(x, y)
-			var c := ReglesCarte.lire_case(_ville.carte, x, y)
+			var c := cases[y * largeur + x]
 			var rang := -1 if c.maison == null else ReglesMaisons.rang_de(c.maison.niveau)
-			var avant: Array = _vu.get(p, [Case.AUCUN_BATIMENT, -1])
+			var avant: Array = _vu.get(p, JAMAIS_VU)
+			# Rien de neuf sur cette case (le cas de presque toutes) : seuls le feu et l'eau comptent.
+			var inchangee: bool = not _premiere_fois and avant[0] == c.batiment and avant[1] == rang
 
 			if c.en_feu:
 				feux_actuels[p] = true
@@ -252,6 +260,8 @@ func synchroniser() -> void:
 			elif _inondees.has(p):
 				_inondees.erase(p)
 				ajouter_une_trace(p, TRACE_MOUILLE)
+			if inchangee:
+				continue
 
 			# Une trace disparaît dès qu'on reconstruit dessus ; on retient le dessin de chaque
 			# bâtiment debout, pour l'animer s'il est détruit.
