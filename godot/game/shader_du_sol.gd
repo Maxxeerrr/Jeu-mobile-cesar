@@ -70,7 +70,12 @@ void fragment() {
 	c = mix(c, retournee, terre);
 
 	// Le sable des âmes : des bords qui ondulent et débordent un peu, un grain fin.
-	float sable = smoothstep(0.40, 0.60, valeur_du_chemin(cases) + n * 0.35);
+	float chemin = valeur_du_chemin(cases) + n * 0.35;
+	float sable = smoothstep(0.40, 0.60, chemin);
+	// Une bordure sombre, comme un talus, juste à l'extérieur du sable : les rues se lisent
+	// d'un coup d'œil entre les bâtiments.
+	float bordure = smoothstep(0.24, 0.40, chemin) * (1.0 - smoothstep(0.40, 0.52, chemin));
+	c *= 1.0 - 0.38 * bordure;
 	float grain = au_hasard(floor(cases * 40.0));
 	vec3 sable_c = mix(couleur_sable_grain.rgb, couleur_sable.rgb, step(0.3, grain));
 	sable_c *= 0.92 + 0.16 * n_large;

@@ -410,6 +410,19 @@ Un chantier à la fois, mesuré avant et après avec `outils/mesure_detail.gd` (
 ### [ ] O4 — Bilan — Sonnet / faible
 - **Objectif :** nouvelle série de mesures, journal à jour.
 
+## Refonte « un jeu qui respire » (demandée par Max le 2026-11-11)
+
+Un chantier à la fois, validé par Max sur captures d'écran.
+
+### [x] V1 — Bâtiments aérés — Fable / moyen
+- **Fait :** bâtiments dessinés à 85 % de leur case (réglage « B » choisi par Max), zoom de départ et zoom maximal rapprochés, bordure sombre le long des chemins. Affichage seul, aucune règle touchée.
+
+### [ ] V2 — Une vraie grande carte (48 × 48) — Fable / moyen
+- **Objectif :** carte de départ 48 × 48 avec un relief qui dessine des quartiers (méandres du fleuve, lac, massifs de rochers) ; `REGLES.md` section 1 mise à jour. Les anciennes sauvegardes ne se rechargent plus ; objectifs à réajuster ensuite en session d'équilibrage.
+
+### [ ] V3 — Un menu principal vivant — Fable / moyen
+- **Objectif :** une ville de démonstration animée en fond, le titre gravé en grand, une carte « Continuer » qui résume la partie, une transition vers le jeu.
+
 ---
 
 ## Après la V1 — interdit d'y toucher avant

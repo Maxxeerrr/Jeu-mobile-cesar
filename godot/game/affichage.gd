@@ -36,7 +36,9 @@ const HAUTEUR_CASE: float = TAILLE_CASE / 2.0
 const LARGEUR_BATIMENT_DANS_L_IMAGE: float = 0.65
 ## Largeur d'un bâtiment par rapport à celle du losange de sa case (1,0 = pile).
 ## C'est LA constante à ajuster si les bâtiments paraissent trop petits ou trop grands.
-const FACTEUR_DE_LARGEUR_DU_BATIMENT: float = 1.0
+## 0,85 (choisi par Max le 2026-11-11) : à 1,0 les toits se touchaient et cachaient le sol ;
+## un peu plus petits, les bâtiments laissent voir leur socle et les rues.
+const FACTEUR_DE_LARGEUR_DU_BATIMENT: float = 0.85
 ## Le côté du carré dans lequel un sprite est dessiné, dans le monde.
 const COTE_DU_SPRITE: float = TAILLE_CASE * FACTEUR_DE_LARGEUR_DU_BATIMENT / LARGEUR_BATIMENT_DANS_L_IMAGE
 ## Place laissée au-dessus de la carte pour les bâtiments de la case du fond.
@@ -53,15 +55,18 @@ const POSES_A_PLAT: Array[String] = ["route", "parcelle"]
 ## Marge laissée autour de la carte quand on la cadre entière.
 const MARGE: float = 12.0
 
-## Taille maximale d'une case à l'écran : un bon gros bouton sous le doigt.
-const TAILLE_CASE_MAXIMALE: float = 60.0
+## Taille maximale d'une case à l'écran : le zoom le plus proche (les bâtiments étant dessinés
+## à 85 % de leur case, on peut s'approcher un peu plus qu'avant).
+const TAILLE_CASE_MAXIMALE: float = 72.0
 const ZOOM_MAXIMUM: float = TAILLE_CASE_MAXIMALE / TAILLE_CASE
 
 ## Taille visée d'une case au démarrage, en points d'écran.
 ##
 ## En dessous de 40 points environ, un doigt ne vise plus une case avec
 ## certitude. C'est ce qui fixe le zoom de départ.
-const TAILLE_CASE_CONFORTABLE: float = 44.0
+## (52 depuis que les bâtiments sont dessinés plus petits dans leur case : ils gardent ainsi
+## la même taille à l'écran au démarrage.)
+const TAILLE_CASE_CONFORTABLE: float = 52.0
 
 ## Au-delà de cette distance (points d'écran), un clic devient un glissé.
 const GLISSEMENT_MINIMAL: float = 8.0
