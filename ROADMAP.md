@@ -404,12 +404,15 @@ Un chantier à la fois, mesuré avant et après avec `outils/mesure_detail.gd` (
 - **Preuve :** `tests/test_couverture_de_la_ville.gd` compare les deux calculs sur toutes les cases ; la partie automatique de 10 ans donne un résultat identique avant et après.
 - **Reste, vu en passant :** la sauvegarde en texte coûte environ 10 ms à chaque clic sur carte pleine.
 
-### [~] O3 — Nettoyage du code — Sonnet / moyen (Fable pour le découpage des gros fichiers)
-- **Fait (2026-11-11) :** code mort retiré (3 fonctions, 5 constantes ou variables jamais relues) ; calque `_ecume` renommé `_malediction`. Le typage était déjà propre.
-- **Reste :** découper `scene_jeu.gd` (≈ 1230 lignes) et `dessin_de_la_carte.gd` (≈ 1200 lignes) en fichiers plus petits, sans changer le comportement.
+### [x] O3 — Nettoyage du code — Opus / moyen
+- **Fait (2026-11-11) :** code mort retiré (3 fonctions, 5 déclarations) ; `dessin_de_la_carte.gd` découpé (1265 → 880 lignes) en `decor_du_sol.gd` (petit décor cuit avec le sol) et `batiments_de_la_carte.gd` (fiches et dessin des bâtiments) ; `scene_jeu.gd` allégé du tableau de bord (`tableau_de_bord.gd`). Aucun changement visible (photo comparée), 566 tests.
+- **Reste, si on y tient :** `scene_jeu.gd` (≈ 1190 lignes) mêle encore souris/clavier et construction de l'interface ; les séparer demanderait de revoir les liens entre la scène et ses panneaux (gros chantier, peu de gain pour le joueur).
 
-### [ ] O4 — Bilan — Sonnet / faible
-- **Objectif :** nouvelle série de mesures (`outils/mesure_detail.gd`, `outils/mesure_sim.gd`), **machine au calme** (aucun jeu ouvert : une mesure prise pendant une partie de League of Legends le 2026-11-11 donnait des chiffres 10 à 30 fois trop hauts), journal à jour.
+### [x] O4 — Bilan — 2026-11-11, machine au calme, carte 48 × 48 entièrement bâtie (1912 cases)
+- **Affichage :** image médiane 3,3 ms (≈ 300 i/s), 95e centile 6,7 ms ; 651 appels de dessin ; carte graphique 2,2 ms. (Le « pire » de 1,3 s est l'outil lui-même, qui chronomètre 20 rafraîchissements pendant la mesure.)
+- **Un changement de ville (clic) :** 31,6 ms sur carte pleine (beaucoup moins en partie réelle).
+- **Un mois de jeu :** 33 ms (imprévus 13 ms, évolution des maisons 8,6 ms). Sauvegarde 13 ms, lecture 32 ms.
+- **Pour aller plus loin :** l'à-coup du clic (31 ms) se réduirait en ne recalculant que les cases modifiées.
 
 ### [x] V1 — Bâtiments aérés — Fable / moyen
 - **Fait :** bâtiments dessinés à 85 % de leur case (réglage « B » choisi par Max), zoom de départ et zoom maximal rapprochés, bordure sombre le long des chemins. Affichage seul, aucune règle touchée.
