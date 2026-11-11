@@ -398,8 +398,11 @@ Un chantier à la fois, mesuré avant et après avec `outils/mesure_detail.gd` (
 - **À-coup au clic :** un changement de ville (`dessin.rafraichir()`) passe de 30 à 19 ms sur carte pleine (lecture directe des cases, rien de recalculé pour une case inchangée).
 - **Reste, vu en passant :** l'interface fait 447 appels de dessin (dont 227 pour la barre du haut) ; la préparation des fiches des bâtiments pèse encore 6 ms.
 
-### [ ] O2 — Performance de la simulation — Fable / moyen
-- **Objectif :** mesurer le coût d'un mois de jeu et n'optimiser que ce qui pèse ; aucune règle ni chiffre ne change, les tests servent de filet.
+### [x] O2 — Performance de la simulation — Fable / moyen
+- **Fait :** les services et les nuisances de toute la ville sont calculés en un seul passage (`ReglesRayons.couverture_de_la_ville`, `ReglesMaisons.rangs_permis_par_les_nuisances`) au lieu d'être recherchés autour de chaque maison ; épidémies, feux et contact avec un chemin allégés. Aucune règle ni chiffre ne change.
+- **Mesure (`outils/mesure_sim.gd`, carte pleine) :** un mois de jeu environ 23 fois plus rapide (341 ms au calme avant ; 2667 -> 116 ms mesurés machine chargée). À remesurer au calme en O4.
+- **Preuve :** `tests/test_couverture_de_la_ville.gd` compare les deux calculs sur toutes les cases ; la partie automatique de 10 ans donne un résultat identique avant et après.
+- **Reste, vu en passant :** la sauvegarde en texte coûte environ 10 ms à chaque clic sur carte pleine.
 
 ### [ ] O3 — Nettoyage du code — Sonnet / moyen (Fable pour le découpage des gros fichiers)
 - **Objectif :** code mort, doublons, typage manquant, découpage de `scene_jeu.gd` et `dessin_de_la_carte.gd` ; aucun changement de comportement.

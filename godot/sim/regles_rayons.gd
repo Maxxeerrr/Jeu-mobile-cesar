@@ -99,6 +99,58 @@ static func services_qui_couvrent(ville: Ville, x: int, y: int, approvisionnemen
 	return couverture
 
 
+## La couverture de **toute la ville**, calculée en un seul passage :
+## { service: PackedByteArray }, une valeur par case (1 = couverte), dans l'ordre de `carte.cases`.
+##
+## Le résultat est le même que `services_qui_couvrent` demandé case par case, mais on part des
+## bâtiments (peu nombreux) au lieu de fouiller autour de chaque case : c'est bien plus rapide
+## quand il faut beaucoup de cases d'un coup (un mois de jeu sur une grande ville).
+## Rien n'est gardé en mémoire : à recalculer dès que la ville a changé.
+static func couverture_de_la_ville(ville: Ville, approvisionnement: Variant = null) -> Dictionary:
+	var carte := ville.carte
+	var largeur := carte.largeur
+	var hauteur := carte.hauteur
+	var couverture := {}
+	for service in DonneesServices.SERVICES:
+		var aucune := PackedByteArray()
+		aucune.resize(largeur * hauteur)
+		couverture[service] = aucune
+
+	var marches_approvisionnes := _approvisionnement(ville, approvisionnement)
+
+	for index in carte.cases.size():
+		var case_batiment := carte.cases[index]
+		# Un bâtiment à l'arrêt, faute de travailleurs, ne couvre personne.
+		if case_batiment.batiment == Case.AUCUN_BATIMENT or case_batiment.est_a_l_arret():
+			continue
+
+		var definition: Dictionary = DonneesBatiments.BATIMENTS[case_batiment.batiment]
+		var service: Variant = definition["service"]
+		var rayon: Variant = definition["rayon"]
+
+		if service == null or rayon == null or not _le_service_est_approvisionne(service, marches_approvisionnes):
+			continue
+
+		var xb := index % largeur
+		@warning_ignore("integer_division")
+		var yb: int = index / largeur
+		var cases: PackedByteArray = couverture[service]
+		for y in range(maxi(0, yb - rayon), mini(hauteur, yb + rayon + 1)):
+			for x in range(maxi(0, xb - rayon), mini(largeur, xb + rayon + 1)):
+				cases[y * largeur + x] = 1
+		couverture[service] = cases
+
+	return couverture
+
+
+## Les services d'une seule case, tirés de `couverture_de_la_ville` : { service: bool }.
+static func couverture_de_la_case(couverture_de_la_ville_: Dictionary, index: int) -> Dictionary:
+	var couverture := {}
+	for service in DonneesServices.SERVICES:
+		couverture[service] = (couverture_de_la_ville_[service] as PackedByteArray)[index] == 1
+	return couverture
+
+
 static var _plus_grand_rayon: int = -1
 
 

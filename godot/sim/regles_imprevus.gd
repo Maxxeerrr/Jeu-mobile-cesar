@@ -34,11 +34,13 @@ static func peut_bruler(case_visee: Case) -> bool:
 ## La case est-elle à quelques cases d'une case d'eau (la rivière) ?
 static func pres_de_la_riviere(ville: Ville, x: int, y: int) -> bool:
 	var d := DonneesImprevus.DISTANCE_DE_LA_RIVIERE_QUI_PROTEGE
+	var carte := ville.carte
+	var largeur := carte.largeur
 
-	for vy in range(y - d, y + d + 1):
-		for vx in range(x - d, x + d + 1):
-			if ReglesCarte.est_dans_la_carte(ville.carte, vx, vy) \
-					and ReglesCarte.lire_case(ville.carte, vx, vy).terrain == DonneesCarte.TERRAIN_EAU:
+	# On ne regarde que la partie du carré qui est dans la carte.
+	for vy in range(maxi(0, y - d), mini(carte.hauteur, y + d + 1)):
+		for vx in range(maxi(0, x - d), mini(largeur, x + d + 1)):
+			if carte.cases[vy * largeur + vx].terrain == DonneesCarte.TERRAIN_EAU:
 				return true
 
 	return false
@@ -51,7 +53,11 @@ static func protege_par_l_eau(ville: Ville, x: int, y: int) -> bool:
 
 ## La chance que ce bâtiment prenne feu ce mois-ci.
 static func chance_de_feu(ville: Ville, x: int, y: int) -> float:
-	if protege_par_l_eau(ville, x, y):
+	return _chance_de_feu_selon(protege_par_l_eau(ville, x, y))
+
+
+static func _chance_de_feu_selon(protege: bool) -> float:
+	if protege:
 		return DonneesImprevus.CHANCE_DE_FEU / DonneesImprevus.DIVISEUR_DE_FEU_PRES_DE_L_EAU
 	return DonneesImprevus.CHANCE_DE_FEU
 
@@ -119,12 +125,15 @@ static func _allumer_de_nouveaux_feux(ville: Ville, hasard: Callable, nouveaux_f
 	if ville.date.an <= DonneesImprevus.DERNIERE_ANNEE_SANS_INCENDIE:
 		return
 
+	# Les points d'eau de toute la ville, calculés une seule fois (un feu qui démarre n'y change rien).
+	var eau: PackedByteArray = ReglesRayons.couverture_de_la_ville(ville)["eau"]
+
 	for index in ville.carte.cases.size():
 		var c := ville.carte.cases[index]
 		if not peut_bruler(c) or c.en_feu:
 			continue
 		var p := _position(ville, index)
-		if Hasard.arrive(hasard, chance_de_feu(ville, p.x, p.y)):
+		if Hasard.arrive(hasard, _chance_de_feu_selon(eau[index] == 1 or pres_de_la_riviere(ville, p.x, p.y))):
 			c.en_feu = true
 			nouveaux_feux.append(p)
 
@@ -203,8 +212,9 @@ static func _tirer_la_recolte_de_l_annee(ville: Ville, hasard: Callable) -> bool
 
 # ─── 11.4 Épidémie ───
 
-static func _sans_hygiene(ville: Ville, m: Dictionary) -> bool:
-	return not ReglesRayons.services_qui_couvrent(ville, m["x"], m["y"])["hygiene"]
+## `hygiene` : la couverture de toute la ville pour ce service (ReglesRayons.couverture_de_la_ville).
+static func _sans_hygiene(ville: Ville, hygiene: PackedByteArray, m: Dictionary) -> bool:
+	return hygiene[int(m["y"]) * ville.carte.largeur + int(m["x"])] == 0
 
 
 ## Les autres habitations occupées à 2 cases ou moins.
@@ -227,12 +237,30 @@ static func _voisines_occupees(ville: Ville, cx: int, cy: int) -> Array[Dictiona
 
 
 ## L'habitation est-elle dans un quartier dense ?
-static func est_dans_un_quartier_dense(ville: Ville, x: int, y: int) -> bool:
-	return _voisines_occupees(ville, x, y).size() >= DonneesImprevus.VOISINES_POUR_UN_QUARTIER_DENSE
+## (On compte les voisines occupées sans en dresser la liste, et on s'arrête dès qu'il y en a assez.)
+static func est_dans_un_quartier_dense(ville: Ville, cx: int, cy: int) -> bool:
+	var d := DonneesImprevus.DISTANCE_DU_QUARTIER
+	var carte := ville.carte
+	var largeur := carte.largeur
+	var nombre := 0
+
+	for y in range(maxi(0, cy - d), mini(carte.hauteur, cy + d + 1)):
+		for x in range(maxi(0, cx - d), mini(largeur, cx + d + 1)):
+			if x == cx and y == cy:
+				continue
+			var etat := carte.cases[y * largeur + x].maison
+			if etat != null and etat.niveau != DonneesMaisons.NIVEAU_LE_PLUS_BAS:
+				nombre += 1
+				if nombre >= DonneesImprevus.VOISINES_POUR_UN_QUARTIER_DENSE:
+					return true
+
+	return nombre >= DonneesImprevus.VOISINES_POUR_UN_QUARTIER_DENSE
 
 
 static func _propager_les_epidemies(ville: Ville, hasard: Callable) -> Array[Vector2i]:
 	var abandonnees: Array[Vector2i] = []
+	# L'hygiène de toute la ville, calculée une seule fois (une maison qui se vide n'y change rien).
+	var hygiene: PackedByteArray = ReglesRayons.couverture_de_la_ville(ville)["hygiene"]
 
 	for maison in ReglesMecontentement.habitations_occupees(ville):
 		var etat: EtatMaison = maison["etat"]
@@ -241,7 +269,7 @@ static func _propager_les_epidemies(ville: Ville, hasard: Callable) -> Array[Vec
 		if etat.niveau == DonneesMaisons.NIVEAU_LE_PLUS_BAS:
 			continue
 
-		if not _sans_hygiene(ville, maison) \
+		if not _sans_hygiene(ville, hygiene, maison) \
 				or not est_dans_un_quartier_dense(ville, maison["x"], maison["y"]) \
 				or not Hasard.arrive(hasard, DonneesImprevus.CHANCE_D_EPIDEMIE):
 			continue
@@ -250,7 +278,7 @@ static func _propager_les_epidemies(ville: Ville, hasard: Callable) -> Array[Vec
 		touchees.append_array(_voisines_occupees(ville, maison["x"], maison["y"]))
 
 		for m in touchees:
-			if not _sans_hygiene(ville, m):
+			if not _sans_hygiene(ville, hygiene, m):
 				continue
 			var etat_touche: EtatMaison = m["etat"]
 			etat_touche.niveau = DonneesMaisons.NIVEAU_LE_PLUS_BAS

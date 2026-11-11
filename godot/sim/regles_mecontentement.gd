@@ -59,8 +59,10 @@ static func compter_la_famine(ville: Ville, famine: bool) -> int:
 ## Les habitations occupées qu'aucun bâtiment n'approvisionne en eau.
 static func habitations_sans_eau(ville: Ville) -> int:
 	var nombre := 0
+	# Les points d'eau de toute la ville, calculés une seule fois.
+	var eau: PackedByteArray = ReglesRayons.couverture_de_la_ville(ville)["eau"]
 	for m in habitations_occupees(ville):
-		if not ReglesRayons.services_qui_couvrent(ville, m["x"], m["y"])["eau"]:
+		if eau[int(m["y"]) * ville.carte.largeur + int(m["x"])] == 0:
 			nombre += 1
 	return nombre
 
