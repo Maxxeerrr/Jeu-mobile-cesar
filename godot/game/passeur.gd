@@ -95,42 +95,50 @@ func _position_et_direction() -> Array:
 	return [a.lerp(b, doux), (b - a).normalized()]
 
 
-## La barque : une coque sombre allongée dans le sens du courant, le passeur (une silhouette pâle
-## encapuchonnée) debout à l'arrière, et sa lanterne turquoise au bout d'une perche, avec un sillage.
-## Elle est dessinée un peu plus grande que nature, pour se voir à distance.
-const TAILLE: float = 1.8
+## La barque du passeur : une gravure (assets/vie/passeur.png, générée le 2026-11-11) qui glisse
+## dans le sens du courant, avec son ombre sur l'eau, des rides et la lueur de sa lanterne.
+## L'image regarde vers le bas à droite ; elle est retournée quand la barque part vers la gauche.
+const IMAGE: String = "res://assets/vie/passeur.png"
+## Le côté du dessin dans le monde (une case fait 32 de large).
+const COTE: float = 44.0
+## Dans l'image (0 à 1) : le milieu de la coque, posé sur l'eau, et la lanterne.
+const MILIEU_DE_LA_COQUE := Vector2(0.47, 0.70)
+const LANTERNE := Vector2(0.84, 0.63)
+
+static var _image: Texture2D
+
+
+func _init_image() -> Texture2D:
+	if _image == null and ResourceLoader.exists(IMAGE):
+		_image = load(IMAGE)
+	return _image
 
 
 func _draw() -> void:
 	if _avancement < 0.0:
 		return
+	var image := _init_image()
+	if image == null:
+		return
+	var temps := Time.get_ticks_msec() / 1000.0
 	var pd := _position_et_direction()
-	var centre: Vector2 = pd[0] + Vector2(0, sin(Time.get_ticks_msec() / 1000.0 * 1.6) * 0.3)
+	var centre: Vector2 = pd[0] + Vector2(0, sin(temps * 1.6) * 0.5)
 	var d: Vector2 = pd[1]
-	# Au sol (aplati comme une case) : sillage puis coque, tournés dans le sens du courant.
-	var sol := Transform2D(d.angle(), Vector2.ONE * TAILLE, 0.0, Vector2.ZERO)
-	sol = Transform2D(0.0, Vector2(1.0, 0.5), 0.0, centre) * sol
-	draw_set_transform_matrix(sol)
-	draw_line(Vector2(-3.0, -1.0), Vector2(-7.5, -2.6), Color(Affichage.COULEUR_FLEUVE_REFLET, 0.6), 0.6, true)
-	draw_line(Vector2(-3.0, 1.0), Vector2(-7.5, 2.6), Color(Affichage.COULEUR_FLEUVE_REFLET, 0.6), 0.6, true)
-	var coque := PackedVector2Array()
-	for k in 16:
-		var angle := TAU * k / 16.0
-		# Une coque en amande : pointue à l'avant, arrondie à l'arrière.
-		var x := cos(angle) * (4.5 if cos(angle) > 0.0 else 3.2)
-		coque.append(Vector2(x, sin(angle) * 1.5 * (1.0 - 0.35 * maxf(0.0, cos(angle)))))
-	draw_colored_polygon(coque, Color(0.11, 0.12, 0.13))
-	var bord := coque.duplicate()
-	bord.append(coque[0])
-	draw_polyline(bord, Color(0.32, 0.3, 0.27), 0.35, true)
-	# Debout : le passeur à l'arrière, sa perche et sa lanterne.
-	draw_set_transform(centre - d * Vector2(1.0, 0.5) * TAILLE * 1.4, 0.0, Vector2.ONE * TAILLE)
-	draw_colored_polygon(PackedVector2Array([Vector2(-1.0, 0), Vector2(-0.6, -3.8), Vector2(0, -4.6),
-			Vector2(0.6, -3.8), Vector2(1.0, 0)]), Color(0.86, 0.84, 0.78))
-	draw_circle(Vector2(0, -3.7), 0.42, Color(0.05, 0.05, 0.06))
-	var bout := Vector2(2.4, -5.2)
-	draw_line(Vector2(0.7, -1.8), bout, Color(0.75, 0.72, 0.64), 0.3, true)
-	var halo := Affichage.disque_flou(16)
-	draw_texture_rect(halo, Rect2(bout - Vector2(2.5, 2.5), Vector2(5, 5)), false, Color(0.4, 1.0, 0.9, 0.75))
-	draw_circle(bout, 0.5, Color(0.85, 1.0, 0.97))
+	var sens := -1.0 if d.x < 0.0 else 1.0
+	var halo := Affichage.disque_flou(32)
+	# Sur l'eau : l'ombre de la coque, puis deux rides de sillage derrière elle.
+	draw_set_transform(centre + Vector2(0, 2.0), 0.0, Vector2(1.0, 0.45))
+	draw_texture_rect(halo, Rect2(Vector2(-COTE * 0.42, -COTE * 0.3), Vector2(COTE * 0.84, COTE * 0.6)), false, Color(0, 0.03, 0.05, 0.55))
+	# Des rides qui s'élargissent autour de la coque et s'effacent (toujours sur l'eau, à plat).
+	for k in 2:
+		var age := fposmod(temps * 0.45 + k * 0.5, 1.0)
+		draw_arc(Vector2.ZERO, COTE * (0.3 + 0.28 * age), 0.0, TAU, 28, Color(Affichage.COULEUR_FLEUVE_REFLET, 0.4 * (1.0 - age)), 0.6, true)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# La barque, retournée si elle part vers la gauche (le milieu de la coque reste sur `centre`).
+	draw_set_transform(centre, 0.0, Vector2(sens, 1.0))
+	draw_texture_rect(image, Rect2(-MILIEU_DE_LA_COQUE * COTE, Vector2(COTE, COTE)), false)
+	# La lanterne respire.
+	var lueur := (LANTERNE - MILIEU_DE_LA_COQUE) * COTE
+	var rayon := COTE * (0.2 + 0.03 * sin(temps * 3.1))
+	draw_texture_rect(halo, Rect2(lueur - Vector2(rayon, rayon), Vector2(rayon, rayon) * 2.0), false, Color(0.4, 1.0, 0.9, 0.55))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

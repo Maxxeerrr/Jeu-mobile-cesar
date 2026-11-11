@@ -430,6 +430,12 @@ Un chantier à la fois, validé par Max sur captures d'écran.
 - **Fait :** ombres portées des bâtiments (leur silhouette couchée au sol), bâtiment survolé agrandi et éclairci, plongée de la caméra en quittant le menu ; menu : profondeur à la souris, reflet qui traverse le titre, boutons qui grossissent au survol, étoiles filantes.
 - **À juger en jeu par Max :** le dosage des animations (non visible sur capture).
 
+### [ ] V5 — Nouvelles images (plafond de Max : 50 crédits Scenario) — Fable / moyen
+- **Fait :** le passeur du fleuve est une vraie gravure (`godot/assets/vie/passeur.png`), avec ombre, rides et lanterne qui respire. Outil `outils/photo_du_passeur.gd`.
+- **Essai :** une maison plus détaillée (qualité « medium »), dans `assets_ia/v5/`, pas encore dans le jeu.
+- **Crédits :** 9 dépensés sur 50 (3 images). Il en reste 41.
+- **À décider par Max :** refaire les 22 bâtiments de base (voir le point du 2026-11-11).
+
 ---
 
 ## Après la V1 — interdit d'y toucher avant
