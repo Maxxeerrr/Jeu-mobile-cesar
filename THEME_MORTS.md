@@ -109,3 +109,16 @@ veillées pour qu'elles montent en rang, et tu offres son sacrifice au souverain
 ## 6. Idées de mécaniques (toujours en réserve)
 Voir `IDEES_MECANIQUES.md` : elles s'écrivent très bien dans ce monde (audit du
 Roi Sans-Tête, décrets absurdes, jugement des âmes). **Pas avant la fin de P6.**
+
+## Le Passeur remplace le débordement du fleuve (décision de Max, 2026-11-11)
+
+Le fleuve d'Oubli **ne déborde plus**. À la place, c'est **le Passeur** qui frappe : la silhouette
+encapuchonnée dont la barque glisse sur le fleuve, lanterne turquoise à la proue. Quand il passe,
+c'est lui qui applique les malus qui étaient ceux du débordement (jardins au bord du fleuve touchés,
+offrandes perdues).
+
+- Dans le lore : le fleuve est calme ; c'est le Passeur qu'on redoute, pas l'eau.
+- **Pas encore fait dans le jeu :** les textes affichés parlent toujours de « Débordement du fleuve »
+  (ligne « Crue » du tableau plus haut), et l'image montre encore de l'eau sur les jardins. Les
+  chiffres et la règle (REGLES.md 11.2) ne changent pas tant que Max ne le demande pas : seuls le nom
+  et la mise en scène changeront, dans une session de rethème.
