@@ -417,8 +417,10 @@ Un chantier à la fois, validé par Max sur captures d'écran.
 ### [x] V1 — Bâtiments aérés — Fable / moyen
 - **Fait :** bâtiments dessinés à 85 % de leur case (réglage « B » choisi par Max), zoom de départ et zoom maximal rapprochés, bordure sombre le long des chemins. Affichage seul, aucune règle touchée.
 
-### [ ] V2 — Une vraie grande carte (48 × 48) — Fable / moyen
-- **Objectif :** carte de départ 48 × 48 avec un relief qui dessine des quartiers (méandres du fleuve, lac, massifs de rochers) ; `REGLES.md` section 1 mise à jour. Les anciennes sauvegardes ne se rechargent plus ; objectifs à réajuster ensuite en session d'équilibrage.
+### [x] V2 — Une vraie grande carte (48 × 48) — Fable / moyen
+- **Fait :** carte de départ 48 × 48 (`REGLES.md` section 1) : l'ancienne carte 32 × 32 est restée telle quelle dans le coin nord-ouest (tests et équilibrage inchangés), la nouvelle terre s'étend à l'est et au sud avec un lac, un bras du fleuve et des massifs de rochers. Version de sauvegarde 2 : les anciennes parties sont refusées.
+- **Mesure (ville pleine, 1912 bâtiments) :** image médiane 3 ms, changement de ville 31 ms, un mois de jeu 34 ms.
+- **Reste :** objectifs à réajuster en session d'équilibrage (la place a plus que doublé).
 
 ### [ ] V3 — Un menu principal vivant — Fable / moyen
 - **Objectif :** une ville de démonstration animée en fond, le titre gravé en grand, une carte « Continuer » qui résume la partie, une transition vers le jeu.

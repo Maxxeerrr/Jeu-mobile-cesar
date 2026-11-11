@@ -7,19 +7,19 @@ extends GutTest
 
 # ─── taille de la carte ───
 
-func test_fait_32_x_32_cases_comme_dans_regles() -> void:
+func test_fait_48_x_48_cases_comme_dans_regles() -> void:
 	var carte := ReglesCarte.creer_carte_de_depart()
 
 	assert_eq(carte.largeur, DonneesCarte.LARGEUR_CARTE)
 	assert_eq(carte.hauteur, DonneesCarte.HAUTEUR_CARTE)
-	assert_eq(carte.largeur, 32)
-	assert_eq(carte.hauteur, 32)
+	assert_eq(carte.largeur, 48)
+	assert_eq(carte.hauteur, 48)
 
 
 func test_contient_une_case_par_position_soit_1024() -> void:
 	var carte := ReglesCarte.creer_carte_de_depart()
 
-	assert_eq(carte.cases.size(), 32 * 32)
+	assert_eq(carte.cases.size(), 48 * 48)
 
 
 # ─── lecture d'une case ───
@@ -65,9 +65,9 @@ func test_accepte_les_quatre_coins() -> void:
 	var carte := ReglesCarte.creer_carte_de_depart()
 
 	assert_true(ReglesCarte.est_dans_la_carte(carte, 0, 0))
-	assert_true(ReglesCarte.est_dans_la_carte(carte, 31, 0))
-	assert_true(ReglesCarte.est_dans_la_carte(carte, 0, 31))
-	assert_true(ReglesCarte.est_dans_la_carte(carte, 31, 31))
+	assert_true(ReglesCarte.est_dans_la_carte(carte, 47, 0))
+	assert_true(ReglesCarte.est_dans_la_carte(carte, 0, 47))
+	assert_true(ReglesCarte.est_dans_la_carte(carte, 47, 47))
 
 
 func test_refuse_une_case_juste_en_dehors_de_chaque_bord() -> void:
@@ -75,15 +75,15 @@ func test_refuse_une_case_juste_en_dehors_de_chaque_bord() -> void:
 
 	assert_false(ReglesCarte.est_dans_la_carte(carte, -1, 0))
 	assert_false(ReglesCarte.est_dans_la_carte(carte, 0, -1))
-	assert_false(ReglesCarte.est_dans_la_carte(carte, 32, 0))
-	assert_false(ReglesCarte.est_dans_la_carte(carte, 0, 32))
+	assert_false(ReglesCarte.est_dans_la_carte(carte, 48, 0))
+	assert_false(ReglesCarte.est_dans_la_carte(carte, 0, 48))
 
 
 func test_lire_case_signale_une_erreur_claire_en_dehors_de_la_carte() -> void:
 	var carte := ReglesCarte.creer_carte_de_depart()
 
-	assert_null(ReglesCarte.lire_case(carte, 32, 0))
-	assert_push_error("La case (32, 0) est en dehors de la carte.")
+	assert_null(ReglesCarte.lire_case(carte, 48, 0))
+	assert_push_error("La case (48, 0) est en dehors de la carte.")
 	assert_null(ReglesCarte.lire_case(carte, -1, 5))
 	assert_push_error("La case (-1, 5) est en dehors de la carte.")
 

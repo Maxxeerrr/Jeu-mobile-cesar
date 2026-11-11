@@ -14,7 +14,7 @@ extends RefCounted
 ## avenir neuf).
 
 ## Le numéro du format. À augmenter si la forme du texte change un jour.
-const VERSION: int = 1
+const VERSION: int = 2
 
 
 ## La ville en texte JSON.

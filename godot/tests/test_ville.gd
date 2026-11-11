@@ -100,7 +100,7 @@ func test_accepte_quand_le_tresor_vaut_exactement_le_cout() -> void:
 # ─── refus de construire ───
 
 func test_refuse_en_dehors_de_la_carte_sur_les_quatre_bords() -> void:
-	for position in [Vector2i(-1, 0), Vector2i(0, -1), Vector2i(32, 0), Vector2i(0, 32)]:
+	for position in [Vector2i(-1, 0), Vector2i(0, -1), Vector2i(48, 0), Vector2i(0, 48)]:
 		var resultat := ReglesVille.construire(ville, "route", position.x, position.y)
 
 		assert_false(resultat.ok)

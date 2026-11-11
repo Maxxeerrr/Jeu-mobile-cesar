@@ -11,9 +11,9 @@
 > « Maison » au sens général (une case habitée) = **habitation** ; « parcelle » = **terrain**.
 
 ## 1. Carte
-- Taille : 32 × 32 cases
+- Taille : 48 × 48 cases *(agrandie le 2026-11-11, avant : 32 × 32)*
 - Terrains : terre des morts (« herbe » dans le code, constructible), fleuve d'Oubli (« eau » dans le code, non constructible), rochers (non constructible)
-- Carte de départ : **fixe** — toujours la même carte 32 × 32, avec le fleuve d'Oubli qui traverse et quelques rochers.
+- Carte de départ : **fixe** — toujours la même carte 48 × 48 : le fleuve d'Oubli qui serpente à l'ouest, un lac à l'est relié au fleuve par un bras, et des massifs de rochers. L'ancienne carte 32 × 32 en est le coin nord-ouest, inchangée.
 - Mesure des rayons : **carré** autour du bâtiment — une case en diagonale compte comme une case de distance.
 
 ## 2. Départ
