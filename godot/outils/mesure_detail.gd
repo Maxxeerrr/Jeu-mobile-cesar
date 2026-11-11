@@ -170,7 +170,7 @@ func _chronometrer_les_etapes() -> void:
 		"classes du sol": d._calculer_les_classes,
 		"décor": func() -> void: d.decor = DecorDeLaVille.calculer(_scene.ville.carte),
 		"décor éclairé": func() -> void: d._decor_eclaire = d._decor_et_jardins(),
-		"fiches des bâtiments": d._preparer_les_fiches,
+		"fiches des bâtiments": func() -> void: d._dessin_des_batiments.preparer(d._ville, d._ordre, d.decor),
 		"fumées": d.fumees.rafraichir,
 		"recuire le sol": d._recuire_si_besoin,
 		"effets": d.effets.synchroniser,

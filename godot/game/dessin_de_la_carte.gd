@@ -18,11 +18,8 @@ var _ville: Ville
 ## Les cases dans l'ordre où les dessiner (du fond vers l'avant).
 var _ordre: Array[Vector2i] = []
 var _images: Dictionary = {}
-## Les mêmes images, plus celles du décor, réunies dans une seule texture : tout le calque des
-## bâtiments est alors dessiné en quelques appels (voir AtlasDesImages).
-var _atlas := AtlasDesImages.new()
-## Dans l'atlas, le nom d'une image de décor porte ce préfixe (pas de mélange avec un bâtiment).
-const PREFIXE_DU_DECOR: String = "decor/"
+## Le calque des bâtiments : l'atlas, les fiches et leur dessin (voir BatimentsDeLaCarte).
+var _dessin_des_batiments := BatimentsDeLaCarte.new()
 ## La sorte de sol de chaque case (voir _classe_du_sol), recalculée à chaque rafraîchissement.
 var _classes: PackedStringArray = PackedStringArray()
 ## Le sol est « cuit » : dessiné une seule fois dans une texture (et refait seulement quand la
@@ -126,88 +123,6 @@ const DUREE_DE_LA_ZONE_RECENTE: float = 1.4
 var _etats_des_maisons: Dictionary = {}
 
 
-## Des formes de couleur rassemblées pour être dessinées d'un seul coup (un maillage).
-## Dessiner mille cases une à une coûtait plus de 10 ms par image ; en lot, c'est un seul appel.
-class Lot:
-	var sommets := PackedVector2Array()
-	var couleurs := PackedColorArray()
-
-	## Un polygone convexe, découpé en éventail à partir de son premier point.
-	func polygone(points: PackedVector2Array, couleur: Color) -> void:
-		for i in range(1, points.size() - 1):
-			sommets.append(points[0])
-			sommets.append(points[i])
-			sommets.append(points[i + 1])
-			for k in 3:
-				couleurs.append(couleur)
-
-	func ajouter(autre: Lot) -> void:
-		sommets.append_array(autre.sommets)
-		couleurs.append_array(autre.couleurs)
-
-	func maillage() -> ArrayMesh:
-		var maillage := ArrayMesh.new()
-		if sommets.is_empty():
-			return maillage
-		var tableaux := []
-		tableaux.resize(Mesh.ARRAY_MAX)
-		tableaux[Mesh.ARRAY_VERTEX] = sommets
-		tableaux[Mesh.ARRAY_COLOR] = couleurs
-		maillage.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, tableaux)
-		return maillage
-
-
-## Des petits traits de couleurs différentes, de même épaisseur, dessinés en un seul appel.
-class Traits:
-	var points := PackedVector2Array()
-	var couleurs := PackedColorArray()
-
-	func ajouter(depart: Vector2, arrivee: Vector2, couleur: Color) -> void:
-		points.append(depart)
-		points.append(arrivee)
-		couleurs.append(couleur)
-
-	func dessiner(calque: CanvasItem, epaisseur: float) -> void:
-		if not points.is_empty():
-			calque.draw_multiline_colors(points, couleurs, epaisseur)
-
-
-## Une image debout prête à être dessinée (un élément de décor ou un jardin) : sa place dans
-## l'atlas, son rectangle dans le monde et l'ovale de son ombre au sol.
-class Pose:
-	var region: Rect2
-	var rect: Rect2
-	var ombre: Rect2
-
-	func dessiner(calque: CanvasItem, texture: Texture2D, disque: Rect2) -> void:
-		calque.draw_texture_rect_region(texture, ombre, disque, COULEUR_DE_L_OMBRE_D_UN_DECOR)
-		calque.draw_texture_rect_region(texture, rect, region)
-
-
-## Tout ce qu'il faut pour dessiner une case du calque des bâtiments, calculé une fois quand la
-## ville change (voir _preparer_les_fiches).
-class Fiche:
-	var case_: Vector2i
-	var decor: Pose
-	var a_un_batiment := false
-	var a_une_image := false
-	var region: Rect2
-	var rect: Rect2
-	var ombre: Rect2
-	## La teinte au repos : le reflet de la lampe, ou le gris d'un bâtiment à l'arrêt.
-	var teinte := Color.WHITE
-	var en_feu := false
-	var est_un_jardin := false
-	var jardin: Pose
-	## Sans image : un bloc de couleur avec une lettre.
-	var couleur_du_bloc := Color.GRAY
-	var lettre: String = "?"
-
-
-## Les fiches des cases à dessiner, du fond de la carte vers l'avant.
-var _fiches: Array[Fiche] = []
-
-
 func _init(ville: Ville) -> void:
 	_ville = ville
 	_ordre = Affichage.ordre_de_dessin(ville.carte.largeur, ville.carte.hauteur)
@@ -224,15 +139,15 @@ func _init(ville: Ville) -> void:
 		var texture := Affichage.image(nom)
 		if texture != null:
 			_images[nom] = texture
-			_atlas.ajouter(nom, texture)
+			_dessin_des_batiments.atlas.ajouter(nom, texture)
 	for nom: String in DecorDeLaVille.ELEMENTS:
-		_atlas.ajouter(PREFIXE_DU_DECOR + nom, DecorDeLaVille.image(nom))
-	_atlas.construire()
+		_dessin_des_batiments.atlas.ajouter(BatimentsDeLaCarte.PREFIXE_DU_DECOR + nom, DecorDeLaVille.image(nom))
+	_dessin_des_batiments.atlas.construire()
 
 	# Des rochers flottent dans le vide, derrière tout le reste.
 	add_child(RochersFlottants.new(Affichage.taille_du_monde(ville.carte.largeur, ville.carte.hauteur)))
 	_vue_du_sol = _creer_une_vue_cuite()
-	_falaise = _calque(_dessiner_la_falaise, _vue_du_sol)
+	_falaise = _calque(func(calque: Node2D) -> void: DecorDuSol.falaise(calque, _ville.carte.largeur, _ville.carte.hauteur), _vue_du_sol)
 	_terrain = _calque(_dessiner_le_terrain, _vue_du_sol)
 	_terrain.material = ShaderDuSol.materiau(_texture_du_masque, _bruit, ville.carte.largeur, ville.carte.hauteur)
 	_sol = _calque(_dessiner_le_sol, _vue_du_sol)
@@ -260,9 +175,10 @@ func _init(ville: Ville) -> void:
 	ames = AmesErrantes.new(ville)
 	add_child(ames)
 	decor = DecorDeLaVille.calculer(ville.carte)
-	_preparer_les_fiches()
+	_dessin_des_batiments.preparer(_ville, _ordre, decor)
 	_decor_eclaire = _decor_et_jardins()
-	_batiments = _calque(_dessiner_les_batiments)
+	_batiments = _calque(func(calque: Node2D) -> void:
+		_dessin_des_batiments.dessiner(calque, effets, survol if outil_apercu == "" else Vector2i(-1, -1)))
 	# Les sprites sont lissés ; ni le sol, ni les particules, ni les textes ne changent.
 	_batiments.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_lampes = _calque(_dessiner_les_lampes)
@@ -536,7 +452,7 @@ func rafraichir() -> void:
 		passeur.apparaitre()
 	decor = DecorDeLaVille.calculer(_ville.carte)
 	_decor_eclaire = _decor_et_jardins()
-	_preparer_les_fiches()
+	_dessin_des_batiments.preparer(_ville, _ordre, decor)
 	fumees.rafraichir()
 	if vue_des_besoins:
 		_etats_des_maisons = VueDesBesoins.etats(_ville)
@@ -608,13 +524,13 @@ func _dessiner_le_terrain(calque: Node2D) -> void:
 func _dessiner_le_sol(calque: Node2D) -> void:
 	# Tout est d'abord rassemblé, puis dessiné en quelques appels : un maillage pour les
 	# formes et quelques lots de traits.
-	var decor := Lot.new()
-	var fins := Traits.new()
-	var noirs := Traits.new()
-	var os_noirs := Traits.new()
-	var os_pales := Traits.new()
-	var steles := Lot.new()
-	var contours_des_steles := Traits.new()
+	var decor := DecorDuSol.Lot.new()
+	var fins := DecorDuSol.Traits.new()
+	var noirs := DecorDuSol.Traits.new()
+	var os_noirs := DecorDuSol.Traits.new()
+	var os_pales := DecorDuSol.Traits.new()
+	var steles := DecorDuSol.Lot.new()
+	var contours_des_steles := DecorDuSol.Traits.new()
 	for y in _ville.carte.hauteur:
 		for x in _ville.carte.largeur:
 			var classe := _classe_du_sol(x, y)
@@ -622,17 +538,17 @@ func _dessiner_le_sol(calque: Node2D) -> void:
 			if classe == DonneesCarte.TERRAIN_EAU:
 				continue
 			if classe == DonneesMaisons.NIVEAU_LE_PLUS_BAS:
-				_dessiner_une_stele(steles, contours_des_steles, x, y)
+				DecorDuSol.stele(steles, contours_des_steles, x, y)
 				continue
 			if classe == Affichage.TERRAIN_ROCHER:
-				_dessiner_un_rocher(decor, noirs, x, y)
+				DecorDuSol.rocher(decor, noirs, x, y)
 				continue
 			if classe == DonneesBatiments.BATIMENT_ROUTE:
-				_detail_du_sable(decor, os_noirs, os_pales, x, y)
+				DecorDuSol.detail_du_sable(decor, os_noirs, os_pales, x, y)
 				continue
 			if classe == "herbe" and ReglesCarte.lire_case(_ville.carte, x, y).batiment == Case.AUCUN_BATIMENT:
-				_motif_du_sol(fins, x, y, Affichage.COULEUR_TERRE_MOTIF)
-				_dessiner_la_vegetation(decor, fins, os_noirs, os_pales, x, y, h)
+				DecorDuSol.motif(fins, x, y, Affichage.COULEUR_TERRE_MOTIF)
+				DecorDuSol.vegetation(decor, fins, os_noirs, os_pales, x, y, h)
 
 	_ancrer_les_batiments(decor)
 	_maillage_du_sol = decor.maillage()
@@ -650,7 +566,7 @@ func _dessiner_le_sol(calque: Node2D) -> void:
 ## Sous chaque bâtiment debout, une tache de terre aux bords irréguliers et deux ou trois
 ## cailloux : il sort du sol au lieu d'être une boîte posée dessus. Cuit avec le sol (rien ne
 ## bouge) ; sa taille suit celle du dessin (le sol est recuit quand une maison change de niveau).
-func _ancrer_les_batiments(decor: Lot) -> void:
+func _ancrer_les_batiments(decor: DecorDuSol.Lot) -> void:
 	var t := Affichage.TAILLE_CASE
 	for i in _cases_a_lueur.size():
 		var p := _cases_a_lueur[i]
@@ -666,137 +582,8 @@ func _ancrer_les_batiments(decor: Lot) -> void:
 		for k in 2 + graine % 2:
 			var angle := TAU * float(absi(hash(Vector2i(graine, 20 + k))) % 100) / 100.0
 			var caillou := centre + Vector2(cos(angle) * t * 0.42 * taille, sin(angle) * t * 0.21 * taille)
-			decor.polygone(_petit_losange(caillou, 0.8), Affichage.COULEUR_ROCHER_OMBRE)
-			decor.polygone(_petit_losange(caillou - Vector2(0.15, 0.2), 0.5), Affichage.COULEUR_ROCHER)
-
-
-## Une case de chemin sur douze environ porte un détail dans le sable des âmes : un visage
-## effacé (ses yeux luisent parfois d'un peu de turquoise), des traces de pas, ou un petit os.
-## Toujours le même pour une case donnée.
-func _detail_du_sable(decor: Lot, os_noirs: Traits, os_pales: Traits, x: int, y: int) -> void:
-	var h := absi(hash(Vector3i(x, y, 96)))
-	if h % 12 != 0:
-		return
-	var c := Affichage.centre_sol(x, y) + Vector2(((h >> 6) % 9 - 4) * 0.8, ((h >> 10) % 5 - 2) * 0.6)
-	var creux := Affichage.COULEUR_SABLE.darkened(0.35)
-	match (h >> 14) % 3:
-		0:
-			var yeux := creux.lerp(Affichage.COULEUR_ACCENT, 0.35) if (h >> 18) % 3 == 0 else creux
-			decor.polygone(_petit_losange(c + Vector2(-1.5, -0.6), 0.7), yeux)
-			decor.polygone(_petit_losange(c + Vector2(1.5, -0.6), 0.7), yeux)
-			decor.polygone(PackedVector2Array([c + Vector2(-0.8, 1.0), c + Vector2(0, 0.6), c + Vector2(0.8, 1.0), c + Vector2(0, 1.6)]), creux)
-		1:
-			for k in 3:
-				var pas := c + Vector2(-3.0 + k * 2.6, -0.8 + k * 1.1 + (0.5 if k % 2 == 0 else -0.5))
-				decor.polygone(_petit_losange(pas, 0.6), creux)
-		_:
-			var bout_a := c + Vector2(-1.8, -0.5)
-			var bout_b := c + Vector2(1.8, 0.5)
-			os_noirs.ajouter(bout_a, bout_b, Color(0.05, 0.05, 0.05))
-			os_pales.ajouter(bout_a, bout_b, Affichage.COULEUR_OS_DU_SOL)
-
-
-## Un petit losange (pour une fleur, un nœud d'os…).
-func _petit_losange(centre: Vector2, rayon: float) -> PackedVector2Array:
-	return PackedVector2Array([centre + Vector2(0, -rayon), centre + Vector2(rayon, 0), centre + Vector2(0, rayon), centre + Vector2(-rayon, 0)])
-
-
-## De l'herbe sèche, des fleurs d'asphodèle (pâles, un cœur turquoise), un os oublié ou un éclat de cristal.
-func _dessiner_la_vegetation(decor: Lot, fins: Traits, os_noirs: Traits, os_pales: Traits, x: int, y: int, h: int) -> void:
-	var c := Affichage.centre_sol(x, y)
-	# Le hachage ne fait que 32 bits : l'os et le cristal ont chacun le leur.
-	var h2 := absi(hash(Vector3i(x, y, 98)))
-	var h3 := absi(hash(Vector3i(x, y, 97)))
-	if h2 % 100 < 4:
-		var o := c + Vector2(((h2 >> 8) % 15 - 7) * 0.9, ((h2 >> 14) % 7 - 3) * 0.7)
-		var bout_a := o + Vector2(-2.2, -0.6)
-		var bout_b := o + Vector2(2.2, 0.6)
-		os_noirs.ajouter(bout_a, bout_b, Color(0.05, 0.05, 0.05))
-		os_pales.ajouter(bout_a, bout_b, Affichage.COULEUR_OS_DU_SOL)
-		decor.polygone(_petit_losange(bout_a - Vector2(0.1, 0.1), 0.95), Affichage.COULEUR_OS_DU_SOL)
-		decor.polygone(_petit_losange(bout_b + Vector2(0.1, 0.1), 0.95), Affichage.COULEUR_OS_DU_SOL)
-	elif h3 % 100 < 3:
-		var k := c + Vector2(((h3 >> 8) % 13 - 6) * 0.9, ((h3 >> 14) % 5 - 2) * 0.7)
-		decor.polygone(PackedVector2Array([k + Vector2(-1.6, 0.3), k + Vector2(0, -4.0), k + Vector2(1.6, 0.3)]), Color(0.03, 0.12, 0.12))
-		decor.polygone(PackedVector2Array([k + Vector2(-1.2, 0), k + Vector2(0, -3.2), k + Vector2(1.2, 0)]), Affichage.COULEUR_ACCENT)
-		fins.ajouter(k + Vector2(0.5, -0.4), k + Vector2(0.1, -2.4), Color(0.85, 1.0, 0.97))
-	if (h >> 4) % 100 < 45:
-		var p := c + Vector2(((h >> 9) % 13 - 6) * 0.9, ((h >> 13) % 7 - 3) * 0.7)
-		fins.ajouter(p, p + Vector2(-1.3, -2.3), Affichage.COULEUR_BRIN)
-		fins.ajouter(p, p + Vector2(0.1, -3.0), Affichage.COULEUR_BRIN)
-		fins.ajouter(p, p + Vector2(1.4, -2.1), Affichage.COULEUR_BRIN)
-	if (h >> 17) % 100 < 12:
-		var f := c + Vector2(((h >> 21) % 11 - 5) * 1.0, ((h >> 25) % 5 - 2) * 0.8)
-		fins.ajouter(f, f + Vector2(0, -3.2), Affichage.COULEUR_BRIN)
-		decor.polygone(_petit_losange(f + Vector2(0, -3.6), 1.1), Affichage.COULEUR_ASPHODELE)
-		decor.polygone(_petit_losange(f + Vector2(0, -3.6), 0.45), Affichage.COULEUR_ACCENT)
-
-
-## La carte flotte dans le vide : on voit l'épaisseur de terre sous ses deux bords du bas,
-## avec des strates verticales et un bas irrégulier.
-func _dessiner_la_falaise(calque: Node2D) -> void:
-	var largeur := _ville.carte.largeur
-	var hauteur := _ville.carte.hauteur
-	var gauche := Affichage.losange(0, hauteur - 1)[3]
-	var bas := Affichage.losange(largeur - 1, hauteur - 1)[2]
-	var droite := Affichage.losange(largeur - 1, 0)[1]
-	_face_de_falaise(calque, gauche, bas, Affichage.COULEUR_FALAISE_GAUCHE, 1)
-	_face_de_falaise(calque, bas, droite, Affichage.COULEUR_FALAISE_DROITE, 2)
-
-
-func _face_de_falaise(calque: Node2D, depart: Vector2, arrivee: Vector2, couleur: Color, graine: int) -> void:
-	var pas := 40
-	var haut := PackedVector2Array()
-	var dessous := PackedVector2Array()
-	for i in pas + 1:
-		var point := depart.lerp(arrivee, i / float(pas))
-		haut.append(point)
-		var irregularite := (absi(hash(Vector2i(i, graine))) % 100) / 100.0
-		dessous.append(point + Vector2(0, Affichage.HAUTEUR_FALAISE * (0.55 + 0.45 * irregularite)))
-	var contour := haut.duplicate()
-	for i in range(pas, -1, -1):
-		contour.append(dessous[i])
-	calque.draw_colored_polygon(contour, couleur)
-	# Des strates verticales, de longueurs différentes.
-	for i in range(1, pas):
-		var longueur := Affichage.HAUTEUR_FALAISE * (0.25 + 0.6 * ((absi(hash(Vector2i(i, graine + 7))) % 100) / 100.0))
-		calque.draw_line(haut[i], haut[i] + Vector2(0, longueur), Affichage.COULEUR_FALAISE_STRIES, 0.4)
-	var bord_du_bas := dessous.duplicate()
-	calque.draw_polyline(bord_du_bas, Affichage.COULEUR_CONTOUR_SOL, 0.9)
-	calque.draw_line(haut[0], dessous[0], Affichage.COULEUR_CONTOUR_SOL, 0.9)
-	calque.draw_line(haut[pas], dessous[pas], Affichage.COULEUR_CONTOUR_SOL, 0.9)
-
-
-## Quelques traits courts, toujours aux mêmes endroits, pour que l'aplat ne soit pas plat.
-func _motif_du_sol(fins: Traits, x: int, y: int, couleur: Color) -> void:
-	var c := Affichage.centre_sol(x, y)
-	for i in 3:
-		var h := absi(hash(Vector3i(x, y, i)))
-		var u := 0.2 + (h % 100) / 100.0 * 0.6
-		var v := 0.2 + ((h >> 8) % 100) / 100.0 * 0.6
-		var p := c + Vector2((u - v) * 10.0, (u + v - 1.0) * 5.0)
-		fins.ajouter(p - Vector2(1.6, 0.8), p + Vector2(1.6, 0.8), couleur)
-
-
-## Deux cailloux gris à contour noir, la face de dessous plus sombre.
-func _dessiner_un_rocher(decor: Lot, noirs: Traits, x: int, y: int) -> void:
-	var c := Affichage.centre_sol(x, y)
-	for i in 2:
-		var h := absi(hash(Vector3i(x, y, 10 + i)))
-		var centre := c + Vector2((h % 9 - 4) * 1.2, ((h >> 8) % 5 - 2) * 0.8)
-		var taille := 3.6 + (h % 3) * 0.8
-		var points := PackedVector2Array()
-		for k in 9:
-			var angle := TAU * k / 9.0
-			points.append(centre + Vector2(cos(angle) * taille, sin(angle) * taille * 0.65 - taille * 0.35))
-		decor.polygone(points, Affichage.COULEUR_ROCHER)
-		var dessous := PackedVector2Array()
-		for k in 5:
-			var angle := PI * k / 4.0
-			dessous.append(centre + Vector2(cos(angle) * taille, sin(angle) * taille * 0.65 - taille * 0.35))
-		decor.polygone(dessous, Affichage.COULEUR_ROCHER_OMBRE)
-		for k in points.size():
-			noirs.ajouter(points[k], points[(k + 1) % points.size()], Affichage.COULEUR_CONTOUR_SOL)
+			decor.polygone(DecorDuSol.petit_losange(caillou, 0.8), Affichage.COULEUR_ROCHER_OMBRE)
+			decor.polygone(DecorDuSol.petit_losange(caillou - Vector2(0.15, 0.2), 0.5), Affichage.COULEUR_ROCHER)
 
 
 ## Calcule la sorte de sol de chaque case, une fois par rafraîchissement : le sol, l'eau
@@ -871,154 +658,6 @@ func _dessiner_l_eau(calque: Node2D) -> void:
 	calque.draw_colored_polygon(coins, Color.WHITE, PackedVector2Array(UV_DU_LOSANGE), _blanc)
 
 
-func _dessiner_les_batiments(calque: Node2D) -> void:
-	var texture := _atlas.texture
-	var disque := _atlas.region(AtlasDesImages.DISQUE)
-	# Rien ne bouge la plupart du temps : on ne demande les animations que s'il y en a.
-	var anime := effets.a_des_batiments_animes()
-	var teinte_des_jardins := effets.teinte_d_un_jardin()
-	# D'abord toutes les ombres portées : la silhouette de chaque bâtiment, couchée au sol vers
-	# l'avant-droite (la lune est derrière, à gauche). Dessinées avant tous les bâtiments, elles
-	# ne passent jamais sur un mur.
-	for f in _fiches:
-		if f.a_un_batiment and f.a_une_image:
-			var cote := f.rect.size.x
-			calque.draw_set_transform_matrix(Transform2D(Vector2.RIGHT, COUCHER_DE_L_OMBRE,
-					Vector2(f.rect.get_center().x, f.rect.end.y - cote * 0.06)))
-			calque.draw_texture_rect_region(texture, Rect2(-cote / 2.0, -cote, cote, cote), f.region, COULEUR_DE_L_OMBRE_PORTEE)
-	calque.draw_set_transform_matrix(Transform2D.IDENTITY)
-	# Les fiches sont déjà rangées du fond de la carte vers l'avant : ceux de devant cachent
-	# le pied de ceux de derrière.
-	var case_survolee := survol if outil_apercu == "" else Vector2i(-1, -1)
-	for f in _fiches:
-		if f.decor != null:
-			f.decor.dessiner(calque, texture, disque)
-		if not f.a_un_batiment:
-			continue
-		var rect := f.rect
-		var opacite := 1.0
-		if anime:
-			# Un rebond quand l'habitation vient de monter de niveau : le pied reste en place.
-			var echelle := effets.deformation_de_pose(f.case_)
-			if echelle != Vector2.ONE:
-				var cote := rect.size.x
-				var base := Vector2(rect.get_center().x, rect.end.y)
-				rect = Rect2(base - Vector2(cote * echelle.x / 2.0, cote * echelle.y), Vector2(cote * echelle.x, cote * echelle.y))
-			opacite = effets.opacite_de_pose(f.case_)
-		calque.draw_texture_rect_region(texture, f.ombre, disque, COULEUR_DE_L_OMBRE_D_UN_BATIMENT)
-
-		# Un bâtiment à l'arrêt, faute de travailleurs, est grisé ; un bâtiment en feu noircit
-		# à mesure que la flamme errante grandit, et vacille (G2).
-		var teinte := Color(f.teinte, opacite)
-		if f.case_ == case_survolee:
-			# Sous la souris : un peu plus grand (le pied reste en place) et plus clair.
-			var cote := rect.size.x * SURVOL_AGRANDI
-			rect = Rect2(rect.get_center().x - cote / 2.0, rect.end.y - cote, cote, cote)
-			teinte = Color(teinte.r * SURVOL_ECLAIRE, teinte.g * SURVOL_ECLAIRE, teinte.b * SURVOL_ECLAIRE, opacite)
-		if f.en_feu:
-			teinte = Color(effets.teinte_du_feu(f.case_), opacite)
-		elif f.est_un_jardin:
-			# Une année d'offrandes gâtées : le jardin pâlit et brunit.
-			teinte *= teinte_des_jardins
-
-		if f.a_une_image:
-			calque.draw_texture_rect_region(texture, rect, f.region, teinte)
-			if f.jardin != null:
-				f.jardin.dessiner(calque, texture, disque)
-		else:
-			# Pas encore d'image : un bloc de couleur avec une lettre.
-			var t := Affichage.TAILLE_CASE
-			var bloc := rect.grow(-3)
-			calque.draw_rect(bloc, f.couleur_du_bloc * teinte)
-			calque.draw_rect(Rect2(bloc.position, Vector2(bloc.size.x, 4)), Color(1, 1, 1, 0.18))
-			calque.draw_string(ThemeDB.fallback_font, Vector2(rect.position.x, rect.position.y + t * 0.72), f.lettre,
-					HORIZONTAL_ALIGNMENT_CENTER, t, int(t * 0.6), Affichage.COULEUR_TEXTE)
-
-
-## Prépare une fois, quand la ville change, tout ce qu'il faut pour dessiner les bâtiments et le
-## décor : le dessin lui-même (rejoué à chaque image pendant un incendie ou un rebond) ne fait
-## alors plus aucun calcul sur la ville.
-func _preparer_les_fiches() -> void:
-	_fiches.clear()
-	var t := Affichage.TAILLE_CASE
-	var cases := _ville.carte.cases
-	var largeur := _ville.carte.largeur
-	for p in _ordre:
-		var c := cases[p.y * largeur + p.x]
-		var a_un_decor := decor.has(p)
-		var nom_image := ""
-		var debout := false
-		if c.batiment != Case.AUCUN_BATIMENT:
-			nom_image = Affichage.variante(_nom_de_l_image(c), p.x, p.y)
-			# Chemins et parcelles sont à plat ; la stèle d'une parcelle est cuite avec le sol.
-			debout = not (nom_image in Affichage.POSES_A_PLAT)
-		if not a_un_decor and not debout:
-			continue
-		var f := Fiche.new()
-		f.case_ = p
-		if a_un_decor:
-			f.decor = _pose_du_decor(p, decor[p])
-		_fiches.append(f)
-		if not debout:
-			continue
-		f.a_un_batiment = true
-		# La taille du dessin suit le niveau d'une maison (G1).
-		var taille := Affichage.echelle_de_la_case(c)
-		f.rect = Affichage.rect_debout(p.x, p.y, taille)
-		# L'ombre au sol, sous le bâtiment. La tache de terre du pied est cuite avec le sol
-		# (_ancrer_les_batiments).
-		var demi := Vector2(t * 0.42 * taille, t * 0.21 * taille)
-		f.ombre = Rect2(Affichage.centre_sol(p.x, p.y) - demi, demi * 2.0)
-		# Nuit 3 : le bâtiment prend un reflet de sa lampe : on lit sa catégorie à la couleur.
-		f.teinte = Color(0.5, 0.5, 0.52) if c.est_a_l_arret() else Color.WHITE.lerp(couleur_de_la_lampe(c), REFLET_DE_LA_LAMPE)
-		if c.mois_d_inondation > 0:
-			# Maudit par le Passeur : le jardin se ternit et vire au violet.
-			f.teinte = Color(0.5, 0.44, 0.66)
-		f.en_feu = c.en_feu
-		f.est_un_jardin = c.batiment == DonneesBatiments.BATIMENT_FERME
-		f.a_une_image = _atlas.contient(nom_image)
-		if f.a_une_image:
-			f.region = _atlas.region(nom_image)
-			# Nuit 3 : devant une maison modeste, un petit jardin (fleurs, banc, lanterne) sur le sol qui
-			# reste visible : les îlots ne sont plus des murs.
-			var jardin := DecorDeLaVille.jardin_devant(c, p)
-			if not jardin.is_empty():
-				f.jardin = _pose_du_decor(p, jardin)
-		else:
-			f.couleur_du_bloc = Color(Affichage.COULEUR_BATIMENT.get(c.batiment, Color.GRAY))
-			f.lettre = Affichage.LETTRE_BATIMENT.get(c.batiment, "?")
-
-
-## La part de la couleur de sa lampe que prend un bâtiment (nuit 3).
-const REFLET_DE_LA_LAMPE: float = 0.14
-const COULEUR_DE_L_OMBRE_D_UN_BATIMENT := Color(0, 0, 0, 0.28)
-## L'ombre portée : la silhouette du bâtiment, noire et légère, couchée par cette déformation
-## (ce que devient l'axe vertical de l'image : le haut du bâtiment part en avant, vers la droite).
-const COULEUR_DE_L_OMBRE_PORTEE := Color(0.0, 0.02, 0.05, 0.3)
-const COUCHER_DE_L_OMBRE := Vector2(-0.55, -0.26)
-## Le bâtiment sous la souris : agrandi et éclairci de ces facteurs.
-const SURVOL_AGRANDI: float = 1.06
-const SURVOL_ECLAIRE: float = 1.22
-const COULEUR_DE_L_OMBRE_D_UN_DECOR := Color(0, 0, 0, 0.3)
-
-
-## Un élément de décor debout sur sa case, avec une petite ombre au pied (voir DecorDeLaVille),
-## prêt à être dessiné. Rien si son image manque.
-func _pose_du_decor(p: Vector2i, element: Dictionary) -> Pose:
-	var nom: String = PREFIXE_DU_DECOR + element["nom"]
-	if not _atlas.contient(nom):
-		return null
-	var pose := Pose.new()
-	pose.region = _atlas.region(nom)
-	pose.rect = DecorDeLaVille.rect(p, element)
-	var demi := Vector2(pose.rect.size.x * 0.26, pose.rect.size.x * 0.26 * 0.45)
-	pose.ombre = Rect2(DecorDeLaVille.pied(p, element) - demi, demi * 2.0)
-	if element["miroir"]:
-		# Retourné : une largeur négative ; Godot garde le bord gauche en place et retourne l'image.
-		pose.rect = Rect2(pose.rect.position.x, pose.rect.position.y, -pose.rect.size.x, pose.rect.size.y)
-	return pose
-
-
 ## Au sol, sous les bâtiments : les traces des imprévus, puis un halo qui pulse sur chaque case
 ## touchée ce mois-ci (un bâtiment détruit laisse une case vide, mais le joueur doit voir où
 ## c'était). Plus de losange : il ramenait la grille.
@@ -1037,30 +676,6 @@ func _dessiner_les_traces(calque: Node2D) -> void:
 		calque.draw_set_transform(centre, 0.0, Vector2(1.0, 0.5))
 		calque.draw_arc(Vector2.ZERO, t * (0.42 + 0.06 * pouls), 0.0, TAU, 32, Color(Affichage.COULEUR_TEXTE_ALERTE, 0.7 * pouls), 1.0, true)
 		calque.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-
-## La petite stèle vierge d'une parcelle qui attend ses âmes, plantée au fond du lot. Elle est
-## cuite avec le sol (rien ne bouge) : redessinée à chaque image, des centaines de parcelles
-## coûtaient plusieurs millisecondes.
-func _dessiner_une_stele(decor: Lot, contours: Traits, x: int, y: int) -> void:
-	var pied := Affichage.centre_sol(x, y) + Vector2(1.5, -Affichage.HAUTEUR_CASE * 0.18)
-	var l := 2.0
-	var h := 5.5
-	# L'ombre au sol, puis le flanc droit (plus sombre) et la face avant (pâle), haut arrondi.
-	var ombre := PackedVector2Array()
-	for k in 10:
-		var angle := TAU * k / 10.0
-		ombre.append(pied + Vector2(1.2, 0.2) + Vector2(cos(angle) * 2.6, sin(angle) * 2.6 * 0.45))
-	decor.polygone(ombre, Color(0, 0, 0, 0.3))
-	var face := PackedVector2Array([pied + Vector2(-l, 0), pied + Vector2(-l, -h + 1.2), pied + Vector2(-l * 0.6, -h + 0.2),
-			pied + Vector2(0, -h - 0.2), pied + Vector2(l * 0.6, -h + 0.2), pied + Vector2(l, -h + 1.2), pied + Vector2(l, 0)])
-	var flanc := PackedVector2Array([pied + Vector2(l, 0), pied + Vector2(l, -h + 1.2), pied + Vector2(l + 1.0, -h + 1.6), pied + Vector2(l + 1.0, -0.5)])
-	decor.polygone(flanc, Affichage.COULEUR_STELE_OMBRE)
-	decor.polygone(face, Affichage.COULEUR_STELE)
-	for k in face.size():
-		contours.ajouter(face[k], face[(k + 1) % face.size()], Affichage.COULEUR_CONTOUR_SOL)
-	for k in range(1, 4):
-		contours.ajouter(flanc[k], flanc[(k + 1) % 4], Affichage.COULEUR_CONTOUR_SOL)
 
 
 ## La malédiction du Passeur (elle remplace le débordement du fleuve, décision de Max du
