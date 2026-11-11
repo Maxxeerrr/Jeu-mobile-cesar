@@ -88,7 +88,12 @@ var fumees: Fumees
 var chauves_souris: ChauvesSouris
 
 ## Une ferme est-elle inondée en ce moment ? (pour animer l'écume)
-var _il_y_a_une_crue := false
+var _il_y_a_une_malediction := false
+## Les jardins maudits par le Passeur (REGLES.md 11.2) et l'échelle de leur dessin.
+var _cases_maudites: Array[Vector2i] = []
+var _echelles_maudites := PackedFloat32Array()
+## L'instant (secondes) où la malédiction en cours est tombée : pour l'animation de la frappe.
+var _debut_de_la_malediction: float = -100.0
 ## La brume dépasse la carte de cette part de sa taille, de chaque côté.
 const MARGE_DE_LA_BRUME: float = 0.6
 ## La « classe » d'une case hors de la carte.
@@ -188,13 +193,11 @@ class Fiche:
 	var a_une_image := false
 	var region: Rect2
 	var rect: Rect2
-	var a_une_ombre := false
 	var ombre: Rect2
 	## La teinte au repos : le reflet de la lampe, ou le gris d'un bâtiment à l'arrêt.
 	var teinte := Color.WHITE
 	var en_feu := false
 	var est_un_jardin := false
-	var inonde := false
 	var jardin: Pose
 	## Sans image : un bloc de couleur avec une lettre.
 	var couleur_du_bloc := Color.GRAY
@@ -268,7 +271,7 @@ func _init(ville: Ville) -> void:
 	fumees = Fumees.new(ville)
 	add_child(fumees)
 	fumees.rafraichir()
-	_ecume = _calque(_dessiner_l_ecume)
+	_ecume = _calque(_dessiner_la_malediction)
 
 	effets = EffetsDeLaCarte.new(ville)
 	add_child(effets)
@@ -534,7 +537,12 @@ func _losange(calque: Node2D, p: Vector2i, remplissage: Color, contour: Color, e
 ## Redessine tout, d'après l'état actuel de la ville, et lance les animations
 ## de ce qui a changé (construction, montée de niveau, feu…).
 func rafraichir() -> void:
+	var etait_maudite := _il_y_a_une_malediction
 	_calculer_les_classes()
+	if _il_y_a_une_malediction and not etait_maudite:
+		# La malédiction vient de tomber : le Passeur paraît sur le fleuve, la frappe commence.
+		_debut_de_la_malediction = Time.get_ticks_msec() / 1000.0
+		passeur.apparaitre()
 	decor = DecorDeLaVille.calculer(_ville.carte)
 	_decor_eclaire = _decor_et_jardins()
 	_preparer_les_fiches()
@@ -546,8 +554,9 @@ func rafraichir() -> void:
 	ames.rafraichir()
 	ames_du_fleuve.rafraichir()
 	arrivee_des_ames.rafraichir()
-	ames_du_fleuve.agite = _il_y_a_une_crue
-	(_eau.material as ShaderMaterial).set_shader_parameter("agitation", 1.0 if _il_y_a_une_crue else 0.0)
+	# Le fleuve ne déborde plus, mais il se trouble tant que la malédiction dure.
+	ames_du_fleuve.agite = _il_y_a_une_malediction
+	(_eau.material as ShaderMaterial).set_shader_parameter("agitation", 1.0 if _il_y_a_une_malediction else 0.0)
 	for calque in [_eau, _lueurs, _traces, _batiments, _ecume, _marques, _lampes]:
 		(calque as Node2D).queue_redraw()
 
@@ -591,8 +600,8 @@ func _process(_delta: float) -> void:
 	# La sélection pulse : on redessine les marques tant qu'il y en a une.
 	if case_choisie.x >= 0 or not _zones_recentes.is_empty():
 		_marques.queue_redraw()
-	# L'écume et les ronds dans l'eau des crues bougent sans cesse.
-	if _il_y_a_une_crue:
+	# Les runes, les volutes et la flamme de la malédiction bougent sans cesse.
+	if _il_y_a_une_malediction:
 		_ecume.queue_redraw()
 
 
@@ -654,8 +663,6 @@ func _ancrer_les_batiments(decor: Lot) -> void:
 	var t := Affichage.TAILLE_CASE
 	for i in _cases_a_lueur.size():
 		var p := _cases_a_lueur[i]
-		if ReglesCarte.lire_case(_ville.carte, p.x, p.y).mois_d_inondation > 0:
-			continue
 		var taille := _echelles_a_lueur[i]
 		var centre := Affichage.centre_sol(p.x, p.y)
 		var graine := absi(hash(p))
@@ -808,7 +815,9 @@ func _calculer_les_classes() -> void:
 	_classes.resize(largeur * _ville.carte.hauteur)
 	_cases_a_lueur.clear()
 	_echelles_a_lueur.clear()
-	_il_y_a_une_crue = false
+	_il_y_a_une_malediction = false
+	_cases_maudites.clear()
+	_echelles_maudites.clear()
 	# Lecture directe du tableau des cases : ce parcours de toute la carte est refait à chaque
 	# changement de la ville.
 	var cases := _ville.carte.cases
@@ -819,9 +828,12 @@ func _calculer_les_classes() -> void:
 				_cases_a_lueur.append(Vector2i(x, y))
 				_echelles_a_lueur.append(Affichage.echelle_de_la_case(c))
 			var classe := String(c.terrain)
-			if c.mois_d_inondation > 0:
-				_il_y_a_une_crue = true
-			if c.terrain == DonneesCarte.TERRAIN_EAU or c.mois_d_inondation > 0:
+			# (« mois_d_inondation » est le nom interne de la malédiction du Passeur : la case reste de la terre.)
+			if c.mois_d_inondation > 0 and c.batiment != Case.AUCUN_BATIMENT:
+				_il_y_a_une_malediction = true
+				_cases_maudites.append(Vector2i(x, y))
+				_echelles_maudites.append(Affichage.echelle_de_la_case(c))
+			if c.terrain == DonneesCarte.TERRAIN_EAU:
 				classe = DonneesCarte.TERRAIN_EAU
 			else:
 				var nom_image := _nom_de_l_image(c)
@@ -878,7 +890,7 @@ func _dessiner_les_batiments(calque: Node2D) -> void:
 	# l'avant-droite (la lune est derrière, à gauche). Dessinées avant tous les bâtiments, elles
 	# ne passent jamais sur un mur.
 	for f in _fiches:
-		if f.a_un_batiment and f.a_une_image and not f.inonde:
+		if f.a_un_batiment and f.a_une_image:
 			var cote := f.rect.size.x
 			calque.draw_set_transform_matrix(Transform2D(Vector2.RIGHT, COUCHER_DE_L_OMBRE,
 					Vector2(f.rect.get_center().x, f.rect.end.y - cote * 0.06)))
@@ -902,8 +914,7 @@ func _dessiner_les_batiments(calque: Node2D) -> void:
 				var base := Vector2(rect.get_center().x, rect.end.y)
 				rect = Rect2(base - Vector2(cote * echelle.x / 2.0, cote * echelle.y), Vector2(cote * echelle.x, cote * echelle.y))
 			opacite = effets.opacite_de_pose(f.case_)
-		if f.a_une_ombre:
-			calque.draw_texture_rect_region(texture, f.ombre, disque, COULEUR_DE_L_OMBRE_D_UN_BATIMENT)
+		calque.draw_texture_rect_region(texture, f.ombre, disque, COULEUR_DE_L_OMBRE_D_UN_BATIMENT)
 
 		# Un bâtiment à l'arrêt, faute de travailleurs, est grisé ; un bâtiment en feu noircit
 		# à mesure que la flamme errante grandit, et vacille (G2).
@@ -919,11 +930,7 @@ func _dessiner_les_batiments(calque: Node2D) -> void:
 			# Une année d'offrandes gâtées : le jardin pâlit et brunit.
 			teinte *= teinte_des_jardins
 
-		if f.a_une_image and f.inonde:
-			# Les pieds dans l'eau : seul ce qui dépasse de la surface se voit.
-			var morceaux := dessin_enfonce(rect, f.region.size)
-			calque.draw_texture_rect_region(texture, morceaux[0], Rect2(f.region.position + morceaux[1].position, morceaux[1].size), teinte)
-		elif f.a_une_image:
+		if f.a_une_image:
 			calque.draw_texture_rect_region(texture, rect, f.region, teinte)
 			if f.jardin != null:
 				f.jardin.dessiner(calque, texture, disque)
@@ -967,14 +974,15 @@ func _preparer_les_fiches() -> void:
 		# La taille du dessin suit le niveau d'une maison (G1).
 		var taille := Affichage.echelle_de_la_case(c)
 		f.rect = Affichage.rect_debout(p.x, p.y, taille)
-		# L'ombre au sol, sous le bâtiment (pas dans l'eau d'une crue). La tache de terre du
-		# pied est cuite avec le sol (_ancrer_les_batiments).
-		f.inonde = c.mois_d_inondation > 0
-		f.a_une_ombre = not f.inonde
+		# L'ombre au sol, sous le bâtiment. La tache de terre du pied est cuite avec le sol
+		# (_ancrer_les_batiments).
 		var demi := Vector2(t * 0.42 * taille, t * 0.21 * taille)
 		f.ombre = Rect2(Affichage.centre_sol(p.x, p.y) - demi, demi * 2.0)
 		# Nuit 3 : le bâtiment prend un reflet de sa lampe : on lit sa catégorie à la couleur.
 		f.teinte = Color(0.5, 0.5, 0.52) if c.est_a_l_arret() else Color.WHITE.lerp(couleur_de_la_lampe(c), REFLET_DE_LA_LAMPE)
+		if c.mois_d_inondation > 0:
+			# Maudit par le Passeur : le jardin se ternit et vire au violet.
+			f.teinte = Color(0.5, 0.44, 0.66)
 		f.en_feu = c.en_feu
 		f.est_un_jardin = c.batiment == DonneesBatiments.BATIMENT_FERME
 		f.a_une_image = _atlas.contient(nom_image)
@@ -1064,41 +1072,57 @@ func _dessiner_une_stele(decor: Lot, contours: Traits, x: int, y: int) -> void:
 		contours.ajouter(flanc[k], flanc[(k + 1) % 4], Affichage.COULEUR_CONTOUR_SOL)
 
 
-## Un jardin inondé a les pieds dans l'eau (G2) : son dessin est enfoncé de cette part de sa
-## hauteur, et on n'en voit que ce qui dépasse de la surface.
-const ENFONCEMENT_DANS_L_EAU: float = 0.18
+## La malédiction du Passeur (elle remplace le débordement du fleuve, décision de Max du
+## 2026-11-11). Par-dessus chaque jardin maudit : un cercle de runes qui tourne au sol, des volutes
+## sombres qui montent, et une petite flamme froide qui flotte au-dessus. Au moment où la
+## malédiction tombe, un trait de lumière descend du ciel sur chaque jardin (la lanterne du Passeur).
+const COULEUR_DE_LA_MALEDICTION := Color(0.62, 0.42, 1.0)
+const DUREE_DE_LA_FRAPPE: float = 1.6
 
 
-## Le rectangle d'un dessin enfoncé dans l'eau et la part de l'image à montrer (son haut).
-static func dessin_enfonce(rect: Rect2, taille_de_l_image: Vector2) -> Array[Rect2]:
-	var enfoncement := rect.size.y * ENFONCEMENT_DANS_L_EAU
-	var dest := Rect2(rect.position + Vector2(0, enfoncement), Vector2(rect.size.x, rect.size.y - enfoncement))
-	var source := Rect2(Vector2.ZERO, Vector2(taille_de_l_image.x, taille_de_l_image.y * (1.0 - ENFONCEMENT_DANS_L_EAU)))
-	return [dest, source]
-
-
-## Des ronds dans l'eau qui s'élargissent à la ligne de flottaison d'un jardin inondé
-## (dessinés par-dessus le jardin : c'est la surface de l'eau).
-func _dessiner_l_ecume(calque: Node2D) -> void:
+func _dessiner_la_malediction(calque: Node2D) -> void:
 	var temps := Time.get_ticks_msec() / 1000.0
-	for y in _ville.carte.hauteur:
-		for x in _ville.carte.largeur:
-			var c := ReglesCarte.lire_case(_ville.carte, x, y)
-			if c.mois_d_inondation == 0 or c.batiment == Case.AUCUN_BATIMENT:
-				continue
-			var taille := Affichage.echelle_de_la_case(c)
-			var milieu := Affichage.centre_sol(x, y) + Vector2(0, Affichage.HAUTEUR_CASE * 0.15 * taille)
-			# Une nappe d'eau laiteuse recouvre le pied du jardin (son champ occupe toute la case :
-			# l'eau du fleuve, dessinée dessous, ne se verrait pas).
-			var nappe := Affichage.tache_d_ancrage(milieu, Affichage.TAILLE_CASE * 0.5 * taille, absi(hash(Vector2i(x, y))))
-			calque.draw_colored_polygon(nappe, Color(Affichage.COULEUR_FLEUVE, 0.82))
-			var reflet := Affichage.tache_d_ancrage(milieu - Vector2(1.5, 0.8), Affichage.TAILLE_CASE * 0.22 * taille, absi(hash(Vector2i(y, x))))
-			calque.draw_colored_polygon(reflet, Color(Affichage.COULEUR_FLEUVE_REFLET, 0.35 + 0.15 * sin(temps * 1.3 + x)))
-			for vague in 2:
-				var avancement := fposmod(temps / 2.4 + vague * 0.5 + x * 0.13, 1.0)
-				calque.draw_set_transform(milieu, 0.0, Vector2(1.0, 0.5))
-				calque.draw_arc(Vector2.ZERO, Affichage.TAILLE_CASE * taille * (0.3 + 0.2 * avancement), 0.0, TAU, 28,
-						Color(Affichage.COULEUR_FLEUVE_REFLET, 0.6 * (1.0 - avancement)), 0.8, true)
+	var frappe := (temps - _debut_de_la_malediction) / DUREE_DE_LA_FRAPPE
+	var halo := Affichage.disque_flou(32)
+	var t := Affichage.TAILLE_CASE
+	for i in _cases_maudites.size():
+		var p := _cases_maudites[i]
+		var taille := _echelles_maudites[i]
+		var sol := Affichage.centre_sol(p.x, p.y)
+		var graine := float(absi(hash(p)) % 100) / 100.0
+		var pouls := 0.5 + 0.5 * sin(temps * 2.0 + graine * TAU)
+		# Au sol (aplati comme une case) : un anneau et huit runes qui tournent lentement.
+		calque.draw_set_transform(sol, 0.0, Vector2(1.0, 0.5))
+		calque.draw_arc(Vector2.ZERO, t * 0.46 * taille, 0.0, TAU, 32, Color(COULEUR_DE_LA_MALEDICTION, 0.35 + 0.3 * pouls), 0.7, true)
+		for k in 8:
+			var angle := TAU * k / 8.0 + temps * 0.35
+			var ou := Vector2(cos(angle), sin(angle)) * t * 0.46 * taille
+			calque.draw_line(ou * 0.88, ou * 1.12, Color(Affichage.HUD_ACTIF, 0.5 + 0.4 * pouls), 0.8, true)
+		calque.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		# Des volutes sombres qui montent du jardin et s'effacent.
+		for k in 3:
+			var age := fposmod(temps * 0.3 + k / 3.0 + graine, 1.0)
+			var volute := sol + Vector2(sin(temps * 0.9 + k * 2.1 + graine * 6.0) * 4.0, -t * (0.15 + 0.75 * age) * taille)
+			var rayon := t * (0.14 + 0.16 * age)
+			calque.draw_texture_rect(halo, Rect2(volute - Vector2(rayon, rayon), Vector2(rayon, rayon) * 2.0), false,
+					Color(0.16, 0.1, 0.3, 0.55 * sin(PI * age)))
+		# La flamme froide du Passeur flotte au-dessus : c'est elle qu'on voit de loin.
+		var flamme := sol + Vector2(0, -t * (0.95 * taille + 0.06 * sin(temps * 1.7 + graine * TAU)))
+		var lueur := t * (0.3 + 0.05 * pouls)
+		calque.draw_texture_rect(halo, Rect2(flamme - Vector2(lueur, lueur), Vector2(lueur, lueur) * 2.0), false, Color(COULEUR_DE_LA_MALEDICTION, 0.7))
+		calque.draw_colored_polygon(PackedVector2Array([flamme + Vector2(0, -3.2), flamme + Vector2(1.5, 0), flamme + Vector2(0, 1.6), flamme + Vector2(-1.5, 0)]),
+				Color(0.9, 0.82, 1.0, 0.95))
+		# La frappe : un trait de lumière tombe du ciel, puis un anneau s'élargit au sol.
+		if frappe < 1.0:
+			var chute := clampf(frappe / 0.35, 0.0, 1.0)
+			var force := 1.0 - frappe
+			var haut := sol + Vector2(0, -t * 6.0)
+			calque.draw_line(haut, haut.lerp(sol, chute), Color(0.85, 0.75, 1.0, 0.8 * force), 1.6, true)
+			calque.draw_line(haut, haut.lerp(sol, chute), Color(COULEUR_DE_LA_MALEDICTION, 0.35 * force), 4.5, true)
+			if chute >= 1.0:
+				var onde := (frappe - 0.35) / 0.65
+				calque.draw_set_transform(sol, 0.0, Vector2(1.0, 0.5))
+				calque.draw_arc(Vector2.ZERO, t * (0.3 + 0.9 * onde), 0.0, TAU, 36, Color(0.85, 0.75, 1.0, 0.8 * (1.0 - onde)), 1.2, true)
 				calque.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

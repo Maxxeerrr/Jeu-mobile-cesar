@@ -44,15 +44,19 @@ func test_un_batiment_debout_laisse_la_classe_du_terrain() -> void:
 	assert_eq(dessin._classe_du_sol(herbe.x, herbe.y), "herbe")
 
 
-func test_une_case_inondee_devient_de_l_eau_puis_redevient_de_la_terre() -> void:
+func test_un_jardin_maudit_reste_sur_la_terre_et_porte_la_malediction() -> void:
+	# La malédiction du Passeur a remplacé le débordement : plus d'eau sur la case.
 	var herbe := _premiere_case("herbe")
+	ReglesVille.construire(ville, "ferme", herbe.x, herbe.y)
 	var c := ReglesCarte.lire_case(ville.carte, herbe.x, herbe.y)
 	c.mois_d_inondation = 2
 	dessin.rafraichir()
-	assert_eq(dessin._classe_du_sol(herbe.x, herbe.y), DonneesCarte.TERRAIN_EAU)
+	assert_eq(dessin._classe_du_sol(herbe.x, herbe.y), "herbe")
+	assert_eq(dessin._cases_maudites, [herbe] as Array[Vector2i])
+	assert_true(dessin.passeur.en_route(), "le Passeur paraît quand la malédiction tombe")
 	c.mois_d_inondation = 0
 	dessin.rafraichir()
-	assert_eq(dessin._classe_du_sol(herbe.x, herbe.y), "herbe")
+	assert_eq(dessin._cases_maudites.size(), 0)
 
 
 func test_hors_de_la_carte_la_classe_est_dehors() -> void:
@@ -258,11 +262,12 @@ func test_les_ames_errantes_passent_derriere_les_batiments() -> void:
 	assert_lt(dessin.ames.get_index(), dessin._batiments.get_index())
 
 
-func test_le_fleuve_s_agite_pendant_un_debordement() -> void:
+func test_le_fleuve_se_trouble_pendant_la_malediction_du_passeur() -> void:
 	dessin.rafraichir()
 	assert_eq(dessin._eau.material.get_shader_parameter("agitation"), 0.0)
 	assert_false(dessin.ames_du_fleuve.agite)
 	var p := AidesDeTest.positions_du_terrain(ville.carte, "herbe", true)[0]
+	ReglesVille.construire(ville, "ferme", p.x, p.y)
 	ReglesCarte.lire_case(ville.carte, p.x, p.y).mois_d_inondation = 2
 	dessin.rafraichir()
 	assert_eq(dessin._eau.material.get_shader_parameter("agitation"), 1.0)

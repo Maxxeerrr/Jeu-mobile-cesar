@@ -55,6 +55,14 @@ func _init(carte: Carte) -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 
 
+## Fait paraître la barque tout de suite (quand la malédiction du Passeur tombe), sauf si elle
+## est déjà sur le fleuve.
+func apparaitre() -> void:
+	if _avancement < 0.0 and _chemin.size() >= 2:
+		_avancement = 0.0
+		queue_redraw()
+
+
 func en_route() -> bool:
 	return _avancement >= 0.0
 

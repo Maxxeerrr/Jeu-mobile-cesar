@@ -211,7 +211,7 @@ static func messages_du_mois(rapport: Dictionary, ville: Ville) -> Array[Diction
 	if not imprevus["effondrements"].is_empty():
 		liste.append({"texte": "Éboulement : %s." % noms.call(imprevus["effondrements"]), "gravite": GRAVITE_DANGER})
 	if imprevus["crue"]:
-		liste.append({"texte": "Débordement du fleuve : %s." % accorde(imprevus["fermes_inondees"].size(), "jardin inondé", "jardins inondés"), "gravite": GRAVITE_ATTENTION})
+		liste.append({"texte": "Malédiction du Passeur : %s." % accorde(imprevus["fermes_inondees"].size(), "jardin maudit", "jardins maudits"), "gravite": GRAVITE_ATTENTION})
 	if not imprevus["epidemie"].is_empty():
 		liste.append({"texte": "Contagion d'oubli : %s." % accorde(imprevus["epidemie"].size(), "habitation abandonnée", "habitations abandonnées"), "gravite": GRAVITE_DANGER})
 	if imprevus["mauvaise_recolte_annoncee"]:

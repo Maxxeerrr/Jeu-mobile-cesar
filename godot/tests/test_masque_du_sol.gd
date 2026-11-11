@@ -51,10 +51,10 @@ func test_la_terre_retournee_disparait_quand_la_maison_depasse_l_abri() -> void:
 	assert_eq(MasqueDuSol.fabriquer(ville.carte).get_pixelv(p).b, 0.0)
 
 
-func test_une_case_inondee_est_de_l_eau_dans_le_masque() -> void:
+func test_une_case_maudite_reste_de_la_terre_dans_le_masque() -> void:
 	var p: Vector2i = _deux_cases_d_herbe()[0]
 	ReglesCarte.lire_case(ville.carte, p.x, p.y).mois_d_inondation = 2
-	assert_eq(MasqueDuSol.fabriquer(ville.carte).get_pixelv(p).g, 1.0)
+	assert_eq(MasqueDuSol.fabriquer(ville.carte).get_pixelv(p).g, 0.0)
 
 
 func test_le_bruit_est_pret_tout_de_suite() -> void:

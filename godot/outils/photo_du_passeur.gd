@@ -22,9 +22,23 @@ func _process(_delta: float) -> bool:
 		var passeur: Passeur = _scene.dessin.passeur
 		passeur._avancement = 12.0
 		var ou: Vector2 = passeur._position_et_direction()[0]
+		# « -- malediction » : maudit trois jardins près de la barque pour voir l'animation.
+		if OS.get_cmdline_user_args().has("malediction"):
+			var ville: Ville = _scene.ville
+			ville.tresor = 100000
+			var poses := 0
+			var centre := Affichage.case_sous(ou)
+			for dy in range(-4, 5):
+				for dx in range(-4, 5):
+					var x := centre.x + dx
+					var y := centre.y + dy
+					if poses < 3 and ReglesVille.construire(ville, "ferme", x, y).ok:
+						ReglesCarte.lire_case(ville.carte, x, y).mois_d_inondation = 3
+						poses += 1
+			_scene.dessin.rafraichir()
 		_scene.commandes.zoomer_autour_de(Affichage.ZOOM_MAXIMUM, root.get_visible_rect().size / 2.0)
 		_scene.commandes.centrer_sur(ou)
-	if _images < 70:
+	if _images < 62:
 		return false
 	var arguments := OS.get_cmdline_user_args()
 	var chemin: String = arguments[0] if not arguments.is_empty() else "user://passeur.png"

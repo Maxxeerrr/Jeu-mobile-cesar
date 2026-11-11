@@ -126,7 +126,7 @@ func _rapport() -> void:
 		print("Photo : ", ProjectSettings.globalize_path("user://mesure_detail.png"))
 	print("État — météo « %s » ; feux %d ; crue %s ; bâtiments animés %s ; traces %s" % [
 			dessin.meteo.sorte, _scene.ville.carte.cases.filter(func(c: Case) -> bool: return c.en_feu).size(),
-			dessin._il_y_a_une_crue, dessin.effets.a_des_batiments_animes(), dessin.effets.a_des_traces()])
+			dessin._il_y_a_une_malediction, dessin.effets.a_des_batiments_animes(), dessin.effets.a_des_traces()])
 	if OS.get_cmdline_user_args().has("noeuds"):
 		var compte := {}
 		_compter(dessin, compte)

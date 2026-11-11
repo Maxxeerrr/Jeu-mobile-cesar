@@ -15,7 +15,7 @@ static func fabriquer(carte: Carte) -> Image:
 		for x in carte.largeur:
 			var c := ReglesCarte.lire_case(carte, x, y)
 			var chemin := 1.0 if c.batiment == DonneesBatiments.BATIMENT_ROUTE else 0.0
-			var eau := 1.0 if c.terrain == DonneesCarte.TERRAIN_EAU or c.mois_d_inondation > 0 else 0.0
+			var eau := 1.0 if c.terrain == DonneesCarte.TERRAIN_EAU else 0.0
 			var terre := 1.0 if c.maison != null and c.maison.niveau in NIVEAUX_SUR_TERRE_RETOURNEE else 0.0
 			image.set_pixel(x, y, Color(chemin, eau, terre, 1.0))
 	return image

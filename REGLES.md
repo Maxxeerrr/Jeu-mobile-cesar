@@ -245,7 +245,7 @@ La jauge reste toujours entre 0 et 100.
 ## 11. Imprévus (session S10.2)
 
 > **Section validée par Max** (*validé par Max*, tout le contenu ci-dessous) :
-> flammes errantes, poste de gardiens, débordement du fleuve, offrandes gâtées, contagion d'oubli, éboulement.
+> flammes errantes, poste de gardiens, malédiction du Passeur, offrandes gâtées, contagion d'oubli, éboulement.
 > Chiffres proposés par Claude, corrigés puis acceptés par Max.
 
 Rappel : 1 mois = 5 secondes en ×1, une partie dure au plus 10 ans (120 mois).
@@ -278,20 +278,20 @@ Les chances sont données **par mois**, sauf mention contraire.
 |---|---|---|---|---|---|
 | Poste des gardiens | Sécurité *(nouvelle catégorie du menu, choix de Max)* | 100 | 4 | 2 | Éteint les feux dans son rayon |
 
-### 11.2 Débordement du fleuve d'Oubli
+### 11.2 Malédiction du Passeur
 - Un jardin **au bord de l'eau** (qui touche une case d'eau par l'un de ses
   4 côtés) produit **20** unités d'offrandes par mois au lieu de 15.
-- Chaque année, au **mois 4**, **20 %** de chance de débordement du fleuve.
-- Pendant un débordement du fleuve, chaque jardin au bord de l'eau est **inondée** : elle ne
-  produit **rien pendant 3 mois**. Elle n'est pas détruite.
-- Le débordement du fleuve est annoncée à l'écran, avec les jardins inondées mises en évidence.
+- Chaque année, au **mois 4**, **20 %** de chance que le Passeur maudisse la ville.
+- Quand la malédiction tombe, chaque jardin au bord de l'eau est **maudit** : il ne
+  produit **rien pendant 3 mois**. Il n'est pas détruit.
+- La malédiction du Passeur est annoncée à l'écran, avec les jardins maudits mis en évidence.
 
 ### 11.3 Offrandes gâtées
 - Chaque année, au **mois 1**, **15 %** de chance d'offrandes gâtées.
 - Pendant **toute l'année**, chaque jardin produit **moitié moins** (arrondi
   vers le bas : 15 → 7, 20 → 10).
 - Annoncée dès le mois 1 : le joueur sait qu'il devra puiser dans ses entrepôts.
-- Un débordement du fleuve et des offrandes gâtées peuvent tomber la même année.
+- Une malédiction du Passeur et des offrandes gâtées peuvent tomber la même année.
 
 ### 11.4 Contagion d'oubli
 - Une habitation est **dans un quartier dense** quand il y a au moins
@@ -323,7 +323,7 @@ Les chances sont données **par mois**, sauf mention contraire.
 - Tout le hasard passe par **une seule petite fonction** ; dans les tests, on
   lui donne des tirages fixés pour que tout soit reproductible.
 - Ordre du mois : les imprévus arrivent **au début du mois**, avant la récolte
-  (pour qu'un débordement du fleuve ou des offrandes gâtées compte dès ce mois-ci). Les
+  (pour qu'une malédiction du Passeur ou des offrandes gâtées compte dès ce mois-ci). Les
   flammes errantes à éteindre ou détruire sont réglés au même moment.
 - Chaque imprévu est **annoncé** à l'écran (message) et ses cases sont **mises
   en évidence** sur la carte.

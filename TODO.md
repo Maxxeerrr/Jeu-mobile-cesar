@@ -250,5 +250,4 @@ veut la règle : tout est noté ici, du plus important au moins important.
 - Mot « Asphodèle » : à vérifier en marque avant toute sortie publique (déjà noté par Max).
 - Image d'accroche de réserve (`assets_ia/proposes_v2/accroche/accroche_2.png`) : à choisir par Max.
 - Performance : médiane mesurée entre 6,6 et 9,9 ms selon les passages (carte pleine). Peu de marge sous 10 ms : mesurer avant d'ajouter des animations.
-- **Le Passeur à la place du débordement** (décision de Max, 2026-11-11, voir la fin de `THEME_MORTS.md`) : renommer « Débordement du fleuve » dans les textes affichés, et remplacer la mise en scène de la crue (eau sur les jardins, écume) par le passage du Passeur. Aucun chiffre ne change.
 - **Variantes des bâtiments** (V5) : les variantes `_2` sont le même dessin retourné, faute de crédits ; de vraies variantes demanderaient environ 34 crédits Scenario.
