@@ -422,8 +422,9 @@ Un chantier à la fois, validé par Max sur captures d'écran.
 - **Mesure (ville pleine, 1912 bâtiments) :** image médiane 3 ms, changement de ville 31 ms, un mois de jeu 34 ms.
 - **Reste :** objectifs à réajuster en session d'équilibrage (la place a plus que doublé).
 
-### [ ] V3 — Un menu principal vivant — Fable / moyen
-- **Objectif :** une ville de démonstration animée en fond, le titre gravé en grand, une carte « Continuer » qui résume la partie, une transition vers le jeu.
+### [x] V3 — Un menu principal vivant — Fable / moyen
+- **Fait :** l'illustration est gardée et s'anime (aurore qui ondule, lanternes qui vacillent, eau qui scintille) ; la colonne devient une stèle gravée, une icône par bouton, entrée en scène des boutons l'un après l'autre, résumé de la partie avec le trésor, fondu avec plongée dans l'image en lançant la partie. Outil `outils/photo_du_menu.gd`.
+- **Non fait :** un titre en lettres ornées (demande une nouvelle police, donc l'accord de Max).
 
 ---
 

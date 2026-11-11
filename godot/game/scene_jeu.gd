@@ -895,7 +895,7 @@ func _nouvelle_partie_depuis_le_menu() -> void:
 
 ## Une ligne qui résume la partie, sous « Continuer ».
 func _resume_de_la_partie() -> String:
-	return "An %d, mois %d · %s" % [ville.date.an, ville.date.mois, Affichage.ames(ReglesMaisons.population(ville))]
+	return "An %d, mois %d\n%s · %d oboles" % [ville.date.an, ville.date.mois, Affichage.ames(ReglesMaisons.population(ville)), ville.tresor]
 
 
 ## « Quitter » : la partie est rangée, puis le jeu se ferme.
