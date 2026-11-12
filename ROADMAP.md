@@ -436,6 +436,27 @@ Un chantier à la fois, mesuré avant et après avec `outils/mesure_detail.gd` (
 - **Crédits :** 51 dépensés (plafond de 50, dépassement de 1 autorisé par Max pour finir le bassin) pour 24 images.
 - **Lore :** le Passeur remplace le débordement du fleuve (fin de `THEME_MORTS.md`) ; textes et mise en scène à faire en session de rethème (`TODO.md`).
 
+## Contenu (demandé par Max le 2026-11-12)
+
+Max : « améliorer le jeu, pas seulement le visuel mais le contenu aussi ». Dix points relevés (règles, 55 captures,
+partie automatique), traités **un à la fois, par ordre de priorité**.
+
+### [x] C1 — Un joueur automatique qui sait jouer — Opus / élevé
+- **Pourquoi :** l'ancien joueur automatique (`outils/simuler_partie.gd`) n'a pas de gardiens : sa ville brûle à l'an 2
+  et finit à 70 âmes. Il ne dit donc pas si le jeu est gagnable. Il est gardé tel quel (même résultat qu'avant) comme
+  point de comparaison « rien n'a changé ».
+- **Fait :** `outils/simuler_partie_prudente.gd` joue plusieurs parties de 10 ans (`-- --parties 20`, `-- --detail`).
+  Il pose des gardiens, reconstruit ce qui est détruit, attend d'avoir les travailleurs, met le sacrifice de côté et
+  baisse l'impôt quand la ville gronde. Plan de ville partagé : `outils/plan_du_joueur.gd`. Aucune règle touchée.
+- **Mesure (20 parties) :** 20 victoires sur 20, **entre l'an 3 mois 11 et l'an 5 mois 1** (médiane : an 4 mois 4),
+  pic d'environ **7 900 âmes** (objectif : 1 500), en ne bâtissant que l'ancien coin 32 × 32 de la carte.
+- **Ce que ça apprend (à décider par Max, session d'ajustement) :**
+  1. L'objectif de 1 500 âmes est atteint en moins de la moitié du temps, et la ville peut en loger cinq fois plus.
+  2. À partir de l'an 5 le trésor dépasse 15 000 oboles et ne sert plus à rien.
+  3. Les 6 ans qui suivent la victoire n'ont plus d'enjeu.
+- **Limite de l'outil :** il n'a que 30 jardins dans son plan, donc sa ville manque d'offrandes après l'an 5
+  (mécontentement de 60 à 90). C'est une limite du joueur automatique, pas une règle.
+
 ---
 
 ## Après la V1 — interdit d'y toucher avant

@@ -74,6 +74,8 @@ Godot : `C:\Godot\Godot_v4.7.1-stable_win64_console.exe` (noté `$G` ci-dessous)
   (ancien, non maintenu : APK Android `$G --headless --export-debug Android ../builds/jeu.apk`)
 - Équilibrage (un joueur automatique joue 10 ans) :
   `$G --headless -s outils/simuler_partie.gd` (ajouter `-- --detail` pour le détail mensuel)
+- Le jeu est-il gagnable ? (un joueur automatique prudent joue plusieurs parties de 10 ans) :
+  `$G --headless -s outils/simuler_partie_prudente.gd -- --parties 20`
 - Vérifier la sauvegarde (joue, ferme, relance, compare) sans toucher à la vraie partie :
   `APPDATA=<dossier-temporaire> $G -s outils/verifier_sauvegarde.gd`
 - Captures d'écran de contrôle (gestes simulés, avec une fenêtre ; au doigt jusqu'à P2, puis clics et clavier) :
