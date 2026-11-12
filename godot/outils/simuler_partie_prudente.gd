@@ -46,6 +46,19 @@ const VIGILES: String = DonneesBatiments.BATIMENT_VIGILES
 ## Ce que le joueur déclare à l'audit, chaque année (REGLES.md, section 14).
 var _declaration: String = DonneesEconomie.DECLARATION_DE_DEPART
 
+const Mesures := preload("res://outils/mesures_des_decrets.gd")
+## Le profil du joueur : il n'agit qu'un mois sur `_rythme` (1 : chaque mois ; 2 : joueur lent ;
+## 3 : joueur très lent). Les autres mois, il regarde sa ville sans rien poser.
+var _rythme: int = 1
+## Le joueur maladroit : chaque mois, il perd ce pourcentage de ses impôts du mois précédent en
+## constructions inutiles (un bassin posé puis démoli : la démolition ne rend rien). C'est une
+## façon honnête d'imiter un joueur qui place mal et recommence.
+var _gaspillage: int = 0
+const BATIMENT_GASPILLE: String = "bassin"
+## Essai du Jubilé des Flammes : l'outil allume lui-même une seconde série de flammes chaque
+## mois, avec la même chance que le jeu, pour mesurer une fréquence doublée sans toucher au jeu.
+var _jubile: bool = false
+
 
 func _initialize() -> void:
 	var arguments := OS.get_cmdline_user_args()
@@ -54,6 +67,15 @@ func _initialize() -> void:
 	if place >= 0 and place + 1 < arguments.size():
 		parties = maxi(1, int(arguments[place + 1]))
 	var detail := arguments.has("--detail")
+	place = arguments.find("--rythme")
+	if place >= 0 and place + 1 < arguments.size():
+		_rythme = maxi(1, int(arguments[place + 1]))
+	_jubile = arguments.has("--jubile")
+	place = arguments.find("--gaspillage")
+	if place >= 0 and place + 1 < arguments.size():
+		_gaspillage = clampi(int(arguments[place + 1]), 0, 90)
+	print("Profil : le joueur agit 1 mois sur %d et gaspille %d %% de ses impôts" % [_rythme, _gaspillage])
+	var mesures_par_an: Dictionary = {}
 	place = arguments.find("--declaration")
 	if place >= 0 and place + 1 < arguments.size() and DonneesEconomie.DECLARATIONS.has(arguments[place + 1]):
 		_declaration = arguments[place + 1]
@@ -71,6 +93,10 @@ func _initialize() -> void:
 	for graine in range(1, parties + 1):
 		var bilan := _jouer_une_partie(graine, detail)
 		pics.append(bilan["pic"])
+		for an: int in bilan["mesures"]:
+			if not mesures_par_an.has(an):
+				mesures_par_an[an] = []
+			mesures_par_an[an].append(bilan["mesures"][an])
 		gains_de_l_audit.append(bilan["gain_de_l_audit"])
 		controles += bilan["controles"]
 		sacrifices += bilan["sacrifices"]
@@ -115,6 +141,8 @@ func _initialize() -> void:
 		tresors.sort()
 		if not tresors.is_empty():
 			print("  an %2d : %6d oboles" % [an, tresors[tresors.size() / 2]])
+	if arguments.has("--mesures"):
+		Mesures.afficher(mesures_par_an, Mesures.berges_constructibles(ReglesVille.creer_ville()))
 	quit()
 
 
@@ -143,11 +171,28 @@ func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 	var controles := 0
 	var sacrifices := 0
 	var tresors: Dictionary = {}
+	var mesures: Dictionary = {}
+	var annee := Mesures.nouvelle_annee(ville)
+	var impots_du_mois_dernier := 0
 
 	for mois in range(1, MOIS_A_JOUER + 1):
-		prochaine_ferme = _jouer_le_tour(ville, plan, construit, prochaine_ferme, mois)
+		var tresor_avant := ville.tresor
+		_gaspiller(ville, impots_du_mois_dernier)
+		var gaspille := tresor_avant - ville.tresor
+		tresor_avant = ville.tresor
+		if (mois - 1) % _rythme == 0:
+			prochaine_ferme = _jouer_le_tour(ville, plan, construit, prochaine_ferme, mois)
+		var depense := tresor_avant - ville.tresor
 		var sacrifice_complet := ReglesDepenses.tribut_prevu(ville)
 		var rapport := ReglesTemps.passer_un_mois(ville, hasard)
+		impots_du_mois_dernier = int(rapport["impots"])
+		if _jubile:
+			annee["feux"] = int(annee["feux"]) + _allumer_une_seconde_fois(ville)
+		Mesures.noter_le_mois(annee, ville, rapport, depense)
+		annee["gaspille"] = int(annee.get("gaspille", 0)) + gaspille
+		if mois % 12 == 0:
+			mesures[mois / 12] = Mesures.fin_d_annee(annee, ville)
+			annee = Mesures.nouvelle_annee(ville)
 		if rapport["tribut"] > 0:
 			sacrifices += 1
 			if rapport["controle"]:
@@ -184,7 +229,46 @@ func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 		pic, ReglesMaisons.population(ville), ville.tresor, batiments,
 		ReglesVille.compter_batiments(ville, VIGILES), fin])
 	return {"mois_de_victoire": mois_de_victoire, "pic": pic, "paliers": paliers, "tresors": tresors,
-			"gain_de_l_audit": gain_de_l_audit, "controles": controles, "sacrifices": sacrifices}
+			"gain_de_l_audit": gain_de_l_audit, "controles": controles, "sacrifices": sacrifices, "mesures": mesures}
+
+
+## Rend le nombre de flammes allumées. Rien pendant l'an 1, comme dans le jeu.
+func _allumer_une_seconde_fois(ville: Ville) -> int:
+	if ville.date.an <= DonneesImprevus.DERNIERE_ANNEE_SANS_INCENDIE:
+		return 0
+	var allumes := 0
+	var eau: PackedByteArray = ReglesRayons.couverture_de_la_ville(ville)["eau"]
+	for index in ville.carte.cases.size():
+		var c := ville.carte.cases[index]
+		if c.en_feu or not ReglesImprevus.peut_bruler(c):
+			continue
+		var x := index % ville.carte.largeur
+		var y := index / ville.carte.largeur
+		var protege := eau[index] != 0 or ReglesImprevus.pres_de_la_riviere(ville, x, y)
+		if randf() < ReglesImprevus._chance_de_feu_selon(protege):
+			c.en_feu = true
+			allumes += 1
+	return allumes
+
+
+## Le joueur maladroit pose puis démolit des bassins, jusqu'à avoir perdu sa part des impôts.
+func _gaspiller(ville: Ville, impots: int) -> void:
+	var a_perdre := impots * _gaspillage / 100
+	var prix := ReglesVille.cout_de(BATIMENT_GASPILLE)
+	if a_perdre < prix:
+		return
+	var libre := Vector2i(-1, -1)
+	for index in ville.carte.cases.size():
+		var x := index % ville.carte.largeur
+		var y := index / ville.carte.largeur
+		if ReglesVille._peut_poser(ville, x, y).ok and not _est_reservee(x, y):
+			libre = Vector2i(x, y)
+			break
+	while libre.x >= 0 and a_perdre >= prix and ville.tresor >= prix:
+		if not ReglesVille.construire(ville, BATIMENT_GASPILLE, libre.x, libre.y).ok:
+			return
+		ReglesVille.demolir(ville, libre.x, libre.y)
+		a_perdre -= prix
 
 
 ## Ce que le joueur fait entre deux mois. Rend l'index de la prochaine ferme.
