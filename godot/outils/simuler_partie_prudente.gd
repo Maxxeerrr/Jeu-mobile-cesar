@@ -37,6 +37,9 @@ const MOIS_DES_PREMIERS_GARDIENS: int = 10
 const MECONTENTEMENT_QUI_INQUIETE: int = 30
 const MECONTENTEMENT_CALME: int = 5
 
+## Les paliers d'âmes dont on note la date (pour choisir un objectif).
+const PALIERS: Array[int] = [1500, 2500, 4000, 5000, 6000, 7000]
+
 const VIGILES: String = DonneesBatiments.BATIMENT_VIGILES
 
 
@@ -52,9 +55,19 @@ func _initialize() -> void:
 	var victoires := 0
 	var mois_des_victoires: Array[int] = []
 	var pics: Array[int] = []
+	var mois_des_paliers: Dictionary = {}
+	var tresors_par_an: Dictionary = {}
 	for graine in range(1, parties + 1):
 		var bilan := _jouer_une_partie(graine, detail)
 		pics.append(bilan["pic"])
+		for palier: int in bilan["paliers"]:
+			if not mois_des_paliers.has(palier):
+				mois_des_paliers[palier] = []
+			mois_des_paliers[palier].append(bilan["paliers"][palier])
+		for an: int in bilan["tresors"]:
+			if not tresors_par_an.has(an):
+				tresors_par_an[an] = []
+			tresors_par_an[an].append(bilan["tresors"][an])
 		if bilan["mois_de_victoire"] > 0:
 			victoires += 1
 			mois_des_victoires.append(bilan["mois_de_victoire"])
@@ -67,6 +80,23 @@ func _initialize() -> void:
 			_date(mois_des_victoires[0]), _date(mois_des_victoires[mois_des_victoires.size() / 2]),
 			_date(mois_des_victoires[-1])])
 	print("Pic d'âmes : de %d à %d (médiane %d)" % [pics[0], pics[-1], pics[pics.size() / 2]])
+	print("")
+	print("palier d'âmes | parties qui l'atteignent | la plus rapide | médiane | la plus lente")
+	for palier in PALIERS:
+		var mois: Array = mois_des_paliers.get(palier, [])
+		mois.sort()
+		if mois.is_empty():
+			print("%13d | %24s |" % [palier, "0 sur %d" % parties])
+		else:
+			print("%13d | %24s | %14s | %-14s | %s" % [palier, "%d sur %d" % [mois.size(), parties],
+				_date(mois[0]), _date(mois[mois.size() / 2]), _date(mois[-1])])
+	print("")
+	print("Trésor médian à la fin de chaque an (après le sacrifice) :")
+	for an in range(1, MOIS_A_JOUER / 12 + 1):
+		var tresors: Array = tresors_par_an.get(an, [])
+		tresors.sort()
+		if not tresors.is_empty():
+			print("  an %2d : %6d oboles" % [an, tresors[tresors.size() / 2]])
 	quit()
 
 
@@ -88,12 +118,19 @@ func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 	var mois_de_victoire := 0
 	var pic := 0
 	var fin := "an 10 terminé"
+	var paliers: Dictionary = {}
+	var tresors: Dictionary = {}
 
 	for mois in range(1, MOIS_A_JOUER + 1):
 		prochaine_ferme = _jouer_le_tour(ville, plan, construit, prochaine_ferme, mois)
 		var rapport := ReglesTemps.passer_un_mois(ville, hasard)
 		var population := ReglesMaisons.population(ville)
 		pic = maxi(pic, population)
+		for palier in PALIERS:
+			if population >= palier and not paliers.has(palier):
+				paliers[palier] = mois
+		if mois % 12 == 0:
+			tresors[mois / 12] = ville.tresor
 		if mois_de_victoire == 0 and population >= DonneesScenario.OBJECTIF_DE_POPULATION:
 			mois_de_victoire = mois
 		if detail and mois % 12 == 0:
@@ -113,7 +150,7 @@ func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 		graine, "non" if mois_de_victoire == 0 else "an %d m%d" % [(mois_de_victoire - 1) / 12 + 1, (mois_de_victoire - 1) % 12 + 1],
 		pic, ReglesMaisons.population(ville), ville.tresor, batiments,
 		ReglesVille.compter_batiments(ville, VIGILES), fin])
-	return {"mois_de_victoire": mois_de_victoire, "pic": pic}
+	return {"mois_de_victoire": mois_de_victoire, "pic": pic, "paliers": paliers, "tresors": tresors}
 
 
 ## Ce que le joueur fait entre deux mois. Rend l'index de la prochaine ferme.
