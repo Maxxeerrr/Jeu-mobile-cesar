@@ -13,7 +13,12 @@ const JARDIN: String = "ferme"
 
 ## Ce qu'on additionne mois après mois.
 const SOMMES: Array[String] = ["impots", "entretien", "sacrifice", "construction", "feux", "eteints",
-	"eteints_en_trop", "brules", "eboulements", "offrandes_perdues", "mois_de_disette"]
+	"eteints_en_trop", "brules", "eboulements", "offrandes_perdues", "mois_de_disette",
+	"mois", "impots_6", "impots_8", "impots_10", "produites", "consommees", "vendues", "entretien_des_services"]
+
+## La portée d'un marché sous l'Édit des Bonnes Odeurs (proposition V3).
+const PORTEE_DU_MARCHE_SOUS_L_EDIT: int = 8
+const DISTANCE_DU_BON_AIR: int = 2
 
 
 static func nouvelle_annee(ville: Ville) -> Dictionary:
@@ -27,6 +32,16 @@ static func nouvelle_annee(ville: Ville) -> Dictionary:
 static func noter_le_mois(a: Dictionary, ville: Ville, rapport: Dictionary, depense: int) -> void:
 	var imprevus: Dictionary = rapport["imprevus"]
 	a["impots"] += int(rapport["impots"])
+	a["mois"] += 1
+	for limite: int in [6, 8, 10]:
+		if a["mois"] <= limite:
+			a["impots_%d" % limite] += int(rapport["impots"])
+	a["produites"] += int(rapport["ble_produit"])
+	a["consommees"] += int(rapport["ble_consomme"])
+	a["vendues"] += int(rapport["ble_perdu"])
+	for c in ville.carte.cases:
+		if c.batiment != Case.AUCUN_BATIMENT and c.maison == null and DonneesBatiments.BATIMENTS[c.batiment]["service"] != null:
+			a["entretien_des_services"] += int(DonneesBatiments.BATIMENTS[c.batiment]["entretien"])
 	a["entretien"] += int(rapport["entretien"])
 	a["sacrifice"] += int(rapport["tribut"]) + int(rapport.get("amende", 0))
 	a["construction"] += depense
@@ -141,9 +156,14 @@ static func fin_d_annee(a: Dictionary, ville: Ville) -> Dictionary:
 	var loin := 0
 	var loin_a_2 := 0
 	var hautes := 0
+	var palais := 0
+	var maisons: Array[Vector2i] = []
 	for h in ReglesMecontentement.habitations_occupees(ville):
 		habitations += 1
+		maisons.append(Vector2i(h["x"], h["y"]))
 		var niveau: String = (h["etat"] as EtatMaison).niveau
+		if niveau == "palais":
+			palais += 1
 		if niveau == "tente":
 			abris += 1
 		if niveau == "domus" or niveau == "palais":
@@ -155,10 +175,60 @@ static func fin_d_annee(a: Dictionary, ville: Ville) -> Dictionary:
 	m["loin_a_2"] = loin_a_2
 	m["marches"] = marches
 	m["hautes"] = hautes
+	m["palais"] = palais
+	m["bon_air_possible"] = _bon_air_apres_eclaircie(ville, vivres, maisons)
 	m["habitations"] = habitations
 	m["abris"] = abris
 	m["loin"] = loin
 	return m
+
+
+static func _marquer(cases: Dictionary, centre: Vector2i, distance: int) -> void:
+	for dy in range(-distance, distance + 1):
+		for dx in range(-distance, distance + 1):
+			cases[Vector2i(centre.x + dx, centre.y + dy)] = true
+
+
+## Sous l'Édit des Bonnes Odeurs, un marché porte plus loin : combien d'habitations seraient
+## « au bon air » si le joueur ne gardait que les marchés nécessaires (sans en déplacer aucun) ?
+## On garde, un par un, le marché qui nourrit le plus d'habitations pas encore servies.
+static func _bon_air_apres_eclaircie(ville: Ville, vivres: Array[Vector2i], maisons: Array[Vector2i]) -> int:
+	var carte := ville.carte
+	var marches: Array[Vector2i] = []
+	var odeurs := {}
+	for v in vivres:
+		if carte.cases[v.y * carte.largeur + v.x].batiment == "marche":
+			marches.append(v)
+		else:
+			_marquer(odeurs, v, DISTANCE_DU_BON_AIR)
+	var a_nourrir := {}
+	for h in maisons:
+		for mq in marches:
+			if ReglesRayons.est_dans_le_rayon(mq.x, mq.y, h.x, h.y, PORTEE_DU_MARCHE_SOUS_L_EDIT):
+				a_nourrir[h] = true
+				break
+	while not a_nourrir.is_empty():
+		var meilleur := Vector2i(-1, -1)
+		var meilleur_compte := 0
+		for mq in marches:
+			var compte := 0
+			for h: Vector2i in a_nourrir:
+				if ReglesRayons.est_dans_le_rayon(mq.x, mq.y, h.x, h.y, PORTEE_DU_MARCHE_SOUS_L_EDIT):
+					compte += 1
+			if compte > meilleur_compte:
+				meilleur_compte = compte
+				meilleur = mq
+		if meilleur_compte == 0:
+			break
+		_marquer(odeurs, meilleur, DISTANCE_DU_BON_AIR)
+		for h: Vector2i in a_nourrir.keys():
+			if ReglesRayons.est_dans_le_rayon(meilleur.x, meilleur.y, h.x, h.y, PORTEE_DU_MARCHE_SOUS_L_EDIT):
+				a_nourrir.erase(h)
+	var au_bon_air := 0
+	for h in maisons:
+		if not odeurs.has(h):
+			au_bon_air += 1
+	return au_bon_air
 
 
 ## Les cases où l'on peut bâtir et qui touchent le fleuve par un côté (un jardin y produit plus).
@@ -221,3 +291,16 @@ static func afficher(par_an: Dictionary, berges: int) -> void:
 			med.call("habitations"), _pourcent(med.call("abris"), med.call("habitations")), _pourcent(med.call("loin"), med.call("habitations")),
 			med.call("jardins_de_berge"), med.call("jardins"), med.call("mecontentement"), med.call("mecontentement_max"),
 			_pourcent(med.call("loin_a_2"), med.call("habitations")), med.call("marches"), _pourcent(med.call("hautes"), med.call("habitations"))])
+	print("")
+	print("PRECISIONS (V3.1)")
+	print("an | entretien services | %% impots | impots 6/8/10 premiers mois en %% de l'annee | %% palais | %% bon air | %% bon air apres eclaircie | produites | consommees | vendues | vendues en mois de conso")
+	for an: int in ans:
+		var med := func(cle: String) -> int: return _mediane(par_an, an, cle)
+		var impots: int = med.call("impots")
+		print("%2d | %6d | %3d | %3d/%3d/%3d | %3d | %3d | %3d | %6d | %6d | %6d | %4.1f" % [an,
+			med.call("entretien_des_services"), _pourcent(med.call("entretien_des_services"), impots),
+			_pourcent(med.call("impots_6"), impots), _pourcent(med.call("impots_8"), impots), _pourcent(med.call("impots_10"), impots),
+			_pourcent(med.call("palais"), med.call("habitations")), _pourcent(med.call("loin_a_2"), med.call("habitations")),
+			_pourcent(med.call("bon_air_possible"), med.call("habitations")),
+			med.call("produites"), med.call("consommees"), med.call("vendues"),
+			float(med.call("vendues")) / maxf(1.0, med.call("consommation"))])

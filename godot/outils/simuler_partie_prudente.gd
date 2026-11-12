@@ -58,6 +58,8 @@ const BATIMENT_GASPILLE: String = "bassin"
 ## Essai du Jubilé des Flammes : l'outil allume lui-même une seconde série de flammes chaque
 ## mois, avec la même chance que le jeu, pour mesurer une fréquence doublée sans toucher au jeu.
 var _jubile: bool = false
+## Essai du Jeûne Royal : l'outil rend chaque mois la moitié des offrandes mangées.
+var _jeune: bool = false
 
 
 func _initialize() -> void:
@@ -71,6 +73,7 @@ func _initialize() -> void:
 	if place >= 0 and place + 1 < arguments.size():
 		_rythme = maxi(1, int(arguments[place + 1]))
 	_jubile = arguments.has("--jubile")
+	_jeune = arguments.has("--jeune")
 	place = arguments.find("--gaspillage")
 	if place >= 0 and place + 1 < arguments.size():
 		_gaspillage = clampi(int(arguments[place + 1]), 0, 90)
@@ -189,6 +192,13 @@ func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 		if _jubile:
 			annee["feux"] = int(annee["feux"]) + _allumer_une_seconde_fois(ville)
 		Mesures.noter_le_mois(annee, ville, rapport, depense)
+		if _jeune:
+			# Essai du Jeûne Royal : la moitié de ce qui a été mangé revient dans les entrepôts ;
+			# ce qui n'y tient pas est compté comme vendu au Roi.
+			var rendu := int(rapport["ble_consomme"]) / 2
+			var place := maxi(0, ReglesVille.capacite_de_stockage(ville) - ville.ble)
+			ville.ble += mini(rendu, place)
+			annee["vendues"] = int(annee["vendues"]) + maxi(0, rendu - place)
 		annee["gaspille"] = int(annee.get("gaspille", 0)) + gaspille
 		if mois % 12 == 0:
 			mesures[mois / 12] = Mesures.fin_d_annee(annee, ville)
