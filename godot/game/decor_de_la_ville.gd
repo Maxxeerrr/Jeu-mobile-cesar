@@ -111,7 +111,55 @@ const SAUVAGE_DES_BERGES: Array[String] = ["cypres", "asphodeles", "saule", "lan
 const SAUVAGE_DE_LA_LANDE: Array[String] = ["arbre_mort", "asphodeles", "cypres", "champignons", "stele"]
 
 
+## Les lieux de la lande : loin de la ville, le décor se rassemble en petits endroits qu'on
+## reconnaît de loin (sinon la grande carte paraît vide). La carte est découpée en blocs ; un peu
+## plus d'un bloc sur deux abrite un lieu, dont le cœur éclaire souvent la nuit.
+## Comme tout le décor : aucune règle, on construit par-dessus.
+const COTE_D_UN_BLOC: int = 7
+const RAYON_D_UN_LIEU: int = 2
+const BLOCS_AVEC_UN_LIEU: int = 55
+## La chance d'un décor selon la distance au cœur du lieu (0, 1 ou 2 cases), sur 100.
+const CHANCE_DANS_UN_LIEU: Array[int] = [100, 50, 15]
+const LIEUX: Array[Dictionary] = [
+	{"nom": "bosquet", "coeur": "saule", "autour": ["cypres", "cypres", "arbre_mort", "asphodeles"]},
+	{"nom": "cercle_de_steles", "coeur": "cairn", "autour": ["stele", "stele", "bougies", "asphodeles"]},
+	{"nom": "clairiere", "coeur": "vasque", "autour": ["champignons", "champignons", "lanterne_os", "asphodeles"]},
+]
+
+
+## Le lieu du bloc de cette case : { "lieu" (un de LIEUX), "coeur" (sa case) }, ou {} s'il n'y en a pas.
+static func lieu_du_bloc(x: int, y: int) -> Dictionary:
+	var bloc := Vector2i(x / COTE_D_UN_BLOC, y / COTE_D_UN_BLOC)
+	var hb := absi(hash(Vector3i(bloc.x, bloc.y, 777)))
+	if hb % 100 >= BLOCS_AVEC_UN_LIEU:
+		return {}
+	# Le cœur reste assez loin du bord du bloc pour que le lieu y tienne en entier.
+	var libre := COTE_D_UN_BLOC - 2 * RAYON_D_UN_LIEU
+	var coeur := bloc * COTE_D_UN_BLOC + Vector2i(RAYON_D_UN_LIEU + (hb / 100) % libre, RAYON_D_UN_LIEU + (hb / 700) % libre)
+	return {"lieu": LIEUX[(hb / 4900) % LIEUX.size()], "coeur": coeur}
+
+
+static func _decor_d_un_lieu(x: int, y: int, h: int) -> Dictionary:
+	var trouve := lieu_du_bloc(x, y)
+	if trouve.is_empty():
+		return {}
+	var coeur: Vector2i = trouve["coeur"]
+	var distance := maxi(absi(x - coeur.x), absi(y - coeur.y))
+	if distance > RAYON_D_UN_LIEU or h % 100 >= CHANCE_DANS_UN_LIEU[distance]:
+		return {}
+	var lieu: Dictionary = trouve["lieu"]
+	var autour: Array = lieu["autour"]
+	var nom: String = lieu["coeur"] if distance == 0 else autour[(h / 100) % autour.size()]
+	var ecart := 0.0 if distance == 0 else 0.36
+	var dx := (float((h / 7) % 100) / 100.0 - 0.5) * ecart
+	var dy := (float((h / 13) % 100) / 100.0 - 0.5) * ecart
+	return {"nom": nom, "decalage": Vector2(dx, dy), "miroir": (h / 3) % 2 == 0}
+
+
 static func _decor_sauvage(carte: Carte, x: int, y: int, h: int) -> Dictionary:
+	var d_un_lieu := _decor_d_un_lieu(x, y, h)
+	if not d_un_lieu.is_empty():
+		return d_un_lieu
 	var berge := false
 	for d in VOISINS:
 		if ReglesCarte.est_dans_la_carte(carte, x + d.x, y + d.y) \

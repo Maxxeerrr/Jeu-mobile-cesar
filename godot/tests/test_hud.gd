@@ -276,9 +276,31 @@ func test_loin_de_la_ville_le_decor_est_clairseme() -> void:
 	var ville := ReglesVille.creer_ville()
 	var decor := DecorDeLaVille.calculer(ville.carte)
 	assert_gt(decor.size(), 0, "l'île vit avant la première construction")
-	assert_lt(decor.size(), ville.carte.cases.size() / 10, "mais reste clairsemée (moins d'une case sur dix)")
+	assert_lt(decor.size(), ville.carte.cases.size() / 8, "mais reste clairsemée (moins d'une case sur huit)")
 	for p in decor:
-		assert_true(DecorDeLaVille.SAUVAGE_DES_BERGES.has(decor[p]["nom"]) or DecorDeLaVille.SAUVAGE_DE_LA_LANDE.has(decor[p]["nom"]))
+		var nom: String = decor[p]["nom"]
+		var d_un_lieu := not DecorDeLaVille.lieu_du_bloc(p.x, p.y).is_empty()
+		assert_true(DecorDeLaVille.SAUVAGE_DES_BERGES.has(nom) or DecorDeLaVille.SAUVAGE_DE_LA_LANDE.has(nom) or d_un_lieu, nom)
+
+
+func test_la_lande_a_des_lieux_reconnaissables() -> void:
+	var ville := ReglesVille.creer_ville()
+	var decor := DecorDeLaVille.calculer(ville.carte)
+	var coeurs := 0
+	var genres := {}
+	for p: Vector2i in decor:
+		var trouve := DecorDeLaVille.lieu_du_bloc(p.x, p.y)
+		if trouve.is_empty() or trouve["coeur"] != p:
+			continue
+		coeurs += 1
+		genres[trouve["lieu"]["nom"]] = true
+		assert_eq(decor[p]["nom"], trouve["lieu"]["coeur"], "le cœur du lieu porte son décor")
+		assert_true(DecorDeLaVille.ELEMENTS.has(decor[p]["nom"]))
+	assert_gt(coeurs, 8, "plusieurs lieux sur la grande carte")
+	assert_eq(genres.size(), DecorDeLaVille.LIEUX.size(), "les trois genres de lieu existent")
+	for lieu in DecorDeLaVille.LIEUX:
+		for nom: String in lieu["autour"]:
+			assert_true(DecorDeLaVille.ELEMENTS.has(nom), nom)
 
 
 func test_au_moins_un_decor_pour_trois_batiments() -> void:

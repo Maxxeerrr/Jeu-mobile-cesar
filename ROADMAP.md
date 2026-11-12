@@ -497,6 +497,14 @@ partie automatique), traités **un à la fois, par ordre de priorité**.
 - **Lecture :** tricher un peu paie, tricher beaucoup est un pari qui peut coûter la partie. Les chiffres validés
   tiennent ; rien à changer. (Le joueur automatique ne met pas l'amende de côté : un humain prudent ferait mieux.)
 
+### [x] C7 — Une lande moins vide — Opus / moyen
+- **Fait (2026-11-12) :** loin de la ville, le décor se rassemble en **lieux** qu'on reconnaît de loin : bosquets
+  (saule, cyprès), cercles de stèles autour d'un cairn allumé, clairières de champignons autour d'une vasque
+  lumineuse. Un peu plus d'un bloc de 7 × 7 cases sur deux en porte un. Images déjà présentes, aucune règle :
+  on construit par-dessus. `game/decor_de_la_ville.gd`, 1 test de plus (586).
+- **Mesure :** carte pleine, image médiane 2,8 ms, 651 appels de dessin (inchangé).
+- **À juger par Max :** la densité (`BLOCS_AVEC_UN_LIEU`, `CHANCE_DANS_UN_LIEU`).
+
 ---
 
 ## Après la V1 — interdit d'y toucher avant
