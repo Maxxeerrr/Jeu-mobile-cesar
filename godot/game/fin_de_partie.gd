@@ -103,7 +103,7 @@ func placer(ecran: Vector2) -> void:
 	_lueurs.position = Vector2(ecran.x / 2.0, ecran.y * 0.95)
 	_lueurs.emission_rect_extents = Vector2(ecran.x * 0.45, ecran.y * 0.08)
 
-	var hauteur := 300.0
+	var hauteur := 320.0
 	_boite.size = Vector2(LARGEUR_BOITE, hauteur)
 	_boite.position = Vector2((ecran.x - LARGEUR_BOITE) / 2.0, maxf(8.0, (ecran.y - hauteur) / 2.0)).round()
 
@@ -114,7 +114,7 @@ func placer(ecran: Vector2) -> void:
 	_raison.position = Vector2(24, 112)
 	_raison.size = Vector2(LARGEUR_BOITE - 48, 40)
 	_chiffres.position = Vector2(24, 152)
-	_chiffres.size = Vector2(LARGEUR_BOITE - 48, 84)
+	_chiffres.size = Vector2(LARGEUR_BOITE - 48, 104)
 
 	var gagne := _bouton_continuer.visible
 	var largeur_bouton := 180.0
@@ -191,12 +191,25 @@ static func texte_de_la_raison(ville: Ville) -> String:
 ## Les chiffres de la partie : date de la fin, habitants, record, trésor, bâtiments.
 static func texte_des_chiffres(ville: Ville) -> String:
 	var batiments := 0
+	var habitations := 0
+	var plus_haut_rang := -1
+	var plus_haut_niveau := ""
 	for c in ville.carte.cases:
 		if c.batiment != Case.AUCUN_BATIMENT:
 			batiments += 1
+		if c.maison != null and c.maison.niveau != DonneesMaisons.NIVEAU_LE_PLUS_BAS:
+			habitations += 1
+			var rang := ReglesMaisons.rang_de(c.maison.niveau)
+			if rang > plus_haut_rang:
+				plus_haut_rang = rang
+				plus_haut_niveau = c.maison.niveau
+	var ligne_des_habitations := "Habitations : %d" % habitations
+	if plus_haut_niveau != "":
+		ligne_des_habitations += "  (plus haut rang : %s)" % DonneesMaisons.NOM_DU_NIVEAU[plus_haut_niveau]
 	return "\n".join([
 		"Fin : an %d, mois %d" % [ville.fin_an, ville.fin_mois],
 		"Âmes : %d  (record : %d)" % [ReglesMaisons.population(ville), ville.population_max],
 		"Trésor : %d oboles" % ville.tresor,
 		"Bâtiments : %d" % batiments,
+		ligne_des_habitations,
 	])

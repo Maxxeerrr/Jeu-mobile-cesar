@@ -483,6 +483,20 @@ partie automatique), traités **un à la fois, par ordre de priorité**.
   corrompre l'inspecteur (14.4) ; le tutoriel n'en parle pas.
 - **À juger par Max en jouant :** le bouton est-il assez visible ? La décision est-elle amusante ?
 
+### [x] C5 — Écrans plus clairs — Opus / moyen
+- **Fait (2026-11-12) :** la fiche d'une habitation marque ses besoins par une coche verte ou une croix rouge
+  (`assets/interface/coche_oui.png`, `coche_non.png`, dessinées par le code) au lieu de « (oui) / (non) » ;
+  la vue des besoins affiche sa légende à côté de la mini-carte ; l'écran de fin ajoute le nombre d'habitations
+  et le plus haut rang atteint. Affichage seul. 585 tests.
+
+### [x] C6 — L'audit mesuré par le joueur automatique — Opus / moyen
+- **Fait (2026-11-12) :** `outils/simuler_partie_prudente.gd -- --declaration arrangee` (ou `truquee`).
+- **Mesure (20 parties chacune) :** Honnête : 20 victoires. Arrangée : 19 victoires, gain net médian de 18 400 oboles
+  par partie, 37 contrôles sur 174. Truquée : **10 victoires seulement**, perte nette médiane de 9 600 oboles,
+  61 contrôles sur 114 (un contrôle tôt, quand le trésor est serré, ruine la ville).
+- **Lecture :** tricher un peu paie, tricher beaucoup est un pari qui peut coûter la partie. Les chiffres validés
+  tiennent ; rien à changer. (Le joueur automatique ne met pas l'amende de côté : un humain prudent ferait mieux.)
+
 ---
 
 ## Après la V1 — interdit d'y toucher avant

@@ -45,4 +45,11 @@ static func etats(ville: Ville) -> Dictionary:
 	return resultat
 
 
+## La légende affichée à l'écran tant que la vue est montrée : [état, mots].
+const LIGNES_DE_LA_LEGENDE: Array = [
+	[MONTE, "va monter"],
+	[MANQUE, "il manque un besoin"],
+	[EN_DANGER, "va redescendre"],
+]
+
 const LEGENDE: String = "Vue des besoins des maisons :\nvert : elle va monter de rang (ou elle est au plus haut)\nambre : il lui manque quelque chose (cliquez-la)\nrouge : elle va redescendre ou une nuisance la bloque"

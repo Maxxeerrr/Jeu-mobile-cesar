@@ -20,6 +20,7 @@ extends SceneTree
 ##   Godot_v4.7.1-stable_win64_console.exe --headless -s outils/simuler_partie_prudente.gd
 ##   … -- --parties 20   (nombre de parties, 10 par défaut)
 ##   … -- --detail       (une ligne par an pour chaque partie)
+##   … -- --declaration arrangee   (ou truquee : ce qu'il déclare à l'audit chaque année)
 
 const PlanDuJoueur := preload("res://outils/plan_du_joueur.gd")
 
@@ -42,6 +43,9 @@ const PALIERS: Array[int] = [1500, 2500, 4000, 5000, 6000, 7000]
 
 const VIGILES: String = DonneesBatiments.BATIMENT_VIGILES
 
+## Ce que le joueur déclare à l'audit, chaque année (REGLES.md, section 14).
+var _declaration: String = DonneesEconomie.DECLARATION_DE_DEPART
+
 
 func _initialize() -> void:
 	var arguments := OS.get_cmdline_user_args()
@@ -50,6 +54,13 @@ func _initialize() -> void:
 	if place >= 0 and place + 1 < arguments.size():
 		parties = maxi(1, int(arguments[place + 1]))
 	var detail := arguments.has("--detail")
+	place = arguments.find("--declaration")
+	if place >= 0 and place + 1 < arguments.size() and DonneesEconomie.DECLARATIONS.has(arguments[place + 1]):
+		_declaration = arguments[place + 1]
+	print("Déclaration à l'audit : %s" % DonneesEconomie.DECLARATION[_declaration]["nom"])
+	var gains_de_l_audit: Array[int] = []
+	var controles := 0
+	var sacrifices := 0
 
 	print("partie | victoire  | pic d'âmes | âmes an 10 | trésor | bâtiments | gardiens | fin")
 	var victoires := 0
@@ -60,6 +71,9 @@ func _initialize() -> void:
 	for graine in range(1, parties + 1):
 		var bilan := _jouer_une_partie(graine, detail)
 		pics.append(bilan["pic"])
+		gains_de_l_audit.append(bilan["gain_de_l_audit"])
+		controles += bilan["controles"]
+		sacrifices += bilan["sacrifices"]
 		for palier: int in bilan["paliers"]:
 			if not mois_des_paliers.has(palier):
 				mois_des_paliers[palier] = []
@@ -80,6 +94,10 @@ func _initialize() -> void:
 			_date(mois_des_victoires[0]), _date(mois_des_victoires[mois_des_victoires.size() / 2]),
 			_date(mois_des_victoires[-1])])
 	print("Pic d'âmes : de %d à %d (médiane %d)" % [pics[0], pics[-1], pics[pics.size() / 2]])
+	if _declaration != DonneesEconomie.DECLARATION_DE_DEPART:
+		gains_de_l_audit.sort()
+		print("Audit : %d contrôles sur %d sacrifices ; gain net par partie (somme cachée moins amendes) : de %d à %d oboles (médiane %d)" % [
+			controles, sacrifices, gains_de_l_audit[0], gains_de_l_audit[-1], gains_de_l_audit[gains_de_l_audit.size() / 2]])
 	print("")
 	print("palier d'âmes | parties qui l'atteignent | la plus rapide | médiane | la plus lente")
 	for palier in PALIERS:
@@ -119,11 +137,23 @@ func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 	var pic := 0
 	var fin := "an 10 terminé"
 	var paliers: Dictionary = {}
+	var gain_de_l_audit := 0
+	var controles := 0
+	var sacrifices := 0
 	var tresors: Dictionary = {}
 
 	for mois in range(1, MOIS_A_JOUER + 1):
 		prochaine_ferme = _jouer_le_tour(ville, plan, construit, prochaine_ferme, mois)
+		var sacrifice_complet := ReglesDepenses.tribut_prevu(ville)
 		var rapport := ReglesTemps.passer_un_mois(ville, hasard)
+		if rapport["tribut"] > 0:
+			sacrifices += 1
+			if rapport["controle"]:
+				controles += 1
+				gain_de_l_audit -= rapport["amende"]
+			else:
+				# Approché : les âmes sont comptées juste avant le mois.
+				gain_de_l_audit += maxi(0, sacrifice_complet - rapport["tribut"])
 		var population := ReglesMaisons.population(ville)
 		pic = maxi(pic, population)
 		for palier in PALIERS:
@@ -150,12 +180,15 @@ func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 		graine, "non" if mois_de_victoire == 0 else "an %d m%d" % [(mois_de_victoire - 1) / 12 + 1, (mois_de_victoire - 1) % 12 + 1],
 		pic, ReglesMaisons.population(ville), ville.tresor, batiments,
 		ReglesVille.compter_batiments(ville, VIGILES), fin])
-	return {"mois_de_victoire": mois_de_victoire, "pic": pic, "paliers": paliers, "tresors": tresors}
+	return {"mois_de_victoire": mois_de_victoire, "pic": pic, "paliers": paliers, "tresors": tresors,
+			"gain_de_l_audit": gain_de_l_audit, "controles": controles, "sacrifices": sacrifices}
 
 
 ## Ce que le joueur fait entre deux mois. Rend l'index de la prochaine ferme.
 func _jouer_le_tour(ville: Ville, plan: Array, construit: Array[bool], prochaine_ferme: int, mois: int) -> int:
 	_regler_l_impot(ville)
+	if _declaration != ville.declaration and ReglesDepenses.peut_declarer(ville):
+		ReglesDepenses.changer_la_declaration(ville, _declaration)
 	var reserve := _reserve(ville)
 
 	# 1. L'urgence : un feu sans gardiens à portée (on a un mois pour réagir).

@@ -559,3 +559,19 @@ func test_le_journal_annonce_le_controle_et_l_amende() -> void:
 	rapport["declaration"] = "arrangee"
 	var textes: Array = Journal.messages_du_mois(rapport, AidesDeTest.ville_d_essai()).map(func(m: Dictionary) -> String: return m["texte"])
 	assert_true(textes.any(func(t: String) -> bool: return t.contains("amende de 42 oboles")), str(textes))
+
+
+func test_la_vue_des_besoins_montre_sa_legende() -> void:
+	var mini: MiniCarte = autofree(MiniCarte.new(AidesDeTest.ville_d_essai()))
+	assert_false(mini.legende_visible(), "cachée au départ")
+	mini.marquer_la_vue(true)
+	assert_true(mini.legende_visible())
+	var legende := mini.find_child("LegendeDesBesoins", true, false)
+	assert_eq(legende.find_children("", "Label", true, false).size(), VueDesBesoins.LIGNES_DE_LA_LEGENDE.size())
+	mini.marquer_la_vue(false)
+	assert_false(mini.legende_visible())
+
+
+func test_la_fiche_marque_les_besoins_par_des_images() -> void:
+	assert_true(ResourceLoader.exists(FicheDInformation.IMAGE_OUI))
+	assert_true(ResourceLoader.exists(FicheDInformation.IMAGE_NON))

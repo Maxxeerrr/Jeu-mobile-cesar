@@ -40,7 +40,7 @@ func _init(ville: Ville) -> void:
 	_titre.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	add_child(_titre)
 
-	# Un texte riche : les « oui » en vert, les « non » et l'alerte de feu en rouge-orangé.
+	# Un texte riche : coches vertes, croix rouges, et l'alerte de feu en rouge-orangé.
 	_texte = RichTextLabel.new()
 	_texte.bbcode_enabled = true
 	_texte.fit_content = true
@@ -154,7 +154,7 @@ func _decrire_une_habitation(d: Dictionary) -> String:
 		if d["prete_pour_monter"]:
 			lignes.append("Elle monte dans %d mois." % d["mois_avant_montee"])
 		elif d["bloquee_par"] == "":
-			lignes.append("Il manque ce qui est marqué « non ».")
+			lignes.append("Il manque ce qui est marqué d'une croix.")
 
 	# Une nuisance passe avant tout le reste : c'est elle qui empêche de monter.
 	if d["bloquee_par"] != "":
@@ -200,9 +200,13 @@ func _decrire_un_batiment(c: Case) -> String:
 	return "\n".join(lignes)
 
 
-## « oui » ou « non » devant un besoin. (Les coches ✓ ✗ de la version web
-## n'existent pas dans la police par défaut de Godot.)
+## Les pastilles devant un besoin : coche verte (présent), croix rouge (manquant).
+const IMAGE_OUI: String = "res://assets/interface/coche_oui.png"
+const IMAGE_NON: String = "res://assets/interface/coche_non.png"
+const COTE_DE_LA_COCHE: int = 9
+
+
+## La pastille devant un besoin. (Les coches ✓ ✗ n'existent pas dans la police :
+## ce sont deux petites images, lisibles aussi sans la couleur.)
 func _coche(present: bool) -> String:
-	if present:
-		return Affichage.coloree("(oui)", Affichage.COULEUR_OUI)
-	return Affichage.coloree("(non)", Affichage.COULEUR_NON)
+	return "[img=%dx%d]%s[/img]" % [COTE_DE_LA_COCHE, COTE_DE_LA_COCHE, IMAGE_OUI if present else IMAGE_NON]

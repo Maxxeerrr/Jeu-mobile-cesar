@@ -33,6 +33,8 @@ var _texture: ImageTexture
 var _image: Image
 var _boutons: Array[Bouton] = []
 var _glisse := false
+## La légende de la vue des besoins (visible tant que la vue est montrée).
+var _legende: Panel
 ## Pour chaque pixel de l'image, l'indice de sa case (-1 : hors de la carte). Calculé une fois :
 ## refaire l'image ne coûte plus qu'une couleur par case et une copie par pixel.
 var _case_du_pixel := PackedInt32Array()
@@ -66,9 +68,58 @@ func _init(ville: Ville) -> void:
 		add_child(bouton)
 
 
-## Allume le bouton œil quand la vue des besoins est montrée.
+## Allume le bouton œil quand la vue des besoins est montrée, et affiche sa légende.
 func marquer_la_vue(montree: bool) -> void:
 	_boutons[_boutons.size() - 1].marquer_choisi(montree)
+	if _legende == null:
+		_legende = _fabriquer_la_legende()
+		add_child(_legende)
+	_legende.visible = montree
+	_placer_la_legende()
+
+
+func legende_visible() -> bool:
+	return _legende != null and _legende.visible
+
+
+## Trois lignes : une pastille de la couleur de la vue, et ce qu'elle veut dire.
+func _fabriquer_la_legende() -> Panel:
+	var panneau := Panel.new()
+	panneau.name = "LegendeDesBesoins"
+	panneau.add_theme_stylebox_override("panel", ThemeHud.panneau(false))
+	panneau.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var boite := VBoxContainer.new()
+	boite.add_theme_constant_override("separation", 1)
+	boite.position = Vector2(5, 3)
+	boite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panneau.add_child(boite)
+	for ligne: Array in VueDesBesoins.LIGNES_DE_LA_LEGENDE:
+		var rangee := HBoxContainer.new()
+		rangee.add_theme_constant_override("separation", 4)
+		rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var pastille := Control.new()
+		pastille.custom_minimum_size = Vector2(7, 11)
+		pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var couleur := VueDesBesoins.couleur(ligne[0])
+		pastille.draw.connect(func() -> void:
+			pastille.draw_circle(Vector2(3.5, 6.0), 3.4, Affichage.HUD_CREUX)
+			pastille.draw_circle(Vector2(3.5, 6.0), 2.6, couleur))
+		rangee.add_child(pastille)
+		var mots := ThemeHud.texte(Affichage.TEXTE_HUD_MIN, Affichage.HUD_TEXTE)
+		mots.text = ligne[1]
+		rangee.add_child(mots)
+		boite.add_child(rangee)
+	return panneau
+
+
+## Juste à droite des boutons de la mini-carte, en bas.
+func _placer_la_legende() -> void:
+	if _legende == null:
+		return
+	# La taille se mesure une fois les lignes dans l'arbre (sinon elle vaut zéro).
+	var boite := _legende.get_child(0) as VBoxContainer
+	_legende.size = boite.get_combined_minimum_size() + Vector2(10, 6)
+	_legende.position = Vector2(ECART + LARGEUR + ECART + COTE_BOUTON + ECART, size.y - _legende.size.y - ECART)
 
 
 func brancher(commandes: CommandesDeCamera) -> void:
@@ -88,6 +139,7 @@ func placer(ecran: Vector2) -> void:
 		b.deplacer(x, y, COTE_BOUTON, COTE_BOUTON)
 		y += pas
 	_cadre.queue_redraw()
+	_placer_la_legende()
 
 
 func zones_occupees() -> Array[Rect2]:
