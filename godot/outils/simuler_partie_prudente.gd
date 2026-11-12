@@ -63,6 +63,11 @@ var _jubile: bool = false
 var _jeune: bool = false
 ## Avec l'essai du Jubilé : le joueur double chaque poste de gardiens qu'il pose.
 var _renfort: bool = false
+## Essai des Grandeurs (option C) : cette année-là, le joueur bâtit un quartier de plus au sud,
+## les habitations montent en rang en 1 mois et un terrain coûte 50 oboles (0 : pas d'essai).
+var _an_des_grandeurs: int = 0
+var _quartier_du_sud: Dictionary = {}
+const SURCOUT_D_UN_TERRAIN: int = 40
 
 
 func _initialize() -> void:
@@ -78,6 +83,9 @@ func _initialize() -> void:
 	_jubile = arguments.has("--jubile")
 	_jeune = arguments.has("--jeune")
 	_renfort = arguments.has("--renfort")
+	place = arguments.find("--grandeurs")
+	if place >= 0 and place + 1 < arguments.size():
+		_an_des_grandeurs = int(arguments[place + 1])
 	place = arguments.find("--gaspillage")
 	if place >= 0 and place + 1 < arguments.size():
 		_gaspillage = clampi(int(arguments[place + 1]), 0, 90)
@@ -182,15 +190,24 @@ func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 	var mesures: Dictionary = {}
 	var annee := Mesures.nouvelle_annee(ville)
 	var suivi := MesuresFines.nouveau_suivi()
+	var palais_vises := 0
+	var mois_des_palais := 0
 	var impots_du_mois_dernier := 0
 
 	for mois in range(1, MOIS_A_JOUER + 1):
+		var grandeurs := _an_des_grandeurs > 0 and (mois - 1) / 12 + 1 == _an_des_grandeurs
+		if grandeurs and (mois - 1) % 12 == 0:
+			_ouvrir_le_quartier_du_sud(plan, construit)
+			palais_vises = ceili(1.1 * int(suivi["palais_debut"]))
+		var terrains_avant := ReglesVille.compter_batiments(ville, DonneesMaisons.BATIMENT_HABITATION)
 		var tresor_avant := ville.tresor
 		_gaspiller(ville, impots_du_mois_dernier)
 		var gaspille := tresor_avant - ville.tresor
 		tresor_avant = ville.tresor
 		if (mois - 1) % _rythme == 0:
 			prochaine_ferme = _jouer_le_tour(ville, plan, construit, prochaine_ferme, mois)
+		if grandeurs:
+			ville.tresor -= SURCOUT_D_UN_TERRAIN * maxi(0, ReglesVille.compter_batiments(ville, DonneesMaisons.BATIMENT_HABITATION) - terrains_avant)
 		var depense := tresor_avant - ville.tresor
 		var sacrifice_complet := ReglesDepenses.tribut_prevu(ville)
 		var a_propager: Array[Vector2i] = []
@@ -198,6 +215,8 @@ func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 			a_propager = _appliquer_la_limite_des_postes(ville, annee)
 		var rapport := ReglesTemps.passer_un_mois(ville, hasard)
 		impots_du_mois_dernier = int(rapport["impots"])
+		if grandeurs:
+			_monter_en_un_mois(ville)
 		_compter_les_flammes(ville, annee, rapport)
 		if _jubile:
 			var seconde_serie := _allumer_une_seconde_fois(ville)
@@ -205,6 +224,8 @@ func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 			annee["j_seconde_serie"] = int(annee.get("j_seconde_serie", 0)) + seconde_serie
 			annee["j_propagees"] = int(annee.get("j_propagees", 0)) + _propager(ville, a_propager)
 		MesuresFines.noter_les_rangs(suivi, ville)
+		if grandeurs and mois_des_palais == 0 and _compter_les_palais(ville, false) >= palais_vises:
+			mois_des_palais = (mois - 1) % 12 + 1
 		Mesures.noter_le_mois(annee, ville, rapport, depense)
 		if _jeune:
 			# Essai du Jeûne Royal : la moitié de ce qui a été mangé revient dans les entrepôts ;
@@ -225,6 +246,14 @@ func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 				if c.en_feu:
 					en_cours += 1
 			m12["j_en_cours"] = en_cours
+			m12.merge(MesuresFines.analyse_des_veilles(ville))
+			if _jubile:
+				print("JUB|%d|%d|%d|%d|%d|%d" % [graine, mois / 12, m12["eteints"], m12.get("j_non_prises", 0), m12["brules"], m12["postes"]])
+			if grandeurs:
+				print("GRC|%d|%d|palais %d>%d|vises %d au mois %d|habitations %d|quartier : %d terrains, %d occupes, %d palais, %d oboles|travailleurs %d/%d|tresor %d|arret max %d" % [
+					graine, mois / 12, m12["palais_debut"], m12["palais_fin"], palais_vises, mois_des_palais, m12["habitations_fin"],
+					_quartier_du_sud.size(), _compter_le_quartier(ville, 1), _compter_les_palais(ville, true), _cout_du_quartier(ville),
+					m12["travailleurs_utilises"], m12["travailleurs"], ville.tresor, m12["arret_max"]])
 			annee = Mesures.nouvelle_annee(ville)
 		if rapport["tribut"] > 0:
 			sacrifices += 1
@@ -340,6 +369,82 @@ func _poser_un_second_poste(ville: Ville, premier: Vector2i, reserve: int) -> vo
 				if ReglesVille._peut_poser(ville, x, y).ok and not _est_reservee(x, y):
 					_construire_si_possible(ville, VIGILES, x, y, reserve)
 					return
+
+
+## Essai des Grandeurs : un quartier de plus sur la bande sud de la carte. Une rue (rangée 45),
+## deux rangées de terrains (44 et 46), des services sur la rangée 47 (les marchés de la rangée 42
+## suffisent : un marché collé aux habitations les bloquerait au rang de caveau).
+const SERVICES_DU_SUD: Array[String] = ["thermes", "puits", "ecole", "temple", "theatre"]
+
+
+func _ouvrir_le_quartier_du_sud(plan: Array, construit: Array[bool]) -> void:
+	var colonnes := range(13, 48)
+	for x: int in colonnes:
+		plan.append(["route", x, 45])
+	for x: int in colonnes:
+		if SERVICES_DU_SUD[(x - 13) % SERVICES_DU_SUD.size()] in ["puits", "thermes"]:
+			plan.append([SERVICES_DU_SUD[(x - 13) % SERVICES_DU_SUD.size()], x, 47])
+	for y: int in [44, 46]:
+		for x: int in colonnes:
+			plan.append(["parcelle", x, y])
+			_quartier_du_sud[Vector2i(x, y)] = true
+	for x: int in colonnes:
+		if not SERVICES_DU_SUD[(x - 13) % SERVICES_DU_SUD.size()] in ["puits", "thermes"]:
+			plan.append([SERVICES_DU_SUD[(x - 13) % SERVICES_DU_SUD.size()], x, 47])
+	var debut := construit.size()
+	construit.resize(plan.size())
+	for i in range(debut, plan.size()):
+		construit[i] = false
+		_cases_du_plan[Vector2i(plan[i][1], plan[i][2])] = true
+
+
+## Sous le Décret des Grandeurs, une habitation monte en rang en 1 mois : dès que le jeu a compté
+## un mois de patience, l'outil la fait monter (au lieu d'attendre le second mois).
+func _monter_en_un_mois(ville: Ville) -> void:
+	var niveaux := DonneesMaisons.NIVEAUX_MAISON
+	for c in ville.carte.cases:
+		if c.maison != null and c.maison.mois_de_patience >= 1:
+			var rang := ReglesMaisons.rang_de(c.maison.niveau)
+			if rang + 1 < niveaux.size():
+				c.maison.niveau = niveaux[rang + 1]
+				c.maison.mois_de_patience = 0
+
+
+func _compter_les_palais(ville: Ville, seulement_le_quartier: bool) -> int:
+	var palais := 0
+	var plus_haut: String = DonneesMaisons.NIVEAUX_MAISON[DonneesMaisons.NIVEAUX_MAISON.size() - 1]
+	for index in ville.carte.cases.size():
+		var c := ville.carte.cases[index]
+		if c.maison == null or c.maison.niveau != plus_haut:
+			continue
+		if seulement_le_quartier and not _quartier_du_sud.has(Vector2i(index % ville.carte.largeur, index / ville.carte.largeur)):
+			continue
+		palais += 1
+	return palais
+
+
+## Les terrains du quartier qui ont au moins ce rang.
+func _compter_le_quartier(ville: Ville, rang_minimum: int) -> int:
+	var total := 0
+	for p: Vector2i in _quartier_du_sud:
+		var c := ReglesCarte.lire_case(ville.carte, p.x, p.y)
+		if c.maison != null and ReglesMaisons.rang_de(c.maison.niveau) >= rang_minimum:
+			total += 1
+	return total
+
+
+## Ce que le quartier a coûté, tel qu'il est debout : rue, services de la rangée 47, terrains à 50 oboles.
+func _cout_du_quartier(ville: Ville) -> int:
+	var cout := 0
+	for y: int in [44, 45, 46, 47]:
+		for x in range(13, 48):
+			var c := ReglesCarte.lire_case(ville.carte, x, y)
+			if c.batiment == Case.AUCUN_BATIMENT:
+				continue
+			cout += ReglesVille.cout_de(c.batiment)
+			if c.maison != null:
+				cout += SURCOUT_D_UN_TERRAIN
+	return cout
 
 
 ## Rend le nombre de flammes allumées. Rien pendant l'an 1, comme dans le jeu.
