@@ -635,3 +635,15 @@ func test_le_journal_rappelle_la_declaration_au_premier_mois_d_avertissement() -
 	assert_true(Journal.rappel_de_la_declaration(ville).is_empty(), "une seule fois par an")
 	ville.date = DateJeu.new(1, 9)
 	assert_true(Journal.rappel_de_la_declaration(ville).is_empty(), "l'an 1 est exempté")
+
+
+func test_la_fiche_nomme_ce_qui_manque_a_une_habitation_qui_va_redescendre() -> void:
+	var ville := AidesDeTest.ville_d_essai()
+	var c := AidesDeTest.CENTRE_ESSAI
+	ReglesVille.construire(ville, "parcelle", c, c)
+	ReglesCarte.lire_case(ville.carte, c, c).maison.niveau = "maison"
+	# Ni chemin, ni oubli, ni offrandes : tout ce que la tombe-maison exige manque.
+	assert_eq(FicheDInformation.ce_qui_manque_au_niveau_actuel(ville, c, c, "maison"), ["chemin", "oubli", "offrandes"])
+	ReglesVille.construire(ville, "route", c + 1, c)
+	ReglesVille.construire(ville, "puits", c, c + 1)
+	assert_eq(FicheDInformation.ce_qui_manque_au_niveau_actuel(ville, c, c, "maison"), ["offrandes"])

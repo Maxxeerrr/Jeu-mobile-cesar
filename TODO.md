@@ -72,7 +72,7 @@ dans `REGLES.md`.
 
 - Le navigateur cherche une icône d'onglet (`favicon.ico`) qui n'existe pas :
   une erreur 404 sans gravité dans la console. (repéré en S10)
-- La fiche d'une maison qui va redescendre dit seulement « un service du niveau
+- ~~La fiche d'une maison qui va redescendre dit seulement~~ (**corrigé en C9, 2026-11-12** : elle nomme ce qui manque) « un service du niveau
   actuel manque », sans dire lequel. À voir après le checkpoint fun n°1 si les
   joueurs s'y perdent. (repéré en S10)
 - Le bouton « Pause » est écrit en toutes lettres faute de savoir si le symbole
@@ -273,6 +273,7 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
    (−39 dB) et la démolition (−34 dB) sont très discrets. À vérifier à l'oreille : la pose est peut-être fatigante.
 4. **Variantes des bâtiments** : les `_2` sont le même dessin retourné. De vraies variantes coûtent environ
    34 crédits Scenario (dépense à autoriser).
-5. **Joueur automatique sur la grande carte** : il ne bâtit que l'ancien coin 32 × 32 (plafond vers 7 900 âmes).
-   L'étendre dirait si un objectif plus haut que 7 000 est jouable.
+5. **L'argent déborde en fin de partie** (mesuré en C9) : 195 000 oboles à l'an 7, 740 000 à l'an 10. Pistes :
+   un sacrifice qui monte avec les années, un entretien plus lourd pour les grands bâtiments, ou de quoi dépenser
+   (monuments). C'est un chiffre ou une règle : à choisir par Max.
 6. **Audit, suites possibles** : corrompre l'inspecteur (`REGLES.md` 14.4) ; une étape du tutoriel.

@@ -163,9 +163,28 @@ func _decrire_une_habitation(d: Dictionary) -> String:
 			String(DonneesBatiments.BATIMENTS[d["bloquee_par"]]["nom"]).to_lower()])
 
 	if d["va_redescendre"]:
-		lignes.append("Attention : un service du niveau actuel manque, elle va redescendre.")
+		var manques := ce_qui_manque_au_niveau_actuel(_ville, case_choisie.x, case_choisie.y, d["niveau"])
+		if manques.is_empty():
+			lignes.append("Attention : un service du niveau actuel manque, elle va redescendre.")
+		else:
+			lignes.append("Attention : elle va redescendre. Il lui manque : %s." % ", ".join(manques))
 
 	return "\n".join(lignes)
+
+
+## Ce que le niveau actuel de l'habitation exige et qu'elle n'a plus : les noms à afficher
+## (« chemin », « oubli »…). Ne décide rien : relit les exigences de data/ et la couverture.
+static func ce_qui_manque_au_niveau_actuel(ville: Ville, x: int, y: int, niveau: String) -> Array[String]:
+	var manques: Array[String] = []
+	if not ReglesCarte.est_dans_la_carte(ville.carte, x, y):
+		return manques
+	if DonneesMaisons.ROUTE_EXIGEE[niveau] and not ReglesMaisons.touche_une_route(ville, x, y):
+		manques.append("chemin")
+	var couverture := ReglesRayons.services_qui_couvrent(ville, x, y)
+	for service: String in DonneesMaisons.SERVICES_EXIGES[niveau]:
+		if not couverture[service]:
+			manques.append(String(DonneesServices.NOM_DU_SERVICE[service]))
+	return manques
 
 
 func _decrire_un_batiment(c: Case) -> String:

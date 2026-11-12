@@ -513,6 +513,29 @@ partie automatique), traités **un à la fois, par ordre de priorité**.
   remises en forme ; même comportement (tests et partie automatique identiques).
 - **Points à décider par Max :** listés à la fin de `TODO.md` (« Retour », variété des parties, sons, variantes).
 
+### [x] C9 — Le joueur automatique bâtit toute la carte — Opus / élevé
+- **Fait (2026-11-12) :** `outils/simuler_partie_prudente.gd` répète ses quartiers au sud et à l'est, met ses jardins
+  et ses entrepôts sur toute la bande ouest, pose un puits là où un rocher a pris la place prévue, et laisse les
+  gardiens protéger les jardins. Il tient maintenant 10 ans sans disette ni mécontentement (avant : il manquait
+  d'offrandes après l'an 5). Outil seul ; l'ancien joueur automatique donne le même résultat qu'avant.
+- **Mesure (6 parties, environ 1 minute chacune) :** 6 victoires sur 6 ; 5 000 âmes à l'an 5 mois 8 (médiane).
+
+| Palier d'âmes | Le plus rapide | Médiane | Le plus lent |
+|---|---|---|---|
+| 5 000 (objectif) | an 5, mois 6 | an 5, mois 8 | an 5, mois 8 |
+| 10 000 | an 6, mois 2 | an 6, mois 5 | an 6, mois 5 |
+| 15 000 | an 6, mois 8 | an 6, mois 10 | an 7, mois 1 |
+| 20 000 | an 7, mois 1 | an 7, mois 3 | an 7, mois 5 |
+
+- **Ce que ça apprend (à décider par Max) :**
+  1. La carte entière loge environ **22 500 âmes**, atteintes vers l'an 7 et demi. Un objectif jusqu'à 15 000 reste
+     jouable pour ce joueur automatique (un humain est plus lent).
+  2. **L'argent déborde en fin de partie** : trésor médian de 31 000 oboles à l'an 6, 195 000 à l'an 7, 740 000 à
+     l'an 10. Une fois la ville bâtie, plus rien ne coûte : le sacrifice (3 oboles par âme et par an) ne pèse rien
+     face à l'impôt (12 oboles par âme et par an). Les quatre premières années restent serrées (moins de 3 000).
+- **Autres ajouts de la même heure :** rappel dans le journal le premier mois où l'on peut déclarer ; la fiche d'une
+  habitation qui va redescendre **nomme** ce qui lui manque (vieux point de `TODO.md`) ; 590 tests.
+
 ---
 
 ## Après la V1 — interdit d'y toucher avant
