@@ -47,6 +47,7 @@ const VIGILES: String = DonneesBatiments.BATIMENT_VIGILES
 var _declaration: String = DonneesEconomie.DECLARATION_DE_DEPART
 
 const Mesures := preload("res://outils/mesures_des_decrets.gd")
+const MesuresFines := preload("res://outils/mesures_fines_des_decrets.gd")
 ## Le profil du joueur : il n'agit qu'un mois sur `_rythme` (1 : chaque mois ; 2 : joueur lent ;
 ## 3 : joueur très lent). Les autres mois, il regarde sa ville sans rien poser.
 var _rythme: int = 1
@@ -60,6 +61,8 @@ const BATIMENT_GASPILLE: String = "bassin"
 var _jubile: bool = false
 ## Essai du Jeûne Royal : l'outil rend chaque mois la moitié des offrandes mangées.
 var _jeune: bool = false
+## Avec l'essai du Jubilé : le joueur double chaque poste de gardiens qu'il pose.
+var _renfort: bool = false
 
 
 func _initialize() -> void:
@@ -74,6 +77,7 @@ func _initialize() -> void:
 		_rythme = maxi(1, int(arguments[place + 1]))
 	_jubile = arguments.has("--jubile")
 	_jeune = arguments.has("--jeune")
+	_renfort = arguments.has("--renfort")
 	place = arguments.find("--gaspillage")
 	if place >= 0 and place + 1 < arguments.size():
 		_gaspillage = clampi(int(arguments[place + 1]), 0, 90)
@@ -146,6 +150,7 @@ func _initialize() -> void:
 			print("  an %2d : %6d oboles" % [an, tresors[tresors.size() / 2]])
 	if arguments.has("--mesures"):
 		Mesures.afficher(mesures_par_an, Mesures.berges_constructibles(ReglesVille.creer_ville()))
+		MesuresFines.afficher(mesures_par_an)
 	quit()
 
 
@@ -176,6 +181,7 @@ func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 	var tresors: Dictionary = {}
 	var mesures: Dictionary = {}
 	var annee := Mesures.nouvelle_annee(ville)
+	var suivi := MesuresFines.nouveau_suivi()
 	var impots_du_mois_dernier := 0
 
 	for mois in range(1, MOIS_A_JOUER + 1):
@@ -187,10 +193,18 @@ func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 			prochaine_ferme = _jouer_le_tour(ville, plan, construit, prochaine_ferme, mois)
 		var depense := tresor_avant - ville.tresor
 		var sacrifice_complet := ReglesDepenses.tribut_prevu(ville)
+		var a_propager: Array[Vector2i] = []
+		if _jubile:
+			a_propager = _appliquer_la_limite_des_postes(ville, annee)
 		var rapport := ReglesTemps.passer_un_mois(ville, hasard)
 		impots_du_mois_dernier = int(rapport["impots"])
+		_compter_les_flammes(ville, annee, rapport)
 		if _jubile:
-			annee["feux"] = int(annee["feux"]) + _allumer_une_seconde_fois(ville)
+			var seconde_serie := _allumer_une_seconde_fois(ville)
+			annee["feux"] = int(annee["feux"]) + seconde_serie
+			annee["j_seconde_serie"] = int(annee.get("j_seconde_serie", 0)) + seconde_serie
+			annee["j_propagees"] = int(annee.get("j_propagees", 0)) + _propager(ville, a_propager)
+		MesuresFines.noter_les_rangs(suivi, ville)
 		Mesures.noter_le_mois(annee, ville, rapport, depense)
 		if _jeune:
 			# Essai du Jeûne Royal : la moitié de ce qui a été mangé revient dans les entrepôts ;
@@ -202,6 +216,15 @@ func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 		annee["gaspille"] = int(annee.get("gaspille", 0)) + gaspille
 		if mois % 12 == 0:
 			mesures[mois / 12] = Mesures.fin_d_annee(annee, ville)
+			var m12: Dictionary = mesures[mois / 12]
+			m12.merge(MesuresFines.bilan_des_rangs(suivi))
+			m12.merge(MesuresFines.analyse_de_la_veille(ville))
+			m12.merge(MesuresFines.analyse_des_odeurs(ville))
+			var en_cours := 0
+			for c in ville.carte.cases:
+				if c.en_feu:
+					en_cours += 1
+			m12["j_en_cours"] = en_cours
 			annee = Mesures.nouvelle_annee(ville)
 		if rapport["tribut"] > 0:
 			sacrifices += 1
@@ -240,6 +263,83 @@ func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 		ReglesVille.compter_batiments(ville, VIGILES), fin])
 	return {"mois_de_victoire": mois_de_victoire, "pic": pic, "paliers": paliers, "tresors": tresors,
 			"gain_de_l_audit": gain_de_l_audit, "controles": controles, "sacrifices": sacrifices, "mesures": mesures}
+
+
+## Essai du Jubilé, la limite « un poste éteint une flamme par mois ». Avant que le jeu règle les
+## flammes : dans l'ordre de lecture de la carte, chaque flamme prend le premier poste libre à
+## portée. Une flamme à portée d'un poste, mais sans poste libre, n'est pas prise en charge :
+## l'outil rase le bâtiment, comme le jeu le fait pour un bâtiment brûlé. Rend les cases voisines,
+## que `_propager` allumera après le mois (une chance sur quatre, comme dans le jeu).
+func _appliquer_la_limite_des_postes(ville: Ville, annee: Dictionary) -> Array[Vector2i]:
+	var a_propager: Array[Vector2i] = []
+	var rayon: int = DonneesBatiments.BATIMENTS[VIGILES]["rayon"]
+	var carte := ville.carte
+	var postes: Array[Vector2i] = []
+	for index in carte.cases.size():
+		var c := carte.cases[index]
+		if c.batiment == VIGILES and not c.est_a_l_arret():
+			postes.append(Vector2i(index % carte.largeur, index / carte.largeur))
+	var pris := {}
+	for index in carte.cases.size():
+		var c := carte.cases[index]
+		if not c.en_feu:
+			continue
+		var p := Vector2i(index % carte.largeur, index / carte.largeur)
+		var a_portee := false
+		var prise := false
+		for poste in postes:
+			if ReglesRayons.est_dans_le_rayon(poste.x, poste.y, p.x, p.y, rayon):
+				a_portee = true
+				if not pris.has(poste):
+					pris[poste] = true
+					prise = true
+					break
+		if a_portee and not prise:
+			annee["j_non_prises"] = int(annee.get("j_non_prises", 0)) + 1
+			ReglesVille.raser(ville, p.x, p.y)
+			c.en_feu = false
+			for d in ReglesImprevus.QUATRE_COTES:
+				a_propager.append(p + d)
+	return a_propager
+
+
+func _propager(ville: Ville, voisines: Array[Vector2i]) -> int:
+	var allumees := 0
+	for v in voisines:
+		if not ReglesCarte.est_dans_la_carte(ville.carte, v.x, v.y):
+			continue
+		var c := ReglesCarte.lire_case(ville.carte, v.x, v.y)
+		if ReglesImprevus.peut_bruler(c) and not c.en_feu and randf() < DonneesImprevus.CHANCE_DE_PROPAGATION:
+			c.en_feu = true
+			allumees += 1
+	return allumees
+
+
+## Les flammes apparues dans le jeu ce mois-ci, et celles qui touchent un bâtiment brûlé ce
+## mois-ci (elles viennent très probablement d'une propagation).
+func _compter_les_flammes(_ville: Ville, annee: Dictionary, rapport: Dictionary) -> void:
+	var imprevus: Dictionary = rapport["imprevus"]
+	var apparues: Array = imprevus["nouveaux_feux"]
+	annee["j_apparues_jeu"] = int(annee.get("j_apparues_jeu", 0)) + apparues.size()
+	var voisines := 0
+	for feu: Vector2i in apparues:
+		for brule: Dictionary in imprevus["batiments_brules"]:
+			if absi(feu.x - int(brule["x"])) + absi(feu.y - int(brule["y"])) == 1:
+				voisines += 1
+				break
+	annee["j_voisines"] = int(annee.get("j_voisines", 0)) + voisines
+
+
+## Un second poste tout près du premier (le joueur qui se prépare au Jubilé).
+func _poser_un_second_poste(ville: Ville, premier: Vector2i, reserve: int) -> void:
+	for distance in [1, 2]:
+		for dy in range(-distance, distance + 1):
+			for dx in range(-distance, distance + 1):
+				var x := premier.x + dx
+				var y := premier.y + dy
+				if ReglesVille._peut_poser(ville, x, y).ok and not _est_reservee(x, y):
+					_construire_si_possible(ville, VIGILES, x, y, reserve)
+					return
 
 
 ## Rend le nombre de flammes allumées. Rien pendant l'an 1, comme dans le jeu.
@@ -514,6 +614,8 @@ func _proteger(ville: Ville, reserve: int, seulement_les_feux: bool) -> void:
 					meilleure = Vector2i(x, y)
 		if meilleure.x < 0 or not _construire_si_possible(ville, VIGILES, meilleure.x, meilleure.y, reserve):
 			return
+		if _renfort:
+			_poser_un_second_poste(ville, meilleure, reserve)
 		ReglesMainDOeuvre.repartir(ville)
 
 
