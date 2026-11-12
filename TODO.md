@@ -268,6 +268,9 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
       chantier ; il faudra réapprendre le plan de ville au joueur automatique.
 3. **Sons.** La musique est une boucle de 32 secondes et tous les sons sont synthétisés ; Claude ne peut pas les
    écouter. Il faut une séance avec Max à l'écoute (ou des fichiers audio choisis par Max).
+   Mesure faite le 2026-11-12 (niveau moyen de chaque fichier) : le son de pose (`pose.wav`, 1,2 s, −16 dB) est
+   aussi fort que l'alerte (−14,5 dB) et la défaite (−15 dB), alors qu'on l'entend à chaque bâtiment posé ; le clic
+   (−39 dB) et la démolition (−34 dB) sont très discrets. À vérifier à l'oreille : la pose est peut-être fatigante.
 4. **Variantes des bâtiments** : les `_2` sont le même dessin retourné. De vraies variantes coûtent environ
    34 crédits Scenario (dépense à autoriser).
 5. **Joueur automatique sur la grande carte** : il ne bâtit que l'ancien coin 32 × 32 (plafond vers 7 900 âmes).

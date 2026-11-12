@@ -1224,7 +1224,7 @@ func _montrer_les_chiffres_du_mois() -> void:
 		dessin.chiffres.ajouter("+ rang", Affichage.ETAT_BON, Affichage.centre_sol(p.x, p.y) + Vector2(0, -Affichage.TAILLE_CASE * 1.1), k * 0.15)
 	if not _dernier_rapport.is_empty() and _dernier_rapport["tribut"] > 0:
 		var centre := MiniCarte.centre_de_la_ville(ville, Vector2(dessin.largeur(), dessin.hauteur()))
-		dessin.chiffres.ajouter("Sacrifice −%d" % _dernier_rapport["tribut"], Affichage.ETAT_DANGER.lightened(0.2), centre + Vector2(0, -24))
+		dessin.chiffres.ajouter("Sacrifice −%d" % (int(_dernier_rapport["tribut"]) + int(_dernier_rapport.get("amende", 0))), Affichage.ETAT_DANGER.lightened(0.2), centre + Vector2(0, -24))
 	barre_haut.signaler_les_oboles(int(_variations.get("oboles", 0)))
 
 
