@@ -502,3 +502,44 @@ pas non plus : le trésor reste serré les quatre premières années.
 4. « Continuer à jouer » après la victoire : **oui**.
 5. La victoire passe en premier en cas d'égalité : **oui**.
 
+## 14. L'audit du Roi Sans-Tête — PROPOSITION, pas encore validée par Max
+
+> Écrit par Claude le 2026-11-12 à partir de `IDEES_MECANIQUES.md`. **Rien n'est codé.**
+> Tous les chiffres sont des propositions : Max corrige ou valide chaque ligne.
+
+Le but : une décision qui revient chaque année. Le Roi ne voit rien : c'est l'intendant
+qui déclare combien d'âmes il administre. Il peut mentir, à ses risques.
+
+### 14.1 La déclaration
+- Chaque année où le sacrifice est dû (à partir de l'an 2), le joueur choisit sa
+  déclaration pendant les **3 mois d'avertissement** (mois 10 à 12). Le temps ne s'arrête pas.
+- Sans choix de sa part, la déclaration est **Honnête**. Le choix repart à Honnête chaque année.
+
+| Déclaration | Âmes déclarées | Sacrifice payé | Chance de contrôle |
+|---|---|---|---|
+| Honnête | 100 % | 3 oboles par âme (inchangé) | 0 % |
+| Arrangée | 75 % | les trois quarts | 25 % |
+| Truquée | 50 % | la moitié | 50 % |
+
+### 14.2 Le contrôle
+- Le tirage se fait au mois 12, au moment du prélèvement, par le hasard du jeu (11.6).
+- Si le contrôle tombe : le joueur paie le **sacrifice complet**, plus une **amende égale à
+  deux fois la somme cachée**, et le mécontentement monte de **10** (les âmes ont honte).
+- L'amende peut faire passer le trésor sous zéro, comme le sacrifice (10.3).
+- Calcul : « Arrangée » rapporte en moyenne un huitième du sacrifice ; « Truquée » ne
+  rapporte rien en moyenne, c'est un pari.
+
+### 14.3 À l'écran
+- Dans le panneau des objectifs, sous « Sacrifice » : les trois choix, avec la somme à payer
+  et la chance de contrôle de chacun.
+- Le journal annonce le résultat : pas de contrôle, ou contrôle avec l'amende payée.
+- Mots proposés (à valider, `THEME_MORTS.md`) : « déclaration », « contrôle », « amende »,
+  « Honnête / Arrangée / Truquée ».
+
+### 14.4 Laissé de côté pour l'instant
+- Corrompre l'inspecteur (une décision de plus : à ajouter seulement si l'audit plaît).
+
+### Questions pour Max
+1. Les trois niveaux (100 / 75 / 50 %) et leurs chances de contrôle (0 / 25 / 50 %) : d'accord ?
+2. L'amende à deux fois la somme cachée, plus 10 de mécontentement : d'accord ?
+3. Les mots affichés : d'accord, ou d'autres ?
