@@ -14,7 +14,7 @@ static func barre_du_haut(ville: Ville, rapport: Dictionary, variations: Diction
 	var entretien := ReglesDepenses.entretien_du_mois(ville)
 	var mois := ReglesDepenses.mois_avant_le_tribut(ville.date)
 	var tribut_proche := ReglesDepenses.tribut_en_approche(ville.date)
-	var montant := ReglesDepenses.tribut_prevu(ville)
+	var montant := ReglesDepenses.tribut_declare(ville, ville.declaration)
 
 	var details_oboles: Array[String] = ["Trésor : %d oboles" % ville.tresor]
 	if not rapport.is_empty():
@@ -58,7 +58,11 @@ static func objectifs(ville: Ville) -> Dictionary:
 	return {
 		"ames": ReglesMaisons.population(ville), "objectif": DonneesScenario.OBJECTIF_DE_POPULATION, "an_limite": DonneesScenario.AN_LIMITE,
 		"partie_libre": ville.partie_libre, "objectif_en_alerte": ReglesScenario.objectif_en_alerte(ville),
-		"sacrifice_mois": mois, "sacrifice_montant": ReglesDepenses.tribut_prevu(ville),
+		"sacrifice_mois": mois, "sacrifice_montant": ReglesDepenses.tribut_declare(ville, ville.declaration),
+		"declaration_possible": ReglesDepenses.peut_declarer(ville),
+		"declaration_nom": eco.DECLARATION[ville.declaration]["nom"],
+		"declaration_controle": roundi(ReglesDepenses.chance_de_controle(ville.declaration) * 100.0),
+		"declaration_amende": ReglesDepenses.amende_du_controle(ville, ville.declaration),
 		"travailleurs_utilises": travail["utilises"], "travailleurs_disponibles": travail["disponibles"],
 		"a_l_arret": travail["batiments_a_l_arret"], "entretien": ReglesDepenses.entretien_du_mois(ville),
 		"menaces": [

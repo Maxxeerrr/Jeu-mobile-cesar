@@ -472,8 +472,16 @@ partie automatique), traités **un à la fois, par ordre de priorité**.
 - **Vu en passant :** les messages perdus en ×2 (TODO) étaient déjà réglés par le journal de la nuit 3.
 - **Pas vérifié à la main :** le message à l'écran (à voir en abîmant exprès le fichier).
 
-### [ ] C4 — L'audit du Roi Sans-Tête — Opus / élevé
-- **Avant de coder :** Max valide ou corrige la proposition de `REGLES.md` section 14.
+### [x] C4 — L'audit du Roi Sans-Tête — Opus / élevé
+- **Décision de Max (2026-11-12) :** proposition de `REGLES.md` section 14 validée telle quelle.
+- **Fait :** chaque année, pendant l'avertissement du sacrifice, un bouton du panneau des objectifs change la
+  déclaration (Honnête / Arrangée / Truquée) ; contrôle tiré au mois 12, amende, mécontentement ; le journal
+  annonce le résultat ; l'Aide l'explique ; la déclaration est sauvegardée (les parties déjà enregistrées se relisent).
+  `data/donnees_economie.gd`, `sim/regles_depenses.gd`, `sim/regles_temps.gd`, `game/panneau_objectifs.gd`.
+- **Tests :** `tests/test_audit.gd` (13) et 2 tests d'interface ; 583 en tout. L'ancien joueur automatique donne le même résultat.
+- **Pas fait :** le joueur automatique prudent déclare toujours honnêtement (il ne mesure pas encore si tricher paie) ;
+  corrompre l'inspecteur (14.4) ; le tutoriel n'en parle pas.
+- **À juger par Max en jouant :** le bouton est-il assez visible ? La décision est-elle amusante ?
 
 ---
 

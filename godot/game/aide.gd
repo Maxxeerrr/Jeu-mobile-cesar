@@ -227,9 +227,15 @@ Le panneau des objectifs (à droite) montre votre avancée ; sa pastille passe a
 		"""LE SACRIFICE ET LA DETTE
 À partir de l'an %d, le Roi Sans-Tête prend chaque mois %d un sacrifice de %d oboles par âme. En haut à droite, sous la date, le compte à rebours passe en ambre %d mois avant.
 Chaque bâtiment coûte aussi un entretien tous les mois. Le trésor peut passer sous zéro, mais après %d mois d'affilée en dette, la partie est perdue.
-Pour tenir : mettez de côté avant le mois %d, et n'empilez pas les bâtiments chers sans âmes pour payer.""" % [
+Pour tenir : mettez de côté avant le mois %d, et n'empilez pas les bâtiments chers sans âmes pour payer.
+La déclaration : le Roi ne voit rien, c'est vous qui déclarez vos âmes. Pendant le compte à rebours en ambre, cliquez votre déclaration dans le panneau des objectifs. « %s » : vous payez tout, aucun contrôle. « %s » : vous payez pour %d %% des âmes, %d %% de chance de contrôle. « %s » : %d %% des âmes, %d %% de chance de contrôle.
+En cas de contrôle : vous payez le sacrifice complet, plus une amende de %d fois la somme cachée, et le mécontentement monte de %d.""" % [
 			eco.PREMIER_AN_DU_TRIBUT, eco.MOIS_DU_TRIBUT, eco.TRIBUT_PAR_HABITANT, eco.MOIS_D_AVERTISSEMENT_DU_TRIBUT,
-			eco.MOIS_DE_DETTE_AVANT_DEFAITE, eco.MOIS_DU_TRIBUT],
+			eco.MOIS_DE_DETTE_AVANT_DEFAITE, eco.MOIS_DU_TRIBUT,
+			eco.DECLARATION["honnete"]["nom"],
+			eco.DECLARATION["arrangee"]["nom"], eco.DECLARATION["arrangee"]["part"], roundi(eco.DECLARATION["arrangee"]["controle"] * 100.0),
+			eco.DECLARATION["truquee"]["nom"], eco.DECLARATION["truquee"]["part"], roundi(eco.DECLARATION["truquee"]["controle"] * 100.0),
+			eco.AMENDE_PAR_OBOLE_CACHEE, eco.MECONTENTEMENT_DU_CONTROLE],
 
 		"L'ÉCRAN
 En haut à gauche : vos oboles, vos âmes et vos offrandes, avec ce qu'elles ont gagné ou perdu le mois dernier ; passez la souris dessus pour les détails. Le bouton de la balance change l'impôt.

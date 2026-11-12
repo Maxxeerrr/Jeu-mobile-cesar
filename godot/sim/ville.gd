@@ -13,6 +13,8 @@ var ble: int = 0
 var date: DateJeu = DateJeu.new()
 ## Le taux d'impôt choisi par le joueur.
 var taux_d_impot: String = DonneesEconomie.TAUX_DE_DEPART
+## La déclaration d'âmes pour le prochain sacrifice (REGLES.md, section 14).
+var declaration: String = DonneesEconomie.DECLARATION_DE_DEPART
 ## La jauge de mécontentement de toute la ville, de 0 à 100.
 var mecontentement: int = DonneesEconomie.MECONTENTEMENT_DE_DEPART
 ## Mois de famine d'affilée.

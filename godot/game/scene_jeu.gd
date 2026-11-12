@@ -144,6 +144,7 @@ func _ready() -> void:
 		mini_carte.marquer_la_vue(dessin.vue_des_besoins))
 	objectifs = PanneauObjectifs.new()
 	objectifs.fermeture_demandee.connect(basculer_les_objectifs)
+	objectifs.declaration_suivante_demandee.connect(passer_a_la_declaration_suivante)
 	interface.add_child(objectifs)
 	journal = Journal.new()
 	journal.fermeture_demandee.connect(basculer_le_journal)
@@ -1165,6 +1166,15 @@ func rafraichir_l_interface() -> void:
 	mini_carte.rafraichir()
 	barre.marquer_les_prix(ville.tresor)
 	_ranger_le_cote_droit()
+
+
+## L'audit : le joueur passe à la déclaration suivante (honnête → arrangée → truquée → honnête).
+func passer_a_la_declaration_suivante() -> void:
+	var toutes := DonneesEconomie.DECLARATIONS
+	var suivante: String = toutes[(toutes.find(ville.declaration) + 1) % toutes.size()]
+	if ReglesDepenses.changer_la_declaration(ville, suivante):
+		sauvegarder()
+		_ecrire_les_finances()
 
 
 ## La barre du haut et le panneau des objectifs (voir TableauDeBord).

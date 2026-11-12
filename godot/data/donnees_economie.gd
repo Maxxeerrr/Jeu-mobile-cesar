@@ -49,6 +49,21 @@ const MOIS_D_AVERTISSEMENT_DU_TRIBUT: int = 3
 ## Mécontentement ajouté, une fois, si le trésor ne suffit pas à payer.
 const MECONTENTEMENT_TRIBUT_IMPAYE: int = 20
 
+## L'audit du Roi Sans-Tête (section 14) : chaque année, le joueur déclare ses
+## âmes. `part` : le pourcentage d'âmes déclarées ; `controle` : la chance
+## d'être contrôlé (entre 0 et 1).
+const DECLARATIONS: Array[String] = ["honnete", "arrangee", "truquee"]
+const DECLARATION_DE_DEPART: String = "honnete"
+const DECLARATION: Dictionary = {
+	"honnete": {"nom": "Honnête", "part": 100, "controle": 0.0},
+	"arrangee": {"nom": "Arrangée", "part": 75, "controle": 0.25},
+	"truquee": {"nom": "Truquée", "part": 50, "controle": 0.5},
+}
+## En cas de contrôle : l'amende vaut ce nombre de fois la somme cachée.
+const AMENDE_PAR_OBOLE_CACHEE: int = 2
+## Mécontentement ajouté, une fois, quand un contrôle tombe.
+const MECONTENTEMENT_DU_CONTROLE: int = 10
+
 ## Défaite après ce nombre de mois d'affilée avec un trésor négatif (10.2).
 const MOIS_DE_DETTE_AVANT_DEFAITE: int = 6
 

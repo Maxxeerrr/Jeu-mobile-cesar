@@ -90,6 +90,9 @@ veillées pour qu'elles montent en rang, et tu offres son sacrifice au souverain
 | `arene` | Arène | **Fosse des spectres** |
 | `vigiles` | Poste de vigiles | **Poste des gardiens** |
 
+### 4.6 L'audit (validé par Max le 2026-11-12)
+**déclaration**, **contrôle**, **amende** ; déclarations **Honnête**, **Arrangée**, **Truquée**.
+
 ### 4.5 Imprévus
 | Avant | Après |
 |---|---|

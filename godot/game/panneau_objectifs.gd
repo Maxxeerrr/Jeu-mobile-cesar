@@ -8,6 +8,8 @@ extends Panel
 ## Il ne calcule rien : la scène lui donne les chiffres (lus dans la simulation).
 
 signal fermeture_demandee
+## Le joueur clique sur sa déclaration d'âmes : il veut passer à la suivante.
+signal declaration_suivante_demandee
 
 ## 102 points : 12 % de la largeur de l'écran (plafond de DESIGN_REFONTE.md §6).
 const LARGEUR: float = 102.0
@@ -87,6 +89,22 @@ func mettre_a_jour(d: Dictionary) -> void:
 	_ligne("Sacrifice", Affichage.ETAT_ATTENTION if mois <= 2 else Affichage.ETAT_BON)
 	_note("ce mois-ci" if mois == 0 else "dans %d mois" % mois)
 	_note("%d oboles" % d["sacrifice_montant"])
+	# L'audit : pendant les mois d'avertissement, un clic change la déclaration.
+	if d.get("declaration_possible", false):
+		var bouton := Bouton.new(String(d["declaration_nom"]), func() -> void: declaration_suivante_demandee.emit()).serre()
+		bouton.name = "Declaration"
+		bouton.add_theme_font_size_override("font_size", Affichage.TEXTE_HUD_MIN)
+		bouton.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - 12.0, 13.0)
+		bouton.tooltip_text = "Votre déclaration d'âmes au Roi Sans-Tête. Clic : changer."
+		var marge_du_bouton := MarginContainer.new()
+		marge_du_bouton.add_theme_constant_override("margin_left", 10)
+		marge_du_bouton.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		marge_du_bouton.add_child(bouton)
+		_boite.add_child(marge_du_bouton)
+		var controle: int = d["declaration_controle"]
+		_note("aucun contrôle" if controle == 0 else "contrôle : %d %%" % controle)
+		if controle > 0:
+			_note("amende : %d" % d["declaration_amende"])
 
 	var arret: int = d["a_l_arret"]
 	_ligne("Travailleurs", Affichage.ETAT_DANGER if arret > 0 else Affichage.ETAT_BON)

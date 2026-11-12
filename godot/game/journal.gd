@@ -219,6 +219,10 @@ static func messages_du_mois(rapport: Dictionary, ville: Ville) -> Array[Diction
 	if rapport["famine"]:
 		var abandons: int = rapport["habitations_abandonnees"]
 		liste.append({"texte": "Disette d'offrandes (%d mois)%s." % [ville.mois_de_famine, " : %s" % accorde(abandons, "habitation abandonnée", "habitations abandonnées") if abandons > 0 else ""], "gravite": GRAVITE_DANGER})
+	if rapport.get("controle", false):
+		liste.append({"texte": "Contrôle du Roi Sans-Tête : déclaration fausse, amende de %d oboles." % rapport["amende"], "gravite": GRAVITE_DANGER})
+	elif rapport["tribut"] > 0 and rapport.get("declaration", DonneesEconomie.DECLARATION_DE_DEPART) != DonneesEconomie.DECLARATION_DE_DEPART:
+		liste.append({"texte": "Pas de contrôle : la déclaration est passée.", "gravite": GRAVITE_BON})
 	if rapport["tribut"] > 0:
 		if rapport["tribut_impaye"]:
 			liste.append({"texte": "Sacrifice au Roi Sans-Tête impayé : %d oboles manquent !" % rapport["tribut"], "gravite": GRAVITE_DANGER})

@@ -34,6 +34,38 @@ static func tribut_prevu(ville: Ville) -> int:
 	return ReglesMaisons.population(ville) * DonneesEconomie.TRIBUT_PAR_HABITANT
 
 
+## Le joueur peut-il choisir sa déclaration maintenant ? Seulement pendant les
+## mois d'avertissement d'une année où le tribut est dû (section 14.1).
+static func peut_declarer(ville: Ville) -> bool:
+	return ville.date.an >= DonneesEconomie.PREMIER_AN_DU_TRIBUT and tribut_en_approche(ville.date)
+
+
+## Le joueur choisit sa déclaration. Renvoie false si ce n'est pas le moment
+## ou si la déclaration n'existe pas.
+static func changer_la_declaration(ville: Ville, declaration: String) -> bool:
+	if not peut_declarer(ville) or not DonneesEconomie.DECLARATIONS.has(declaration):
+		return false
+	ville.declaration = declaration
+	return true
+
+
+## Le tribut payé avec cette déclaration, s'il n'y a pas de contrôle : on ne
+## paie que pour les âmes déclarées (arrondies vers le bas).
+static func tribut_declare(ville: Ville, declaration: String) -> int:
+	var part: int = DonneesEconomie.DECLARATION[declaration]["part"]
+	return (ReglesMaisons.population(ville) * part / 100) * DonneesEconomie.TRIBUT_PAR_HABITANT
+
+
+## La chance d'être contrôlé avec cette déclaration (entre 0 et 1).
+static func chance_de_controle(declaration: String) -> float:
+	return DonneesEconomie.DECLARATION[declaration]["controle"]
+
+
+## L'amende d'un contrôle : un multiple de la somme cachée.
+static func amende_du_controle(ville: Ville, declaration: String) -> int:
+	return (tribut_prevu(ville) - tribut_declare(ville, declaration)) * DonneesEconomie.AMENDE_PAR_OBOLE_CACHEE
+
+
 ## Le nombre de mois à passer avant que le tribut soit prélevé.
 ## 0 : il tombe à la fin du mois en cours.
 static func mois_avant_le_tribut(date: DateJeu) -> int:

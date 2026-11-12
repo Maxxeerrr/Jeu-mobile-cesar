@@ -77,6 +77,7 @@ static func vers_dictionnaire(ville: Ville) -> Dictionary:
 		"an": ville.date.an,
 		"mois": ville.date.mois,
 		"taux_d_impot": ville.taux_d_impot,
+		"declaration": ville.declaration,
 		"mecontentement": ville.mecontentement,
 		"mois_de_famine": ville.mois_de_famine,
 		"mois_de_dette": ville.mois_de_dette,
@@ -112,6 +113,9 @@ static func depuis_dictionnaire(donnees: Dictionary) -> Ville:
 	ville.ble = int(donnees["ble"])
 	ville.date = DateJeu.new(int(donnees["an"]), int(donnees["mois"]))
 	ville.taux_d_impot = donnees["taux_d_impot"]
+	# Absente des parties enregistrées avant l'audit : déclaration honnête.
+	var declaration: Variant = donnees.get("declaration", DonneesEconomie.DECLARATION_DE_DEPART)
+	ville.declaration = declaration if declaration is String and DonneesEconomie.DECLARATIONS.has(declaration) else DonneesEconomie.DECLARATION_DE_DEPART
 	ville.mecontentement = int(donnees["mecontentement"])
 	ville.mois_de_famine = int(donnees["mois_de_famine"])
 	ville.mois_de_dette = int(donnees["mois_de_dette"])

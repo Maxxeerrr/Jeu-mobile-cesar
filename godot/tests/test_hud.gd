@@ -529,3 +529,33 @@ func test_chaque_batiment_debout_a_une_couleur_de_lampe() -> void:
 		c.batiment = id
 		var categorie := DecorDeLaVille.categorie_de_la_case(c)
 		assert_true(Affichage.COULEUR_DE_CATEGORIE.has(categorie), "%s → %s" % [id, categorie])
+
+
+func test_le_panneau_des_objectifs_propose_la_declaration_pendant_l_avertissement() -> void:
+	var ville := AidesDeTest.ville_d_essai()
+	var panneau: PanneauObjectifs = autofree(PanneauObjectifs.new())
+	ville.date = DateJeu.new(2, 8)
+	panneau.mettre_a_jour(TableauDeBord.objectifs(ville))
+	assert_null(panneau.find_child("Declaration", true, false), "pas de bouton avant l'avertissement")
+
+	ville.date = DateJeu.new(2, 10)
+	ReglesDepenses.changer_la_declaration(ville, "arrangee")
+	var d := TableauDeBord.objectifs(ville)
+	panneau.mettre_a_jour(d)
+	var bouton := panneau.find_child("Declaration", true, false) as Bouton
+	assert_not_null(bouton, "le bouton de déclaration")
+	assert_eq(bouton.text, "Arrangée")
+	assert_eq(d["declaration_controle"], 25)
+	watch_signals(panneau)
+	bouton.pressed.emit()
+	assert_signal_emitted(panneau, "declaration_suivante_demandee")
+
+
+func test_le_journal_annonce_le_controle_et_l_amende() -> void:
+	var rapport := _rapport_vide()
+	rapport["tribut"] = 75
+	rapport["controle"] = true
+	rapport["amende"] = 42
+	rapport["declaration"] = "arrangee"
+	var textes: Array = Journal.messages_du_mois(rapport, AidesDeTest.ville_d_essai()).map(func(m: Dictionary) -> String: return m["texte"])
+	assert_true(textes.any(func(t: String) -> bool: return t.contains("amende de 42 oboles")), str(textes))

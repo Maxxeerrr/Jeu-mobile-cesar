@@ -85,6 +85,7 @@ static func variation_du_mecontentement(ville: Ville, causes: Dictionary) -> int
 			habitations_sans_eau(ville) * DonneesEconomie.MECONTENTEMENT_PAR_HABITATION_SANS_EAU,
 		),
 		DonneesEconomie.MECONTENTEMENT_TRIBUT_IMPAYE if causes["tribut_impaye"] else 0,
+		DonneesEconomie.MECONTENTEMENT_DU_CONTROLE if causes.get("controle", false) else 0,
 	]
 	var total_des_hausses := 0
 	for hausse in hausses:

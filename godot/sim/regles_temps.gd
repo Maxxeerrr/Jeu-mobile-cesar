@@ -87,12 +87,26 @@ static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
 
 	# Le tribut compte les habitants au moment de l'échéance, donc après les
 	# abandons de la famine.
-	var tribut := ReglesDepenses.tribut_prevu(ville) if ReglesDepenses.est_le_mois_du_tribut(ville.date) else 0
-	var tribut_impaye := tribut > 0 and ville.tresor < tribut
+	# L'audit (section 14) : on paie pour les âmes déclarées ; si le contrôle
+	# tombe, on paie tout, plus l'amende. Une déclaration honnête ne tire
+	# aucun hasard.
+	var tribut := 0
+	var amende := 0
+	var controle := false
+	var declaration := ville.declaration
+	if ReglesDepenses.est_le_mois_du_tribut(ville.date):
+		tribut = ReglesDepenses.tribut_declare(ville, declaration)
+		controle = Hasard.arrive(hasard, ReglesDepenses.chance_de_controle(declaration))
+		if controle:
+			amende = ReglesDepenses.amende_du_controle(ville, declaration)
+			tribut = ReglesDepenses.tribut_prevu(ville)
+		# La déclaration repart à « honnête » pour l'année suivante.
+		ville.declaration = DonneesEconomie.DECLARATION_DE_DEPART
+	var tribut_impaye := tribut + amende > 0 and ville.tresor < tribut + amende
 
-	ville.tresor -= tribut
+	ville.tresor -= tribut + amende
 
-	ReglesMecontentement.mettre_a_jour_le_mecontentement(ville, {"famine": famine, "tribut_impaye": tribut_impaye})
+	ReglesMecontentement.mettre_a_jour_le_mecontentement(ville, {"famine": famine, "tribut_impaye": tribut_impaye, "controle": controle})
 
 	var emeute := ReglesMecontentement.declencher_l_emeute(ville)
 
@@ -118,6 +132,9 @@ static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
 		"entretien": entretien,
 		"tribut": tribut,
 		"tribut_impaye": tribut_impaye,
+		"amende": amende,
+		"controle": controle,
+		"declaration": declaration,
 		"famine": famine,
 		"habitations_abandonnees": habitations_abandonnees,
 		"mecontentement": ville.mecontentement,
