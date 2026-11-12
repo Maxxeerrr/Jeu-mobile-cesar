@@ -189,6 +189,15 @@ static func accorde(nombre: int, singulier: String, pluriel: String) -> String:
 	return "%d %s" % [nombre, singulier if nombre <= 1 else pluriel]
 
 
+## Le premier mois où l'on peut choisir sa déclaration (REGLES.md, section 14) : un rappel.
+## Rend {} les autres mois.
+static func rappel_de_la_declaration(ville: Ville) -> Dictionary:
+	if not ReglesDepenses.peut_declarer(ville) \
+			or ReglesDepenses.mois_avant_le_tribut(ville.date) != DonneesEconomie.MOIS_D_AVERTISSEMENT_DU_TRIBUT:
+		return {}
+	return {"texte": "Le sacrifice approche : choisissez votre déclaration dans le panneau des objectifs.", "gravite": GRAVITE_INFO}
+
+
 ## Le bilan d'une année qui se termine : les âmes gagnées ou perdues, et le trésor.
 static func bilan_de_l_an(an: int, ames: int, ames_au_debut: int, tresor: int) -> Dictionary:
 	var ecart := ames - ames_au_debut

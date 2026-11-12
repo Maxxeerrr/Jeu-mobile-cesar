@@ -1198,6 +1198,9 @@ func _ecrire_le_journal_du_mois() -> void:
 	var date := "An %d, mois %d" % [ville.date.an, ville.date.mois]
 	for m in Journal.messages_du_mois(_dernier_rapport, ville):
 		journal.ajouter(m["texte"], m["gravite"], date)
+	var rappel := Journal.rappel_de_la_declaration(ville)
+	if not rappel.is_empty():
+		journal.ajouter(rappel["texte"], rappel["gravite"], date)
 	# Le mois 12 vient de passer : le bilan de l'année, à la date de son dernier mois.
 	var ames := ReglesMaisons.population(ville)
 	if ville.date.mois == 1 and ville.date.an > 1:

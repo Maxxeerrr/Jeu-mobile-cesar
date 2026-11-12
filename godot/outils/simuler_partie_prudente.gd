@@ -39,7 +39,7 @@ const MECONTENTEMENT_QUI_INQUIETE: int = 30
 const MECONTENTEMENT_CALME: int = 5
 
 ## Les paliers d'âmes dont on note la date (pour choisir un objectif).
-const PALIERS: Array[int] = [1500, 2500, 4000, 5000, 6000, 7000]
+const PALIERS: Array[int] = [1500, 2500, 4000, 5000, 7000, 10000, 15000, 20000]
 
 const VIGILES: String = DonneesBatiments.BATIMENT_VIGILES
 
@@ -127,7 +127,8 @@ func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 	seed(graine)
 	var ville := ReglesVille.creer_ville()
 	var hasard := Hasard.du_jeu()
-	var plan: Array = PlanDuJoueur.plan()
+	var plan: Array = _plan_etendu()
+	_terres_a_jardins = _terres_de_l_ouest(ville, plan)
 	# Pour chaque ligne du plan : a-t-elle déjà été construite une fois ?
 	var construit: Array[bool] = []
 	construit.resize(plan.size())
@@ -136,6 +137,7 @@ func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 	var mois_de_victoire := 0
 	var pic := 0
 	var fin := "an 10 terminé"
+	var mois_en_detail := OS.get_cmdline_user_args().has("--mois")
 	var paliers: Dictionary = {}
 	var gain_de_l_audit := 0
 	var controles := 0
@@ -163,10 +165,11 @@ func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 			tresors[mois / 12] = ville.tresor
 		if mois_de_victoire == 0 and population >= DonneesScenario.OBJECTIF_DE_POPULATION:
 			mois_de_victoire = mois
-		if detail and mois % 12 == 0:
-			print("    an %2d : %5d âmes, trésor %6d, mécontentement %3d, à l'arrêt %2d, offrandes %4d" % [
-				mois / 12, population, ville.tresor, ville.mecontentement,
-				rapport["travail"]["batiments_a_l_arret"], ville.ble])
+		if detail and (mois % 12 == 0 or (mois_en_detail and mois > 60 and mois <= 84)):
+			print("    an %2d m%2d : %5d âmes, trésor %6d, mécont. %3d, arrêt %2d, offrandes %4d, sans oubli %3d, disette %d, impôt %s%s, sacrifice %d" % [
+				(mois - 1) / 12 + 1, (mois - 1) % 12 + 1, population, ville.tresor, ville.mecontentement,
+				rapport["travail"]["batiments_a_l_arret"], ville.ble, ReglesMecontentement.habitations_sans_eau(ville),
+				ville.mois_de_famine, ville.taux_d_impot, " REFUSÉ" if rapport["impot_refuse"] else "", rapport["tribut"]])
 		# La victoire ne termine pas la mesure : on veut voir si la ville tient 10 ans.
 		if rapport["defaite"] and mois_de_victoire == 0:
 			fin = "défaite (%s) %s" % [ville.raison_de_la_fin, _date(mois)]
@@ -195,6 +198,8 @@ func _jouer_le_tour(ville: Ville, plan: Array, construit: Array[bool], prochaine
 	_proteger(ville, reserve, true)
 	# 2. Remettre debout ce qui a été détruit.
 	_reconstruire(ville, plan, construit, reserve)
+	# 2 bis. L'oubli : un puits là où une habitation n'en a pas (un rocher a pris la place prévue).
+	_donner_l_oubli(ville, reserve)
 	# 3. Les offrandes : un jardin de plus dès que la récolte ne suit plus.
 	prochaine_ferme = _nourrir(ville, prochaine_ferme, reserve)
 	# 4. Des gardiens partout, avant que les flammes errantes commencent.
@@ -247,18 +252,90 @@ func _reconstruire(ville: Ville, plan: Array, construit: Array[bool], reserve: i
 
 
 func _nourrir(ville: Ville, prochaine_ferme: int, reserve: int) -> int:
-	var fermes: Array = PlanDuJoueur.FERMES
-	while prochaine_ferme < fermes.size() \
+	var terres := _terres_a_jardins
+	# Un entrepôt de plus quand la récolte d'un mois dépasse la moitié de la place totale.
+	if ReglesTemps.production_du_mois(ville) * 2 > ReglesVille.capacite_de_stockage(ville):
+		prochaine_ferme = _poser_sur_la_prochaine_terre(ville, "grenier", prochaine_ferme, reserve)
+	while prochaine_ferme < terres.size() \
 			and ReglesTemps.production_du_mois(ville) < ReglesTemps.consommation_du_mois(ville) * MARGE_D_OFFRANDES + 10:
-		var f: Array = fermes[prochaine_ferme]
-		if ReglesCarte.lire_case(ville.carte, f[0], f[1]).batiment != Case.AUCUN_BATIMENT:
-			prochaine_ferme += 1
-			continue
-		if not _construire_si_possible(ville, "ferme", f[0], f[1], reserve):
+		var avant := prochaine_ferme
+		prochaine_ferme = _poser_sur_la_prochaine_terre(ville, "ferme", prochaine_ferme, reserve)
+		if prochaine_ferme == avant:
 			break
-		prochaine_ferme += 1
 		ReglesMainDOeuvre.repartir(ville)
 	return prochaine_ferme
+
+
+## Pose le bâtiment sur la prochaine terre libre de la liste. Rend l'index suivant, ou le même
+## index s'il n'a pas pu construire (argent ou travailleurs).
+func _poser_sur_la_prochaine_terre(ville: Ville, batiment: String, index: int, reserve: int) -> int:
+	var terres := _terres_a_jardins
+	while index < terres.size():
+		var t: Array = terres[index]
+		if ReglesCarte.lire_case(ville.carte, t[0], t[1]).batiment != Case.AUCUN_BATIMENT:
+			index += 1
+			continue
+		if not _construire_si_possible(ville, batiment, t[0], t[1], reserve):
+			return index
+		return index + 1
+	return index
+
+
+## Les terres où le joueur met ses jardins et ses entrepôts : d'abord celles du plan d'origine,
+## puis toute la bande ouest de la carte (loin des maisons : jardins et entrepôts les gênent).
+var _terres_a_jardins: Array = []
+
+const BANDE_OUEST: int = 9
+
+
+func _terres_de_l_ouest(ville: Ville, plan: Array) -> Array:
+	var prises := {}
+	for p in plan:
+		prises[Vector2i(p[1], p[2])] = true
+	var terres: Array = PlanDuJoueur.FERMES.duplicate()
+	for f in terres:
+		prises[Vector2i(f[0], f[1])] = true
+	for y in ville.carte.hauteur:
+		for x in range(0, BANDE_OUEST + 1):
+			if not prises.has(Vector2i(x, y)) and ReglesVille._peut_poser(ville, x, y).ok:
+				terres.append([x, y])
+	return terres
+
+
+## Le plan d'origine (le coin nord-ouest), puis les mêmes quartiers répétés sur la nouvelle
+## terre : au sud du coin d'origine, et sur toute la colonne est.
+const SERVICES_D_UNE_RANGEE: Array[String] = ["thermes", "puits", "ecole", "marche", "temple", "theatre"]
+const ORDRE_DES_SERVICES: Array[String] = ["puits", "marche", "thermes", "temple", "theatre", "ecole"]
+
+
+func _plan_etendu() -> Array:
+	var plan: Array = PlanDuJoueur.plan()
+	for y0: int in [30, 36]:
+		_ajouter_un_quartier(plan, [[13, 20], [21, 29]], y0)
+	for y0: int in [0, 6, 12, 18, 24, 30, 36]:
+		_ajouter_un_quartier(plan, [[31, 38], [39, 47]], y0)
+	return plan
+
+
+## Un quartier : une rue (y0 + 3), deux rangées de maisons (y0 + 2 et y0 + 4), une rangée de
+## services au-dessus (y0) et une au-dessous (y0 + 6). L'oubli et les offrandes d'abord.
+func _ajouter_un_quartier(plan: Array, morceaux: Array, y0: int) -> void:
+	for m: Array in morceaux:
+		var services: Array = []
+		for x in range(m[0], m[1] + 1):
+			services.append([SERVICES_D_UNE_RANGEE[(x - m[0]) % SERVICES_D_UNE_RANGEE.size()], x])
+		services.sort_custom(func(a: Array, b: Array) -> bool: return ORDRE_DES_SERVICES.find(a[0]) < ORDRE_DES_SERVICES.find(b[0]))
+		for x in range(m[0], m[1] + 1):
+			plan.append(["route", x, y0 + 3])
+		for rangee: int in [y0, y0 + 6]:
+			for sv: Array in services.slice(0, 3):
+				plan.append([sv[0], sv[1], rangee])
+		for rangee: int in [y0 + 2, y0 + 4]:
+			for x in range(m[0], m[1] + 1):
+				plan.append(["parcelle", x, rangee])
+		for rangee: int in [y0, y0 + 6]:
+			for sv: Array in services.slice(3):
+				plan.append([sv[0], sv[1], rangee])
 
 
 func _avancer_le_plan(ville: Ville, plan: Array, construit: Array[bool], reserve: int) -> void:
@@ -279,6 +356,33 @@ func _avancer_le_plan(ville: Ville, plan: Array, construit: Array[bool], reserve
 		if not res.ok and res.raison == Resultat.FONDS_INSUFFISANTS:
 			construit[i] = false
 			return
+
+
+## Un puits près de chaque habitation occupée qui n'a pas l'oubli (quelques-uns par mois).
+const PUITS_PAR_MOIS: int = 4
+
+
+func _donner_l_oubli(ville: Ville, reserve: int) -> void:
+	var rayon: int = DonneesBatiments.BATIMENTS["puits"]["rayon"]
+	var poses := 0
+	for m in ReglesMecontentement.habitations_occupees(ville):
+		if poses >= PUITS_PAR_MOIS:
+			return
+		var mx: int = m["x"]
+		var my: int = m["y"]
+		if ReglesRayons.est_couvert_par(ville, "eau", mx, my):
+			continue
+		# La case libre la plus proche de l'habitation, hors du plan.
+		var meilleure := Vector2i(-1, -1)
+		var meilleure_distance := 99
+		for y in range(my - rayon, my + rayon + 1):
+			for x in range(mx - rayon, mx + rayon + 1):
+				var distance := maxi(absi(x - mx), absi(y - my))
+				if distance < meilleure_distance and ReglesVille._peut_poser(ville, x, y).ok and not _est_reservee(x, y):
+					meilleure_distance = distance
+					meilleure = Vector2i(x, y)
+		if meilleure.x >= 0 and _construire_si_possible(ville, "puits", meilleure.x, meilleure.y, reserve):
+			poses += 1
 
 
 ## Pose des postes de gardiens. `seulement_les_feux` : ne s'occuper que des
@@ -325,8 +429,10 @@ var _cases_du_plan: Dictionary = {}
 ## Une case que le plan de ville compte utiliser : on n'y met pas de gardiens.
 func _est_reservee(x: int, y: int) -> bool:
 	if _cases_du_plan.is_empty():
-		for p in PlanDuJoueur.plan():
+		for p in _plan_etendu():
 			_cases_du_plan[Vector2i(p[1], p[2])] = true
+		# Seuls les jardins du plan d'origine sont réservés : dans la bande ouest, les
+		# gardiens passent d'abord (les jardins prennent la terre libre suivante).
 		for f in PlanDuJoueur.FERMES:
 			_cases_du_plan[Vector2i(f[0], f[1])] = true
 	return _cases_du_plan.has(Vector2i(x, y))

@@ -623,3 +623,15 @@ func test_une_defaite_donne_un_conseil_pas_une_victoire() -> void:
 		assert_false(conseil.contains("%"), "un « %% » est resté dans : " + conseil)
 	ville.raison_de_la_fin = DonneesScenario.RAISON_TEMPS
 	assert_true(FinDePartie.texte_du_conseil(ville).contains("palais d'ossements loge 60 âmes"))
+
+
+func test_le_journal_rappelle_la_declaration_au_premier_mois_d_avertissement() -> void:
+	var ville := AidesDeTest.ville_d_essai()
+	ville.date = DateJeu.new(2, 8)
+	assert_true(Journal.rappel_de_la_declaration(ville).is_empty(), "trop tôt")
+	ville.date = DateJeu.new(2, 9)
+	assert_true(String(Journal.rappel_de_la_declaration(ville)["texte"]).contains("déclaration"))
+	ville.date = DateJeu.new(2, 10)
+	assert_true(Journal.rappel_de_la_declaration(ville).is_empty(), "une seule fois par an")
+	ville.date = DateJeu.new(1, 9)
+	assert_true(Journal.rappel_de_la_declaration(ville).is_empty(), "l'an 1 est exempté")
