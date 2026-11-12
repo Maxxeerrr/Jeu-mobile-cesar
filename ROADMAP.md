@@ -465,6 +465,16 @@ partie automatique), traités **un à la fois, par ordre de priorité**.
 - **À juger par Max en jouant :** un humain est plus lent que le joueur automatique ; si l'an 10 arrive trop vite,
   redescendre vers 4 000.
 
+### [x] C3 — Sauvegarde illisible : prévenir au lieu d'écraser — Opus / moyen
+- **Fait (2026-11-12) :** si la partie enregistrée ne se relit pas (fichier abîmé ou ancienne version), une copie est
+  gardée dans `user://sauvegarde_abimee.json` et le journal le dit au joueur. L'écriture ne peut plus perdre
+  l'ancienne sauvegarde quand le remplacement échoue. `game/stockage.gd`, `game/scene_jeu.gd`, 2 tests (568 en tout).
+- **Vu en passant :** les messages perdus en ×2 (TODO) étaient déjà réglés par le journal de la nuit 3.
+- **Pas vérifié à la main :** le message à l'écran (à voir en abîmant exprès le fichier).
+
+### [ ] C4 — L'audit du Roi Sans-Tête — Opus / élevé
+- **Avant de coder :** Max valide ou corrige la proposition de `REGLES.md` section 14.
+
 ---
 
 ## Après la V1 — interdit d'y toucher avant

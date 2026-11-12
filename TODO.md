@@ -165,15 +165,17 @@ veut la règle : tout est noté ici, du plus important au moins important.
   remboursé. C'est voulu par le code (`test_retour_rend_le_prix_sans_effacer_les_impots_gagnes_depuis`),
   mais ça casse le coût des bâtiments. Piste : Retour seulement pendant le mois
   en cours. (`sim/regles_ville.gd`, `annuler_la_derniere_action`)
-- **À ×2, les messages d'un mois sur deux ne se lisent jamais.** Chaque tour
+- ~~**À ×2, les messages d'un mois sur deux ne se lisent jamais.**~~ → **réglé par le journal de la nuit 3** (chaque mois y écrit ses messages ; vérifié le 2026-11-12).
+  Ancien texte : Chaque tour
   d'horloge fait passer deux mois. Les messages du 1er (incendie, crue, famine,
   émeute) sont remplacés dans la même image par ceux du 2e. Les sons et les
   effets du 1er mois, eux, se jouent. (`game/scene_jeu.gd`, `_au_top_d_horloge`)
-- **Sauvegarde abîmée = partie perdue sans prévenir.** Si le fichier est
+- ~~**Sauvegarde abîmée = partie perdue sans prévenir.**~~ → **corrigé en C3 (2026-11-12)** : copie gardée (`sauvegarde_abimee.json`) et message au joueur.
+  Ancien texte : Si le fichier est
   illisible, une nouvelle partie démarre en silence et l'écrase au premier mois.
   Piste : garder une copie du fichier abîmé et le dire au joueur.
   (`game/stockage.gd`, `game/scene_jeu.gd` `_ready`)
-- **Écriture de la sauvegarde :** si le renommage du fichier temporaire échoue
+- ~~**Écriture de la sauvegarde :**~~ → **corrigé en C3** (l'ancienne sauvegarde est écartée puis remise si le remplacement échoue). Ancien texte : si le renommage du fichier temporaire échoue
   deux fois, l'ancienne sauvegarde a déjà été effacée. (`game/stockage.gd`, `ecrire`)
 - **Travailleurs faux jusqu'au mois suivant.** Un bâtiment posé entre deux mois
   compte comme « utilisé » et paraît en marche avant la répartition. La barre

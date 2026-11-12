@@ -264,3 +264,24 @@ func test_effacer_supprime_la_sauvegarde() -> void:
 
 	assert_false(FileAccess.file_exists(FICHIER_DE_TEST))
 	assert_null(Stockage.lire(FICHIER_DE_TEST))
+
+
+func test_une_sauvegarde_illisible_est_mise_de_cote() -> void:
+	var copie := FICHIER_DE_TEST + ".abimee"
+	var fichier := FileAccess.open(FICHIER_DE_TEST, FileAccess.WRITE)
+	fichier.store_string("{ pas fini")
+	fichier.close()
+
+	assert_true(Stockage.mettre_de_cote_si_illisible(FICHIER_DE_TEST, copie))
+	assert_push_error("illisible")
+	assert_eq(FileAccess.get_file_as_string(copie), "{ pas fini", "la copie garde le fichier tel quel")
+	DirAccess.remove_absolute(copie)
+
+
+func test_une_bonne_sauvegarde_ou_aucune_n_est_pas_mise_de_cote() -> void:
+	var copie := FICHIER_DE_TEST + ".abimee"
+	assert_false(Stockage.mettre_de_cote_si_illisible(FICHIER_DE_TEST, copie), "aucun fichier")
+
+	Stockage.ecrire(_une_ville_bien_remplie(), FICHIER_DE_TEST)
+	assert_false(Stockage.mettre_de_cote_si_illisible(FICHIER_DE_TEST, copie), "fichier sain")
+	assert_false(FileAccess.file_exists(copie))

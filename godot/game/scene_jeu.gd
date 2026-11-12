@@ -11,6 +11,9 @@ extends Node2D
 ## contrôle le coupent avant de lancer le jeu, pour ne pas toucher à la vraie
 ## partie du joueur.)
 static var sauvegarde_active: bool = true
+
+## Dit au joueur que sa partie n'a pas pu être relue (fichier abîmé ou trop ancien).
+const MESSAGE_DE_SAUVEGARDE_ILLISIBLE: String = "La partie enregistrée n'a pas pu être relue : une copie est gardée, une nouvelle partie commence."
 ## L'écran titre ne s'affiche qu'au lancement de l'appli, pas après « Nouvelle partie ».
 static var titre_deja_montre: bool = false
 
@@ -97,8 +100,11 @@ func _ready() -> void:
 	Curseur.installer()
 	# On reprend la partie sauvegardée, ou on en commence une neuve.
 	var partie_neuve := false
+	var sauvegarde_illisible := false
 	if sauvegarde_active:
 		ville = Stockage.lire()
+		if ville == null:
+			sauvegarde_illisible = Stockage.mettre_de_cote_si_illisible()
 	if ville == null:
 		ville = ReglesVille.creer_ville()
 		partie_neuve = true
@@ -273,6 +279,10 @@ func _ready() -> void:
 	# Le tutoriel d'une partie neuve commence le temps arrêté : on lit d'abord.
 	elif partie_neuve and ReglesTuto.est_actif(ville):
 		changer_la_vitesse("pause")
+
+	if sauvegarde_illisible:
+		journal.ajouter(MESSAGE_DE_SAUVEGARDE_ILLISIBLE, Journal.GRAVITE_ATTENTION,
+				"An %d, mois %d" % [ville.date.an, ville.date.mois])
 
 	# Au lancement de l'appli : l'écran titre, le temps arrêté.
 	if sauvegarde_active and not titre_deja_montre:

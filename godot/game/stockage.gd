@@ -22,9 +22,16 @@ static func ecrire(ville: Ville, chemin: String = CHEMIN) -> bool:
 	fichier.close()
 
 	if DirAccess.rename_absolute(temporaire, chemin) != OK:
-		# Certains systèmes refusent de renommer par-dessus un fichier existant.
-		DirAccess.remove_absolute(chemin)
-		return DirAccess.rename_absolute(temporaire, chemin) == OK
+		# Certains systèmes refusent de renommer par-dessus un fichier existant :
+		# on écarte l'ancienne sauvegarde sans l'effacer, et on la remet à sa
+		# place si le nouveau fichier ne peut pas la remplacer.
+		var ancienne := chemin + ".ancien"
+		DirAccess.remove_absolute(ancienne)
+		DirAccess.rename_absolute(chemin, ancienne)
+		if DirAccess.rename_absolute(temporaire, chemin) != OK:
+			DirAccess.rename_absolute(ancienne, chemin)
+			return false
+		DirAccess.remove_absolute(ancienne)
 	return true
 
 
@@ -34,6 +41,22 @@ static func lire(chemin: String = CHEMIN) -> Ville:
 	if not FileAccess.file_exists(chemin):
 		return null
 	return Sauvegarde.depuis_texte(FileAccess.get_file_as_string(chemin))
+
+
+## La copie gardée d'une sauvegarde que le jeu n'a pas su relire.
+const CHEMIN_DE_LA_COPIE_ABIMEE: String = "user://sauvegarde_abimee.json"
+
+
+## Y a-t-il un fichier de sauvegarde que le jeu ne sait pas relire (abîmé, ou
+## d'une ancienne version) ? Si oui, on en garde une copie avant que la
+## nouvelle partie l'écrase, et on renvoie true pour prévenir le joueur.
+static func mettre_de_cote_si_illisible(chemin: String = CHEMIN, copie: String = CHEMIN_DE_LA_COPIE_ABIMEE) -> bool:
+	if not FileAccess.file_exists(chemin):
+		return false
+	if Sauvegarde.depuis_texte(FileAccess.get_file_as_string(chemin)) != null:
+		return false
+	DirAccess.copy_absolute(chemin, copie)
+	return true
 
 
 ## Le joueur a-t-il déjà vu (ou quitté) le tutoriel ? Rangé à part de la
