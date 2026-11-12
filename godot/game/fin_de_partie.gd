@@ -10,12 +10,15 @@ signal continuer_demande
 signal nouvelle_partie_demandee
 
 const LARGEUR_BOITE: float = 440.0
+const HAUTEUR_DU_CONSEIL: float = 50.0
 
 var _fond: ColorRect
 var _boite: Panel
 var _titre: Label
 var _raison: Label
 var _chiffres: Label
+## Après une défaite : un conseil pour la prochaine partie.
+var _conseil: Label
 var _bouton_continuer: Bouton
 var _bouton_nouvelle_partie: Bouton
 ## Nuit 3 : l'image d'accroche en fond (assombrie), l'emblème du Roi Sans-Tête au-dessus du titre,
@@ -84,6 +87,12 @@ func _init() -> void:
 	_chiffres.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_boite.add_child(_chiffres)
 
+	_conseil = ThemeHud.texte(Affichage.TEXTE_HUD, Affichage.HUD_TITRE)
+	_conseil.name = "Conseil"
+	_conseil.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_conseil.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_boite.add_child(_conseil)
+
 	_bouton_continuer = Bouton.new("Continuer à jouer", func() -> void: continuer_demande.emit()).principal().accepter_le_clavier()
 	_boite.add_child(_bouton_continuer)
 
@@ -103,7 +112,8 @@ func placer(ecran: Vector2) -> void:
 	_lueurs.position = Vector2(ecran.x / 2.0, ecran.y * 0.95)
 	_lueurs.emission_rect_extents = Vector2(ecran.x * 0.45, ecran.y * 0.08)
 
-	var hauteur := 320.0
+	# Le conseil d'une défaite prend trois lignes de plus.
+	var hauteur := 326.0 + (HAUTEUR_DU_CONSEIL if _conseil.text != "" else 0.0)
 	_boite.size = Vector2(LARGEUR_BOITE, hauteur)
 	_boite.position = Vector2((ecran.x - LARGEUR_BOITE) / 2.0, maxf(8.0, (ecran.y - hauteur) / 2.0)).round()
 
@@ -113,8 +123,10 @@ func placer(ecran: Vector2) -> void:
 	_titre.size = Vector2(LARGEUR_BOITE, 44)
 	_raison.position = Vector2(24, 112)
 	_raison.size = Vector2(LARGEUR_BOITE - 48, 40)
-	_chiffres.position = Vector2(24, 152)
+	_chiffres.position = Vector2(24, 158)
 	_chiffres.size = Vector2(LARGEUR_BOITE - 48, 104)
+	_conseil.position = Vector2(24, 266)
+	_conseil.size = Vector2(LARGEUR_BOITE - 48, HAUTEUR_DU_CONSEIL)
 
 	var gagne := _bouton_continuer.visible
 	var largeur_bouton := 180.0
@@ -145,6 +157,8 @@ func montrer(ville: Ville, ecran: Vector2) -> void:
 	_bouton_nouvelle_partie.principal(not gagne)
 	_raison.text = texte_de_la_raison(ville)
 	_chiffres.text = texte_des_chiffres(ville)
+	_conseil.text = texte_du_conseil(ville)
+	_conseil.visible = _conseil.text != ""
 	_bouton_continuer.visible = gagne
 
 	placer(ecran)
@@ -185,6 +199,23 @@ static func texte_de_la_raison(ville: Ville) -> String:
 				DonneesScenario.RAISON_VILLE_VIDEE:
 					return "La ville est vide : moins de %d âmes depuis %d mois." % [
 						DonneesScenario.SEUIL_DE_VILLE_VIDE, DonneesScenario.MOIS_DE_VILLE_VIDE_AVANT_DEFAITE]
+	return ""
+
+
+## Après une défaite, un conseil pour la prochaine partie, selon ce qui a fait perdre.
+## Rien après une victoire. Les chiffres viennent de data/.
+static func texte_du_conseil(ville: Ville) -> String:
+	if ville.fin != DonneesScenario.FIN_DEFAITE:
+		return ""
+	match ville.raison_de_la_fin:
+		DonneesScenario.RAISON_DETTE:
+			return "Conseil : avant de bâtir, gardez de quoi payer l'entretien de plusieurs mois et le sacrifice du mois %d." % DonneesEconomie.MOIS_DU_TRIBUT
+		DonneesScenario.RAISON_TEMPS:
+			var plus_haut: String = DonneesMaisons.NIVEAUX_MAISON[DonneesMaisons.NIVEAUX_MAISON.size() - 1]
+			return "Conseil : faites monter vos habitations en rang plutôt que d'en poser beaucoup. Un %s loge %d âmes." % [
+				String(DonneesMaisons.NOM_DU_NIVEAU[plus_haut]).to_lower(), DonneesMaisons.HABITANTS_PAR_NIVEAU[plus_haut]]
+		DonneesScenario.RAISON_VILLE_VIDEE:
+			return "Conseil : la disette et la contagion vident les habitations. Prévoyez assez de jardins, un entrepôt, et la purification dans les quartiers serrés."
 	return ""
 
 

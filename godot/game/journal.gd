@@ -189,6 +189,20 @@ static func accorde(nombre: int, singulier: String, pluriel: String) -> String:
 	return "%d %s" % [nombre, singulier if nombre <= 1 else pluriel]
 
 
+## Le bilan d'une année qui se termine : les âmes gagnées ou perdues, et le trésor.
+static func bilan_de_l_an(an: int, ames: int, ames_au_debut: int, tresor: int) -> Dictionary:
+	var ecart := ames - ames_au_debut
+	var mouvement := "autant d'âmes qu'au début"
+	if ecart > 0:
+		mouvement = "+%d âmes" % ecart
+	elif ecart < 0:
+		mouvement = "−%d âmes" % -ecart
+	return {
+		"texte": "Bilan de l'an %d : %s (%s), trésor de %d oboles." % [an, Affichage.ames(ames), mouvement, tresor],
+		"gravite": GRAVITE_ATTENTION if ecart < 0 or tresor < 0 else GRAVITE_INFO,
+	}
+
+
 ## Les messages d'un mois qui vient de passer, tirés du rapport de la simulation :
 ## [{ texte, gravite }], les plus graves d'abord. Ne décide rien : il met en mots.
 static func messages_du_mois(rapport: Dictionary, ville: Ville) -> Array[Dictionary]:
@@ -225,7 +239,7 @@ static func messages_du_mois(rapport: Dictionary, ville: Ville) -> Array[Diction
 		liste.append({"texte": "Pas de contrôle : la déclaration est passée.", "gravite": GRAVITE_BON})
 	if rapport["tribut"] > 0:
 		if rapport["tribut_impaye"]:
-			liste.append({"texte": "Sacrifice au Roi Sans-Tête impayé : %d oboles manquent !" % rapport["tribut"], "gravite": GRAVITE_DANGER})
+			liste.append({"texte": "Sacrifice au Roi Sans-Tête impayé : %d oboles manquent !" % (int(rapport["tribut"]) + int(rapport.get("amende", 0))), "gravite": GRAVITE_DANGER})
 		else:
 			liste.append({"texte": "Sacrifice au Roi Sans-Tête payé : %d oboles." % rapport["tribut"], "gravite": GRAVITE_INFO})
 	if not imprevus["feux_eteints"].is_empty():

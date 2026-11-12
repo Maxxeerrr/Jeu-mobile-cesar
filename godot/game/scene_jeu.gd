@@ -172,7 +172,8 @@ func _ready() -> void:
 
 	barre = BarreDeConstruction.new()
 	barre.outil_change.connect(func() -> void:
-		Curseur.choisir("normal" if barre.outil == BarreDeConstruction.AUCUN_OUTIL 				else ("demolir" if barre.outil == BarreDeConstruction.DEMOLIR else "poser"))
+		Curseur.choisir("normal" if barre.outil == BarreDeConstruction.AUCUN_OUTIL \
+				else ("demolir" if barre.outil == BarreDeConstruction.DEMOLIR else "poser"))
 		abandonner_l_apercu()
 		fiche.cacher()
 		if _case_de_l_infobulle.x >= 0:
@@ -281,6 +282,7 @@ func _ready() -> void:
 	elif partie_neuve and ReglesTuto.est_actif(ville):
 		changer_la_vitesse("pause")
 
+	_ames_au_debut_de_l_an = ReglesMaisons.population(ville)
 	if sauvegarde_illisible:
 		journal.ajouter(MESSAGE_DE_SAUVEGARDE_ILLISIBLE, Journal.GRAVITE_ATTENTION,
 				"An %d, mois %d" % [ville.date.an, ville.date.mois])
@@ -386,7 +388,8 @@ func _fenetre_du_dessus() -> Fenetre:
 ## Rien à annuler (pas de tracé, rien en main, pas de fiche, pas de catégorie ouverte) : Échap
 ## ouvre alors le menu de pause.
 func rien_a_annuler() -> bool:
-	return not _trace_en_cours and barre.outil == BarreDeConstruction.AUCUN_OUTIL 			and not fiche.visible and not barre.a_une_categorie_ouverte()
+	return not _trace_en_cours and barre.outil == BarreDeConstruction.AUCUN_OUTIL \
+			and not fiche.visible and not barre.a_une_categorie_ouverte()
 
 
 func _touche_du_clavier(touche: InputEventKey) -> void:
@@ -831,7 +834,8 @@ func nouvelle_partie() -> void:
 ## Quand l'appli passe à l'arrière-plan ou se ferme (téléphone : on change
 ## d'appli, on éteint l'écran), on range la partie une dernière fois.
 func _notification(quoi: int) -> void:
-	if quoi == NOTIFICATION_APPLICATION_PAUSED or quoi == NOTIFICATION_WM_CLOSE_REQUEST 			or quoi == NOTIFICATION_APPLICATION_FOCUS_OUT:
+	if quoi == NOTIFICATION_APPLICATION_PAUSED or quoi == NOTIFICATION_WM_CLOSE_REQUEST \
+			or quoi == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		if ville != null:
 			sauvegarder()
 
@@ -1118,7 +1122,8 @@ func ranger() -> void:
 ## Le côté droit : objectifs (cachés sous le tutoriel ou la liste du journal), pastilles du journal.
 func _ranger_le_cote_droit() -> void:
 	var ecran := get_viewport().get_visible_rect().size
-	objectifs.visible = _objectifs_voulus and not tutoriel.visible and not journal.fenetre_ouverte() 			and not (ecran_titre != null and ecran_titre.visible)
+	objectifs.visible = _objectifs_voulus and not tutoriel.visible and not journal.fenetre_ouverte() \
+			and not (ecran_titre != null and ecran_titre.visible)
 	objectifs.placer(ecran, barre_haut.hauteur())
 	journal.placer(ecran, barre_haut.hauteur(), ecran.y - barre.hauteur_occupee() - 6.0)
 	barre_haut.marquer_les_panneaux(objectifs.visible, journal.fenetre_ouverte())
@@ -1183,11 +1188,22 @@ func _ecrire_les_finances() -> void:
 	objectifs.mettre_a_jour(TableauDeBord.objectifs(ville))
 
 
+## Les âmes au début de l'année en cours (pour le bilan annuel du journal). Affichage seul :
+## au relancement du jeu, on repart des âmes du moment.
+var _ames_au_debut_de_l_an: int = 0
+
+
 ## Les événements du mois, dans le journal (et ses pastilles).
 func _ecrire_le_journal_du_mois() -> void:
 	var date := "An %d, mois %d" % [ville.date.an, ville.date.mois]
 	for m in Journal.messages_du_mois(_dernier_rapport, ville):
 		journal.ajouter(m["texte"], m["gravite"], date)
+	# Le mois 12 vient de passer : le bilan de l'année, à la date de son dernier mois.
+	var ames := ReglesMaisons.population(ville)
+	if ville.date.mois == 1 and ville.date.an > 1:
+		var bilan := Journal.bilan_de_l_an(ville.date.an - 1, ames, _ames_au_debut_de_l_an, ville.tresor)
+		journal.ajouter(bilan["texte"], bilan["gravite"], "An %d, mois %d" % [ville.date.an - 1, DonneesTemps.MOIS_PAR_AN])
+		_ames_au_debut_de_l_an = ames
 	var montees: int = dessin.effets.montees
 	if montees > 0:
 		journal.ajouter("%d habitation%s monte%s en rang." % [montees, "s" if montees > 1 else "", "nt" if montees > 1 else ""], Journal.GRAVITE_BON, date)

@@ -505,6 +505,14 @@ partie automatique), traités **un à la fois, par ordre de priorité**.
 - **Mesure :** carte pleine, image médiane 2,8 ms, 651 appels de dessin (inchangé).
 - **À juger par Max :** la densité (`BLOCS_AVEC_UN_LIEU`, `CHANCE_DANS_UN_LIEU`).
 
+### [x] C8 — Un jeu qui explique mieux — Opus / moyen
+- **Fait (2026-11-12) :** l'écran de défaite donne un **conseil** selon la cause (dette, temps écoulé, ville vidée) ;
+  le journal écrit un **bilan à la fin de chaque année** (âmes gagnées ou perdues, trésor) ; le message du
+  sacrifice impayé compte aussi l'amende. Affichage seul, chiffres lus dans `data/`. 2 tests de plus (588).
+- **Ménage :** les 7 lignes de code abîmées (un retour à la ligne remplacé par des tabulations, `TODO.md`) sont
+  remises en forme ; même comportement (tests et partie automatique identiques).
+- **Points à décider par Max :** listés à la fin de `TODO.md` (« Retour », variété des parties, sons, variantes).
+
 ---
 
 ## Après la V1 — interdit d'y toucher avant

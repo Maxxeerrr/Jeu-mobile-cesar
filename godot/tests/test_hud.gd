@@ -597,3 +597,29 @@ func test_la_vue_des_besoins_montre_sa_legende() -> void:
 func test_la_fiche_marque_les_besoins_par_des_images() -> void:
 	assert_true(ResourceLoader.exists(FicheDInformation.IMAGE_OUI))
 	assert_true(ResourceLoader.exists(FicheDInformation.IMAGE_NON))
+
+
+func test_le_journal_fait_le_bilan_de_l_annee() -> void:
+	var bon := Journal.bilan_de_l_an(3, 1200, 800, 950)
+	assert_true(String(bon["texte"]).contains("Bilan de l'an 3"), bon["texte"])
+	assert_true(String(bon["texte"]).contains("+400 âmes"), bon["texte"])
+	assert_true(String(bon["texte"]).contains("950 oboles"), bon["texte"])
+	assert_eq(bon["gravite"], Journal.GRAVITE_INFO)
+	var mauvais := Journal.bilan_de_l_an(4, 700, 1200, -50)
+	assert_true(String(mauvais["texte"]).contains("−500 âmes"), mauvais["texte"])
+	assert_eq(mauvais["gravite"], Journal.GRAVITE_ATTENTION)
+
+
+func test_une_defaite_donne_un_conseil_pas_une_victoire() -> void:
+	var ville := AidesDeTest.ville_d_essai()
+	assert_eq(FinDePartie.texte_du_conseil(ville), "", "partie en cours")
+	ville.fin = DonneesScenario.FIN_VICTOIRE
+	assert_eq(FinDePartie.texte_du_conseil(ville), "")
+	ville.fin = DonneesScenario.FIN_DEFAITE
+	for raison: String in [DonneesScenario.RAISON_DETTE, DonneesScenario.RAISON_TEMPS, DonneesScenario.RAISON_VILLE_VIDEE]:
+		ville.raison_de_la_fin = raison
+		var conseil := FinDePartie.texte_du_conseil(ville)
+		assert_true(conseil.begins_with("Conseil :"), raison)
+		assert_false(conseil.contains("%"), "un « %% » est resté dans : " + conseil)
+	ville.raison_de_la_fin = DonneesScenario.RAISON_TEMPS
+	assert_true(FinDePartie.texte_du_conseil(ville).contains("palais d'ossements loge 60 âmes"))

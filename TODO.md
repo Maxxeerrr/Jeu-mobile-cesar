@@ -183,7 +183,7 @@ veut la règle : tout est noté ici, du plus important au moins important.
   À garder en tête pour les pré-alertes de S18.
 - **Pose en série :** si un mois passe et vide le trésor avant « Valider »,
   rien n'est posé et aucun message ne le dit. (`game/scene_jeu.gd`, `valider`)
-- **Deux lignes de code abîmées** (un retour à la ligne perdu, remplacé par des
+- ~~**Deux lignes de code abîmées**~~ → **réparées en C8 (2026-11-12)**, avec cinq autres. Ancien texte : (un retour à la ligne perdu, remplacé par des
   tabulations) : `sim/regles_maisons.gd:208` et `game/scene_jeu.gd:456`. Elles
   marchent, mais se lisent mal.
 - **Godot à la fermeture** affiche « 2 ObjectDB instances leaked » et « 1
@@ -253,3 +253,23 @@ veut la règle : tout est noté ici, du plus important au moins important.
 - Image d'accroche de réserve (`assets_ia/proposes_v2/accroche/accroche_2.png`) : à choisir par Max.
 - Performance : médiane mesurée entre 6,6 et 9,9 ms selon les passages (carte pleine). Peu de marge sous 10 ms : mesurer avant d'ajouter des animations.
 - **Variantes des bâtiments** (V5) : les variantes `_2` sont le même dessin retourné, faute de crédits ; de vraies variantes demanderaient environ 34 crédits Scenario.
+
+## À décider par Max (relevé le 2026-11-12, session « contenu »)
+Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiffre.
+
+1. **« Retour » rembourse tout, sans limite de temps** (déjà noté le 2026-11-02). On peut défaire un bâtiment des
+   années plus tard, ou un bâtiment en feu, et récupérer 100 % de son prix. Proposition : « Retour » ne défait que
+   les constructions **du mois en cours** ; dès qu'un mois passe, l'historique se vide. Une ligne à ajouter dans
+   `REGLES.md` section 3, un changement court dans `sim/regles_ville.gd`.
+2. **Une seule partie possible.** Trois pistes, de la moins chère à la plus chère :
+   a. *Niveaux de difficulté* (objectif 4 000 / 5 000 / 7 000 âmes, mesurés en C2) : quelques lignes de `data/`.
+   b. *Décrets du Roi Sans-Tête* (`IDEES_MECANIQUES.md`, idée 3) : un caprice tiré chaque année, liste dans `data/`.
+   c. *Carte à graine* (idée de Max, checkpoint n°1) : fleuve et rochers différents à chaque partie. Le plus gros
+      chantier ; il faudra réapprendre le plan de ville au joueur automatique.
+3. **Sons.** La musique est une boucle de 32 secondes et tous les sons sont synthétisés ; Claude ne peut pas les
+   écouter. Il faut une séance avec Max à l'écoute (ou des fichiers audio choisis par Max).
+4. **Variantes des bâtiments** : les `_2` sont le même dessin retourné. De vraies variantes coûtent environ
+   34 crédits Scenario (dépense à autoriser).
+5. **Joueur automatique sur la grande carte** : il ne bâtit que l'ancien coin 32 × 32 (plafond vers 7 900 âmes).
+   L'étendre dirait si un objectif plus haut que 7 000 est jouable.
+6. **Audit, suites possibles** : corrompre l'inspecteur (`REGLES.md` 14.4) ; une étape du tutoriel.

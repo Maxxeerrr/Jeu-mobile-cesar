@@ -248,7 +248,8 @@ func _reconstruire(ville: Ville, plan: Array, construit: Array[bool], reserve: i
 
 func _nourrir(ville: Ville, prochaine_ferme: int, reserve: int) -> int:
 	var fermes: Array = PlanDuJoueur.FERMES
-	while prochaine_ferme < fermes.size() 			and ReglesTemps.production_du_mois(ville) < ReglesTemps.consommation_du_mois(ville) * MARGE_D_OFFRANDES + 10:
+	while prochaine_ferme < fermes.size() \
+			and ReglesTemps.production_du_mois(ville) < ReglesTemps.consommation_du_mois(ville) * MARGE_D_OFFRANDES + 10:
 		var f: Array = fermes[prochaine_ferme]
 		if ReglesCarte.lire_case(ville.carte, f[0], f[1]).batiment != Case.AUCUN_BATIMENT:
 			prochaine_ferme += 1

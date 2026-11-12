@@ -248,7 +248,8 @@ static func diagnostic_de_la_maison(ville: Ville, x: int, y: int) -> Variant:
 			"service": service,
 			"couvert": couverture[service],
 			"arrete_par_le_grenier": not couverture[service] and couverture_si_grenier_garni[service],
-			"arrete_faute_de_travailleurs": not couverture[service] and not couverture_si_grenier_garni[service] 					and couverture_si_tout_tournait[service],
+			"arrete_faute_de_travailleurs": not couverture[service] and not couverture_si_grenier_garni[service] \
+					and couverture_si_tout_tournait[service],
 		})
 
 	var route_exigee: bool = DonneesMaisons.ROUTE_EXIGEE[niveau_suivant]

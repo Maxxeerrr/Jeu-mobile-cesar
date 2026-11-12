@@ -33,7 +33,8 @@ func _initialize() -> void:
 		# couvre plus ce que la ville mange (avec une marge).
 		var cout_ferme := ReglesVille.cout_de("ferme")
 		var assez_de_bras: bool = ReglesMainDOeuvre.travailleurs_disponibles(ville) >= 6 + ReglesMainDOeuvre.bilan(ville)["utilises"]
-		while prochaine_ferme < FERMES.size() and ville.tresor > cout_ferme + reserve and assez_de_bras 				and ReglesTemps.production_du_mois(ville) < ReglesTemps.consommation_du_mois(ville) * 1.25 + 10:
+		while prochaine_ferme < FERMES.size() and ville.tresor > cout_ferme + reserve and assez_de_bras \
+				and ReglesTemps.production_du_mois(ville) < ReglesTemps.consommation_du_mois(ville) * 1.25 + 10:
 			var f: Array = FERMES[prochaine_ferme]
 			prochaine_ferme += 1
 			if ReglesVille.construire(ville, "ferme", f[0], f[1]).ok:
