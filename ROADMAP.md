@@ -457,6 +457,14 @@ partie automatique), traités **un à la fois, par ordre de priorité**.
 - **Limite de l'outil :** il n'a que 30 jardins dans son plan, donc sa ville manque d'offrandes après l'an 5
   (mécontentement de 60 à 90). C'est une limite du joueur automatique, pas une règle.
 
+### [x] C2 — Objectif relevé à 5 000 âmes (session d'ajustement) — Opus / moyen
+- **Décision de Max (2026-11-12) :** 5 000 âmes au lieu de 1 500. La date limite, les défaites et le sacrifice ne changent pas.
+- **Fait :** `REGLES.md` (13.2, 13.6, nouvelle 13.7 avec les mesures) et `data/donnees_scenario.gd`. Les tests du
+  scénario suivent le nouveau chiffre (la « vraie partie » bâtit 84 maisons au lieu de 26).
+- **Mesure (20 parties) :** 20 victoires sur 20, entre l'an 5 mois 2 et l'an 6 mois 5 (médiane : an 5 mois 6).
+- **À juger par Max en jouant :** un humain est plus lent que le joueur automatique ; si l'an 10 arrive trop vite,
+  redescendre vers 4 000.
+
 ---
 
 ## Après la V1 — interdit d'y toucher avant

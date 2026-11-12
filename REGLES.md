@@ -445,7 +445,7 @@ d'âmes. Un humain moins efficace que ce joueur mettra plus longtemps.
 ### 13.2 Victoire (valeurs proposées)
 | Réglage | Valeur proposée |
 |---|---|
-| Objectif de population | **1 500 âmes** *(alternatives : 1 000 plus facile, 2 500 plus dur)* |
+| Objectif de population | **5 000 âmes** *(relevé par Max le 2026-11-12, avant : 1 500 ; mesures en 13.7)* |
 | Date limite | **fin de l'an 10** (120 mois, inchangé) |
 | Quand on vérifie | **à la fin de chaque mois**, juste après que le mois est passé |
 | Faut-il tenir l'objectif plusieurs mois ? | **Non** : atteindre le chiffre une fois suffit |
@@ -476,11 +476,27 @@ mois de dette) : **la victoire passe en premier**.
   vidée peuvent encore arriver ; plus de date limite.
 
 ### 13.6 À l'écran pendant la partie
-- La barre du haut affiche **« Objectif : 1 500 hab. avant l'an 10 »** (population
+- La barre du haut affiche **« Objectif : 5 000 hab. avant l'an 10 »** (population
   actuelle / objectif), et passe en couleur d'alerte pendant les **12 derniers mois**.
 
+### 13.7 Objectif relevé à 5 000 âmes (2026-11-12, validé par Max)
+Un joueur automatique prudent (`godot/outils/simuler_partie_prudente.gd` : gardiens,
+reconstruction, travailleurs, sacrifice mis de côté) a joué 20 parties de 10 ans.
+
+| Palier d'âmes | Partie la plus rapide | Médiane | Partie la plus lente |
+|---|---|---|---|
+| 1 500 (ancien objectif) | an 3, mois 11 | an 4, mois 4 | an 5, mois 1 |
+| 4 000 | an 4, mois 12 | an 5, mois 4 | an 6, mois 2 |
+| **5 000** | an 5, mois 2 | an 5, mois 6 | an 6, mois 5 |
+| 7 000 | an 5, mois 8 | an 5, mois 11 | an 7, mois 1 |
+
+1 500 âmes tombaient en moins de la moitié du temps. Max choisit **5 000 âmes** : le
+joueur automatique y arrive vers le milieu de la partie, un humain garde de la marge.
+La date limite (fin de l'an 10) et les défaites ne changent pas. Le sacrifice ne change
+pas non plus : le trésor reste serré les quatre premières années.
+
 ### Réponses de Max
-1. Objectif de **1 500 âmes** : oui.
+1. Objectif de **1 500 âmes** : oui. *(Relevé à **5 000 âmes** le 2026-11-12, voir 13.7.)*
 2. Titres : **non** (pas utile).
 3. Défaite « ville vidée » (100 / 10 / 6 mois) : **oui, on testera**.
 4. « Continuer à jouer » après la victoire : **oui**.

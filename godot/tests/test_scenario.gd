@@ -38,7 +38,7 @@ func _verifier(an: int = 1, mois: int = 1) -> void:
 
 
 func test_les_valeurs_sont_celles_de_regles() -> void:
-	assert_eq(DonneesScenario.OBJECTIF_DE_POPULATION, 1500)
+	assert_eq(DonneesScenario.OBJECTIF_DE_POPULATION, 5000)
 	assert_eq(DonneesScenario.AN_LIMITE, 10)
 	assert_eq(DonneesScenario.SEUIL_DE_VILLE_PEUPLEE, 100)
 	assert_eq(DonneesScenario.SEUIL_DE_VILLE_VIDE, 10)
@@ -54,8 +54,8 @@ func test_une_ville_neuve_n_est_ni_gagnee_ni_perdue() -> void:
 
 
 func test_victoire_pile_a_l_objectif() -> void:
-	_poser_des_habitants(1500)
-	assert_eq(ReglesMaisons.population(ville), 1500)
+	_poser_des_habitants(5000)
+	assert_eq(ReglesMaisons.population(ville), 5000)
 
 	_verifier(3, 7)
 
@@ -65,8 +65,8 @@ func test_victoire_pile_a_l_objectif() -> void:
 
 
 func test_pas_de_victoire_un_habitant_en_dessous() -> void:
-	_poser_des_habitants(1495)
-	assert_eq(ReglesMaisons.population(ville), 1495)
+	_poser_des_habitants(4995)
+	assert_eq(ReglesMaisons.population(ville), 4995)
 
 	_verifier()
 
@@ -74,15 +74,15 @@ func test_pas_de_victoire_un_habitant_en_dessous() -> void:
 
 
 func test_la_victoire_retient_le_plus_gros_nombre_d_habitants() -> void:
-	_poser_des_habitants(1560)
+	_poser_des_habitants(5060)
 
 	_verifier()
 
-	assert_eq(ville.population_max, 1560)
+	assert_eq(ville.population_max, 5060)
 
 
 func test_la_fin_est_gardee_une_fois_atteinte() -> void:
-	_poser_des_habitants(1500)
+	_poser_des_habitants(5000)
 	_verifier(2, 4)
 	# La ville se vide ensuite, mais la victoire reste.
 	for c in ville.carte.cases:
@@ -96,21 +96,32 @@ func test_la_fin_est_gardee_une_fois_atteinte() -> void:
 
 
 func test_une_vraie_partie_monte_jusqu_a_la_victoire() -> void:
-	# 26 maisons de part et d'autre d'une rue, avec tous les services : elles
-	# montent de niveau mois après mois, jusqu'aux palais, et la victoire
-	# tombe toute seule à la fin d'un mois.
+	# 84 maisons (4 rangées de 21, de part et d'autre de deux rues), avec tous
+	# les services : elles montent de niveau mois après mois, jusqu'aux
+	# palais, et la victoire tombe toute seule à la fin d'un mois.
 	var ville_complete := AidesDeTest.ville_d_essai()
 	ville = ville_complete
-	for x in range(C - 6, C + 7):
-		_c("route", x, C)
-		_c("parcelle", x, C - 1)
-		_c("parcelle", x, C + 1)
-	# Une rangée de services à 3 cases des maisons, doublée de chaque côté.
-	var services := ["fontaine", "marche", "bains", "forum", "grandTemple", "arene"]
-	for i in services.size():
-		_c(services[i], C - 6 + i, C + 4)
-		_c(services[i], C + 1 + i, C + 4)
-	ville.ble = 5000
+	for rue: int in [4, 8]:
+		for x in ville.carte.largeur:
+			_c("route", x, rue)
+			_c("parcelle", x, rue - 1)
+			_c("parcelle", x, rue + 1)
+	# Deux bandes de services, au-dessus et au-dessous des maisons, placées pour
+	# que chaque rayon couvre toute la largeur de la carte.
+	for bande: Array in [[1, 0], [11, 12]]:
+		var pres: int = bande[0]
+		var loin: int = bande[1]
+		for x: int in [5, 15]:
+			_c("fontaine", x, pres)
+			_c("marche", x, loin)
+		for x: int in [4, 16]:
+			_c("bains", x, pres)
+		for x: int in [6, 14]:
+			_c("grandTemple", x, pres)
+		for x: int in [7, 13]:
+			_c("arene", x, pres)
+		_c("forum", 10, loin)
+	ville.ble = 50000
 
 	var hasard := Hasard.jamais()
 	var rapport := {}
@@ -120,7 +131,7 @@ func test_une_vraie_partie_monte_jusqu_a_la_victoire() -> void:
 			break
 
 	assert_eq(ville.fin, DonneesScenario.FIN_VICTOIRE, "victoire")
-	assert_gte(ReglesMaisons.population(ville), 1500)
+	assert_gte(ReglesMaisons.population(ville), 5000)
 	assert_eq(rapport["fin"], DonneesScenario.FIN_VICTOIRE, "le rapport du mois l'annonce")
 
 
@@ -180,7 +191,7 @@ func test_le_mois_11_de_l_an_10_on_joue_encore() -> void:
 
 
 func test_gagner_le_dernier_mois_de_l_an_10_est_une_victoire() -> void:
-	_poser_des_habitants(1500)
+	_poser_des_habitants(5000)
 
 	_verifier(10, 12)
 
@@ -190,7 +201,7 @@ func test_gagner_le_dernier_mois_de_l_an_10_est_une_victoire() -> void:
 # ─── égalité : la victoire passe en premier ───
 
 func test_victoire_et_dette_le_meme_mois_la_victoire_gagne() -> void:
-	_poser_des_habitants(1500)
+	_poser_des_habitants(5000)
 	ville.mois_de_dette = 6
 
 	_verifier()
@@ -199,7 +210,7 @@ func test_victoire_et_dette_le_meme_mois_la_victoire_gagne() -> void:
 
 
 func test_victoire_et_temps_ecoule_le_meme_mois_la_victoire_gagne() -> void:
-	_poser_des_habitants(1500)
+	_poser_des_habitants(5000)
 
 	_verifier(10, 12)
 
@@ -279,7 +290,7 @@ func test_continuer_n_est_possible_qu_apres_une_victoire() -> void:
 
 
 func test_continuer_rend_la_partie_libre() -> void:
-	_poser_des_habitants(1500)
+	_poser_des_habitants(5000)
 	_verifier()
 
 	assert_true(ReglesScenario.continuer_en_partie_libre(ville))
@@ -289,7 +300,7 @@ func test_continuer_rend_la_partie_libre() -> void:
 
 
 func test_en_partie_libre_plus_de_victoire_ni_de_limite_de_temps() -> void:
-	_poser_des_habitants(1500)
+	_poser_des_habitants(5000)
 	_verifier()
 	ReglesScenario.continuer_en_partie_libre(ville)
 
@@ -303,7 +314,7 @@ func test_en_partie_libre_plus_de_victoire_ni_de_limite_de_temps() -> void:
 
 
 func test_en_partie_libre_la_dette_fait_encore_perdre() -> void:
-	_poser_des_habitants(1500)
+	_poser_des_habitants(5000)
 	_verifier()
 	ReglesScenario.continuer_en_partie_libre(ville)
 	ville.mois_de_dette = 6
@@ -314,7 +325,7 @@ func test_en_partie_libre_la_dette_fait_encore_perdre() -> void:
 
 
 func test_en_partie_libre_la_ville_videe_fait_encore_perdre() -> void:
-	_poser_des_habitants(1500)
+	_poser_des_habitants(5000)
 	_verifier()
 	ReglesScenario.continuer_en_partie_libre(ville)
 	for c in ville.carte.cases:
@@ -357,14 +368,14 @@ func test_l_objectif_est_en_alerte_pendant_les_12_derniers_mois() -> void:
 # ─── la fin est sauvegardée ───
 
 func test_la_fin_de_partie_survit_a_la_sauvegarde() -> void:
-	_poser_des_habitants(1500)
+	_poser_des_habitants(5000)
 	_verifier(4, 9)
 
 	var relue := Sauvegarde.depuis_texte(Sauvegarde.vers_texte(ville))
 
 	assert_eq(relue.fin, DonneesScenario.FIN_VICTOIRE)
 	assert_eq([relue.fin_an, relue.fin_mois], [4, 9])
-	assert_eq(relue.population_max, 1500)
+	assert_eq(relue.population_max, 5000)
 
 
 func test_la_partie_libre_survit_a_la_sauvegarde() -> void:

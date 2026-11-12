@@ -3,7 +3,7 @@ extends RefCounted
 ## Le scénario, recopié de REGLES.md (section 13, validée par Max).
 
 ## Victoire : atteindre ce nombre d'habitants (vérifié à la fin de chaque mois).
-const OBJECTIF_DE_POPULATION: int = 1500
+const OBJECTIF_DE_POPULATION: int = 5000
 
 ## L'an qui est la date limite : la partie est perdue quand il se termine
 ## (fin du mois 12 de cet an) sans avoir atteint l'objectif.
