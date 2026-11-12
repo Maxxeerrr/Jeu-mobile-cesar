@@ -536,6 +536,15 @@ partie automatique), traités **un à la fois, par ordre de priorité**.
 - **Autres ajouts de la même heure :** rappel dans le journal le premier mois où l'on peut déclarer ; la fiche d'une
   habitation qui va redescendre **nomme** ce qui lui manque (vieux point de `TODO.md`) ; 590 tests.
 
+### [x] C10 — Contrôles de fin de session (2026-11-12)
+- **Audit remesuré sur toute la carte (6 parties chacune) :** Arrangée : 6 victoires sur 6, gain net médian de
+  48 500 oboles par partie (14 contrôles sur 54). Truquée : **4 victoires sur 6**, perte nette médiane de 25 700 oboles
+  (20 contrôles sur 42), une partie ruinée à 640 âmes. Même lecture qu'en C6 : tricher un peu paie, tricher beaucoup
+  est un pari.
+- **Endurance :** 10 ans joués dans la vraie scène (`outils/endurance.gd`), aucune erreur de script.
+- **Sauvegarde :** `outils/verifier_sauvegarde.gd` : ville identique après relance.
+- **Export Windows :** `builds/jeu.exe` refait avec tout ce qui précède.
+
 ---
 
 ## Après la V1 — interdit d'y toucher avant
