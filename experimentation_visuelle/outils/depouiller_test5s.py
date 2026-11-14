@@ -34,6 +34,14 @@ if integ:
         avertissements.append("integrite : somme globale differente (export modifie ou re-serialise ; verifier a la main)")
 else:
     avertissements.append("export sans bloc d'integrite (fichier de secours d'un passage, ou format de la version 1) : seules les sommes de controle par participant sont verifiees")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from notation_test5s import verdict_question, nettoyer
+illisibles = [p for p in participants if not (isinstance(p, dict) and "participant" in p)]
+participants = [p for p in participants if isinstance(p, dict) and "participant" in p]
+if illisibles:
+    avertissements.append("%d enregistrement(s) illisible(s) (sans code participant) : IGNORE(S)" % len(illisibles))
+for p in participants:
+    p["participant"] = p["participant"] if isinstance(p["participant"], str) else str(p["participant"])
 codes = [p["participant"] for p in participants]
 for c in sorted(set(c for c in codes if codes.count(c) > 1)):
     avertissements.append("code participant en double : " + c)
@@ -51,15 +59,14 @@ for p in participants:
     if statut != "complet":
         avertissements.append("%s : passage '%s' : EXCLU du verdict" % (p["participant"], statut))
         continue
-    if not all(q in p.get("reponses", {}) for q in ("q0", "q1", "q2", "q3")):  # q0b (souvenirs libres) est facultative pour le verdict
-        avertissements.append("%s : reponses manquantes : EXCLU du verdict" % p["participant"])
+    propre, raison = nettoyer(p)                  # q0b (souvenirs libres) est facultative pour le verdict
+    if raison:
+        avertissements.append("%s : %s : EXCLU du verdict" % (p["participant"], raison))
         continue
-    complets.append(p)
+    complets.append(propre)
 
 ZONE_Q1 = cle["zones_pixels"]["q1_colosse"]["zone_juste_px"]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from notation_test5s import verdict_question
-
 def classe(q, p):
     return verdict_question(q, p, traitement, ZONE_Q1)
 

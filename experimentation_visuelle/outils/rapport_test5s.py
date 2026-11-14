@@ -15,7 +15,7 @@ COULEURS = [(255, 90, 90), (90, 170, 255), (110, 230, 120), (255, 210, 70), (220
 QUESTIONS = [("q1", "Q1 : ce qui a attiré le regard en premier"), ("q2", "Q2 : le plus de vie"), ("q3", "Q3 : le plus délaissé")]
 
 sys.path.insert(0, ICI)
-from notation_test5s import verdict_question
+from notation_test5s import verdict_question, nettoyer
 from codage_libre_test5s import ligne as codage_ligne, rang_statue
 
 def verdict(q, p):
@@ -57,8 +57,14 @@ def main():
     export = json.load(open(entree, encoding="utf-8"))
     sortie = sys.argv[2] if len(sys.argv) > 2 else dossier_sortie
     os.makedirs(sortie, exist_ok=True)
-    parts = [p for p in export["participants"] if p.get("statut", "complet") == "complet" and not str(p["participant"]).upper().startswith("ESSAI")]
+    brutes = [p for p in export["participants"] if isinstance(p, dict) and p.get("statut", "complet") == "complet" and not str(p.get("participant", "")).upper().startswith("ESSAI")]
+    parts, exclus = [], []
+    for p in brutes:
+        propre, raison = nettoyer(p)
+        (parts if propre else exclus).append(propre if propre else "%s : %s" % (p.get("participant", "?"), raison))
     lignes = ["# Rapport du test des 5 secondes", "", "Participants complets : %d (%s)" % (len(parts), ", ".join(p["participant"] for p in parts)), ""]
+    if exclus:
+        lignes += ["**Enregistrements exclus (illisibles) :** " + " ; ".join(exclus), ""]
     lignes += ["## Verdict officiel (`depouiller_test5s.py`)", "", "```"]
     r = subprocess.run([sys.executable, "-I", os.path.join(ICI, "depouiller_test5s.py"), entree], capture_output=True, text=True, encoding="utf-8", errors="replace")
     lignes += [r.stdout.rstrip(), "```", ""]
@@ -70,7 +76,7 @@ def main():
             for i, p in enumerate(parts):
                 couleur = COULEURS[i % len(COULEURS)]
                 d.rectangle([20 + i * 140, 14, 44 + i * 140, 40], fill=couleur); d.text((52 + i * 140, 12), p["participant"], fill=(255, 255, 255), font=f)
-                for k, m in enumerate((p.get("brut", {}).get(q, {}) or {}).get("marques", [])):
+                for k, m in enumerate((p.get("brut", {}).get(q, {}) or {}).get("marques") or []):
                     x, y = m["x"], m["y"] + 60
                     d.ellipse([x - 20, y - 20, x + 20, y + 20], outline=couleur, width=5)
                     d.text((x - 7, y - 15), str(k + 1), fill=(255, 255, 255), font=f)
@@ -78,7 +84,7 @@ def main():
         lignes += ["## " + titre, "", "![](%s_avec_cle.png)" % q, "", "Sans la clé : `%s_brut.png`. Vert = cases justes, jaune = défendables.  " % q, ""]
         lignes += ["| Participant | Marques (case ; pixel) | Verdict |", "|---|---|---|"]
         for p in parts:
-            marques = (p.get("brut", {}).get(q, {}) or {}).get("marques", [])
+            marques = (p.get("brut", {}).get(q, {}) or {}).get("marques") or []
             v, cl = verdict(q, p)
             txt = ", ".join("%s (%d,%d) %s" % (m["case"], m["x"], m["y"], c) for m, c in zip(marques, cl)) or "ne sait pas"
             lignes.append("| %s | %s | **%s** |" % (p["participant"], txt, v))
