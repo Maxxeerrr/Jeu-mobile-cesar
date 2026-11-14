@@ -44,7 +44,7 @@ with zipfile.ZipFile(ZIP, "w", zipfile.ZIP_DEFLATED) as z:
 with zipfile.ZipFile(ZIP) as z:
     assert z.testzip() is None
     contenu = z.namelist()
-empreinte = hashlib.sha256(open(ZIP, "rb").read()).hexdigest()[:12]
+empreinte = hashlib.sha256(b"".join(open(os.path.join(DOSSIER, n), "rb").read() for n in fichiers_zip)).hexdigest()[:12]   # contenu seulement : stable d'une fabrication à l'autre
 print("Zip fabriqué : %s (%.1f Mo)" % (os.path.abspath(ZIP), os.path.getsize(ZIP) / 1e6))
 print("Image de pointage (repère) : " + repere)
 print("Contenu : " + ", ".join(contenu))

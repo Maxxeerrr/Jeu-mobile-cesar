@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8"><title>Test 5 secondes (C2, version 3)</title>
 <style>
  html,body{margin:0;height:100%;background:#000;color:#ddd;font-family:Segoe UI,Arial,sans-serif}
- #ecran{position:fixed;inset:0;overflow:auto;display:flex;align-items:center;justify-content:safe center;flex-direction:column;gap:14px;text-align:center}
+ #ecran{position:fixed;inset:0;overflow:auto;display:flex;align-items:center;justify-content:center;justify-content:safe center;flex-direction:column;gap:14px;text-align:center}
  #img{max-width:100vw;max-height:100vh;display:block}
  #grille{position:relative}
  #grille img{max-width:100vw;max-height:min(76vh,calc(100vh - 250px));filter:blur(14px) brightness(1.5);display:block}
@@ -164,6 +164,8 @@ function accueilTesteur(){
     ecran.append(el("button",{textContent:"Télécharger mon fichier",onclick:()=>{telecharger("resultats_"+dernier.participant+".json",exportJSON())}}));
     return;
   }
+  if(etat.stockage.mode!=="navigateur")
+    ecran.append(el("div",{className:"alerte"},"Attention : votre navigateur ne garde pas de trace de ce test. Ne rechargez surtout pas la page et ne la fermez pas avant la fin ; le fichier de résultats se téléchargera à la fin."));
   const petit=Math.min(screen.width,screen.height)<700||innerWidth<900;
   if(petit)
     ecran.append(el("div",{className:"alerte"},"Ce test doit être passé sur un ordinateur (écran d'au moins 1280 px de large). Sur un téléphone ou une petite fenêtre, l'image serait trop petite : merci de le passer sur un ordinateur."));

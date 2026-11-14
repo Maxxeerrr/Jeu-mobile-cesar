@@ -57,28 +57,11 @@ for p in participants:
     complets.append(p)
 
 ZONE_Q1 = cle["zones_pixels"]["q1_colosse"]["zone_juste_px"]
-
-def classe_marque(q, m):
-    """Une marque (dict x, y, case) -> juste / defendable / faux."""
-    if q == "q1":
-        x, y = m["x"], m["y"]
-        return "juste" if ZONE_Q1[0] <= x <= ZONE_Q1[2] and ZONE_Q1[1] <= y <= ZONE_Q1[3] else "faux"
-    return traitement[q].get(m["case"], "faux")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from notation_test5s import verdict_question
 
 def classe(q, p):
-    """Verdict d'une question pour un participant : (verdict, liste des classes de marques, cases montrees)."""
-    rep = p["reponses"][q]
-    marques = (p.get("brut", {}).get(q, {}) or {}).get("marques")
-    if rep == ["?"] or rep == "?" or (marques is not None and len(marques) == 0):
-        return "faux", [], ["?"]
-    if marques is None:                       # secours : pas de coordonnees, on retombe sur les cases (Q1 par la case)
-        marques = [{"case": c, "x": -1, "y": -1} for c in (rep if isinstance(rep, list) else [rep])]
-        cl = [traitement[q].get(m["case"], "faux") for m in marques]
-    else:
-        cl = [classe_marque(q, m) for m in marques]
-    n = len(cl); j = cl.count("juste"); d = cl.count("defendable")
-    v = "juste" if j * 2 >= n else ("defendable" if (j + d) * 2 >= n else "faux")
-    return v, cl, [m["case"] for m in marques]
+    return verdict_question(q, p, traitement, ZONE_Q1)
 
 print("%-7s %-22s %-22s %-22s %-6s %s" % ("part.", "Q1", "Q2", "Q3", "score", "duree d'image"))
 tot = {q: 0 for q in noms}; defend = {q: 0 for q in noms}; parfaits = 0
@@ -95,7 +78,7 @@ for p in complets:
     if cond and cond.get("plein_ecran") is False:
         avertissements.append("%s : page non plein ecran" % p["participant"])
     ve = (cond or {}).get("verif_ecran")
-    if ve is not None and ve.get("vus", 6) < 4:
+    if ve is not None and isinstance(ve.get("vus"), (int, float)) and ve["vus"] < 4:
         avertissements.append("%s : ecran peu lumineux (distingue %s carres sur 6 a la verification) : resultat a interpreter avec prudence" % (p["participant"], ve.get("vus")))
     ech = (p.get("brut", {}) or {}).get("echelle_affichee")
     if ech is not None and ech < 0.95:

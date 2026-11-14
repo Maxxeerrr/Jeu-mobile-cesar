@@ -14,19 +14,12 @@ W, H = 1920, 1061
 COULEURS = [(255, 90, 90), (90, 170, 255), (110, 230, 120), (255, 210, 70), (220, 120, 255)]
 QUESTIONS = [("q1", "Q1 : ce qui a attiré le regard en premier"), ("q2", "Q2 : le plus de vie"), ("q3", "Q3 : le plus délaissé")]
 
-def classe_marque(q, m):
-    if q == "q1":
-        return "juste" if ZONE_Q1[0] <= m["x"] <= ZONE_Q1[2] and ZONE_Q1[1] <= m["y"] <= ZONE_Q1[3] else "faux"
-    return traitement[q].get(m["case"], "faux")
+sys.path.insert(0, ICI)
+from notation_test5s import verdict_question
 
 def verdict(q, p):
-    rep = p["reponses"].get(q)
-    marques = (p.get("brut", {}).get(q, {}) or {}).get("marques")
-    if rep in (["?"], "?") or not marques:
-        return "faux", []
-    cl = [classe_marque(q, m) for m in marques]
-    n, j, d = len(cl), cl.count("juste"), cl.count("defendable")
-    return ("juste" if j * 2 >= n else "defendable" if (j + d) * 2 >= n else "faux"), cl
+    v, cl, _ = verdict_question(q, p, traitement, ZONE_Q1)
+    return v, cl
 
 def police(taille):
     for nom in ("arial.ttf", "segoeui.ttf", "DejaVuSans.ttf"):
