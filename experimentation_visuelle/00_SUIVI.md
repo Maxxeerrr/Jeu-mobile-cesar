@@ -48,9 +48,9 @@ Phases prioritaires : 3, 4, 5, 6. Phases raccourcies : 1 et 2 (déjà mesurées 
 
 Heures relevées sur l'horloge du PC.
 
-- **vers 9 h 30** — Test des 5 secondes en version 3 : pointage libre de 1 à 4 endroits, questions précisées (commit `fdeb7e5`). Mode « testeur seul » pour l'envoi par Discord (`155fa1f`).
-- **9 h 55 → 10 h 03** — Audit de la clé : recalculée dans les vrais pixels de l'image (zone logique 1954 × 1080 pour 1920 × 1061), **aucune case ne change** (`ebca632`). Rapports 00 à 15 commités sans les images (`3649748`).
-- **10 h 05 → 10 h 40** — Lot de 50 minutes : rapport visuel des résultats, deux zips (flou et neutre), analyse des biais (**l'image floue permet de retrouver la statue**, mesuré), modèle de saillance, simulation de lumière, aide au codage des réponses libres, vérification d'écran, préparation de l'étape 1 (**santé et culture se confondraient avec D5**, mesuré), candidates de couleur pour la culture, revue de code (10 constats, 6 corrigés), test aléatoire sur fichiers abîmés (15 types de plantage avant, 0 après).
+- **avant 9 h 58** — Test des 5 secondes en version 3 : pointage libre de 1 à 4 endroits, questions précisées (commit `fdeb7e5`). Mode « testeur seul » pour l'envoi par Discord (`155fa1f`).
+- **9 h 56 → 9 h 58** — Audit de la clé : recalculée dans les vrais pixels de l'image (zone logique 1954 × 1080 pour 1920 × 1061), **aucune case ne change** (`ebca632`). Rapports 00 à 15 commités sans les images (`3649748`).
+- **10 h 05 → 10 h 40** (horodatage des commits : 10 h 08 à 10 h 39) — Lot de 50 minutes : rapport visuel des résultats, deux zips (flou et neutre), analyse des biais (**l'image floue permet de retrouver la statue**, mesuré), modèle de saillance, simulation de lumière, aide au codage des réponses libres, vérification d'écran, préparation de l'étape 1 (**santé et culture se confondraient avec D5**, mesuré), candidates de couleur pour la culture, revue de code (10 constats, 6 corrigés), test aléatoire sur fichiers abîmés (15 types de plantage avant, 0 après).
 - Tests du jeu : 590 sur 590 à 10 h 14 (rien dans `godot/` n'a été modifié par ces travaux).
 - **Incident** : un `git add` trop large a commité 516 fichiers d'images ; commit annulé aussitôt (`git reset`, jamais poussé) et refait avec les seuls bons fichiers. Les objets restent dans le stockage interne de git tant qu'il n'est pas nettoyé (voir le bilan).
 - En attente de toi : choisir le zip (T1), répondre à D5, D6, D9 ; les résultats des 3 testeurs.
