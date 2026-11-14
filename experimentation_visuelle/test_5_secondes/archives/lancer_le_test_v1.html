@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Test 5 secondes</title>
+<style>
+ html,body{margin:0;height:100%;background:#000;color:#ddd;font-family:Segoe UI,Arial,sans-serif}
+ #ecran{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center}
+ #img{max-width:100vw;max-height:100vh;display:none}
+ #grille{position:relative;display:none}
+ #grille img{max-width:100vw;max-height:76vh;filter:blur(14px) brightness(1.5);display:block}
+ #cases{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(4,1fr)}
+ #cases div{border:1px solid rgba(255,255,255,.35);color:#fff;font-size:18px;display:flex;align-items:flex-start;padding:4px;cursor:pointer}
+ #cases div:hover{background:rgba(255,255,255,.18)} #cases div.choisie{background:rgba(255,200,80,.45)}
+ button,input,textarea{font-size:20px;padding:8px 14px} textarea{width:60vw;height:90px}
+ small{color:#888;max-width:70vw}
+</style></head><body>
+<div id="ecran"></div>
+<script>
+// Test des 5 secondes : l'examinateur manipule la page, le participant ne lit que ce que dit l'examinateur (voir PROTOCOLE.md).
+const IMAGE="image_du_test.png", DUREE=5000, L="ABCDEFGH";
+const QUESTIONS=[
+ {id:"q0",texte:"Dites-moi en quelques mots ce que vous avez vu.",type:"libre"},
+ {id:"q1",texte:"Montrez-moi ce qui est le plus important dans cette image.",type:"case"},
+ {id:"q2",texte:"Montrez-moi l'endroit qui vous paraît le plus vivant, le plus animé.",type:"case"},
+ {id:"q3",texte:"Montrez-moi l'endroit qui vous paraît le plus abandonné ou le plus menacé.",type:"case"}];
+const ecran=document.getElementById("ecran"); let courant=null;
+function vider(){ecran.innerHTML=""}
+function accueil(){vider();
+ const i=document.createElement("input");i.placeholder="Code participant (P1, P2, P3)";
+ const b=document.createElement("button");b.textContent="Lancer (5 s d'image)";
+ const e=document.createElement("button");e.textContent="Exporter les résultats (JSON)";
+ const n=document.createElement("small");n.textContent=`Résultats enregistrés sur cette page : ${lire().length}. Ne pas montrer cet écran au participant.`;
+ b.onclick=()=>{if(!i.value.trim()){i.focus();return} courant={participant:i.value.trim(),date:new Date().toISOString(),reponses:{}};montrer()};
+ e.onclick=exporter; ecran.append(i,b,e,n)}
+function montrer(){vider();const im=document.createElement("img");im.id="img";im.src=IMAGE;im.style.display="block";ecran.append(im);
+ const t0=performance.now();
+ setTimeout(()=>{courant.duree_reelle_ms=Math.round(performance.now()-t0);vider();ecran.style.background="#000";question(0)},DUREE)}
+function question(k){vider();if(k>=QUESTIONS.length){fin();return}
+ const q=QUESTIONS[k];const t=document.createElement("div");t.textContent=q.texte;t.style.fontSize="26px";ecran.append(t);
+ if(q.type==="libre"){const a=document.createElement("textarea");const b=document.createElement("button");b.textContent="Noter et continuer";
+  const s=document.createElement("small");s.textContent="Examinateur : recopier MOT POUR MOT ce que dit le participant.";
+  b.onclick=()=>{courant.reponses[q.id]=a.value;question(k+1)};ecran.append(a,b,s)}
+ else{const g=document.createElement("div");g.id="grille";g.style.display="block";const im=document.createElement("img");im.src=IMAGE;
+  const c=document.createElement("div");c.id="cases";let choix=null;
+  for(let r=0;r<4;r++)for(let col=0;col<8;col++){const d=document.createElement("div");const nom=L[col]+(r+1);d.textContent=nom;
+   d.onclick=()=>{[...c.children].forEach(x=>x.classList.remove("choisie"));d.classList.add("choisie");choix=nom};c.append(d)}
+  g.append(im,c);const b=document.createElement("button");b.textContent="Valider la case";
+  const nsp=document.createElement("button");nsp.textContent="Ne sait pas";
+  const s=document.createElement("small");s.textContent="Examinateur : cliquer la case que le participant désigne, sans la suggérer.";
+  b.onclick=()=>{if(!choix)return;courant.reponses[q.id]=choix;question(k+1)};nsp.onclick=()=>{courant.reponses[q.id]="?";question(k+1)};
+  ecran.append(g,b,nsp,s)}}
+function fin(){const r=lire();r.push(courant);localStorage.setItem("test5s",JSON.stringify(r));vider();
+ const t=document.createElement("div");t.textContent="Merci.";t.style.fontSize="30px";const b=document.createElement("button");b.textContent="Participant suivant";b.onclick=accueil;ecran.append(t,b)}
+function lire(){try{return JSON.parse(localStorage.getItem("test5s")||"[]")}catch(e){return[]}}
+function exporter(){const blob=new Blob([JSON.stringify({test:"5 secondes",image:IMAGE,participants:lire()},null,1)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="resultats_test_5s.json";a.click()}
+accueil();
+</script></body></html>

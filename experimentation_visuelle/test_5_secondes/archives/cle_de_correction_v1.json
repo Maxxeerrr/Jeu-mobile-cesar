@@ -1,0 +1,39 @@
+{
+ "grille": {
+  "colonnes": 8,
+  "lignes": 4,
+  "cellule_px": [
+   240,
+   270
+  ]
+ },
+ "colosse": [
+  "D2",
+  "E2"
+ ],
+ "vie": [
+  "E3",
+  "F2",
+  "F3"
+ ],
+ "mal": [
+  "B2",
+  "B3",
+  "C2",
+  "C3",
+  "D1",
+  "D3",
+  "D4",
+  "E1",
+  "E4",
+  "G2",
+  "G3"
+ ],
+ "regle": "vie : au moins 60 % des habitations de la case sont tièdes ou allumées (20 habitations au moins) ; mal : au moins 60 % froides ou éteintes ; les cases du Colosse sont retirées de « vie » et « mal » pour éviter toute ambiguïté",
+ "colosse_bbox_px": [
+  895,
+  307,
+  1024,
+  492
+ ]
+}

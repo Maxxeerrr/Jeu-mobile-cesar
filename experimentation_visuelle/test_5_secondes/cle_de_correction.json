@@ -1,0 +1,241 @@
+{
+ "grille": {
+  "colonnes": 8,
+  "lignes": 4,
+  "cellule_px": [
+   240,
+   270
+  ]
+ },
+ "colosse": [
+  "D2",
+  "E2"
+ ],
+ "vie": [
+  "E3",
+  "F2",
+  "F3"
+ ],
+ "mal": [
+  "B2",
+  "B3",
+  "C2",
+  "C3",
+  "D1",
+  "D3",
+  "D4",
+  "E1",
+  "E4",
+  "G2",
+  "G3"
+ ],
+ "regle": "vie : au moins 60 % des habitations de la case sont tièdes ou allumées (20 habitations au moins) ; mal : au moins 60 % froides ou éteintes ; les cases du Colosse sont retirées de « vie » et « mal » pour éviter toute ambiguïté",
+ "colosse_bbox_px": [
+  895,
+  307,
+  1024,
+  492
+ ],
+ "version": "v3",
+ "questions": {
+  "q1": {
+   "texte": "Montrez-moi ce qui a attiré votre regard en premier. Si c'était à plusieurs endroits, montrez-les tous.",
+   "intention": "repérer le Colosse (1re chose qui attire l'œil)",
+   "juste": [
+    "D2",
+    "E2"
+   ]
+  },
+  "q2": {
+   "texte": "Parmi les endroits construits, montrez-moi où vous avez l'impression qu'il y a le plus de vie. Vous pouvez montrer plusieurs endroits.",
+   "intention": "repérer le quartier servi et éclairé",
+   "juste": [
+    "E3",
+    "F2",
+    "F3"
+   ]
+  },
+  "q3": {
+   "texte": "Parmi les endroits construits, montrez-moi ceux qui vous paraissent les plus délaissés, abandonnés. Vous pouvez montrer plusieurs endroits.",
+   "intention": "repérer les quartiers mal servis et froids",
+   "juste": [
+    "B2",
+    "B3",
+    "C2",
+    "C3",
+    "D1",
+    "D3",
+    "D4",
+    "E1",
+    "E4",
+    "G2",
+    "G3"
+   ]
+  }
+ },
+ "traitement": {
+  "q1": {
+   "A1": "faux",
+   "B1": "faux",
+   "C1": "faux",
+   "D1": "faux",
+   "E1": "faux",
+   "F1": "faux",
+   "G1": "faux",
+   "H1": "faux",
+   "A2": "faux",
+   "B2": "faux",
+   "C2": "faux",
+   "D2": "juste",
+   "E2": "juste",
+   "F2": "faux",
+   "G2": "faux",
+   "H2": "faux",
+   "A3": "faux",
+   "B3": "faux",
+   "C3": "faux",
+   "D3": "faux",
+   "E3": "faux",
+   "F3": "faux",
+   "G3": "faux",
+   "H3": "faux",
+   "A4": "faux",
+   "B4": "faux",
+   "C4": "faux",
+   "D4": "faux",
+   "E4": "faux",
+   "F4": "faux",
+   "G4": "faux",
+   "H4": "faux"
+  },
+  "q2": {
+   "A1": "faux",
+   "B1": "faux",
+   "C1": "faux",
+   "D1": "faux",
+   "E1": "faux",
+   "F1": "faux",
+   "G1": "faux",
+   "H1": "faux",
+   "A2": "faux",
+   "B2": "faux",
+   "C2": "faux",
+   "D2": "faux",
+   "E2": "defendable",
+   "F2": "juste",
+   "G2": "faux",
+   "H2": "faux",
+   "A3": "faux",
+   "B3": "faux",
+   "C3": "faux",
+   "D3": "faux",
+   "E3": "juste",
+   "F3": "juste",
+   "G3": "faux",
+   "H3": "faux",
+   "A4": "faux",
+   "B4": "faux",
+   "C4": "faux",
+   "D4": "faux",
+   "E4": "faux",
+   "F4": "faux",
+   "G4": "faux",
+   "H4": "faux"
+  },
+  "q3": {
+   "A1": "defendable",
+   "B1": "defendable",
+   "C1": "defendable",
+   "D1": "juste",
+   "E1": "juste",
+   "F1": "defendable",
+   "G1": "defendable",
+   "H1": "defendable",
+   "A2": "defendable",
+   "B2": "juste",
+   "C2": "juste",
+   "D2": "defendable",
+   "E2": "faux",
+   "F2": "faux",
+   "G2": "juste",
+   "H2": "defendable",
+   "A3": "defendable",
+   "B3": "juste",
+   "C3": "juste",
+   "D3": "juste",
+   "E3": "faux",
+   "F3": "faux",
+   "G3": "juste",
+   "H3": "defendable",
+   "A4": "defendable",
+   "B4": "defendable",
+   "C4": "defendable",
+   "D4": "juste",
+   "E4": "juste",
+   "F4": "defendable",
+   "G4": "defendable",
+   "H4": "defendable"
+  }
+ },
+ "traitement_note": "Chaque case de la grille 8 × 4 a un traitement défini pour chaque question : « juste » (compte pour le verdict), « defendable » (réponse plausible, NON comptée : relevée à part, ne change pas le verdict sans accord du propriétaire), « faux ». Défendables : Q2 = E2 (case la plus claire, partagée avec le Colosse) ; Q3 = les 16 cases de lande ou de brume presque vides (moins de 20 habitations) et D2 (socle du Colosse bordé de maisons froides, case du Colosse exclue de « mal »). (v3 : Q2 et Q3 reformulées « parmi les endroits construits » pour que la lande vide ne soit plus une réponse naturelle ; les 16 cases vides restent « défendable » au cas où.)",
+ "cases_vides": [
+  "A1",
+  "A2",
+  "A3",
+  "A4",
+  "B1",
+  "B4",
+  "C1",
+  "C4",
+  "F1",
+  "F4",
+  "G1",
+  "G4",
+  "H1",
+  "H2",
+  "H3",
+  "H4"
+ ],
+ "hasard": {
+  "q1": 0.0213,
+  "q2": 0.0846,
+  "q3": 0.4031,
+  "note": "simulation de 200 000 participants qui pointent au hasard sur toute l'image (1 à 4 marques) ; trois = les trois questions justes à la fois",
+  "trois_sur_trois": 0.0008
+ },
+ "image": {
+  "fichier": "image_du_test.png",
+  "configuration": "Ax",
+  "taille": [
+   1920,
+   1061
+  ],
+  "sauvegarde_ancienne": "archives/image_du_test_ancienne_config.png"
+ },
+ "zones_pixels": {
+  "q1_colosse": {
+   "bbox_px": [
+    895,
+    307,
+    1024,
+    492
+   ],
+   "marge_px": 40,
+   "zone_juste_px": [
+    855,
+    267,
+    1064,
+    532
+   ],
+   "note": "Q1 se note au pixel (la statue chevauche D2 et E2) : une marque est juste si elle tombe dans la boîte de la statue élargie de 40 px."
+  },
+  "q2_q3": "Les marques sont rangées dans la case de la grille 8 x 4 (A1 à H4) où elles tombent, puis le tableau « traitement » ci-dessous s'applique."
+ },
+ "regle_de_note": {
+  "marques_par_question": "1 à 4",
+  "juste": "au moins la moitié des marques sont « juste » (arrondi en faveur du participant : 1 sur 2, 2 sur 3, 2 sur 4 suffisent ; 1 sur 3 ne suffit pas)",
+  "defendable": "pas juste, mais au moins la moitié des marques sont « juste » ou « défendable » : relevé à part, ne compte pas",
+  "faux": "le reste, y compris « Ne sait pas »",
+  "pourquoi": "v2 : une seule case possible, alors que la statue en couvre deux ; v3 : on note ce que la personne montre vraiment, sans lui permettre de tout cocher"
+ }
+}
