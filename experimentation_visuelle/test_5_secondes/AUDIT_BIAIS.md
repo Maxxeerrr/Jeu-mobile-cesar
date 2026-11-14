@@ -30,14 +30,29 @@ Pour l'activer : dans `lancer_le_test.html`, remplacer `const REPERE = "flou";` 
 
 **Ma recommandation** : si personne n'a encore reçu le zip, passer au **repère neutre**. Si le zip est déjà parti, **ne rien changer en cours de route** et lire Q1 avec cette réserve (un 3/3 sur Q1 est moins probant). Choix à faire par toi : je n'ai rien activé.
 
-## 2. Ce que l'image met en avant, avant tout humain (mesuré : modèle de saillance)
+## 2. Ce que l'image met en avant, avant tout humain (mesuré : deux modèles)
 
-`outils/mesurer_saillance_test5s.py` (contraste local de luminosité et de couleur, type Itti-Koch simplifié) donne une **prédiction**, pas un résultat :
+Deux mesures, à deux échelles (`outils/mesurer_saillance_test5s.py` et `outils/simuler_lumiere_test5s.py`). Ce sont des **prédictions**, pas des résultats.
 
+**Échelle des détails (contraste local de luminosité et de couleur, type Itti-Koch simplifié)**
 - **La statue est ce qui ressort le plus** : point le plus saillant de l'image dans sa zone ; 36 % des 3 % de pixels les plus saillants y sont, pour 2,8 % de la surface. Les cases D2 et E2 sont n°1 et n°2.
-- **Le quartier vivant (F2, F3) ne ressort pas** : rangs 15 et 16 sur 32. Seule E3 est haute (rang 3). Le contraste entre quartier éclairé et quartier froid est faible pour un modèle qui ne regarde que le contraste local.
-- Conséquence prévisible : **Q1 sera très probablement réussie, Q2 est la plus à risque**. Si les testeurs échouent Q2, c'est un signal **de direction artistique** (renforcer l'écart lumineux entre quartier servi et quartier froid, `10_PALETTE_ET_ECLAIRAGE.md` §4 et §7), pas un défaut du test.
-- Limites : un modèle de contraste ne lit pas le sens (des fenêtres allumées, une statue de roi). Les cases du bord droit (H1, H2, H3) sortent hautes à cause de la brume, ce qui n'a probablement pas de sens humain.
+- Le quartier servi (F2, F3) ne ressort pas à cette échelle (rangs 15 et 16 sur 32) : un quartier entier éclairé n'est pas un « bord », donc ce modèle ne le voit pas.
+
+**Échelle du coup d'œil (luminosité moyenne par case, celle où l'on juge « où ça vit » en 5 secondes)**
+- Le quartier servi est **déjà parmi les cases les plus claires** : E3, F2, F3 sont aux rangs 1, 3 et 4 sur 32 (luminosité moyenne 64 contre 45 pour les quartiers froids, soit un rapport de 1,4).
+
+**Ce que ça annonce** : Q1 sera très probablement réussie (et elle l'aurait été aussi avec le repère flou, voir §1). Pour Q2, le quartier servi devrait se trouver à la luminosité ; **le risque est que le participant désigne la statue et sa place** (E2 est à 80 % d'habitations éclairées : case « défendable », comptée ni juste ni fausse). C'est exactement ce qu'a fait l'essai du propriétaire.
+
+**Simulation « et si » (pour l'étape 2, lumière)** : on a renforcé l'image du test sur le papier, sans rien dessiner.
+
+| Variante | Luminosité quartier servi / froid | Rangs des 3 cases « vie » |
+|---|---|---|
+| Image du test | 64 / 45 (rapport 1,4) | 1, 3, 4 |
+| Fenêtres des quartiers servis ×2, flaque ambre forte | 69 / 45 (1,5) | 1, 3, 4 |
+| **Quartiers froids assombris ×0,6** | 64 / **27 (2,4)** | 1, 3, 4 |
+| Fenêtres ×2 + flaque + froids ×0,6 | 69 / 27 (2,6) | 1, 3, 4 |
+
+→ Ajouter de la lumière au quartier servi change peu : il est déjà en tête. **Le levier qui creuse l'écart est de rendre les quartiers froids plus sombres** (rapport de 1,4 à 2,4). À garder en tête pour les quatre états d'habitation de l'étape 2 : l'état « éteinte » doit vraiment disparaître, sans devenir un trou noir (réserve déjà notée en `14` §10.2).
 
 ## 3. Autres biais (raisonnés)
 
