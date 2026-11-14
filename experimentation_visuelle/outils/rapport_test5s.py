@@ -16,6 +16,7 @@ QUESTIONS = [("q1", "Q1 : ce qui a attiré le regard en premier"), ("q2", "Q2 : 
 
 sys.path.insert(0, ICI)
 from notation_test5s import verdict_question
+from codage_libre_test5s import ligne as codage_ligne, rang_statue
 
 def verdict(q, p):
     v, cl, _ = verdict_question(q, p, traitement, ZONE_Q1)
@@ -86,6 +87,12 @@ def main():
     for p in parts:
         lignes += ["- **%s** — Q0 : %s" % (p["participant"], str(p["reponses"].get("q0", "")).strip().replace("\n", " ")),
                    "  - Q0b : %s" % str(p["reponses"].get("q0b", "")).strip().replace("\n", " ")]
+    lignes += ["", "### Aide au codage (mots-clés par ordre d'apparition ; à confirmer à la main, le texte ci-dessus fait foi)", "",
+               "| Participant | Q0 (qu'est-ce que c'était) | Q0b (souvenirs, dans l'ordre) | Statue ou roi cité au rang |", "|---|---|---|---|"]
+    for p in parts:
+        q0, q0b = p["reponses"].get("q0", ""), p["reponses"].get("q0b", "")
+        r, src = rang_statue(q0, q0b)
+        lignes.append("| %s | %s | %s | %s |" % (p["participant"], codage_ligne(q0), codage_ligne(q0b), ("%d dans %s (1 = cité en premier)" % (r, src)) if r else "jamais cité"))
     lignes += ["", "## Conditions de passage", "", "| Participant | Durée d'image (ms) | Plein écran | Image affichée à | Écran | Vérif. écran (carrés vus sur 6) | Mode | Image de pointage |", "|---|---|---|---|---|---|---|---|"]
     for p in parts:
         c = p.get("conditions", {}); b = p.get("brut", {})

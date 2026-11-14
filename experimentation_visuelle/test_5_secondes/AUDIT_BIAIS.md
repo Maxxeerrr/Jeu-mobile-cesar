@@ -64,7 +64,7 @@ Deux mesures, à deux échelles (`outils/mesurer_saillance_test5s.py` et `outils
 | **Ordre des questions** | Q1 oriente Q2 et Q3 (la statue vue en Q1 devient une référence) | Ordre fixe pour tous : comparable entre testeurs, mais pas neutre |
 | **Mots des questions** | « Parmi les endroits construits » apprend au testeur que l'image contient des constructions | Accepté : il les voit de toute façon, et la lande vide ne doit plus répondre à « délaissé » |
 | **Durée d'image à distance** | Alt-tab pendant l'image : l'image reste plus de 5 s | Durée mesurée par la page ; le dépouillement signale tout passage hors de 4,85 à 5,15 s. **À décider** : exclure ou non un passage hors tolérance (aujourd'hui : signalé seulement) |
-| **Réponses libres** | Le codage (église, ville, château…) dépend de celui qui lit | Coder les réponses **avant** d'ouvrir les scores, sans regarder le verdict |
+| **Réponses libres** | Le codage (église, ville, château…) dépend de celui qui lit | Coder les réponses **avant** d'ouvrir les scores, sans regarder le verdict. `outils/codage_libre_test5s.py` (intégré au rapport) repère les mots-clés par catégorie et leur ordre : **la statue citée en premier dans Q0b** est une mesure directe du premier regard, **sans le biais de l'image floue** |
 | **Trois personnes** | Un signal, pas une statistique (déjà dans le protocole) | 3/3 ou 0/3 pour tous est fiable ; 2/3 est ambigu |
 | **Pointage à distance** | Le testeur clique lui-même : peut cliquer au hasard pour finir vite | Durées de réponse et clics enregistrés ; le rapport affiche les marques sur l'image : un testeur qui clique n'importe où se voit |
 
