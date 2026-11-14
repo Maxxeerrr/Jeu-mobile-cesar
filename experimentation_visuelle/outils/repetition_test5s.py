@@ -20,12 +20,12 @@ def js(o):
 def case(x, y):
     return "ABCDEFGH"[min(7, int(x / W * 8))] + str(min(3, int(y / H * 4)) + 1)
 
-def passage(code, q1, q2, q3, statut="complet", duree=5000, plein=True, ech=1.0, sceller=True):
+def passage(code, q1, q2, q3, statut="complet", duree=5000, plein=True, ech=1.0, sceller=True, vus=None):
     marques = {q: [{"x": x, "y": y, "case": case(x, y)} for x, y in m] for q, m in (("q1", q1), ("q2", q2), ("q3", q3))}
     rec = {"participant": code, "version": "C2-v3", "mode": "testeur_seul", "statut": statut,
            "debut_iso": "2026-11-14T10:00:00.000Z",
            "image": {"nom": "image_du_test.png", "largeur": W, "hauteur": H},
-           "conditions": {"fenetre": [1920, 945], "ecran": [1920, 1080], "ratio_pixels": 1, "plein_ecran": plein, "navigateur": "essai", "stockage": "navigateur"},
+           "conditions": {"fenetre": [1920, 945], "ecran": [1920, 1080], "ratio_pixels": 1, "plein_ecran": plein, "navigateur": "essai", "stockage": "navigateur", **({"verif_ecran": {"niveaux": [8, 14, 22, 32, 44, 60], "vus": vus}} if vus is not None else {})},
            "reponses": {"q0": "une statue dans la brume", "q0b": "un roi dore, des maisons",
                         **{q: [m["case"] for m in marques[q]] for q in marques}},
            "brut": {"echelle_affichee": ech, "affichage": {"duree_ms": duree, "hors_tolerance": abs(duree - 5000) > 150},
@@ -117,6 +117,11 @@ with tempfile.TemporaryDirectory() as d:
     ecrire(j, "un.json", [r]); ecrire(j, "deux.json", [r, passage("P2", STATUE, VIE, MAL)])
     reg = lancer("regrouper_exports_test5s.py", j, os.path.join(d, "J.json"))
     tout_ok &= verifier("J doublon exact ignoré au regroupement", reg, ["doublon ignore : P1", "2 enregistrement(s)"])
+
+    # Cas K : vérification d'écran faible -> avertissement pour P1 seulement ; aucun avertissement pour P2 (5 carrés) ni P3 (non faite)
+    ecrire(d, "K.json", [passage("P1", STATUE, VIE, MAL, vus=2), passage("P2", STATUE, VIE, MAL, vus=5), passage("P3", STATUE, VIE, MAL)])
+    sortie = lancer("depouiller_test5s.py", os.path.join(d, "K.json"))
+    tout_ok &= verifier("K écran peu lumineux (2 carrés sur 6) : avertissement pour P1 seulement", sortie, ["P1 : ecran peu lumineux (distingue 2 carres sur 6"], ["P2 : ecran peu lumineux", "P3 : ecran peu lumineux"])
 
 print("\nRESULTAT GLOBAL : " + ("TOUT EST OK" if tout_ok else "DES ECHECS"))
 sys.exit(0 if tout_ok else 1)

@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8"><title>Test 5 secondes (C2, version 3)</title>
 <style>
  html,body{margin:0;height:100%;background:#000;color:#ddd;font-family:Segoe UI,Arial,sans-serif}
- #ecran{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center}
+ #ecran{position:fixed;inset:0;overflow:auto;display:flex;align-items:center;justify-content:safe center;flex-direction:column;gap:14px;text-align:center}
  #img{max-width:100vw;max-height:100vh;display:block}
  #grille{position:relative}
  #grille img{max-width:100vw;max-height:min(76vh,calc(100vh - 250px));filter:blur(14px) brightness(1.5);display:block}
@@ -170,19 +170,26 @@ function accueilTesteur(){
   ecran.append(el("div",{textContent:"Petit test visuel (5 minutes)",style:"font-size:30px"}));
   ecran.append(el("div",{className:"note",style:"font-size:18px;line-height:1.5"},
     "Avant de commencer : mettez la page en plein écran (touche F11), luminosité de l'écran à 80 % ou plus, pièce plutôt sombre, sans notification ni interruption. Ne rechargez pas la page et ne fermez pas la fenêtre pendant le test. Une image va apparaître pendant 5 secondes, une seule fois, puis vous répondrez à quelques questions. Il n'y a pas de bonne ou de mauvaise réponse : répondez avec ce que vous avez vu, même si vous n'êtes pas sûr."));
+  // Vérification de l'écran : l'image est très sombre ; on note combien de carrés très sombres le testeur distingue du fond noir,
+  // pour pouvoir expliquer plus tard un mauvais résultat par un écran trop peu lumineux (information enregistrée, aucune exclusion).
+  const niveaux=[8,14,22,32,44,60];
+  const carres=el("div",{style:"display:flex;gap:14px;justify-content:center;background:#000;padding:16px 24px;border-radius:6px"});
+  niveaux.forEach(v=>carres.append(el("div",{style:"width:52px;height:52px;background:rgb("+v+","+v+","+v+")"})));
+  const choix=el("select",{},el("option",{value:"",textContent:"choisir…"}),...[0,1,2,3,4,5,6].map(n=>el("option",{value:String(n),textContent:String(n)})));
   const code=el("input",{placeholder:"Votre code (donné par la personne qui vous l'a envoyé)"});
   const go=el("button",{textContent:"Je suis prêt : afficher l'image (5 s)"});
-  go.disabled=!etat.image||petit;
+  const majGo=()=>{go.disabled=!etat.image||petit||choix.value===""};
+  choix.onchange=majGo;majGo();
   go.onclick=()=>{
     const c=code.value.trim(); if(!c){code.focus();return}
     if(etat.resultats.some(r=>r.participant===c)){alert("Ce code a déjà servi sur cet ordinateur : le test ne se passe qu'une fois.");return}
     etat.courant={participant:c,version:VERSION_PROTOCOLE,mode:"testeur_seul",statut:"en_cours",debut_iso:new Date().toISOString(),
       image:{nom:IMAGE,largeur:etat.image.naturalWidth,hauteur:etat.image.naturalHeight},
-      conditions:{fenetre:[innerWidth,innerHeight],ecran:[screen.width,screen.height],ratio_pixels:devicePixelRatio,plein_ecran:plein_ecran(),repere:REPERE,navigateur:navigator.userAgent,stockage:etat.stockage.mode},
+      conditions:{fenetre:[innerWidth,innerHeight],ecran:[screen.width,screen.height],ratio_pixels:devicePixelRatio,plein_ecran:plein_ecran(),repere:REPERE,verif_ecran:{niveaux:niveaux,vus:Number(choix.value)},navigateur:navigator.userAgent,stockage:etat.stockage.mode},
       reponses:{},brut:{}};
     sauverBrouillon(); afficherImage();
   };
-  ecran.append(code,go);
+  ecran.append(el("div",{className:"note"},"Vérification de l'écran : combien de carrés distinguez-vous du fond noir ? (même très faiblement)"),carres,choix,code,go);
   if(!etat.image)ecran.append(el("div",{className:"alerte"},"L'image « "+IMAGE+" » est introuvable : elle doit être dans le même dossier que cette page (dézipper tout le dossier avant d'ouvrir la page)."));
 }
 function finTesteur(ok,code){

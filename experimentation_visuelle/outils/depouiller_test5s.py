@@ -94,6 +94,9 @@ for p in complets:
     cond = p.get("conditions", {})
     if cond and cond.get("plein_ecran") is False:
         avertissements.append("%s : page non plein ecran" % p["participant"])
+    ve = (cond or {}).get("verif_ecran")
+    if ve is not None and ve.get("vus", 6) < 4:
+        avertissements.append("%s : ecran peu lumineux (distingue %s carres sur 6 a la verification) : resultat a interpreter avec prudence" % (p["participant"], ve.get("vus")))
     ech = (p.get("brut", {}) or {}).get("echelle_affichee")
     if ech is not None and ech < 0.95:
         avertissements.append("%s : image reduite a %.0f %% de sa taille" % (p["participant"], 100 * ech))

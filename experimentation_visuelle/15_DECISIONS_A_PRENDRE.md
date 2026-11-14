@@ -16,6 +16,12 @@ Le zip envoyé aux testeurs contient l'image **Ax** (la configuration retenue). 
 - Verdict **échoué** : on corrige la charte (une valeur, une règle) et on refait **cet essai seulement**, pas toute l'étape.
 - Verdict **incomplet** (moins de 3 testeurs valides) : on cherche un autre testeur avec un nouveau code.
 
+## Une décision urgente sur le test lui-même (avant le premier passage)
+
+| | La question | Ma recommandation |
+|---|---|---|
+| **T1** | Pour pointer, la page réaffiche l'image **floue** : or, la statue y est la seule tache dorée et la plus claire (mesuré), donc un testeur peut la désigner **sans l'avoir vue**. Passer au **repère neutre** (un simple losange à l'emplacement de la ville, sans lumière ni statue) ? | **Oui si le zip n'est pas encore parti.** Un seul réglage (`REPERE = "neutre"`), puis `python experimentation_visuelle/outils/fabriquer_zip_testeurs.py`. S'il est parti : ne rien changer en cours de route, et lire Q1 avec cette réserve. Détail : `test_5_secondes/AUDIT_BIAIS.md` §1 |
+
 ## Les décisions, dans l'ordre où elles deviennent nécessaires
 
 ### À répondre avant l'étape 1 (peinture et lumière, aucune règle touchée)

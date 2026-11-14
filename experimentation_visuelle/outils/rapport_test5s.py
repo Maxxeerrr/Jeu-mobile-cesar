@@ -93,11 +93,11 @@ def main():
     for p in parts:
         lignes += ["- **%s** — Q0 : %s" % (p["participant"], str(p["reponses"].get("q0", "")).strip().replace("\n", " ")),
                    "  - Q0b : %s" % str(p["reponses"].get("q0b", "")).strip().replace("\n", " ")]
-    lignes += ["", "## Conditions de passage", "", "| Participant | Durée d'image (ms) | Plein écran | Image affichée à | Écran | Mode | Image de pointage |", "|---|---|---|---|---|---|---|"]
+    lignes += ["", "## Conditions de passage", "", "| Participant | Durée d'image (ms) | Plein écran | Image affichée à | Écran | Vérif. écran (carrés vus sur 6) | Mode | Image de pointage |", "|---|---|---|---|---|---|---|---|"]
     for p in parts:
         c = p.get("conditions", {}); b = p.get("brut", {})
-        lignes.append("| %s | %s | %s | %s | %s | %s | %s |" % (p["participant"], p.get("duree_reelle_ms", "?"), "oui" if c.get("plein_ecran") else "NON",
-            "%.0f %%" % (100 * b["echelle_affichee"]) if b.get("echelle_affichee") is not None else "?", "×".join(map(str, c.get("ecran", []))), p.get("mode", "accompagné"), c.get("repere", "flou (v3 d'origine)")))
+        lignes.append("| %s | %s | %s | %s | %s | %s | %s | %s |" % (p["participant"], p.get("duree_reelle_ms", "?"), "oui" if c.get("plein_ecran") else "NON",
+            "%.0f %%" % (100 * b["echelle_affichee"]) if b.get("echelle_affichee") is not None else "?", "×".join(map(str, c.get("ecran", []))), (c.get("verif_ecran") or {}).get("vus", "non fait"), p.get("mode", "accompagné"), c.get("repere", "flou (v3 d'origine)")))
     open(os.path.join(sortie, "rapport.md"), "w", encoding="utf-8").write("\n".join(lignes) + "\n")
     print("Rapport écrit dans", os.path.abspath(sortie))
 

@@ -60,7 +60,7 @@ Deux mesures, à deux échelles (`outils/mesurer_saillance_test5s.py` et `outils
 |---|---|---|
 | **Amis du développeur** | Ils veulent bien faire, devinent qu'on teste quelque chose | Message neutre (`envoi_testeurs/MESSAGE_DISCORD.md`), rien dit sur le jeu ni sur la cible. **Non éliminable** |
 | **Connaissance préalable** | Un testeur qui a vu des captures reconnaît la statue | Question d'écartement dans le message ; la page n'a aucun moyen de le vérifier |
-| **Écran sombre** | L'image est très sombre (luminosité moyenne 48, 67 % de pixels très sombres) ; sur un écran réglé bas, on ne voit rien | Consignes (80 % de luminosité, pièce sombre), taille d'écran et plein écran enregistrés ; **pas de contrôle de visibilité** (idée ci-dessous) |
+| **Écran sombre** | L'image est très sombre (luminosité moyenne 48, 67 % de pixels très sombres) ; sur un écran réglé bas, on ne voit rien | Consignes (80 % de luminosité, pièce sombre), taille d'écran et plein écran enregistrés ; **vérification d'écran ajoutée au mode testeur** : 6 carrés de gris très sombres (8 à 60 sur 255), le testeur dit combien il en distingue ; le nombre est enregistré, et le dépouillement avertit sous 4 carrés sur 6 (le passage n'est pas exclu) |
 | **Ordre des questions** | Q1 oriente Q2 et Q3 (la statue vue en Q1 devient une référence) | Ordre fixe pour tous : comparable entre testeurs, mais pas neutre |
 | **Mots des questions** | « Parmi les endroits construits » apprend au testeur que l'image contient des constructions | Accepté : il les voit de toute façon, et la lande vide ne doit plus répondre à « délaissé » |
 | **Durée d'image à distance** | Alt-tab pendant l'image : l'image reste plus de 5 s | Durée mesurée par la page ; le dépouillement signale tout passage hors de 4,85 à 5,15 s. **À décider** : exclure ou non un passage hors tolérance (aujourd'hui : signalé seulement) |
@@ -70,6 +70,6 @@ Deux mesures, à deux échelles (`outils/mesurer_saillance_test5s.py` et `outils
 
 ## 4. Idées non réalisées (à décider)
 
-1. **Vérification de l'écran** avant le test (afficher des carrés de gris très sombres et demander combien on en voit), enregistrée dans le fichier. Ça permettrait d'expliquer un mauvais résultat par un écran trop sombre. Une demi-heure de travail.
+1. ~~Vérification de l'écran~~ : **faite** (voir §3).
 2. **Une seconde image** (une autre ville, un autre cadrage) : elle séparerait ce qui tient à cette image de ce qui tient à la direction artistique. À faire seulement si le premier test est concluant.
 3. **Passer Q1 en premier, avant même Q0b** : réduirait l'influence des souvenirs écrits sur le pointage. Contre : Q0 et Q0b servent justement à capter la réaction spontanée sans pointage.
