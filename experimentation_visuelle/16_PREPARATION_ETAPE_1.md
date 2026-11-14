@@ -72,7 +72,16 @@ Tests à **ajouter** (sessions graphiques, mais mesurables) : écart de teinte s
 
 À chaque fin de session : la checklist de `CLAUDE.md` (tests, 3 à 5 étapes de vérification, message de commit, `ROADMAP.md`).
 
-## 6. Ce que je ne sais pas encore
+## 6. Code déjà écrit à reprendre (lu aujourd'hui, rien copié)
+
+| Pour… | Où | Ce que ça fait |
+|---|---|---|
+| **Les pavés** (changement 4) | `prototype_v2/essais_Ax.gd:397-421` (`_dessiner_le_sol`) | Chaque case de chemin est un losange dont la couleur varie entre `#3a4a46` et `#2f3b38` selon un hasard fixe par case, avec deux traits de joint `#1c2a28` de 1,5 px (`draw_multiline`) ; sous un bâtiment `#1c2624`, la lande varie de `#1c2a28` à `#22302e`. Le bouton `_routes_pavees` (`:122`, `:865`) donne l'ancien sable pour comparer |
+| | Dans le jeu | Le sol est **cuit** une fois dans une texture par le shader `game/shader_du_sol.gd` (masque d'un pixel par case, bords fondus, sans contour). Le prototype dessine des losanges, pas un masque lissé : **deux voies** à comparer en session S2 : (a) ajouter les joints et la variation de couleur dans le shader, bords lissés conservés ; (b) dessiner les pavés comme des polygones dans le décor cuit (`decor_du_sol.gd`). À trancher en mesurant le coût et le rendu |
+| **Les lampes des chemins habités** (changement 6) | `game/decor_de_la_ville.gd:45, 50-51` | Aujourd'hui les lanternes sont du **décor posé sur l'herbe voisine d'un chemin** (14 chances sur 100, 2 choix sur 5 : `lanterne`, `lanterne_os`), pas sur le chemin lui-même, et sans lien avec les habitants |
+| | `game/decor_de_la_ville.gd:60-67` (`categorie_de_la_case`) | Une case compte comme « habitation » si elle porte une maison **ou une parcelle** (`c.maison != null or c.batiment == "parcelle"`). **Question pour D6** : « habité » veut dire *une maison existe* ou *une parcelle suffit* ? Une parcelle vide éclairerait le chemin alors que personne n'y vit. Ma recommandation : **une maison existe** (`c.maison != null`) |
+
+## 7. Ce que je ne sais pas encore
 
 - Le rendu des pavés avec la brume et les lampes **dans le jeu réel** (le prototype v2 les a montrés dans son propre rendu, pas dans `game/`).
 - Si les captures de référence du jeu actuel existent à jour : à refaire au début de S1.
