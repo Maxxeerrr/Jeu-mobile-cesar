@@ -29,6 +29,17 @@ Le terrain (`COULEUR_TERRE_DES_MORTS` `#35413f`) est déjà proche de la cible d
 | **Palette D5 (culture turquoise blanchi)** | **16,3** | **7,3** | **9,1** | **8,2** |
 
 → Avec D5, **santé et culture se confondent en petit pour un joueur daltonien** (ΔE 7 à 9) et ne se distinguent presque plus en niveaux de gris (L* 8 contre 17 aujourd'hui). La décision D5 doit donc **s'accompagner d'une séparation par la forme ou la taille de la lueur** (la charte le prévoit : `10` §1, « ne jamais compter sur la couleur seule »), ou d'un turquoise de culture nettement plus clair ou plus vert. Autre constat, **déjà vrai aujourd'hui** : `base` et `santé` ont le même niveau de gris (écart L* 1,8) ; `base` et `habitation` ont ΔE 13 à 17.
+**Candidates chiffrées pour la culture** (`outils/chercher_couleur_culture_d5.py`, famille « froide, claire, blanchie », sans violet ; aucune n'est appliquée) :
+
+| Candidate | Idée | Écart minimal contre les autres couleurs (normal + daltonismes) | Contre la santé `#3fcfc0` (daltonisme, clarté L*) | Réserve |
+|---|---|---|---|---|
+| `#e6fafa` | blanc glacé : « turquoise blanchi » poussé jusqu'au bout | 18,9 | 18,9 ; **L\* 21** | proche des os de l'interface `#ece4cf` (ΔE 14 à 16, L\* 6) : à ne pas utiliser pour du texte à côté |
+| `#70a3cc` | bleu acier clair | 19,6 (contre le violet-signal) | 20,6 ; L\* 11 | sort de la famille turquoise : la culture devient « bleue » |
+| `#8fe0d6` (D5 tel qu'écrit) | rappel | **7,3** | **7,3 ; L\* 8** | se confond avec la santé |
+| `#b4befa` | lavande | 23,6 | — | **à écarter** : se lit comme du violet (= malédiction) |
+
+Ma proposition à soumettre avec D5 : **`#e6fafa` pour la culture**, la santé gardant le turquoise franc : les deux se séparent par la **clarté** (L\* 21) même sans couleur. À confirmer par un coup d'œil sur la mini-carte et les lampes.
+
 2. **« ±10 % » n'est pas défini.** Il faut dire ce qui est mesuré : l'écart de chaque canal de `SAISONS` par rapport à 1,0 ? La saturation des ombres ? Proposition : **chaque canal de `SAISONS` reste dans [0,90 ; 1,00]**, et le poids des ombres `0.13` passe à `0.07`. À valider avec toi, puis à vérifier par une capture par saison.
 
 ## 3. Tests existants touchés (rien à écrire pour la plupart)
