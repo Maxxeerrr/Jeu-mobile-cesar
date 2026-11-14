@@ -2,8 +2,8 @@
 # Lit l'export de lancer_le_test.html et test_5_secondes/cle_de_correction.json.
 # Usage : python depouiller_test5s.py resultats_test_5s.json
 #
-# Regle de reussite (INCHANGEE) : au moins 2 participants sur 3 obtiennent 3/3, seules les reponses « juste » comptant.
-# Les reponses « defendable » sont relevees a part et ne changent pas le verdict.
+# Regle de reussite (INCHANGEE) : au moins 2 participants sur 3 obtiennent 3/3, seules les reponses 'juste' comptant.
+# Les reponses 'defendable' sont relevees a part et ne changent pas le verdict.
 import json, os, sys
 
 def fnv1a(texte):
@@ -49,7 +49,7 @@ for p in participants:
         if fnv1a(json_js(copie)) != p["controle"]:
             avertissements.append("%s : somme de controle differente (enregistrement modifie ?)" % p["participant"])
     if statut != "complet":
-        avertissements.append("%s : passage « %s » : EXCLU du verdict" % (p["participant"], statut))
+        avertissements.append("%s : passage '%s' : EXCLU du verdict" % (p["participant"], statut))
         continue
     if not all(q in p.get("reponses", {}) for q in ("q0", "q1", "q2", "q3")):  # q0b (souvenirs libres) est facultative pour le verdict
         avertissements.append("%s : reponses manquantes : EXCLU du verdict" % p["participant"])
@@ -107,7 +107,7 @@ print("participants a 3/3 : %d/%d" % (parfaits, n))
 if n != 3:
     avertissements.append("le seuil (2 participants sur 3 a 3/3) est defini pour exactement 3 participants complets ; ici %d" % n)
 verdict = "REUSSI" if n >= 3 and parfaits >= 2 else ("INCOMPLET (moins de 3 participants complets)" if n < 3 else "ECHOUE")
-print("Verdict C2 (au moins 2 participants sur 3 a 3/3, reponses « juste » seulement) : " + verdict)
+print("Verdict C2 (au moins 2 participants sur 3 a 3/3, reponses 'juste' seulement) : " + verdict)
 if avertissements:
     print("\nAVERTISSEMENTS :")
     for a in avertissements: print("  - " + a)
