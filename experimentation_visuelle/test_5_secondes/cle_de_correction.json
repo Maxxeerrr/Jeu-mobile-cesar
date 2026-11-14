@@ -237,5 +237,6 @@
   "defendable": "pas juste, mais au moins la moitié des marques sont « juste » ou « défendable » : relevé à part, ne compte pas",
   "faux": "le reste, y compris « Ne sait pas »",
   "pourquoi": "v2 : une seule case possible, alors que la statue en couvre deux ; v3 : on note ce que la personne montre vraiment, sans lui permettre de tout cocher"
- }
+ },
+ "audit": "AUDIT_CLE.md (14/11/2026) : cases vie/mal recalculées dans les vrais pixels de l'image 1920x1061, résultat identique ; clé inchangée"
 }

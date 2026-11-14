@@ -64,6 +64,6 @@ Chance de réussir au hasard (simulation) : Q1 2,1 %, Q2 8,5 %, Q3 40,3 % ; les 
 - Trois personnes ne donnent pas une statistique, seulement un signal : 3/3 pour tous ou 0/3 pour tous est fiable, 2/3 est ambigu.
 - Une seule image, une seule vue large.
 - Q3 reste facile au hasard (40 %) car 11 cases sur 32 sont justes : ce sont Q1 et Q2 qui rendent le test sélectif.
-- Les cases « vie » et « mal » ont été calculées en v2 avec des cases de 270 px de haut pour une image de 1061 px (265 px par case) : écart de quelques pixels au bord des rangées, à revérifier si une marque tombe pile sur une limite.
+- Clé vérifiée (voir `AUDIT_CLE.md`) : recalculée dans les vrais pixels de l'image, elle est identique ; décaler la grille de 20 px ne change aucune case. Q3 est peu sélective (70 à 80 % de réussite au hasard pour quelqu'un qui pointe dans la ville) : la sélection repose sur Q1 et Q2.
 - La durée est mesurée à une image d'animation près (environ 17 ms à 60 Hz).
 - L'image est sombre : le résultat dépend de l'écran.
