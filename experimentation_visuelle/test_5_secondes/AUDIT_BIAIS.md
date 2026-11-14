@@ -19,7 +19,7 @@ Pour pointer (Q1 à Q3), la page réaffiche l'image **floutée** (14 px, luminos
 
 ### Correction proposée, **disponible mais non activée** : le repère neutre
 `test_5_secondes/repere_neutre.png` (fabriqué par `outils/fabriquer_repere_neutre.py`) ne montre que **l'emplacement de la ville** : un losange de luminosité uniforme, sans lumière, sans statue, **sans la place vide de la statue** (le premier essai la laissait voir : corrigé en prenant l'enveloppe convexe).
-Pour l'activer : dans `lancer_le_test.html`, remplacer `const REPERE = "flou";` par `const REPERE = "neutre";`, puis `python outils/fabriquer_zip_testeurs.py`. Le fichier exporté indique le repère utilisé (`conditions.repere`) et le rapport l'affiche.
+Pour l'utiliser : **envoyer `envoi_testeurs/test_visuel_neutre.zip`** au lieu de `test_visuel.zip` (les deux sont fabriqués par `python outils/fabriquer_zip_testeurs.py`, qui règle la constante `REPERE` de la page dans chacun). Le fichier exporté indique le repère utilisé (`conditions.repere`) et le rapport l'affiche.
 
 | | Repère « flou » (actuel) | Repère « neutre » |
 |---|---|---|

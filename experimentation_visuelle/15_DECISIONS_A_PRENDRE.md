@@ -20,7 +20,7 @@ Le zip envoyé aux testeurs contient l'image **Ax** (la configuration retenue). 
 
 | | La question | Ma recommandation |
 |---|---|---|
-| **T1** | Pour pointer, la page réaffiche l'image **floue** : or, la statue y est la seule tache dorée et la plus claire (mesuré), donc un testeur peut la désigner **sans l'avoir vue**. Passer au **repère neutre** (un simple losange à l'emplacement de la ville, sans lumière ni statue) ? | **Oui si le zip n'est pas encore parti.** Un seul réglage (`REPERE = "neutre"`), puis `python experimentation_visuelle/outils/fabriquer_zip_testeurs.py`. S'il est parti : ne rien changer en cours de route, et lire Q1 avec cette réserve. Détail : `test_5_secondes/AUDIT_BIAIS.md` §1 |
+| **T1** | Pour pointer, la page réaffiche l'image **floue** : or, la statue y est la seule tache dorée et la plus claire (mesuré), donc un testeur peut la désigner **sans l'avoir vue**. Passer au **repère neutre** (un simple losange à l'emplacement de la ville, sans lumière ni statue) ? | **Oui si le zip n'est pas encore parti.** Rien à régler : **les deux zips existent déjà** dans `envoi_testeurs/` : `test_visuel_neutre.zip` (recommandé) et `test_visuel.zip` (flou, version d'origine). Il suffit d'envoyer l'un des deux, **le même à tous**. S'il est parti : ne rien changer en cours de route, et lire Q1 avec cette réserve. Détail : `test_5_secondes/AUDIT_BIAIS.md` §1 |
 
 ## Les décisions, dans l'ordre où elles deviennent nécessaires
 

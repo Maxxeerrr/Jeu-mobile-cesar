@@ -14,8 +14,8 @@ Hors du jeu (`godot/` ne l'importe pas). Tout ce qui concerne la refonte visuell
 ## Le test des 5 secondes
 | Je veux… | Faire |
 |---|---|
-| Envoyer le test à des amis | `envoi_testeurs/test_visuel.zip` + `envoi_testeurs/MESSAGE_DISCORD.md` |
-| Refaire le zip (après un changement) | `python outils/fabriquer_zip_testeurs.py` |
+| Envoyer le test à des amis | `envoi_testeurs/test_visuel_neutre.zip` (recommandé) **ou** `test_visuel.zip` (le même pour tous) + `envoi_testeurs/MESSAGE_DISCORD.md` |
+| Refaire les deux zips (après un changement) | `python outils/fabriquer_zip_testeurs.py` |
 | Lire les résultats | Mettre les fichiers reçus dans un dossier, puis `python outils/rapport_test5s.py <dossier>` → `rapport_test5s/rapport.md` |
 | Le verdict seul | `python outils/depouiller_test5s.py <export.json>` |
 | Vérifier que tout le dépouillement marche | `python outils/repetition_test5s.py` (12 cas, tous doivent être OK) |

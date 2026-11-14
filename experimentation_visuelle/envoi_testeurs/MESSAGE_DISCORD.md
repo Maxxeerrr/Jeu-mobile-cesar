@@ -8,7 +8,9 @@ Règles pour que les réponses soient « vraies » : un message **privé** par t
 
 → S'il répond **non** (il en a vu) : on ne l'envoie pas, il fausserait le test. Le remercier et en prendre un autre.
 
-## 2. L'envoi (joindre `test_visuel.zip`, un code par personne)
+## 2. L'envoi (joindre **le même zip à tout le monde**, un code par personne)
+
+Quel zip : **`test_visuel_neutre.zip`** (recommandé, voir `test_5_secondes/AUDIT_BIAIS.md` §1) ou `test_visuel.zip` (image floue, version d'origine). **Ne jamais mélanger les deux** entre testeurs : les résultats ne se comparent pas.
 
 > Merci ! Voilà le test (dans le zip) :
 > 1. Dézippe **tout** le dossier (clic droit → Extraire tout).
