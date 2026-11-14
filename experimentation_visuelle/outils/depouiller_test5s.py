@@ -86,7 +86,13 @@ for p in complets:
     print("%-7s %-22s %-22s %-22s %d/3    %s ms" % (p["participant"], *("%s %s" % ("+".join(det[q][2]), {"juste": "ok", "defendable": "(defendable)", "faux": "NON"}[cl[q]]) for q in noms), score, duree))
 
 n = len(complets)
+# Information seulement (NE CHANGE PAS le verdict) : Q3 « stricte » = marques sur les cases les plus froides (0 à 3 % d'habitations chaudes, voir AUDIT_CLE.md)
+FROIDES = {"B2", "D1", "E1", "D4", "E4"}
 print()
+print("Q3 stricte (information, hors verdict) : part des marques sur les cases les plus froides %s" % sorted(FROIDES))
+for p in complets:
+    cases = [c for c in (p["reponses"].get("q3") or []) if c != "?"]
+    print("  %s : %d marque(s) sur %d dans les cases les plus froides" % (p["participant"], sum(c in FROIDES for c in cases), len(cases)))
 for q in noms:
     print("%s : %d/%d justes (+ %d defendables non comptees)" % (noms[q], tot[q], n, defend[q]))
 print("participants a 3/3 : %d/%d" % (parfaits, n))

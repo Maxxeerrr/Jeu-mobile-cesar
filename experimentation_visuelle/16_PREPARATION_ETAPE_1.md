@@ -21,7 +21,14 @@ Le terrain (`COULEUR_TERRE_DES_MORTS` `#35413f`) est déjà proche de la cible d
 
 ## 2. Deux risques trouvés en lisant le code (à trancher en séance)
 
-1. **Santé et culture deviendraient presque la même couleur.** Santé = turquoise `#3fcfc0` (`affichage.gd:132`), culture = turquoise blanchi `#8fe0d6`. Le jeu actuel **lit la ville par catégorie grâce à la couleur** (lampes, socles, mini-carte). Avec D5, deux catégories deviennent très proches sur la carte, et pour un joueur daltonien presque identiques. **À mesurer avant de valider le changement** (écart de couleur sur la mini-carte et sur les lampes, en niveaux de gris) ; si l'écart est insuffisant, séparer par la **forme** ou la **taille** de la lueur, comme la charte le prévoit (`10` §1 : « ne jamais compter sur la couleur seule »).
+1. **Santé et culture deviendraient presque la même couleur.** Santé = turquoise `#3fcfc0` (`affichage.gd:132`), culture = turquoise blanchi `#8fe0d6`. Le jeu actuel **lit la ville par catégorie grâce à la couleur** (lampes, socles, mini-carte). Avec D5, deux catégories deviennent très proches sur la carte, et pour un joueur daltonien presque identiques. **Mesuré** (`outils/mesurer_couleurs_d5.py`, écart ΔE en espace Lab, plus c'est grand mieux on distingue ; sous 10 la paire se confond en petit) :
+
+| Paire santé / culture | Vision normale | Protanopie | Deutéranopie | Écart de luminance en gris (L*) |
+|---|---|---|---|---|
+| Palette actuelle (culture violette) | 88,4 | 55,7 | 42,6 | 17,2 |
+| **Palette D5 (culture turquoise blanchi)** | **16,3** | **7,3** | **9,1** | **8,2** |
+
+→ Avec D5, **santé et culture se confondent en petit pour un joueur daltonien** (ΔE 7 à 9) et ne se distinguent presque plus en niveaux de gris (L* 8 contre 17 aujourd'hui). La décision D5 doit donc **s'accompagner d'une séparation par la forme ou la taille de la lueur** (la charte le prévoit : `10` §1, « ne jamais compter sur la couleur seule »), ou d'un turquoise de culture nettement plus clair ou plus vert. Autre constat, **déjà vrai aujourd'hui** : `base` et `santé` ont le même niveau de gris (écart L* 1,8) ; `base` et `habitation` ont ΔE 13 à 17.
 2. **« ±10 % » n'est pas défini.** Il faut dire ce qui est mesuré : l'écart de chaque canal de `SAISONS` par rapport à 1,0 ? La saturation des ombres ? Proposition : **chaque canal de `SAISONS` reste dans [0,90 ; 1,00]**, et le poids des ombres `0.13` passe à `0.07`. À valider avec toi, puis à vérifier par une capture par saison.
 
 ## 3. Tests existants touchés (rien à écrire pour la plupart)

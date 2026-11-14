@@ -277,3 +277,4 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
    un sacrifice qui monte avec les années, un entretien plus lourd pour les grands bâtiments, ou de quoi dépenser
    (monuments). C'est un chiffre ou une règle : à choisir par Max.
 6. **Audit, suites possibles** : corrompre l'inspecteur (`REGLES.md` 14.4) ; une étape du tutoriel.
+7. **Refonte visuelle, palette (relevé le 2026-11-14, rien modifié) :** si D5 passe la culture du violet au turquoise blanchi (`#8fe0d6`), la culture et la santé (`#3fcfc0`, `game/affichage.gd:132-133`) deviennent presque la même couleur sur la carte, les lampes et la mini-carte. Mesuré (`experimentation_visuelle/outils/mesurer_couleurs_d5.py`) : écart de couleur santé / culture 88 → 16 en vision normale et 42 → 7 à 9 en daltonisme ; en niveaux de gris, écart de clarté 17 → 8. Voir `experimentation_visuelle/16_PREPARATION_ETAPE_1.md` §2.
