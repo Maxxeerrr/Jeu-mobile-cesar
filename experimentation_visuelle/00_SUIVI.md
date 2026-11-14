@@ -43,3 +43,14 @@ Phases prioritaires : 3, 4, 5, 6. Phases raccourcies : 1 et 2 (déjà mesurées 
 - **22 h 06 → 2 h 31** — Arrêt : limite d'utilisation du compte.
 - **2 h 35** — `07_BILAN_MISSION.md` écrit. Mission close. Travail réel : environ une heure.
 - Blocages restants : aucun. Prochaine tâche : les décisions de Max (liste dans `07`).
+
+## Session du 14 novembre 2026 (test des 5 secondes, préparation de l'étape 1)
+
+Heures relevées sur l'horloge du PC.
+
+- **vers 9 h 30** — Test des 5 secondes en version 3 : pointage libre de 1 à 4 endroits, questions précisées (commit `fdeb7e5`). Mode « testeur seul » pour l'envoi par Discord (`155fa1f`).
+- **9 h 55 → 10 h 03** — Audit de la clé : recalculée dans les vrais pixels de l'image (zone logique 1954 × 1080 pour 1920 × 1061), **aucune case ne change** (`ebca632`). Rapports 00 à 15 commités sans les images (`3649748`).
+- **10 h 05 → 10 h 40** — Lot de 50 minutes : rapport visuel des résultats, deux zips (flou et neutre), analyse des biais (**l'image floue permet de retrouver la statue**, mesuré), modèle de saillance, simulation de lumière, aide au codage des réponses libres, vérification d'écran, préparation de l'étape 1 (**santé et culture se confondraient avec D5**, mesuré), candidates de couleur pour la culture, revue de code (10 constats, 6 corrigés), test aléatoire sur fichiers abîmés (15 types de plantage avant, 0 après).
+- Tests du jeu : 590 sur 590 à 10 h 14 (rien dans `godot/` n'a été modifié par ces travaux).
+- **Incident** : un `git add` trop large a commité 516 fichiers d'images ; commit annulé aussitôt (`git reset`, jamais poussé) et refait avec les seuls bons fichiers. Les objets restent dans le stockage interne de git tant qu'il n'est pas nettoyé (voir le bilan).
+- En attente de toi : choisir le zip (T1), répondre à D5, D6, D9 ; les résultats des 3 testeurs.
