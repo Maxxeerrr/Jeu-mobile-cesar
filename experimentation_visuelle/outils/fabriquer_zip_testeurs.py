@@ -19,6 +19,13 @@ if not os.path.exists(os.path.join(DOSSIER, "LISEZ_MOI.txt")):
 
 # Contrôles avant d'envoyer quoi que ce soit
 texte = open(page, encoding="utf-8").read()
+import re
+repere = re.search(r'const REPERE = "(\w+)"', texte).group(1)           # "flou" (défaut) ou "neutre" : voir AUDIT_BIAIS.md
+fichiers_zip = ["ouvrir_test_testeur.html", "image_du_test.png", "LISEZ_MOI.txt"]
+if repere == "neutre":
+    shutil.copyfile(os.path.join(SRC, "repere_neutre.png"), os.path.join(DOSSIER, "repere_neutre.png")); fichiers_zip.append("repere_neutre.png")
+else:
+    if os.path.exists(os.path.join(DOSSIER, "repere_neutre.png")): os.remove(os.path.join(DOSSIER, "repere_neutre.png"))
 erreurs = []
 if "MODE_TESTEUR = /_testeur\\.html$/i" not in texte: erreurs.append("détection du mode testeur absente")
 if 'VERSION_PROTOCOLE = "C2-v3"' not in texte: erreurs.append("version de protocole inattendue")
@@ -31,7 +38,7 @@ if erreurs:
 
 if os.path.exists(ZIP): os.remove(ZIP)
 with zipfile.ZipFile(ZIP, "w", zipfile.ZIP_DEFLATED) as z:
-    for nom in ("ouvrir_test_testeur.html", "image_du_test.png", "LISEZ_MOI.txt"):
+    for nom in fichiers_zip:
         z.write(os.path.join(DOSSIER, nom), "test_visuel/" + nom)
 
 with zipfile.ZipFile(ZIP) as z:
@@ -39,5 +46,6 @@ with zipfile.ZipFile(ZIP) as z:
     contenu = z.namelist()
 empreinte = hashlib.sha256(open(ZIP, "rb").read()).hexdigest()[:12]
 print("Zip fabriqué : %s (%.1f Mo)" % (os.path.abspath(ZIP), os.path.getsize(ZIP) / 1e6))
+print("Image de pointage (repère) : " + repere)
 print("Contenu : " + ", ".join(contenu))
 print("Empreinte (pour savoir si deux testeurs ont la même version) : " + empreinte)

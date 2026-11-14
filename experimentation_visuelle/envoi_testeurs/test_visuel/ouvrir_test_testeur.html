@@ -21,6 +21,10 @@ const VERSION_PROTOCOLE = "C2-v3";
 const IMAGE = "image_du_test.png", LARGEUR_ATTENDUE = 1920, HAUTEUR_ATTENDUE = 1061;
 const DUREE = 5000, TOLERANCE_MS = 150;            // durée visée et tolérance de contrôle (4,85 à 5,15 s), sans effet sur le verdict
 const COLS = "ABCDEFGH", NB_LIGNES = 4;
+// Image montrée pour pointer (Q1 à Q3) : "flou" = l'image du test floutée (v3 d'origine) ; "neutre" = seulement l'emplacement de la ville,
+// sans lumière ni statue (voir AUDIT_BIAIS.md : l'image floue permet de retrouver la statue sans l'avoir vue).
+const REPERE = "flou";
+const IMAGE_REPERE = REPERE==="neutre" ? "repere_neutre.png" : IMAGE;
 // Mode « testeur seul » : actif quand le fichier s'appelle *_testeur.html (envoi à distance). Le participant répond lui-même.
 const MODE_TESTEUR = /_testeur\.html$/i.test(location.pathname);
 // Formulations (v3). Les versions précédentes sont dans archives/.
@@ -134,7 +138,7 @@ function accueil(){
     if(etat.resultats.some(r=>r.participant===c)){alert("Le code « "+c+" » est déjà utilisé : choisir un autre code.");return}
     etat.courant={participant:c,version:VERSION_PROTOCOLE,statut:"en_cours",debut_iso:new Date().toISOString(),
       image:{nom:IMAGE,largeur:etat.image.naturalWidth,hauteur:etat.image.naturalHeight},
-      conditions:{fenetre:[innerWidth,innerHeight],ecran:[screen.width,screen.height],ratio_pixels:devicePixelRatio,plein_ecran:plein_ecran(),navigateur:navigator.userAgent,stockage:etat.stockage.mode},
+      conditions:{fenetre:[innerWidth,innerHeight],ecran:[screen.width,screen.height],ratio_pixels:devicePixelRatio,plein_ecran:plein_ecran(),repere:REPERE,navigateur:navigator.userAgent,stockage:etat.stockage.mode},
       reponses:{},brut:{}};
     sauverBrouillon(); afficherImage();
   };
@@ -174,7 +178,7 @@ function accueilTesteur(){
     if(etat.resultats.some(r=>r.participant===c)){alert("Ce code a déjà servi sur cet ordinateur : le test ne se passe qu'une fois.");return}
     etat.courant={participant:c,version:VERSION_PROTOCOLE,mode:"testeur_seul",statut:"en_cours",debut_iso:new Date().toISOString(),
       image:{nom:IMAGE,largeur:etat.image.naturalWidth,hauteur:etat.image.naturalHeight},
-      conditions:{fenetre:[innerWidth,innerHeight],ecran:[screen.width,screen.height],ratio_pixels:devicePixelRatio,plein_ecran:plein_ecran(),navigateur:navigator.userAgent,stockage:etat.stockage.mode},
+      conditions:{fenetre:[innerWidth,innerHeight],ecran:[screen.width,screen.height],ratio_pixels:devicePixelRatio,plein_ecran:plein_ecran(),repere:REPERE,navigateur:navigator.userAgent,stockage:etat.stockage.mode},
       reponses:{},brut:{}};
     sauverBrouillon(); afficherImage();
   };
@@ -227,7 +231,7 @@ function question(k,tDebut){
   }else{
     // Pointage libre : l'examinateur clique à l'endroit exact montré par le participant (1 à MAX_MARQUES marques).
     // Chaque marque est enregistrée en pixels de l'image d'origine (x, y) et avec sa case de la grille 8 x 4 (A1 à H4).
-    const g=el("div",{id:"grille"});const im=el("img",{src:IMAGE,draggable:false});const marques=[],clics=[];
+    const g=el("div",{id:"grille"});const im=el("img",{src:IMAGE_REPERE,draggable:false});if(REPERE==="neutre")im.style.filter="none";const marques=[],clics=[];
     const compteur=el("div",{className:"note"});
     const nomCase=(x,y)=>COLS[Math.min(COLS.length-1,Math.floor(x/etat.image.naturalWidth*COLS.length))]+(Math.min(NB_LIGNES-1,Math.floor(y/etat.image.naturalHeight*NB_LIGNES))+1);
     const b=el("button",{textContent:"Valider"}),nsp=el("button",{textContent:"Ne sait pas"}),ann=el("button",{textContent:"Annuler la dernière marque"}),efface=el("button",{textContent:"Tout effacer"});
