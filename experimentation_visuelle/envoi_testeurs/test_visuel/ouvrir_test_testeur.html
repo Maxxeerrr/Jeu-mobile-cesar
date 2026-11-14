@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Test 5 secondes (C2, version 3)</title>
+<style>
+ html,body{margin:0;height:100%;background:#000;color:#ddd;font-family:Segoe UI,Arial,sans-serif}
+ #ecran{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center}
+ #img{max-width:100vw;max-height:100vh;display:block}
+ #grille{position:relative}
+ #grille img{max-width:100vw;max-height:76vh;filter:blur(14px) brightness(1.5);display:block}
+ #grille{cursor:crosshair} #grille img{user-select:none;-webkit-user-drag:none}
+ .marque{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border:3px solid #ffc850;border-radius:50%;background:rgba(255,200,80,.30);color:#fff;font-size:16px;font-weight:bold;display:flex;align-items:center;justify-content:center;pointer-events:none}
+ button,input,textarea{font-size:20px;padding:8px 14px} textarea{width:60vw;height:90px}
+ small,.note{color:#9aa;max-width:78vw} .alerte{color:#ffb86b;max-width:80vw;font-size:18px} .ok{color:#8fd694} .mauvais{color:#ff8a6a}
+ .json{width:80vw;height:30vh;font-size:12px;font-family:Consolas,monospace}
+</style></head><body>
+<div id="ecran"></div>
+<script>
+"use strict";
+// ═══ Test des 5 secondes, protocole C2 version 3 ═══
+// L'examinateur manipule la page ; le participant ne voit que l'image puis les questions (voir PROTOCOLE.md).
+const VERSION_PROTOCOLE = "C2-v3";
+const IMAGE = "image_du_test.png", LARGEUR_ATTENDUE = 1920, HAUTEUR_ATTENDUE = 1061;
+const DUREE = 5000, TOLERANCE_MS = 150;            // durée visée et tolérance de contrôle (4,85 à 5,15 s), sans effet sur le verdict
+const COLS = "ABCDEFGH", NB_LIGNES = 4;
+// Mode « testeur seul » : actif quand le fichier s'appelle *_testeur.html (envoi à distance). Le participant répond lui-même.
+const MODE_TESTEUR = /_testeur\.html$/i.test(location.pathname);
+// Formulations (v3). Les versions précédentes sont dans archives/.
+// q0, q0b : réponses libres (avant tout pointage, pour ne rien suggérer). q1 à q3 : pointage libre de 1 à MAX_MARQUES endroits.
+const MAX_MARQUES = 4;
+const QUESTIONS = [
+ {id:"q0", texte:"En une phrase : qu'est-ce que c'était, d'après vous ?", type:"libre"},
+ {id:"q0b", texte:"Dites tout ce dont vous vous souvenez : ce que vous avez remarqué, dans l'ordre où cela vous est revenu.", type:"libre"},
+ {id:"q1", texte:"Montrez-moi ce qui a attiré votre regard en premier. Si c'était à plusieurs endroits, montrez-les tous.", type:"pointer"},
+ {id:"q2", texte:"Parmi les endroits construits, montrez-moi où vous avez l'impression qu'il y a le plus de vie. Vous pouvez montrer plusieurs endroits.", type:"pointer"},
+ {id:"q3", texte:"Parmi les endroits construits, montrez-moi ceux qui vous paraissent les plus délaissés, abandonnés. Vous pouvez montrer plusieurs endroits.", type:"pointer"}];
+if(MODE_TESTEUR){
+ QUESTIONS[1].texte="Écrivez tout ce dont vous vous souvenez : ce que vous avez remarqué, dans l'ordre où cela vous est revenu.";
+ QUESTIONS[2].texte="Cliquez sur ce qui a attiré votre regard en premier. Si c'était à plusieurs endroits, cliquez-les tous (4 au plus).";
+ QUESTIONS[3].texte="Parmi les endroits construits, cliquez là où vous avez l'impression qu'il y a le plus de vie. Vous pouvez cliquer plusieurs endroits (4 au plus).";
+ QUESTIONS[4].texte="Parmi les endroits construits, cliquez sur ceux qui vous paraissent les plus délaissés, abandonnés. Vous pouvez cliquer plusieurs endroits (4 au plus).";
+}
+const CLE_RECORDS = "test5s_v3_resultats", CLE_BROUILLON = "test5s_v3_brouillon";
+
+const ecran = document.getElementById("ecran");
+const etat = {image:null, imageOk:false, stockage:{mode:"memoire", raison:"non testé"}, resultats:[], courant:null, alertes:[], exporte:false};
+
+// ───── Outils ─────
+const maintenant = () => Math.round(performance.now());
+function el(tag, props, ...enfants){const e=document.createElement(tag);Object.assign(e,props||{});e.append(...enfants);return e}
+function vider(){ecran.innerHTML=""}
+function fnv1a(texte){const o=new TextEncoder().encode(texte);let h=0x811c9dc5;for(const b of o){h^=b;h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,"0")}
+function sceller(rec){const c=Object.assign({},rec);delete c.controle;rec.controle=fnv1a(JSON.stringify(c));return rec}
+function alerter(msg){if(!etat.alertes.includes(msg))etat.alertes.push(msg)}
+
+// ───── Stockage : navigateur si possible, sinon mémoire + téléchargement automatique ─────
+function sonde(){
+  try{const k="test5s__sonde"+Math.random();localStorage.setItem(k,"1");const ok=localStorage.getItem(k)==="1";localStorage.removeItem(k);
+      return ok?{mode:"navigateur",raison:"ok"}:{mode:"memoire",raison:"lecture différente de l'écriture"}}
+  catch(e){return {mode:"memoire",raison:String(e&&e.message||e)}}
+}
+function ecrire(cle, valeur){                         // écrit puis relit : renvoie vrai seulement si la relecture est identique
+  if(etat.stockage.mode!=="navigateur") return false;
+  try{const t=JSON.stringify(valeur);localStorage.setItem(cle,t);return localStorage.getItem(cle)===t}catch(e){alerter("Écriture refusée : "+(e&&e.message||e));etat.stockage={mode:"memoire",raison:"écriture refusée"};return false}
+}
+function lire(cle){                                   // renvoie {valeur} ; en cas de contenu illisible, le garde sous une autre clé
+  if(etat.stockage.mode!=="navigateur") return {valeur:null};
+  let brut=null;
+  try{brut=localStorage.getItem(cle);if(brut===null)return {valeur:null};return {valeur:JSON.parse(brut)}}
+  catch(e){const copie=cle+"_corrompu_"+Date.now();try{localStorage.setItem(copie,brut)}catch(_){}
+           alerter("Données illisibles sous « "+cle+" » : copie conservée sous « "+copie+" ». Contenu brut dans l'encadré ci-dessous.");etat.corrompu=brut;return {valeur:null}}
+}
+function chargerStockage(){
+  etat.stockage=sonde();
+  const r=lire(CLE_RECORDS); etat.resultats=Array.isArray(r.valeur)?r.valeur:[];
+  const b=lire(CLE_BROUILLON);
+  if(b.valeur&&b.valeur.participant){                 // un passage a été interrompu (page rechargée, fermée) : on le garde comme incomplet
+    const inc=b.valeur;inc.statut="incomplet_interrompu";inc.note="passage interrompu avant la fin (rechargement ou fermeture de la page) ; à ne pas compter";sceller(inc);
+    etat.resultats.push(inc);
+    if(!(ecrire(CLE_RECORDS,etat.resultats)&&ecrire(CLE_BROUILLON,null))) alerter("Le passage interrompu n'a pas pu être enregistré.");
+    alerter("Un passage interrompu a été retrouvé et conservé comme INCOMPLET : "+inc.participant+". Ce participant doit repasser sous un nouveau code.");
+  }
+}
+function sauverBrouillon(){ if(etat.courant){sceller(etat.courant);ecrire(CLE_BROUILLON,etat.courant)} }
+function terminerParticipant(){
+  const rec=etat.courant;rec.statut="complet";rec.fin_iso=new Date().toISOString();sceller(rec);
+  etat.resultats.push(rec);etat.exporte=false;
+  const ok=ecrire(CLE_RECORDS,etat.resultats);
+  if(ok)ecrire(CLE_BROUILLON,null);
+  else{ // secours : fichier téléchargé tout de suite + JSON affiché pour copie
+    alerter("Stockage du navigateur indisponible : les résultats ne sont conservés qu'en mémoire. Un fichier est téléchargé après CHAQUE participant, et le JSON est affiché pour copie.");
+    telecharger("passage_"+rec.participant+".json",JSON.stringify({protocole:VERSION_PROTOCOLE,image:IMAGE,participants:[rec]},null,1));
+  }
+  etat.courant=null;return ok;
+}
+function exportJSON(){
+  const parts=etat.resultats;
+  return JSON.stringify({protocole:VERSION_PROTOCOLE,image:IMAGE,exporte_le:new Date().toISOString(),participants:parts,
+    integrite:{nombre:parts.length,somme_globale:fnv1a(JSON.stringify(parts))}},null,1);
+}
+function telecharger(nom,texte){
+  try{const a=el("a",{href:URL.createObjectURL(new Blob([texte],{type:"application/json"})),download:nom});document.body.append(a);a.click();a.remove();return true}
+  catch(e){alerter("Téléchargement impossible : utiliser l'encadré JSON.");return false}
+}
+window.addEventListener("beforeunload",e=>{ // on prévient si des résultats ne sont que dans la mémoire de la page
+  if((etat.stockage.mode!=="navigateur"&&etat.resultats.length&&!etat.exporte)||etat.courant){e.preventDefault();e.returnValue=""}
+});
+
+// ───── Image : préchargée et décodée avant tout passage ─────
+async function precharger(){
+  const im=new Image();im.id="img";im.src=IMAGE;
+  try{await im.decode();etat.image=im;
+      etat.imageOk=(im.naturalWidth===LARGEUR_ATTENDUE&&im.naturalHeight===HAUTEUR_ATTENDUE);
+      if(!etat.imageOk)alerter("Dimensions de l'image inattendues : "+im.naturalWidth+"×"+im.naturalHeight+" (attendu "+LARGEUR_ATTENDUE+"×"+HAUTEUR_ATTENDUE+").")}
+  catch(e){etat.image=null;etat.imageOk=false;alerter("Image « "+IMAGE+" » introuvable ou illisible : le test est impossible.")}
+}
+
+// ───── Écran d'accueil (examinateur) ─────
+function plein_ecran(){return !!document.fullscreenElement||(innerHeight>=screen.height-4&&innerWidth>=screen.width-4)}
+function accueil(){
+  if(MODE_TESTEUR){accueilTesteur();return}
+  vider();
+  const code=el("input",{placeholder:"Code participant (P1, P2, P3)"});
+  const go=el("button",{textContent:"Lancer (5 s d'image)"});
+  go.disabled=!etat.image;
+  go.onclick=()=>{
+    const c=code.value.trim(); if(!c){code.focus();return}
+    if(etat.resultats.some(r=>r.participant===c)){alert("Le code « "+c+" » est déjà utilisé : choisir un autre code.");return}
+    etat.courant={participant:c,version:VERSION_PROTOCOLE,statut:"en_cours",debut_iso:new Date().toISOString(),
+      image:{nom:IMAGE,largeur:etat.image.naturalWidth,hauteur:etat.image.naturalHeight},
+      conditions:{fenetre:[innerWidth,innerHeight],ecran:[screen.width,screen.height],ratio_pixels:devicePixelRatio,plein_ecran:plein_ecran(),navigateur:navigator.userAgent,stockage:etat.stockage.mode},
+      reponses:{},brut:{}};
+    sauverBrouillon(); afficherImage();
+  };
+  const exp=el("button",{textContent:"Exporter les résultats (JSON)",onclick:()=>{etat.exporte=telecharger("resultats_test_5s.json",exportJSON())}});
+  const voir=el("button",{textContent:"Afficher le JSON (copie manuelle)",onclick:()=>{zone.value=exportJSON();zone.style.display="block";zone.select();etat.exporte=true}});
+  const zone=el("textarea",{className:"json",readOnly:true});zone.style.display="none";
+  const info=el("div",{className:"note"},"Examinateur seulement. Résultats enregistrés : "+etat.resultats.length+" (complets : "+etat.resultats.filter(r=>r.statut==="complet").length+"). Stockage : "+etat.stockage.mode+(etat.stockage.mode==="navigateur"?"":" ("+etat.stockage.raison+")")+". Image : "+(etat.image?(etat.image.naturalWidth+"×"+etat.image.naturalHeight):"INTROUVABLE")+". Plein écran : "+(plein_ecran()?"oui":"NON (appuyer sur F11)")+".");
+  ecran.append(code,go,exp,voir,info);
+  for(const a of etat.alertes)ecran.append(el("div",{className:"alerte"},a));
+  if(etat.corrompu){const z=el("textarea",{className:"json",readOnly:true,value:etat.corrompu});ecran.append(z)}
+  ecran.append(zone);
+}
+
+// ───── Mode testeur seul : accueil, consignes, fin ─────
+function accueilTesteur(){
+  vider();
+  ecran.append(el("div",{textContent:"Petit test visuel (5 minutes)",style:"font-size:30px"}));
+  ecran.append(el("div",{className:"note",style:"font-size:18px;line-height:1.5"},
+    "Avant de commencer : mettez la page en plein écran (touche F11), luminosité de l'écran à 80 % ou plus, pièce plutôt sombre, sans notification ni interruption. Ne rechargez pas la page et ne fermez pas la fenêtre pendant le test. Une image va apparaître pendant 5 secondes, une seule fois, puis vous répondrez à quelques questions. Il n'y a pas de bonne ou de mauvaise réponse : répondez avec ce que vous avez vu, même si vous n'êtes pas sûr."));
+  const code=el("input",{placeholder:"Votre code (donné par la personne qui vous l'a envoyé)"});
+  const go=el("button",{textContent:"Je suis prêt : afficher l'image (5 s)"});
+  go.disabled=!etat.image;
+  go.onclick=()=>{
+    const c=code.value.trim(); if(!c){code.focus();return}
+    if(etat.resultats.some(r=>r.participant===c)){alert("Ce code a déjà servi sur cet ordinateur : le test ne se passe qu'une fois.");return}
+    etat.courant={participant:c,version:VERSION_PROTOCOLE,mode:"testeur_seul",statut:"en_cours",debut_iso:new Date().toISOString(),
+      image:{nom:IMAGE,largeur:etat.image.naturalWidth,hauteur:etat.image.naturalHeight},
+      conditions:{fenetre:[innerWidth,innerHeight],ecran:[screen.width,screen.height],ratio_pixels:devicePixelRatio,plein_ecran:plein_ecran(),navigateur:navigator.userAgent,stockage:etat.stockage.mode},
+      reponses:{},brut:{}};
+    sauverBrouillon(); afficherImage();
+  };
+  ecran.append(code,go);
+  if(!etat.image)ecran.append(el("div",{className:"alerte"},"L'image « "+IMAGE+" » est introuvable : elle doit être dans le même dossier que cette page (dézipper tout le dossier avant d'ouvrir la page)."));
+}
+function finTesteur(ok,code){
+  vider();
+  ecran.append(el("div",{textContent:"Merci !",style:"font-size:30px"}));
+  ecran.append(el("div",{className:"note",style:"font-size:18px;line-height:1.5"},
+    "Un fichier a été téléchargé (nom : resultats_"+code+".json). Envoyez-le à la personne qui vous a donné ce test, par message privé. Si rien n'a été téléchargé, cliquez sur le bouton ci-dessous. Merci de ne pas parler du test aux autres participants avant la fin."));
+  ecran.append(el("button",{textContent:"Télécharger à nouveau le fichier",onclick:()=>{etat.exporte=telecharger("resultats_"+code+".json",exportJSON())}}));
+}
+
+// ───── Affichage de l'image : le chronomètre part de la première image réellement affichée ─────
+function afficherImage(){
+  vider();ecran.style.background="#000";document.body.style.cursor="none";
+  const im=etat.image;ecran.append(im);
+  const cr=etat.courant;let t0=null,images=0,dernier=null,sommeEcarts=0,masquee=false;
+  requestAnimationFrame(()=>requestAnimationFrame(tsConfirme=>{      // 2 images d'animation après l'insertion : l'image est affichée
+    t0=tsConfirme;dernier=tsConfirme;
+    cr.brut.echelle_affichee=Math.round(100*im.getBoundingClientRect().width/im.naturalWidth)/100;
+    const boucle=ts=>{
+      if(masquee){ // masquage confirmé : l'image n'est plus à l'écran à cette image d'animation
+        cr.brut.affichage={debut_ms:Math.round(t0),fin_ms:Math.round(ts),duree_ms:Math.round(ts-t0),images:images,intervalle_moyen_ms:images>1?Math.round(10*sommeEcarts/(images-1))/10:null,cible_ms:DUREE,
+          hors_tolerance:Math.abs(ts-t0-DUREE)>TOLERANCE_MS};
+        cr.duree_reelle_ms=cr.brut.affichage.duree_ms;
+        document.body.style.cursor="";sauverBrouillon();question(0,maintenant());return;
+      }
+      images++;sommeEcarts+=ts-dernier;dernier=ts;
+      if(ts-t0>=DUREE-8){im.remove();masquee=true}   // on retire l'image à l'image d'animation la plus proche des 5 s
+      requestAnimationFrame(boucle);
+    };
+    requestAnimationFrame(boucle);
+  }));
+}
+
+// ───── Questions ─────
+function question(k,tDebut){
+  vider();ecran.style.background="#000";
+  if(k>=QUESTIONS.length){fin();return}
+  const q=QUESTIONS[k],cr=etat.courant;
+  ecran.append(el("div",{textContent:q.texte,style:"font-size:26px;max-width:80vw"}));
+  const suite=()=>{sauverBrouillon();question(k+1,maintenant())};
+  if(q.type==="libre"){
+    const a=el("textarea");const b=el("button",{textContent:MODE_TESTEUR?"Continuer":"Noter et continuer"});
+    b.onclick=()=>{cr.reponses[q.id]=a.value;cr.brut[q.id]={texte:a.value,duree_ms:maintenant()-tDebut};suite()};
+    ecran.append(a,b);setTimeout(()=>a.focus(),50);
+  }else{
+    // Pointage libre : l'examinateur clique à l'endroit exact montré par le participant (1 à MAX_MARQUES marques).
+    // Chaque marque est enregistrée en pixels de l'image d'origine (x, y) et avec sa case de la grille 8 x 4 (A1 à H4).
+    const g=el("div",{id:"grille"});const im=el("img",{src:IMAGE,draggable:false});const marques=[],clics=[];
+    const compteur=el("div",{className:"note"});
+    const nomCase=(x,y)=>COLS[Math.min(COLS.length-1,Math.floor(x/etat.image.naturalWidth*COLS.length))]+(Math.min(NB_LIGNES-1,Math.floor(y/etat.image.naturalHeight*NB_LIGNES))+1);
+    const b=el("button",{textContent:"Valider"}),nsp=el("button",{textContent:"Ne sait pas"}),ann=el("button",{textContent:"Annuler la dernière marque"}),efface=el("button",{textContent:"Tout effacer"});
+    const maj=()=>{[...g.querySelectorAll(".marque")].forEach(m=>m.remove());
+      marques.forEach((m,i)=>{const d=el("div",{className:"marque",textContent:String(i+1)});d.style.left=(100*m.x/etat.image.naturalWidth)+"%";d.style.top=(100*m.y/etat.image.naturalHeight)+"%";g.append(d)});
+      compteur.textContent=marques.length+" marque(s) sur "+MAX_MARQUES+" au plus. "+(MODE_TESTEUR?"Cliquez à l'endroit exact, puis « Valider ». Une erreur : « Annuler la dernière marque ».":"Cliquer l'endroit exact montré.");
+      b.disabled=marques.length===0;ann.disabled=efface.disabled=marques.length===0};
+    g.onclick=ev=>{
+      const r=im.getBoundingClientRect();
+      if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)return;
+      if(marques.length>=MAX_MARQUES){alert("Déjà "+MAX_MARQUES+" marques : en annuler une avant d'en ajouter.");return}
+      const x=Math.round((ev.clientX-r.left)/r.width*etat.image.naturalWidth),y=Math.round((ev.clientY-r.top)/r.height*etat.image.naturalHeight);
+      marques.push({x:x,y:y,case:nomCase(x,y)});clics.push({action:"ajout",x:x,y:y,t_ms:maintenant()-tDebut});maj();
+    };
+    g.append(im);
+    ann.onclick=()=>{marques.pop();clics.push({action:"annule_derniere",t_ms:maintenant()-tDebut});maj()};
+    efface.onclick=()=>{marques.length=0;clics.push({action:"tout_efface",t_ms:maintenant()-tDebut});maj()};
+    b.onclick=()=>{if(!marques.length)return;cr.reponses[q.id]=marques.map(m=>m.case);cr.brut[q.id]={marques:marques.map(m=>({x:m.x,y:m.y,case:m.case})),clics:clics,duree_ms:maintenant()-tDebut};suite()};
+    nsp.onclick=()=>{cr.reponses[q.id]=["?"];cr.brut[q.id]={marques:[],case:"?",clics:clics,duree_ms:maintenant()-tDebut};suite()};
+    const barre=el("div",{style:"display:flex;gap:10px"},ann,efface,b,nsp);
+    ecran.append(g,compteur,barre);maj();
+  }
+}
+
+// ───── Fin d'un passage (écran examinateur) ─────
+function fin(){
+  const cr=etat.courant,a=cr.brut.affichage||{};
+  const ok=terminerParticipant();
+  if(MODE_TESTEUR){const code=cr.participant;if(ok)etat.exporte=telecharger("resultats_"+code+".json",exportJSON());else etat.exporte=true;finTesteur(ok,code);return}
+  vider();
+  ecran.append(el("div",{textContent:"Merci.",style:"font-size:30px"}));
+  const lignes=["Examinateur : durée d'image mesurée "+a.duree_ms+" ms ("+(a.hors_tolerance?"HORS tolérance 4,85–5,15 s : passage à signaler":"dans la tolérance")+") ; "+a.images+" images d'animation ; stockage : "+(ok?"enregistré dans le navigateur":"EN MÉMOIRE SEULEMENT, fichier téléchargé")+"."];
+  ecran.append(el("div",{className:a.hors_tolerance||!ok?"alerte":"note"},lignes[0]));
+  if(!ok){const z=el("textarea",{className:"json",readOnly:true,value:JSON.stringify(etat.resultats,null,1)});ecran.append(z)}
+  ecran.append(el("button",{textContent:"Participant suivant",onclick:accueil}));
+}
+
+(async()=>{chargerStockage();await precharger();accueil()})();
+window.__test5s={etat,exportJSON,fnv1a,sceller,VERSION_PROTOCOLE,QUESTIONS};   // pour les essais techniques
+</script></body></html>

@@ -1,0 +1,15 @@
+PETIT TEST VISUEL (5 minutes)
+
+1. Dézippez TOUT le dossier (clic droit > Extraire tout). Ne séparez pas les deux fichiers.
+2. Double-cliquez sur "ouvrir_test_testeur.html" (ça s'ouvre dans Chrome ou Edge).
+3. Appuyez sur F11 (plein écran). Luminosité de l'écran à 80 % ou plus, pièce plutôt sombre.
+4. Tapez le code qu'on vous a donné (P1, P2 ou P3) puis cliquez sur le bouton.
+5. Une image apparaît 5 secondes, UNE SEULE FOIS. Regardez-la, puis répondez aux questions.
+   Il n'y a pas de bonne ou de mauvaise réponse.
+6. À la fin, un fichier "resultats_XXX.json" est téléchargé : renvoyez-le par message privé.
+
+Important :
+- Ne rechargez pas la page, ne fermez pas la fenêtre pendant le test.
+- Ne cherchez pas d'informations sur le sujet avant d'avoir fini, et ne parlez pas du test
+  aux autres avant qu'ils aient fini aussi.
+- Un seul passage par personne.

@@ -21,6 +21,8 @@ const VERSION_PROTOCOLE = "C2-v3";
 const IMAGE = "image_du_test.png", LARGEUR_ATTENDUE = 1920, HAUTEUR_ATTENDUE = 1061;
 const DUREE = 5000, TOLERANCE_MS = 150;            // durée visée et tolérance de contrôle (4,85 à 5,15 s), sans effet sur le verdict
 const COLS = "ABCDEFGH", NB_LIGNES = 4;
+// Mode « testeur seul » : actif quand le fichier s'appelle *_testeur.html (envoi à distance). Le participant répond lui-même.
+const MODE_TESTEUR = /_testeur\.html$/i.test(location.pathname);
 // Formulations (v3). Les versions précédentes sont dans archives/.
 // q0, q0b : réponses libres (avant tout pointage, pour ne rien suggérer). q1 à q3 : pointage libre de 1 à MAX_MARQUES endroits.
 const MAX_MARQUES = 4;
@@ -30,6 +32,12 @@ const QUESTIONS = [
  {id:"q1", texte:"Montrez-moi ce qui a attiré votre regard en premier. Si c'était à plusieurs endroits, montrez-les tous.", type:"pointer"},
  {id:"q2", texte:"Parmi les endroits construits, montrez-moi où vous avez l'impression qu'il y a le plus de vie. Vous pouvez montrer plusieurs endroits.", type:"pointer"},
  {id:"q3", texte:"Parmi les endroits construits, montrez-moi ceux qui vous paraissent les plus délaissés, abandonnés. Vous pouvez montrer plusieurs endroits.", type:"pointer"}];
+if(MODE_TESTEUR){
+ QUESTIONS[1].texte="Écrivez tout ce dont vous vous souvenez : ce que vous avez remarqué, dans l'ordre où cela vous est revenu.";
+ QUESTIONS[2].texte="Cliquez sur ce qui a attiré votre regard en premier. Si c'était à plusieurs endroits, cliquez-les tous (4 au plus).";
+ QUESTIONS[3].texte="Parmi les endroits construits, cliquez là où vous avez l'impression qu'il y a le plus de vie. Vous pouvez cliquer plusieurs endroits (4 au plus).";
+ QUESTIONS[4].texte="Parmi les endroits construits, cliquez sur ceux qui vous paraissent les plus délaissés, abandonnés. Vous pouvez cliquer plusieurs endroits (4 au plus).";
+}
 const CLE_RECORDS = "test5s_v3_resultats", CLE_BROUILLON = "test5s_v3_brouillon";
 
 const ecran = document.getElementById("ecran");
@@ -108,6 +116,7 @@ async function precharger(){
 // ───── Écran d'accueil (examinateur) ─────
 function plein_ecran(){return !!document.fullscreenElement||(innerHeight>=screen.height-4&&innerWidth>=screen.width-4)}
 function accueil(){
+  if(MODE_TESTEUR){accueilTesteur();return}
   vider();
   const code=el("input",{placeholder:"Code participant (P1, P2, P3)"});
   const go=el("button",{textContent:"Lancer (5 s d'image)"});
@@ -129,6 +138,35 @@ function accueil(){
   for(const a of etat.alertes)ecran.append(el("div",{className:"alerte"},a));
   if(etat.corrompu){const z=el("textarea",{className:"json",readOnly:true,value:etat.corrompu});ecran.append(z)}
   ecran.append(zone);
+}
+
+// ───── Mode testeur seul : accueil, consignes, fin ─────
+function accueilTesteur(){
+  vider();
+  ecran.append(el("div",{textContent:"Petit test visuel (5 minutes)",style:"font-size:30px"}));
+  ecran.append(el("div",{className:"note",style:"font-size:18px;line-height:1.5"},
+    "Avant de commencer : mettez la page en plein écran (touche F11), luminosité de l'écran à 80 % ou plus, pièce plutôt sombre, sans notification ni interruption. Ne rechargez pas la page et ne fermez pas la fenêtre pendant le test. Une image va apparaître pendant 5 secondes, une seule fois, puis vous répondrez à quelques questions. Il n'y a pas de bonne ou de mauvaise réponse : répondez avec ce que vous avez vu, même si vous n'êtes pas sûr."));
+  const code=el("input",{placeholder:"Votre code (donné par la personne qui vous l'a envoyé)"});
+  const go=el("button",{textContent:"Je suis prêt : afficher l'image (5 s)"});
+  go.disabled=!etat.image;
+  go.onclick=()=>{
+    const c=code.value.trim(); if(!c){code.focus();return}
+    if(etat.resultats.some(r=>r.participant===c)){alert("Ce code a déjà servi sur cet ordinateur : le test ne se passe qu'une fois.");return}
+    etat.courant={participant:c,version:VERSION_PROTOCOLE,mode:"testeur_seul",statut:"en_cours",debut_iso:new Date().toISOString(),
+      image:{nom:IMAGE,largeur:etat.image.naturalWidth,hauteur:etat.image.naturalHeight},
+      conditions:{fenetre:[innerWidth,innerHeight],ecran:[screen.width,screen.height],ratio_pixels:devicePixelRatio,plein_ecran:plein_ecran(),navigateur:navigator.userAgent,stockage:etat.stockage.mode},
+      reponses:{},brut:{}};
+    sauverBrouillon(); afficherImage();
+  };
+  ecran.append(code,go);
+  if(!etat.image)ecran.append(el("div",{className:"alerte"},"L'image « "+IMAGE+" » est introuvable : elle doit être dans le même dossier que cette page (dézipper tout le dossier avant d'ouvrir la page)."));
+}
+function finTesteur(ok,code){
+  vider();
+  ecran.append(el("div",{textContent:"Merci !",style:"font-size:30px"}));
+  ecran.append(el("div",{className:"note",style:"font-size:18px;line-height:1.5"},
+    "Un fichier a été téléchargé (nom : resultats_"+code+".json). Envoyez-le à la personne qui vous a donné ce test, par message privé. Si rien n'a été téléchargé, cliquez sur le bouton ci-dessous. Merci de ne pas parler du test aux autres participants avant la fin."));
+  ecran.append(el("button",{textContent:"Télécharger à nouveau le fichier",onclick:()=>{etat.exporte=telecharger("resultats_"+code+".json",exportJSON())}}));
 }
 
 // ───── Affichage de l'image : le chronomètre part de la première image réellement affichée ─────
@@ -162,7 +200,7 @@ function question(k,tDebut){
   ecran.append(el("div",{textContent:q.texte,style:"font-size:26px;max-width:80vw"}));
   const suite=()=>{sauverBrouillon();question(k+1,maintenant())};
   if(q.type==="libre"){
-    const a=el("textarea");const b=el("button",{textContent:"Noter et continuer"});
+    const a=el("textarea");const b=el("button",{textContent:MODE_TESTEUR?"Continuer":"Noter et continuer"});
     b.onclick=()=>{cr.reponses[q.id]=a.value;cr.brut[q.id]={texte:a.value,duree_ms:maintenant()-tDebut};suite()};
     ecran.append(a,b);setTimeout(()=>a.focus(),50);
   }else{
@@ -174,7 +212,7 @@ function question(k,tDebut){
     const b=el("button",{textContent:"Valider"}),nsp=el("button",{textContent:"Ne sait pas"}),ann=el("button",{textContent:"Annuler la dernière marque"}),efface=el("button",{textContent:"Tout effacer"});
     const maj=()=>{[...g.querySelectorAll(".marque")].forEach(m=>m.remove());
       marques.forEach((m,i)=>{const d=el("div",{className:"marque",textContent:String(i+1)});d.style.left=(100*m.x/etat.image.naturalWidth)+"%";d.style.top=(100*m.y/etat.image.naturalHeight)+"%";g.append(d)});
-      compteur.textContent=marques.length+" marque(s) sur "+MAX_MARQUES+" au plus. Cliquer l'endroit exact montré.";
+      compteur.textContent=marques.length+" marque(s) sur "+MAX_MARQUES+" au plus. "+(MODE_TESTEUR?"Cliquez à l'endroit exact, puis « Valider ». Une erreur : « Annuler la dernière marque ».":"Cliquer l'endroit exact montré.");
       b.disabled=marques.length===0;ann.disabled=efface.disabled=marques.length===0};
     g.onclick=ev=>{
       const r=im.getBoundingClientRect();
@@ -197,6 +235,7 @@ function question(k,tDebut){
 function fin(){
   const cr=etat.courant,a=cr.brut.affichage||{};
   const ok=terminerParticipant();
+  if(MODE_TESTEUR){const code=cr.participant;if(ok)etat.exporte=telecharger("resultats_"+code+".json",exportJSON());else etat.exporte=true;finTesteur(ok,code);return}
   vider();
   ecran.append(el("div",{textContent:"Merci.",style:"font-size:30px"}));
   const lignes=["Examinateur : durée d'image mesurée "+a.duree_ms+" ms ("+(a.hors_tolerance?"HORS tolérance 4,85–5,15 s : passage à signaler":"dans la tolérance")+") ; "+a.images+" images d'animation ; stockage : "+(ok?"enregistré dans le navigateur":"EN MÉMOIRE SEULEMENT, fichier téléchargé")+"."];
