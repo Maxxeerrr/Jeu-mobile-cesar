@@ -344,7 +344,7 @@ Pour ne pas dépenser de crédits, j'ai **effacé la croix latine** des deux san
 
 ## 10.8 Ce qui reste non vérifié ou fragile
 
-- C2 : aucun participant ; la page de test n'a pas été essayée dans un navigateur.
+- C2 : aucun participant ; la page de test n'a pas été essayée dans un navigateur. **Mis à jour le 14 novembre 2026 :** la page (version 3) a été essayée dans un vrai navigateur, passages complets en mode accompagné et en mode testeur seul, à plusieurs tailles de fenêtre ; le dépouillement est répété sur de faux passages et sur 150 fichiers abîmés (`outils/repetition_test5s.py`, `outils/fuzz_test5s.py`). **Toujours aucun participant humain.**
 - C3 : validé par la mesure, pas par ton œil ; l'étirement est un expédient.
 - Mipmaps de l'atlas réel, PC modeste : non mesurés.
 - La visibilité du Colosse dépend de la vue et de la ville d'essai (36 × 36, 800 habitations) ; la carte réelle fait 48 × 48.
