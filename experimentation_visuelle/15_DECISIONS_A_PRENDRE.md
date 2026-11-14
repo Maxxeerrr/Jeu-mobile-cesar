@@ -20,7 +20,7 @@ Le zip envoyé aux testeurs contient l'image **Ax** (la configuration retenue). 
 
 | | La question | Ma recommandation |
 |---|---|---|
-| **T1** | Pour pointer, la page réaffiche l'image **floue** : or, la statue y est la seule tache dorée et la plus claire (mesuré), donc un testeur peut la désigner **sans l'avoir vue**. Passer au **repère neutre** (un simple losange à l'emplacement de la ville, sans lumière ni statue) ? | **Oui si le zip n'est pas encore parti.** Rien à régler : **les deux zips existent déjà** dans `envoi_testeurs/` : `test_visuel_neutre.zip` (recommandé) et `test_visuel.zip` (flou, version d'origine). Il suffit d'envoyer l'un des deux, **le même à tous**. S'il est parti : ne rien changer en cours de route, et lire Q1 avec cette réserve. Détail : `test_5_secondes/AUDIT_BIAIS.md` §1 |
+| **T1** | Pour pointer, la page réaffiche l'image **floue** : la statue y est la seule tache dorée et la plus claire (mesuré), donc un testeur peut la désigner **sans l'avoir vue**. Passer au **repère neutre** (un simple losange à l'emplacement de la ville, sans lumière ni statue) ? | **Oui si le zip n'est pas encore parti.** Rien à régler : **les deux zips existent déjà** dans `envoi_testeurs/` : `test_visuel_neutre.zip` (recommandé) et `test_visuel.zip` (flou, version d'origine). Il suffit d'envoyer l'un des deux, **le même à tous**. S'il est parti : ne rien changer en cours de route, et lire Q1 avec cette réserve. Détail : `test_5_secondes/AUDIT_BIAIS.md` §1 |
 
 ## Les décisions, dans l'ordre où elles deviennent nécessaires
 
@@ -28,8 +28,8 @@ Le zip envoyé aux testeurs contient l'image **Ax** (la configuration retenue). 
 
 | # | La question en clair | Ma recommandation | Si tu dis oui |
 |---|---|---|---|
-| **D5** | Chaque couleur vive a **un seul sens** : ambre = la vie servie, turquoise = l'oubli et les services, or = le Roi et rien d'autre, rouge-braise = le danger, violet = la malédiction. Trois retouches du jeu actuel : la culture passe du violet au turquoise blanchi, la brume haute du violet au gris-bleu, les saisons teintent l'écran à ±10 % seulement | **Oui** | Étapes 1 et 2 : on change ces couleurs dans `game/`. **Attention, mesuré** : la culture en turquoise blanchi se confond avec la santé pour un joueur daltonien (écart 42 → 7 à 9) ; D5 doit donc inclure une séparation par la forme ou la taille de la lueur (`16_PREPARATION_ETAPE_1.md` §2) |
-| **D6** | Les chemins ne sont éclairés (lampes) **que là où quelqu'un habite** | **Oui** | Le quartier froid se lit tout seul : ses chemins sont sombres |
+| **D5** | Chaque couleur vive a **un seul sens** : ambre = la vie servie, turquoise = l'oubli et les services, or = le Roi et rien d'autre, rouge-braise = le danger, violet = la malédiction. Trois retouches du jeu actuel : la culture passe du violet au turquoise blanchi, la brume haute du violet au gris-bleu, les saisons teintent l'écran à ±10 % seulement | **Oui** | Étapes 1 et 2 : on change ces couleurs dans `game/`. **Attention, mesuré** : la culture en turquoise blanchi se confond avec la santé pour un joueur daltonien (écart 42 → 7 à 9) ; D5 doit donc inclure une séparation. **Proposition chiffrée** : culture en blanc glacé `#e6fafa` (séparée de la santé par la clarté, L\* 21), ou séparation par la forme ou la taille de la lueur (`16_PREPARATION_ETAPE_1.md` §2) |
+| **D6** | Les chemins ne sont éclairés (lampes) **que là où quelqu'un habite** | **Oui**, avec « habite » = **une maison existe** (une simple parcelle vide n'éclaire pas : dans le code actuel, une parcelle compte comme habitation, `16` §6) | Le quartier froid se lit tout seul : ses chemins sont sombres |
 | **D9** | Cadre de travail : une branche par étape, `STYLE.md` mis à jour après G0, et plus tard une **nouvelle règle de session** dans `CLAUDE.md` pour autoriser les bâtiments à plusieurs cases (elle touche `godot/sim/`, ce que les règles 10 à 12 interdisent) | **Oui** pour la branche et `STYLE.md` maintenant ; la règle des empreintes se décide à l'étape 4 | Je peux commencer l'étape 1 |
 
 ### À répondre avant l'étape 4 (la seule qui change `godot/sim/`)
@@ -61,7 +61,7 @@ Le zip envoyé aux testeurs contient l'image **Ax** (la configuration retenue). 
 
 ## Réponse en 30 secondes
 
-Pour que je puisse lancer l'étape 1 dès que le test est lu, il suffit de répondre : **« D5 oui, D6 oui, D9 oui »** (ou ce que tu changes). Les autres peuvent attendre leur étape.
+Pour que je puisse lancer l'étape 1 dès que le test est lu, il suffit de répondre : **« T1 neutre, D5 oui (blanc glacé), D6 oui (maison existante), D9 oui »** (ou ce que tu changes). T1 est à décider **avant d'envoyer** le test ; les autres peuvent attendre le résultat du test.
 
 ## Ce que ce dossier ne tranche pas
 - Les décrets du Roi, le Colosse, le Jeûne : restent ceux de `07_BILAN_MISSION.md`.
