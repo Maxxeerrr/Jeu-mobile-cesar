@@ -8,6 +8,9 @@ PETIT TEST VISUEL (5 minutes)
    Il n'y a pas de bonne ou de mauvaise réponse.
 6. À la fin, un fichier "resultats_XXX.json" est téléchargé : renvoyez-le par message privé.
 
+Ce que contient le fichier envoyé : vos réponses, vos clics sur l'image, la taille de votre écran et le
+nom de votre navigateur. Rien de personnel (ni nom, ni adresse, ni compte).
+
 Important :
 - Ne rechargez pas la page, ne fermez pas la fenêtre pendant le test.
 - Ne cherchez pas d'informations sur le sujet avant d'avoir fini, et ne parlez pas du test

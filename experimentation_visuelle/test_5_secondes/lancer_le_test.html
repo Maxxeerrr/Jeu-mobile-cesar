@@ -156,7 +156,7 @@ function accueilTesteur(){
     ecran.append(el("div",{textContent:complet?"Vous avez déjà passé ce test. Merci !":"Le test a déjà été commencé sur cet ordinateur",style:"font-size:28px"}));
     ecran.append(el("div",{className:"note",style:"font-size:18px;line-height:1.5"},complet?
       "Si vous n'avez pas encore envoyé votre fichier de résultats, cliquez sur le bouton ci-dessous, puis envoyez-le à la personne qui vous a donné ce test."
-      :"Il a été interrompu (page rechargée ou fermée). Il ne peut pas être refait, car vous avez déjà vu l'image. Prévenez la personne qui vous l'a envoyé, et envoyez-lui le fichier ci-dessous."));
+      :"Il a été interrompu (page rechargée ou fermée). Il ne peut pas être refait, car vous avez déjà vu l'image. Prévenez la personne qui vous l'a envoyé, et envoyez-lui le fichier ci-dessous. Si un problème technique vous a empêché de voir l'image, dites-le-lui aussi : c'est elle qui décidera de la suite."));
     ecran.append(el("button",{textContent:"Télécharger mon fichier",onclick:()=>{telecharger("resultats_"+dernier.participant+".json",exportJSON())}}));
     return;
   }
@@ -183,10 +183,11 @@ function accueilTesteur(){
 }
 function finTesteur(ok,code){
   vider();
+  const nom=(ok?"resultats_":"passage_")+code+".json";   // même nom que le fichier réellement téléchargé (secours si le stockage du navigateur est indisponible)
   ecran.append(el("div",{textContent:"Merci !",style:"font-size:30px"}));
   ecran.append(el("div",{className:"note",style:"font-size:18px;line-height:1.5"},
-    "Un fichier a été téléchargé (nom : resultats_"+code+".json). Envoyez-le à la personne qui vous a donné ce test, par message privé. Si rien n'a été téléchargé, cliquez sur le bouton ci-dessous. Merci de ne pas parler du test aux autres participants avant la fin."));
-  ecran.append(el("button",{textContent:"Télécharger à nouveau le fichier",onclick:()=>{etat.exporte=telecharger("resultats_"+code+".json",exportJSON())}}));
+    "Votre fichier de résultats doit se télécharger tout seul (nom : "+nom+"). Vérifiez qu'il est bien dans vos téléchargements ; sinon cliquez sur le bouton ci-dessous. Envoyez-le ensuite à la personne qui vous a donné ce test, par message privé. Merci de ne pas parler du test aux autres participants avant la fin."));
+  ecran.append(el("button",{textContent:"Télécharger le fichier",onclick:()=>{etat.exporte=telecharger(nom,exportJSON())}}));
 }
 
 // ───── Affichage de l'image : le chronomètre part de la première image réellement affichée ─────
