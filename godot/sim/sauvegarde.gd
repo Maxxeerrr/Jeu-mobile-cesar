@@ -93,6 +93,11 @@ static func vers_dictionnaire(ville: Ville) -> Dictionary:
 		"mois_de_ville_videe": ville.mois_de_ville_videe,
 		# Le tutoriel (S12.1), facultatif à la lecture : -1 si absent.
 		"tuto_etape": ville.tuto_etape,
+		# Les décrets du Roi (section 15), facultatifs à la lecture : absents d'une ancienne sauvegarde.
+		"decret": ville.decret,
+		"decret_depart": ville.decret_depart,
+		"dernier_decret": ville.dernier_decret,
+		"sceaux": ville.sceaux,
 	}
 
 
@@ -116,6 +121,16 @@ static func depuis_dictionnaire(donnees: Dictionary) -> Ville:
 	# Absente des parties enregistrées avant l'audit : déclaration honnête.
 	var declaration: Variant = donnees.get("declaration", DonneesEconomie.DECLARATION_DE_DEPART)
 	ville.declaration = declaration if declaration is String and DonneesEconomie.DECLARATIONS.has(declaration) else DonneesEconomie.DECLARATION_DE_DEPART
+	var decret: Variant = donnees.get("decret", DonneesDecrets.AUCUN)
+	ville.decret = decret if decret is String and (decret == DonneesDecrets.AUCUN or DonneesDecrets.DEFINITIONS.has(decret)) else DonneesDecrets.AUCUN
+	var dernier: Variant = donnees.get("dernier_decret", DonneesDecrets.AUCUN)
+	ville.dernier_decret = dernier if dernier is String and (dernier == DonneesDecrets.AUCUN or DonneesDecrets.DEFINITIONS.has(dernier)) else DonneesDecrets.AUCUN
+	var depart: Variant = donnees.get("decret_depart", {})
+	ville.decret_depart = {}
+	if depart is Dictionary and not (depart as Dictionary).is_empty():
+		for cle in ["petitAutel", "bassin", "ames"]:
+			ville.decret_depart[cle] = int((depart as Dictionary).get(cle, 0))
+	ville.sceaux = maxi(0, int(donnees.get("sceaux", 0)))
 	ville.mecontentement = int(donnees["mecontentement"])
 	ville.mois_de_famine = int(donnees["mois_de_famine"])
 	ville.mois_de_dette = int(donnees["mois_de_dette"])

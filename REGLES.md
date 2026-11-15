@@ -549,3 +549,115 @@ qui déclare combien d'âmes il administre. Il peut mentir, à ses risques.
 - Les âmes déclarées sont arrondies vers le bas (75 % de 25 âmes = 18 âmes).
 - Le mécontentement du contrôle (+10) s'ajoute à celui du sacrifice impayé (+20) si l'amende vide le trésor.
 - Une déclaration honnête ne tire aucun hasard.
+
+## 15. Les décrets du Roi Sans-Tête
+
+> **Section VALIDÉE par Max le 2026-11-15** (valeurs de départ, pénalité, mots), proposée par Claude. Les décisions de principe (un décret par an, sanction en
+> tribut, cinq caprices mesurables, victoire inchangée) ont été acceptées par Max (« on part là-dessus ») ; **tous les
+> chiffres sont des points de départ à calibrer par simulation**. Rien n'est codé. Les mots affichés (« décret »,
+> « sceau ») sont à valider par Max. Idée d'origine : `IDEES_MECANIQUES.md`, idée 3.
+
+Le but : un caprice du Roi, chaque année, qu'on peut satisfaire ou rater. Il vient s'ajouter à l'audit (section 14) sans
+le remplacer : au mois 12 le joueur a une déclaration à choisir **et** un décret à tenir.
+
+### 15.1 Le calendrier
+- **Un décret par an, de l'an 2 à l'an 10** (l'an 1 est exempté, comme le tribut). Neuf décrets par partie.
+- Il est **annoncé au mois 1** de l'année et **jugé au mois 12**, au moment du prélèvement du sacrifice.
+- Le caprice de l'année est tiré parmi ceux de 15.2 par le hasard du jeu (11.6) ; **jamais le même deux années de suite**.
+- Le décret de l'an 10 est jugé comme les autres (le mois 12 de l'an 10 existe avant la fin de la partie).
+
+### 15.2 Les cinq caprices (première liste)
+Chaque caprice est une condition vérifiée **au mois 12** sur la ville. Les valeurs vivent dans `godot/data/`.
+
+| Caprice | Condition au mois 12 | Valeur de départ |
+|---|---|---|
+| Veillées | autant d'Autels du souvenir de **plus** qu'au mois 1 de l'année | 2 |
+| Silence | **aucun** Bassin d'oubli posé pendant l'année (démolir ne compte pas) | 0 |
+| Gardiens | Postes des gardiens présents | 3 |
+| Ville vivante | part des maisons servies par **2 services ou plus** (les services déjà comptés par la simulation) | 40 % |
+| Grande ville | gain d'âmes entre le mois 1 et le mois 12 | 20 % |
+
+- Un bâtiment à l'arrêt (sans travailleurs) ne compte pas, comme pour les services (section 8).
+- Si le joueur remplit déjà la condition le jour de l'annonce, le décret est **rempli d'avance** : il ne sera jugé qu'au mois 12
+  (pas de récompense anticipée), pour qu'on ne puisse pas l'« oublier » en route.
+
+### 15.3 Réussite et échec
+| Au mois 12 | Effet |
+|---|---|
+| Décret respecté | un **sceau** est apposé (compteur « sceaux », 0 à 9). Aucun gain d'argent. |
+| Décret raté | une **pénalité de 10 % du trésor** du mois 12 (mesuré **avant** le prélèvement du sacrifice, voir 15.7) est prélevée, et le mécontentement monte de **5**. *(Validé par Max le 2026-11-15 ; remplace « +25 % du sacrifice ».)* |
+
+- La pénalité ne peut **pas, à elle seule**, faire passer le trésor sous zéro (elle est plafonnée à ce qui reste après le sacrifice et l'amende éventuelle) ; le sacrifice (10.3) et l'amende (14.2) le peuvent toujours. Le plafond ne s'applique pas au mécontentement (+5 reste dû).
+- Les sceaux ne font **rien d'autre** pour l'instant : ils sont le futur Colosse (chaque sceau = un étage), qui viendra en
+  session à part et ne change pas la règle de victoire.
+
+### 15.4 À l'écran
+- Dans le panneau des objectifs, sous « Sacrifice » : une carte du décret avec son nom, la condition, la jauge
+  (« 1 / 2 ») et le mois d'échéance. Sans décret (an 1) : elle n'apparaît pas.
+- Le journal annonce le décret au mois 1, puis « sceau apposé » ou « décret raté » au mois 12.
+- Mots proposés : « décret », « sceau ». (À valider.)
+
+### 15.5 Ce que cette section ne change pas
+- La victoire (5 000 âmes avant la fin de l'an 10) et les trois défaites (section 13).
+- L'audit (section 14), le tribut (10.3), les imprévus (section 11).
+
+### 15.6 Points à trancher avant de coder (à lire)
+1. **La pénalité est trop faible en fin de partie.** D'après `ROADMAP.md` (C9), l'argent déborde : trésor médian 31 000 oboles à
+   l'an 6, 740 000 à l'an 10, et le sacrifice « ne pèse rien » face à l'impôt. Un sacrifice de 9 000 oboles + 25 % reste
+   anodin. **À partir de l'an 6, ce décret ne coûterait presque rien.** Pistes : une pénalité qui monte avec les années
+   (tribut × 25 % en l'an 2, ×1,5 en l'an 10), une part du trésor (par exemple 5 %), ou un coût en mécontentement bien plus
+   fort (+15). Je recommande de **mesurer d'abord** (session de calibrage) avant de choisir.
+2. « Tiède » vient de l'affichage (`game/carte_de_lumiere.gd`) : la condition « Ville vivante » devra se **recalculer dans
+   `godot/sim/`** (nombre de services qui couvrent chaque maison), pas se lire à l'écran.
+3. **Sauvegarde** : le décret en cours, le compteur de départ (Autels du mois 1, âmes du mois 1) et les sceaux doivent être
+   sauvegardés.
+4. **Le joueur automatique** (`outils/simuler_partie*.gd`) doit apprendre à jouer les décrets, sinon la mesure est faussée
+   (il les raterait tous).
+
+### 15.8 Précisions de la session D3 (codée le 2026-11-15, tranchées sans demander, à relire)
+- **« Veillées » et « Silence » se comptent en solde** : on compare le nombre d'Autels (ou de Bassins) en marche au
+  mois 12 à celui du mois 1. Conséquence pour « Silence » : démolir un Bassin puis en reposer un ne se voit pas
+  (le solde est nul). C'est plus simple, et compatible avec le bouton « Retour » (une pose annulée ne laisse aucune trace).
+- Un bâtiment à l'arrêt (faute de travailleurs) ne compte ni pour « Veillées », ni pour « Gardiens », ni dans la photo
+  du mois 1 ; il ne couvre personne pour « Ville vivante » (comme partout ailleurs, section 8).
+- « Ville vivante » : les habitations comptées sont celles qui ont au moins un habitant possible (une parcelle nue
+  n'en est pas une) ; aucune habitation = décret raté.
+- « Grande ville » : si la ville n'avait aucune âme au mois 1, la base est d'une âme (évite une division par zéro).
+- Le tirage du caprice consomme un tirage du hasard du jeu (11.6) au mois 1 : les parties ne sont plus identiques
+  tirage pour tirage à celles d'avant la section 15.
+- Les tests de parité avec la V1 (`test_parite_typescript.gd`) désactivent les décrets par un interrupteur réservé aux
+  tests (`Ville.decrets_ignores`), comme `main_d_oeuvre_ignoree` : ils vérifient les règles d'avant, inchangées.
+- Premier effet mesuré, **joueur automatique qui ne joue pas les décrets** (prudent, 3 parties) : 3 victoires sur 3
+  (an 5 mois 6 à 9, au lieu de mois 7 à 8) ; trésor final 639 000 à 672 000 oboles au lieu de 704 000 à 767 000 (−10 %
+  environ). La vraie mesure, avec un joueur qui joue les décrets, est la session D4.
+
+### 15.7 Calibrage de la pénalité (session D2, 2026-11-15, mesuré)
+Mesure : joueur automatique prudent (`outils/simuler_partie_prudente.gd -- --parties 3`, impôt Normal, déclaration Honnête), 3 parties de
+10 ans, toutes gagnées (5 000 âmes à l'an 5 mois 7-8). Valeurs de la partie 1 (les deux autres sont proches) ; trésor et sacrifice en oboles.
+
+| An | Trésor avant prélèvement | Sacrifice | A : +25 % du sacrifice | B : 10 % du trésor |
+|---|---|---|---|---|
+| 2 | 2 700 | 1 920 | 480 (**62 %** du trésor restant) | 270 (35 %) |
+| 3 | 3 978 | 2 880 | 720 (66 %) | 398 (36 %) |
+| 4 | 9 651 | 7 191 | 1 798 (73 %) | 965 (39 %) |
+| 5 | 26 559 | 19 746 | 4 936 (72 %) | 2 656 (39 %) |
+| 6 | 80 148 | 48 663 | 12 166 (39 %) | 8 015 (25 %) |
+| 7 | 261 952 | 66 855 | 16 714 (**9 %**) | 26 195 (13 %) |
+| 8 | 416 337 | 67 680 | 16 920 (5 %) | 41 634 (12 %) |
+| 9 | 597 869 | 67 680 | 16 920 (3 %) | 59 787 (11 %) |
+| 10 | 767 118 | 63 210 | 15 802 (**2 %**) | 76 712 (11 %) |
+
+Lecture : le point 15.6-1 était à moitié faux. Le sacrifice reste lourd en fin de partie (environ 67 000 oboles par an), mais
+le trésor le dépasse de très loin dès l'an 7 (jusqu'à 10 fois). **La pénalité A (+25 % du sacrifice) est l'inverse de ce
+qu'on veut** : elle prend près des deux tiers de ce qui reste à un joueur débutant (an 2 à 5, risque de dette puis de
+défaite) et presque rien à un joueur installé (2 % à l'an 10). **B (10 % du trésor avant prélèvement)** pèse de façon
+régulière (35 à 40 % de ce qui reste au début, environ 11 % à la fin), et se calcule sans autre donnée.
+
+**Proposition (à valider) : pénalité = 10 % du trésor du mois 12, mesuré avant le prélèvement du sacrifice** (remplace « +25 % du
+sacrifice » en 15.3 ; mécontentement +5 inchangé). Pour qu'un joueur déjà ruiné ne soit pas achevé par le décret, elle ne peut pas à
+elle seule faire passer le trésor sous zéro (le sacrifice et l'amende de l'audit, eux, le peuvent toujours).
+Limites de cette mesure : un seul profil de joueur (prudent, 3 parties), aucune partie avec décrets : l'effet sur le taux de
+victoire se mesure en session D4, avec un joueur qui joue les décrets.
+
+### Réponses de Max
+1. Valeurs de départ des cinq caprices : **oui, telles quelles** (2026-11-15), à recalibrer en D4 · 2. Pénalité (point 15.6-1) : **10 % du trésor avant prélèvement, plafonnée au trésor restant : oui** (2026-11-15) · 3. Mots « décret » / « sceau » : **oui** (2026-11-15)

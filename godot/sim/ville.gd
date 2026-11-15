@@ -41,6 +41,15 @@ var population_max: int = 0
 var mois_de_ville_videe: int = 0
 ## Où en est le tutoriel du début (S12.1) : numéro de l'étape, ou -1 s'il n'y en a pas.
 var tuto_etape: int = DonneesTuto.ETAPE_AUCUNE
+## Les décrets du Roi (REGLES.md, section 15) : le caprice en cours ("" = aucun), la photo de la ville au mois 1
+## ({ "petitAutel": n, "bassin": n, "ames": n }), le dernier caprice tiré (jamais deux fois de suite) et les sceaux.
+var decret: String = DonneesDecrets.AUCUN
+var decret_depart: Dictionary = {}
+var dernier_decret: String = DonneesDecrets.AUCUN
+var sceaux: int = 0
+## Réservé aux tests de parité avec la V1 (jamais utilisé par le jeu) : ni annonce ni jugement de décret, pour que
+## ces tests continuent de vérifier les règles d'avant la section 15, sans le tirage de hasard qu'elle ajoute.
+var decrets_ignores: bool = false
 ## Réservé à la ville d'essai des tests (jamais utilisé par le jeu) : tous les
 ## bâtiments tournent, quelle que soit la population. Ainsi, les tests qui
 ## portent sur autre chose (le blé, les impôts, les crues…) ne dépendent pas

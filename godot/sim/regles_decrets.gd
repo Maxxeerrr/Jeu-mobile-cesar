@@ -1,0 +1,125 @@
+class_name ReglesDecrets
+extends RefCounted
+## Les décrets du Roi Sans-Tête (REGLES.md, section 15). Aucun nœud, aucun affichage : de la logique pure.
+## Un décret est annoncé au mois 1 et jugé au mois 12 ; respecté = un sceau, raté = une pénalité (15.3).
+
+
+## Les décrets existent-ils cette année-là ?
+static func est_une_annee_de_decret(an: int) -> bool:
+	return an >= DonneesDecrets.PREMIER_AN and an <= DonneesDecrets.DERNIER_AN
+
+
+## Le décret doit-il être annoncé quand on entre dans cette date ?
+static func est_le_mois_d_annonce(date: DateJeu) -> bool:
+	return date.mois == DonneesDecrets.MOIS_D_ANNONCE and est_une_annee_de_decret(date.an)
+
+
+## Le décret est-il jugé pendant ce mois-ci ?
+static func est_le_mois_du_jugement(date: DateJeu) -> bool:
+	return date.mois == DonneesDecrets.MOIS_DU_JUGEMENT and est_une_annee_de_decret(date.an)
+
+
+## Annonce le décret de l'année : tire un caprice (jamais le même que l'an dernier) par le hasard du jeu (11.6)
+## et prend la photo de la ville (Autels, Bassins, âmes), base des conditions « de plus ».
+static func annoncer(ville: Ville, hasard: Callable) -> String:
+	var possibles: Array[String] = []
+	for caprice in DonneesDecrets.CAPRICES:
+		if caprice != ville.dernier_decret:
+			possibles.append(caprice)
+	var rang := clampi(int(float(hasard.call()) * possibles.size()), 0, possibles.size() - 1)
+	ville.decret = possibles[rang]
+	ville.dernier_decret = ville.decret
+	ville.decret_depart = photo_de_depart(ville)
+	return ville.decret
+
+
+static func photo_de_depart(ville: Ville) -> Dictionary:
+	return {
+		"petitAutel": nombre_de(ville, "petitAutel"),
+		"bassin": nombre_de(ville, "bassin"),
+		"ames": ReglesMaisons.population(ville),
+	}
+
+
+## Combien de ce bâtiment existent (ceux à l'arrêt, faute de travailleurs, ne comptent pas : section 8).
+static func nombre_de(ville: Ville, batiment: String) -> int:
+	var total := 0
+	for c in ville.carte.cases:
+		if c.batiment == batiment and not c.est_a_l_arret():
+			total += 1
+	return total
+
+
+## Les habitations occupées (au moins un habitant possible) et celles servies par `services` services ou plus :
+## Vector2i(servies, occupees). Même règle que l'état « tiède » de l'affichage (2 services), mais calculée ici,
+## dans la simulation.
+static func maisons_servies(ville: Ville, services: int) -> Vector2i:
+	var couverture := ReglesRayons.couverture_de_la_ville(ville)
+	var occupees := 0
+	var servies := 0
+	for index in ville.carte.cases.size():
+		var c := ville.carte.cases[index]
+		if c.maison == null or int(DonneesMaisons.HABITANTS_PAR_NIVEAU.get(c.maison.niveau, 0)) <= 0:
+			continue
+		occupees += 1
+		var nombre := 0
+		for service in DonneesServices.SERVICES:
+			nombre += (couverture[service] as PackedByteArray)[index]
+		if nombre >= services:
+			servies += 1
+	return Vector2i(servies, occupees)
+
+
+## Où en est le décret en cours : { "valeur", "cible", "rempli" } ; {} s'il n'y en a pas. La valeur sert à la jauge
+## (« 1 / 2 ») ; pour « Silence », c'est le nombre de Bassins posés en plus (la cible est de 0).
+static func progression(ville: Ville) -> Dictionary:
+	if ville.decret == DonneesDecrets.AUCUN:
+		return {}
+	var definition: Dictionary = DonneesDecrets.DEFINITIONS[ville.decret]
+	var cible: int = definition["cible"]
+	match definition["genre"]:
+		"gain_de_batiments":
+			var gain := nombre_de(ville, definition["batiment"]) - int(ville.decret_depart.get(definition["batiment"], 0))
+			return {"valeur": maxi(0, gain), "cible": cible, "rempli": gain >= cible}
+		"pas_plus_de_batiments":
+			var en_plus := nombre_de(ville, definition["batiment"]) - int(ville.decret_depart.get(definition["batiment"], 0))
+			return {"valeur": maxi(0, en_plus), "cible": cible, "rempli": en_plus <= cible}
+		"batiments_presents":
+			var present := nombre_de(ville, definition["batiment"])
+			return {"valeur": present, "cible": cible, "rempli": present >= cible}
+		"maisons_servies":
+			var m := maisons_servies(ville, int(definition["services"]))
+			var pourcent := 0 if m.y == 0 else m.x * 100 / m.y
+			return {"valeur": pourcent, "cible": cible, "rempli": m.y > 0 and m.x * 100 >= cible * m.y}
+		_:
+			# « gain_d_ames » : au moins `cible` % d'âmes de plus qu'au mois 1 (base d'au moins 1 âme).
+			var base := maxi(int(ville.decret_depart.get("ames", 0)), 1)
+			var ames := ReglesMaisons.population(ville)
+			return {"valeur": maxi(0, (ames - base) * 100 / base), "cible": cible, "rempli": ames * 100 >= base * (100 + cible)}
+
+
+## La pénalité d'un décret raté : 10 % du trésor d'AVANT le prélèvement du sacrifice (15.3, 15.7).
+static func penalite_pour(tresor_avant_le_prelevement: int) -> int:
+	return int(float(maxi(tresor_avant_le_prelevement, 0)) * DonneesDecrets.PENALITE_PART_DU_TRESOR)
+
+
+## Juge le décret au mois 12 (à appeler APRÈS le prélèvement du sacrifice et de l'amende). Respecté : un sceau.
+## Raté : la pénalité est prélevée, **plafonnée au trésor qui reste** (elle ne fait pas, à elle seule, passer sous
+## zéro), et le mécontentement monte de 5 (non plafonné). Renvoie { "decret", "respecte", "penalite" } ; {} s'il
+## n'y a pas de décret.
+static func juger(ville: Ville, tresor_avant_le_prelevement: int) -> Dictionary:
+	if ville.decret == DonneesDecrets.AUCUN:
+		return {}
+	var decret := ville.decret
+	var respecte: bool = progression(ville)["rempli"]
+	var penalite := 0
+	if respecte:
+		ville.sceaux += 1
+	else:
+		penalite = mini(penalite_pour(tresor_avant_le_prelevement), maxi(ville.tresor, 0))
+		ville.tresor -= penalite
+		ville.mecontentement = clampi(ville.mecontentement + DonneesDecrets.MECONTENTEMENT_D_UN_ECHEC,
+				DonneesEconomie.MECONTENTEMENT_MINIMUM, DonneesEconomie.MECONTENTEMENT_MAXIMUM)
+	ville.decret = DonneesDecrets.AUCUN
+	ville.decret_depart = {}
+	return {"decret": decret, "respecte": respecte, "penalite": penalite}

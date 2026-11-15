@@ -547,6 +547,21 @@ partie automatique), traités **un à la fois, par ordre de priorité**.
 
 ---
 
+## Gameplay : les décrets du Roi (décidés par Max le 2026-11-15, « on part là-dessus »)
+Spécification : `REGLES.md` section 15 (proposée, non validée). Une tâche par session ; 🔸 = Max joue à la main.
+- [x] **D1 — Rédiger `REGLES.md` section 15** (2026-11-15, Sonnet moyen). Reste : Max relit et remplit « Réponses de Max ».
+- [x] **D2 — Calibrage de la pénalité** (2026-11-15, Sonnet moyen) : l'argent par année est mesuré (`REGLES.md` §15.7). La pénalité
+  « +25 % du sacrifice » pèse 62 % du trésor à l'an 2 et 2 % à l'an 10 ; proposition : **10 % du trésor avant prélèvement**. **Validé par Max le 2026-11-15.**
+- [x] **D3 — Données et logique** (2026-11-15) : `data/donnees_decrets.gd`, `sim/regles_decrets.gd` (calendrier, tirage,
+  cinq caprices, jugement, sceaux, pénalité plafonnée), branché dans `regles_temps.gd`, sauvegardé ; `tests/test_decrets.gd`
+  (22 tests) ; 657 tests sur 657. Précisions : `REGLES.md` §15.8. Aucun affichage encore (D5).
+- [ ] **D4 — Joueur automatique** qui joue les décrets, puis 20 parties : remesure de l'équilibre.
+- [ ] **D5 — Carte du décret à l'écran** + journal.
+- [ ] 🔸 **Checkpoint décrets** : Max joue une partie à la main. Décision : ____
+- [ ] **D6 — Le Colosse en jeu** (étages scellés par les sceaux). Chantier à part.
+
+---
+
 ## Après la V1 — interdit d'y toucher avant
 Vue isométrique · walkers · commerce · dieux · armée · plusieurs scénarios / carrière · publication Play Store
 

@@ -85,6 +85,9 @@ static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
 
 	ville.tresor -= entretien
 
+	# Le décret est jugé sur le trésor d'avant le prélèvement du sacrifice (REGLES.md, 15.3).
+	var tresor_avant_le_prelevement := ville.tresor
+
 	# Le tribut compte les habitants au moment de l'échéance, donc après les
 	# abandons de la famine.
 	# L'audit (section 14) : on paie pour les âmes déclarées ; si le contrôle
@@ -106,6 +109,11 @@ static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
 
 	ville.tresor -= tribut + amende
 
+	# Les décrets du Roi (section 15) : jugés au mois 12, juste après le sacrifice et l'amende.
+	var decret := {}
+	if not ville.decrets_ignores and ReglesDecrets.est_le_mois_du_jugement(ville.date):
+		decret = ReglesDecrets.juger(ville, tresor_avant_le_prelevement)
+
 	ReglesMecontentement.mettre_a_jour_le_mecontentement(ville, {"famine": famine, "tribut_impaye": tribut_impaye, "controle": controle})
 
 	var emeute := ReglesMecontentement.declencher_l_emeute(ville)
@@ -113,6 +121,8 @@ static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
 	ReglesMaisons.faire_evoluer_les_maisons(ville, nourriture_distribuee)
 	ReglesImprevus.vieillir_la_ville(ville)
 	avancer_la_date(ville)
+	# Annoncé quand on entre au mois 1 (la ville est déjà celle du nouveau mois).
+	var decret_annonce := ReglesDecrets.annoncer(ville, hasard) if not ville.decrets_ignores and ReglesDecrets.est_le_mois_d_annonce(ville.date) else DonneesDecrets.AUCUN
 
 	ville.mois_de_dette = ville.mois_de_dette + 1 if ville.tresor < 0 else 0
 
@@ -135,6 +145,8 @@ static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
 		"amende": amende,
 		"controle": controle,
 		"declaration": declaration,
+		"decret": decret,
+		"decret_annonce": decret_annonce,
 		"famine": famine,
 		"habitations_abandonnees": habitations_abandonnees,
 		"mecontentement": ville.mecontentement,
