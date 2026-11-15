@@ -221,7 +221,12 @@ const IMAGES_DE_BATIMENTS: Array[String] = [
 
 ## Les habitations et les services les plus répétés ont plusieurs dessins (`tente`, `tente_2`…) : un quartier
 ## n'est plus une suite de copies. Valeur = nombre de dessins (le premier porte le nom du niveau).
-const VARIANTES: Dictionary = {"tente": 2, "maison": 2, "villa": 3, "domus": 2, "palais": 2, "puits": 2, "marche": 2, "ferme": 2, "grenier": 2, "vigiles": 2, "fontaine": 2, "bassin": 2, "petitAutel": 2, "temple": 2, "thermes": 2, "ecole": 2, "theatre": 2}
+const VARIANTES: Dictionary = {"tente": 2, "maison": 2, "villa": 3, "domus": 2, "palais": 2, "puits": 3, "marche": 2, "ferme": 2, "grenier": 2, "vigiles": 3, "fontaine": 2, "bassin": 3, "petitAutel": 3, "temple": 2, "thermes": 2, "ecole": 2, "theatre": 2, "odeon": 2}
+
+## Étape 5 (essai, 15/11) : le puits d'oubli n'a plus qu'UN dessin à l'écran, le puits bas (`puits_3`). Ses anciens dessins
+## (`puits`, `puits_2`, à grande arche d'os) masquaient le pied des monuments ; ils restent dans les fichiers et dans
+## l'atlas (barre de construction, retour arrière : retirer cette ligne).
+const DESSIN_UNIQUE: Dictionary = {"puits": "puits_3"}
 
 ## Un bâtiment sans image : couleur et lettre de secours (vides depuis S13).
 const COULEUR_BATIMENT: Dictionary = {}
@@ -338,6 +343,8 @@ static func noms_des_variantes() -> Array[String]:
 ## Le dessin à montrer pour ce nom sur cette case : toujours le même pour une case donnée,
 ## mais variable d'une case à l'autre. Les bâtiments sans variantes gardent leur nom.
 static func variante(nom: String, x: int, y: int) -> String:
+	if DESSIN_UNIQUE.has(nom):
+		return DESSIN_UNIQUE[nom]
 	if not VARIANTES.has(nom):
 		return nom
 	var choix := absi(hash(Vector3i(x, y, 5))) % int(VARIANTES[nom])

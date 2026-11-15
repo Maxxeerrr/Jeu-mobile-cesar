@@ -21,7 +21,7 @@ func test_chaque_variante_annoncee_existe_et_est_une_vraie_image() -> void:
 		if float(utilise.size.y) / taille.y < 0.94:
 			assert_almost_eq(float(utilise.size.x) / taille.x, Affichage.LARGEUR_BATIMENT_DANS_L_IMAGE, 0.04, "%s : largeur normalisée" % nom)
 		assert_gte(utilise.end.y, int(taille.y) - 1, "%s : le pied touche le bas" % nom)
-	assert_eq(total, 18, "11 variantes la nuit 2, 7 de plus en G3")
+	assert_eq(total, 23, "11 variantes la nuit 2, 7 de plus en G3, 5 petits services (étape 5) : puits_3, bassin_3, petitAutel_3, odeon_2, vigiles_3")
 
 
 func test_les_variantes_ne_concernent_que_des_habitations_ou_des_batiments_connus() -> void:
@@ -39,6 +39,8 @@ func test_le_choix_est_stable_pour_une_case() -> void:
 
 func test_un_quartier_montre_toutes_les_variantes() -> void:
 	for nom in Affichage.VARIANTES:
+		if Affichage.DESSIN_UNIQUE.has(nom):
+			continue
 		var vues := {}
 		for x in 12:
 			for y in 12:
@@ -47,7 +49,8 @@ func test_un_quartier_montre_toutes_les_variantes() -> void:
 
 
 func test_un_batiment_sans_variante_garde_son_nom() -> void:
-	assert_eq(Affichage.variante("puits", 5, 5), "puits")
+	assert_eq(Affichage.variante("forum", 5, 5), "forum")
+	assert_eq(Affichage.variante("puits", 5, 5), "puits_3", "le puits n'a plus qu'un dessin (bas), voir DESSIN_UNIQUE")
 	assert_eq(Affichage.variante("parcelle", 5, 5), "parcelle")
 
 
@@ -59,4 +62,4 @@ func test_le_tableau_du_script_python_est_le_meme() -> void:
 
 func test_g3_les_services_souvent_poses_ont_une_variante() -> void:
 	for nom in ["fontaine", "bassin", "petitAutel", "temple", "thermes", "ecole", "theatre"]:
-		assert_eq(int(Affichage.VARIANTES.get(nom, 1)), 2, "%s doit avoir 2 dessins" % nom)
+		assert_gte(int(Affichage.VARIANTES.get(nom, 1)), 2, "%s doit avoir au moins 2 dessins" % nom)

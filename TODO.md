@@ -333,5 +333,11 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
       signatures et le roc sont regénérés depuis les images brutes locales (`scenario/mission_*/brut/`, non versionnées) ;
       l'état d'avant est dans le commit `0b80a70`. Captures : `captures/validation_G3/comparaison_teinte_*`. Les formes
       restent peu discriminantes (recouvrement des silhouettes 0,81–0,89 contre 0,71–0,81 entre familles).
+   f. **Étape 5, essai (15/11, 15 crédits)** : 5 petits services 1 × 1 bas et en pierre neutre intégrés
+      (`experimentation_visuelle/scenario/mission_services/REGISTRE.md`). Le puits n'a plus que le dessin bas. Reste : les
+      services plus grands (fontaine, bains, marché, théâtre…, 1 × 2 ou 2 × 2) et les monuments, qui dépendent de l'étape 4
+      (empreintes multi-cases, `sim/`). Les autres petits services gardent leurs anciens dessins en variantes (2 sur 3 pour
+      le bassin, l'autel et le poste des gardiens) : on peut aussi ne garder que les nouveaux. Captures :
+      `captures/validation_G3/comparaison_services_*`. Budget Scenario : 93 crédits restants.
    c. Aucun quartier « allumé » dans la ville de validation (cinq services ne suffisent pas) : vérifier les monuments
       dans un quartier allumé lors d'une prochaine capture.
