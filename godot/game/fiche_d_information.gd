@@ -99,7 +99,7 @@ func rafraichir() -> void:
 	lignes.remove_at(0)
 	_texte.text = "\n".join(lignes)
 	var nom_image := c.maison.niveau if c.maison != null else c.batiment
-	var dessin := Affichage.image(Affichage.variante(nom_image, case_choisie.x, case_choisie.y)) \
+	var dessin := Affichage.image(Affichage.dessin(nom_image, case_choisie.x, case_choisie.y)) \
 			if Affichage.IMAGES_DE_BATIMENTS.has(nom_image) else null
 	_miniature.texture = dessin if dessin != null else Affichage.miniature_du_menu(nom_image)
 	visible = true

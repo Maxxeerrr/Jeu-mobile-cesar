@@ -48,6 +48,27 @@ var _eau: Node2D
 var _contours: Node2D
 var _lueurs: Node2D
 var _brume: Sprite2D
+## Étape 2 : la carte de lumière (états des habitations, lumière et bâti de chaque case) et ce qui la lit.
+var lumiere: CarteDeLumiere
+var _texture_de_lumiere: ImageTexture
+## La carte d'avant le dernier changement, et la part de la nouvelle (le fondu, 0 → 1).
+var _texture_de_lumiere_avant: ImageTexture
+var _melange_de_lumiere: float = 1.0
+var _melange_avant_de_preparer: float = 1.0
+## Les deux images elles-mêmes (relire une texture n'est pas fiable sans écran).
+var _image_de_lumiere: Image
+var _image_de_lumiere_avant: Image
+var _nappe: Node2D
+## Les lucioles (âmes) : étape 2, elles se rassemblent là où la ville est éclairée (10 §7).
+var _lucioles: CPUParticles2D
+## Combien de lucioles la lande garde (loin de la ville) : le monde reste un peu vivant.
+const LUCIOLES_DANS_LA_LANDE: int = 18
+const LUCIOLES_PAR_CASE_ECLAIREE: float = 0.35
+const LUCIOLES_AU_PLUS: int = 120
+## La brume basse (10 §7) : gris-turquoise, entre `5f8f8a` (charte) et l'ancien turquoise pâle, qui
+## éclairait mieux la lande ; opacité jusqu'à 0,14 (avant 0,16), plus le voile des quartiers froids.
+const COULEUR_DE_LA_BRUME_BASSE_DEBUT := Color(0.5, 0.75, 0.72, 0.0)
+const COULEUR_DE_LA_BRUME_BASSE_FIN := Color(0.6, 0.84, 0.8, 0.14)
 ## Nuit 3 : une seconde brume, haute, qui passe devant les bâtiments (violette, plus lente, en sens
 ## inverse) : la profondeur d'une nuit humide.
 var _brume_haute: Sprite2D
@@ -133,9 +154,10 @@ func _init(ville: Ville) -> void:
 	var pixel := Image.create(1, 1, false, Image.FORMAT_RGBA8)
 	pixel.fill(Color.WHITE)
 	_blanc = ImageTexture.create_from_image(pixel)
+	_calculer_la_lumiere()
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	# Seuls les bâtiments ont des images : le sol est dessiné par le code.
-	for nom in Affichage.IMAGES_DE_BATIMENTS + Affichage.noms_des_variantes():
+	for nom in Affichage.IMAGES_DE_BATIMENTS + Affichage.noms_des_variantes() + Affichage.noms_des_familles() + Affichage.noms_des_palais_signatures():
 		var texture := Affichage.image(nom)
 		if texture != null:
 			_images[nom] = texture
@@ -155,6 +177,8 @@ func _init(ville: Ville) -> void:
 	add_child(Cascade.new(ville.carte))
 	_eau = _calque(_dessiner_l_eau)
 	_eau.material = ShaderDuSol.materiau_du_fleuve(_texture_du_masque, _bruit, ville.carte.largeur, ville.carte.hauteur)
+	(_eau.material as ShaderMaterial).set_shader_parameter("lumiere", _texture_de_lumiere)
+	(_eau.material as ShaderMaterial).set_shader_parameter("lumiere_avant", _texture_de_lumiere)
 	# De temps en temps, une âme perdue remonte du fleuve.
 	ames_du_fleuve = AmesDuFleuve.new(ville)
 	add_child(ames_du_fleuve)
@@ -162,8 +186,15 @@ func _init(ville: Ville) -> void:
 	add_child(passeur)
 	_vue_des_contours = _creer_une_vue_cuite()
 	_contours = _calque(_dessiner_les_contours, _vue_des_contours)
-	# La brume dérive sur le sol, et chaque bâtiment éclaire la terre autour de lui.
-	_brume = _creer_la_brume()
+	# Étape 2 : la nappe de lumière au sol (chaude dans un quartier vivant, sombre dans un quartier froid).
+	_nappe = _calque(_dessiner_la_nappe)
+	_nappe.material = CarteDeLumiere.materiau_de_la_nappe(_texture_de_lumiere, _bruit, ville.carte.largeur, ville.carte.hauteur)
+	_nappe.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	# La brume dérive sur le sol, et chaque bâtiment éclaire la terre autour de lui. Étape 2 : elle
+	# recule devant les quartiers éclairés et entre dans les quartiers froids.
+	_brume = _creer_la_brume(0.012, COULEUR_DE_LA_BRUME_BASSE_DEBUT, COULEUR_DE_LA_BRUME_BASSE_FIN)
+	_brume.material = CarteDeLumiere.materiau_de_la_brume(_texture_de_lumiere, _brume.position,
+			ville.carte.largeur, ville.carte.hauteur, 0.85, 0.8, 0.2, 0.6, Vector3(0.14, 0.0, 0.0))
 	add_child(_brume)
 	_lueurs = _calque(_dessiner_les_lueurs)
 	_lueurs.material = Affichage.materiau_additif()
@@ -173,18 +204,24 @@ func _init(ville: Ville) -> void:
 	# Les âmes errantes flottent au ras des chemins : dessinées avant les bâtiments, elles sont
 	# cachées par ceux qui se tiennent devant elles.
 	ames = AmesErrantes.new(ville)
+	ames.lumiere = lumiere
 	add_child(ames)
-	decor = DecorDeLaVille.calculer(ville.carte)
-	_dessin_des_batiments.preparer(_ville, _ordre, decor)
+	decor = DecorDeLaVille.calculer(ville.carte, lumiere.etats)
+	# Fin de l'étape 3 : un palais par quartier est dessiné en monument (pur affichage).
+	Affichage.designer_les_palais_signatures(_ville.carte)
+	_dessin_des_batiments.preparer(_ville, _ordre, decor, lumiere)
 	_decor_eclaire = _decor_et_jardins()
 	_batiments = _calque(func(calque: Node2D) -> void:
 		_dessin_des_batiments.dessiner(calque, effets, survol if outil_apercu == "" else Vector2i(-1, -1)))
 	# Les sprites sont lissés ; ni le sol, ni les particules, ni les textes ne changent.
 	_batiments.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	# Étape 2 : les fenêtres des maisons prennent la couleur de leur état (CarteDeLumiere.CODE_DES_FENETRES).
+	_batiments.material = CarteDeLumiere.materiau_des_fenetres()
 	_lampes = _calque(_dessiner_les_lampes)
 	_lampes.material = Affichage.materiau_additif()
 	_lampes.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	fumees = Fumees.new(ville)
+	fumees.lumiere = lumiere
 	add_child(fumees)
 	fumees.rafraichir()
 	_malediction = _calque(_dessiner_la_malediction)
@@ -192,9 +229,15 @@ func _init(ville: Ville) -> void:
 	effets = EffetsDeLaCarte.new(ville)
 	add_child(effets)
 
-	_brume_haute = _creer_la_brume(0.007, Color(0.55, 0.5, 0.85, 0.0), Color(0.62, 0.58, 0.9, 0.11), 41)
+	_brume_haute = _creer_la_brume(0.007, Color(0.42, 0.52, 0.56, 0.0), Color(0.42, 0.52, 0.56, 0.11), 41)
+	# Étape 2 : la brume haute porte la profondeur (épaisse au loin et hors de la carte, légère sur la
+	# ville éclairée).
+	_brume_haute.material = CarteDeLumiere.materiau_de_la_brume(_texture_de_lumiere, _brume_haute.position,
+			ville.carte.largeur, ville.carte.hauteur, 0.9, 0.3, 0.7, 1.2, Vector3(0.14, 0.18, 0.3))
 	add_child(_brume_haute)
-	add_child(_creer_les_lucioles())
+	_lucioles = _creer_les_lucioles()
+	add_child(_lucioles)
+	_placer_les_lucioles()
 
 	meteo = Meteo.new(Affichage.taille_du_monde(ville.carte.largeur, ville.carte.hauteur))
 	add_child(meteo)
@@ -293,21 +336,36 @@ func _dessiner_les_lueurs(calque: Node2D) -> void:
 	var texture := Affichage.disque_flou(64)
 	for p in _cases_a_lueur:
 		# Nuit 3 : la flaque de lumière prend la couleur de la catégorie (ambre des vivres, turquoise
-		# de l'oubli, violet du souvenir, braise des gardiens, or pâle des maisons) et déborde sur le sol.
-		var couleur := couleur_de_la_lampe(ReglesCarte.lire_case(_ville.carte, p.x, p.y))
+		# de l'oubli, blanc glacé du souvenir, braise des gardiens) et déborde sur le sol.
+		var c := ReglesCarte.lire_case(_ville.carte, p.x, p.y)
 		var centre := Affichage.centre_sol(p.x, p.y)
+		var etat := lumiere.etat(p)
+		if etat != "":
+			# Étape 2 : une habitation n'a de flaque que tiède (petite) ou allumée (pleine, ambre).
+			var flaque: Vector2 = CarteDeLumiere.FLAQUE_DE_L_ETAT[etat]
+			if flaque.y <= 0.0:
+				continue
+			var r := Vector2(Affichage.TAILLE_CASE, Affichage.HAUTEUR_CASE) * flaque.x
+			var teinte: Color = CarteDeLumiere.LAMPE_DE_L_ETAT[etat]
+			calque.draw_texture_rect(texture, Rect2(centre - r, r * 2.0), false, Color(teinte, flaque.y * FORCE_MAXIMALE_DES_LUEURS))
+			continue
+		if c.est_a_l_arret():
+			continue
 		var rayon := Vector2(Affichage.TAILLE_CASE, Affichage.HAUTEUR_CASE) * 1.25
-		calque.draw_texture_rect(texture, Rect2(centre - rayon, rayon * 2.0), false, Color(couleur, 0.26 * FORCE_MAXIMALE_DES_LUEURS))
+		calque.draw_texture_rect(texture, Rect2(centre - rayon, rayon * 2.0), false, Color(couleur_de_la_lampe(c), 0.26 * FORCE_MAXIMALE_DES_LUEURS))
 	for p in _decor_eclaire:
 		var element: Dictionary = _decor_eclaire[p]
-		var lumiere: Color = DecorDeLaVille.ELEMENTS[element["nom"]]["lumiere"]
-		if lumiere.a <= 0.0:
+		var teinte_du_decor: Color = DecorDeLaVille.ELEMENTS[element["nom"]]["lumiere"]
+		if teinte_du_decor.a <= 0.0:
 			continue
-		# La flaque au sol, sous la flamme (une lanterne pend sur le côté de son poteau).
+		# La flaque au sol, sous la flamme (une lanterne pend sur le côté de son poteau). Étape 2 : elle
+		# suit la lumière du quartier (basse dans un quartier froid).
 		var flamme := DecorDeLaVille.flamme(p, element)
 		var pied := Vector2(flamme.x, DecorDeLaVille.pied(p, element).y)
 		var rayon := Vector2(Affichage.TAILLE_CASE, Affichage.HAUTEUR_CASE) * 0.75
-		calque.draw_texture_rect(texture, Rect2(pied - rayon, rayon * 2.0), false, Color(lumiere, 0.32 * FORCE_MAXIMALE_DES_LUEURS))
+		var force := lumiere.force_d_une_lampe_du_decor(p)
+		calque.draw_texture_rect(texture, Rect2(pied - rayon, rayon * 2.0), false,
+				Color(teinte_du_decor, 0.32 * FORCE_MAXIMALE_DES_LUEURS * force * force))
 
 
 ## Le décor autour des bâtiments, plus les jardins devant les maisons modestes (cases différentes).
@@ -321,7 +379,7 @@ func _decor_et_jardins() -> Dictionary:
 			# Seule une maison peut avoir un jardin : inutile de demander pour les autres cases.
 			if c.maison == null:
 				continue
-			var jardin := DecorDeLaVille.jardin_devant(c, Vector2i(x, y))
+			var jardin := DecorDeLaVille.jardin_devant(c, Vector2i(x, y), lumiere.etat(Vector2i(x, y)))
 			if not jardin.is_empty():
 				tout[Vector2i(x, y)] = jardin
 	return tout
@@ -349,13 +407,30 @@ func _dessiner_les_lampes(calque: Node2D) -> void:
 		var rect := Affichage.rect_debout(p.x, p.y, _echelles_a_lueur[i])
 		var ou := Vector2(rect.get_center().x, rect.end.y - rect.size.y * 0.3)
 		var rayon := rect.size.x * 0.38
+		var teinte := Color(couleur_de_la_lampe(c), 1.0)
+		var etat := lumiere.etat(p)
+		if etat != "":
+			# Étape 2 : la lampe aux fenêtres dit l'état de la maison (rien, faible et froide, ambre, ambre plein).
+			teinte = CarteDeLumiere.LAMPE_DE_L_ETAT[etat]
+			if teinte.a <= 0.0:
+				continue
+		# Retour du test des 5 secondes v5 (15/11) : le puits turquoise d'un quartier délaissé brillait autant qu'au
+		# milieu d'une ville vivante et se lisait comme un signe de vie. Comme les lanternes du décor (D6), la lueur
+		# d'un service s'éteint en braise quand son quartier est froid (rien ne change dans un quartier servi).
+		var vie_du_quartier := 1.0 if etat != "" else lumiere.force_d_une_lampe_du_decor(p)
 		calque.draw_texture_rect(texture, Rect2(ou - Vector2(rayon, rayon), Vector2(rayon, rayon) * 2.0), false,
-				Color(couleur_de_la_lampe(c), 0.31 * vacille * (0.6 + 0.4 * force)))
+				Color(teinte, 0.31 * teinte.a * vacille * (0.6 + 0.4 * force) * vie_du_quartier))
+		if etat == CarteDeLumiere.ALLUMEE:
+			# 10 §4 : une maison allumée a une lampe à la porte (un point ambre vif, au pied de la façade).
+			var porte := Vector2(rect.get_center().x + rect.size.x * 0.12, rect.end.y - rect.size.y * 0.1)
+			var petit := rect.size.x * 0.11
+			calque.draw_texture_rect(texture, Rect2(porte - Vector2(petit, petit), Vector2(petit, petit) * 2.0), false,
+					Color(1.0, 0.72, 0.36, 0.85 * vacille))
 	for p in _decor_eclaire:
 		var element: Dictionary = _decor_eclaire[p]
 		var definition: Dictionary = DecorDeLaVille.ELEMENTS[element["nom"]]
-		var lumiere: Color = definition["lumiere"]
-		if lumiere.a <= 0.0:
+		var teinte_du_decor: Color = definition["lumiere"]
+		if teinte_du_decor.a <= 0.0:
 			continue
 		var graine := float(absi(hash(p)) % 1000)
 		var vacille := 0.75 + 0.15 * sin(temps * 2.3 + graine) + 0.1 * sin(temps * 7.1 + graine * 2.3)
@@ -363,7 +438,7 @@ func _dessiner_les_lampes(calque: Node2D) -> void:
 		var ou := DecorDeLaVille.flamme(p, element)
 		var rayon := r.size.y * 0.32
 		calque.draw_texture_rect(texture, Rect2(ou - Vector2(rayon, rayon), Vector2(rayon, rayon) * 2.0), false,
-				Color(lumiere, 0.75 * vacille))
+				Color(teinte_du_decor, 0.75 * vacille * lumiere.force_d_une_lampe_du_decor(p)))
 
 
 ## Un voile de brume tiré d'un bruit lisse, répété sur toute la carte ; il dérive lentement.
@@ -406,8 +481,8 @@ func _creer_les_lucioles() -> CPUParticles2D:
 	e.amount = 48
 	e.lifetime = 9.0
 	e.preprocess = 9.0
-	e.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	e.emission_rect_extents = monde * 0.45
+	# Étape 2 : des points d'émission (les cases éclairées), placés par _placer_les_lucioles.
+	e.emission_shape = CPUParticles2D.EMISSION_SHAPE_POINTS
 	e.direction = Vector2(0, -1)
 	e.spread = 60.0
 	e.gravity = Vector2(0, -1.5)
@@ -425,6 +500,31 @@ func _creer_les_lucioles() -> CPUParticles2D:
 	rampe.add_point(0.7, Color(0.45, 1.0, 0.92, 0.6))
 	e.color_ramp = rampe
 	return e
+
+
+## Étape 2 : les lucioles naissent sur les cases éclairées (lumière > 0,3, 10 §7), et quelques-unes
+## dans la lande, de loin en loin. Plus la ville a de quartiers vivants, plus elles sont nombreuses.
+func _placer_les_lucioles() -> void:
+	if _lucioles == null:
+		return
+	var monde := Affichage.taille_du_monde(_ville.carte.largeur, _ville.carte.hauteur)
+	var points := PackedVector2Array()
+	for y in _ville.carte.hauteur:
+		for x in _ville.carte.largeur:
+			var p := Vector2i(x, y)
+			var l := lumiere.lumiere_de(p)
+			var h := absi(hash(Vector3i(x, y, 91)))
+			# Une case éclairée prend une luciole selon sa lumière ; la lande, une case sur cent environ.
+			if (l > 0.3 and h % 100 < int(l * 100.0)) or (l <= 0.05 and h % 100 < 1):
+				points.append(Affichage.centre_sol(x, y) - monde / 2.0)
+	if points.is_empty():
+		points.append(Vector2.ZERO)
+	_lucioles.emission_points = points
+	var eclairees := 0
+	for v in lumiere.lumiere:
+		if v > 0.3:
+			eclairees += 1
+	_lucioles.amount = clampi(LUCIOLES_DANS_LA_LANDE + int(eclairees * LUCIOLES_PAR_CASE_ECLAIREE), LUCIOLES_DANS_LA_LANDE, LUCIOLES_AU_PLUS)
 
 
 ## Les coins d'une image carrée, posés sur les coins du losange (haut, droite,
@@ -450,15 +550,27 @@ func rafraichir() -> void:
 		# La malédiction vient de tomber : le Passeur paraît sur le fleuve, la frappe commence.
 		_debut_de_la_malediction = Time.get_ticks_msec() / 1000.0
 		passeur.apparaitre()
-	decor = DecorDeLaVille.calculer(_ville.carte)
+	_melange_avant_de_preparer = _melange_de_lumiere
+	var la_lumiere_a_change := _calculer_la_lumiere()
+	decor = DecorDeLaVille.calculer(_ville.carte, lumiere.etats)
 	_decor_eclaire = _decor_et_jardins()
-	_dessin_des_batiments.preparer(_ville, _ordre, decor)
+	# Les teintes d'avant sont lues au point où en est le fondu (preparer), puis le nouveau fondu part
+	# de zéro (_calculer_la_lumiere l'a remis à 0 si la lumière a changé).
+	_dessin_des_batiments.melange = _melange_avant_de_preparer
+	# Fin de l'étape 3 : un palais par quartier est dessiné en monument (pur affichage).
+	Affichage.designer_les_palais_signatures(_ville.carte)
+	_dessin_des_batiments.preparer(_ville, _ordre, decor, lumiere)
+	_dessin_des_batiments.melange = _melange_de_lumiere
+	fumees.lumiere = lumiere
 	fumees.rafraichir()
 	if vue_des_besoins:
 		_etats_des_maisons = VueDesBesoins.etats(_ville)
 	_recuire_si_besoin()
 	effets.synchroniser()
+	ames.lumiere = lumiere
 	ames.rafraichir()
+	if la_lumiere_a_change:
+		_placer_les_lucioles()
 	ames_du_fleuve.rafraichir()
 	arrivee_des_ames.rafraichir()
 	# Le fleuve ne déborde plus, mais il se trouble tant que la malédiction dure.
@@ -478,6 +590,27 @@ func rafraichir_les_marques() -> void:
 	_marques.queue_redraw()
 
 
+## Le côté des images des bâtiments (sprites carrés de 256 px).
+const COTE_DES_IMAGES_DE_BATIMENTS: float = 256.0
+
+
+## Combien de pixels de l'écran fait une unité du monde (zoom de la caméra et taille de la fenêtre).
+func echelle_a_l_ecran() -> float:
+	if _batiments == null or not _batiments.is_inside_tree():
+		return 1.0
+	return _batiments.get_global_transform_with_canvas().get_scale().x * get_viewport().get_final_transform().get_scale().x
+
+
+## Pour les captures de contrôle seulement (outils/capture_palais.gd) : impose une page de l'atlas (-1 : au choix
+## du zoom, comme dans le jeu), pour comparer la vue large avec et sans images lointaines.
+var page_imposee: int = -1
+
+
+## La page de l'atlas utilisée en ce moment (0 : originale ; 1, 2 : images lointaines). Pour les captures.
+func page_des_batiments() -> int:
+	return _dessin_des_batiments.page
+
+
 func _process(_delta: float) -> void:
 	# Les lampes vacillent, chacune à son rythme : 20 fois par seconde suffit à l'œil (carte pleine :
 	# près de mille lampes, les redessiner à chaque image coûtait ~2 ms).
@@ -485,9 +618,25 @@ func _process(_delta: float) -> void:
 	if _attente_des_lampes <= 0.0:
 		_attente_des_lampes = 0.05
 		_lampes.queue_redraw()
+	# Fin de l'étape 3 : de loin, les bâtiments sont dessinés avec les images lointaines (les pages
+	# réduites de l'atlas) ; on ne redessine que lorsque la page change.
+	var page := AtlasDesImages.niveau_pour(COTE_DES_IMAGES_DE_BATIMENTS, Affichage.COTE_DU_SPRITE * echelle_a_l_ecran())
+	if page_imposee >= 0:
+		page = page_imposee
+	if page != _dessin_des_batiments.page:
+		_dessin_des_batiments.page = page
+		_batiments.queue_redraw()
 	# Les bâtiments en feu vacillent et ceux qui montent de niveau rebondissent :
 	# il faut alors les redessiner à chaque image.
 	if effets.a_des_batiments_animes():
+		_batiments.queue_redraw()
+	# Étape 2 : la lumière d'un quartier qui change s'allume ou s'éteint en fondu.
+	if _melange_de_lumiere < 1.0:
+		_melange_de_lumiere = minf(1.0, _melange_de_lumiere + _delta / CarteDeLumiere.DUREE_DU_FONDU)
+		_appliquer_le_melange()
+		# Les bâtiments aussi passent en fondu : le calque est redessiné pendant le fondu seulement
+		# (mesuré sur une carte pleine : ≈ +2 ms par image, pendant 1,6 s).
+		_dessin_des_batiments.melange = _melange_de_lumiere
 		_batiments.queue_redraw()
 	# La brume avance doucement ; les lueurs au sol respirent.
 	# La brume épaissit quand la météo l'annonce (transition douce).
@@ -510,6 +659,59 @@ func _process(_delta: float) -> void:
 	# Les runes, les volutes et la flamme de la malédiction bougent sans cesse.
 	if _il_y_a_une_malediction:
 		_malediction.queue_redraw()
+
+
+## Étape 2 : relit les états des habitations et refait la petite image de lumière (un pixel par case).
+func _calculer_la_lumiere() -> bool:
+	lumiere = CarteDeLumiere.calculer(_ville)
+	var image := lumiere.image()
+	if _texture_de_lumiere == null:
+		_texture_de_lumiere = ImageTexture.create_from_image(image)
+		_texture_de_lumiere_avant = ImageTexture.create_from_image(image)
+		_image_de_lumiere = image
+		_image_de_lumiere_avant = image
+		return true
+	if _image_de_lumiere.get_data() == image.get_data():
+		return false
+	var ancienne := _image_de_lumiere
+	# Le fondu part de ce qui est affiché en ce moment (un fondu interrompu reprend où il en est).
+	if _melange_de_lumiere < 1.0:
+		var affichee := _image_de_lumiere_avant.duplicate() as Image
+		affichee.blend_rect(_image_avec_opacite(ancienne, _melange_de_lumiere), Rect2i(Vector2i.ZERO, ancienne.get_size()), Vector2i.ZERO)
+		ancienne = affichee
+	_image_de_lumiere_avant = ancienne
+	_image_de_lumiere = image
+	_texture_de_lumiere_avant.update(ancienne)
+	_texture_de_lumiere.update(image)
+	_melange_de_lumiere = 0.0
+	_appliquer_le_melange(true)
+	return true
+
+
+static func _image_avec_opacite(image: Image, opacite: float) -> Image:
+	var copie := image.duplicate() as Image
+	for y in copie.get_height():
+		for x in copie.get_width():
+			var c := copie.get_pixel(x, y)
+			copie.set_pixel(x, y, Color(c, opacite))
+	return copie
+
+
+## Pendant le fondu, seule la part (un nombre) change à chaque image ; les deux textures, elles, ne
+## sont données qu'une fois au début (les renvoyer à chaque image coûtait ≈ 60 ms par image, mesuré).
+func _appliquer_le_melange(avec_les_textures: bool = false) -> void:
+	for noeud in [_nappe, _brume, _brume_haute, _eau]:
+		if noeud != null and noeud.material != null:
+			var m := noeud.material as ShaderMaterial
+			if avec_les_textures:
+				m.set_shader_parameter("lumiere_avant", _texture_de_lumiere_avant)
+			m.set_shader_parameter("melange", _melange_de_lumiere)
+
+
+## La nappe de lumière : le losange de toute la carte ; son shader lit la carte de lumière.
+func _dessiner_la_nappe(calque: Node2D) -> void:
+	var coins := ShaderDuSol.losange_de_la_carte(_ville.carte.largeur, _ville.carte.hauteur)
+	calque.draw_colored_polygon(coins, Color.WHITE, PackedVector2Array(UV_DU_LOSANGE), _blanc)
 
 
 ## Toute la terre de la carte en un seul polygone ; le shader du sol y peint le sable des
@@ -574,11 +776,15 @@ func _ancrer_les_batiments(decor: DecorDuSol.Lot) -> void:
 		var centre := Affichage.centre_sol(p.x, p.y)
 		var graine := absi(hash(p))
 		decor.polygone(Affichage.tache_d_ancrage(centre, t * 0.45 * taille, graine), Affichage.COULEUR_TERRE_RETOURNEE)
-		# Nuit 3 : un socle, une dalle de la couleur de la catégorie (la logique des « zones »), sombre
-		# et discrète, avec un liseré plus vif : on lit la ville par couleurs.
-		var couleur := couleur_de_la_lampe(ReglesCarte.lire_case(_ville.carte, p.x, p.y))
-		decor.polygone(Affichage.losange_retreci(p.x, p.y, 2.2), couleur.darkened(0.62))
-		decor.polygone(Affichage.losange_retreci(p.x, p.y, 3.6), couleur.darkened(0.74))
+		# Étape 1 : un socle neutre (la couleur est réservée au sens : la lampe et la lueur). Seuls
+		# les services (santé, culture, sécurité) gardent un liseré de leur couleur autour de la dalle.
+		var case_du_socle := ReglesCarte.lire_case(_ville.carte, p.x, p.y)
+		var categorie_du_socle := DecorDeLaVille.categorie_de_la_case(case_du_socle)
+		if Affichage.CATEGORIES_A_LISERE.has(categorie_du_socle):
+			decor.polygone(Affichage.losange_retreci(p.x, p.y, 2.2), couleur_de_la_lampe(case_du_socle).darkened(0.55))
+		else:
+			decor.polygone(Affichage.losange_retreci(p.x, p.y, 2.2), Affichage.COULEUR_SOCLE.lightened(0.12))
+		decor.polygone(Affichage.losange_retreci(p.x, p.y, 3.6), Affichage.COULEUR_SOCLE)
 		for k in 2 + graine % 2:
 			var angle := TAU * float(absi(hash(Vector2i(graine, 20 + k))) % 100) / 100.0
 			var caillou := centre + Vector2(cos(angle) * t * 0.42 * taille, sin(angle) * t * 0.21 * taille)
@@ -604,13 +810,13 @@ func _calculer_les_classes() -> void:
 			var c := cases[y * largeur + x]
 			if c.batiment != Case.AUCUN_BATIMENT and not _nom_de_l_image(c) in Affichage.POSES_A_PLAT:
 				_cases_a_lueur.append(Vector2i(x, y))
-				_echelles_a_lueur.append(Affichage.echelle_de_la_case(c))
+				_echelles_a_lueur.append(Affichage.echelle_de_la_case(c, Vector2i(x, y)))
 			var classe := String(c.terrain)
 			# (« mois_d_inondation » est le nom interne de la malédiction du Passeur : la case reste de la terre.)
 			if c.mois_d_inondation > 0 and c.batiment != Case.AUCUN_BATIMENT:
 				_il_y_a_une_malediction = true
 				_cases_maudites.append(Vector2i(x, y))
-				_echelles_maudites.append(Affichage.echelle_de_la_case(c))
+				_echelles_maudites.append(Affichage.echelle_de_la_case(c, Vector2i(x, y)))
 			if c.terrain == DonneesCarte.TERRAIN_EAU:
 				classe = DonneesCarte.TERRAIN_EAU
 			else:
@@ -745,8 +951,8 @@ func _dessiner_les_pastilles_des_besoins(calque: Node2D) -> void:
 		var c := ReglesCarte.lire_case(_ville.carte, p.x, p.y)
 		if c.maison == null:
 			continue
-		var rect := Affichage.rect_debout(p.x, p.y, Affichage.echelle_de_la_case(c))
-		var haut := Affichage.haut_visible_du_sprite(Affichage.variante(c.maison.niveau, p.x, p.y))
+		var rect := Affichage.rect_debout(p.x, p.y, Affichage.echelle_de_la_case(c, p))
+		var haut := Affichage.haut_visible_du_sprite(Affichage.dessin(c.maison.niveau, p.x, p.y))
 		var centre := Vector2(rect.get_center().x, rect.position.y + rect.size.y * haut - 3.5)
 		var couleur := VueDesBesoins.couleur(_etats_des_maisons[p])
 		calque.draw_circle(centre + Vector2(0, 0.6), 3.2, Color(0, 0, 0, 0.5))

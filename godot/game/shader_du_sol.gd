@@ -16,6 +16,8 @@ uniform vec2 taille_carte = vec2(32.0, 32.0);
 uniform vec4 couleur_terre : source_color;
 uniform vec4 couleur_sable : source_color;
 uniform vec4 couleur_sable_grain : source_color;
+uniform vec4 couleur_joint : source_color;
+uniform vec4 couleur_bordure : source_color;
 uniform vec4 couleur_terre_retournee : source_color;
 uniform vec4 couleur_sillon : source_color;
 
@@ -76,9 +78,22 @@ void fragment() {
 	// d'un coup d'œil entre les bâtiments.
 	float bordure = smoothstep(0.24, 0.40, chemin) * (1.0 - smoothstep(0.40, 0.52, chemin));
 	c *= 1.0 - 0.38 * bordure;
-	float grain = au_hasard(floor(cases * 40.0));
-	vec3 sable_c = mix(couleur_sable_grain.rgb, couleur_sable.rgb, step(0.3, grain));
-	sable_c *= 0.92 + 0.16 * n_large;
+	// Étape 1 : des pavés. Les cases sont en perspective isométrique : une grille alignée sur les
+	// axes de la carte donne des pavés en losange. Deux pavés par case, chacun d'un ton légèrement
+	// différent, séparés par un joint sombre.
+	vec2 pave = cases * 2.0;
+	float ton = au_hasard(floor(pave));
+	vec3 sable_c = mix(couleur_sable_grain.rgb, couleur_sable.rgb, ton);
+	sable_c *= 0.94 + 0.12 * n_large;
+	vec2 dans_le_pave = fract(pave);
+	float bord_du_pave = min(min(dans_le_pave.x, 1.0 - dans_le_pave.x), min(dans_le_pave.y, 1.0 - dans_le_pave.y));
+	float flou = max(fwidth(pave.x), fwidth(pave.y)) * 1.2;
+	float joint = 1.0 - smoothstep(0.035, 0.035 + flou, bord_du_pave);
+	// S2 : des joints plus discrets (à grande échelle, une grille nette fait « carrelage »).
+	sable_c = mix(sable_c, couleur_joint.rgb, joint * 0.6);
+	// Un liseret clair le long du bord de la route (la bordure de pierre).
+	float liseret = smoothstep(0.40, 0.46, chemin) * (1.0 - smoothstep(0.46, 0.54, chemin));
+	sable_c = mix(sable_c, couleur_bordure.rgb, liseret * 0.85);
 	c = mix(c, sable_c, sable);
 
 	COLOR = vec4(c, 1.0);
@@ -121,6 +136,12 @@ uniform vec4 couleur_profonde : source_color;
 uniform vec4 couleur_volute : source_color;
 // G2 : 1 pendant un débordement du fleuve (volutes plus rapides et plus marquées, eau plus sombre).
 uniform float agitation = 0.0;
+// Étape 2 (10 §8) : la carte de lumière (rouge = lumière d'un quartier) : là où un quartier vivant borde
+// le fleuve, l'eau porte des reflets ambrés courts qui tremblent. Noire par défaut : aucun reflet.
+uniform sampler2D lumiere : filter_linear, repeat_disable, hint_default_black;
+uniform sampler2D lumiere_avant : filter_linear, repeat_disable, hint_default_black;
+uniform float melange = 1.0;
+uniform vec4 couleur_reflet : source_color = vec4(0.95, 0.62, 0.28, 1.0);
 
 void fragment() {
 	vec2 cases = UV * taille_carte;
@@ -137,6 +158,20 @@ void fragment() {
 	float profondeur = smoothstep(0.65, 1.0, v);
 	vec3 c = mix(couleur_eau.rgb, couleur_profonde.rgb, profondeur * 0.6 + 0.25 * agitation);
 	c = mix(c, couleur_volute.rgb, volute * (0.3 + 0.25 * agitation));
+	// Les reflets des lampes : des traits horizontaux courts qui tremblent, seulement près d'un quartier éclairé.
+	// Le halo d'un quartier : la lumière lue autour (5 lectures, à 2,5 cases), seulement sur l'eau.
+	float clarte = 0.0;
+	if (eau > 0.01) {
+		vec2 pas = vec2(2.5) / taille_carte;
+		vec2 coins[5] = vec2[](vec2(0.0), vec2(pas.x, 0.0), vec2(-pas.x, 0.0), vec2(0.0, pas.y), vec2(0.0, -pas.y));
+		for (int k = 0; k < 5; k++) {
+			clarte += mix(texture(lumiere_avant, UV + coins[k]).r, texture(lumiere, UV + coins[k]).r, melange);
+		}
+		clarte *= 0.4;
+	}
+	float trait = smoothstep(0.62, 0.9, texture(bruit, vec2(cases.x * 0.7, cases.y * 3.5) + vec2(TIME * 0.03, 0.0)).r);
+	float reflet = smoothstep(0.08, 0.5, clarte) * (0.25 + 0.75 * trait) * (0.85 + 0.15 * sin(TIME * 3.0 + cases.x * 2.0));
+	c = mix(c, couleur_reflet.rgb, reflet * 0.45);
 
 	// La frange de brume, sur la terre le long de la berge.
 	float brume = smoothstep(0.20, 0.42, v) * (1.0 - eau) * 0.4;
@@ -173,6 +208,8 @@ static func materiau(masque: Texture2D, bruit: Texture2D, largeur: int, hauteur:
 	m.set_shader_parameter("couleur_terre", Affichage.COULEUR_TERRE_DES_MORTS)
 	m.set_shader_parameter("couleur_sable", Affichage.COULEUR_SABLE)
 	m.set_shader_parameter("couleur_sable_grain", Affichage.COULEUR_SABLE_GRAIN)
+	m.set_shader_parameter("couleur_joint", Affichage.COULEUR_JOINT)
+	m.set_shader_parameter("couleur_bordure", Affichage.COULEUR_BORDURE_DE_ROUTE)
 	m.set_shader_parameter("couleur_terre_retournee", Affichage.COULEUR_TERRE_RETOURNEE)
 	m.set_shader_parameter("couleur_sillon", Affichage.COULEUR_SILLON)
 	return m

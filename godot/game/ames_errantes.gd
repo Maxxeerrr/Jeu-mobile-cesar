@@ -26,6 +26,12 @@ const PAS_DE_TRAINEE: float = 0.05
 var _ville: Ville
 ## Les cases de chemin (clé) : celles où une âme peut marcher.
 var _chemins: Dictionary = {}
+## La liste des cases de chemin (les clés de _chemins), faite une fois par rafraîchissement : la refaire
+## pour chaque âme placée coûtait (mesuré : ≈ 1 ms par rafraîchissement sur une carte pleine).
+var _liste_des_chemins: Array = []
+## Étape 2 : la carte de lumière (donnée par le dessin) : une âme qui traverse un quartier froid y
+## pâlit (10_PALETTE_ET_ECLAIRAGE.md §7 : les âmes vivent là où la lumière est). Null : pas d'effet.
+var lumiere: CarteDeLumiere = null
 ## Chaque âme : {depart, arrivee, avancement, phase, vitesse} ; un pèlerin a en plus
 ## {chemin (cases restantes), couleur, entree (secondes depuis qu'elle entre, ou -1)}.
 var _ames: Array[Dictionary] = []
@@ -56,6 +62,7 @@ func rafraichir() -> void:
 		for x in largeur:
 			if cases[y * largeur + x].batiment == DonneesBatiments.BATIMENT_ROUTE:
 				_chemins[Vector2i(x, y)] = true
+	_liste_des_chemins = _chemins.keys()
 	_trouver_les_portes()
 
 	# Sans chemin, personne ne flâne.
@@ -101,6 +108,7 @@ func nombre_d_ames() -> int:
 func _trouver_les_portes() -> void:
 	_portes_des_maisons.clear()
 	_portes_des_services.clear()
+	var portes_froides: Array[Vector2i] = []
 	var cases := _ville.carte.cases
 	var largeur := _ville.carte.largeur
 	var hauteur := _ville.carte.hauteur
@@ -115,9 +123,17 @@ func _trouver_les_portes() -> void:
 				continue
 			var categorie := DecorDeLaVille.categorie_de_la_case(c)
 			if categorie == "habitation" and c.maison != null:
+				# Étape 2 : les pèlerins partent des maisons qui vivent (tièdes ou allumées) ; d'un quartier
+				# oublié, personne ne sort vers les services (voir le repli plus bas).
+				if lumiere != null and not (lumiere.etat(v) in [CarteDeLumiere.TIEDE, CarteDeLumiere.ALLUMEE]):
+					portes_froides.append(case_)
+					continue
 				_portes_des_maisons.append(case_)
 			elif categorie != "" and categorie != "chemin" and categorie != "habitation":
 				_portes_des_services[case_] = Affichage.COULEUR_DE_CATEGORIE.get(categorie, Affichage.HUD_ACTIF)
+	# Repli : si toute la ville est froide, les pèlerins partent quand même de ses maisons.
+	if _portes_des_maisons.is_empty():
+		_portes_des_maisons = portes_froides
 
 
 ## Le plus court chemin de `depart` à `arrivee` en suivant les chemins (cases voisines par un
@@ -171,8 +187,15 @@ func _placer(ame: Dictionary) -> void:
 	if ame.get("pelerin", false) and _donner_un_but(ame):
 		return
 	ame.erase("chemin")
-	var cases: Array = _chemins.keys()
+	var cases: Array = _liste_des_chemins
 	var depart: Vector2i = cases[_hasard.randi() % cases.size()]
+	# Étape 2 : une âme naît de préférence sur un chemin éclairé (trois essais) ; un quartier oublié
+	# n'en voit passer que de loin en loin.
+	if lumiere != null:
+		for essai in 3:
+			if lumiere.lumiere_de(depart) > 0.3:
+				break
+			depart = cases[_hasard.randi() % cases.size()]
 	ame["depart"] = depart
 	ame["arrivee"] = _voisine(depart, Vector2i(-99, -99))
 	ame["avancement"] = _hasard.randf()
@@ -255,6 +278,8 @@ func _draw() -> void:
 			var cote := 2.0 + 5.0 * part
 			draw_texture_rect(halo, Rect2(trainee[k] - Vector2(cote, cote) / 2.0, Vector2(cote, cote)), false, Color(teinte, 0.28 * part * opacite))
 		var p := position_de(ame)
+		if lumiere != null:
+			opacite *= lumiere.force_d_une_lampe_du_decor(Affichage.case_sous(p))
 		var scintillement := 0.7 + 0.3 * sin(Time.get_ticks_msec() / 1000.0 * 5.0 + float(ame["phase"]))
 		var cote_halo := 10.0 + eclat * 14.0
 		draw_texture_rect(halo, Rect2(p - Vector2(cote_halo, cote_halo) / 2.0, Vector2(cote_halo, cote_halo)), false,

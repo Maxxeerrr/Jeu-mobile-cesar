@@ -278,3 +278,54 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
    (monuments). C'est un chiffre ou une règle : à choisir par Max.
 6. **Audit, suites possibles** : corrompre l'inspecteur (`REGLES.md` 14.4) ; une étape du tutoriel.
 7. **Refonte visuelle, palette (relevé le 2026-11-14, rien modifié) :** si D5 passe la culture du violet au turquoise blanchi (`#8fe0d6`), la culture et la santé (`#3fcfc0`, `game/affichage.gd:132-133`) deviennent presque la même couleur sur la carte, les lampes et la mini-carte. Mesuré (`experimentation_visuelle/outils/mesurer_couleurs_d5.py`) : écart de couleur santé / culture 88 → 16 en vision normale et 42 → 7 à 9 en daltonisme ; en niveaux de gris, écart de clarté 17 → 8. Voir `experimentation_visuelle/16_PREPARATION_ETAPE_1.md` §2.
+8. **Refonte visuelle, étape 2 (relevé le 2026-11-14, hors périmètre, rien modifié) :**
+   a. La charte (`10_PALETTE_ET_ECLAIRAGE.md` §4) veut que « la fiche d'un bâtiment dise toujours **pourquoi** il est
+      froid ». La fiche dit déjà ce qui manque, mais pas l'état de lumière ; les mots « froide / tiède / allumée »
+      ne sont pas dans `THEME_MORTS.md` (règle 8) : à décider avec Max (étape 7, interface).
+   b. Le Colosse (premier pilier de la vision) n'existe pas encore dans le jeu : la lisibilité du Colosse dans la
+      brume n'a pu être vérifiée que dans le prototype.
+   c. ~~Lucioles sur toute la carte~~ : fait pendant l'étape 2 (elles naissent sur les cases éclairées).
+      Reste : les âmes errantes des chemins pâlissent dans le froid mais circulent encore partout.
+   d. Les fumées existantes (vivres, encens, vapeur) sont presque invisibles en vue moyenne : volutes trop petites
+      (mesuré : même noires et opaques, elles ne font que de petites taches). Agrandies pendant l'étape 2 (foyer ×2,2,
+      autres ×1,7 à 1,8) : à peine plus visibles. Il faudrait sans doute une autre forme de volute (étape 3 ou 8).
+   e. (Mission de nuit : ramené à ≈ 45 ms.) Le rafraîchissement complet de la carte (à chaque construction et chaque mois) passe de ≈ 36 à ≈ 53 ms sur une
+      carte pleine (mesuré, `outils/mesure_detail.gd -- etapes`) : un petit à-coup possible sur un PC lent. Pistes :
+      ne recalculer que la zone touchée, ou étaler le calcul sur deux images.
+9. **Étape 3, suites (mission de nuit, 15/11) :**
+   a. Les services gardent leurs anciens dessins (pierre crème) : à refaire au gabarit de l'étape 5, dans les familles.
+   b. ~~Pas de ruines pour la famille « roc »~~ : faites le 15/11 (mission « palais signatures », `STYLE.md` §19).
+   c. ~~Atlas en deux pages, images lointaines, palais signature~~ : faits le 15/11 (`STYLE.md` §19 ; l'atlas a trois
+      pages de la même disposition plutôt que deux pages séparées).
+   d. La partie du joueur automatique ne se rejoue pas à l'identique avec la fenêtre (le hasard du jeu n'est pas
+      seulement celui de `seed(7)`) : les captures « partie jouée » varient d'un passage à l'autre.
+10. **Fin de l'étape 3 (mission « palais signatures », 15/11) :**
+   a. Le palais signature n'apparaît que si un quartier a un palais de sa famille (le monument se gagne tard).
+      Combien de palais une partie normale atteint n'a pas été mesuré pendant cette mission : à regarder au test G3.
+   b. Construire les trois pages de l'atlas coûte 0,34 s une fois, au lancement (Lanczos sur 135 images). Si le
+      démarrage devient long : réduire la page 2 depuis la page 1 au lieu de l'original.
+   c. Les ruines « roc » reprennent souvent la même image (`ruine_roc_1`, trois fois dans le lieu photographié), comme les autres familles :
+      une 3ᵉ ruine par famille enrichirait les quartiers oubliés (≈ 12 crédits pour les quatre familles).
+   d. Test des 5 secondes v5 (`experimentation_visuelle/test_5_secondes_v5/`) prêt mais non envoyé ; dans son
+      quartier servi, le vert-de-gris est rare (7 maisons « vie » sur 119) : tirage de la carte, pas un choix.
+   e. Les outils de capture affichent à la fermeture « 1 RID allocations … leaked » : bruit de fermeture d'une fenêtre
+      Godot pendant une capture, sans effet sur le jeu ; non examiné.
+11. **Réserves de la porte G3 (15/11, `experimentation_visuelle/captures/validation_G3/LISEZ_MOI.md`) :**
+   a. Au dézoom maximal, ardoise et roc froids se confondent (couleur moyenne presque égale : écart 2,6 sur 255).
+      À revoir si le test des 5 secondes v5 ou un joueur s'en plaint ; piste : nuancer la pierre du roc (sans crédit).
+   b. Le monument d'ardoise est le moins dominant (flèche fine, souvent masquée). Correction minimale à décider :
+      son échelle seule (1,4 → 1,6) ou une image à flèche plus massive (≈ 6 crédits, accord requis).
+   d. **Retour du test v5 (P2, P3 ; test arrêté à 2, verdict « incomplet », 0 sur 2 à 3/3)** : P3 a pris les quartiers
+      froids, d'un bleu saturé (0,285 contre 0,24 pour le quartier chaud), pour la zone vivante ; les puits turquoise des
+      quartiers délaissés brillaient autant qu'en ville vivante (remarque de Max). **Corrigé dans le jeu (affichage seul)** :
+      (1) les maisons froides sont désaturées de moitié après la teinte (`DESATURATION_DU_FROID`, shader des fenêtres ;
+      saturation du froid 0,285 → 0,236) ; (2) la lueur d'un service s'éteint en braise dans un quartier froid
+      (`force_d_une_lampe_du_decor`, comme les lanternes) ; (3) son dessin perd jusqu'à un tiers de sa clarté
+      (`ASSOMBRI_DANS_LE_FROID` = 0,68). Quartier chaud inchangé. **Pas encore revalidé par des personnes** : la v5 reste
+      l'ancienne image ; il faudrait une v6 (nouvelle image, même clé) et de nouveaux testeurs (P11 à P13 ; P2 et P3
+      ont vu l'image). Captures : `captures/retour_test_v5/avant_apres_froid.jpg`. Performance : refresh 52 à 56 ms et image médiane 4,1 ms
+      mesurés après, mais identiques (52 à 53 ms) avec ces trois changements neutralisés : la machine était plus lente
+      qu'à la mesure précédente (45 ms), pas de régression imputable. Q4 : aucun des deux n'a vu de
+      différences de formes entre familles : réserve G3 sur la lisibilité des familles toujours ouverte.
+   c. Aucun quartier « allumé » dans la ville de validation (cinq services ne suffisent pas) : vérifier les monuments
+      dans un quartier allumé lors d'une prochaine capture.

@@ -266,7 +266,11 @@ func test_le_decor_est_deterministe_et_jamais_sur_un_batiment() -> void:
 	assert_gt(a.size(), 0, "il y a du décor")
 	for p in a:
 		var c := ReglesCarte.lire_case(ville.carte, p.x, p.y)
-		assert_eq(c.batiment, Case.AUCUN_BATIMENT, "jamais sur un bâtiment ni un chemin")
+		if c.batiment == DonneesBatiments.BATIMENT_ROUTE:
+			# Étape 1 (D6) : seule exception, la lampe d'un chemin habité (voir test_lampes_des_chemins.gd).
+			assert_eq(a[p]["nom"], DecorDeLaVille.LAMPE_DE_CHEMIN)
+			continue
+		assert_eq(c.batiment, Case.AUCUN_BATIMENT, "jamais sur un bâtiment")
 		assert_eq(c.terrain, "herbe")
 		assert_true(DecorDeLaVille.ELEMENTS.has(a[p]["nom"]))
 		assert_eq(a[p]["nom"], b[p]["nom"])

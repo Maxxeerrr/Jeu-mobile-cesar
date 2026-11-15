@@ -33,6 +33,17 @@ const ELEMENTS: Dictionary = {
 	"arche_d_os": {"hauteur": 0.40, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
 	"saule": {"hauteur": 0.70, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
 	"vasque": {"hauteur": 0.36, "lumiere": Color(0.3, 0.95, 0.85), "flamme": 0.73, "flamme_x": 0.0},
+	# Étape 3 (mission de nuit) : les ruines d'anciennes maisons des trois familles de quartier, dans la lande
+	# (images Scenario, outils/preparer_familles.py). Aucune lumière : la ville d'avant, oubliée.
+	"ruine_os_1": {"hauteur": 0.95, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
+	"ruine_os_2": {"hauteur": 0.95, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
+	"ruine_ardoise_1": {"hauteur": 0.95, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
+	"ruine_ardoise_2": {"hauteur": 0.95, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
+	"ruine_cuivre_1": {"hauteur": 0.95, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
+	"ruine_cuivre_2": {"hauteur": 0.95, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
+	# Fin de l'étape 3 (2026-11-15) : les ruines de la famille « taillé dans le roc ».
+	"ruine_roc_1": {"hauteur": 0.95, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
+	"ruine_roc_2": {"hauteur": 0.95, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
 }
 
 ## Ce qu'on pose près de chaque catégorie de voisin (le premier est le plus fréquent).
@@ -42,7 +53,25 @@ const CHOIX_PAR_CATEGORIE: Dictionary = {
 	"sante": ["urne", "lanterne_os", "cypres", "asphodeles", "vasque", "champignons"],
 	"culture": ["bougies", "cypres", "urne", "grille", "arche_d_os", "stele", "cairn"],
 	"securite": ["lanterne", "grille", "muret", "lanterne"],
-	"chemin": ["lanterne", "lanterne_os", "arbre_mort", "cypres", "arche_d_os"],
+	# Étape 1 (D6) : plus de lanterne au hasard le long d'un chemin ; les lampes d'un chemin sont celles
+	# des chemins habités (voir lampe_du_chemin) et rien d'autre. Avant : lanterne, lanterne_os en tête.
+	"chemin": ["stele", "cypres", "arbre_mort", "cypres", "arche_d_os"],
+}
+
+## D6 : un chemin n'est éclairé que là où quelqu'un habite, c'est-à-dire quand une maison existe
+## réellement à côté (`maison != null` : une parcelle vide n'éclaire pas). Une lampe de fer toutes
+## les trois cases le long de ce chemin, posée sur son bord, du côté de la maison.
+const PAS_DES_LAMPES_DE_CHEMIN: int = 3
+const LAMPE_DE_CHEMIN: String = "lanterne"
+const COTES: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+
+## Étape 2 : autour d'une habitation, le décor raconte son état (CarteDeLumiere) : fleurs, bancs et
+## lanternes là où l'on est servi ; arbres morts et stèles, sans aucune lumière, là où l'on est oublié.
+## Une maison tiède garde le choix ordinaire (« habitation »).
+const CHOIX_SELON_L_ETAT: Dictionary = {
+	"allumee": ["asphodeles", "banc", "lanterne", "asphodeles", "offrandes", "lanterne", "saule", "champignons"],
+	"froide": ["arbre_mort", "stele", "cypres", "arbre_mort", "asphodeles", "stele"],
+	"eteinte": ["stele", "arbre_mort", "asphodeles"],
 }
 
 ## Part des cases d'herbe voisines d'un bâtiment qui reçoivent un décor (sur 100) ; le long d'un
@@ -68,11 +97,22 @@ static func categorie_de_la_case(c: Case) -> String:
 
 
 ## Le décor de toute la carte : { case: { nom, decalage (en fraction de case), miroir } }.
-static func calculer(carte: Carte) -> Dictionary:
+## `etats` : { case: état } des habitations (CarteDeLumiere.etats), ou {} pour le décor ordinaire.
+static func calculer(carte: Carte, etats: Dictionary = {}) -> Dictionary:
 	var decor := {}
+	# Les cases habitées, une fois pour toute la carte (les lampes des chemins les consultent souvent).
+	var habitees := PackedByteArray()
+	habitees.resize(carte.cases.size())
+	for i in carte.cases.size():
+		habitees[i] = 1 if CarteDeLumiere.est_habitee(carte.cases[i]) else 0
 	for y in carte.hauteur:
 		for x in carte.largeur:
 			var c := ReglesCarte.lire_case(carte, x, y)
+			if c.batiment == DonneesBatiments.BATIMENT_ROUTE:
+				var lampe := lampe_du_chemin(carte, x, y, habitees)
+				if not lampe.is_empty():
+					decor[Vector2i(x, y)] = lampe
+				continue
 			if c.batiment != Case.AUCUN_BATIMENT or c.terrain != "herbe" or c.mois_d_inondation > 0:
 				continue
 			var voisin := ""
@@ -85,6 +125,8 @@ static func calculer(carte: Carte) -> Dictionary:
 					chemin = true
 				elif cat != "" and voisin == "":
 					voisin = cat
+					if cat == "habitation" and CHOIX_SELON_L_ETAT.has(etats.get(Vector2i(x + d.x, y + d.y), "")):
+						voisin = etats[Vector2i(x + d.x, y + d.y)]
 			var h := absi(hash(Vector3i(x, y, 313)))
 			if voisin == "" and not chemin:
 				# Loin de la ville : un décor sauvage clairsemé, un peu plus dense sur les berges du fleuve.
@@ -95,12 +137,45 @@ static func calculer(carte: Carte) -> Dictionary:
 			var chance := CHANCE_PRES_D_UN_BATIMENT if voisin != "" else CHANCE_LE_LONG_D_UN_CHEMIN
 			if h % 100 >= chance:
 				continue
-			var liste: Array = CHOIX_PAR_CATEGORIE[voisin if voisin != "" else "chemin"]
+			var liste: Array = CHOIX_SELON_L_ETAT[voisin] if CHOIX_SELON_L_ETAT.has(voisin) else CHOIX_PAR_CATEGORIE[voisin if voisin != "" else "chemin"]
 			var nom: String = liste[(h / 100) % liste.size()]
 			var dx := (float((h / 7) % 100) / 100.0 - 0.5) * 0.36
 			var dy := (float((h / 13) % 100) / 100.0 - 0.5) * 0.36
 			decor[Vector2i(x, y)] = {"nom": nom, "decalage": Vector2(dx, dy), "miroir": (h / 3) % 2 == 0}
 	return decor
+
+
+## La lampe du chemin de cette case, ou {} : il faut une maison (pas une parcelle vide) sur un des
+## huit voisins, et la case tombe sur le rythme d'une lampe toutes les trois cases. Recalculée à
+## chaque rafraîchissement : si la maison disparaît, la lampe aussi.
+## `habitees` : une valeur par case (1 = des âmes y vivent), calculée une fois par `calculer` ; vide,
+## on la lit case par case.
+static func lampe_du_chemin(carte: Carte, x: int, y: int, habitees: PackedByteArray = PackedByteArray()) -> Dictionary:
+	if (x + y) % PAS_DES_LAMPES_DE_CHEMIN != 0:
+		return {}
+	if habitees.is_empty():
+		habitees.resize(carte.cases.size())
+		for i in carte.cases.size():
+			habitees[i] = 1 if CarteDeLumiere.est_habitee(carte.cases[i]) else 0
+	var l := carte.largeur
+	var h := carte.hauteur
+	var cote := Vector2i.ZERO
+	var habite := false
+	# Étape 2 : « habitée » = des âmes y vivent ; un terrain nu (niveau sans habitant) n'éclaire pas.
+	# Les quatre côtés d'abord (la lampe se pose du côté de la maison), puis les diagonales.
+	for d in VOISINS:
+		var px := x + d.x
+		var py := y + d.y
+		if px >= 0 and py >= 0 and px < l and py < h and habitees[py * l + px] == 1:
+			habite = true
+			if d.x == 0 or d.y == 0:
+				cote = d
+				break
+	if not habite:
+		return {}
+	# Sur le bord du chemin, du côté de la maison (au milieu de la case si elle n'est qu'en diagonale).
+	var decalage := Vector2(cote) * 0.34
+	return {"nom": LAMPE_DE_CHEMIN, "decalage": decalage, "miroir": (x + y) % 2 == 0}
 
 
 ## Le décor sauvage (avant même la première construction, l'île vit) : sur les berges, 9 cases sur
@@ -124,6 +199,11 @@ const LIEUX: Array[Dictionary] = [
 	{"nom": "bosquet", "coeur": "saule", "autour": ["cypres", "cypres", "arbre_mort", "asphodeles"]},
 	{"nom": "cercle_de_steles", "coeur": "cairn", "autour": ["stele", "stele", "bougies", "asphodeles"]},
 	{"nom": "clairiere", "coeur": "vasque", "autour": ["champignons", "champignons", "lanterne_os", "asphodeles"]},
+	# Étape 3 : un quartier oublié, ruines d'une même famille, stèles et arbres morts.
+	{"nom": "quartier_oublie_os", "coeur": "ruine_os_1", "autour": ["ruine_os_2", "stele", "arbre_mort", "ruine_os_1", "asphodeles"]},
+	{"nom": "quartier_oublie_ardoise", "coeur": "ruine_ardoise_1", "autour": ["ruine_ardoise_2", "stele", "arbre_mort", "ruine_ardoise_1", "asphodeles"]},
+	{"nom": "quartier_oublie_cuivre", "coeur": "ruine_cuivre_1", "autour": ["ruine_cuivre_2", "stele", "cypres", "ruine_cuivre_1", "asphodeles"]},
+	{"nom": "quartier_oublie_roc", "coeur": "ruine_roc_1", "autour": ["ruine_roc_2", "stele", "arbre_mort", "ruine_roc_1", "asphodeles"]},
 ]
 
 
@@ -178,12 +258,14 @@ static func _decor_sauvage(carte: Carte, x: int, y: int, h: int) -> Dictionary:
 ## Les jardins devant les maisons modestes (abri, tombe-maison, caveau : leur dessin laisse du sol
 ## autour). Une maison sur deux environ, posé au coin avant de sa case, à gauche ou à droite.
 const JARDINS: Array[String] = ["asphodeles", "asphodeles", "banc", "lanterne_os", "lanterne", "offrandes"]
+## Étape 2 : devant une maison froide (ou un terrain nu), le jardin n'a plus de lanterne.
+const JARDINS_SANS_LUMIERE: Array[String] = ["asphodeles", "asphodeles", "banc", "stele", "asphodeles", "banc"]
 const ECHELLE_MAXIMALE_POUR_UN_JARDIN: float = 0.85
 
 
 ## Le jardin devant la maison de cette case, ou {} (pas de maison modeste, ou pas de jardin ici).
-static func jardin_devant(c: Case, p: Vector2i) -> Dictionary:
-	if c.maison == null or Affichage.echelle_de_la_case(c) > ECHELLE_MAXIMALE_POUR_UN_JARDIN:
+static func jardin_devant(c: Case, p: Vector2i, etat: String = "") -> Dictionary:
+	if c.maison == null or Affichage.echelle_de_la_case(c, p) > ECHELLE_MAXIMALE_POUR_UN_JARDIN:
 		return {}
 	var h := absi(hash(Vector3i(p.x, p.y, 777)))
 	if h % 100 >= 50:
@@ -191,7 +273,8 @@ static func jardin_devant(c: Case, p: Vector2i) -> Dictionary:
 	var a_gauche := (h / 100) % 2 == 0
 	# Le coin avant de la case : vers le bas, un peu à gauche ou à droite (fraction de case le long de x, y).
 	var decalage := Vector2(0.36, 0.12) if a_gauche else Vector2(0.12, 0.36)
-	return {"nom": JARDINS[(h / 200) % JARDINS.size()], "decalage": decalage, "miroir": a_gauche}
+	var liste := JARDINS_SANS_LUMIERE if etat == "froide" or etat == "eteinte" else JARDINS
+	return {"nom": liste[(h / 200) % liste.size()], "decalage": decalage, "miroir": a_gauche}
 
 
 ## Le point du monde où se pose le pied d'un élément de décor.

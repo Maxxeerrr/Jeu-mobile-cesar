@@ -61,6 +61,8 @@ const BATIMENT_GASPILLE: String = "bassin"
 var _jubile: bool = false
 ## Essai du Jeûne Royal : l'outil rend chaque mois la moitié des offrandes mangées.
 var _jeune: bool = false
+## Essai du Jeûne Royal une seule année (0 = jamais) : mesure la première année réelle du décret.
+var _an_du_jeune: int = 0
 ## Avec l'essai du Jubilé : le joueur double chaque poste de gardiens qu'il pose.
 var _renfort: bool = false
 ## Essai des Grandeurs (option C) : cette année-là, le joueur bâtit un quartier de plus au sud,
@@ -83,6 +85,9 @@ func _initialize() -> void:
 	_jubile = arguments.has("--jubile")
 	_jeune = arguments.has("--jeune")
 	_renfort = arguments.has("--renfort")
+	place = arguments.find("--jeune-an")
+	if place >= 0 and place + 1 < arguments.size():
+		_an_du_jeune = int(arguments[place + 1])
 	place = arguments.find("--grandeurs")
 	if place >= 0 and place + 1 < arguments.size():
 		_an_des_grandeurs = int(arguments[place + 1])
@@ -227,7 +232,7 @@ func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 		if grandeurs and mois_des_palais == 0 and _compter_les_palais(ville, false) >= palais_vises:
 			mois_des_palais = (mois - 1) % 12 + 1
 		Mesures.noter_le_mois(annee, ville, rapport, depense)
-		if _jeune:
+		if _jeune or (_an_du_jeune > 0 and (mois - 1) / 12 + 1 == _an_du_jeune):
 			# Essai du Jeûne Royal : la moitié de ce qui a été mangé revient dans les entrepôts ;
 			# ce qui n'y tient pas est compté comme vendu au Roi.
 			var rendu := int(rapport["ble_consomme"]) / 2
@@ -249,6 +254,9 @@ func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 			m12.merge(MesuresFines.analyse_des_veilles(ville))
 			if _jubile:
 				print("JUB|%d|%d|%d|%d|%d|%d" % [graine, mois / 12, m12["eteints"], m12.get("j_non_prises", 0), m12["brules"], m12["postes"]])
+			if _an_du_jeune > 0 and mois / 12 == _an_du_jeune:
+				print("JEU|%d|%d|vendues %d|consommation du mois 12 : %d|ames %d|stockage %d" % [graine, mois / 12, m12["vendues"], m12["consommation"],
+					m12["ames"], ReglesVille.capacite_de_stockage(ville)])
 			if grandeurs:
 				print("GRC|%d|%d|palais %d>%d|vises %d au mois %d|habitations %d|quartier : %d terrains, %d occupes, %d palais, %d oboles|travailleurs %d/%d|tresor %d|arret max %d" % [
 					graine, mois / 12, m12["palais_debut"], m12["palais_fin"], palais_vises, mois_des_palais, m12["habitations_fin"],

@@ -44,7 +44,7 @@ void fragment() {
 	// Ombres teintées, lumières réchauffées.
 	float poids_ombre = 1.0 - smoothstep(0.0, 0.5, l);
 	float poids_lumiere = smoothstep(0.45, 0.95, l);
-	g += ombres * 0.13 * poids_ombre;
+	g += ombres * 0.07 * poids_ombre;  // étape 1 (D5) : ombres teintées moins fort ; avant 0.13
 	g *= mix(vec3(1.0), lumieres, poids_lumiere * 0.6);
 	// Des couleurs plus franches.
 	float lg = dot(g, vec3(0.2126, 0.7152, 0.0722));

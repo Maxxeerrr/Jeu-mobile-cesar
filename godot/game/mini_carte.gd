@@ -169,8 +169,16 @@ static func mini_vers_monde(point: Vector2, monde: Vector2, rect: Rect2) -> Vect
 	return (point - rect.position) / rect.size * monde
 
 
+## Étape 2 : la carte de lumière du dessin (donnée par la scène) : sur la mini-carte aussi, une maison
+## froide est bleue et un terrain nu sombre ; les quartiers servis gardent leur or. Null : sans effet.
+var lumiere: CarteDeLumiere = null
+## Une maison froide vire à ce bleu ; une éteinte (terrain nu, sans âme) s'assombrit.
+const BLEU_D_UNE_MAISON_FROIDE := Color(0.42, 0.53, 0.66)
+
+
 ## La couleur d'une case sur la mini-carte : sa catégorie si elle est bâtie, sinon son terrain.
-static func couleur_de_la_case(c: Case) -> Color:
+## `etat` : l'état de lumière de l'habitation (CarteDeLumiere), "" si on ne le connaît pas.
+static func couleur_de_la_case(c: Case, etat: String = "") -> Color:
 	if c.batiment != Case.AUCUN_BATIMENT:
 		if c.en_feu:
 			return Affichage.COULEUR_FLAMME_D_AME
@@ -178,7 +186,13 @@ static func couleur_de_la_case(c: Case) -> Color:
 			# Plus la maison est haute en rang, plus son or est vif : on voit les quartiers riches.
 			var rang := ReglesMaisons.rang_de(c.maison.niveau)
 			var part := clampf(float(rang) / float(maxi(1, DonneesMaisons.NIVEAUX_MAISON.size() - 1)), 0.0, 1.0)
-			return Affichage.COULEUR_DE_CATEGORIE["habitation"].darkened(0.45).lerp(Affichage.HUD_OR.lightened(0.2), part)
+			var or_du_rang := Affichage.COULEUR_DE_CATEGORIE["habitation"].darkened(0.45).lerp(Affichage.HUD_OR.lightened(0.2), part)
+			match etat:
+				CarteDeLumiere.FROIDE:
+					return or_du_rang.lerp(BLEU_D_UNE_MAISON_FROIDE, 0.75)
+				CarteDeLumiere.ETEINTE:
+					return or_du_rang.darkened(0.55)
+			return or_du_rang
 		var categorie: String = DonneesBatiments.BATIMENTS[c.batiment]["categorie"]
 		var couleur: Color = Affichage.COULEUR_DE_CATEGORIE.get(categorie, Affichage.HUD_OS)
 		return couleur.darkened(0.25) if c.batiment == DonneesBatiments.BATIMENT_ROUTE else couleur
@@ -205,8 +219,9 @@ func rafraichir() -> void:
 				_case_du_pixel[py * RESOLUTION.x + px] = case_.y * largeur + case_.x \
 						if ReglesCarte.est_dans_la_carte(_ville.carte, case_.x, case_.y) else -1
 	var couleurs: Array[Color] = []
-	for c in _ville.carte.cases:
-		couleurs.append(couleur_de_la_case(c))
+	for i in _ville.carte.cases.size():
+		var etat := "" if lumiere == null else lumiere.etat(Vector2i(i % largeur, i / largeur))
+		couleurs.append(couleur_de_la_case(_ville.carte.cases[i], etat))
 	for i in _case_du_pixel.size():
 		var k := _case_du_pixel[i]
 		_image.set_pixel(i % RESOLUTION.x, i / RESOLUTION.x, COULEUR_VIDE if k < 0 else couleurs[k])

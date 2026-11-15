@@ -5,6 +5,14 @@ multi-cases et la charte (`08` à `12`). **Aucun crédit Scenario n'est dépens�
 Une « session » = une tâche, des tests à la fin, comme dans `CLAUDE.md`.
 
 > **État au 13 novembre 2026 : l'étape 0 est réalisée (9 crédits dépensés sur 9 autorisés). Résultats et problèmes dans `14_RESULTATS_ETAPE_0.md`. La porte G0 attend ta décision.**
+>
+> **État au 15 novembre 2026 (fin de journée) :** étapes 1 et 2 faites (`STYLE.md` §16-17). **Étape 3 : production
+> terminée** (`STYLE.md` §18-19) : quatre familles de quartier (46 maisons), quatre palais signatures, images lointaines
+> (atlas en trois pages réduites), 8 ruines (deux par famille) ; 192 crédits sur 300 (156 + 36). **Porte G3 : validée
+> sous réserves** (15/11, ville dense de 9 quartiers, servie puis froide : `captures/validation_G3/LISEZ_MOI.md`) :
+> ardoise et roc froids se confondent au dézoom maximal ; le monument d'ardoise domine moins que les trois autres ;
+> les services (étape 5) masquent souvent les monuments. Test des 5 secondes v5 prêt, non lancé (`test_5_secondes_v5/`).
+> L'étape 4 n'est pas commencée ; elle attend ta décision.
 
 ## 1. Résumé
 

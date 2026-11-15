@@ -173,13 +173,163 @@ Aucune règle ne change (simulation 10 ans identique).
   à gauche ; objectifs repliables à droite ; journal en pastilles.
 - **Icônes** : gravures Scenario (`godot/assets/interface/`), découpées par `outils/decouper_planche.py`.
 - **Couleur par catégorie** (socle, lampe, flaque de lumière, reflet de 14 % sur le bâtiment) : maisons or pâle
-  `f0d49a`, vivres ambre `e89a3c`, santé turquoise `3fcfc0`, culture violet `9b7be0`, sécurité braise `d65a3a`,
-  chemins os `cbbf9f` ; vert maladif `a3b84e` pour la contagion.
+  `f0d49a`, vivres ambre `e89a3c`, santé turquoise `3fcfc0`, culture ~~violet `9b7be0`~~ **blanc glacé `e6fafa`
+  (étape 1, §16)**, sécurité braise `d65a3a`, chemins os `cbbf9f` ; vert maladif `a3b84e` pour la contagion.
 - **Étalonnage** (`game/etalonnage.gd`) : courbe de nuit, ombres colorées, halo ; nuit turquoise → crépuscule
-  violet → braises → aube bleue au fil des mois. Sol plus sombre `35413f`.
+  violet → braises → aube bleue au fil des mois. Sol plus sombre `35413f` (relevé à `3e4d4a` à l'étape 1, §16).
 - **Décor** (`game/decor_de_la_ville.gd`, `godot/assets/decor/`) : 11 éléments Scenario posés sur l'herbe voisine
   des bâtiments selon leur catégorie, jardins devant les maisons modestes, décor sauvage clairsemé ; déterministe,
-  sans effet sur le jeu, jamais sur un chemin.
+  sans effet sur le jeu, jamais sur un chemin (une seule exception depuis l'étape 1 : la lampe d'un chemin habité, §16).
 - **Vie** : lampes qui vacillent, deux brumes, fumées / encens / vapeur, pèlerins colorés, chauves-souris d'os,
   chiffres flottants, ambiance sonore en boucle (`outils/creer_sons.py --ambiance`).
 - **Titre** : « Asphodèle » (provisoire), image d'accroche `godot/assets/interface/accroche.jpg` (Scenario).
+
+## 16. Refonte visuelle, étape 1 : palette et sol (2026-11-14)
+
+Branche `pc-refonte`. Décisions de Max : D5 (couleurs), D6 (lampes), D9 (cadre). Tout est de l'affichage
+(`godot/game/`) ; aucune règle ni aucun chiffre ne change (simulation de 10 ans identique, mesurée).
+Plan : `experimentation_visuelle/13_PLAN_PRODUCTION.md` et `16_PREPARATION_ETAPE_1.md`. Ce qui suit est ce qui
+est **effectivement appliqué** ; les valeurs sont les constantes de `game/affichage.gd` sauf mention.
+
+**Couleurs (D5, trois ajustements faits)**
+- **Culture** : blanc glacé `e6fafa` (au lieu du violet `9b7be0`). Le violet est réservé à la malédiction. Choisi
+  contre le turquoise blanchi `8fe0d6`, qui se confondait avec la santé `3fcfc0` (écart 7 pour un joueur daltonien,
+  mesuré) : blanc glacé et turquoise se séparent par la clarté. Même couleur pour l'encens (`game/fumees.gd`, opacité 0,3).
+- **Brume haute** : gris-bleu `6a8590` (0,42 ; 0,52 ; 0,56), opacité 0,11 inchangée (`game/dessin_de_la_carte.gd`).
+- **Saisons** : chaque canal de la teinte reste entre 0,90 et 1,00 (la nuit des âmes passe de 1,0 / 0,84 / 0,79 à
+  1,0 / 0,92 / 0,90) ; le poids des ombres teintées de l'étalonnage passe de 0,13 à 0,07 (`game/lumiere_du_royaume.gd`,
+  `game/etalonnage.gd`).
+- **Pas encore appliqué** : les autres sens de couleur de D5 (or réservé au Roi, ambre = vie servie…) ; ils relèvent des
+  étapes suivantes.
+
+**Sol**
+- **Lande** : `3e4d4a` (motif `313d3a`). Relevée de `35413f` pour que la ville reste lisible : sur la vue moyenne,
+  la part de pixels très sombres passe de 58 % (après S1) à 44 %, cible de la charte 38 à 50 %.
+- **Chemins : routes pavées sombres** (plus de sable beige). Deux pavés par case, de ton variable : clair `4d5f59`
+  (`COULEUR_SABLE`) et foncé `445650` (`COULEUR_SABLE_GRAIN`) ; joints `1c2a28` à 60 % ; liseré de bordure `545d4e`
+  (`game/shader_du_sol.gd`, cuit avec le sol : aucun coût par image). Le pavé clair est plus clair que la valeur de la
+  charte `3a4a46`, qui se confondait avec la lande (mesuré sur capture).
+  Compromis accepté : une route isolée sur la lande vide reste discrète ; elle se lit bien dès qu'il y a des maisons.
+- **Socles des bâtiments** : dalle neutre `1c2a28` ; seuls les services (santé, culture, sécurité) gardent un liseré
+  de la couleur de leur catégorie (`Affichage.CATEGORIES_A_LISERE`).
+
+**Lampes des chemins habités (D6)** (`game/decor_de_la_ville.gd`, `lampe_du_chemin`)
+- Un chemin n'est éclairé que là où **une maison existe réellement** (`maison != null` sur un des huit voisins) ; une
+  parcelle vide n'éclaire pas, une maison loin de toute route n'éclaire rien.
+- Une lampe de fer (la lanterne ambrée du décor, `assets/decor/lanterne.png`, aucune nouvelle image) toutes les
+  trois cases le long du chemin, posée au bord, du côté de la maison. Même système que le décor (flamme, flaque de
+  lumière, vacillement) : pas de système parallèle.
+- Recalculée à chaque rafraîchissement du décor : si la maison disparaît (démolition, ou destruction qui rase la case), la lampe disparaît.
+- Les lanternes au hasard le long d'un chemin sans habitation sont **supprimées** (le décor « chemin » ne contient
+  plus que des éléments sans lumière).
+- Ambre = lumière de la vie : l'ambiance de la ville ne change pas (mesure : 44 % de pixels très sombres avant et
+  après, sur la vue moyenne).
+
+## 17. Refonte visuelle, étape 2 : la lumière raconte l'état de la ville (2026-11-14)
+
+Problème mesuré au test des 5 secondes (C2) : on voyait l'ambiance et la statue, pas **quels quartiers vivent**.
+Tout est de l'affichage (`godot/game/`) : la simulation n'est que **lue** (couverture des services déjà calculée),
+aucune règle ni aucun chiffre ne change (simulation de 10 ans identique, mesurée). Captures avant / après :
+`experimentation_visuelle/captures/etape2/`. Charte : `experimentation_visuelle/10_PALETTE_ET_ECLAIRAGE.md` §4 et §7.
+
+**Les quatre états d'une habitation** (`game/carte_de_lumiere.gd`, définition de la charte §4, inchangée)
+
+| État | Condition | Ce qu'on voit |
+|---|---|---|
+| Éteinte | terrain nu, sans âme | dessin presque noir (`5c6675`), aucune lampe, fenêtres sans aucune lumière, décor de stèles et d'arbres morts |
+| Froide | habitée, 0 ou 1 service sur 6 | dessin bleu-gris (`667899`), fenêtres d'une lueur bleue blafarde (on y vit encore, mal), brume qui entre, lampes réduites à des braises, décor refroidi (stèles, bancs, lanternes bleuis) et sans aucune lumière |
+| Tiède | 2 ou 3 services | dessin neutre, à peine chaud (`e6dec2`), **fenêtres ambre**, petite flaque ambre au pied |
+| Allumée | 4 services ou plus | dessin chaud, **fenêtres ambre vives**, flaque ambre, lampe à la porte, une maison sur trois a un foyer qui fume, fleurs, bancs et lanternes autour |
+
+**La carte de lumière** : une image d'un pixel par case (lumière, bâti, halo), floutée sur 2 à 3 cases, refaite quand
+la ville change (≈ 7,6 ms sur une carte pleine). Elle est lue par :
+- la **nappe** au sol (un seul polygone) : ambre `e89a3c` sur les quartiers vivants, bleu nuit `08121a` sur les quartiers
+  bâtis mais sans lumière ; elle « respire » lentement ;
+- la **brume basse** (gris-turquoise, ≤ 0,2) : elle recule devant les quartiers éclairés et entre dans les quartiers froids ;
+- la **brume haute** (gris-bleu `6a8590`) : plus épaisse au loin (haut de la carte) et hors de la carte : la profondeur ;
+- le **fleuve** : reflets ambrés qui tremblent là où un quartier vivant borde l'eau ;
+- les **lampes du décor**, les **âmes errantes** (elles naissent de préférence sur les chemins éclairés et pâlissent
+  dans le froid ; les pèlerins ne partent que des maisons tièdes ou allumées), les **lucioles** (elles naissent sur
+  les cases éclairées), le **décor** (refroidi dans un quartier oublié) et la **mini-carte** (maisons froides en bleu).
+- les **fumées** : une maison allumée sur trois a un foyer qui fume (volute grise, plus grande que les autres fumées).
+Quand un quartier change d'état, sa lumière passe en **fondu** (1,6 s) ; les bâtiments aussi (le calque des bâtiments est redessiné pendant le fondu seulement : ≈ +2 ms par image sur une carte pleine).
+
+**Les fenêtres** : dans les images, les ouvertures brillent en turquoise (la couleur des services, D5). Le calque des
+bâtiments les recolore selon la teinte de chaque dessin : ambre pour une maison tiède ou allumée, bleu blafard pour
+une maison froide, éteintes pour une maison éteinte ou un service à l'arrêt ; un service garde son turquoise. Détection : un turquoise très saturé
+(mesuré sur les images : seulement fenêtres, portes et lanternes, jamais les toits).
+
+**Fond du monde** : le ciel étoilé est remplacé par une brume dense qui roule (`0f1819` → `2c4642`, 10 §7), avec une
+aurore turquoise lointaine (plus de violet), et de fines lignes de niveau qui suivent les volutes (le motif
+« gravé » de la charte, réservé au fond du monde). Quatre ruines d'un royaume plus ancien (main, couronne, arche, escalier :
+images de l'étape 0, aucune génération nouvelle) flottent sur des îlots dans les coins, refroidies.
+
+**Essayé et écarté** : la brume en hachures gravées sur la carte (10 §7) : en jeu, les traits parallèles faisaient
+des lignes de balayage, surtout sur le fleuve (remplacées par les lignes de niveau du fond du monde). Une rafale d'une douzaine d'images lentes (≈ 60 ms) au début de `outils/mesure_perf.gd`
+existe aussi dans le jeu d'avant la refonte (mesuré) : elle ne vient pas de l'étape 2.
+
+**Mesures** (vue moyenne, quatre quartiers côte à côte, capture `etats_moyenne`) : luminance allumé / froid
+0,99 → 2,2 ; écart de chaleur (rouge − bleu) allumé +6 → +25, froid +12 → −20. Performance (carte pleine, 1 912 cases
+bâties, avant et après mesurés à la suite dans les mêmes conditions) : médiane 4,05 → 4,2 ms par image, carte
+graphique 2,6 → 2,63 ms, appels de dessin 651 → 672 ; un rafraîchissement complet de la carte (à chaque construction
+et chaque mois) 36,5 → 53,5 ms.
+
+## 18. Refonte visuelle, étape 3 (partielle) : l'architecture par quartier (mission de nuit, 14-15/11/2026)
+
+Les habitations ne sont plus cinq dessins répétés : chaque **quartier** (bloc de 6 × 6 cases) a sa **famille
+architecturale**, et 12 % des maisons viennent d'une autre famille (une ville bâtie, rebâtie, transformée).
+Pur affichage (`game/affichage.gd`, `Affichage.dessin`), déterministe, aucune règle ne change.
+
+| Famille | Silhouette | Matière |
+|---|---|---|
+| **Ossuaire** (`os`) | voûtes en berceau, côtes d'os en arcs, ouvertures arrondies | pierre gris pâle, liserés d'os |
+| **Ardoise et fer** (`ardoise`) | pignons gothiques très pointus, flèches, ferronnerie noire | ardoise sombre (tons relevés, gamma 0,8, pour rester lisible dans le froid) |
+| **Vert-de-gris** (`cuivre`) | dômes et toits arrondis de cuivre oxydé, oculus | pierre gris-vert, cuivre vert |
+| **Taillé dans le roc** (`roc`) | monolithes, portes trapézoïdales, sommets en gradins, aiguille de roc pour le palais | roc gris-vert brut |
+
+Chaque famille a les cinq rangs (abri, tombe-maison, caveau, mausolée, palais), 2 ou 3 dessins par rang :
+**46 images** dans `godot/assets/sprites/familles/` (256 × 256, préparées par `outils/preparer_familles.py`).
+Règle des ouvertures de la charte respectée : 1 à 3 fenêtres **ambre** (bougie), les autres noires. Le calque des
+fenêtres (`CarteDeLumiere.CODE_DES_FENETRES`) rend ces bougies blafardes dans une maison froide et noires dans une
+maison éteinte : les quatre états de l'étape 2 sont conservés.
+
+**Quartiers oubliés** : six ruines (deux par famille os, ardoise, cuivre ; `assets/decor/ruine_*.png`) forment des
+« lieux » de la lande (`DecorDeLaVille.LIEUX`) : la ville d'avant, sans aucune lumière.
+
+**Non refait** : les services (puits, sanctuaires, marchés…) gardent leurs dessins : ils sont lisibles, portent le
+turquoise des services (D5), et seront refaits au gabarit de l'étape 5.
+
+Images Scenario : 52 générées (156 crédits, GPT Image 2.5 Flare, 1024², transparent, qualité moyenne), 52 retenues,
+52 intégrées (46 maisons + 6 ruines). Registre : `experimentation_visuelle/scenario/mission_nuit/REGISTRE.md`.
+
+## 19. Fin de l'étape 3 : palais signatures, images lointaines, ruines du roc (15/11/2026)
+
+**Palais signatures.** Chaque famille a son monument, une architecture et non une maison agrandie :
+
+| Famille | Monument | Silhouette |
+|---|---|---|
+| Ossuaire | grande halle voûtée, côtes d'os en arcs, petit dôme côtelé, portail en plein cintre | une bosse côtelée, large et basse |
+| Ardoise et fer | donjon de pierre pâle à contreforts, **une seule** flèche d'ardoise prise dans une cage de fer | une base pâle et une lance noire, le plus haut de la ville |
+| Vert-de-gris | grand dôme sur tambour à oculi, quatre petits dômes, rosace ambre | une grappe de dômes |
+| Taillé dans le roc | montagne taillée en gradins, porte trapézoïdale entre deux piliers, deux aiguilles de roche | un cône massif à deux pointes |
+
+Règle d'affichage (aucune règle de jeu) : dans chaque quartier, le palais **de la famille du quartier** le plus proche
+du centre du quartier devient le monument ; les autres palais gardent leurs tours (`Affichage.designer_les_palais_signatures`,
+appelé à chaque rafraîchissement de la carte). L'image est plus large (80 % de l'image au lieu de 65 %) et dessinée à
+l'échelle **1,4** : le monument couvre environ une case et demie et dépasse les toits. Mesuré en jeu : à 1,2, il se
+perdait derrière les maisons de devant. Images : `godot/assets/sprites/familles/<famille>_palais_signature.png`.
+
+**Images lointaines.** L'atlas des bâtiments a trois pages de la même disposition : l'original (256 px), la moitié et
+le quart, réduites une fois au lancement (Lanczos, `AtlasDesImages`). À chaque image, la carte choisit la plus petite
+page encore 1,15 fois plus grande que le bâtiment à l'écran ; mesuré à 1080p : quart en vue large (bâtiment de 46 px),
+original dès la vue moyenne (126 px). Résultat : en vue large, les hachures ne scintillent plus et les silhouettes
+des quatre familles restent séparées (os pâle et côtelé, cuivre vert et rond, ardoise pointue, roc en gradins) ; voir
+`experimentation_visuelle/captures/fin_etape_3/apres/palais/01` (avec) et `02` (sans). Pas de nouvelles images
+dessinées : réduire proprement suffit, car les silhouettes des familles sont déjà franches.
+
+**Ruines du roc.** Deux ruines (`assets/decor/ruine_roc_1.png` : façade fendue et porte trapézoïdale ;
+`ruine_roc_2.png` : aiguille creusée penchée) et un septième lieu de la lande, `quartier_oublie_roc` (ruines, stèle,
+arbre mort, asphodèles ; sans cairn, qui porte une flamme). Comme les autres quartiers oubliés : aucune lumière.
+
+Inchangés : les quatre états de la lumière, les fenêtres ambre, les services, `godot/sim/`, `REGLES.md`. Images
+Scenario : 12 générées, 6 retenues, 6 intégrées, 36 crédits (`experimentation_visuelle/scenario/mission_palais/REGISTRE.md`).

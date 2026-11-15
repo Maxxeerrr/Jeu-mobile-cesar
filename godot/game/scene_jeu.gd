@@ -1168,6 +1168,7 @@ func rafraichir_l_interface() -> void:
 	barre_haut.rendre_le_defaire_disponible(ReglesVille.peut_annuler(ville))
 	fiche.rafraichir()
 	_rafraichir_la_selection()
+	mini_carte.lumiere = dessin.lumiere
 	mini_carte.rafraichir()
 	barre.marquer_les_prix(ville.tresor)
 	_ranger_le_cote_droit()

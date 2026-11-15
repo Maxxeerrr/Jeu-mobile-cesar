@@ -1,4 +1,4 @@
-# Depouille le test des 5 secondes (protocole C2, version 3).
+# Depouille le test des 5 secondes (protocole C2, versions 3 et 4 ; la version est lue dans l'export).
 # Lit l'export de lancer_le_test.html et test_5_secondes/cle_de_correction.json.
 # Usage : python depouiller_test5s.py resultats_test_5s.json
 #
@@ -17,12 +17,16 @@ def json_js(objet):
     """Meme texte que JSON.stringify de JavaScript (pour recalculer les sommes de controle)."""
     return json.dumps(objet, ensure_ascii=False, separators=(",", ":"))
 
-racine = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "test_5_secondes")
-cle = json.load(open(os.path.join(racine, "cle_de_correction.json"), encoding="utf-8"))
 export = json.load(open(sys.argv[1], encoding="utf-8"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from notation_test5s import dossier_du_test
+# La clé de la version qui a produit l'export (v3 : test_5_secondes/, v4 : test_5_secondes_v4/).
+racine = dossier_du_test(export.get("protocole"))
+cle = json.load(open(os.path.join(racine, "cle_de_correction.json"), encoding="utf-8"))
+print("Protocole %s ; cle : %s" % (export.get("protocole", "?"), os.path.basename(os.path.normpath(racine))))
 participants = export["participants"]
 traitement = cle["traitement"]
-noms = {"q1": "le plus important = Colosse", "q2": "le plus d'activite = quartier servi", "q3": "le plus delaisse = quartier froid"}
+noms = {"q1": "premier regard = statue", "q2": "le plus d'activite = quartier servi", "q3": "le plus delaisse = quartier froid"}
 
 avertissements = []
 # ── Integrite de l'export ──
@@ -63,6 +67,10 @@ for p in participants:
     if raison:
         avertissements.append("%s : %s : EXCLU du verdict" % (p["participant"], raison))
         continue
+    # v4 et v5 : Q1 n'a qu'UNE marque (la page refuse un second clic). Un export qui en porte plusieurs a été modifié ou vient
+    # d'une autre page : on le signale, sans changer la note (la règle de note reste celle de la clé).
+    if export.get("protocole") in ("C2-v4", "C2-v5") and len(propre["reponses"].get("q1") or []) > 1:
+        avertissements.append("%s : Q1 porte %d marques alors que la page n'en accepte qu'une (export modifie ?) : a verifier a la main" % (propre["participant"], len(propre["reponses"]["q1"])))
     complets.append(propre)
 
 ZONE_Q1 = cle["zones_pixels"]["q1_colosse"]["zone_juste_px"]
@@ -94,12 +102,17 @@ for p in complets:
 
 n = len(complets)
 # Information seulement (NE CHANGE PAS le verdict) : Q3 « stricte » = marques sur les cases les plus froides (0 à 3 % d'habitations chaudes, voir AUDIT_CLE.md)
-FROIDES = {"B2", "D1", "E1", "D4", "E4"}
+FROIDES = set(cle.get("cases_les_plus_froides", ["B2", "D1", "E1", "D4", "E4"]))
 print()
 print("Q3 stricte (information, hors verdict) : part des marques sur les cases les plus froides %s" % sorted(FROIDES))
 for p in complets:
     cases = [c for c in (p["reponses"].get("q3") or []) if c != "?"]
     print("  %s : %d marque(s) sur %d dans les cases les plus froides" % (p["participant"], sum(c in FROIDES for c in cases), len(cases)))
+if export.get("protocole") in ("C2-v4", "C2-v5"):
+    print("Q1b (autres endroits apres le premier regard, information, NON notee) :")
+    for p in complets:
+        cases = p["reponses"].get("q1b")
+        print("  %s : %s" % (p["participant"], "+".join(cases) if cases else "aucun autre endroit"))
 for q in noms:
     print("%s : %d/%d justes (+ %d defendables non comptees)" % (noms[q], tot[q], n, defend[q]))
 print("participants a 3/3 : %d/%d" % (parfaits, n))
@@ -114,3 +127,7 @@ print("\nReponses libres Q0 (a coder a la main : eglise / ville / cimetiere / ch
 for p in complets:
     print("  %s Q0  (qu'est-ce que c'etait) : %s" % (p["participant"], str(p["reponses"].get("q0", "")).replace("\n", " ")))
     print("  %s Q0b (souvenirs, dans l'ordre) : %s" % (p["participant"], str(p["reponses"].get("q0b", "")).replace("\n", " ")))
+if export.get("protocole") == "C2-v5":
+    print("\nQ4 (differences de formes ou de silhouettes, libre, information, NON notee, hors verdict) :")
+    for p in complets:
+        print("  %s Q4 : %s" % (p["participant"], str(p["reponses"].get("q4", "")).replace("\n", " ")))

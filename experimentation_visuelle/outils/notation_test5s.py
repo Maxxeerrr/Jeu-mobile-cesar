@@ -1,4 +1,5 @@
-# Règle de notation du test des 5 secondes (v3), UNE SEULE FOIS, partagée par depouiller_test5s.py et rapport_test5s.py.
+# Règle de notation du test des 5 secondes (v3 et v4), UNE SEULE FOIS, partagée par depouiller_test5s.py et rapport_test5s.py.
+# v4 : Q1 n'a qu'une marque (même règle : 1 sur 1) ; Q1b est recueillie mais jamais notée.
 # Une question est juste si au moins la moitié des marques sont justes ; défendable si au moins la moitié sont justes ou défendables ; sinon fausse.
 # Q1 se note au pixel (zone de la statue élargie) ; Q2 et Q3 par case de la grille 8 x 4 (tableau « traitement » de la clé).
 
@@ -74,3 +75,12 @@ def nettoyer(p):
     if not _nombre(c.get("duree_reelle_ms")):
         c.pop("duree_reelle_ms", None)
     return c, None
+
+
+import os as _os
+
+def dossier_du_test(protocole):
+    """Le dossier (page, image, clé) de la version du test qui a produit cet export."""
+    ici = _os.path.dirname(_os.path.abspath(__file__))
+    nom = {"C2-v4": "test_5_secondes_v4", "C2-v5": "test_5_secondes_v5"}.get(str(protocole), "test_5_secondes")
+    return _os.path.join(ici, "..", nom)

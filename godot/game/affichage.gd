@@ -130,7 +130,9 @@ const COULEUR_DE_CATEGORIE: Dictionary = {
 	"habitation": Color("f0d49a"),
 	"vivres": Color("e89a3c"),
 	"sante": Color("3fcfc0"),
-	"culture": Color("9b7be0"),
+	# Étape 1 (D5) : la culture quitte le violet (réservé à la malédiction). Blanc glacé plutôt que
+	# turquoise blanchi : il se sépare de la santé par la clarté, même pour un joueur daltonien.
+	"culture": Color("e6fafa"),
 	"securite": Color("d65a3a"),
 }
 
@@ -148,8 +150,10 @@ const COULEUR_APERCU_REFUSE := ETAT_DANGER
 ## (rendu mesuré sur captures, voir STYLE.md §4).
 ## Nuit 3 : le sol passe plus sombre et plus froid (bleu-vert) : il est calme, les bâtiments et
 ## leurs lampes ressortent dessus (DESIGN_REFONTE.md §4). Avant : 5e6659 / 4d5548.
-const COULEUR_TERRE_DES_MORTS := Color("35413f")
-const COULEUR_TERRE_MOTIF := Color("2c3734")
+## Étape 1, S2 : la lande est relevée de 35413f à 3e4d4a (mesure : sans cela la vue large dépassait 75 %
+## de zones très sombres) ; son motif suit (avant 2c3734).
+const COULEUR_TERRE_DES_MORTS := Color("3e4d4a")
+const COULEUR_TERRE_MOTIF := Color("313d3a")
 ## G1 : le fleuve d'Oubli est fait d'âmes perdues : une eau laiteuse gris-turquoise pâle,
 ## désaturée, un peu plus sombre que les âmes errantes pour qu'elles se détachent dessus.
 const COULEUR_FLEUVE := Color("7a9995")
@@ -161,8 +165,17 @@ const COULEUR_ROCHER_OMBRE := Color("5b5f5f")
 ## G1 « moins de cubes » : le chemin d'ombre est un sable des âmes, sombre et granuleux ;
 ## une parcelle (et l'abri de brume) est posée sur de la terre fraîchement retournée, avec une
 ## stèle vierge. Bords fondus par le shader du sol (game/shader_du_sol.gd), sans contour.
-const COULEUR_SABLE := Color("625a4f")
-const COULEUR_SABLE_GRAIN := Color("4a433a")
+## Étape 1 : les chemins sont des routes pavées sombres (pierre bleu-vert), plus du sable beige.
+## COULEUR_SABLE = le pavé clair, COULEUR_SABLE_GRAIN = le pavé foncé, puis les joints et la bordure.
+## Mesuré sur capture : avec 3a4a46 / 2f3b38 seuls, la route se confondait avec la lande (35413f) ;
+## le pavé clair est donc relevé, le pavé foncé reprend la valeur de la charte.
+const COULEUR_SABLE := Color("4d5f59")
+const COULEUR_SABLE_GRAIN := Color("445650")  # S2 : relevé (avant 3a4a46, plus sombre que la lande relevée)
+const COULEUR_JOINT := Color("1c2a28")
+const COULEUR_BORDURE_DE_ROUTE := Color("545d4e")
+## Le socle d'un bâtiment : une dalle neutre ; seuls les services y ajoutent un liseré de couleur.
+const COULEUR_SOCLE := Color("1c2a28")
+const CATEGORIES_A_LISERE: Array[String] = ["sante", "culture", "securite"]
 const COULEUR_TERRE_RETOURNEE := Color("2f2a24")
 const COULEUR_SILLON := Color("4b4237")
 const COULEUR_STELE := Color("bdb9aa")
@@ -279,8 +292,11 @@ static func echelle_du_dessin(nom: String) -> float:
 	return float(ECHELLE_DU_DESSIN.get(nom, 1.0))
 
 
-## L'échelle du dessin d'une case : le niveau de sa maison, sinon son bâtiment.
-static func echelle_de_la_case(c: Case) -> float:
+## L'échelle du dessin d'une case : le niveau de sa maison, sinon son bâtiment. Avec sa place, un palais
+## signature (fin de l'étape 3) est dessiné plus grand : le monument domine son quartier.
+static func echelle_de_la_case(c: Case, p: Vector2i = Vector2i(-1, -1)) -> float:
+	if c.maison != null and c.maison.niveau == NIVEAU_DU_PALAIS and _palais_signatures.has(p):
+		return ECHELLE_DU_PALAIS_SIGNATURE
 	return echelle_du_dessin(c.maison.niveau if c.maison != null else c.batiment)
 
 
@@ -326,6 +342,156 @@ static func variante(nom: String, x: int, y: int) -> String:
 		return nom
 	var choix := absi(hash(Vector3i(x, y, 5))) % int(VARIANTES[nom])
 	return nom if choix == 0 else "%s_%d" % [nom, choix + 1]
+
+
+## ─── Étape 3 de la refonte (mission de nuit du 2026-11-14) : l'architecture par quartier ───
+##
+## Les habitations sont dessinées dans l'une des trois familles de quartier (images Scenario,
+## `assets/sprites/familles/`, préparées par `outils/preparer_familles.py`) :
+##   os      : l'ossuaire (pierre pâle, voûtes et côtes d'os) ;
+##   ardoise : ardoise et fer (pignons gothiques pointus, ferronnerie) ;
+##   cuivre  : vert-de-gris (dômes et toits arrondis de cuivre, oculus) ;
+##   roc     : taillé dans le roc (blocs monolithes, portes trapézoïdales, sommets en gradins).
+## Un quartier (un bloc de COTE_D_UN_QUARTIER cases) a sa famille ; quelques maisons venues d'ailleurs
+## s'y glissent (PART_D_ETRANGERES sur 100) : une ville bâtie, rebâtie, transformée au fil du temps.
+## Toujours le même dessin pour une case donnée. Pur affichage : aucune règle ne change.
+const DOSSIER_DES_FAMILLES: String = "familles/"
+const FAMILLES: Array[String] = ["os", "ardoise", "cuivre", "roc"]
+## Le niveau d'une habitation → son rang dans les familles.
+const RANG_DE_L_HABITATION: Dictionary = {"tente": "abri", "maison": "tombe", "villa": "caveau", "domus": "mausolee", "palais": "palais"}
+## Le nombre de dessins de chaque famille, par rang.
+const DESSINS_PAR_FAMILLE: Dictionary = {
+	"os": {"abri": 2, "tombe": 3, "caveau": 3, "mausolee": 2, "palais": 2},
+	"ardoise": {"abri": 2, "tombe": 3, "caveau": 3, "mausolee": 2, "palais": 2},
+	"cuivre": {"abri": 2, "tombe": 3, "caveau": 3, "mausolee": 2, "palais": 2},
+	"roc": {"abri": 2, "tombe": 2, "caveau": 2, "mausolee": 2, "palais": 2},
+}
+const COTE_D_UN_QUARTIER: int = 6
+const PART_D_ETRANGERES: int = 12
+
+
+## La famille du quartier de cette case.
+static func famille_du_quartier(x: int, y: int) -> String:
+	var bloc := Vector2i(floori(x / float(COTE_D_UN_QUARTIER)), floori(y / float(COTE_D_UN_QUARTIER)))
+	return FAMILLES[absi(hash(Vector3i(bloc.x, bloc.y, 31))) % FAMILLES.size()]
+
+
+## La famille dans laquelle est dessinée la maison de cette case (celle du quartier, ou une étrangère).
+static func famille_de_la_case(x: int, y: int) -> String:
+	var h := absi(hash(Vector3i(x, y, 47)))
+	if h % 100 < PART_D_ETRANGERES:
+		return FAMILLES[(h / 100) % FAMILLES.size()]
+	return famille_du_quartier(x, y)
+
+
+## Le dessin à montrer pour ce nom sur cette case : une habitation prend un dessin de la famille de son
+## quartier ; tout autre bâtiment garde ses variantes (voir `variante`).
+## Les noms déjà calculés pour les habitations ({ Vector3i(x, y, rang) : nom }) : le dessin d'une case ne
+## change jamais, et la carte est redessinée souvent (mesuré : le calcul coûtait ≈ 2,8 ms par rafraîchissement).
+static var _dessins_des_habitations: Dictionary = {}
+const RANGS_DES_FAMILLES: Array[String] = ["abri", "tombe", "caveau", "mausolee", "palais"]
+
+
+static func dessin(nom: String, x: int, y: int) -> String:
+	if not RANG_DE_L_HABITATION.has(nom):
+		return variante(nom, x, y)
+	if nom == NIVEAU_DU_PALAIS and _palais_signatures.has(Vector2i(x, y)):
+		return _palais_signatures[Vector2i(x, y)]
+	var cle := Vector3i(x, y, RANGS_DES_FAMILLES.find(RANG_DE_L_HABITATION[nom]))
+	var deja: Variant = _dessins_des_habitations.get(cle)
+	if deja != null:
+		return deja
+	var calcule := _dessin_d_une_habitation(nom, x, y)
+	_dessins_des_habitations[cle] = calcule
+	return calcule
+
+
+static func _dessin_d_une_habitation(nom: String, x: int, y: int) -> String:
+	var famille := famille_de_la_case(x, y)
+	var rang: String = RANG_DE_L_HABITATION[nom]
+	var nombre := int(DESSINS_PAR_FAMILLE[famille][rang])
+	var numero := 1 + absi(hash(Vector3i(x, y, 59))) % nombre
+	return "%s%s_%s_%d" % [DOSSIER_DES_FAMILLES, famille, rang, numero]
+
+
+## Tous les noms d'images des familles (pour l'atlas).
+static func noms_des_familles() -> Array[String]:
+	var noms: Array[String] = []
+	for famille: String in DESSINS_PAR_FAMILLE:
+		for rang: String in DESSINS_PAR_FAMILLE[famille]:
+			for numero in range(1, int(DESSINS_PAR_FAMILLE[famille][rang]) + 1):
+				noms.append("%s%s_%s_%d" % [DOSSIER_DES_FAMILLES, famille, rang, numero])
+	return noms
+
+
+## ─── Fin de l'étape 3 (2026-11-15) : les palais signatures ───
+##
+## Chaque famille a un palais monumental, son emblème (ossuaire : grande halle voûtée de côtes d'os et dôme ;
+## ardoise et fer : couronne de flèches gothiques ; vert-de-gris : grappe de dômes de cuivre ; roc : montagne
+## taillée à deux aiguilles). Il n'est pas une règle : c'est le dessin d'UN palais par quartier, celui de la
+## famille du quartier (pas une maison venue d'ailleurs) le plus proche du centre du quartier. Les autres palais
+## gardent leurs dessins de tour. Image plus large que les autres (80 % de l'image au lieu de 65 %) : le
+## monument remplit sa case. Désignés par `designer_les_palais_signatures` quand la ville change.
+const NIVEAU_DU_PALAIS: String = "palais"
+## Un palais signature est dessiné à cette échelle (un palais ordinaire : 1,0). Avec son image plus large, il
+## couvre environ 1,5 case à l'écran et dépasse les toits : il déborde sur ses voisins, comme un monument.
+const ECHELLE_DU_PALAIS_SIGNATURE: float = 1.4
+const PALAIS_SIGNATURE: String = "familles/%s_palais_signature"
+## { Vector2i : nom de l'image } des palais dessinés en monument.
+static var _palais_signatures: Dictionary = {}
+
+
+static func nom_du_palais_signature(famille: String) -> String:
+	return PALAIS_SIGNATURE % famille
+
+
+## Les images des quatre palais signatures (pour l'atlas).
+static func noms_des_palais_signatures() -> Array[String]:
+	var noms: Array[String] = []
+	for famille in FAMILLES:
+		noms.append(nom_du_palais_signature(famille))
+	return noms
+
+
+## Choisit, dans chaque quartier, le palais dessiné en monument (voir plus haut). Rend vrai si le choix a changé.
+static func designer_les_palais_signatures(carte: Carte) -> bool:
+	var meilleurs := {}
+	for y in carte.hauteur:
+		for x in carte.largeur:
+			var c := carte.cases[y * carte.largeur + x]
+			if c.maison == null or c.maison.niveau != NIVEAU_DU_PALAIS:
+				continue
+			var famille := famille_du_quartier(x, y)
+			if famille_de_la_case(x, y) != famille or not _a_un_palais_signature(famille):
+				continue
+			var bloc := Vector2i(floori(x / float(COTE_D_UN_QUARTIER)), floori(y / float(COTE_D_UN_QUARTIER)))
+			var centre := (Vector2(bloc) + Vector2(0.5, 0.5)) * COTE_D_UN_QUARTIER - Vector2(0.5, 0.5)
+			# Le plus proche du centre ; à égalité, toujours le même (la plus petite case dans l'ordre de lecture).
+			var rang := Vector2(x, y).distance_squared_to(centre) * 10000.0 + float(y * carte.largeur + x)
+			if not meilleurs.has(bloc) or rang < float(meilleurs[bloc][0]):
+				meilleurs[bloc] = [rang, Vector2i(x, y), famille]
+	var choisis := {}
+	for bloc in meilleurs:
+		choisis[meilleurs[bloc][1]] = nom_du_palais_signature(meilleurs[bloc][2])
+	if choisis == _palais_signatures:
+		return false
+	_palais_signatures = choisis
+	return true
+
+
+## Une famille dont l'image du palais signature manque garde ses palais ordinaires (jamais de bloc vide).
+static var _signatures_presentes: Dictionary = {}
+
+
+static func _a_un_palais_signature(famille: String) -> bool:
+	if not _signatures_presentes.has(famille):
+		_signatures_presentes[famille] = ResourceLoader.exists(DOSSIER_IMAGES + nom_du_palais_signature(famille) + ".png")
+	return _signatures_presentes[famille]
+
+
+## Les cases des palais dessinés en monument (pour les tests et les captures).
+static func palais_signatures() -> Dictionary:
+	return _palais_signatures.duplicate()
 
 
 ## La part de la hauteur de l'image (0 = le haut) où commence la partie visible d'un

@@ -11,6 +11,21 @@ const COULEUR_DROITE := Color("252a28")
 ## Chaque rocher : {centre, taille, phase, amplitude}.
 var _rochers: Array[Dictionary] = []
 
+## Étape 2 (10_PALETTE_ET_ECLAIRAGE.md §6 et §7) : le fond du monde. Quatre ruines d'un royaume plus
+## ancien (images de l'étape 0, aucune génération nouvelle) flottent sur de grands îlots hors de la
+## carte, refroidies et noyées dans la brume : la profondeur, et une histoire au-delà de la ville.
+## [image, position (fraction de la taille du monde), largeur dans le monde, phase].
+const RUINES: Array = [
+	["ruine_main", Vector2(0.12, 0.16), 210.0, 0.0],
+	["ruine_couronne", Vector2(0.87, 0.13), 160.0, 1.7],
+	["ruine_arche", Vector2(0.11, 0.86), 100.0, 3.1],
+	["ruine_escalier", Vector2(0.88, 0.9), 170.0, 4.4],
+]
+const DOSSIER_DES_RUINES: String = "res://assets/monde/"
+## Refroidies et un peu effacées par la distance (la brume haute passe aussi devant).
+const TEINTE_DES_RUINES := Color(0.62, 0.72, 0.78, 0.92)
+var _ruines: Array[Dictionary] = []
+
 
 func _init(taille_du_monde: Vector2) -> void:
 	var hasard := RandomNumberGenerator.new()
@@ -30,6 +45,13 @@ func _init(taille_du_monde: Vector2) -> void:
 			"phase": hasard.randf() * TAU,
 			"amplitude": hasard.randf_range(1.0, 2.5),
 		})
+	for r: Array in RUINES:
+		var image: Texture2D = load(DOSSIER_DES_RUINES + String(r[0]) + ".png")
+		if image == null:
+			continue
+		_ruines.append({"image": image, "centre": (r[1] as Vector2) * taille_du_monde, "largeur": float(r[2]),
+				"phase": float(r[3])})
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	z_index = -1
 
 
@@ -39,6 +61,8 @@ func _process(_delta: float) -> void:
 
 func _draw() -> void:
 	var temps := Time.get_ticks_msec() / 1000.0
+	for r in _ruines:
+		_dessiner_une_ruine(r, temps)
 	for r in _rochers:
 		var t: float = r["taille"]
 		var c: Vector2 = r["centre"] + Vector2(0, sin(temps * 0.7 + float(r["phase"])) * float(r["amplitude"]))
@@ -55,3 +79,24 @@ func _draw() -> void:
 		draw_polyline(contour, Affichage.COULEUR_CONTOUR_SOL, 0.8)
 		draw_line(gauche, bas, Affichage.COULEUR_CONTOUR_SOL, 0.5)
 		draw_line(bas, droite, Affichage.COULEUR_CONTOUR_SOL, 0.5)
+
+
+## Un grand îlot (le même dessin qu'un rocher, en plus large) et sa ruine posée dessus.
+func _dessiner_une_ruine(r: Dictionary, temps: float) -> void:
+	var image: Texture2D = r["image"]
+	var largeur: float = r["largeur"]
+	var c: Vector2 = r["centre"] + Vector2(0, sin(temps * 0.35 + float(r["phase"])) * 3.0)
+	var t := largeur * 0.42
+	var haut := c + Vector2(0, -t * 0.5)
+	var droite := c + Vector2(t, 0)
+	var bas := c + Vector2(0, t * 0.5)
+	var gauche := c + Vector2(-t, 0)
+	var pointe := c + Vector2(t * 0.1, t * 0.95)
+	draw_colored_polygon(PackedVector2Array([gauche, bas, pointe]), COULEUR_GAUCHE.darkened(0.25))
+	draw_colored_polygon(PackedVector2Array([bas, droite, pointe]), COULEUR_DROITE.darkened(0.25))
+	draw_colored_polygon(PackedVector2Array([haut, droite, bas, gauche]), COULEUR_DESSUS.darkened(0.2))
+	draw_polyline(PackedVector2Array([haut, droite, pointe, gauche, haut]), Affichage.COULEUR_CONTOUR_SOL, 1.0)
+	var hauteur := largeur * float(image.get_height()) / float(image.get_width())
+	# Le pied de la ruine un peu au-dessous du milieu de l'îlot : elle s'y enfonce.
+	var rect := Rect2(c.x - largeur / 2.0, c.y + t * 0.18 - hauteur, largeur, hauteur)
+	draw_texture_rect(image, rect, false, TEINTE_DES_RUINES)

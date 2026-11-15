@@ -6,11 +6,18 @@ import json, os, subprocess, sys
 from PIL import Image, ImageDraw, ImageFont
 
 ICI = os.path.dirname(os.path.abspath(__file__))
-RACINE = os.path.join(ICI, "..", "test_5_secondes")
-cle = json.load(open(os.path.join(RACINE, "cle_de_correction.json"), encoding="utf-8"))
-traitement = cle["traitement"]
-ZONE_Q1 = cle["zones_pixels"]["q1_colosse"]["zone_juste_px"]
+# La clé et l'image dépendent de la version du test (lue dans l'export, voir main) : chargées par charger_la_cle.
+RACINE = cle = traitement = ZONE_Q1 = None
 W, H = 1920, 1061
+
+def charger_la_cle(protocole):
+    global RACINE, cle, traitement, ZONE_Q1, W, H
+    from notation_test5s import dossier_du_test
+    RACINE = dossier_du_test(protocole)
+    cle = json.load(open(os.path.join(RACINE, "cle_de_correction.json"), encoding="utf-8"))
+    traitement = cle["traitement"]
+    ZONE_Q1 = cle["zones_pixels"]["q1_colosse"]["zone_juste_px"]
+    W, H = (cle.get("image", {}).get("taille") or [1920, 1061])
 COULEURS = [(255, 90, 90), (90, 170, 255), (110, 230, 120), (255, 210, 70), (220, 120, 255)]
 QUESTIONS = [("q1", "Q1 : ce qui a attiré le regard en premier"), ("q2", "Q2 : le plus de vie"), ("q3", "Q3 : le plus délaissé")]
 
@@ -55,6 +62,7 @@ def main():
     else:
         dossier_sortie = os.path.join(os.path.dirname(os.path.abspath(entree)), "rapport_test5s")
     export = json.load(open(entree, encoding="utf-8"))
+    charger_la_cle(export.get("protocole"))
     sortie = sys.argv[2] if len(sys.argv) > 2 else dossier_sortie
     os.makedirs(sortie, exist_ok=True)
     brutes = [p for p in export["participants"] if isinstance(p, dict) and p.get("statut", "complet") == "complet" and not str(p.get("participant", "")).upper().startswith("ESSAI")]
@@ -89,10 +97,16 @@ def main():
             txt = ", ".join("%s (%d,%d) %s" % (m["case"], m["x"], m["y"], c) for m, c in zip(marques, cl)) or "ne sait pas"
             lignes.append("| %s | %s | **%s** |" % (p["participant"], txt, v))
         lignes.append("")
+        if q == "q1" and export.get("protocole") in ("C2-v4", "C2-v5"):
+            lignes += ["**Q1b** (d'autres endroits ensuite, information, non notée) : " + " ; ".join(
+                "%s : %s" % (p["participant"], ", ".join("%s (%d,%d)" % (m["case"], m["x"], m["y"]) for m in ((p.get("brut", {}).get("q1b", {}) or {}).get("marques") or [])) or "aucun")
+                for p in parts), ""]
     lignes += ["## Réponses libres (à coder à la main : église / ville / cimetière / château / statue ou roi / jeu / nuit ou brume / autre)", ""]
     for p in parts:
         lignes += ["- **%s** — Q0 : %s" % (p["participant"], str(p["reponses"].get("q0", "")).strip().replace("\n", " ")),
                    "  - Q0b : %s" % str(p["reponses"].get("q0b", "")).strip().replace("\n", " ")]
+        if export.get("protocole") == "C2-v5":
+            lignes.append("  - Q4 (formes et silhouettes, non notée, hors verdict) : %s" % str(p["reponses"].get("q4", "")).strip().replace("\n", " "))
     lignes += ["", "### Aide au codage (mots-clés par ordre d'apparition ; à confirmer à la main, le texte ci-dessus fait foi)", "",
                "| Participant | Q0 (qu'est-ce que c'était) | Q0b (souvenirs, dans l'ordre) | Statue ou roi cité au rang |", "|---|---|---|---|"]
     for p in parts:

@@ -20,10 +20,12 @@ class Pose:
 	var region: Rect2
 	var rect: Rect2
 	var ombre: Rect2
+	## Étape 2 : refroidi dans un quartier oublié (voir CarteDeLumiere.teinte_du_decor).
+	var teinte := Color.WHITE
 
-	func dessiner(calque: CanvasItem, texture: Texture2D, disque: Rect2) -> void:
+	func dessiner(calque: CanvasItem, texture: Texture2D, disque: Rect2, page: int) -> void:
 		calque.draw_texture_rect_region(texture, ombre, disque, COULEUR_DE_L_OMBRE_D_UN_DECOR)
-		calque.draw_texture_rect_region(texture, rect, region)
+		calque.draw_texture_rect_region(texture, rect, AtlasDesImages.region_dans_la_page(region, page), teinte)
 
 
 ## Tout ce qu'il faut pour dessiner une case du calque des bâtiments, calculé une fois quand la
@@ -38,6 +40,8 @@ class Fiche:
 	var ombre: Rect2
 	## La teinte au repos : le reflet de la lampe, ou le gris d'un bâtiment à l'arrêt.
 	var teinte := Color.WHITE
+	## Étape 2 : la teinte affichée avant le dernier changement de lumière (le fondu va de l'une à l'autre).
+	var teinte_avant := Color.WHITE
 	var en_feu := false
 	var est_un_jardin := false
 	var jardin: Pose
@@ -47,10 +51,17 @@ class Fiche:
 
 
 
+## Étape 2 : la part de la nouvelle teinte pendant un fondu de lumière (1 = fini), réglée par le dessin.
+var melange: float = 1.0
+## Fin de l'étape 3 : la page de l'atlas à utiliser (0 de près, 1 ou 2 de loin : images lointaines),
+## réglée par le dessin selon la taille des bâtiments à l'écran (voir AtlasDesImages.niveau_pour).
+var page: int = 0
+
+
 ## Dessine le calque : `effets` pour les feux et les rebonds, `case_survolee` mise en valeur (ou (-1, -1)).
 func dessiner(calque: Node2D, effets: EffetsDeLaCarte, case_survolee: Vector2i) -> void:
-	var texture := atlas.texture
-	var disque := atlas.region(AtlasDesImages.DISQUE)
+	var texture: Texture2D = atlas.pages[page] if page < atlas.pages.size() else atlas.texture
+	var disque := AtlasDesImages.region_dans_la_page(atlas.region(AtlasDesImages.DISQUE), page)
 	# Rien ne bouge la plupart du temps : on ne demande les animations que s'il y en a.
 	var anime := effets.a_des_batiments_animes()
 	var teinte_des_jardins := effets.teinte_d_un_jardin()
@@ -62,13 +73,14 @@ func dessiner(calque: Node2D, effets: EffetsDeLaCarte, case_survolee: Vector2i) 
 			var cote := f.rect.size.x
 			calque.draw_set_transform_matrix(Transform2D(Vector2.RIGHT, COUCHER_DE_L_OMBRE,
 					Vector2(f.rect.get_center().x, f.rect.end.y - cote * 0.06)))
-			calque.draw_texture_rect_region(texture, Rect2(-cote / 2.0, -cote, cote, cote), f.region, COULEUR_DE_L_OMBRE_PORTEE)
+			calque.draw_texture_rect_region(texture, Rect2(-cote / 2.0, -cote, cote, cote),
+					AtlasDesImages.region_dans_la_page(f.region, page), COULEUR_DE_L_OMBRE_PORTEE)
 	calque.draw_set_transform_matrix(Transform2D.IDENTITY)
 	# Les fiches sont déjà rangées du fond de la carte vers l'avant : ceux de devant cachent
 	# le pied de ceux de derrière.
 	for f in fiches:
 		if f.decor != null:
-			f.decor.dessiner(calque, texture, disque)
+			f.decor.dessiner(calque, texture, disque, page)
 		if not f.a_un_batiment:
 			continue
 		var rect := f.rect
@@ -85,7 +97,7 @@ func dessiner(calque: Node2D, effets: EffetsDeLaCarte, case_survolee: Vector2i) 
 
 		# Un bâtiment à l'arrêt, faute de travailleurs, est grisé ; un bâtiment en feu noircit
 		# à mesure que la flamme errante grandit, et vacille (G2).
-		var teinte := Color(f.teinte, opacite)
+		var teinte := Color(f.teinte if melange >= 1.0 else f.teinte_avant.lerp(f.teinte, melange), opacite)
 		if f.case_ == case_survolee:
 			# Sous la souris : un peu plus grand (le pied reste en place) et plus clair.
 			var cote := rect.size.x * SURVOL_AGRANDI
@@ -98,9 +110,9 @@ func dessiner(calque: Node2D, effets: EffetsDeLaCarte, case_survolee: Vector2i) 
 			teinte *= teinte_des_jardins
 
 		if f.a_une_image:
-			calque.draw_texture_rect_region(texture, rect, f.region, teinte)
+			calque.draw_texture_rect_region(texture, rect, AtlasDesImages.region_dans_la_page(f.region, page), teinte)
 			if f.jardin != null:
-				f.jardin.dessiner(calque, texture, disque)
+				f.jardin.dessiner(calque, texture, disque, page)
 		else:
 			# Pas encore d'image : un bloc de couleur avec une lettre.
 			var t := Affichage.TAILLE_CASE
@@ -114,7 +126,13 @@ func dessiner(calque: Node2D, effets: EffetsDeLaCarte, case_survolee: Vector2i) 
 ## Prépare une fois, quand la ville change, tout ce qu'il faut pour dessiner les bâtiments et le
 ## décor : le dessin lui-même (rejoué à chaque image pendant un incendie ou un rebond) ne fait
 ## alors plus aucun calcul sur la ville.
-func preparer(ville: Ville, ordre: Array[Vector2i], decor: Dictionary) -> void:
+func preparer(ville: Ville, ordre: Array[Vector2i], decor: Dictionary, lumiere: CarteDeLumiere = null) -> void:
+	# Les teintes affichées jusqu'ici (au point où en est un fondu) : un bâtiment qui change d'état
+	# part de là.
+	var teintes_d_avant := {}
+	for ancienne in fiches:
+		if ancienne.a_un_batiment:
+			teintes_d_avant[ancienne.case_] = ancienne.teinte_avant.lerp(ancienne.teinte, melange)
 	fiches.clear()
 	var t := Affichage.TAILLE_CASE
 	var cases := ville.carte.cases
@@ -125,7 +143,7 @@ func preparer(ville: Ville, ordre: Array[Vector2i], decor: Dictionary) -> void:
 		var nom_image := ""
 		var debout := false
 		if c.batiment != Case.AUCUN_BATIMENT:
-			nom_image = Affichage.variante(c.maison.niveau if c.maison != null else c.batiment, p.x, p.y)
+			nom_image = Affichage.dessin(c.maison.niveau if c.maison != null else c.batiment, p.x, p.y)
 			# Chemins et parcelles sont à plat ; la stèle d'une parcelle est cuite avec le sol.
 			debout = not (nom_image in Affichage.POSES_A_PLAT)
 		if not a_un_decor and not debout:
@@ -134,19 +152,33 @@ func preparer(ville: Ville, ordre: Array[Vector2i], decor: Dictionary) -> void:
 		f.case_ = p
 		if a_un_decor:
 			f.decor = _pose(p, decor[p])
+			if f.decor != null and lumiere != null:
+				f.decor.teinte = lumiere.teinte_du_decor(p)
 		fiches.append(f)
 		if not debout:
 			continue
 		f.a_un_batiment = true
 		# La taille du dessin suit le niveau d'une maison (G1).
-		var taille := Affichage.echelle_de_la_case(c)
+		var taille := Affichage.echelle_de_la_case(c, p)
 		f.rect = Affichage.rect_debout(p.x, p.y, taille)
 		# L'ombre au sol, sous le bâtiment. La tache de terre du pied est cuite avec le sol
 		# (DessinDeLaCarte._ancrer_les_batiments).
 		var demi := Vector2(t * 0.42 * taille, t * 0.21 * taille)
 		f.ombre = Rect2(Affichage.centre_sol(p.x, p.y) - demi, demi * 2.0)
 		# Nuit 3 : le bâtiment prend un reflet de sa lampe : on lit sa catégorie à la couleur.
-		f.teinte = Color(0.5, 0.5, 0.52) if c.est_a_l_arret() else Color.WHITE.lerp(DessinDeLaCarte.couleur_de_la_lampe(c), REFLET_DE_LA_LAMPE)
+		# Étape 2 : une habitation prend la teinte de son état (refroidie si personne ne la sert) ; les autres
+		# bâtiments, le reflet de leur lampe (ou le gris d'un bâtiment à l'arrêt).
+		var etat := "" if lumiere == null else lumiere.etat(p)
+		if etat != "":
+			f.teinte = CarteDeLumiere.TEINTE_DE_L_ETAT[etat]
+		else:
+			f.teinte = Color(0.5, 0.5, 0.52) if c.est_a_l_arret() else Color.WHITE.lerp(DessinDeLaCarte.couleur_de_la_lampe(c), REFLET_DE_LA_LAMPE)
+			# Retour du test des 5 secondes v5 (15/11) : l'eau turquoise d'un puits isolé dans un quartier délaissé
+			# brillait comme dans une ville vivante. Un service s'assombrit d'un tiers au plus quand son quartier est
+			# froid (sans passer sous le seuil « sombre » du calque des fenêtres : ses fenêtres restent turquoise).
+			if lumiere != null and not c.est_a_l_arret():
+				f.teinte *= lerpf(ASSOMBRI_DANS_LE_FROID, 1.0, lumiere.force_d_une_lampe_du_decor(p))
+		f.teinte_avant = teintes_d_avant.get(p, f.teinte)
 		if c.mois_d_inondation > 0:
 			# Maudit par le Passeur : le jardin se ternit et vire au violet.
 			f.teinte = Color(0.5, 0.44, 0.66)
@@ -157,14 +189,18 @@ func preparer(ville: Ville, ordre: Array[Vector2i], decor: Dictionary) -> void:
 			f.region = atlas.region(nom_image)
 			# Nuit 3 : devant une maison modeste, un petit jardin (fleurs, banc, lanterne) sur le sol qui
 			# reste visible : les îlots ne sont plus des murs.
-			var jardin := DecorDeLaVille.jardin_devant(c, p)
+			var jardin := DecorDeLaVille.jardin_devant(c, p, etat)
 			if not jardin.is_empty():
 				f.jardin = _pose(p, jardin)
+				if f.jardin != null and lumiere != null:
+					f.jardin.teinte = lumiere.teinte_du_decor(p)
 		else:
 			f.couleur_du_bloc = Color(Affichage.COULEUR_BATIMENT.get(c.batiment, Color.GRAY))
 			f.lettre = Affichage.LETTRE_BATIMENT.get(c.batiment, "?")
 
 
+## Un service dans un quartier froid garde au moins cette part de sa clarté (voir preparer).
+const ASSOMBRI_DANS_LE_FROID: float = 0.68
 ## La part de la couleur de sa lampe que prend un bâtiment (nuit 3).
 const REFLET_DE_LA_LAMPE: float = 0.14
 const COULEUR_DE_L_OMBRE_D_UN_BATIMENT := Color(0, 0, 0, 0.28)

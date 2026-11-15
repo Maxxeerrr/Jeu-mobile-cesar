@@ -271,7 +271,7 @@ func synchroniser() -> void:
 			if nom == "" or nom in Affichage.POSES_A_PLAT:
 				_dessins.erase(p)
 			else:
-				_dessins[p] = {"image": Affichage.variante(nom, x, y), "echelle": Affichage.echelle_de_la_case(c)}
+				_dessins[p] = {"image": Affichage.dessin(nom, x, y), "echelle": Affichage.echelle_de_la_case(c, Vector2i(x, y))}
 
 			if not _premiere_fois:
 				var change_de_batiment: bool = avant[0] != c.batiment
@@ -577,14 +577,14 @@ func _dessiner_les_anneaux(maintenant: float) -> void:
 ## Le haut d'un bâtiment debout sur la case.
 func _haut_du_batiment(p: Vector2i) -> Vector2:
 	var c := ReglesCarte.lire_case(_ville.carte, p.x, p.y)
-	var rect := Affichage.rect_debout(p.x, p.y, Affichage.echelle_de_la_case(c))
+	var rect := Affichage.rect_debout(p.x, p.y, Affichage.echelle_de_la_case(c, p))
 	var nom := ""
 	if c.maison != null:
 		nom = c.maison.niveau
 	elif c.batiment != Case.AUCUN_BATIMENT:
 		nom = c.batiment
 	# Un tiers de la hauteur du bâtiment sous son sommet : le sommet change d'un sprite à l'autre.
-	var haut := Affichage.haut_visible_du_sprite(Affichage.variante(nom, p.x, p.y))
+	var haut := Affichage.haut_visible_du_sprite(Affichage.dessin(nom, p.x, p.y))
 	return Vector2(rect.get_center().x, rect.position.y + rect.size.y * (haut + (1.0 - haut) * 0.35))
 
 

@@ -59,6 +59,12 @@ godot/
     `REGLES.md` ni un chiffre de jeu. L'organisation de l'interface s'inspire des city-builders en
     général ; aucun dessin, nom ni son de Caesar III ou de SimCity n'est repris (règle 8).
 
+13. **Sessions de la refonte visuelle (étape 1 : palette et sol ; étape 2 : lumière et brume)** : décision
+    D9 de Max (2026-11-14, « Oui, go » ; étape 2 lancée par Max le même jour, mission 2.0), exception décrite
+    dans `experimentation_visuelle/13_PLAN_PRODUCTION.md` et `16_PREPARATION_ETAPE_1.md`. Même périmètre que la règle 12 : `godot/game/`, `assets/`, `outils/`,
+    documentation ; **jamais** `godot/sim/`, `REGLES.md` ni un chiffre de jeu. Branche `pc-refonte`.
+    Les bâtiments à plusieurs cases (qui touchent `sim/`) demanderont une règle à part, à l'étape 4.
+
 ## Fin de session — checklist obligatoire
 1. Lancer les tests GUT et vérifier que le projet s'ouvre sans erreur : tout doit passer.
 2. M'expliquer en 3 à 5 étapes comment vérifier moi-même que ça marche.

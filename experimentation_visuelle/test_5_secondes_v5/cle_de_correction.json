@@ -1,0 +1,436 @@
+{
+ "version": "v5",
+ "note_v5": "Copie exacte de la clé v4 : même composition, mêmes cases, mêmes états (donnees_cle.txt identique, vérifié le 2026-11-15) ; seule l image change (architecture de l étape 3)",
+ "protocole": "C2-v5",
+ "grille": {
+  "colonnes": 8,
+  "lignes": 4,
+  "cellule_px": [
+   240.0,
+   265.25
+  ]
+ },
+ "colosse": [
+  "D2",
+  "E2"
+ ],
+ "vie": [
+  "F2",
+  "E3",
+  "F3"
+ ],
+ "mal": [
+  "D1",
+  "E1",
+  "B2",
+  "C2",
+  "C3",
+  "D3"
+ ],
+ "regle": "identique à la v3 : vie : au moins 60 % des habitations de la case sont tièdes ou allumées (20 habitations au moins) ; mal : au moins 60 % froides ou éteintes ; les cases de la statue sont retirées de « vie » et « mal »",
+ "questions": {
+  "q1": {
+   "texte": "Cliquez sur l'endroit qui a attiré votre regard en premier (un seul).",
+   "intention": "repérer la statue (1re chose qui attire l'œil)",
+   "juste": [
+    "D2",
+    "E2"
+   ],
+   "marques_max": 1
+  },
+  "q1b": {
+   "texte": "D'autres endroits ont-ils attiré votre regard ensuite ? (facultatif)",
+   "intention": "information seulement, NON notée",
+   "marques_max": 3
+  },
+  "q2": {
+   "texte": "Parmi les endroits construits, où avez-vous l'impression qu'il y a le plus de vie ?",
+   "intention": "repérer le quartier servi et éclairé",
+   "juste": [
+    "F2",
+    "E3",
+    "F3"
+   ]
+  },
+  "q3": {
+   "texte": "Parmi les endroits construits, lesquels vous paraissent les plus délaissés, abandonnés ?",
+   "intention": "repérer les quartiers mal servis et froids",
+   "juste": [
+    "D1",
+    "E1",
+    "B2",
+    "C2",
+    "C3",
+    "D3"
+   ]
+  }
+ },
+ "traitement": {
+  "q1": {
+   "A1": "faux",
+   "B1": "faux",
+   "C1": "faux",
+   "D1": "faux",
+   "E1": "faux",
+   "F1": "faux",
+   "G1": "faux",
+   "H1": "faux",
+   "A2": "faux",
+   "B2": "faux",
+   "C2": "faux",
+   "D2": "juste",
+   "E2": "juste",
+   "F2": "faux",
+   "G2": "faux",
+   "H2": "faux",
+   "A3": "faux",
+   "B3": "faux",
+   "C3": "faux",
+   "D3": "faux",
+   "E3": "faux",
+   "F3": "faux",
+   "G3": "faux",
+   "H3": "faux",
+   "A4": "faux",
+   "B4": "faux",
+   "C4": "faux",
+   "D4": "faux",
+   "E4": "faux",
+   "F4": "faux",
+   "G4": "faux",
+   "H4": "faux"
+  },
+  "q2": {
+   "A1": "faux",
+   "B1": "faux",
+   "C1": "faux",
+   "D1": "faux",
+   "E1": "faux",
+   "F1": "faux",
+   "G1": "faux",
+   "H1": "faux",
+   "A2": "faux",
+   "B2": "faux",
+   "C2": "faux",
+   "D2": "defendable",
+   "E2": "defendable",
+   "F2": "juste",
+   "G2": "faux",
+   "H2": "faux",
+   "A3": "faux",
+   "B3": "faux",
+   "C3": "faux",
+   "D3": "faux",
+   "E3": "juste",
+   "F3": "juste",
+   "G3": "faux",
+   "H3": "faux",
+   "A4": "faux",
+   "B4": "faux",
+   "C4": "faux",
+   "D4": "faux",
+   "E4": "faux",
+   "F4": "faux",
+   "G4": "faux",
+   "H4": "faux"
+  },
+  "q3": {
+   "A1": "defendable",
+   "B1": "defendable",
+   "C1": "defendable",
+   "D1": "juste",
+   "E1": "juste",
+   "F1": "defendable",
+   "G1": "defendable",
+   "H1": "defendable",
+   "A2": "defendable",
+   "B2": "juste",
+   "C2": "juste",
+   "D2": "defendable",
+   "E2": "defendable",
+   "F2": "faux",
+   "G2": "faux",
+   "H2": "defendable",
+   "A3": "defendable",
+   "B3": "defendable",
+   "C3": "juste",
+   "D3": "juste",
+   "E3": "faux",
+   "F3": "faux",
+   "G3": "defendable",
+   "H3": "defendable",
+   "A4": "defendable",
+   "B4": "defendable",
+   "C4": "defendable",
+   "D4": "defendable",
+   "E4": "defendable",
+   "F4": "defendable",
+   "G4": "defendable",
+   "H4": "defendable"
+  }
+ },
+ "traitement_note": "Défendables (relevés à part, non comptés) : Q2 = cases de la statue ; Q3 = cases de moins de 20 habitations et cases de la statue.",
+ "cases_vides": [
+  "A1",
+  "B1",
+  "C1",
+  "F1",
+  "G1",
+  "H1",
+  "A2",
+  "H2",
+  "A3",
+  "B3",
+  "G3",
+  "H3",
+  "A4",
+  "B4",
+  "C4",
+  "D4",
+  "E4",
+  "F4",
+  "G4",
+  "H4"
+ ],
+ "cases_les_plus_froides": [
+  "B2",
+  "C2",
+  "C3",
+  "D1",
+  "E1"
+ ],
+ "comptes_par_case": {
+  "A1": {
+   "eteinte": 0,
+   "froide": 0,
+   "tiede": 0,
+   "allumee": 0
+  },
+  "B1": {
+   "eteinte": 0,
+   "froide": 0,
+   "tiede": 0,
+   "allumee": 0
+  },
+  "C1": {
+   "eteinte": 0,
+   "froide": 5,
+   "tiede": 0,
+   "allumee": 0
+  },
+  "D1": {
+   "eteinte": 2,
+   "froide": 19,
+   "tiede": 0,
+   "allumee": 0
+  },
+  "E1": {
+   "eteinte": 11,
+   "froide": 14,
+   "tiede": 0,
+   "allumee": 0
+  },
+  "F1": {
+   "eteinte": 0,
+   "froide": 9,
+   "tiede": 0,
+   "allumee": 0
+  },
+  "G1": {
+   "eteinte": 0,
+   "froide": 0,
+   "tiede": 0,
+   "allumee": 0
+  },
+  "H1": {
+   "eteinte": 0,
+   "froide": 0,
+   "tiede": 0,
+   "allumee": 0
+  },
+  "A2": {
+   "eteinte": 0,
+   "froide": 2,
+   "tiede": 0,
+   "allumee": 0
+  },
+  "B2": {
+   "eteinte": 0,
+   "froide": 27,
+   "tiede": 0,
+   "allumee": 0
+  },
+  "C2": {
+   "eteinte": 0,
+   "froide": 41,
+   "tiede": 0,
+   "allumee": 0
+  },
+  "D2": {
+   "eteinte": 0,
+   "froide": 28,
+   "tiede": 0,
+   "allumee": 0
+  },
+  "E2": {
+   "eteinte": 0,
+   "froide": 23,
+   "tiede": 3,
+   "allumee": 4
+  },
+  "F2": {
+   "eteinte": 0,
+   "froide": 6,
+   "tiede": 20,
+   "allumee": 11
+  },
+  "G2": {
+   "eteinte": 0,
+   "froide": 17,
+   "tiede": 13,
+   "allumee": 1
+  },
+  "H2": {
+   "eteinte": 0,
+   "froide": 4,
+   "tiede": 0,
+   "allumee": 0
+  },
+  "A3": {
+   "eteinte": 0,
+   "froide": 0,
+   "tiede": 0,
+   "allumee": 0
+  },
+  "B3": {
+   "eteinte": 0,
+   "froide": 10,
+   "tiede": 0,
+   "allumee": 0
+  },
+  "C3": {
+   "eteinte": 0,
+   "froide": 30,
+   "tiede": 0,
+   "allumee": 0
+  },
+  "D3": {
+   "eteinte": 0,
+   "froide": 34,
+   "tiede": 4,
+   "allumee": 0
+  },
+  "E3": {
+   "eteinte": 0,
+   "froide": 4,
+   "tiede": 22,
+   "allumee": 12
+  },
+  "F3": {
+   "eteinte": 0,
+   "froide": 0,
+   "tiede": 2,
+   "allumee": 23
+  },
+  "G3": {
+   "eteinte": 0,
+   "froide": 0,
+   "tiede": 3,
+   "allumee": 1
+  },
+  "H3": {
+   "eteinte": 0,
+   "froide": 0,
+   "tiede": 0,
+   "allumee": 0
+  },
+  "A4": {
+   "eteinte": 0,
+   "froide": 0,
+   "tiede": 0,
+   "allumee": 0
+  },
+  "B4": {
+   "eteinte": 0,
+   "froide": 0,
+   "tiede": 0,
+   "allumee": 0
+  },
+  "C4": {
+   "eteinte": 0,
+   "froide": 0,
+   "tiede": 0,
+   "allumee": 0
+  },
+  "D4": {
+   "eteinte": 0,
+   "froide": 8,
+   "tiede": 0,
+   "allumee": 0
+  },
+  "E4": {
+   "eteinte": 0,
+   "froide": 4,
+   "tiede": 0,
+   "allumee": 0
+  },
+  "F4": {
+   "eteinte": 0,
+   "froide": 0,
+   "tiede": 0,
+   "allumee": 0
+  },
+  "G4": {
+   "eteinte": 0,
+   "froide": 0,
+   "tiede": 0,
+   "allumee": 0
+  },
+  "H4": {
+   "eteinte": 0,
+   "froide": 0,
+   "tiede": 0,
+   "allumee": 0
+  }
+ },
+ "hasard": {
+  "q1": 0.0396,
+  "q2": 0.0842,
+  "q3": 0.1967,
+  "trois_sur_trois": 0.00063,
+  "note": "simulation de 100000 participants qui pointent au hasard sur toute l'image (Q1 : 1 marque ; Q2, Q3 : 1 à 4) ; trois = les trois questions justes à la fois"
+ },
+ "image": {
+  "fichier": "image_du_test.png",
+  "taille": [
+   1920,
+   1061
+  ],
+  "origine": "capture du vrai jeu après la fin de l'étape 3 (2026-11-15), godot/outils/capture_test_5s.gd ; la statue est l'image du prototype (colosse_6), posée pour la photo seulement"
+ },
+ "zones_pixels": {
+  "q1_colosse": {
+   "bbox_px": [
+    875,
+    277,
+    1045,
+    519
+   ],
+   "marge_px": 40,
+   "zone_juste_px": [
+    835,
+    237,
+    1085,
+    559
+   ],
+   "note": "Q1 se note au pixel : la marque est juste si elle tombe dans le rectangle utile de la statue élargi de 40 px."
+  },
+  "q2_q3": "Les marques sont rangées dans la case de la grille 8 x 4 (A1 à H4) où elles tombent, puis le tableau « traitement » s'applique."
+ },
+ "regle_de_note": {
+  "marques_par_question": "Q1 : 1 ; Q1b : 0 à 3 (non notée) ; Q2, Q3 : 1 à 4",
+  "juste": "au moins la moitié des marques sont « juste » (Q1 : la marque unique)",
+  "defendable": "pas juste, mais au moins la moitié des marques sont « juste » ou « défendable » : relevé à part, ne compte pas",
+  "faux": "le reste, y compris « Ne sait pas »"
+ }
+}
