@@ -327,5 +327,11 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
       mesurés après, mais identiques (52 à 53 ms) avec ces trois changements neutralisés : la machine était plus lente
       qu'à la mesure précédente (45 ms), pas de régression imputable. Q4 : aucun des deux n'a vu de
       différences de formes entre familles : réserve G3 sur la lisibilité des familles toujours ouverte.
+   e. **Ardoise / roc (réserve G3 n° 1) : traité le 15/11** par la teinte (`preparer_familles.py`, `TEINTE_DE_LA_FAMILLE`) :
+      l'ardoise vire au bleu-gris, le roc à l'olive et un peu plus clair. Écart de couleur moyenne ardoise/roc : 4,8 → 24,3
+      (servi), 2,6 → 12,5 (froid). Les plus proches sont maintenant cuivre/roc (10,6 / 5,4). Les 46 maisons, les 4 palais
+      signatures et le roc sont regénérés depuis les images brutes locales (`scenario/mission_*/brut/`, non versionnées) ;
+      l'état d'avant est dans le commit `0b80a70`. Captures : `captures/validation_G3/comparaison_teinte_*`. Les formes
+      restent peu discriminantes (recouvrement des silhouettes 0,81–0,89 contre 0,71–0,81 entre familles).
    c. Aucun quartier « allumé » dans la ville de validation (cinq services ne suffisent pas) : vérifier les monuments
       dans un quartier allumé lors d'une prochaine capture.

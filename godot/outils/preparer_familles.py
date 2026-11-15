@@ -20,14 +20,20 @@ MOTIF = re.compile(r"^(os|ardoise|cuivre|roc)_(abri|tombe|caveau|mausolee|palais
 # La famille « ardoise » est peinte en ardoise sombre : mesuré, sa clarté moyenne est 54 (os 99, cuivre 81). Dans un
 # quartier froid (teinte bleu-gris du jeu), elle devenait presque noire. On relève ses tons moyens (courbe gamma,
 # les noirs du trait restent noirs) : elle reste la plus sombre des trois, mais lisible.
-GAMMA_DE_LA_FAMILLE = {"ardoise": 0.8}
+GAMMA_DE_LA_FAMILLE = {"ardoise": 0.8, "roc": 0.9}
 
-def relever(chemin: str, gamma: float) -> None:
+# Retour du test v5 (15/11) : ardoise et roc avaient presque la même couleur moyenne (clarté 0,276 / 0,293, aucune teinte
+# franche) et se confondaient, surtout froids. On les écarte par la teinte, sans sortir de la pierre froide de la charte :
+# l'ardoise vire au bleu-gris d'une vraie ardoise, le roc à l'olive (et un peu plus clair, gamma 0,9). Multiplicateurs
+# (R, G, B) appliqués avant la courbe de clarté ; les fenêtres ambre restent ambre. Avant : sans cette ligne (voir git).
+TEINTE_DE_LA_FAMILLE = {"ardoise": (0.92, 0.99, 1.14), "roc": (1.08, 1.03, 0.88)}
+
+def relever(chemin: str, gamma: float, teinte=(1.0, 1.0, 1.0)) -> None:
     from PIL import Image
     image = Image.open(chemin).convert("RGBA")
     r, g, b, a = image.split()
-    table = [round(255 * (v / 255) ** gamma) for v in range(256)]
-    Image.merge("RGBA", (r.point(table), g.point(table), b.point(table), a)).save(chemin, optimize=True)
+    tables = [[round(255 * (min(1.0, (v / 255) * k)) ** gamma) for v in range(256)] for k in teinte]
+    Image.merge("RGBA", (r.point(tables[0]), g.point(tables[1]), b.point(tables[2]), a)).save(chemin, optimize=True)
 
 if __name__ == "__main__" and "--fin-etape-3" not in sys.argv:
     for nom in sorted(os.listdir(p.SOURCE)):
@@ -35,7 +41,7 @@ if __name__ == "__main__" and "--fin-etape-3" not in sys.argv:
             print(p.preparer(nom[:-4]))
             famille = nom.split("_")[0]
             if famille in GAMMA_DE_LA_FAMILLE:
-                relever(os.path.join(p.SORTIE, nom), GAMMA_DE_LA_FAMILLE[famille])
+                relever(os.path.join(p.SORTIE, nom), GAMMA_DE_LA_FAMILLE[famille], TEINTE_DE_LA_FAMILLE.get(famille, (1.0, 1.0, 1.0)))
 
 
 # Les ruines des trois familles : un élément du décor de la lande (godot/assets/decor/, 160 × 160, comme le
@@ -74,7 +80,7 @@ if __name__ == "__main__" and "--fin-etape-3" in sys.argv:
         nom = famille + "_palais_signature"
         print(p.preparer(nom))
         if famille in GAMMA_DE_LA_FAMILLE:
-            relever(os.path.join(p.SORTIE, nom + ".png"), GAMMA_DE_LA_FAMILLE[famille])
+            relever(os.path.join(p.SORTIE, nom + ".png"), GAMMA_DE_LA_FAMILLE[famille], TEINTE_DE_LA_FAMILLE.get(famille, (1.0, 1.0, 1.0)))
     p.LARGEUR_VISEE = largeur_normale
     for nom in ("ruine_roc_1", "ruine_roc_2"):
         print(preparer_ruine(nom))
