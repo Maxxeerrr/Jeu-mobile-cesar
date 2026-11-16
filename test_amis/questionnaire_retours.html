@@ -129,6 +129,12 @@ button { font: inherit; font-weight: 600; border-radius: 8px; padding: 11px 20px
           <label><input type="radio" name="difficulte" value="Bien">Bien</label>
           <label><input type="radio" name="difficulte" value="Trop dur">Trop dur</label>
         </div></div>
+      <div class="q"><span class="etiquette">La taille de la carte</span>
+        <div class="choix" data-nom="taille_carte">
+          <label><input type="radio" name="taille_carte" value="Trop petite">Trop petite</label>
+          <label><input type="radio" name="taille_carte" value="Bien">Bien</label>
+          <label><input type="radio" name="taille_carte" value="Trop grande">Trop grande</label>
+        </div></div>
       <div class="q"><label for="bloque">Un moment où tu étais bloqué ou ne savais plus quoi faire ?</label><textarea id="bloque" name="bloque"></textarea></div>
     </fieldset>
 
@@ -190,10 +196,10 @@ button { font: inherit; font-weight: 600; border-radius: 8px; padding: 11px 20px
   const etat = document.getElementById("etat");
   const copie = document.getElementById("copie");
   const CHAMPS = ["pseudo","minutes","parties","score","fin","etages","debut","confus","but","cadenas","rythme","pause",
-    "difficulte","bloque","decrets","envie_colosse","bonus","meilleur","pire","rejouer","changer","bugs"];
+    "difficulte","taille_carte","bloque","decrets","envie_colosse","bonus","meilleur","pire","rejouer","changer","bugs"];
   const LIBELLES = {pseudo:"Pseudo",minutes:"Minutes jouées",parties:"Parties",score:"Meilleur score",fin:"Fin",
     etages:"Étages du Colosse",debut:"5 premières minutes",confus:"Confus au début",but:"But compris",cadenas:"Cadenas",
-    rythme:"Rythme",pause:"Pause",difficulte:"Difficulté",bloque:"Bloqué",decrets:"Décrets",envie_colosse:"Envie de Colosse (1-5)",
+    rythme:"Rythme",pause:"Pause",difficulte:"Difficulté",taille_carte:"Taille de la carte",bloque:"Bloqué",decrets:"Décrets",envie_colosse:"Envie de Colosse (1-5)",
     bonus:"Bonus sentis",meilleur:"Meilleur moment",pire:"Pire moment",rejouer:"Envie de rejouer (0-10)",changer:"À changer",bugs:"Bugs"};
   let db = null, monId = null;
 
