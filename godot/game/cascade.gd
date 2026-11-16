@@ -4,7 +4,8 @@ extends Node2D
 ## de la falaise), son eau laiteuse tombe dans le vide en une chute qui s'efface, avec de la brume
 ## qui monte de son pied. Un décor : aucune règle.
 
-const HAUTEUR_DE_LA_CHUTE: float = 70.0
+## Nuit 4 : 70 → 150, la falaise fait maintenant 64 de haut : la chute doit continuer bien au-delà.
+const HAUTEUR_DE_LA_CHUTE: float = 150.0
 
 const SHADER := """
 shader_type canvas_item;
