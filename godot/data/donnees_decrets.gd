@@ -18,17 +18,25 @@ const MECONTENTEMENT_D_UN_ECHEC: int = 5
 ## Aucun décret en cours.
 const AUCUN: String = ""
 
-## Les cinq caprices (15.2). Genres de condition :
-##   gain_de_batiments      : `cible` bâtiments de plus qu'au mois 1 (bâtiments en marche) ;
-##   pas_plus_de_batiments  : jamais plus de bâtiments qu'au mois 1 (`cible` = 0 posé de plus) ;
-##   batiments_presents     : au moins `cible` bâtiments en marche ;
-##   maisons_servies        : au moins `cible` % des habitations occupées servies par `services` services ou plus ;
-##   gain_d_ames            : au moins `cible` % d'âmes de plus qu'au mois 1.
+## Les trois humeurs du Roi (REGLES.md, 17.6, session J5) : la cible d'un décret monte avec les années.
+## Niveau 0 jusqu'à l'an 4, niveau 1 jusqu'à l'an 7, niveau 2 ensuite.
+const DERNIER_AN_DES_NIVEAUX: Array[int] = [4, 7]
+## « Grande ville » n'est tirée que jusqu'à cet an (la carte se remplit ensuite, 15.10).
+const DERNIER_AN_DE_GRANDE_VILLE: int = 6
+
+## Les cinq caprices (15.2, durcis en J5 : 17.6). Genres de condition :
+##   gain_de_batiments          : `cibles[niveau]` bâtiments de plus qu'au mois 1 (bâtiments en marche) ;
+##   pas_plus_de_batiments      : aucun des `batiments` posé de plus qu'au mois 1 ;
+##   batiments_par_habitations  : au moins un `batiment` en marche pour `habitations_par_batiment[niveau]` habitations
+##                                occupées (au moins `cible`) ;
+##   maisons_servies            : au moins `cibles[niveau]` % des habitations occupées servies par `services` services ;
+##   gain_d_ames                : au moins `cibles[niveau]` % d'âmes de plus qu'au mois 1.
+## `cible` : la valeur de départ de D3 (gardée pour mémoire et comme minimum).
 const CAPRICES: Array[String] = ["veillees", "silence", "gardiens", "ville_vivante", "grande_ville"]
 const DEFINITIONS: Dictionary = {
-	"veillees": {"nom": "Veillées", "genre": "gain_de_batiments", "batiment": "petitAutel", "cible": 2},
-	"silence": {"nom": "Silence", "genre": "pas_plus_de_batiments", "batiment": "bassin", "cible": 0},
-	"gardiens": {"nom": "Gardiens", "genre": "batiments_presents", "batiment": "vigiles", "cible": 3},
-	"ville_vivante": {"nom": "Ville vivante", "genre": "maisons_servies", "services": 2, "cible": 40},
-	"grande_ville": {"nom": "Grande ville", "genre": "gain_d_ames", "cible": 20},
+	"veillees": {"nom": "Veillées", "genre": "gain_de_batiments", "batiment": "petitAutel", "cible": 2, "cibles": [3, 5, 8]},
+	"silence": {"nom": "Silence", "genre": "pas_plus_de_batiments", "batiment": "bassin", "batiments": ["bassin", "puits", "fontaine"], "cible": 0},
+	"gardiens": {"nom": "Gardiens", "genre": "batiments_par_habitations", "batiment": "vigiles", "cible": 3, "habitations_par_batiment": [8, 7, 6]},
+	"ville_vivante": {"nom": "Ville vivante", "genre": "maisons_servies", "services": 2, "cible": 40, "cibles": [60, 75, 85]},
+	"grande_ville": {"nom": "Grande ville", "genre": "gain_d_ames", "cible": 20, "cibles": [60, 40, 40]},
 }

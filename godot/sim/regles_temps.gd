@@ -77,7 +77,8 @@ static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
 	var habitations_abandonnees := ReglesMecontentement.compter_la_famine(ville, famine)
 
 	var impot_refuse := ReglesMecontentement.refus_de_l_impot(ville)
-	var impots := 0 if impot_refuse else ReglesDepenses.impot_pour(habitants, ville.taux_d_impot)
+	# Cinquième étage du Colosse (17.4) : impôt un peu plus fort.
+	var impots := 0 if impot_refuse else floori(ReglesDepenses.impot_pour(habitants, ville.taux_d_impot) * ReglesColosse.facteur_de_l_impot(ville))
 
 	ville.tresor += impots
 
@@ -128,7 +129,8 @@ static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
 
 	ville.mois_de_dette = ville.mois_de_dette + 1 if ville.tresor < 0 else 0
 
-	# La partie est-elle gagnée ou perdue ? (REGLES.md, section 13)
+	# La partie est-elle finie ? Un palier atteint ? (REGLES.md, sections 13 et 17)
+	var palier_avant := ville.palier
 	ReglesScenario.verifier_la_fin(ville, date_du_mois)
 
 	return {
@@ -158,6 +160,8 @@ static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
 		"imprevus": imprevus,
 		"travail": travail,
 		"fin": ville.fin,
+		# Le palier atteint ce mois-ci (17.2) ; 0 si aucun.
+		"palier_atteint": ville.palier if ville.palier > palier_avant else 0,
 	}
 
 

@@ -53,7 +53,7 @@ static func protege_par_l_eau(ville: Ville, x: int, y: int) -> bool:
 
 ## La chance que ce bâtiment prenne feu ce mois-ci.
 static func chance_de_feu(ville: Ville, x: int, y: int) -> float:
-	return _chance_de_feu_selon(protege_par_l_eau(ville, x, y))
+	return _chance_de_feu_selon(protege_par_l_eau(ville, x, y)) * ReglesColosse.facteur_des_flammes(ville)
 
 
 static func _chance_de_feu_selon(protege: bool) -> float:
@@ -127,13 +127,15 @@ static func _allumer_de_nouveaux_feux(ville: Ville, hasard: Callable, nouveaux_f
 
 	# Les points d'eau de toute la ville, calculés une seule fois (un feu qui démarre n'y change rien).
 	var eau: PackedByteArray = ReglesRayons.couverture_de_la_ville(ville)["eau"]
+	# Socle du Colosse (17.4) : moins de flammes errantes.
+	var facteur_des_flammes := ReglesColosse.facteur_des_flammes(ville)
 
 	for index in ville.carte.cases.size():
 		var c := ville.carte.cases[index]
 		if not peut_bruler(c) or c.en_feu:
 			continue
 		var p := _position(ville, index)
-		if Hasard.arrive(hasard, _chance_de_feu_selon(eau[index] == 1 or pres_de_la_riviere(ville, p.x, p.y))):
+		if Hasard.arrive(hasard, _chance_de_feu_selon(eau[index] == 1 or pres_de_la_riviere(ville, p.x, p.y)) * facteur_des_flammes):
 			c.en_feu = true
 			nouveaux_feux.append(p)
 
@@ -161,6 +163,8 @@ static func production_de_la_ferme(ville: Ville, x: int, y: int) -> int:
 
 	var production := DonneesImprevus.PRODUCTION_DUNE_FERME_AU_BORD_DE_L_EAU if au_bord_de_l_eau(ville, x, y) \
 			else DonneesEconomie.PRODUCTION_DUNE_FERME
+	# Deuxième étage du Colosse (17.4) : quelques offrandes de plus par jardin.
+	production += ReglesColosse.offrandes_en_plus_par_jardin(ville)
 
 	if ville.mauvaise_recolte:
 		return floori(production / float(DonneesImprevus.DIVISEUR_DE_MAUVAISE_RECOLTE))

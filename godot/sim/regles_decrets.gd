@@ -24,6 +24,8 @@ static func est_le_mois_du_jugement(date: DateJeu) -> bool:
 static func annoncer(ville: Ville, hasard: Callable) -> String:
 	var possibles: Array[String] = []
 	for caprice in DonneesDecrets.CAPRICES:
+		if caprice == "grande_ville" and ville.date.an > DonneesDecrets.DERNIER_AN_DE_GRANDE_VILLE:
+			continue
 		if caprice != ville.dernier_decret:
 			possibles.append(caprice)
 	var rang := clampi(int(float(hasard.call()) * possibles.size()), 0, possibles.size() - 1)
@@ -34,11 +36,31 @@ static func annoncer(ville: Ville, hasard: Callable) -> String:
 
 
 static func photo_de_depart(ville: Ville) -> Dictionary:
-	return {
-		"petitAutel": nombre_de(ville, "petitAutel"),
-		"bassin": nombre_de(ville, "bassin"),
-		"ames": ReglesMaisons.population(ville),
-	}
+	var photo := {"ames": ReglesMaisons.population(ville)}
+	for batiment in BATIMENTS_PHOTOGRAPHIES:
+		photo[batiment] = nombre_de(ville, batiment)
+	return photo
+
+
+## Les bâtiments comptés au mois 1 (pour les conditions « de plus »).
+const BATIMENTS_PHOTOGRAPHIES: Array[String] = ["petitAutel", "bassin", "puits", "fontaine"]
+
+
+## L'humeur du Roi cette année (17.6) : 0, 1 ou 2.
+static func niveau_du_roi(an: int) -> int:
+	var niveau := 0
+	for dernier in DonneesDecrets.DERNIER_AN_DES_NIVEAUX:
+		if an > dernier:
+			niveau += 1
+	return niveau
+
+
+## La cible du décret cette année (ses `cibles` suivent l'humeur du Roi ; sinon `cible`).
+static func cible_de_l_annee(definition: Dictionary, an: int) -> int:
+	if definition.has("cibles"):
+		var cibles: Array = definition["cibles"]
+		return int(cibles[mini(niveau_du_roi(an), cibles.size() - 1)])
+	return int(definition["cible"])
 
 
 ## Combien de ce bâtiment existent (ceux à l'arrêt, faute de travailleurs, ne comptent pas : section 8).
@@ -76,14 +98,22 @@ static func progression(ville: Ville) -> Dictionary:
 	if ville.decret == DonneesDecrets.AUCUN:
 		return {}
 	var definition: Dictionary = DonneesDecrets.DEFINITIONS[ville.decret]
-	var cible: int = definition["cible"]
+	var cible := cible_de_l_annee(definition, ville.date.an)
 	match definition["genre"]:
 		"gain_de_batiments":
 			var gain := nombre_de(ville, definition["batiment"]) - int(ville.decret_depart.get(definition["batiment"], 0))
 			return {"valeur": maxi(0, gain), "cible": cible, "rempli": gain >= cible}
 		"pas_plus_de_batiments":
-			var en_plus := nombre_de(ville, definition["batiment"]) - int(ville.decret_depart.get(definition["batiment"], 0))
+			var en_plus := 0
+			for batiment: String in definition.get("batiments", [definition["batiment"]]):
+				en_plus += nombre_de(ville, batiment) - int(ville.decret_depart.get(batiment, 0))
 			return {"valeur": maxi(0, en_plus), "cible": cible, "rempli": en_plus <= cible}
+		"batiments_par_habitations":
+			var habitations := ReglesMecontentement.habitations_occupees(ville).size()
+			var par: Array = definition["habitations_par_batiment"]
+			var exige := maxi(int(definition["cible"]), ceili(habitations / float(par[mini(niveau_du_roi(ville.date.an), par.size() - 1)])))
+			var postes := nombre_de(ville, definition["batiment"])
+			return {"valeur": postes, "cible": exige, "rempli": postes >= exige}
 		"batiments_presents":
 			var present := nombre_de(ville, definition["batiment"])
 			return {"valeur": present, "cible": cible, "rempli": present >= cible}
@@ -99,8 +129,8 @@ static func progression(ville: Ville) -> Dictionary:
 
 
 ## La pénalité d'un décret raté : 10 % du trésor d'AVANT le prélèvement du sacrifice (15.3, 15.7).
-static func penalite_pour(tresor_avant_le_prelevement: int) -> int:
-	return int(float(maxi(tresor_avant_le_prelevement, 0)) * DonneesDecrets.PENALITE_PART_DU_TRESOR)
+static func penalite_pour(tresor_avant_le_prelevement: int, part: float = DonneesDecrets.PENALITE_PART_DU_TRESOR) -> int:
+	return int(float(maxi(tresor_avant_le_prelevement, 0)) * part)
 
 
 ## Juge le décret au mois 12 (à appeler APRÈS le prélèvement du sacrifice et de l'amende). Respecté : un sceau.
@@ -116,7 +146,7 @@ static func juger(ville: Ville, tresor_avant_le_prelevement: int) -> Dictionary:
 	if respecte:
 		ville.sceaux += 1
 	else:
-		penalite = mini(penalite_pour(tresor_avant_le_prelevement), maxi(ville.tresor, 0))
+		penalite = mini(penalite_pour(tresor_avant_le_prelevement, ReglesColosse.part_de_la_penalite(ville)), maxi(ville.tresor, 0))
 		ville.tresor -= penalite
 		ville.mecontentement = clampi(ville.mecontentement + DonneesDecrets.MECONTENTEMENT_D_UN_ECHEC,
 				DonneesEconomie.MECONTENTEMENT_MINIMUM, DonneesEconomie.MECONTENTEMENT_MAXIMUM)

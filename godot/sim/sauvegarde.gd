@@ -98,6 +98,9 @@ static func vers_dictionnaire(ville: Ville) -> Dictionary:
 		"decret_depart": ville.decret_depart,
 		"dernier_decret": ville.dernier_decret,
 		"sceaux": ville.sceaux,
+		# Le Colosse et le palier (section 17), facultatifs à la lecture.
+		"etages_du_colosse": ville.etages_du_colosse,
+		"palier": ville.palier,
 	}
 
 
@@ -128,9 +131,12 @@ static func depuis_dictionnaire(donnees: Dictionary) -> Ville:
 	var depart: Variant = donnees.get("decret_depart", {})
 	ville.decret_depart = {}
 	if depart is Dictionary and not (depart as Dictionary).is_empty():
-		for cle in ["petitAutel", "bassin", "ames"]:
-			ville.decret_depart[cle] = int((depart as Dictionary).get(cle, 0))
+		for cle in ReglesDecrets.BATIMENTS_PHOTOGRAPHIES + ["ames"]:
+			if (depart as Dictionary).has(cle):
+				ville.decret_depart[cle] = int((depart as Dictionary)[cle])
 	ville.sceaux = maxi(0, int(donnees.get("sceaux", 0)))
+	ville.etages_du_colosse = clampi(int(donnees.get("etages_du_colosse", 0)), 0, ReglesColosse.nombre_d_etages())
+	ville.palier = clampi(int(donnees.get("palier", 0)), 0, DonneesScenario.PALIERS_D_AMES.size())
 	ville.mecontentement = int(donnees["mecontentement"])
 	ville.mois_de_famine = int(donnees["mois_de_famine"])
 	ville.mois_de_dette = int(donnees["mois_de_dette"])

@@ -10,6 +10,8 @@ extends Panel
 signal fermeture_demandee
 ## Le joueur clique sur sa déclaration d'âmes : il veut passer à la suivante.
 signal declaration_suivante_demandee
+## Le joueur veut bâtir l'étage suivant du Colosse (REGLES.md, 17.3).
+signal etage_du_colosse_demande
 
 ## 102 points : 12 % de la largeur de l'écran (plafond de DESIGN_REFONTE.md §6).
 const LARGEUR: float = 102.0
@@ -83,7 +85,35 @@ func mettre_a_jour(d: Dictionary) -> void:
 		_boite.add_child(marge)
 		# La jauge de l'objectif se remplit en turquoise, pas en couleur de danger.
 		barre.couleur = Affichage.HUD_ACTIF
-		_note("jusqu'à l'an %d" % d["an_limite"])
+		var suivant := String(d.get("palier_suivant_nom", ""))
+		_note(("vers : %s" % suivant) if suivant != "" else String(d.get("palier_nom", "")))
+		_note("fin : an %d" % d["an_limite"])
+	if d.has("score"):
+		_ligne("Score %d" % d["score"], Affichage.ETAT_BON)
+
+	# Le décret du Roi de l'année (section 15) : nom, condition, avancée, mois du jugement.
+	var decret: Dictionary = d.get("decret", {})
+	if not decret.is_empty():
+		_ligne("Décret : %s" % decret["nom"], Affichage.ETAT_BON if decret["rempli"] else Affichage.ETAT_ATTENTION)
+		_note(String(decret["condition"]))
+		_note("%s · jugé au mois %d" % ["tenu" if decret["rempli"] else "%d / %d" % [decret["valeur"], decret["cible"]], decret["mois"]])
+
+	# Le Colosse (17.3) : étages bâtis, et le bouton quand un sceau attend son étage.
+	if d.has("colosse_etages"):
+		_ligne("Colosse %d/%d" % [d["colosse_etages"], d["colosse_total"]], Affichage.ETAT_BON)
+		if d.get("colosse_en_attente", false):
+			var bouton_etage := Bouton.new("Bâtir : %d" % d["colosse_cout"], func() -> void: etage_du_colosse_demande.emit()).serre()
+			bouton_etage.name = "EtageDuColosse"
+			bouton_etage.disabled = not d.get("colosse_possible", false)
+			bouton_etage.add_theme_font_size_override("font_size", Affichage.TEXTE_HUD_MIN)
+			bouton_etage.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - 12.0, 13.0)
+			bouton_etage.tooltip_text = "%s du Colosse, %d oboles. Bonus : %s." % [d["colosse_nom"], d["colosse_cout"], d["colosse_bonus"]]
+			var marge_de_l_etage := MarginContainer.new()
+			marge_de_l_etage.add_theme_constant_override("margin_left", 10)
+			marge_de_l_etage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			marge_de_l_etage.add_child(bouton_etage)
+			_boite.add_child(marge_de_l_etage)
+			_note("bonus : %s" % d["colosse_bonus"])
 
 	var mois: int = d["sacrifice_mois"]
 	_ligne("Sacrifice", Affichage.ETAT_ATTENTION if mois <= 2 else Affichage.ETAT_BON)

@@ -242,6 +242,24 @@ static func messages_du_mois(rapport: Dictionary, ville: Ville) -> Array[Diction
 	if rapport["famine"]:
 		var abandons: int = rapport["habitations_abandonnees"]
 		liste.append({"texte": "Disette d'offrandes (%d mois)%s." % [ville.mois_de_famine, " : %s" % accorde(abandons, "habitation abandonnée", "habitations abandonnées") if abandons > 0 else ""], "gravite": GRAVITE_DANGER})
+	# Les décrets du Roi (section 15), les paliers (17.2).
+	var jugement: Dictionary = rapport.get("decret", {})
+	if not jugement.is_empty():
+		var nom_du_decret: String = DonneesDecrets.DEFINITIONS[jugement["decret"]]["nom"]
+		if jugement["respecte"]:
+			var en_attente := ReglesColosse.a_un_sceau_en_attente(ville)
+			liste.append({"texte": "Décret « %s » tenu : le Roi appose un sceau.%s" % [nom_du_decret,
+					" Vous pouvez bâtir un étage du Colosse (panneau des objectifs)." if en_attente else ""], "gravite": GRAVITE_BON})
+		else:
+			liste.append({"texte": "Décret « %s » raté : le Roi prend %d oboles, la ville grogne." % [nom_du_decret, jugement["penalite"]], "gravite": GRAVITE_DANGER})
+	var annonce: String = rapport.get("decret_annonce", DonneesDecrets.AUCUN)
+	if annonce != DonneesDecrets.AUCUN:
+		var carte := TableauDeBord.decret_affiche(ville)
+		liste.append({"texte": "Décret du Roi pour l'année : « %s ». %s avant le mois %d." % [DonneesDecrets.DEFINITIONS[annonce]["nom"],
+				carte.get("condition", ""), DonneesDecrets.MOIS_DU_JUGEMENT], "gravite": GRAVITE_ATTENTION})
+	var palier: int = rapport.get("palier_atteint", 0)
+	if palier > 0:
+		liste.append({"texte": "Palier atteint : votre ville devient « %s » (+%d au score)." % [ReglesScenario.nom_du_palier(palier), DonneesScenario.POINTS_PAR_PALIER], "gravite": GRAVITE_BON})
 	if rapport.get("controle", false):
 		liste.append({"texte": "Contrôle du Roi Sans-Tête : déclaration fausse, amende de %d oboles." % rapport["amende"], "gravite": GRAVITE_DANGER})
 	elif rapport["tribut"] > 0 and rapport.get("declaration", DonneesEconomie.DECLARATION_DE_DEPART) != DonneesEconomie.DECLARATION_DE_DEPART:

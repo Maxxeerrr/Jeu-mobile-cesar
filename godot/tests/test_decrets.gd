@@ -103,9 +103,11 @@ func test_veillees_deux_autels_de_plus_qu_au_mois_1() -> void:
 	assert_eq(ReglesDecrets.progression(ville)["valeur"], 1)
 	assert_false(ReglesDecrets.progression(ville)["rempli"])
 	_poser("petitAutel", 6, 2)
+	assert_false(ReglesDecrets.progression(ville)["rempli"], "le Roi en demande 3 les premières années (J5)")
+	_poser("petitAutel", 8, 2)
 	var progression := ReglesDecrets.progression(ville)
-	assert_eq(progression["valeur"], 2)
-	assert_eq(progression["cible"], 2)
+	assert_eq(progression["valeur"], 3)
+	assert_eq(progression["cible"], 3)
 	assert_true(progression["rempli"])
 
 
@@ -153,7 +155,7 @@ func test_ville_vivante_se_mesure_sur_toutes_les_maisons_occupees() -> void:
 	assert_eq(m.y, 11, "onze habitations occupées")
 	assert_gt(m.x, 0)
 	assert_lt(m.x, 11, "la maison isolée n'est pas servie")
-	assert_eq(ReglesDecrets.progression(ville)["rempli"], m.x * 100 >= 40 * m.y)
+	assert_eq(ReglesDecrets.progression(ville)["rempli"], m.x * 100 >= 60 * m.y, "60 % les premières années (J5)")
 
 
 func test_grande_ville_vingt_pour_cent_d_ames_de_plus() -> void:
@@ -164,10 +166,10 @@ func test_grande_ville_vingt_pour_cent_d_ames_de_plus() -> void:
 	assert_true(ReglesDecrets.progression(ville)["rempli"], "250 contre 100 au mois 1")
 	ville.decret_depart = {"ames": 250}
 	assert_false(ReglesDecrets.progression(ville)["rempli"], "aucun gain")
-	ville.decret_depart = {"ames": 208}
-	assert_true(ReglesDecrets.progression(ville)["rempli"], "250 contre 208 : plus de 20 %")
-	ville.decret_depart = {"ames": 209}
-	assert_false(ReglesDecrets.progression(ville)["rempli"], "250 contre 209 : moins de 20 %")
+	ville.decret_depart = {"ames": 156}
+	assert_true(ReglesDecrets.progression(ville)["rempli"], "250 contre 156 : plus de 60 % (J5)")
+	ville.decret_depart = {"ames": 157}
+	assert_false(ReglesDecrets.progression(ville)["rempli"], "250 contre 157 : moins de 60 %")
 
 
 func test_sans_decret_pas_de_progression() -> void:
@@ -300,3 +302,43 @@ func test_un_decret_inconnu_dans_une_sauvegarde_est_ignore() -> void:
 	var relue := Sauvegarde.depuis_dictionnaire(donnees)
 	assert_eq(relue.decret, DonneesDecrets.AUCUN)
 	assert_eq(relue.sceaux, 0)
+
+
+# ─── des décrets plus durs (REGLES.md, 17.6, session J5) ───
+
+func test_l_humeur_du_roi_monte_avec_les_annees() -> void:
+	assert_eq([ReglesDecrets.niveau_du_roi(2), ReglesDecrets.niveau_du_roi(4), ReglesDecrets.niveau_du_roi(5),
+			ReglesDecrets.niveau_du_roi(7), ReglesDecrets.niveau_du_roi(8), ReglesDecrets.niveau_du_roi(10)], [0, 0, 1, 1, 2, 2])
+	var veillees: Dictionary = DonneesDecrets.DEFINITIONS["veillees"]
+	assert_eq([ReglesDecrets.cible_de_l_annee(veillees, 3), ReglesDecrets.cible_de_l_annee(veillees, 6),
+			ReglesDecrets.cible_de_l_annee(veillees, 9)], [3, 5, 8])
+
+
+func test_grande_ville_n_est_plus_tiree_apres_l_an_6() -> void:
+	for an in range(7, 11):
+		for tirage in [0.0, 0.3, 0.6, 0.99]:
+			ville.date = DateJeu.new(an, 1)
+			ville.dernier_decret = DonneesDecrets.AUCUN
+			assert_ne(ReglesDecrets.annoncer(ville, func() -> float: return tirage), "grande_ville")
+
+
+func test_silence_interdit_aussi_puits_et_fontaines() -> void:
+	ville.decret = "silence"
+	ville.decret_depart = ReglesDecrets.photo_de_depart(ville)
+	_poser("puits", 3, 3)
+	assert_false(ReglesDecrets.progression(ville)["rempli"], "un puits posé : raté")
+
+
+func test_gardiens_un_poste_pour_quelques_habitations() -> void:
+	_decret("gardiens")
+	for x in range(1, 21):
+		_maison(x, 2)
+	_poser("vigiles", 4, 5, 3)
+	var progression := ReglesDecrets.progression(ville)
+	assert_eq(progression["cible"], 3, "20 habitations / 8 = 3 postes")
+	assert_true(progression["rempli"])
+	for x in range(1, 21):
+		_maison(x, 8)
+	progression = ReglesDecrets.progression(ville)
+	assert_eq(progression["cible"], 5, "40 habitations / 8 = 5 postes")
+	assert_false(progression["rempli"])

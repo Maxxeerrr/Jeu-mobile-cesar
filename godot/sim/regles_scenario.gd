@@ -7,16 +7,16 @@ extends RefCounted
 ## Appelé à la fin de chaque mois, une fois la ville mise à jour.
 ## `date_du_mois` : le mois qui vient de se terminer (avant le changement de date).
 ##
-## Ordre (la victoire passe en premier en cas d'égalité) :
-## 1. victoire : l'objectif de population est atteint ;
-## 2. défaite par la dette ;
-## 3. défaite « ville vidée » ;
-## 4. défaite par le temps : l'an limite est terminé.
-## Une fois la partie terminée, la première fin est gardée.
+## Ordre (REGLES.md, 17.1) :
+## 1. défaite par la dette ;
+## 2. défaite « ville vidée » ;
+## 3. fin du règne : le mois 12 de l'an limite est terminé (fin normale, sur le score).
+## Une fois la partie terminée, la première fin est gardée. Le palier atteint (17.2) est mis à jour à chaque mois.
 static func verifier_la_fin(ville: Ville, date_du_mois: DateJeu) -> void:
 	var habitants := ReglesMaisons.population(ville)
 
 	ville.population_max = maxi(ville.population_max, habitants)
+	ville.palier = maxi(ville.palier, palier_pour(habitants))
 
 	# Le compteur de ville vidée avance même en partie libre.
 	if ville.population_max > DonneesScenario.SEUIL_DE_VILLE_PEUPLEE and habitants < DonneesScenario.SEUIL_DE_VILLE_VIDE:
@@ -27,15 +27,38 @@ static func verifier_la_fin(ville: Ville, date_du_mois: DateJeu) -> void:
 	if ville.fin != DonneesScenario.FIN_AUCUNE:
 		return
 
-	if not ville.partie_libre and habitants >= DonneesScenario.OBJECTIF_DE_POPULATION:
-		_terminer(ville, DonneesScenario.FIN_VICTOIRE, "", date_du_mois)
-	elif ReglesTemps.est_vaincue_par_la_dette(ville):
+	if ReglesTemps.est_vaincue_par_la_dette(ville):
 		_terminer(ville, DonneesScenario.FIN_DEFAITE, DonneesScenario.RAISON_DETTE, date_du_mois)
 	elif ville.mois_de_ville_videe >= DonneesScenario.MOIS_DE_VILLE_VIDE_AVANT_DEFAITE:
 		_terminer(ville, DonneesScenario.FIN_DEFAITE, DonneesScenario.RAISON_VILLE_VIDEE, date_du_mois)
-	elif not ville.partie_libre and date_du_mois.an >= DonneesScenario.AN_LIMITE \
-			and date_du_mois.mois >= DonneesTemps.MOIS_PAR_AN:
-		_terminer(ville, DonneesScenario.FIN_DEFAITE, DonneesScenario.RAISON_TEMPS, date_du_mois)
+	elif not ville.partie_libre and date_du_mois.an >= DonneesScenario.AN_LIMITE 			and date_du_mois.mois >= DonneesTemps.MOIS_PAR_AN:
+		_terminer(ville, DonneesScenario.FIN_VICTOIRE, DonneesScenario.RAISON_FIN_DU_REGNE, date_du_mois)
+
+
+## Le palier (1 à 5) que vaut ce nombre d'âmes ; 0 sous le premier.
+static func palier_pour(habitants: int) -> int:
+	var palier := 0
+	for seuil in DonneesScenario.PALIERS_D_AMES:
+		if habitants >= seuil:
+			palier += 1
+	return palier
+
+
+## Le nom d'un palier (1 à 5) ; "" pour 0.
+static func nom_du_palier(palier: int) -> String:
+	return "" if palier <= 0 else DonneesScenario.NOMS_DES_PALIERS[mini(palier, DonneesScenario.NOMS_DES_PALIERS.size()) - 1]
+
+
+## Les âmes qu'il faut pour le palier suivant ; -1 si le dernier est atteint.
+static func ames_du_palier_suivant(ville: Ville) -> int:
+	if ville.palier >= DonneesScenario.PALIERS_D_AMES.size():
+		return -1
+	return DonneesScenario.PALIERS_D_AMES[ville.palier]
+
+
+## Le score (17.5) : âmes actuelles + points par palier atteint + points par étage du Colosse bâti.
+static func score(ville: Ville) -> int:
+	return ReglesMaisons.population(ville) + ville.palier * DonneesScenario.POINTS_PAR_PALIER 			+ ville.etages_du_colosse * DonneesScenario.POINTS_PAR_ETAGE_DU_COLOSSE
 
 
 static func _terminer(ville: Ville, fin: String, raison: String, date_du_mois: DateJeu) -> void:
@@ -45,7 +68,7 @@ static func _terminer(ville: Ville, fin: String, raison: String, date_du_mois: D
 	ville.fin_mois = date_du_mois.mois
 
 
-## Après la victoire : « Continuer à jouer ». Plus d'objectif ni de date limite ;
+## Après la fin du règne : « Continuer à jouer ». Plus de date limite (le score est figé) ;
 ## seules la dette et la ville vidée peuvent encore mettre fin à la partie.
 ## Renvoie false si la partie n'était pas gagnée.
 static func continuer_en_partie_libre(ville: Ville) -> bool:

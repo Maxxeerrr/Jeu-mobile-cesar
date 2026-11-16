@@ -145,6 +145,7 @@ func _ready() -> void:
 	objectifs = PanneauObjectifs.new()
 	objectifs.fermeture_demandee.connect(basculer_les_objectifs)
 	objectifs.declaration_suivante_demandee.connect(passer_a_la_declaration_suivante)
+	objectifs.etage_du_colosse_demande.connect(batir_l_etage_du_colosse)
 	interface.add_child(objectifs)
 	journal = Journal.new()
 	journal.fermeture_demandee.connect(basculer_le_journal)
@@ -1179,6 +1180,16 @@ func passer_a_la_declaration_suivante() -> void:
 	var toutes := DonneesEconomie.DECLARATIONS
 	var suivante: String = toutes[(toutes.find(ville.declaration) + 1) % toutes.size()]
 	if ReglesDepenses.changer_la_declaration(ville, suivante):
+		sauvegarder()
+		_ecrire_les_finances()
+
+
+## Le joueur bâtit l'étage suivant du Colosse (REGLES.md, 17.3) ; le journal le note.
+func batir_l_etage_du_colosse() -> void:
+	var etage := ville.etages_du_colosse
+	if ReglesColosse.batir_l_etage(ville):
+		journal.ajouter("%s du Colosse bâti. Bonus : %s." % [DonneesColosse.NOMS_DES_ETAGES[etage], DonneesColosse.BONUS_EXPLIQUES[etage]],
+				Journal.GRAVITE_BON, "An %d, mois %d" % [ville.date.an, ville.date.mois])
 		sauvegarder()
 		_ecrire_les_finances()
 

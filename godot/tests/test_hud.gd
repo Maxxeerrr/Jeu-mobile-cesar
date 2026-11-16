@@ -620,13 +620,15 @@ func test_une_defaite_donne_un_conseil_pas_une_victoire() -> void:
 	ville.fin = DonneesScenario.FIN_VICTOIRE
 	assert_eq(FinDePartie.texte_du_conseil(ville), "")
 	ville.fin = DonneesScenario.FIN_DEFAITE
-	for raison: String in [DonneesScenario.RAISON_DETTE, DonneesScenario.RAISON_TEMPS, DonneesScenario.RAISON_VILLE_VIDEE]:
+	for raison: String in [DonneesScenario.RAISON_DETTE, DonneesScenario.RAISON_VILLE_VIDEE]:
 		ville.raison_de_la_fin = raison
 		var conseil := FinDePartie.texte_du_conseil(ville)
 		assert_true(conseil.begins_with("Conseil :"), raison)
 		assert_false(conseil.contains("%"), "un « %% » est resté dans : " + conseil)
-	ville.raison_de_la_fin = DonneesScenario.RAISON_TEMPS
-	assert_true(FinDePartie.texte_du_conseil(ville).contains("palais d'ossements loge 60 âmes"))
+	# Fin du règne (17.1) : l'écran donne le score.
+	ville.fin = DonneesScenario.FIN_VICTOIRE
+	assert_true(FinDePartie.texte_de_la_raison(ville).contains("score"))
+	assert_true(FinDePartie.texte_des_chiffres(ville).begins_with("Score : "))
 
 
 func test_le_journal_rappelle_la_declaration_au_premier_mois_d_avertissement() -> void:
@@ -651,3 +653,39 @@ func test_la_fiche_nomme_ce_qui_manque_a_une_habitation_qui_va_redescendre() -> 
 	ReglesVille.construire(ville, "route", c + 1, c)
 	ReglesVille.construire(ville, "puits", c, c + 1)
 	assert_eq(FicheDInformation.ce_qui_manque_au_niveau_actuel(ville, c, c, "maison"), ["offrandes"])
+
+
+# ─── le but du jeu, le décret et le Colosse à l'écran (REGLES.md, 15 et 17) ───
+
+func test_l_aide_explique_le_but_du_jeu() -> void:
+	var texte := Aide.texte_du_but_du_jeu()
+	assert_true(texte.contains("10 ANS"))
+	assert_true(texte.contains("Capitale des morts (20 000 âmes)"))
+	assert_true(texte.contains("6. Couronne, 50 000 oboles"))
+	assert_true(Aide.texte_de_l_aide().begins_with("LE BUT DU JEU"))
+
+
+func test_la_carte_du_decret_dit_la_condition_et_l_avancee() -> void:
+	var ville := AidesDeTest.ville_d_essai()
+	assert_eq(TableauDeBord.decret_affiche(ville), {}, "pas de décret l'an 1")
+	ville.decret = "gardiens"
+	var carte := TableauDeBord.decret_affiche(ville)
+	assert_eq(carte["nom"], "Gardiens")
+	assert_true(String(carte["condition"]).begins_with("Avoir 3 "))
+	assert_eq([carte["valeur"], carte["cible"], carte["rempli"]], [0, 3, false])
+
+
+func test_le_panneau_propose_l_etage_du_colosse_quand_un_sceau_attend() -> void:
+	var ville := AidesDeTest.ville_d_essai()
+	ville.sceaux = 1
+	ville.tresor = 400
+	var d := TableauDeBord.objectifs(ville)
+	assert_true(d["colosse_en_attente"])
+	assert_false(d["colosse_possible"], "pas assez d'oboles")
+	assert_eq(d["colosse_cout"], 500)
+	var panneau := PanneauObjectifs.new()
+	add_child_autofree(panneau)
+	panneau.mettre_a_jour(d)
+	var bouton := panneau.find_child("EtageDuColosse", true, false) as Button
+	assert_not_null(bouton)
+	assert_true(bouton.disabled)

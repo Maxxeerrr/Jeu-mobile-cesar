@@ -52,6 +52,11 @@ var _joue_les_decrets: bool = true
 var _bilan_des_decrets: Dictionary = {}
 var _penalites_par_partie: Array[int] = []
 var _sceaux_par_partie: Array[int] = []
+## Le Colosse et le score (section 17) : par partie, les étages bâtis, le score, et l'an de chaque étage.
+var _etages_par_partie: Array[int] = []
+var _scores_par_partie: Array[int] = []
+var _etages_bates_le_mois: Dictionary = {}
+var _ans_des_etages: Dictionary = {}
 
 const Mesures := preload("res://outils/mesures_des_decrets.gd")
 const MesuresFines := preload("res://outils/mesures_fines_des_decrets.gd")
@@ -154,6 +159,7 @@ func _initialize() -> void:
 		print("Audit : %d contrôles sur %d sacrifices ; gain net par partie (somme cachée moins amendes) : de %d à %d oboles (médiane %d)" % [
 			controles, sacrifices, gains_de_l_audit[0], gains_de_l_audit[-1], gains_de_l_audit[gains_de_l_audit.size() / 2]])
 	_afficher_le_bilan_des_decrets(parties)
+	_afficher_le_colosse_et_le_score(parties)
 	print("")
 	print("palier d'âmes | parties qui l'atteignent | la plus rapide | médiane | la plus lente")
 	for palier in PALIERS:
@@ -295,7 +301,7 @@ func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 				paliers[palier] = mois
 		if mois % 12 == 0:
 			tresors[mois / 12] = ville.tresor
-		if mois_de_victoire == 0 and population >= DonneesScenario.OBJECTIF_DE_POPULATION:
+		if mois_de_victoire == 0 and population >= DonneesScenario.PALIERS_D_AMES[1]:
 			mois_de_victoire = mois
 		if detail and (mois % 12 == 0 or (mois_en_detail and mois > 60 and mois <= 84)):
 			print("    an %2d m%2d : %5d âmes, trésor %6d, mécont. %3d, arrêt %2d, offrandes %4d, sans oubli %3d, disette %d, impôt %s%s, sacrifice %d" % [
@@ -317,6 +323,13 @@ func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 		ReglesVille.compter_batiments(ville, VIGILES), fin])
 	_penalites_par_partie.append(penalites)
 	_sceaux_par_partie.append(ville.sceaux)
+	_etages_par_partie.append(ville.etages_du_colosse)
+	_scores_par_partie.append(ReglesScenario.score(ville))
+	for etage: int in _etages_bates_le_mois:
+		if not _ans_des_etages.has(etage):
+			_ans_des_etages[etage] = []
+		_ans_des_etages[etage].append(_etages_bates_le_mois[etage])
+	_etages_bates_le_mois = {}
 	return {"mois_de_victoire": mois_de_victoire, "pic": pic, "paliers": paliers, "tresors": tresors,
 			"gain_de_l_audit": gain_de_l_audit, "controles": controles, "sacrifices": sacrifices, "mesures": mesures}
 
@@ -521,6 +534,10 @@ func _jouer_le_tour(ville: Ville, plan: Array, construit: Array[bool], prochaine
 	var reserve := _reserve(ville)
 	if _joue_les_decrets:
 		_jouer_le_decret(ville, reserve)
+	# Le Colosse (REGLES.md, 17.3) : il bâtit l'étage dès qu'un sceau attend et que l'argent dépasse sa réserve.
+	while ReglesColosse.a_un_sceau_en_attente(ville) and ville.tresor - ReglesColosse.cout_du_prochain_etage(ville) >= reserve:
+		ReglesColosse.batir_l_etage(ville)
+		_etages_bates_le_mois[ville.etages_du_colosse] = ville.date.an
 
 	# 1. L'urgence : un feu sans gardiens à portée (on a un mois pour réagir).
 	_proteger(ville, reserve, true)
@@ -563,7 +580,7 @@ func _travailleurs_libres(ville: Ville) -> int:
 ## Construit si la case est libre, si l'argent reste au-dessus de la réserve et
 ## s'il y a assez de travailleurs pour faire tourner le bâtiment.
 func _construire_si_possible(ville: Ville, batiment: String, x: int, y: int, reserve: int) -> bool:
-	if _joue_les_decrets and ville.decret == "silence" and batiment == "bassin":
+	if _joue_les_decrets and ville.decret == "silence" and batiment in DonneesDecrets.DEFINITIONS["silence"]["batiments"]:
 		return false
 	if ville.tresor - ReglesVille.cout_de(batiment) < reserve:
 		return false
@@ -783,7 +800,7 @@ func _jouer_le_decret(ville: Ville, reserve: int) -> void:
 	if progression["rempli"]:
 		return
 	var definition: Dictionary = DonneesDecrets.DEFINITIONS[ville.decret]
-	if definition["genre"] in ["gain_de_batiments", "batiments_presents"]:
+	if definition["genre"] in ["gain_de_batiments", "batiments_presents", "batiments_par_habitations"]:
 		var manque: int = int(progression["cible"]) - int(progression["valeur"])
 		for i in manque:
 			if not _poser_pres_des_habitations(ville, definition["batiment"], reserve):
@@ -821,3 +838,18 @@ func _afficher_le_bilan_des_decrets(parties: int) -> void:
 	print("Pénalités payées par partie : de %d à %d oboles (médiane %d) ; sceaux par partie : de %d à %d (médiane %d), sur %d parties" % [
 		_penalites_par_partie[0], _penalites_par_partie[-1], _penalites_par_partie[_penalites_par_partie.size() / 2],
 		_sceaux_par_partie[0], _sceaux_par_partie[-1], _sceaux_par_partie[_sceaux_par_partie.size() / 2], parties])
+
+
+func _afficher_le_colosse_et_le_score(parties: int) -> void:
+	if _scores_par_partie.is_empty():
+		return
+	_etages_par_partie.sort()
+	_scores_par_partie.sort()
+	print("Colosse : étages bâtis par partie de %d à %d (médiane %d) ; score de %d à %d (médiane %d), sur %d parties" % [
+		_etages_par_partie[0], _etages_par_partie[-1], _etages_par_partie[_etages_par_partie.size() / 2],
+		_scores_par_partie[0], _scores_par_partie[-1], _scores_par_partie[_scores_par_partie.size() / 2], parties])
+	for etage in range(1, ReglesColosse.nombre_d_etages() + 1):
+		var ans: Array = _ans_des_etages.get(etage, [])
+		ans.sort()
+		if not ans.is_empty():
+			print("  étage %d : bâti dans %d parties, an médian %d" % [etage, ans.size(), ans[ans.size() / 2]])

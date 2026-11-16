@@ -31,7 +31,8 @@ static func est_le_mois_du_tribut(date: DateJeu) -> bool:
 
 ## Le tribut que Rome prendrait si l'échéance tombait maintenant.
 static func tribut_prevu(ville: Ville) -> int:
-	return ReglesMaisons.population(ville) * DonneesEconomie.TRIBUT_PAR_HABITANT
+	# Troisième étage du Colosse (17.4) : sacrifice moins cher.
+	return floori(ReglesMaisons.population(ville) * DonneesEconomie.TRIBUT_PAR_HABITANT * ReglesColosse.facteur_du_sacrifice(ville))
 
 
 ## Le joueur peut-il choisir sa déclaration maintenant ? Seulement pendant les

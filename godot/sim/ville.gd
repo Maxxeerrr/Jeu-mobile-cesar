@@ -47,6 +47,9 @@ var decret: String = DonneesDecrets.AUCUN
 var decret_depart: Dictionary = {}
 var dernier_decret: String = DonneesDecrets.AUCUN
 var sceaux: int = 0
+## Le Colosse (section 17.3) : étages bâtis (0 à 6). Le plus haut palier d'âmes jamais atteint (17.2, 0 = aucun).
+var etages_du_colosse: int = 0
+var palier: int = 0
 ## Réservé aux tests de parité avec la V1 (jamais utilisé par le jeu) : ni annonce ni jugement de décret, pour que
 ## ces tests continuent de vérifier les règles d'avant la section 15, sans le tirage de hasard qu'elle ajoute.
 var decrets_ignores: bool = false

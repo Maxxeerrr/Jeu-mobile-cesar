@@ -38,101 +38,80 @@ func _verifier(an: int = 1, mois: int = 1) -> void:
 
 
 func test_les_valeurs_sont_celles_de_regles() -> void:
-	assert_eq(DonneesScenario.OBJECTIF_DE_POPULATION, 5000)
 	assert_eq(DonneesScenario.AN_LIMITE, 10)
+	assert_eq(DonneesScenario.PALIERS_D_AMES, [1500, 5000, 10000, 15000, 20000] as Array[int])
+	assert_eq(DonneesScenario.NOMS_DES_PALIERS.size(), 5)
+	assert_eq(DonneesScenario.POINTS_PAR_PALIER, 1000)
+	assert_eq(DonneesScenario.POINTS_PAR_ETAGE_DU_COLOSSE, 2000)
 	assert_eq(DonneesScenario.SEUIL_DE_VILLE_PEUPLEE, 100)
 	assert_eq(DonneesScenario.SEUIL_DE_VILLE_VIDE, 10)
 	assert_eq(DonneesScenario.MOIS_DE_VILLE_VIDE_AVANT_DEFAITE, 6)
 
 
-# ─── victoire ───
+# ─── plus de victoire à un nombre d'âmes : paliers et score (REGLES.md, 17) ───
 
-func test_une_ville_neuve_n_est_ni_gagnee_ni_perdue() -> void:
+func test_une_ville_neuve_n_est_ni_finie_ni_perdue() -> void:
 	_verifier()
 
 	assert_eq(ville.fin, DonneesScenario.FIN_AUCUNE)
+	assert_eq(ville.palier, 0)
 
 
-func test_victoire_pile_a_l_objectif() -> void:
+func test_5000_ames_ne_terminent_plus_la_partie() -> void:
 	_poser_des_habitants(5000)
-	assert_eq(ReglesMaisons.population(ville), 5000)
 
 	_verifier(3, 7)
 
-	assert_eq(ville.fin, DonneesScenario.FIN_VICTOIRE)
-	assert_eq(ville.raison_de_la_fin, "")
-	assert_eq([ville.fin_an, ville.fin_mois], [3, 7], "le mois de la victoire")
+	assert_eq(ville.fin, DonneesScenario.FIN_AUCUNE)
+	assert_eq(ville.palier, 2, "Bourg des âmes")
 
 
-func test_pas_de_victoire_un_habitant_en_dessous() -> void:
-	_poser_des_habitants(4995)
-	assert_eq(ReglesMaisons.population(ville), 4995)
+func test_les_paliers_suivent_les_ames() -> void:
+	assert_eq(ReglesScenario.palier_pour(1499), 0)
+	assert_eq(ReglesScenario.palier_pour(1500), 1)
+	assert_eq(ReglesScenario.palier_pour(9999), 2)
+	assert_eq(ReglesScenario.palier_pour(20000), 5)
+	assert_eq(ReglesScenario.palier_pour(99999), 5)
+	assert_eq(ReglesScenario.nom_du_palier(0), "")
+	assert_eq(ReglesScenario.nom_du_palier(1), "Hameau des ombres")
+	assert_eq(ReglesScenario.nom_du_palier(5), "Capitale des morts")
+
+
+func test_un_palier_reste_acquis_quand_la_ville_perd_des_ames() -> void:
+	_poser_des_habitants(1560)
+	_verifier()
+	for c in ville.carte.cases:
+		c.maison = null
+		c.batiment = Case.AUCUN_BATIMENT
 
 	_verifier()
 
-	assert_eq(ville.fin, DonneesScenario.FIN_AUCUNE)
+	assert_eq(ville.palier, 1)
 
 
-func test_la_victoire_retient_le_plus_gros_nombre_d_habitants() -> void:
+func test_le_score_additionne_ames_paliers_et_etages() -> void:
+	_poser_des_habitants(5060)
+	_verifier()
+	ville.etages_du_colosse = 3
+
+	assert_eq(ReglesScenario.score(ville), 5060 + 2 * 1000 + 3 * 2000)
+
+
+func test_le_rapport_du_mois_annonce_le_palier_atteint() -> void:
+	_poser_des_habitants(1500)
+	var rapport := ReglesTemps.passer_un_mois(ville, Hasard.jamais())
+	# Le mois a pu faire bouger les âmes : on compare au palier calculé par la règle.
+	assert_eq(rapport["palier_atteint"], ville.palier if ville.palier > 0 else 0)
+	var second := ReglesTemps.passer_un_mois(ville, Hasard.jamais())
+	assert_eq(second["palier_atteint"], 0, "un palier n'est annoncé qu'une fois")
+
+
+func test_la_ville_retient_le_plus_gros_nombre_d_habitants() -> void:
 	_poser_des_habitants(5060)
 
 	_verifier()
 
 	assert_eq(ville.population_max, 5060)
-
-
-func test_la_fin_est_gardee_une_fois_atteinte() -> void:
-	_poser_des_habitants(5000)
-	_verifier(2, 4)
-	# La ville se vide ensuite, mais la victoire reste.
-	for c in ville.carte.cases:
-		c.maison = null
-		c.batiment = Case.AUCUN_BATIMENT
-
-	_verifier(2, 5)
-
-	assert_eq(ville.fin, DonneesScenario.FIN_VICTOIRE)
-	assert_eq([ville.fin_an, ville.fin_mois], [2, 4])
-
-
-func test_une_vraie_partie_monte_jusqu_a_la_victoire() -> void:
-	# 84 maisons (4 rangées de 21, de part et d'autre de deux rues), avec tous
-	# les services : elles montent de niveau mois après mois, jusqu'aux
-	# palais, et la victoire tombe toute seule à la fin d'un mois.
-	var ville_complete := AidesDeTest.ville_d_essai()
-	ville = ville_complete
-	for rue: int in [4, 8]:
-		for x in ville.carte.largeur:
-			_c("route", x, rue)
-			_c("parcelle", x, rue - 1)
-			_c("parcelle", x, rue + 1)
-	# Deux bandes de services, au-dessus et au-dessous des maisons, placées pour
-	# que chaque rayon couvre toute la largeur de la carte.
-	for bande: Array in [[1, 0], [11, 12]]:
-		var pres: int = bande[0]
-		var loin: int = bande[1]
-		for x: int in [5, 15]:
-			_c("fontaine", x, pres)
-			_c("marche", x, loin)
-		for x: int in [4, 16]:
-			_c("bains", x, pres)
-		for x: int in [6, 14]:
-			_c("grandTemple", x, pres)
-		for x: int in [7, 13]:
-			_c("arene", x, pres)
-		_c("forum", 10, loin)
-	ville.ble = 50000
-
-	var hasard := Hasard.jamais()
-	var rapport := {}
-	for mois in 24:
-		rapport = ReglesTemps.passer_un_mois(ville, hasard)
-		if ville.fin != DonneesScenario.FIN_AUCUNE:
-			break
-
-	assert_eq(ville.fin, DonneesScenario.FIN_VICTOIRE, "victoire")
-	assert_gte(ReglesMaisons.population(ville), 5000)
-	assert_eq(rapport["fin"], DonneesScenario.FIN_VICTOIRE, "le rapport du mois l'annonce")
 
 
 # ─── défaite par la dette ───
@@ -169,17 +148,17 @@ func test_defaite_par_la_dette_apres_6_vrais_mois() -> void:
 	assert_eq(ville.raison_de_la_fin, DonneesScenario.RAISON_DETTE)
 
 
-# ─── défaite par le temps ───
+# ─── la fin du règne (17.1) ───
 
-func test_l_an_10_termine_sans_objectif_fait_perdre() -> void:
+func test_l_an_10_termine_acheve_le_regne() -> void:
 	ville.date = DateJeu.new(10, 12)
 
 	var rapport := ReglesTemps.passer_un_mois(ville, Hasard.jamais())
 
-	assert_eq(ville.fin, DonneesScenario.FIN_DEFAITE)
-	assert_eq(ville.raison_de_la_fin, DonneesScenario.RAISON_TEMPS)
+	assert_eq(ville.fin, DonneesScenario.FIN_VICTOIRE)
+	assert_eq(ville.raison_de_la_fin, DonneesScenario.RAISON_FIN_DU_REGNE)
 	assert_eq([ville.fin_an, ville.fin_mois], [10, 12], "le dernier mois joué")
-	assert_eq(rapport["fin"], DonneesScenario.FIN_DEFAITE)
+	assert_eq(rapport["fin"], DonneesScenario.FIN_VICTOIRE)
 
 
 func test_le_mois_11_de_l_an_10_on_joue_encore() -> void:
@@ -190,38 +169,12 @@ func test_le_mois_11_de_l_an_10_on_joue_encore() -> void:
 	assert_eq(ville.fin, DonneesScenario.FIN_AUCUNE)
 
 
-func test_gagner_le_dernier_mois_de_l_an_10_est_une_victoire() -> void:
-	_poser_des_habitants(5000)
-
-	_verifier(10, 12)
-
-	assert_eq(ville.fin, DonneesScenario.FIN_VICTOIRE)
-
-
-# ─── égalité : la victoire passe en premier ───
-
-func test_victoire_et_dette_le_meme_mois_la_victoire_gagne() -> void:
-	_poser_des_habitants(5000)
-	ville.mois_de_dette = 6
-
-	_verifier()
-
-	assert_eq(ville.fin, DonneesScenario.FIN_VICTOIRE)
-
-
-func test_victoire_et_temps_ecoule_le_meme_mois_la_victoire_gagne() -> void:
-	_poser_des_habitants(5000)
-
-	_verifier(10, 12)
-
-	assert_eq(ville.fin, DonneesScenario.FIN_VICTOIRE)
-
-
-func test_dette_et_temps_ecoule_le_meme_mois_c_est_la_dette() -> void:
+func test_dette_et_fin_du_regne_le_meme_mois_c_est_la_dette() -> void:
 	ville.mois_de_dette = 6
 
 	_verifier(10, 12)
 
+	assert_eq(ville.fin, DonneesScenario.FIN_DEFAITE)
 	assert_eq(ville.raison_de_la_fin, DonneesScenario.RAISON_DETTE)
 
 
@@ -291,7 +244,7 @@ func test_continuer_n_est_possible_qu_apres_une_victoire() -> void:
 
 func test_continuer_rend_la_partie_libre() -> void:
 	_poser_des_habitants(5000)
-	_verifier()
+	_verifier(10, 12)
 
 	assert_true(ReglesScenario.continuer_en_partie_libre(ville))
 
@@ -301,7 +254,7 @@ func test_continuer_rend_la_partie_libre() -> void:
 
 func test_en_partie_libre_plus_de_victoire_ni_de_limite_de_temps() -> void:
 	_poser_des_habitants(5000)
-	_verifier()
+	_verifier(10, 12)
 	ReglesScenario.continuer_en_partie_libre(ville)
 
 	_verifier(2, 3)
@@ -315,7 +268,7 @@ func test_en_partie_libre_plus_de_victoire_ni_de_limite_de_temps() -> void:
 
 func test_en_partie_libre_la_dette_fait_encore_perdre() -> void:
 	_poser_des_habitants(5000)
-	_verifier()
+	_verifier(10, 12)
 	ReglesScenario.continuer_en_partie_libre(ville)
 	ville.mois_de_dette = 6
 
@@ -326,7 +279,7 @@ func test_en_partie_libre_la_dette_fait_encore_perdre() -> void:
 
 func test_en_partie_libre_la_ville_videe_fait_encore_perdre() -> void:
 	_poser_des_habitants(5000)
-	_verifier()
+	_verifier(10, 12)
 	ReglesScenario.continuer_en_partie_libre(ville)
 	for c in ville.carte.cases:
 		c.maison = null
@@ -369,12 +322,12 @@ func test_l_objectif_est_en_alerte_pendant_les_12_derniers_mois() -> void:
 
 func test_la_fin_de_partie_survit_a_la_sauvegarde() -> void:
 	_poser_des_habitants(5000)
-	_verifier(4, 9)
+	_verifier(10, 12)
 
 	var relue := Sauvegarde.depuis_texte(Sauvegarde.vers_texte(ville))
 
 	assert_eq(relue.fin, DonneesScenario.FIN_VICTOIRE)
-	assert_eq([relue.fin_an, relue.fin_mois], [4, 9])
+	assert_eq([relue.fin_an, relue.fin_mois], [10, 12])
 	assert_eq(relue.population_max, 5000)
 
 

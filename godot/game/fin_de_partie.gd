@@ -151,7 +151,7 @@ func montrer(ville: Ville, ecran: Vector2) -> void:
 	rampe.add_point(0.25, Color(teinte.lightened(0.2), 0.9))
 	rampe.add_point(0.7, Color(teinte, 0.5))
 	_lueurs.color_ramp = rampe
-	_titre.text = "Victoire" if gagne else "Défaite"
+	_titre.text = "Fin du règne" if gagne else "Défaite"
 	_titre.add_theme_color_override("font_color", Affichage.HUD_OR.lightened(0.15) if gagne else Affichage.ETAT_DANGER.lightened(0.2))
 	_titre.add_theme_color_override("font_shadow_color", Color(Affichage.HUD_OR if gagne else Affichage.ETAT_DANGER, 0.5))
 	_bouton_nouvelle_partie.principal(not gagne)
@@ -187,15 +187,11 @@ func cacher() -> void:
 static func texte_de_la_raison(ville: Ville) -> String:
 	match ville.fin:
 		DonneesScenario.FIN_VICTOIRE:
-			return "Votre ville compte %s : l'objectif de %d est atteint." % [
-				Affichage.ames(ReglesMaisons.population(ville)), DonneesScenario.OBJECTIF_DE_POPULATION]
+			return "Les %d ans du règne sont achevés. Votre score : %d." % [DonneesScenario.AN_LIMITE, ReglesScenario.score(ville)]
 		DonneesScenario.FIN_DEFAITE:
 			match ville.raison_de_la_fin:
 				DonneesScenario.RAISON_DETTE:
 					return "Le trésor est resté négatif %d mois d'affilée : le Roi Sans-Tête vous retire la ville." % DonneesEconomie.MOIS_DE_DETTE_AVANT_DEFAITE
-				DonneesScenario.RAISON_TEMPS:
-					return "L'an %d est terminé sans avoir atteint %d âmes." % [
-						DonneesScenario.AN_LIMITE, DonneesScenario.OBJECTIF_DE_POPULATION]
 				DonneesScenario.RAISON_VILLE_VIDEE:
 					return "La ville est vide : moins de %d âmes depuis %d mois." % [
 						DonneesScenario.SEUIL_DE_VILLE_VIDE, DonneesScenario.MOIS_DE_VILLE_VIDE_AVANT_DEFAITE]
@@ -210,10 +206,6 @@ static func texte_du_conseil(ville: Ville) -> String:
 	match ville.raison_de_la_fin:
 		DonneesScenario.RAISON_DETTE:
 			return "Conseil : avant de bâtir, gardez de quoi payer l'entretien de plusieurs mois et le sacrifice du mois %d." % DonneesEconomie.MOIS_DU_TRIBUT
-		DonneesScenario.RAISON_TEMPS:
-			var plus_haut: String = DonneesMaisons.NIVEAUX_MAISON[DonneesMaisons.NIVEAUX_MAISON.size() - 1]
-			return "Conseil : faites monter vos habitations en rang plutôt que d'en poser beaucoup. Un %s loge %d âmes." % [
-				String(DonneesMaisons.NOM_DU_NIVEAU[plus_haut]).to_lower(), DonneesMaisons.HABITANTS_PAR_NIVEAU[plus_haut]]
 		DonneesScenario.RAISON_VILLE_VIDEE:
 			return "Conseil : la disette et la contagion vident les habitations. Prévoyez assez de jardins, un entrepôt, et la purification dans les quartiers serrés."
 	return ""
@@ -238,6 +230,9 @@ static func texte_des_chiffres(ville: Ville) -> String:
 	if plus_haut_niveau != "":
 		ligne_des_habitations += "  (plus haut rang : %s)" % DonneesMaisons.NOM_DU_NIVEAU[plus_haut_niveau]
 	return "\n".join([
+		"Score : %d" % ReglesScenario.score(ville),
+		"Palier : %s   Colosse : %d / %d étages   Sceaux : %d" % ["aucun" if ville.palier == 0 else ReglesScenario.nom_du_palier(ville.palier),
+				ville.etages_du_colosse, ReglesColosse.nombre_d_etages(), ville.sceaux],
 		"Fin : an %d, mois %d" % [ville.fin_an, ville.fin_mois],
 		"Âmes : %d  (record : %d)" % [ReglesMaisons.population(ville), ville.population_max],
 		"Trésor : %d oboles" % ville.tresor,

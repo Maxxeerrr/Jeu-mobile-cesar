@@ -92,7 +92,8 @@ static func variation_du_mecontentement(ville: Ville, causes: Dictionary) -> int
 		total_des_hausses += hausse
 	var baisse_du_taux := mini(0, du_taux)
 
-	return total_des_hausses + baisse_du_taux + (0 if total_des_hausses > 0 else DonneesEconomie.MECONTENTEMENT_CALME)
+	# Quatrième étage du Colosse (17.4) : la ville se calme un peu plus chaque mois.
+	return total_des_hausses + baisse_du_taux + (0 if total_des_hausses > 0 else DonneesEconomie.MECONTENTEMENT_CALME) - ReglesColosse.calme_en_plus(ville)
 
 
 ## Met la jauge à jour pour le mois écoulé.

@@ -1,0 +1,21 @@
+# Ce qui manque pour lancer le test des amis
+
+Écrit le 2026-11-16 (heure d'autonomie de Claude, 11 h 56 – 12 h 56). Ordre = priorité : chaque ligne suppose les précédentes.
+Les numéros J renvoient à `ROADMAP.md` ; les règles à `REGLES.md` section 17.
+
+| # | Ce qu'il faut | Pourquoi c'est bloquant | Modèle / effort | État |
+|---|---|---|---|---|
+| 1 | **Fin à l'an 10, paliers, score** dans la simulation (J6) | Sans ça, le jeu s'arrête encore à 5 000 âmes | Opus / moyen | voir bilan de l'heure |
+| 2 | **Le Colosse dans la simulation** : étages payés, 6 bonus (J7) | C'est l'objectif de long terme et le gros du score | Opus / élevé | voir bilan de l'heure |
+| 3 | **Aide « But du jeu »** : 10 ans, score, paliers, décrets, sceaux, Colosse | Tes amis doivent comprendre seuls ce qu'ils cherchent | Sonnet / moyen | voir bilan de l'heure |
+| 4 | **Tutoriel** : l'accueil et la fin parlent du score et du Colosse | Le premier écran doit dire le but en une phrase | Sonnet / moyen | voir bilan de l'heure |
+| 5 | **À l'écran (J8)** : carte du décret, palier dans la barre, bouton « Bâtir l'étage », Colosse dessiné sur la carte, écran de fin avec score et meilleur score | Sans affichage, décrets et Colosse sont invisibles | Opus / moyen (une grosse session, peut-être deux) | à faire |
+| 6 | **Décrets plus durs (J5)** : cibles qui grandissent avec la ville et les années, mesurées | Sinon le Colosse complet est gratuit (8 sceaux sur 9 en jouant) | Opus / élevé | à faire |
+| 7 | **Mesure de l'équilibre du Colosse** : coûts des étages, bonus « petits » | Bonus trop forts = jeu trop facile | Sonnet / élevé | à faire (après 2 et 6) |
+| 8 | **Blocage faute de travailleurs** (`TODO.md` point 12) : au moins une alerte « bâtiment à l'arrêt » | Un ami bloqué sans comprendre arrête de jouer | Sonnet / moyen | à faire |
+| 9 | **Barre du haut allégée + bâtiments sous cadenas** (J10, J11, plans déjà écrits) | Un débutant voit trop de choses au début | Opus / élevé (deux sessions) | à faire ; **peut être repoussé** après un premier test |
+| 10 | **🔸 Max joue deux parties à la main** (J13) | Vérifier le rythme réel et le plaisir avant les amis | Max | à faire |
+| 11 | **Kit de test (J14)** : `jeu.exe`, fichier « bilan de partie » écrit par le jeu, fiche de questions, message neutre | Recueillir des retours comparables | Sonnet / moyen | à faire |
+
+**Peut attendre après le test :** les trois difficultés (J9), les sons, Steam, la carte différente à chaque partie,
+le visuel des bâtiments.

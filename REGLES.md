@@ -774,7 +774,8 @@ ville qui grandit, au lieu de s'effondrer. C'est la défaite qu'on veut pour un 
 | 5 | 20 000 | an 7 m2 / an 9 m12 |
 - Atteindre un palier : annonce dans le journal, et il compte dans le score. Le palier atteint est le plus haut **jamais**
   atteint (le perdre ensuite ne l'enlève pas).
-- Les noms des paliers sont à choisir par Max (règle 8 : aucun mot inventé sans accord).
+- Noms (proposés par Claude à la demande de Max, 2026-11-16) : 1 **Hameau des ombres** · 2 **Bourg des âmes** ·
+  3 **Cité des brumes** · 4 **Grande nécropole** · 5 **Capitale des morts**.
 
 ### 17.3 Le Colosse (objectif de long terme)
 - Une statue du Roi Sans-Tête, sur un site fixe de la carte, en **6 étages** : socle, 4 étages, couronne (les 6 images de
@@ -821,3 +822,7 @@ change la dureté des décrets et le trésor de départ. À décider plus tard (
 2. Les six bonus de 17.4 te plaisent-ils (ou d'autres idées) ?
 3. Le score de 17.5 : d'accord pour commencer simple ?
 4. Mots : « Colosse », « étage », « palier » ; et des noms pour les 5 paliers (ou juste « Palier 1 à 5 ») ?
+
+### Réponses de Max (2026-11-16)
+1. Étages payés en oboles **en plus** du sceau : **oui** · 2. Les six bonus : **oui** · 3. Le score : **oui** ·
+4. Des noms pour chaque palier : **oui, proposés par Claude** (17.2).

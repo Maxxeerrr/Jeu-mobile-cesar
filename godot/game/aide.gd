@@ -146,6 +146,38 @@ func cacher() -> void:
 		fermee.emit()
 
 
+## « Le but du jeu » : durée, score, paliers, décrets, sceaux et Colosse (REGLES.md, sections 15 et 17).
+## Les chiffres viennent de data/.
+static func texte_du_but_du_jeu() -> String:
+	var sc := DonneesScenario
+	var paliers: Array[String] = []
+	for i in sc.PALIERS_D_AMES.size():
+		paliers.append("%s (%s âmes)" % [sc.NOMS_DES_PALIERS[i], _milliers(sc.PALIERS_D_AMES[i])])
+	var etages: Array[String] = []
+	for i in DonneesColosse.COUTS_DES_ETAGES.size():
+		etages.append("%d. %s, %s oboles : %s" % [i + 1, DonneesColosse.NOMS_DES_ETAGES[i],
+				_milliers(DonneesColosse.COUTS_DES_ETAGES[i]), DonneesColosse.BONUS_EXPLIQUES[i]])
+	return """VOTRE RÈGNE DURE %d ANS
+Il n'y a pas de victoire à un nombre d'âmes : la partie s'arrête à la fin de l'an %d, et vous cherchez le plus gros score.
+Score = vos âmes à la fin + %s par palier atteint + %s par étage du Colosse bâti.
+
+LES PALIERS DE LA VILLE
+%s.
+Un palier atteint reste acquis, même si la ville perd des âmes ensuite.
+
+LES DÉCRETS DU ROI ET LES SCEAUX
+De l'an %d à l'an %d, le Roi Sans-Tête impose un décret chaque année : il est annoncé au mois %d et jugé au mois %d (le panneau des objectifs le montre, avec votre avancée).
+Tenu : le Roi appose un sceau. Raté : il prend %d %% du trésor et la ville grogne (+%d de mécontentement).
+
+LE COLOSSE DU ROI
+Chaque sceau permet de bâtir l'étage suivant de son Colosse, en payant ses oboles quand vous le décidez (bouton dans le panneau des objectifs). Chaque étage donne un petit bonus pour toute la partie :
+%s""" % [sc.AN_LIMITE, sc.AN_LIMITE, _milliers(sc.POINTS_PAR_PALIER), _milliers(sc.POINTS_PAR_ETAGE_DU_COLOSSE),
+		" ; ".join(paliers), DonneesDecrets.PREMIER_AN, DonneesDecrets.DERNIER_AN, DonneesDecrets.MOIS_D_ANNONCE,
+		DonneesDecrets.MOIS_DU_JUGEMENT, roundi(DonneesDecrets.PENALITE_PART_DU_TRESOR * 100.0), DonneesDecrets.MECONTENTEMENT_D_UN_ECHEC,
+		"
+".join(etages)]
+
+
 ## Le texte du tuto, avec les chiffres de data/.
 static func texte_de_l_aide() -> String:
 	var b := DonneesBatiments.BATIMENTS
@@ -155,6 +187,10 @@ static func texte_de_l_aide() -> String:
 	var pourcent := _pourcent
 
 	var sections: Array[String] = [
+		"LE BUT DU JEU",
+
+		texte_du_but_du_jeu(),
+
 		"QUE FAIRE QUAND…",
 
 		"""LA FLAMME ERRANTE
@@ -215,14 +251,11 @@ Pour des caveaux et des palais : gardez les jardins et les entrepôts à l'écar
 			b_nuisance["marche"]["rayon"], DonneesMaisons.NOM_DU_NIVEAU[b_nuisance["marche"]["niveau_max"]],
 			b["marche"]["rayon"]],
 
-		"""L'OBJECTIF ET LA FIN DE PARTIE
-Victoire : atteindre %d âmes, à la fin de n'importe quel mois, avant la fin de l'an %d. Vous pouvez alors « Continuer à jouer » (partie libre, sans objectif ni limite de temps) ou recommencer.
-Défaite : le trésor reste négatif %d mois d'affilée, ou l'an %d se termine sans l'objectif, ou la ville se vide (moins de %d âmes pendant %d mois après avoir dépassé %d).
-Le panneau des objectifs (à droite) montre votre avancée ; sa pastille passe au rouge pendant les %d derniers mois.""" % [
-			DonneesScenario.OBJECTIF_DE_POPULATION, DonneesScenario.AN_LIMITE, eco.MOIS_DE_DETTE_AVANT_DEFAITE,
-			DonneesScenario.AN_LIMITE, DonneesScenario.SEUIL_DE_VILLE_VIDE,
-			DonneesScenario.MOIS_DE_VILLE_VIDE_AVANT_DEFAITE, DonneesScenario.SEUIL_DE_VILLE_PEUPLEE,
-			DonneesScenario.MOIS_D_ALERTE_AVANT_LA_LIMITE],
+		"""LA FIN DE PARTIE
+La partie s'arrête à la fin de l'an %d, sur votre score. Vous pouvez alors « Continuer à jouer » (partie libre, le score ne bouge plus) ou recommencer pour faire mieux.
+On peut perdre avant : le trésor reste négatif %d mois d'affilée, ou la ville se vide (moins de %d âmes pendant %d mois après avoir dépassé %d).""" % [
+			DonneesScenario.AN_LIMITE, eco.MOIS_DE_DETTE_AVANT_DEFAITE, DonneesScenario.SEUIL_DE_VILLE_VIDE,
+			DonneesScenario.MOIS_DE_VILLE_VIDE_AVANT_DEFAITE, DonneesScenario.SEUIL_DE_VILLE_PEUPLEE],
 
 		"""LE SACRIFICE ET LA DETTE
 À partir de l'an %d, le Roi Sans-Tête prend chaque mois %d un sacrifice de %d oboles par âme. En haut à droite, sous la date, le compte à rebours passe en ambre %d mois avant.
@@ -274,3 +307,13 @@ static func _pourcent(chance: float) -> String:
 	if is_equal_approx(valeur, roundf(valeur)):
 		return "%d %%" % roundi(valeur)
 	return ("%.1f %%" % valeur).replace(".", ",")
+
+
+## Un nombre écrit avec une espace tous les trois chiffres, à la française : « 12 000 ».
+static func _milliers(n: int) -> String:
+	var texte := str(absi(n))
+	var resultat := ""
+	while texte.length() > 3:
+		resultat = " " + texte.substr(texte.length() - 3) + resultat
+		texte = texte.substr(0, texte.length() - 3)
+	return ("-" if n < 0 else "") + texte + resultat

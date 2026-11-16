@@ -246,7 +246,7 @@ static func texte_de_l_etape(id: String) -> String:
 
 	match id:
 		"accueil":
-			return "Vous partez de rien : %d oboles. Voici, pas à pas, comment bien commencer : on construit dans cet ordre, et la ville tient. Le jeu est en pause tant que vous n'avez pas posé le chemin." % DonneesBatiments.TRESOR_DE_DEPART
+			return "Votre règne dure %d ans. Le but : finir avec le plus gros score possible (vos âmes, les paliers de la ville et les étages du Colosse du Roi). Vous partez de rien : %d oboles. Voici, pas à pas, comment bien commencer. Le jeu est en pause tant que vous n'avez pas posé le chemin." % [DonneesScenario.AN_LIMITE, DonneesBatiments.TRESOR_DE_DEPART]
 		"route":
 			return "Menu « Base » → Chemin d'ombre : posez %d cases de chemin, en ligne. Astuce : glissez avec le clic gauche sur la carte pour en poser plusieurs d'un coup. Une habitation ne peut grandir que si elle touche un chemin." % etapes["route"]["nombre"]
 		"maisons":
@@ -264,6 +264,6 @@ static func texte_de_l_etape(id: String) -> String:
 		"evoluer":
 			return "Cliquez une habitation (sans rien en main) : sa fiche dit ce qui lui manque pour monter. Avec chemin, oubli et offrandes, elle devient une « Tombe-maison » (%d âmes). Attendez qu'une habitation atteigne ce niveau, c'est votre première évolution." % DonneesMaisons.HABITANTS_PAR_NIVEAU["maison"]
 		"conseils":
-			return "Bravo ! Pour la suite : 1) gardez toujours de l'argent pour l'entretien, et pour le sacrifice au Roi Sans-Tête (mois %d de l'an %d) ; 2) agrandissez par petits morceaux, habitations et services ensemble ; 3) un bâtiment à l'arrêt ? il manque des âmes ; 4) le bouton du livre (en haut à droite) explique chaque crise ; le panneau des objectifs, à droite, montre les menaces. Objectif : %d âmes avant la fin de l'an %d." % [
-				eco.MOIS_DU_TRIBUT, eco.PREMIER_AN_DU_TRIBUT, DonneesScenario.OBJECTIF_DE_POPULATION, DonneesScenario.AN_LIMITE]
+			return "Bravo ! Pour la suite : 1) gardez toujours de l'argent pour l'entretien, et pour le sacrifice au Roi Sans-Tête (mois %d de l'an %d) ; 2) agrandissez par petits morceaux, habitations et services ensemble ; 3) un bâtiment à l'arrêt ? il manque des âmes ; 4) dès l'an %d, le Roi impose un décret par an : tenez-le jusqu'au mois %d et il appose un sceau ; chaque sceau permet de bâtir un étage de son Colosse (et chaque étage donne un petit bonus) ; 5) le livre (en haut à droite) explique tout ; le panneau des objectifs, à droite, montre le décret, le score et les menaces. La partie s'arrête à la fin de l'an %d : faites le plus gros score !" % [
+				eco.MOIS_DU_TRIBUT, eco.PREMIER_AN_DU_TRIBUT, DonneesDecrets.PREMIER_AN, DonneesDecrets.MOIS_DU_JUGEMENT, DonneesScenario.AN_LIMITE]
 	return ""
