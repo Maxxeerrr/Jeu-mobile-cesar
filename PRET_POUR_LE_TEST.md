@@ -10,12 +10,12 @@ Les numéros J renvoient à `ROADMAP.md` ; les règles à `REGLES.md` section 17
 | 3 | **Aide « But du jeu »** : 10 ans, score, paliers, décrets, sceaux, Colosse | Tes amis doivent comprendre seuls ce qu'ils cherchent | Sonnet / moyen | **fait** (section « Le but du jeu » en tête de l'aide) |
 | 4 | **Tutoriel** : l'accueil et la fin parlent du score et du Colosse | Le premier écran doit dire le but en une phrase | Sonnet / moyen | **fait** (accueil et fin du tutoriel) |
 | 5 | **À l'écran (J8)** : carte du décret, palier dans la barre, bouton « Bâtir l'étage », Colosse dessiné sur la carte, écran de fin avec score et meilleur score | Sans affichage, décrets et Colosse sont invisibles | Opus / moyen | **en partie** : carte du décret, palier, score, bouton de l'étage, écran de fin, meilleur score, messages du journal faits. **Reste : le Colosse dessiné sur la carte** (l'image existante est dans l'ancien style gravure : choix de style pour Max) |
-| 6 | **Décrets plus durs (J5)** : cibles qui grandissent avec la ville et les années, mesurées | Sinon le Colosse complet est gratuit (8 sceaux sur 9 en jouant) | Opus / élevé | **codé** (cibles des trois humeurs, `REGLES.md` 17.6 bis) ; **à mesurer et ajuster** |
-| 7 | **Mesure de l'équilibre du Colosse** : coûts des étages, bonus « petits » | Bonus trop forts = jeu trop facile | Sonnet / élevé | à faire (après 2 et 6) |
+| 6 | **Décrets plus durs (J5)** : cibles qui grandissent avec la ville et les années, mesurées | Sinon le Colosse complet est gratuit (8 sceaux sur 9 en jouant) | Opus / élevé | **fait et mesuré** (`REGLES.md` 17.9) ; Ville vivante et Grande ville à revoir après le test |
+| 7 | **Mesure de l'équilibre du Colosse** : coûts des étages, bonus « petits » | Bonus trop forts = jeu trop facile | Sonnet / élevé | **mesuré** (17.9) : bon écart entre joueurs ; à revoir avec les vrais retours |
 | 8 | **Blocage faute de travailleurs** (`TODO.md` point 12) : au moins une alerte « bâtiment à l'arrêt » | Un ami bloqué sans comprendre arrête de jouer | Sonnet / moyen | **fait** : message du journal (quel bâtiment, ce qu'il manque, comment s'en sortir) |
 | 9 | **Barre du haut allégée + bâtiments sous cadenas** (J10, J11, plans déjà écrits) | Un débutant voit trop de choses au début | Opus / élevé (deux sessions) | à faire ; **peut être repoussé** après un premier test |
 | 10 | **🔸 Max joue deux parties à la main** (J13) | Vérifier le rythme réel et le plaisir avant les amis | Max | à faire |
-| 11 | **Kit de test (J14)** : `jeu.exe`, fichier « bilan de partie » écrit par le jeu, fiche de questions, message neutre | Recueillir des retours comparables | Sonnet / moyen | à faire |
+| 11 | **Kit de test (J14)** : `jeu.exe`, fichier « bilan de partie » écrit par le jeu, fiche de questions, message neutre | Recueillir des retours comparables | Sonnet / moyen | **brouillon fait** (`test_amis/`, bilan écrit par le jeu) ; reste à zipper avec le `jeu.exe` final |
 
 **Question pour Max (vue pendant l'heure d'autonomie) :** un mois dure 5 secondes à la vitesse ×1
 (`data/donnees_temps.gd`), donc **les 10 ans défilent en 10 minutes** sans pause (5 minutes en ×2). Avec la fin à

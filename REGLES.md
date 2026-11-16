@@ -833,6 +833,26 @@ Trois humeurs du Roi : **ans 2 à 4**, **ans 5 à 7**, **ans 8 à 10**.
 - Le joueur automatique bâtit un étage dès qu'un sceau attend et que le trésor reste au-dessus de sa réserve.
 - Un message du journal signale les bâtiments à l'arrêt faute de travailleurs (le premier, ce qu'il manque, comment s'en sortir).
 
+### 17.9 Mesure J5-J7 (2026-11-16, joueur automatique, 6 à 10 parties par ligne)
+| Profil | Sceaux (sur 9) | Étages du Colosse | Score | Trésor à l'an 10 |
+|---|---|---|---|---|
+| Décrets de D3, rapide, joue les décrets | médiane 8 (8 à 9) | **6 dans 10 parties sur 10** | médiane 39 540 | ~640 000 |
+| Décrets de J5, rapide, joue les décrets | médiane 8 (6 à 9) | 5 à 6 (médiane 6) | 37 560 à 39 560 | ~590 000 |
+| Décrets de J5, rapide, **ignore** les décrets | médiane 5 (4 à 5) | 3 à 5 (médiane 4) | 33 180 à 37 560 | ~570 000 |
+| Décrets de J5, **lent** (rythme 3, gaspille 30 %), les joue | médiane 6 (4 à 7) | 2 à 4 (médiane 4) | 6 892 à 34 364 (médiane 29 050) | −11 054 (médiane) |
+
+Caprice par caprice (J5, rapide, ignorés) : Veillées 0 tenu sur 14, Silence 4 sur 9, Gardiens 6 sur 14, Ville vivante 11 sur 11,
+Grande ville 6 sur 6. Le joueur lent ne tient **jamais** Grande ville (0 sur 6, +100 % est trop pour lui).
+
+Lecture :
+- Le Colosse complet est devenu un **exploit** : seul le joueur rapide qui joue les décrets le termine ; ignorer les décrets coûte
+  environ 2 étages et 4 000 points ; le joueur lent s'arrête vers 4 étages.
+- Les scores s'étalent (de 7 000 à 39 500) : il y a de quoi comparer entre amis.
+- **Ville vivante** reste tenue sans effort par une ville bien bâtie (c'est un décret « soyez un bon bâtisseur ») ; **Grande ville**
+  est gratuite pour le joueur rapide et impossible pour le lent. À revoir après le test humain.
+- Le joueur lent finit l'an 10 **en dette** (médiane −11 000) : il dépense pour le Colosse puis paie les pénalités. Pas de défaite
+  (moins de 6 mois de dette), mais à surveiller en test.
+
 ### 17.7 Les trois difficultés (à redéfinir)
 Sans objectif d'âmes, « facile / normal / difficile » ne peut plus être 4 000 / 5 000 / 7 000. Piste : la difficulté
 change la dureté des décrets et le trésor de départ. À décider plus tard (phase 3).
