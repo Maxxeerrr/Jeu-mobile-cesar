@@ -111,8 +111,11 @@ static func _construire(ville: Ville, batiment: String, x: int, y: int, lot: int
 	# dès qu'elle touchera une route.
 	case_visee.maison = EtatMaison.new() if batiment == DonneesMaisons.BATIMENT_HABITATION else null
 	ville.tresor -= cout_de(batiment)
-	# Poser une habitation peut ouvrir des cadenas (section 18) ; « Retour » ne les referme pas.
-	ReglesOuverture.mettre_a_jour(ville)
+	# Poser une habitation peut ouvrir des cadenas (section 18) ; « Retour » ne les referme pas. Seul un terrain peut
+	# en ouvrir (les autres ouvertures viennent de la montée des habitations, vue à chaque mois) : on évite de relire
+	# toute la ville à chaque construction.
+	if batiment == DonneesMaisons.BATIMENT_HABITATION:
+		ReglesOuverture.mettre_a_jour(ville)
 
 	_retenir(ville, avant, lot)
 
