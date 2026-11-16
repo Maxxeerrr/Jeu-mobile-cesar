@@ -46,3 +46,11 @@ Préparation : `godot/outils/preparer_decor_nuit4.py` (assombris à 78 %, satura
 | souche creuse, champignons | `assets/decor/souche.png` | asset_7MF7pLLU7yqvTFZNBEhiobCJ |
 
 Cumul de la nuit : **63 / 150**.
+
+## Lot 4 : nouvelle image d'accroche du menu (14 crédits)
+
+Retouche de l'ancienne accroche (téléversée : asset_qRvHaAfAaqFDNJrrFKwAeAKs) avec le Colosse à la hache en référence
+(asset_3PsCqadfNznmF6gxLz8Fimdm), 1920 × 1088, qualité haute : le Colosse sur son îlot domine la cité, l'aurore violette
+devient turquoise (D5 : le violet = la malédiction). Résultat : asset_SJqdK7QHB2hB4FLaFnpRu5uD, recadré en 1920 × 1080 dans
+`godot/assets/interface/accroche.jpg` (l'ancienne est dans l'historique git). Le lent zoom du menu pivote maintenant depuis
+le haut (`ecran_titre.gd`) pour ne pas couper la couronne. Cumul de la nuit : **77 / 150**.

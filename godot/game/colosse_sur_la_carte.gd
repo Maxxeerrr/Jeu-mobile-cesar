@@ -7,10 +7,11 @@ extends Node2D
 
 const DOSSIER: String = "res://assets/monde/colosse_%d.png"
 ## Le centre de l'îlot, en fraction de la taille du monde (hors du grand losange de la carte, en haut à gauche).
-const POSITION: Vector2 = Vector2(0.10, 0.37)
+## Nuit 4 : (0,10 ; 0,37) → (0,045 ; 0,30) : l'îlot peint se voit en entier, au lieu d'être caché sous le bord de la carte.
+const POSITION: Vector2 = Vector2(0.045, 0.30)
 ## La hauteur de la statue dans le monde (une habitation fait environ 45) : elle domine la ville.
 const HAUTEUR: float = 300.0
-const LARGEUR_DE_L_ILOT: float = 150.0
+const LARGEUR_DE_L_ILOT: float = 190.0
 
 const COULEUR_DESSUS := Color("4b524f")
 const COULEUR_GAUCHE := Color("343a37")

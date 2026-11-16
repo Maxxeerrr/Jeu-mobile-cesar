@@ -17,7 +17,7 @@ signal credits_demandes
 signal quitter_demande
 
 const SOUS_TITRE: String = "Cité du royaume des morts"
-const VERSION: String = "version de travail · nuit 3"
+const VERSION: String = "version de travail · nuit 4"
 const LARGEUR_COLONNE: float = 206.0
 const HAUTEUR_BOUTON: float = 25.0
 const ECART: float = 6.0
@@ -291,8 +291,10 @@ func placer(ecran: Vector2) -> void:
 	_fond.size = ecran
 	if _accroche != null:
 		_accroche.size = ecran * 1.06
-		_accroche.pivot_offset = ecran * 0.53
-		_accroche.position = -ecran * 0.03
+		# Nuit 4 : le pivot du lent zoom est en haut de l'image (et non au milieu) : la nouvelle accroche a la tête du
+		# Colosse tout en haut, elle ne doit pas sortir de l'écran.
+		_accroche.pivot_offset = Vector2(ecran.x * 0.53, 0.0)
+		_accroche.position = Vector2(-ecran.x * 0.03, -PARALLAXE)
 		_brume.position = Vector2(-ecran.x * 0.5, ecran.y * 0.35)
 		_brume.size = Vector2(ecran.x * 2.0, ecran.y * 0.7)
 		_lueurs.position = Vector2(ecran.x * 0.6, ecran.y * 0.8)
@@ -347,7 +349,7 @@ func _process(delta: float) -> void:
 		_accroche.scale = Vector2(s, s)
 		var souris := get_local_mouse_position() / size - Vector2(0.5, 0.5)
 		_decalage = _decalage.lerp(-souris.clampf(-0.5, 0.5) * 2.0 * PARALLAXE, minf(1.0, delta * 3.0))
-		_accroche.position = -size * 0.03 + _decalage
+		_accroche.position = Vector2(-size.x * 0.03, -PARALLAXE) + _decalage
 	# Une étoile filante de temps en temps, dans le ciel de l'image.
 	if _etoile.is_empty():
 		_attente_de_l_etoile -= delta
