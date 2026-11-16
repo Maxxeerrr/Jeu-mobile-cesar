@@ -16,14 +16,20 @@ PETITS = ["ferme", "grenier", "marche", "fontaine", "thermes", "temple", "ecole"
 GRANDS = ["grandTemple", "arene", "bains", "forum"]
 SOURCE_DU_GRAND = {"forum": "forum_a"}
 LARGEUR_D_UN_GRAND = 0.80
+ALTERNES = ["temple", "ecole", "thermes", "fontaine", "theatre", "marche"]
 
 if __name__ == "__main__":
     dossier = tempfile.mkdtemp()
     for nom in PETITS + GRANDS:
         shutil.copy(os.path.join(BRUT, SOURCE_DU_GRAND.get(nom, nom) + ".png"), os.path.join(dossier, nom + "_n4.png"))
     p.SOURCE = dossier
+    # Seconde version des six services les plus posés (même nuit, 18 crédits) : <nom>_n4b.
+    for nom in ALTERNES:
+        shutil.copy(os.path.join(BRUT, nom + "_b.png"), os.path.join(dossier, nom + "_n4b.png"))
     for nom in PETITS:
         print(p.preparer(nom + "_n4"))
+    for nom in ALTERNES:
+        print(p.preparer(nom + "_n4b"))
     p.LARGEUR_VISEE = LARGEUR_D_UN_GRAND
     for nom in GRANDS:
         print(p.preparer(nom + "_n4"))

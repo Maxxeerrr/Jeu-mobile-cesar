@@ -39,7 +39,7 @@ func test_le_choix_est_stable_pour_une_case() -> void:
 
 func test_un_quartier_montre_toutes_les_variantes() -> void:
 	for nom in Affichage.VARIANTES:
-		if Affichage.DESSIN_UNIQUE.has(nom):
+		if Affichage.DESSIN_UNIQUE.has(nom) or Affichage.DESSINS_ALTERNES.has(nom):
 			continue
 		var vues := {}
 		for x in 12:

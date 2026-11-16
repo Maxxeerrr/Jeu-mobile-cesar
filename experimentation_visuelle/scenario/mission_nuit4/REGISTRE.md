@@ -54,3 +54,16 @@ Retouche de l'ancienne accroche (téléversée : asset_qRvHaAfAaqFDNJrrFKwAeAKs)
 devient turquoise (D5 : le violet = la malédiction). Résultat : asset_SJqdK7QHB2hB4FLaFnpRu5uD, recadré en 1920 × 1080 dans
 `godot/assets/interface/accroche.jpg` (l'ancienne est dans l'historique git). Le lent zoom du menu pivote maintenant depuis
 le haut (`ecran_titre.gd`) pour ne pas couper la couronne. Cumul de la nuit : **77 / 150**.
+
+## Lot 5 : seconde version des six services les plus posés (18 crédits)
+
+| Service | Intégré comme | Asset Scenario |
+|---|---|---|
+| Sanctuaire : chapelle octogonale, coupole d'ardoise | `temple_n4b` | asset_NdAaSCLkaB9wcnPF5xnEhtNV |
+| Salle des registres : toit à gradins, tourelle d'escalier | `ecole_n4b` | asset_MA2cA4PgoXnShjJLKc4NYcMo |
+| Bains de flamme froide : voûte en berceau, oculi | `thermes_n4b` | asset_Agt9LsgxfUtkKDCTV8Zp87r9 |
+| Fontaine d'oubli : bassin carré, obélisque, quatre becs d'os | `fontaine_n4b` | asset_x8ALgSnRj59njyD3igoSxZjq |
+| Théâtre d'ombres : salle en fer à cheval, écran rond | `theatre_n4b` | asset_uttbygmnfrcMsCe2Y8rm8z2b |
+| Marché des oboles : cour murée, étals sous auvents | `marche_n4b` | asset_mP4QCYGeBKskj7VgJX4JzPci |
+
+Choix case par case (`Affichage.DESSINS_ALTERNES`). Cumul de la nuit : **95 / 150**.

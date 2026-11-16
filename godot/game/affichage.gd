@@ -233,15 +233,22 @@ const VARIANTES: Dictionary = {"tente": 2, "maison": 2, "villa": 3, "domus": 2, 
 ## (`puits`, `puits_2`, à grande arche d'os) masquaient le pied des monuments ; ils restent dans les fichiers et dans
 ## l'atlas (barre de construction, retour arrière : retirer cette ligne).
 const DESSIN_UNIQUE: Dictionary = {"puits": "puits_3",
-	"ferme": "ferme_n4", "grenier": "grenier_n4", "marche": "marche_n4", "fontaine": "fontaine_n4", "thermes": "thermes_n4",
-	"temple": "temple_n4", "ecole": "ecole_n4", "theatre": "theatre_n4",
+	"ferme": "ferme_n4", "grenier": "grenier_n4",
 	"grandTemple": "grandTemple_n4", "arene": "arene_n4", "bains": "bains_n4", "forum": "forum_n4"}
+
+## Nuit 4 : les six services les plus posés ont deux dessins neufs, choisis case par case (stable) : une rangée de
+## services n'est plus une suite de copies. Le premier sert aussi de miniature dans le menu.
+const DESSINS_ALTERNES: Dictionary = {
+	"temple": ["temple_n4", "temple_n4b"], "ecole": ["ecole_n4", "ecole_n4b"], "thermes": ["thermes_n4", "thermes_n4b"],
+	"fontaine": ["fontaine_n4", "fontaine_n4b"], "theatre": ["theatre_n4", "theatre_n4b"], "marche": ["marche_n4", "marche_n4b"],
+}
 
 ## Nuit 4 (16-17/11/2026) : les 12 services encore à l'ancien dessin sont refaits au gabarit de l'étape 5 (bas, pierre
 ## neutre, lueurs turquoise ; `outils/preparer_services_nuit4.py`). Chacun n'a plus qu'un dessin à l'écran (DESSIN_UNIQUE).
 ## Retour arrière : retirer leurs lignes de DESSIN_UNIQUE (les anciens fichiers sont toujours là).
 const DESSINS_DE_LA_NUIT_4: Array[String] = ["ferme_n4", "grenier_n4", "marche_n4", "fontaine_n4", "thermes_n4",
-	"temple_n4", "ecole_n4", "theatre_n4", "grandTemple_n4", "arene_n4", "bains_n4", "forum_n4"]
+	"temple_n4", "ecole_n4", "theatre_n4", "grandTemple_n4", "arene_n4", "bains_n4", "forum_n4",
+	"temple_n4b", "ecole_n4b", "thermes_n4b", "fontaine_n4b", "theatre_n4b", "marche_n4b"]
 
 ## Un bâtiment sans image : couleur et lettre de secours (vides depuis S13).
 const COULEUR_BATIMENT: Dictionary = {}
@@ -360,6 +367,9 @@ static func noms_des_variantes() -> Array[String]:
 static func variante(nom: String, x: int, y: int) -> String:
 	if DESSIN_UNIQUE.has(nom):
 		return DESSIN_UNIQUE[nom]
+	if DESSINS_ALTERNES.has(nom):
+		var dessins: Array = DESSINS_ALTERNES[nom]
+		return dessins[absi(hash(Vector3i(x, y, 5))) % dessins.size()]
 	if not VARIANTES.has(nom):
 		return nom
 	var choix := absi(hash(Vector3i(x, y, 5))) % int(VARIANTES[nom])
@@ -598,7 +608,7 @@ static var _icones_plates: Dictionary = {}
 
 static func miniature_du_menu(id: String) -> Texture2D:
 	if IMAGES_DE_BATIMENTS.has(id):
-		return image(DESSIN_UNIQUE.get(id, id))
+		return image(DESSINS_ALTERNES[id][0] if DESSINS_ALTERNES.has(id) else DESSIN_UNIQUE.get(id, id))
 	if not POSES_A_PLAT.has(id):
 		return null
 	if _icones_plates.has(id):
