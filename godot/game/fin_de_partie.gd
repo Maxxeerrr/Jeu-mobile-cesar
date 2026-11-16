@@ -140,7 +140,8 @@ func placer(ecran: Vector2) -> void:
 
 
 ## Montre la fin de cette ville (victoire ou défaite).
-func montrer(ville: Ville, ecran: Vector2) -> void:
+## `meilleur_avant` : le meilleur score d'avant cette partie (-1 : ne pas en parler).
+func montrer(ville: Ville, ecran: Vector2, meilleur_avant: int = -1) -> void:
 	var gagne := ville.fin == DonneesScenario.FIN_VICTOIRE
 
 	_gagne = gagne
@@ -156,7 +157,7 @@ func montrer(ville: Ville, ecran: Vector2) -> void:
 	_titre.add_theme_color_override("font_shadow_color", Color(Affichage.HUD_OR if gagne else Affichage.ETAT_DANGER, 0.5))
 	_bouton_nouvelle_partie.principal(not gagne)
 	_raison.text = texte_de_la_raison(ville)
-	_chiffres.text = texte_des_chiffres(ville)
+	_chiffres.text = texte_des_chiffres(ville) + texte_du_record(ReglesScenario.score(ville), meilleur_avant)
 	_conseil.text = texte_du_conseil(ville)
 	_conseil.visible = _conseil.text != ""
 	_bouton_continuer.visible = gagne
@@ -239,3 +240,12 @@ static func texte_des_chiffres(ville: Ville) -> String:
 		"Bâtiments : %d" % batiments,
 		ligne_des_habitations,
 	])
+
+
+## « Nouveau record ! » ou « Meilleur score : N » ; rien quand on ne connaît pas le meilleur score.
+static func texte_du_record(score: int, meilleur_avant: int) -> String:
+	if meilleur_avant < 0:
+		return ""
+	if score > meilleur_avant:
+		return ("\nNouveau record ! (ancien : %d)" % meilleur_avant) if meilleur_avant > 0 else "\nPremier score enregistré."
+	return "\nMeilleur score : %d" % meilleur_avant

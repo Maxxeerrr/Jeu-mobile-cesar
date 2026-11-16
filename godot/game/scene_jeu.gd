@@ -804,7 +804,9 @@ func _montrer_la_fin() -> void:
 	if aide.visible:
 		_vitesse_avant_l_aide = ""
 		aide.cacher()
-	fin_de_partie.montrer(ville, get_viewport().get_visible_rect().size)
+	# Le meilleur score n'est retenu que pour un règne mené jusqu'au bout (REGLES.md, 17.5).
+	var meilleur_avant := Stockage.retenir_le_score(ReglesScenario.score(ville)) if ville.fin == DonneesScenario.FIN_VICTOIRE else -1
+	fin_de_partie.montrer(ville, get_viewport().get_visible_rect().size, meilleur_avant)
 
 
 ## « Continuer à jouer » après la victoire : partie libre, sans objectif.
@@ -1203,6 +1205,8 @@ func _ecrire_les_finances() -> void:
 ## Les âmes au début de l'année en cours (pour le bilan annuel du journal). Affichage seul :
 ## au relancement du jeu, on repart des âmes du moment.
 var _ames_au_debut_de_l_an: int = 0
+## Les bâtiments à l'arrêt le mois dernier (pour n'alerter que quand il y en a de plus). Affichage seul.
+var _batiments_a_l_arret_avant: int = 0
 
 
 ## Les événements du mois, dans le journal (et ses pastilles).
@@ -1210,6 +1214,13 @@ func _ecrire_le_journal_du_mois() -> void:
 	var date := "An %d, mois %d" % [ville.date.an, ville.date.mois]
 	for m in Journal.messages_du_mois(_dernier_rapport, ville):
 		journal.ajouter(m["texte"], m["gravite"], date)
+	# Plus de bâtiments à l'arrêt que le mois dernier : on le dit, avec la façon d'en sortir.
+	var arret := ReglesMainDOeuvre.bilan(ville)["batiments_a_l_arret"] as int
+	if arret > _batiments_a_l_arret_avant:
+		var message := Journal.message_des_batiments_a_l_arret(ville)
+		if not message.is_empty():
+			journal.ajouter(message["texte"], message["gravite"], date)
+	_batiments_a_l_arret_avant = arret
 	var rappel := Journal.rappel_de_la_declaration(ville)
 	if not rappel.is_empty():
 		journal.ajouter(rappel["texte"], rappel["gravite"], date)

@@ -689,3 +689,27 @@ func test_le_panneau_propose_l_etage_du_colosse_quand_un_sceau_attend() -> void:
 	var bouton := panneau.find_child("EtageDuColosse", true, false) as Button
 	assert_not_null(bouton)
 	assert_true(bouton.disabled)
+
+
+func test_le_meilleur_score_est_garde_a_part() -> void:
+	var chemin := "user://meilleur_score_essai"
+	if FileAccess.file_exists(chemin):
+		DirAccess.remove_absolute(chemin)
+	assert_eq(Stockage.meilleur_score(chemin), 0)
+	assert_eq(Stockage.retenir_le_score(12000, chemin), 0)
+	assert_eq(Stockage.retenir_le_score(9000, chemin), 12000, "un score plus bas ne remplace pas le record")
+	assert_eq(Stockage.meilleur_score(chemin), 12000)
+	assert_eq(FinDePartie.texte_du_record(15000, 12000), "\nNouveau record ! (ancien : 12000)")
+	assert_eq(FinDePartie.texte_du_record(9000, 12000), "\nMeilleur score : 12000")
+	assert_eq(FinDePartie.texte_du_record(9000, -1), "")
+	DirAccess.remove_absolute(chemin)
+
+
+func test_le_journal_explique_un_batiment_a_l_arret() -> void:
+	var ville := AidesDeTest.ville_d_essai()
+	assert_eq(Journal.message_des_batiments_a_l_arret(ville), {})
+	assert_true(ReglesVille.construire(ville, "theatre", 3, 3).ok)
+	ReglesCarte.lire_case(ville.carte, 3, 3).travailleurs_manquants = 6
+	var message := Journal.message_des_batiments_a_l_arret(ville)
+	assert_true(String(message["texte"]).contains("à l'arrêt : il manque 6 travailleurs"))
+	assert_true(String(message["texte"]).contains("démolissez"))

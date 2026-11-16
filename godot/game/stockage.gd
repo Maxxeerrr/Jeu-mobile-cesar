@@ -84,3 +84,29 @@ static func oublier_le_tuto(chemin: String = CHEMIN_TUTO) -> void:
 static func effacer(chemin: String = CHEMIN) -> void:
 	if FileAccess.file_exists(chemin):
 		DirAccess.remove_absolute(chemin)
+
+
+## Le meilleur score (REGLES.md, 17.5), rangé à part de la partie : une nouvelle partie ne l'efface pas.
+const CHEMIN_MEILLEUR_SCORE: String = "user://meilleur_score"
+
+
+static func meilleur_score(chemin: String = CHEMIN_MEILLEUR_SCORE) -> int:
+	if not FileAccess.file_exists(chemin):
+		return 0
+	var fichier := FileAccess.open(chemin, FileAccess.READ)
+	if fichier == null:
+		return 0
+	var texte := fichier.get_as_text().strip_edges()
+	fichier.close()
+	return maxi(0, int(texte)) if texte.is_valid_int() else 0
+
+
+## Retient ce score s'il bat le meilleur. Renvoie le meilleur score d'AVANT (pour dire « nouveau record »).
+static func retenir_le_score(score: int, chemin: String = CHEMIN_MEILLEUR_SCORE) -> int:
+	var avant := meilleur_score(chemin)
+	if score > avant:
+		var fichier := FileAccess.open(chemin, FileAccess.WRITE)
+		if fichier != null:
+			fichier.store_string(str(score))
+			fichier.close()
+	return avant

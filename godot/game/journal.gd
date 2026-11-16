@@ -272,3 +272,23 @@ static func messages_du_mois(rapport: Dictionary, ville: Ville) -> Array[Diction
 	if not imprevus["feux_eteints"].is_empty():
 		liste.append({"texte": "Les gardiens ont éteint %s." % accorde(imprevus["feux_eteints"].size(), "feu", "feux"), "gravite": GRAVITE_BON})
 	return liste
+
+
+## Des bâtiments à l'arrêt faute de travailleurs (`TODO.md`, point 12) : le message dit lequel, ce qu'il manque,
+## et comment s'en sortir. {} s'il n'y en a pas.
+static func message_des_batiments_a_l_arret(ville: Ville) -> Dictionary:
+	var nombre := 0
+	var premier := ""
+	var manquants := 0
+	for c in ville.carte.cases:
+		if c.est_a_l_arret():
+			nombre += 1
+			if premier == "":
+				premier = c.batiment
+				manquants = c.travailleurs_manquants
+	if nombre == 0:
+		return {}
+	var nom := String(DonneesBatiments.BATIMENTS[premier]["nom"])
+	var autres := "" if nombre == 1 else " (et %s)" % accorde(nombre - 1, "autre bâtiment", "autres bâtiments")
+	return {"texte": "%s à l'arrêt%s : il manque %s. Bâtissez des habitations, ou démolissez un bâtiment moins utile pour libérer ses travailleurs." % [
+			nom, autres, accorde(manquants, "travailleur", "travailleurs")], "gravite": GRAVITE_ATTENTION}

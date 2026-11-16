@@ -813,6 +813,26 @@ Le meilleur score est gardé sur le PC (pas dans la sauvegarde de la partie).
 - « Grande ville » n'est tirée que de l'an 2 à l'an 6 (avant que la carte soit pleine).
 - Les cibles exactes se fixent **en mesurant** (session J4) ; un caprice qui reste gratuit sera remplacé.
 
+### 17.6 bis Les cibles codées en J5 (2026-11-16, choisies par Claude en autonomie, à mesurer puis à relire)
+Trois humeurs du Roi : **ans 2 à 4**, **ans 5 à 7**, **ans 8 à 10**.
+
+| Caprice | Avant (D3) | Maintenant (ans 2-4 / 5-7 / 8-10) |
+|---|---|---|
+| Veillées | 2 Autels du souvenir de plus | **3 / 5 / 8** Autels de plus qu'au mois 1 |
+| Silence | aucun Bassin d'oubli posé | aucun **Bassin, Puits ni Fontaine** posé de l'année (on ne peut plus étendre l'oubli) |
+| Gardiens | 3 Postes présents | un Poste pour **8 / 7 / 6** habitations occupées (au moins 3) |
+| Ville vivante | 40 % des habitations servies par 2 services | **60 / 75 / 85 %** |
+| Grande ville | +20 % d'âmes | **+60 / +40 %**, et plus jamais tiré après l'an 6 |
+
+### 17.8 Précisions de la session J5-J7 (tranchées sans demander, à relire)
+- La fin de l'an 10 garde le mot interne « victoire » (les sauvegardes restent lisibles) ; l'écran dit « Fin du règne ».
+- Si la dette (6 mois) et la fin de l'an 10 tombent le même mois : **la dette l'emporte** (avant : la victoire passait en premier).
+- Le score est calculé avec les âmes **du moment** ; une défaite affiche aussi le score, mais **seul un règne mené jusqu'au bout**
+  compte pour le meilleur score.
+- Le sacrifice réduit (étage 3) est arrondi vers le bas pour la ville entière ; l'impôt augmenté (étage 5) aussi.
+- Le joueur automatique bâtit un étage dès qu'un sceau attend et que le trésor reste au-dessus de sa réserve.
+- Un message du journal signale les bâtiments à l'arrêt faute de travailleurs (le premier, ce qu'il manque, comment s'en sortir).
+
 ### 17.7 Les trois difficultés (à redéfinir)
 Sans objectif d'âmes, « facile / normal / difficile » ne peut plus être 4 000 / 5 000 / 7 000. Piste : la difficulté
 change la dureté des décrets et le trésor de départ. À décider plus tard (phase 3).
