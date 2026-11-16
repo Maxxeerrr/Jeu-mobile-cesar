@@ -15,7 +15,9 @@ static func entretien_du_mois(ville: Ville) -> int:
 	var total := 0
 	for c in ville.carte.cases:
 		if c.batiment != Case.AUCUN_BATIMENT:
-			total += int(DonneesBatiments.BATIMENTS[c.batiment]["entretien"])
+			var entretien := int(DonneesBatiments.BATIMENTS[c.batiment]["entretien"])
+			# REGLES.md, section 20 : au repos, la moitié (arrondie au-dessus).
+			total += ceili(entretien * DonneesBatiments.PART_DE_L_ENTRETIEN_AU_REPOS) if c.au_repos else entretien
 	return total
 
 

@@ -242,7 +242,8 @@ Pour l'éviter : gardez un trésor positif, et reconstruisez les vieux bâtiment
 		"""LES TRAVAILLEURS
 La moitié des âmes travaille (%d %%). Chaque bâtiment a besoin d'un nombre fixe de travailleurs (la fiche d'info le dit) ; sans eux, il est À L'ARRÊT et grisé : le jardin ne produit plus, le service ne sert plus personne, les gardiens n'éteignent plus rien. L'entretien reste dû.
 Les travailleurs vont d'abord aux vivres (jardins, entrepôts, marchés), puis à l'oubli, aux gardiens, à la purification, et enfin à la culture. Ils sont répartis au début de chaque mois.
-Pour en avoir plus : faites grandir la ville avant de construire de grands bâtiments (fosse des spectres, tribunal des âmes…). Le panneau des objectifs (à droite) affiche « Travailleurs utilisés / disponibles ».""" % [roundi(eco.PART_DES_HABITANTS_QUI_TRAVAILLENT * 100.0)],
+Pour en avoir plus : faites grandir la ville avant de construire de grands bâtiments (fosse des spectres, tribunal des âmes…). Le panneau des objectifs (à droite) affiche « Travailleurs utilisés / disponibles ».
+Il en manque ? Ouvrez la fiche d'un bâtiment moins utile et cliquez « Mettre au repos » : il ne sert plus, son entretien baisse de moitié, et ses travailleurs vont ailleurs dès le mois suivant. « Réveiller » le remet en marche.""" % [roundi(eco.PART_DES_HABITANTS_QUI_TRAVAILLENT * 100.0)],
 
 		"""LES NUISANCES
 Un jardin ou un entrepôt à %d cases ou moins d'une habitation l'empêche de dépasser le niveau « %s ». Un marché collé à une habitation (%d case) l'empêche de dépasser « %s ».

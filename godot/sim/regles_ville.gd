@@ -159,6 +159,26 @@ static func demolir(ville: Ville, x: int, y: int) -> Resultat:
 	return Resultat.reussite()
 
 
+## REGLES.md, section 20 : peut-on mettre au repos (ou réveiller) le bâtiment de cette case ? Il faut un bâtiment
+## qui emploie des travailleurs.
+static func peut_mettre_au_repos(ville: Ville, x: int, y: int) -> bool:
+	if not ReglesCarte.est_dans_la_carte(ville.carte, x, y):
+		return false
+	return ReglesMainDOeuvre.travailleurs_de(ReglesCarte.lire_case(ville.carte, x, y).batiment) > 0
+
+
+## Met au repos le bâtiment de la case, ou le réveille s'il dormait (section 20). Gratuit ; « Retour » le défait.
+## Renvoie false si ce bâtiment ne peut pas être mis au repos.
+static func basculer_le_repos(ville: Ville, x: int, y: int) -> bool:
+	if not peut_mettre_au_repos(ville, x, y):
+		return false
+	var avant := _photographier(ville, x, y)
+	var c := ReglesCarte.lire_case(ville.carte, x, y)
+	c.au_repos = not c.au_repos
+	_retenir(ville, avant, 0)
+	return true
+
+
 ## Détruit le bâtiment d'une case **sans que le joueur l'ait voulu** (émeute,
 ## incendie, effondrement) : aucun remboursement, et ce n'est pas une action
 ## qu'on peut défaire.
@@ -249,6 +269,7 @@ static func _defaire(ville: Ville, action: ActionAnnulable) -> void:
 	case_visee.en_feu = action.case_avant.en_feu
 	case_visee.mois_d_inondation = action.case_avant.mois_d_inondation
 	case_visee.travailleurs_manquants = action.case_avant.travailleurs_manquants
+	case_visee.au_repos = action.case_avant.au_repos
 	ville.tresor -= action.ecart_tresor
 	ville.ble = mini(ville.ble + action.ble_detruit, capacite_de_stockage(ville))
 

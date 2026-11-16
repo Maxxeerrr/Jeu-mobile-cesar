@@ -11,6 +11,8 @@ extends Panel
 ## cachée dessous.
 
 signal fermee
+## REGLES.md, section 20 (nuit 4) : le joueur a cliqué « Mettre au repos » ou « Réveiller » sur la case choisie.
+signal repos_demande(case_: Vector2i)
 
 const LARGEUR: float = 196.0
 const MARGE_INTERNE: float = 8.0
@@ -21,6 +23,8 @@ const AUCUNE_CASE := Vector2i(-1, -1)
 var _ville: Ville
 var _texte: RichTextLabel
 var _bouton_fermer: Bouton
+var _bouton_repos: Bouton
+const HAUTEUR_DU_BOUTON_REPOS: float = 22.0
 var _miniature: TextureRect
 var _titre: Label
 var case_choisie := AUCUNE_CASE
@@ -57,6 +61,9 @@ func _init(ville: Ville) -> void:
 
 	_bouton_fermer = Bouton.new("", cacher).en_rond("fermer")
 	add_child(_bouton_fermer)
+	_bouton_repos = Bouton.new("", func() -> void: repos_demande.emit(case_choisie))
+	_bouton_repos.visible = false
+	add_child(_bouton_repos)
 
 	visible = false
 
@@ -102,6 +109,8 @@ func rafraichir() -> void:
 	var dessin := Affichage.image(Affichage.dessin(nom_image, case_choisie.x, case_choisie.y)) \
 			if Affichage.IMAGES_DE_BATIMENTS.has(nom_image) else null
 	_miniature.texture = dessin if dessin != null else Affichage.miniature_du_menu(nom_image)
+	_bouton_repos.visible = ReglesVille.peut_mettre_au_repos(_ville, case_choisie.x, case_choisie.y)
+	_bouton_repos.text = "Réveiller" if c.au_repos else "Mettre au repos"
 	visible = true
 	_dimensionner()
 
@@ -124,6 +133,9 @@ func _dimensionner() -> void:
 	# Le texte calcule sa hauteur d'après ses lignes.
 	_texte.size.y = 0
 	var hauteur := maxf(_texte.get_combined_minimum_size().y + MARGE_INTERNE * 2.0 + COTE_MINIATURE + 2.0, 50.0)
+	if _bouton_repos.visible:
+		_bouton_repos.deplacer(MARGE_INTERNE, hauteur - MARGE_INTERNE + 2.0, LARGEUR - MARGE_INTERNE * 2.0, HAUTEUR_DU_BOUTON_REPOS)
+		hauteur += HAUTEUR_DU_BOUTON_REPOS + 4.0
 	position = Vector2(3, _haut + 3)
 	size = Vector2(LARGEUR, hauteur)
 	_titre.position = Vector2(MARGE_INTERNE + COTE_MINIATURE + 4.0, MARGE_INTERNE - 2.0)
@@ -207,7 +219,10 @@ func _decrire_un_batiment(c: Case) -> String:
 		lignes.append("Maudit par le Passeur : ne produit rien pendant encore %d mois" % c.mois_d_inondation)
 
 	var travailleurs := ReglesMainDOeuvre.travailleurs_de(c.batiment)
-	if c.est_a_l_arret():
+	if c.au_repos:
+		lignes.append("AU REPOS : il ne sert plus personne, son entretien est réduit de moitié et ses %d travailleur%s sont libres." % [
+			travailleurs, "s" if travailleurs > 1 else ""])
+	elif c.est_a_l_arret():
 		lignes.append("À L'ARRÊT : il manque %d travailleur%s (sur %d)." % [
 			c.travailleurs_manquants, "s" if c.travailleurs_manquants > 1 else "", travailleurs])
 	elif travailleurs > 0:

@@ -976,3 +976,22 @@ carte classique : un peu moins de jardins au bord de l'eau (20 offrandes au lieu
 
 ### 19.5 Au lancement d'une nouvelle partie
 « Carte classique », « Carte au hasard » (un numéro tiré) ou « Entrer un numéro ». Le **meilleur score est retenu par carte**.
+
+## 20. Mettre un bâtiment au repos (nuit 4, 2026-11-17 — proposée et codée par Claude en autonomie, à relire par Max)
+
+> Pourquoi : le blocage faute de travailleurs (`TODO.md` 12) ; le seul remède était de **démolir**. Proposition A du
+> dossier `GAME_DESIGN_NUIT_4.md`. Rien ne change pour un joueur qui ne s'en sert pas : l'équilibre mesuré reste valable.
+
+- Tout bâtiment **qui emploie des travailleurs** (colonne « travailleurs » de la section 3 plus grande que 0) peut être
+  **mis au repos** d'un clic dans sa fiche, et **réveillé** d'un autre clic. Gratuit, à tout moment.
+- Au repos, le bâtiment :
+  - **ne fonctionne plus** : il ne sert aucune maison, ne compte pour aucun décret ni imprévu (comme un bâtiment à l'arrêt,
+    section 12.2) ;
+  - **ne prend aucun travailleur** : ils vont aux autres bâtiments dès le début du mois suivant (répartition de 12.2) ;
+  - ne coûte que **la moitié de son entretien**, arrondie au-dessus (une oboles d'entretien reste une obole).
+- Mise au repos et réveil prennent effet **aussitôt** ; les travailleurs, eux, sont répartis de nouveau au début du mois
+  suivant (12.2). Un bâtiment réveillé en cours de mois fonctionne donc jusqu'à la fin du mois même si ses travailleurs
+  sont partis ailleurs : un petit avantage accepté (un mois dure 10 secondes), à surveiller.
+- « Retour » défait une mise au repos ou un réveil, comme une construction (section 3).
+- Démolir, raser ou rebâtir la case efface l'état « au repos ».
+- Valeur dans `godot/data/donnees_batiments.gd` : `PART_DE_L_ENTRETIEN_AU_REPOS = 0.5`.

@@ -712,7 +712,7 @@ func test_le_journal_explique_un_batiment_a_l_arret() -> void:
 	ReglesCarte.lire_case(ville.carte, 3, 3).travailleurs_manquants = 6
 	var message := Journal.message_des_batiments_a_l_arret(ville)
 	assert_true(String(message["texte"]).contains("à l'arrêt : il manque 6 travailleurs"))
-	assert_true(String(message["texte"]).contains("démolissez"))
+	assert_true(String(message["texte"]).contains("mettez au repos"))
 
 
 func test_le_bilan_des_parties_ajoute_une_ligne_par_partie() -> void:

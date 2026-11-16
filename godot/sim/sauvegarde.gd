@@ -63,6 +63,9 @@ static func vers_dictionnaire(ville: Ville) -> Dictionary:
 			"mois_d_inondation": c.mois_d_inondation,
 			"travailleurs_manquants": c.travailleurs_manquants,
 		}
+		# REGLES.md, section 20 (nuit 4) : écrit seulement s'il est vrai, les anciennes sauvegardes restent lisibles.
+		if c.au_repos:
+			entree["au_repos"] = true
 		if c.maison != null:
 			entree["niveau"] = c.maison.niveau
 			entree["mois_de_patience"] = c.maison.mois_de_patience
@@ -163,6 +166,7 @@ static func depuis_dictionnaire(donnees: Dictionary) -> Ville:
 		c.en_feu = bool(entree["en_feu"])
 		c.mois_d_inondation = int(entree["mois_d_inondation"])
 		c.travailleurs_manquants = int(entree["travailleurs_manquants"])
+		c.au_repos = bool(entree.get("au_repos", false))
 		if entree.has("niveau"):
 			c.maison = EtatMaison.new(entree["niveau"], int(entree["mois_de_patience"]))
 

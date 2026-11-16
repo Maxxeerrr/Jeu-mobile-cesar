@@ -281,7 +281,7 @@ static func message_des_batiments_a_l_arret(ville: Ville) -> Dictionary:
 	var premier := ""
 	var manquants := 0
 	for c in ville.carte.cases:
-		if c.est_a_l_arret():
+		if c.travailleurs_manquants > 0:
 			nombre += 1
 			if premier == "":
 				premier = c.batiment
@@ -290,5 +290,5 @@ static func message_des_batiments_a_l_arret(ville: Ville) -> Dictionary:
 		return {}
 	var nom := String(DonneesBatiments.BATIMENTS[premier]["nom"])
 	var autres := "" if nombre == 1 else " (et %s)" % accorde(nombre - 1, "autre bâtiment", "autres bâtiments")
-	return {"texte": "%s à l'arrêt%s : il manque %s. Bâtissez des habitations, ou démolissez un bâtiment moins utile pour libérer ses travailleurs." % [
+	return {"texte": "%s à l'arrêt%s : il manque %s. Bâtissez des habitations, ou mettez au repos un bâtiment moins utile (dans sa fiche) pour libérer ses travailleurs." % [
 			nom, autres, accorde(manquants, "travailleur", "travailleurs")], "gravite": GRAVITE_ATTENTION}

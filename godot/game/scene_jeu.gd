@@ -139,6 +139,7 @@ func _ready() -> void:
 
 	fiche = FicheDInformation.new(ville)
 	fiche.fermee.connect(_rafraichir_la_selection)
+	fiche.repos_demande.connect(_basculer_le_repos)
 	interface.add_child(fiche)
 
 	mini_carte = MiniCarte.new(ville)
@@ -755,6 +756,14 @@ func valider() -> void:
 
 	dessin.rafraichir()
 	rafraichir_l_interface()
+
+
+## REGLES.md, section 20 (nuit 4) : le bouton « Mettre au repos » / « Réveiller » de la fiche.
+func _basculer_le_repos(case_: Vector2i) -> void:
+	if ReglesVille.basculer_le_repos(ville, case_.x, case_.y):
+		sauvegarder()
+		dessin.rafraichir()
+		rafraichir_l_interface()
 
 
 func defaire() -> void:

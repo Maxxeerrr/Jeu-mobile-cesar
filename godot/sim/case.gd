@@ -18,6 +18,8 @@ var mois_d_inondation: int = 0
 ## Les travailleurs qui lui manquaient au début du mois (REGLES.md, 12.2).
 ## Plus de 0 : le bâtiment est à l'arrêt.
 var travailleurs_manquants: int = 0
+## Le joueur a mis ce bâtiment au repos (REGLES.md, section 20) : il ne fonctionne plus et ne prend aucun travailleur.
+var au_repos: bool = false
 
 ## Une case sans bâtiment. (En TypeScript, c'était `null`.)
 const AUCUN_BATIMENT: String = ""
@@ -27,9 +29,9 @@ func _init(terrain_de_la_case: String) -> void:
 	terrain = terrain_de_la_case
 
 
-## Le bâtiment est-il à l'arrêt, faute de travailleurs ?
+## Le bâtiment est-il à l'arrêt (faute de travailleurs, ou mis au repos par le joueur, section 20) ?
 func est_a_l_arret() -> bool:
-	return travailleurs_manquants > 0
+	return travailleurs_manquants > 0 or au_repos
 
 
 ## Une copie indépendante, pour pouvoir remettre la case telle quelle plus tard.
@@ -41,4 +43,5 @@ func copier() -> Case:
 	copie.en_feu = en_feu
 	copie.mois_d_inondation = mois_d_inondation
 	copie.travailleurs_manquants = travailleurs_manquants
+	copie.au_repos = au_repos
 	return copie

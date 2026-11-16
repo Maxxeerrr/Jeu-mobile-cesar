@@ -32,7 +32,8 @@ static func repartir(ville: Ville) -> Dictionary:
 	for index in ville.carte.cases.size():
 		var c := ville.carte.cases[index]
 		c.travailleurs_manquants = 0
-		if travailleurs_de(c.batiment) > 0:
+		# Section 20 : un bâtiment au repos ne prend aucun travailleur.
+		if travailleurs_de(c.batiment) > 0 and not c.au_repos:
 			a_servir.append(Vector2i(DonneesBatiments.PRIORITE_DU_TRAVAIL[c.batiment], index))
 
 	# Piège GDScript : sort_custom ne garde pas forcément l'ordre des égalités ;
@@ -66,6 +67,8 @@ static func bilan(ville: Ville) -> Dictionary:
 	var utilises := 0
 	var a_l_arret := 0
 	for c in ville.carte.cases:
+		if c.au_repos:
+			continue
 		if c.est_a_l_arret():
 			a_l_arret += 1
 		else:

@@ -105,6 +105,9 @@ const TRESOR_DE_DEPART: int = 1500
 ## Part du coût rendue quand on démolit : 0 %, on ne récupère rien.
 const PART_REMBOURSEE_A_LA_DEMOLITION: float = 0.0
 
+## REGLES.md, section 20 : un bâtiment au repos ne coûte que cette part de son entretien (arrondie au-dessus).
+const PART_DE_L_ENTRETIEN_AU_REPOS: float = 0.5
+
 
 ## Les bâtiments d'une catégorie, dans l'ordre du catalogue.
 static func batiments_de_la_categorie(categorie: String) -> Array[String]:
