@@ -58,3 +58,9 @@ Les 8 bruitages synthétisés (S14) sont remplacés par des sons générés par 
 (Mirelo SFX 2.0, texte → son), et 4 sont ajoutés pour les aléas (éboulement, contagion,
 débordement, feu éteint). Choisis par Max à l'écoute (`assets_ia/g5/ecoute.html`, hors git).
 Les anciens sons restent dans l'historique git ; `godot/outils/creer_sons.py` ne sert plus.
+
+## Nuit 4 (2026-11-16/17) : services, décor, îlot, accroche
+- 39 images générées avec Scenario (GPT Image 2.5 Flare), 116 crédits : services (`godot/assets/sprites/*_n4*.png`), rochers et
+  décors de lande (`godot/assets/decor/`), îlot flottant (`godot/assets/monde/ilot_1.png`) et nouvelle accroche du menu
+  (`godot/assets/interface/accroche.jpg`, retouche de l'ancienne). Registre : `experimentation_visuelle/scenario/mission_nuit4/REGISTRE.md`.
+  *Licence : comme les autres images Scenario, à vérifier par Max.*

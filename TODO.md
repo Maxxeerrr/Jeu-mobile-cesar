@@ -367,3 +367,8 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
     joueur lent : +3 mois). La conception fixait 6 mois au plus. **Décidé par Max le 2026-11-16 : on garde.**
 20. **`outils/capture.gd`, étape 08** : le clic « maison posée d'un clic » ne pose rien (déjà vrai avant les cadenas, 1 500 oboles
     intactes). Outil seul, à regarder.
+
+## Nuit 4 (2026-11-17) — vu en passant, non corrigé
+21. **`outils/capture_colosse.gd`** : ses vues 01 à 04 ne cadrent plus le Colosse (il a été déplacé sur son îlot, `POSITION` 0,045 ; 0,30) ; seule la vue large le montre.
+22. **Bougies du décor** : flamme et lumière violettes, alors que le violet est réservé à la malédiction (D5). Passer en blanc glacé ?
+23. **Mise au repos (REGLES §20)** : réveillé en cours de mois, un bâtiment fonctionne jusqu'à la fin du mois sans ses travailleurs (petit avantage accepté, à surveiller).

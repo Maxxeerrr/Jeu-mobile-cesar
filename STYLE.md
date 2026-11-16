@@ -333,3 +333,15 @@ arbre mort, asphodèles ; sans cairn, qui porte une flamme). Comme les autres qu
 
 Inchangés : les quatre états de la lumière, les fenêtres ambre, les services, `godot/sim/`, `REGLES.md`. Images
 Scenario : 12 générées, 6 retenues, 6 intégrées, 36 crédits (`experimentation_visuelle/scenario/mission_palais/REGISTRE.md`).
+
+## 20. Nuit 4 (16-17/11/2026) : glow-up de l'environnement et fin des services
+
+- **Tous les services** sont au gabarit de l'étape 5 (bas, pierre neutre gris-vert, seules lueurs turquoise), 13 d'entre eux
+  avec deux dessins choisis case par case (`Affichage.DESSINS_ALTERNES`) ; les 4 grands services à 80 % de la case.
+- **Sol** : taches de mousse `#2b4036` et de cendre `#5c696b`, grain fin, terre humide assombrie le long du fleuve (`shader_du_sol.gd`).
+- **Fleuve** : masque lu flou (berges rondes), profondeur `#29474a` au milieu des bras, écume de berge.
+- **Falaise** : 64 de haut, strates, pointes, racines (`DecorDuSol.falaise`) ; cascades de 150.
+- **Rochers peints** sur les cases de roche (`DecorDeLaVille.rochers`), assombris à 78 % ; stèle redessinée ; trois décors de lande.
+- **Îlot peint** (`assets/monde/ilot_1.png`) sous les ruines du fond, sous le Colosse et pour les petits rochers du vide.
+- **Accroche** du menu : le Colosse y apparaît, plus de violet (D5).
+Registre des images : `experimentation_visuelle/scenario/mission_nuit4/REGISTRE.md`. Bilan : `BILAN_NUIT_4.md`.

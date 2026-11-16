@@ -1,7 +1,7 @@
 # Game design — dossier de la nuit 4 (16-17 novembre 2026)
 
-Écrit par Claude pendant la nuit, à relire par Max. **Aucune règle n'a été changée cette nuit** (ni `REGLES.md`, ni
-`godot/sim/`, ni `godot/data/`) : le jeu est à deux étapes du test des amis (J13 : tu joues deux parties ; J14 : le kit),
+Écrit par Claude pendant la nuit, à relire par Max. **Mise à jour en fin de nuit : la proposition A a été codée**
+(`REGLES.md` §20, sans effet sur l'équilibre si on ne s'en sert pas, vérifié). Aucune autre règle n'a été changée : le jeu est à deux étapes du test des amis (J13 : tu joues deux parties ; J14 : le kit),
 et chaque règle actuelle est mesurée. Changer l'équilibre sans que tu aies joué aurait fait perdre ces mesures.
 Ce dossier dit **où va le jeu**, **ce qui manque pour qu'il soit amusant longtemps**, et **dans quel ordre le faire**.
 
@@ -40,7 +40,7 @@ le rythme des imprévus ; l'audit (tricher un peu paie, beaucoup est un pari) ; 
 
 ## 4. Les propositions (chacune : effet, coût, risque)
 
-### A. « Fermer » un bâtiment *(règle neuve, petite — priorité 1 après le test)*
+### A. « Mettre au repos » un bâtiment *(**fait cette nuit**, `REGLES.md` §20 — à relire)*
 - **Quoi** : un clic sur un service le met « au repos » : il ne sert plus, ne coûte que la moitié de son entretien et
   **rend ses travailleurs**. Un autre clic le rouvre.
 - **Pourquoi** : sort du blocage des travailleurs sans démolir (TODO 12) ; donne au joueur un vrai geste de gestion quand
@@ -89,7 +89,7 @@ larges (80 % de la case) pour préparer ce passage**, sans toucher aux règles.
 
 ## 6. Questions pour toi (réponses courtes suffisent)
 
-1. **A** « fermer un bâtiment » : d'accord pour le faire juste après le test ?
+1. **A** « mettre au repos » (codé cette nuit) : on le garde ?
 2. **B** quartiers illuminés : l'idée te plaît-elle (bonus d'impôt **et** points de score) ?
 3. **C** : laquelle des trois idées de caprice préfères-tu (Dîme d'ombre, Deuil, Procession) ?
 4. **D** : les difficultés sous forme de « vœux du Roi » visibles, plutôt que des chiffres cachés ?
