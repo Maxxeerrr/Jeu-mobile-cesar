@@ -166,10 +166,10 @@ func test_grande_ville_vingt_pour_cent_d_ames_de_plus() -> void:
 	assert_true(ReglesDecrets.progression(ville)["rempli"], "250 contre 100 au mois 1")
 	ville.decret_depart = {"ames": 250}
 	assert_false(ReglesDecrets.progression(ville)["rempli"], "aucun gain")
-	ville.decret_depart = {"ames": 125}
-	assert_true(ReglesDecrets.progression(ville)["rempli"], "250 contre 125 : deux fois plus (J5)")
-	ville.decret_depart = {"ames": 126}
-	assert_false(ReglesDecrets.progression(ville)["rempli"], "250 contre 126 : pas tout à fait le double")
+	ville.decret_depart = {"ames": 138}
+	assert_true(ReglesDecrets.progression(ville)["rempli"], "250 contre 138 : plus de 80 % (J5)")
+	ville.decret_depart = {"ames": 139}
+	assert_false(ReglesDecrets.progression(ville)["rempli"], "250 contre 139 : moins de 80 %")
 
 
 func test_sans_decret_pas_de_progression() -> void:

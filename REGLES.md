@@ -822,7 +822,7 @@ Trois humeurs du Roi : **ans 2 à 4**, **ans 5 à 7**, **ans 8 à 10**.
 | Silence | aucun Bassin d'oubli posé | aucun **Bassin, Puits ni Fontaine** posé de l'année (on ne peut plus étendre l'oubli) |
 | Gardiens | 3 Postes présents | un Poste pour **6 / 5 / 4** habitations occupées (au moins 3) |
 | Ville vivante | 40 % des habitations servies par 2 services | **70 / 85 / 95 %** |
-| Grande ville | +20 % d'âmes | **+100 % (ans 2-4) / +60 % (ans 5-6)**, et plus jamais tiré après l'an 6 |
+| Grande ville | +20 % d'âmes | **+80 % (ans 2-4) / +50 % (ans 5-6)**, et plus jamais tiré après l'an 6 (d'abord +100 / +60 : impossible pour le joueur lent, 0 sur 6 ; avec +80 / +50 : 1 sur 6) |
 
 ### 17.8 Précisions de la session J5-J7 (tranchées sans demander, à relire)
 - La fin de l'an 10 garde le mot interne « victoire » (les sauvegardes restent lisibles) ; l'écran dit « Fin du règne ».
@@ -842,7 +842,7 @@ Trois humeurs du Roi : **ans 2 à 4**, **ans 5 à 7**, **ans 8 à 10**.
 | Décrets de J5, **lent** (rythme 3, gaspille 30 %), les joue | médiane 6 (4 à 7) | 2 à 4 (médiane 4) | 6 892 à 34 364 (médiane 29 050) | −11 054 (médiane) |
 
 Caprice par caprice (J5, rapide, ignorés) : Veillées 0 tenu sur 14, Silence 4 sur 9, Gardiens 6 sur 14, Ville vivante 11 sur 11,
-Grande ville 6 sur 6. Le joueur lent ne tient **jamais** Grande ville (0 sur 6, +100 % est trop pour lui).
+Grande ville 6 sur 6. Le joueur lent ne tenait **jamais** Grande ville à +100 % (0 sur 6) : ramenée à +80 / +50 % (1 sur 6, 7 sceaux en médiane, 3 étages).
 
 Lecture :
 - Le Colosse complet est devenu un **exploit** : seul le joueur rapide qui joue les décrets le termine ; ignorer les décrets coûte
