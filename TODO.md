@@ -351,3 +351,15 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
     libérer ses travailleurs ; une alerte « le théâtre est à l'arrêt : il manque 6 travailleurs » ; ou servir d'abord ce qui
     fait monter les maisons. La descente progressive (J3) rend ce cas plus rare sans l'empêcher.
 13. **Le joueur automatique ne sort pas de ce blocage** (il attend des travailleurs qui ne viendront pas) : limite de l'outil.
+
+## Heure d'autonomie du 2026-11-16 (J5-J8) — vu en passant, à décider par Max
+14. **Durée d'une partie** : un mois dure 5 s en ×1, donc les 10 ans défilent en **10 minutes** sans pause. Avec la fin à l'an 10,
+    c'est peut-être trop court ou trop pressé : à juger en jouant (allonger le mois ?).
+15. **Le Colosse n'est pas dessiné sur la carte** : seule image existante, `experimentation_visuelle/scenario/colosse_six_etapes.png`,
+    dans l'ancien style gravure (fond sombre, or). Choix de style à faire avant de l'intégrer (ou nouvelle image Scenario).
+16. **Ville vivante** reste tenue sans effort par une ville bien bâtie (11 sur 11 en l'ignorant) : la remplacer par un caprice qui coûte
+    quelque chose (comme Silence ou Veillées) après le test humain.
+17. **Joueur lent en dette à l'an 10** (médiane −11 000, `REGLES.md` 17.9) : il achète des étages puis paie pénalités et sacrifice.
+    Le panneau prévient maintenant ; à surveiller chez les testeurs.
+18. **Plan de S17 (cadenas)** écrit pour le mobile en 2026-11-02 : il veut une « section 14 » de `REGLES.md` déjà prise par l'audit,
+    et parle de « doigt ». À remettre à jour avant de le coder (J10).
