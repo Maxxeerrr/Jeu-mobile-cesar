@@ -14,7 +14,7 @@ Les numéros J renvoient à `ROADMAP.md` ; les règles à `REGLES.md` section 17
 | 6 | **Décrets plus durs (J5)** : cibles qui grandissent avec la ville et les années, mesurées | Sinon le Colosse complet est gratuit (8 sceaux sur 9 en jouant) | Opus / élevé | **fait et mesuré** (`REGLES.md` 17.9) ; Ville vivante et Grande ville à revoir après le test |
 | 7 | **Mesure de l'équilibre du Colosse** : coûts des étages, bonus « petits » | Bonus trop forts = jeu trop facile | Sonnet / élevé | **mesuré** (17.9) : bon écart entre joueurs ; à revoir avec les vrais retours |
 | 8 | **Blocage faute de travailleurs** (`TODO.md` point 12) : au moins une alerte « bâtiment à l'arrêt » | Un ami bloqué sans comprendre arrête de jouer | Sonnet / moyen | **fait** : message du journal (quel bâtiment, ce qu'il manque, comment s'en sortir) |
-| 9 | **Barre du haut allégée + bâtiments sous cadenas** (J10, J11, plans déjà écrits) | Un débutant voit trop de choses au début | Opus / élevé (deux sessions) | à faire ; **peut être repoussé** après un premier test |
+| 9 | **Barre du haut allégée + bâtiments sous cadenas** (J10, J11, plans déjà écrits) | Un débutant voit trop de choses au début | Opus / élevé (deux sessions) | **cadenas faits** (J10, `REGLES.md` 18 ; le joueur rapide grandit 12 mois plus lentement, à décider) ; barre du haut : à faire |
 | 10 | **🔸 Max joue deux parties à la main** (J13) | Vérifier le rythme réel et le plaisir avant les amis | Max | à faire |
 | 11 | **Kit de test (J14)** : `jeu.exe`, fichier « bilan de partie » écrit par le jeu, fiche de questions, message neutre | Recueillir des retours comparables | Sonnet / moyen | **brouillon fait** (`test_amis/`, bilan écrit par le jeu) ; reste à zipper avec le `jeu.exe` final |
 

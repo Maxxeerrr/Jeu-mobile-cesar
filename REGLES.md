@@ -920,3 +920,15 @@ d'habitation que la ville a atteint** : chaque ouverture donne ce que demande le
 - « 1ʳᵉ habitation posée » = un Terrain posé, même sans chemin.
 - La règle vaut aussi en partie libre. « Retour » ne referme jamais un cadenas.
 - Une ancienne sauvegarde (sans cadenas) recalcule les ouvertures d'après les habitations présentes.
+
+### 18.1 Mesure (session J10, 2026-11-16, joueur automatique, 6 parties par ligne)
+| Profil | 5 000 âmes sans cadenas (J5) | avec cadenas | Score médian |
+|---|---|---|---|
+| Rapide | an 5 mois 9 (médiane) | **an 6 mois 9** (+12 mois) | 39 560 (inchangé : il termine quand même la carte et le Colosse) |
+| Lent | an 7 mois 10 | an 8 mois 1 (+3 mois) | 29 792 (avant : 37 160) |
+
+Lecture : on ne peut plus poser un Sanctuaire « d'avance » ; chaque niveau d'habitation attend que ses bâtiments s'ouvrent, puis
+leurs 2 mois de patience. Le joueur rapide le sent le plus ; le joueur lent, qui ne bâtissait pas d'avance, beaucoup moins.
+La conception fixait « au plus 6 mois plus tard » : **dépassé pour le joueur rapide**. Comme prévu par la conception, aucune valeur
+n'est changée : **à décider par Max** (garder ; ou ouvrir la culture dès le premier terrain ; ou ouvrir chaque palier un niveau plus tôt).
+Correction de l'outil au passage : le joueur automatique rayait de son plan un bâtiment refusé par un cadenas ; il l'attend maintenant.

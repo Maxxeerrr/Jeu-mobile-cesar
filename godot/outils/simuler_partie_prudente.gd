@@ -697,6 +697,10 @@ func _avancer_le_plan(ville: Ville, plan: Array, construit: Array[bool], reserve
 			return # plus d'argent : la suite attendra le mois prochain
 		if ReglesMainDOeuvre.travailleurs_de(p[0]) > _travailleurs_libres(ville):
 			return # pas assez de bras : on attend que les maisons se remplissent
+		# Un bâtiment encore sous cadenas (REGLES.md, 18) reste dans le plan : on passe à la suite, il sera bâti
+		# quand il s'ouvrira.
+		if not ReglesOuverture.est_ouvert(ville, p[0]):
+			continue
 		var res := ReglesVille.construire(ville, p[0], p[1], p[2])
 		# Une case où on ne peut pas bâtir (rocher…) est rayée du plan.
 		construit[i] = true
