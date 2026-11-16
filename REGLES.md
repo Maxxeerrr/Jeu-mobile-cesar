@@ -749,3 +749,75 @@ le théâtre s'arrête, les maisons ne peuvent plus remonter : **bloquée 3 ans 
 Lecture : le bon joueur n'y gagne rien (la victoire ne vient pas plus tôt) ; le joueur lent ne se fait plus achever par
 un seul accident. Le joueur très lent (qui gaspille la moitié de ses impôts) perd toujours, mais **par le temps**, avec une
 ville qui grandit, au lieu de s'effondrer. C'est la défaite qu'on veut pour un débutant : il comprend qu'il doit aller plus vite.
+
+## 17. Une partie sans « victoire » : paliers, Colosse et score (proposée le 2026-11-16)
+
+> **Direction validée par Max le 2026-11-16** : « la victoire à 5 000 âmes, c'est une bêtise qui va faire que les gens vont
+> se lasser » ; un sceau = un étage du Colosse ; des décrets plus durs ; chaque étage rapporte un **petit** bonus.
+> **Tous les chiffres ci-dessous sont des propositions de Claude**, à valider par Max puis à mesurer avec le joueur
+> automatique. Rien n'est codé. Idée reprise en partie de l'ancienne conception V3.2
+> (`experimentation_visuelle/01_BILAN_V3_2.md` : un étage demande son sceau **et** ses oboles).
+
+### 17.1 La fin de partie
+- La partie dure **10 ans**. À la fin du mois 12 de l'an 10 : écran de fin avec le **score** (17.5) et le meilleur score.
+- **Il n'y a plus de victoire à 5 000 âmes**, ni de défaite « temps écoulé » (13.2 et 13.4-2 seront remplacés).
+- On peut toujours perdre avant l'an 10 : **dette** 6 mois d'affilée, **ville vidée** (13.4, inchangés).
+- Après l'écran de fin : « Nouvelle partie » ou « Continuer à jouer » (partie libre ; le score est figé).
+
+### 17.2 Les paliers de la ville (objectifs de moyen terme)
+| Palier | Âmes | Quand le joueur automatique l'atteint (rapide / lent, mesure J3) |
+|---|---|---|
+| 1 | 1 500 | an 4 m5 / an 5 m5 |
+| 2 | 5 000 | an 5 m7 / an 7 m4 |
+| 3 | 10 000 | an 6 m4 / an 8 m8 |
+| 4 | 15 000 | an 6 m10 / an 9 m7 |
+| 5 | 20 000 | an 7 m2 / an 9 m12 |
+- Atteindre un palier : annonce dans le journal, et il compte dans le score. Le palier atteint est le plus haut **jamais**
+  atteint (le perdre ensuite ne l'enlève pas).
+- Les noms des paliers sont à choisir par Max (règle 8 : aucun mot inventé sans accord).
+
+### 17.3 Le Colosse (objectif de long terme)
+- Une statue du Roi Sans-Tête, sur un site fixe de la carte, en **6 étages** : socle, 4 étages, couronne (les 6 images de
+  `experimentation_visuelle/scenario/colosse_six_etapes.png`).
+- Chaque **sceau** gagné (15.3) donne le droit de bâtir **l'étage suivant**. L'étage se paie en oboles, **quand le joueur
+  le décide** (un bouton) : un sceau gagné attend tant que l'étage n'est pas payé.
+- Coût proposé : **500 / 2 000 / 5 000 / 12 000 / 25 000 / 50 000** oboles (94 500 en tout), à mesurer. Le Colosse devient
+  ainsi la grande dépense de fin de partie (c'est là que l'argent débordait, 16.1).
+- 9 décrets, 6 étages : on peut rater 3 décrets et terminer quand même le Colosse. Avec des décrets plus durs (17.6),
+  le terminer doit être **un exploit**, pas la norme.
+
+### 17.4 Le petit bonus de chaque étage (permanent, cumulé)
+Proposition de départ, à mesurer ; chaque bonus touche une règle qui existe déjà :
+
+| Étage | Bonus | Ordre de grandeur |
+|---|---|---|
+| 1 — Socle | Flammes errantes **−20 %** (11.1) | moins d'incendies |
+| 2 | Jardins : **+2 offrandes** par mois (15 → 17) | +13 % de vivres |
+| 3 | Sacrifice : **−10 %** (3 → 2,7 oboles par âme) | quelques centaines d'oboles par an au début |
+| 4 | Mécontentement : **−1 par mois** en plus | la ville se calme plus vite |
+| 5 | Impôt : **+5 %** | |
+| 6 — Couronne | Les décrets ratés ne coûtent plus que **5 %** du trésor (au lieu de 10 %) | le Roi est satisfait |
+
+### 17.5 Le score (objectif d'une partie à l'autre)
+Proposition simple, lisible par un joueur :
+**score = âmes à la fin de l'an 10 + 1 000 par palier atteint + 2 000 par étage du Colosse bâti.**
+Exemple (joueur automatique rapide) : 22 500 âmes + 5 paliers (5 000) + 6 étages (12 000) = 39 500.
+Le meilleur score est gardé sur le PC (pas dans la sauvegarde de la partie).
+
+### 17.6 Des décrets plus durs (pour que le Colosse se mérite)
+- **Principe :** les cibles **grandissent avec la ville** (en proportion des habitations ou des âmes) et **avec les années**
+  (trois niveaux : ans 2-4, 5-7, 8-10, comme le « Roi dicte / s'impatiente / délire » de la V3.2).
+- **But mesurable :** un joueur attentif tient **5 à 7 décrets sur 9** ; un joueur qui ne fait rien en tient **2 ou 3**
+  (aujourd'hui : 6 sans rien faire, 8 en jouant, 15.9).
+- « Grande ville » n'est tirée que de l'an 2 à l'an 6 (avant que la carte soit pleine).
+- Les cibles exactes se fixent **en mesurant** (session J4) ; un caprice qui reste gratuit sera remplacé.
+
+### 17.7 Les trois difficultés (à redéfinir)
+Sans objectif d'âmes, « facile / normal / difficile » ne peut plus être 4 000 / 5 000 / 7 000. Piste : la difficulté
+change la dureté des décrets et le trésor de départ. À décider plus tard (phase 3).
+
+### Questions pour Max
+1. Payer chaque étage en oboles en plus du sceau : oui ou non ?
+2. Les six bonus de 17.4 te plaisent-ils (ou d'autres idées) ?
+3. Le score de 17.5 : d'accord pour commencer simple ?
+4. Mots : « Colosse », « étage », « palier » ; et des noms pour les 5 paliers (ou juste « Palier 1 à 5 ») ?

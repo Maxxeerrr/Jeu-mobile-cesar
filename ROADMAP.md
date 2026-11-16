@@ -558,9 +558,9 @@ Spécification : `REGLES.md` section 15 (proposée, non validée). Une tâche pa
 - [x] **D4 — Joueur automatique** (2026-11-15) : il joue les décrets (`-- --sans-decrets` pour les ignorer) ; 20 parties de chaque
   (`REGLES.md` §15.9). Victoire inchangée (20 sur 20) ; 3 caprices sur 5 tenus sans effort, « Grande ville » impossible après l'an 6,
   la pénalité ne pèse pas (l'argent déborde). **Recalibrage à décider** (§15.10).
-- [ ] **D5 — Carte du décret à l'écran** + journal.
+- [ ] **D5 — Carte du décret à l'écran** + journal. → devenu J8.
 - [ ] 🔸 **Checkpoint décrets** : Max joue une partie à la main. Décision : ____
-- [ ] **D6 — Le Colosse en jeu** (étages scellés par les sceaux). Chantier à part.
+- [ ] **D6 — Le Colosse en jeu** (étages scellés par les sceaux). → devenu J7.
 
 ---
 
@@ -573,27 +573,31 @@ Max : « avancer à fond le gameplay » pour le faire tester à des amis. Une é
 - [x] **J2 — Mesurer l'économie, choisir un remède à l'argent qui déborde** — Opus / élevé. Fait le 2026-11-16 : l'argent ne déborde qu'une fois la carte pleine, **après la victoire** ; impôt, sacrifice et entretien **inchangés** (`REGLES.md` 16.1). Vrai trou trouvé : l'effondrement d'un coup après une disette (16.2).
 - [x] **J3 — Coder le remède, remesurer sur 20 parties** — Sonnet / élevé. Fait le 2026-11-16 : **descente progressive** des habitations (un niveau par mois, `data/donnees_maisons.gd`, `sim/regles_maisons.gd`) ; 20 victoires sur 20 inchangées, plus aucun effondrement chez les joueurs lents (`REGLES.md` 16.3-16.4) ; 5 tests mis à jour (659).
 
-**Phase 2 — Des décrets qui comptent**
-- [ ] **J4 — Recalibrer les caprices** (mesure sans effort, cibles au-dessus ; Grande ville de l'an 2 à 6) — Sonnet / moyen
-- [ ] **J5 — Un enjeu pour les sceaux** (score de fin recommandé) — Opus / moyen
-- [ ] **J6 — Carte du décret à l'écran, journal, Aide** (ancien D5) — Opus / moyen
+**Phase 2 — Une partie sans « victoire » : paliers, Colosse, score** *(direction validée par Max le 2026-11-16,
+« la victoire à 5 000 âmes, c'est une bêtise » ; règles proposées : `REGLES.md` section 17)*
+- [ ] **J4 — Règles de la section 17 validées par Max** (réponses aux 4 questions) — pas une session de code
+- [ ] **J5 — Des décrets plus durs** : cibles qui grandissent avec la ville et les années, mesurées (but : 5 à 7 sceaux sur 9
+  en jouant, 2 ou 3 sans rien faire) ; Grande ville de l'an 2 à 6 — Opus / élevé
+- [ ] **J6 — Fin de partie à l'an 10, paliers, score** (simulation, sauvegarde, tests ; remplace 13.2 et 13.4-2) — Opus / moyen
+- [ ] **J7 — Le Colosse dans la simulation** : étages payés, bonus, mesure de l'équilibre (bonus « petits », coûts) — Opus / élevé
+- [ ] **J8 — À l'écran** : carte du décret (ancien D5), paliers, Colosse sur la carte (images existantes), écran de fin avec
+  score et meilleur score — Opus / moyen
 
 **Phase 3 — Envie de rejouer**
-- [ ] **J7 — Écran de fin avec score, meilleur score gardé** — Sonnet / moyen
-- [ ] **J8 — Trois niveaux de difficulté** (4 000 / 5 000 / 7 000 âmes) — Sonnet / moyen
+- [ ] **J9 — Trois niveaux de difficulté** (à redéfinir : dureté des décrets, trésor de départ ; `REGLES.md` 17.7) — Sonnet / moyen
 
 **Phase 4 — Un nouveau joueur comprend seul**
-- [ ] **J9 — Bâtiments sous cadenas** (ancien S17, plan écrit) — Opus / élevé
-- [ ] **J10 — Barre du haut allégée** (ancien S18, plan écrit) — Opus / élevé
-- [ ] **J11 — Le tutoriel parle de l'audit et des décrets** — Sonnet / moyen
+- [ ] **J10 — Bâtiments sous cadenas** (ancien S17, plan écrit) — Opus / élevé
+- [ ] **J11 — Barre du haut allégée** (ancien S18, plan écrit) — Opus / élevé
+- [ ] **J12 — Le tutoriel parle de l'audit, des décrets et du Colosse** — Sonnet / moyen
 
-**Phase 5 — 🔸 J12 : Max joue deux parties à la main.** Décision : ____
+**Phase 5 — 🔸 J13 : Max joue deux parties à la main.** Décision : ____
 
 **Phase 6 — Le kit des amis**
-- [ ] **J13 — Kit de test** (`jeu.exe`, bilan de partie écrit par le jeu, fiche de questions, message neutre) — Sonnet / moyen
+- [ ] **J14 — Kit de test** (`jeu.exe`, bilan de partie écrit par le jeu, fiche de questions, message neutre) — Sonnet / moyen
 - [ ] 🔸 **Test amis**, puis dépouillement — Opus / moyen
 
-*Après le test des amis :* Colosse (D6), carte à graine, sons, Steam, visuel des bâtiments.
+*Après le test des amis :* carte à graine, sons, Steam, visuel des bâtiments.
 
 ---
 
