@@ -60,6 +60,8 @@ var decrets_ignores: bool = false
 var main_d_oeuvre_ignoree: bool = false
 ## Les bâtiments sous cadenas (REGLES.md, section 18) : la plus haute ouverture atteinte (0 = départ).
 var cadenas_ouverts: int = 0
+## Le numéro de la carte (REGLES.md, section 19) : 0 = la carte classique.
+var numero_de_carte: int = 0
 ## Réservé aux tests et aux outils (jamais utilisé par le jeu) : tous les bâtiments sont ouverts.
 var cadenas_ignores: bool = false
 

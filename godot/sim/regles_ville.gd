@@ -7,9 +7,12 @@ extends RefCounted
 const ACTIONS_ANNULABLES_GARDEES: int = 50
 
 
-## Crée une ville neuve : la carte de départ, le trésor de départ, an 1 mois 1.
-static func creer_ville() -> Ville:
-	return Ville.new(ReglesCarte.creer_carte_de_depart(), DonneesBatiments.TRESOR_DE_DEPART)
+## Crée une ville neuve : la carte de ce numéro (REGLES.md, section 19 ; 0 = la carte classique), le trésor de
+## départ, an 1 mois 1.
+static func creer_ville(numero_de_carte: int = DonneesGeneration.NUMERO_CLASSIQUE) -> Ville:
+	var ville := Ville.new(ReglesGeneration.carte_du_numero(numero_de_carte), DonneesBatiments.TRESOR_DE_DEPART)
+	ville.numero_de_carte = numero_de_carte
+	return ville
 
 
 ## Le coût d'un bâtiment, en deniers.

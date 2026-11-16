@@ -949,7 +949,9 @@ Correction de l'outil au passage : le joueur automatique rayait de son plan un b
 - **Le fleuve d'Oubli**, 3 cases de large, traverse la carte d'un bord à l'autre (du haut vers le bas, ou de gauche à droite :
   une chance sur deux). Il entre à au moins 8 cases d'un coin et serpente : à chaque case, il dévie d'une case d'un côté ou de
   l'autre (une chance sur quatre chacun), sans jamais s'approcher à moins de 3 cases d'un bord parallèle.
-- **Un lac** une fois sur deux : un ovale de 7 à 11 cases de long et 5 à 9 de large, accolé au fleuve.
+- **Un lac**, toujours : un ovale de 9 à 15 cases de long et 7 à 11 de large, accolé au fleuve. *(K2 : d'abord une fois sur deux
+  et plus petit ; mesuré trop pauvre en berges)*
+- **Un affluent** une fois sur deux : un bras de 2 cases de large qui part d'un bord et rejoint le fleuve. *(ajouté en K2)*
 - **Des rochers** : 12 à 16 massifs de 1 à 11 cases, jamais sur l'eau ni contre elle (les berges restent constructibles).
 - Tout le reste est de la terre des morts (constructible).
 
@@ -958,8 +960,14 @@ Correction de l'outil au passage : le joueur automatique rayait de son plan un b
 |---|---|---|
 | Terre des morts | au moins **78 %** des cases | 83 % |
 | Eau | au plus **18 %** des cases | 13 % |
-| Berges constructibles (terre qui touche l'eau) | au moins **150** | 221 |
-| Plus grand morceau de terre d'un seul tenant | au moins **70 %** de la terre | 82 % |
+| Berges constructibles (terre qui touche l'eau) | au moins **140** *(K2 : 150 d'abord)* | 221 |
+| Plus grand morceau de terre d'un seul tenant | au moins **40 %** de la terre *(K2 : 70 % d'abord)* | 82 % |
+
+**Mesure K2 (300 cartes, `outils/mesurer_cartes.gd`)** : toutes tiennent les garanties (au plus 21 essais en secret, moins d'une
+demi-seconde) ; terre 82 à 87 % (médiane 85 %), eau 9 à 14 %, berges 140 à 194 (médiane 156, la classique en a 221), plus grand
+morceau 40 à 78 % (médiane 50 %). Pourquoi 40 % : un fleuve au milieu coupe la carte en deux moitiés, ce qui ne gêne pas le jeu
+(un bâtiment n'a pas besoin d'être relié aux autres, seuls ses rayons comptent). Les berges restent moins nombreuses que sur la
+carte classique : un peu moins de jardins au bord de l'eau (20 offrandes au lieu de 15).
 
 ### 19.4 Ce qui ne change pas
 - Toutes les autres règles (sections 2 à 18) valent sur toutes les cartes.

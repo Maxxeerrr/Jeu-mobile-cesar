@@ -103,6 +103,8 @@ static func vers_dictionnaire(ville: Ville) -> Dictionary:
 		"palier": ville.palier,
 		# Les cadenas (section 18), facultatifs : une ancienne sauvegarde les recalcule.
 		"cadenas_ouverts": ville.cadenas_ouverts,
+		# Le numéro de la carte (section 19), facultatif : une ancienne sauvegarde est sur la carte classique.
+		"numero_de_carte": ville.numero_de_carte,
 	}
 
 
@@ -139,6 +141,7 @@ static func depuis_dictionnaire(donnees: Dictionary) -> Ville:
 	ville.sceaux = maxi(0, int(donnees.get("sceaux", 0)))
 	ville.etages_du_colosse = clampi(int(donnees.get("etages_du_colosse", 0)), 0, ReglesColosse.nombre_d_etages())
 	ville.palier = clampi(int(donnees.get("palier", 0)), 0, DonneesScenario.PALIERS_D_AMES.size())
+	ville.numero_de_carte = clampi(int(donnees.get("numero_de_carte", 0)), 0, DonneesGeneration.NUMERO_MAXIMUM)
 	ville.cadenas_ouverts = clampi(int(donnees.get("cadenas_ouverts", 0)), 0, DonneesOuverture.OUVERTURES.size() - 1)
 	ville.mecontentement = int(donnees["mecontentement"])
 	ville.mois_de_famine = int(donnees["mois_de_famine"])
