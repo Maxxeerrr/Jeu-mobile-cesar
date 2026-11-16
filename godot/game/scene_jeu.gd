@@ -16,6 +16,8 @@ static var sauvegarde_active: bool = true
 const MESSAGE_DE_SAUVEGARDE_ILLISIBLE: String = "La partie enregistrée n'a pas pu être relue : une copie est gardée, une nouvelle partie commence."
 ## L'écran titre ne s'affiche qu'au lancement de l'appli, pas après « Nouvelle partie ».
 static var titre_deja_montre: bool = false
+## Le numéro de carte choisi pour la prochaine partie neuve (REGLES.md, 19.5) ; garde sa valeur pendant le rechargement.
+static var numero_de_carte_voulu: int = DonneesGeneration.NUMERO_CLASSIQUE
 
 var ville: Ville
 var dessin: DessinDeLaCarte
@@ -48,6 +50,8 @@ var menu_pause: Fenetre
 var options: Fenetre
 var credits: Fenetre
 var confirmation: Fenetre
+## Le choix de la carte d'une nouvelle partie (REGLES.md, 19.5).
+var choix_de_la_carte: Fenetre
 var _interface: CanvasLayer
 var _partie_neuve := false
 ## La vitesse d'avant l'ouverture du menu de pause.
@@ -106,7 +110,7 @@ func _ready() -> void:
 		if ville == null:
 			sauvegarde_illisible = Stockage.mettre_de_cote_si_illisible()
 	if ville == null:
-		ville = ReglesVille.creer_ville()
+		ville = ReglesVille.creer_ville(numero_de_carte_voulu)
 		partie_neuve = true
 		# La toute première partie commence par le tutoriel (pas les outils de
 		# contrôle, pas les parties d'après).
@@ -188,7 +192,7 @@ func _ready() -> void:
 
 	aide = Aide.new()
 	aide.fermee.connect(_a_la_fermeture_de_l_aide)
-	aide.nouvelle_partie_demandee.connect(nouvelle_partie)
+	aide.nouvelle_partie_demandee.connect(_choisir_la_carte)
 	aide.tutoriel_demande.connect(relancer_le_tutoriel)
 	interface.add_child(aide)
 
@@ -205,7 +209,7 @@ func _ready() -> void:
 	# L'écran de fin passe par-dessus tout le reste.
 	fin_de_partie = FinDePartie.new()
 	fin_de_partie.continuer_demande.connect(continuer_a_jouer)
-	fin_de_partie.nouvelle_partie_demandee.connect(nouvelle_partie)
+	fin_de_partie.nouvelle_partie_demandee.connect(_choisir_la_carte)
 
 	_raison_apercu = ThemeHud.texte(Affichage.TEXTE_HUD + 1, Affichage.HUD_TEXTE)
 	_raison_apercu.add_theme_stylebox_override("normal", ThemeHud.bulle())
@@ -260,8 +264,10 @@ func _ready() -> void:
 	interface.add_child(credits)
 	confirmation = Menus.confirmation("Effacer la partie en cours ?",
 			"La ville actuelle sera perdue pour de bon. Les réglages sont gardés.",
-			"Effacer et recommencer", nouvelle_partie, "Garder ma partie", func() -> void: confirmation.fermer())
+			"Effacer et recommencer", _choisir_la_carte, "Garder ma partie", func() -> void: confirmation.fermer())
 	interface.add_child(confirmation)
+	choix_de_la_carte = Menus.choix_de_la_carte(_lancer_la_carte, func() -> void: choix_de_la_carte.fermer())
+	interface.add_child(choix_de_la_carte)
 
 	commandes = CommandesDeCamera.new(dessin, dessin.largeur(), dessin.hauteur())
 	mini_carte.brancher(commandes)
@@ -384,7 +390,7 @@ func _un_ecran_couvre_le_jeu() -> bool:
 func _fenetre_du_dessus() -> Fenetre:
 	if menu_pause == null:
 		return null
-	for f in [confirmation, options, credits, menu_pause]:
+	for f in [choix_de_la_carte, confirmation, options, credits, menu_pause]:
 		if (f as Fenetre).est_ouverte():
 			return f
 	return null
@@ -809,7 +815,7 @@ func _montrer_la_fin() -> void:
 		_vitesse_avant_l_aide = ""
 		aide.cacher()
 	# Le meilleur score n'est retenu que pour un règne mené jusqu'au bout (REGLES.md, 17.5).
-	var meilleur_avant := Stockage.retenir_le_score(ReglesScenario.score(ville)) if ville.fin == DonneesScenario.FIN_VICTOIRE else -1
+	var meilleur_avant := Stockage.retenir_le_score(ReglesScenario.score(ville), Stockage.chemin_du_meilleur_score(ville.numero_de_carte)) if ville.fin == DonneesScenario.FIN_VICTOIRE else -1
 	# Le bilan de la partie, une seule fois (pas au relancement sur l'écran de fin déjà vu).
 	if not _bilan_ecrit:
 		Stockage.ajouter_au_bilan(Stockage.ligne_du_bilan(ville, int(Time.get_ticks_msec() / 60000)))
@@ -928,14 +934,31 @@ func _retour_au_menu_principal() -> void:
 ## suite ; sinon on demande d'abord (« Effacer la partie en cours ? »).
 func _nouvelle_partie_depuis_le_menu() -> void:
 	if not ecran_titre.a_une_partie():
-		_fermer_l_ecran_titre()
+		_choisir_la_carte()
 	else:
 		_ouvrir(confirmation)
 
 
+## Ouvre le choix de la carte (REGLES.md, 19.5), par-dessus ce qui est ouvert.
+func _choisir_la_carte() -> void:
+	if confirmation.est_ouverte():
+		confirmation.fermer()
+	_ouvrir(choix_de_la_carte)
+
+
+## Lance une partie neuve sur ce numéro de carte. Une ville neuve jamais touchée sur la même carte démarre sans rechargement.
+func _lancer_la_carte(numero: int) -> void:
+	numero_de_carte_voulu = numero
+	choix_de_la_carte.fermer()
+	if ecran_titre.visible and not ecran_titre.a_une_partie() and ville.numero_de_carte == numero:
+		_fermer_l_ecran_titre()
+		return
+	nouvelle_partie()
+
+
 ## Une ligne qui résume la partie, sous « Continuer ».
 func _resume_de_la_partie() -> String:
-	return "An %d, mois %d\n%s · %d oboles" % [ville.date.an, ville.date.mois, Affichage.ames(ReglesMaisons.population(ville)), ville.tresor]
+	return "%s · an %d, mois %d\n%s · %d oboles" % [Stockage.nom_de_la_carte(ville.numero_de_carte), ville.date.an, ville.date.mois, Affichage.ames(ReglesMaisons.population(ville)), ville.tresor]
 
 
 ## « Quitter » : la partie est rangée, puis le jeu se ferme.
@@ -1124,7 +1147,7 @@ func ranger() -> void:
 		fin_de_partie.placer(ecran)
 	if ecran_titre.visible:
 		ecran_titre.placer(ecran)
-	for f in [menu_pause, options, credits, confirmation]:
+	for f in [menu_pause, options, credits, confirmation, choix_de_la_carte]:
 		if f != null and (f as Fenetre).visible:
 			(f as Fenetre).placer(ecran)
 	_placer_la_raison()

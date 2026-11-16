@@ -235,7 +235,7 @@ static func texte_des_chiffres(ville: Ville) -> String:
 		"Score : %d   Palier : %s   Colosse : %d / %d   Sceaux : %d" % [ReglesScenario.score(ville),
 				"aucun" if ville.palier == 0 else ReglesScenario.nom_du_palier(ville.palier),
 				ville.etages_du_colosse, ReglesColosse.nombre_d_etages(), ville.sceaux],
-		"Fin : an %d, mois %d   Trésor : %d oboles" % [ville.fin_an, ville.fin_mois, ville.tresor],
+		"%s   Fin : an %d, mois %d   Trésor : %d oboles" % [Stockage.nom_de_la_carte(ville.numero_de_carte), ville.fin_an, ville.fin_mois, ville.tresor],
 		"Âmes : %d  (record : %d)   Bâtiments : %d" % [ReglesMaisons.population(ville), ville.population_max, batiments],
 		ligne_des_habitations,
 	])

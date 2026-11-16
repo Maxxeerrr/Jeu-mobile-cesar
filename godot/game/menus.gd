@@ -175,3 +175,37 @@ static func pommeau_d_os(vif: bool) -> Texture2D:
 	texture.set_size_override(Vector2i(12, 12))
 	_pommeaux[vif] = texture
 	return texture
+
+
+## Le choix de la carte d'une nouvelle partie (REGLES.md, 19.5) : la carte classique, une carte au hasard, ou un numéro.
+## `lancer` reçoit le numéro choisi (0 = classique). Le champ n'accepte que des chiffres ; un numéro hors bornes est refusé.
+static func choix_de_la_carte(lancer: Callable, fermer: Callable) -> Fenetre:
+	var f := Fenetre.new("Quelle carte ?", 250.0)
+	f.ajouter_un_texte("Même numéro, même carte : donnez-le à un ami pour comparer vos scores.", Affichage.TEXTE_HUD_MIN, Affichage.HUD_TEXTE_DISCRET)
+	f.ajouter_un_espace(3.0)
+	f.ajouter_un_bouton("Carte classique", func() -> void: lancer.call(DonneesGeneration.NUMERO_CLASSIQUE), true)
+	f.ajouter_un_bouton("Carte au hasard", func() -> void:
+		var hasard := RandomNumberGenerator.new()
+		hasard.randomize()
+		lancer.call(ReglesGeneration.numero_au_hasard(hasard)))
+	var champ := LineEdit.new()
+	champ.name = "NumeroDeCarte"
+	champ.placeholder_text = "Numéro (1 à %d)" % DonneesGeneration.NUMERO_MAXIMUM
+	champ.max_length = str(DonneesGeneration.NUMERO_MAXIMUM).length()
+	champ.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	champ.add_theme_font_size_override("font_size", Affichage.TEXTE_HUD + 1)
+	champ.custom_minimum_size = Vector2(0, Fenetre.HAUTEUR_BOUTON)
+	f.contenu.add_child(champ)
+	var jouer_le_numero := func() -> void:
+		var texte := champ.text.strip_edges()
+		if texte.is_valid_int() and int(texte) >= 1 and int(texte) <= DonneesGeneration.NUMERO_MAXIMUM:
+			lancer.call(int(texte))
+		else:
+			champ.text = ""
+			champ.placeholder_text = "Un nombre de 1 à %d" % DonneesGeneration.NUMERO_MAXIMUM
+	champ.text_submitted.connect(func(_t: String) -> void: jouer_le_numero.call())
+	f.ajouter_un_bouton("Jouer ce numéro", jouer_le_numero)
+	f.ajouter_un_espace(3.0)
+	f.ajouter_un_bouton("Retour", fermer)
+	f.retour_demande.connect(fermer)
+	return f

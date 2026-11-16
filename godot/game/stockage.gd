@@ -102,6 +102,11 @@ static func meilleur_score(chemin: String = CHEMIN_MEILLEUR_SCORE) -> int:
 
 
 ## Retient ce score s'il bat le meilleur. Renvoie le meilleur score d'AVANT (pour dire « nouveau record »).
+## Le fichier du meilleur score d'une carte (REGLES.md, 19.5) : la carte classique garde l'ancien fichier.
+static func chemin_du_meilleur_score(numero_de_carte: int) -> String:
+	return CHEMIN_MEILLEUR_SCORE if numero_de_carte == DonneesGeneration.NUMERO_CLASSIQUE else "%s_carte_%d" % [CHEMIN_MEILLEUR_SCORE, numero_de_carte]
+
+
 static func retenir_le_score(score: int, chemin: String = CHEMIN_MEILLEUR_SCORE) -> int:
 	var avant := meilleur_score(chemin)
 	if score > avant:
@@ -118,8 +123,8 @@ const CHEMIN_DES_BILANS: String = "user://bilan_des_parties.txt"
 
 
 static func ligne_du_bilan(ville: Ville, minutes_jouees: int) -> String:
-	return "%s | fin : %s %s, an %d mois %d | score %d | palier %d | Colosse %d/%d | sceaux %d | âmes %d (record %d) | trésor %d | %d min de jeu" % [
-		Time.get_datetime_string_from_system(false, true), ville.fin, ville.raison_de_la_fin, ville.fin_an, ville.fin_mois,
+	return "%s | %s | fin : %s %s, an %d mois %d | score %d | palier %d | Colosse %d/%d | sceaux %d | âmes %d (record %d) | trésor %d | %d min de jeu" % [
+		Time.get_datetime_string_from_system(false, true), nom_de_la_carte(ville.numero_de_carte), ville.fin, ville.raison_de_la_fin, ville.fin_an, ville.fin_mois,
 		ReglesScenario.score(ville), ville.palier, ville.etages_du_colosse, ReglesColosse.nombre_d_etages(), ville.sceaux,
 		ReglesMaisons.population(ville), ville.population_max, ville.tresor, minutes_jouees]
 
@@ -131,3 +136,8 @@ static func ajouter_au_bilan(ligne: String, chemin: String = CHEMIN_DES_BILANS) 
 	fichier.seek_end()
 	fichier.store_line(ligne)
 	fichier.close()
+
+
+## « Carte classique » ou « Carte n° 4213 » (REGLES.md, 19.1).
+static func nom_de_la_carte(numero: int) -> String:
+	return "Carte classique" if numero == DonneesGeneration.NUMERO_CLASSIQUE else "Carte n° %d" % numero

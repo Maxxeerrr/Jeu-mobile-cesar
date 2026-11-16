@@ -65,6 +65,7 @@ static func objectifs(ville: Ville) -> Dictionary:
 		"palier_nom": ReglesScenario.nom_du_palier(ville.palier),
 		"palier_suivant_nom": ReglesScenario.nom_du_palier(ville.palier + 1) if ReglesScenario.ames_du_palier_suivant(ville) > 0 else "",
 		"score": ReglesScenario.score(ville),
+		"carte": Stockage.nom_de_la_carte(ville.numero_de_carte),
 		"decret": decret_affiche(ville),
 		"colosse_etages": ville.etages_du_colosse, "colosse_total": ReglesColosse.nombre_d_etages(),
 		"colosse_en_attente": ReglesColosse.a_un_sceau_en_attente(ville),

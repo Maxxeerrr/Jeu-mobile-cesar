@@ -90,6 +90,8 @@ func mettre_a_jour(d: Dictionary) -> void:
 		_note("fin : an %d" % d["an_limite"])
 	if d.has("score"):
 		_ligne("Score %d" % d["score"], Affichage.ETAT_BON)
+		if d.has("carte"):
+			_note(String(d["carte"]))
 
 	# Le décret du Roi de l'année (section 15) : nom, condition, avancée, mois du jugement.
 	var decret: Dictionary = d.get("decret", {})

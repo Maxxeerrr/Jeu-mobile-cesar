@@ -756,3 +756,22 @@ func test_la_barre_grise_les_batiments_sous_cadenas() -> void:
 	assert_true(ReglesVille.construire(ville, "parcelle", 20, 20).ok or ReglesVille.construire(ville, "parcelle", 25, 25).ok)
 	barre.rafraichir_les_cadenas(ville)
 	assert_ne((barre._couts["puits"] as Label).text, "Fermé")
+
+
+func test_le_choix_de_la_carte_lance_le_bon_numero() -> void:
+	var choisis: Array[int] = []
+	var f := Menus.choix_de_la_carte(func(n: int) -> void: choisis.append(n), func() -> void: pass)
+	add_child_autofree(f)
+	var champ := f.find_child("NumeroDeCarte", true, false) as LineEdit
+	assert_not_null(champ)
+	champ.text = "4213"
+	champ.text_submitted.emit("4213")
+	champ.text = "0"
+	champ.text_submitted.emit("0")
+	champ.text = "abc"
+	champ.text_submitted.emit("abc")
+	assert_eq(choisis, [4213] as Array[int], "0 et « abc » sont refusés dans le champ")
+	assert_eq(Stockage.nom_de_la_carte(0), "Carte classique")
+	assert_eq(Stockage.nom_de_la_carte(4213), "Carte n° 4213")
+	assert_eq(Stockage.chemin_du_meilleur_score(0), Stockage.CHEMIN_MEILLEUR_SCORE)
+	assert_ne(Stockage.chemin_du_meilleur_score(4213), Stockage.CHEMIN_MEILLEUR_SCORE)
