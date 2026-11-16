@@ -67,3 +67,12 @@ le haut (`ecran_titre.gd`) pour ne pas couper la couronne. Cumul de la nuit : **
 | Marché des oboles : cour murée, étals sous auvents | `marche_n4b` | asset_mP4QCYGeBKskj7VgJX4JzPci |
 
 Choix case par case (`Affichage.DESSINS_ALTERNES`). Cumul de la nuit : **95 / 150**.
+
+## Lot 6 : seconde version du jardin et de l'entrepôt (6 crédits)
+
+| Service | Intégré comme | Asset Scenario |
+|---|---|---|
+| Jardin d'asphodèles : haie d'épines, margelle, arceau d'os | `ferme_n4b` | asset_hUvaDPeuKfAyZkSQoYPBpaCh |
+| Entrepôt d'offrandes : grenier carré, toit pyramidal, poulie | `grenier_n4b` | asset_prEicEGNLkSi9hGjHXaLyNE7 |
+
+Cumul de la nuit : **101 / 150**.
