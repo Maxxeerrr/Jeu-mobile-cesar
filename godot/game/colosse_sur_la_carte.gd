@@ -44,15 +44,7 @@ func _draw() -> void:
 	# L'îlot flotte doucement, comme les ruines du fond (rochers_flottants.gd).
 	var c := _centre + Vector2(0, sin(Time.get_ticks_msec() / 1000.0 * 0.3) * 3.0)
 	var t := LARGEUR_DE_L_ILOT * 0.5
-	var haut := c + Vector2(0, -t * 0.5)
-	var droite := c + Vector2(t, 0)
-	var bas := c + Vector2(0, t * 0.5)
-	var gauche := c + Vector2(-t, 0)
-	var pointe := c + Vector2(t * 0.1, t * 1.1)
-	draw_colored_polygon(PackedVector2Array([gauche, bas, pointe]), COULEUR_GAUCHE)
-	draw_colored_polygon(PackedVector2Array([bas, droite, pointe]), COULEUR_DROITE)
-	draw_colored_polygon(PackedVector2Array([haut, droite, bas, gauche]), COULEUR_DESSUS)
-	draw_polyline(PackedVector2Array([haut, droite, pointe, gauche, haut]), Affichage.COULEUR_CONTOUR_SOL, 1.0)
+	RochersFlottants.dessiner_l_ilot(self, c, t)
 	if etages <= 0:
 		return
 	var image := _images[etages - 1]

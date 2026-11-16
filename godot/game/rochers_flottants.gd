@@ -27,6 +27,20 @@ const DOSSIER_DES_RUINES: String = "res://assets/monde/"
 const TEINTE_DES_RUINES := Color(0.62, 0.72, 0.78, 0.92)
 var _ruines: Array[Dictionary] = []
 
+## Nuit 4 (16-17/11/2026) : l'îlot peint (image Scenario, `outils/preparer_decor_nuit4.py`) remplace le losange plat sous
+## les ruines et sous le Colosse : un plateau de terre cendrée sur un cône de roche feuilletée, racines pendantes.
+## Mesuré sur l'image : la rangée la plus large (les coins gauche et droit du plateau) est à 22,8 % de sa hauteur.
+const IMAGE_DE_L_ILOT: Texture2D = preload("res://assets/monde/ilot_1.png")
+const MILIEU_DU_PLATEAU: float = 0.228
+
+
+## Dessine l'îlot peint dont le milieu du plateau est en `centre`, de demi-largeur `demi_largeur` (dans le monde).
+static func dessiner_l_ilot(calque: CanvasItem, centre: Vector2, demi_largeur: float, teinte: Color = Color.WHITE) -> void:
+	var image := IMAGE_DE_L_ILOT
+	var largeur := demi_largeur * 2.0
+	var hauteur := largeur * float(image.get_height()) / float(image.get_width())
+	calque.draw_texture_rect(image, Rect2(centre.x - demi_largeur, centre.y - hauteur * MILIEU_DU_PLATEAU, largeur, hauteur), false, teinte)
+
 
 func _init(taille_du_monde: Vector2) -> void:
 	var hasard := RandomNumberGenerator.new()
@@ -88,15 +102,7 @@ func _dessiner_une_ruine(r: Dictionary, temps: float) -> void:
 	var largeur: float = r["largeur"]
 	var c: Vector2 = r["centre"] + Vector2(0, sin(temps * 0.35 + float(r["phase"])) * 3.0)
 	var t := largeur * 0.42
-	var haut := c + Vector2(0, -t * 0.5)
-	var droite := c + Vector2(t, 0)
-	var bas := c + Vector2(0, t * 0.5)
-	var gauche := c + Vector2(-t, 0)
-	var pointe := c + Vector2(t * 0.1, t * 0.95)
-	draw_colored_polygon(PackedVector2Array([gauche, bas, pointe]), COULEUR_GAUCHE.darkened(0.25))
-	draw_colored_polygon(PackedVector2Array([bas, droite, pointe]), COULEUR_DROITE.darkened(0.25))
-	draw_colored_polygon(PackedVector2Array([haut, droite, bas, gauche]), COULEUR_DESSUS.darkened(0.2))
-	draw_polyline(PackedVector2Array([haut, droite, pointe, gauche, haut]), Affichage.COULEUR_CONTOUR_SOL, 1.0)
+	dessiner_l_ilot(self, c, t, TEINTE_DES_RUINES.darkened(0.15))
 	var hauteur := largeur * float(image.get_height()) / float(image.get_width())
 	# Le pied de la ruine un peu au-dessous du milieu de l'îlot : elle s'y enfonce.
 	var rect := Rect2(c.x - largeur / 2.0, c.y + t * 0.18 - hauteur, largeur, hauteur)

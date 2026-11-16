@@ -158,6 +158,11 @@ const COULEUR_TERRE_MOTIF := Color("313d3a")
 ## désaturée, un peu plus sombre que les âmes errantes pour qu'elles se détachent dessus.
 const COULEUR_FLEUVE := Color("7a9995")
 const COULEUR_FLEUVE_PROFOND := Color("5a7774")
+## Nuit 4 : le milieu d'un large bras du fleuve (shader du fleuve, lecture floue du masque).
+const COULEUR_FLEUVE_ABYSSE := Color("29474a")
+## Nuit 4 : les taches de la lande (shader du sol).
+const COULEUR_MOUSSE := Color("2b4036")
+const COULEUR_CENDRE_DU_SOL := Color("5c696b")
 ## Les volutes à la surface et la frange de brume le long de la berge.
 const COULEUR_FLEUVE_REFLET := Color("cfe9e4")
 const COULEUR_ROCHER := Color("8d9190")
@@ -188,7 +193,8 @@ const COULEUR_FALAISE_GAUCHE := Color("343a37")
 const COULEUR_FALAISE_DROITE := Color("252a28")
 const COULEUR_FALAISE_STRIES := Color("181b1a")
 ## L'épaisseur de terre sous la carte, vue de côté sur ses deux bords du bas.
-const HAUTEUR_FALAISE: float = 9.0
+## Nuit 4 : 9 → 64, l'île a enfin une épaisseur (strates, pointes, racines : DecorDuSol.falaise).
+const HAUTEUR_FALAISE: float = 64.0
 const COULEUR_CONTOUR_SOL := Color("111111")
 ## Épaisseur (dans le monde) du contour du bord de la carte (le seul qui reste, G1).
 const EPAISSEUR_CONTOUR_SOL: float = 0.9

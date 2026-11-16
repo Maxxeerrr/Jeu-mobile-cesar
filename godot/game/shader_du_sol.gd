@@ -20,6 +20,8 @@ uniform vec4 couleur_joint : source_color;
 uniform vec4 couleur_bordure : source_color;
 uniform vec4 couleur_terre_retournee : source_color;
 uniform vec4 couleur_sillon : source_color;
+uniform vec4 couleur_mousse : source_color = vec4(0.17, 0.25, 0.21, 1.0);
+uniform vec4 couleur_cendre : source_color = vec4(0.36, 0.41, 0.42, 1.0);
 
 float lire_chemin(ivec2 c) {
 	ivec2 taille = textureSize(masque, 0);
@@ -64,6 +66,17 @@ void fragment() {
 
 	// La terre des morts : un ton qui varie lentement, sans suivre les cases.
 	vec3 c = couleur_terre.rgb * (0.93 + 0.14 * n_large);
+	// Nuit 4 : la lande n'est plus un aplat. De grandes taches de mousse sombre et de cendre pâle (deux lectures
+	// lentes du bruit), un grain fin, et une terre plus sombre et humide le long du fleuve.
+	float mousse = smoothstep(0.56, 0.78, texture(bruit, cases / 9.0 + vec2(0.71, 0.29)).r);
+	float cendre = smoothstep(0.60, 0.82, texture(bruit, cases / 7.0 + vec2(0.13, 0.83)).r) * (1.0 - mousse);
+	c = mix(c, couleur_mousse.rgb, mousse * 0.55);
+	c = mix(c, couleur_cendre.rgb, cendre * 0.35);
+	c *= 0.95 + 0.10 * texture(bruit, cases * 1.7).r;
+	vec2 un = vec2(1.6) / taille_carte;
+	float humide = (texture(masque, UV + vec2(un.x, 0.0)).g + texture(masque, UV - vec2(un.x, 0.0)).g
+			+ texture(masque, UV + vec2(0.0, un.y)).g + texture(masque, UV - vec2(0.0, un.y)).g) * 0.25;
+	c = mix(c, c * vec3(0.62, 0.72, 0.70), smoothstep(0.02, 0.45, humide) * 0.8);
 
 	// La terre retournée : un lot encore lisible (peu d'ondulation), strié de sillons.
 	float terre = smoothstep(0.45, 0.55, m.b + n * 0.12);
@@ -134,6 +147,7 @@ uniform vec2 taille_carte = vec2(32.0, 32.0);
 uniform vec4 couleur_eau : source_color;
 uniform vec4 couleur_profonde : source_color;
 uniform vec4 couleur_volute : source_color;
+uniform vec4 couleur_abysse : source_color = vec4(0.16, 0.28, 0.29, 1.0);
 // G2 : 1 pendant un débordement du fleuve (volutes plus rapides et plus marquées, eau plus sombre).
 uniform float agitation = 0.0;
 // Étape 2 (10 §8) : la carte de lumière (rouge = lumière d'un quartier) : là où un quartier vivant borde
@@ -145,7 +159,14 @@ uniform vec4 couleur_reflet : source_color = vec4(0.95, 0.62, 0.28, 1.0);
 
 void fragment() {
 	vec2 cases = UV * taille_carte;
-	float m = texture(masque, UV).g;
+	// Nuit 4 : le masque est lu flou (cinq lectures à 0,6 case) pour des berges rondes au lieu de marches, et
+	// très flou (à 1,8 case) pour la profondeur : le milieu d'un large bras est sombre, le bord clair.
+	vec2 d1 = vec2(0.6) / taille_carte;
+	float m = (texture(masque, UV).g * 2.0 + texture(masque, UV + vec2(d1.x, 0.0)).g + texture(masque, UV - vec2(d1.x, 0.0)).g
+			+ texture(masque, UV + vec2(0.0, d1.y)).g + texture(masque, UV - vec2(0.0, d1.y)).g) / 6.0;
+	vec2 d2 = vec2(1.8) / taille_carte;
+	float loin = (texture(masque, UV + vec2(d2.x, 0.0)).g + texture(masque, UV - vec2(d2.x, 0.0)).g
+			+ texture(masque, UV + vec2(0.0, d2.y)).g + texture(masque, UV - vec2(0.0, d2.y)).g) * 0.25;
 	float n = texture(bruit, cases / 5.0 + vec2(TIME * 0.006, 0.0)).r - 0.5;
 	float v = m + n * 0.3;
 	float eau = smoothstep(0.42, 0.58, v);
@@ -155,9 +176,13 @@ void fragment() {
 	float a = texture(bruit, cases / 3.0 + vec2(TIME * 0.025, TIME * 0.012) * vitesse).r;
 	float b = texture(bruit, cases / 4.0 - vec2(TIME * 0.018, -TIME * 0.02) * vitesse + vec2(0.5)).r;
 	float volute = smoothstep(0.52, 0.85, (a + b) * 0.5 + 0.06 * sin(TIME * 0.5 * vitesse));
-	float profondeur = smoothstep(0.65, 1.0, v);
-	vec3 c = mix(couleur_eau.rgb, couleur_profonde.rgb, profondeur * 0.6 + 0.25 * agitation);
-	c = mix(c, couleur_volute.rgb, volute * (0.3 + 0.25 * agitation));
+	float profondeur = smoothstep(0.65, 1.0, v) * 0.4 + smoothstep(0.55, 1.0, loin) * 0.6;
+	vec3 c = mix(couleur_eau.rgb, couleur_abysse.rgb, clamp(profondeur * 0.85 + 0.25 * agitation, 0.0, 1.0));
+	c = mix(c, couleur_volute.rgb, volute * (0.22 + 0.25 * agitation) * (1.0 - profondeur * 0.5));
+	// L'écume de la berge : un liseré clair qui respire, juste à l'intérieur de l'eau.
+	float bord = smoothstep(0.44, 0.52, v) * (1.0 - smoothstep(0.52, 0.66, v));
+	float respire = 0.6 + 0.4 * sin(TIME * 0.8 + (cases.x + cases.y) * 1.3 + n * 6.0);
+	c = mix(c, couleur_volute.rgb, bord * 0.55 * respire);
 	// Les reflets des lampes : des traits horizontaux courts qui tremblent, seulement près d'un quartier éclairé.
 	// Le halo d'un quartier : la lumière lue autour (5 lectures, à 2,5 cases), seulement sur l'eau.
 	float clarte = 0.0;
@@ -193,6 +218,7 @@ static func materiau_du_fleuve(masque: Texture2D, bruit: Texture2D, largeur: int
 	m.set_shader_parameter("couleur_eau", Affichage.COULEUR_FLEUVE)
 	m.set_shader_parameter("couleur_profonde", Affichage.COULEUR_FLEUVE_PROFOND)
 	m.set_shader_parameter("couleur_volute", Affichage.COULEUR_FLEUVE_REFLET)
+	m.set_shader_parameter("couleur_abysse", Affichage.COULEUR_FLEUVE_ABYSSE)
 	m.set_shader_parameter("agitation", 0.0)
 	return m
 
@@ -212,6 +238,8 @@ static func materiau(masque: Texture2D, bruit: Texture2D, largeur: int, hauteur:
 	m.set_shader_parameter("couleur_bordure", Affichage.COULEUR_BORDURE_DE_ROUTE)
 	m.set_shader_parameter("couleur_terre_retournee", Affichage.COULEUR_TERRE_RETOURNEE)
 	m.set_shader_parameter("couleur_sillon", Affichage.COULEUR_SILLON)
+	m.set_shader_parameter("couleur_mousse", Affichage.COULEUR_MOUSSE)
+	m.set_shader_parameter("couleur_cendre", Affichage.COULEUR_CENDRE_DU_SOL)
 	return m
 
 

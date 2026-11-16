@@ -215,6 +215,7 @@ func _init(ville: Ville) -> void:
 	ames.lumiere = lumiere
 	add_child(ames)
 	decor = DecorDeLaVille.calculer(ville.carte, lumiere.etats)
+	decor.merge(DecorDeLaVille.rochers(ville.carte))
 	# Fin de l'étape 3 : un palais par quartier est dessiné en monument (pur affichage).
 	Affichage.designer_les_palais_signatures(_ville.carte)
 	_dessin_des_batiments.preparer(_ville, _ordre, decor, lumiere)
@@ -562,6 +563,7 @@ func rafraichir() -> void:
 	_melange_avant_de_preparer = _melange_de_lumiere
 	var la_lumiere_a_change := _calculer_la_lumiere()
 	decor = DecorDeLaVille.calculer(_ville.carte, lumiere.etats)
+	decor.merge(DecorDeLaVille.rochers(_ville.carte))
 	_decor_eclaire = _decor_et_jardins()
 	# Les teintes d'avant sont lues au point où en est le fondu (preparer), puis le nouveau fondu part
 	# de zéro (_calculer_la_lumiere l'a remis à 0 si la lumière a changé).
@@ -752,7 +754,8 @@ func _dessiner_le_sol(calque: Node2D) -> void:
 				DecorDuSol.stele(steles, contours_des_steles, x, y)
 				continue
 			if classe == Affichage.TERRAIN_ROCHER:
-				DecorDuSol.rocher(decor, noirs, x, y)
+				# Nuit 4 : le rocher est un dessin peint (DecorDeLaVille.rochers) ; au sol, une tache de terre sombre l'ancre.
+				decor.polygone(Affichage.tache_d_ancrage(Affichage.centre_sol(x, y), Affichage.TAILLE_CASE * 0.4, h), Affichage.COULEUR_ROCHER_OMBRE.darkened(0.45))
 				continue
 			if classe == DonneesBatiments.BATIMENT_ROUTE:
 				DecorDuSol.detail_du_sable(decor, os_noirs, os_pales, x, y)

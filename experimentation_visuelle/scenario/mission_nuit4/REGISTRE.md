@@ -17,10 +17,21 @@ Modèle GPT Image 2.5 Flare, 1024², transparent, qualité moyenne, 3 crédits p
 | Théâtre d'ombres | theatre | theatre_n4 | asset_WA2wNCziemQVbdcVBcf2zFpz |
 | Grand sanctuaire | grandTemple | grandTemple_n4 | asset_f5YxqeL6N2WVgZugXSMsKrLb |
 | Fosse des spectres | arene | arene_n4 | asset_QeQJXT19Gca33zpzS79FtUVu |
-| Grands bains de brume | bains | bains_n4 | asset_PbjW… (job PbjWUzMxp5opuQeKMKMyEDnx) = asset_4syG95NmtyyEtj5Hv7YcbgPj |
+| Grands bains de brume | bains | bains_n4 | asset_4syG95NmtyyEtj5Hv7YcbgPj |
 | Tribunal des âmes | forum_a | forum_n4 | asset_LvbJ5q9kqZZN4doAYTatTo8u |
 | Tribunal (2e version, non utilisée) | forum_b | — | asset_CAz6rJNQT1Qndmb1Ys2Mk3ic |
 
 Incident : la limite de Scenario (2 tâches en parallèle) a refusé 6 demandes sur 12 ; en relançant, j'ai mal apparié les
 réponses : le Tribunal a été fait deux fois (3 crédits perdus) et la Fosse a été refaite à part. 13 images, 39 crédits.
 Cumul de la nuit : **39 / 150**.
+
+## Lot 2 : rochers et îlot flottant (12 crédits)
+
+| Image | Intégrée comme | Asset Scenario |
+|---|---|---|
+| amas de blocs moussus, éclat de cristal | `assets/decor/rocher_1.png` | asset_rFcePTwZevNmFMqaTg5wdpxJ |
+| monolithe penché | `assets/decor/rocher_2.png` | asset_wajC3R2UiiDuEZyDk67vFsQd |
+| dalles de roche affleurantes, fissure turquoise | `assets/decor/rocher_3.png` | asset_4QKZEE1Veu7euePs52u9iLqH |
+| îlot flottant (plateau vide, cône de roche, racines) | `assets/monde/ilot_1.png` | asset_E2r4DoxrZ5VW636z6Zkh4jvp |
+
+Préparation : `godot/outils/preparer_decor_nuit4.py` (assombris à 78 %, saturation 85 %). Cumul de la nuit : **51 / 150**.

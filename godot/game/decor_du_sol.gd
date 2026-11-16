@@ -103,11 +103,18 @@ static func vegetation(decor: Lot, fins: Traits, os_noirs: Traits, os_pales: Tra
 		decor.polygone(PackedVector2Array([k + Vector2(-1.6, 0.3), k + Vector2(0, -4.0), k + Vector2(1.6, 0.3)]), Color(0.03, 0.12, 0.12))
 		decor.polygone(PackedVector2Array([k + Vector2(-1.2, 0), k + Vector2(0, -3.2), k + Vector2(1.2, 0)]), Affichage.COULEUR_ACCENT)
 		fins.ajouter(k + Vector2(0.5, -0.4), k + Vector2(0.1, -2.4), Color(0.85, 1.0, 0.97))
-	if (h >> 4) % 100 < 45:
+	if (h >> 4) % 100 < 38:
+		# Nuit 4 : une touffe irrégulière (4 à 6 brins de longueurs et d'inclinaisons différentes, penchés du même
+		# côté, comme sous un vent froid) au lieu de trois traits en « v » tous pareils.
 		var p := c + Vector2(((h >> 9) % 13 - 6) * 0.9, ((h >> 13) % 7 - 3) * 0.7)
-		fins.ajouter(p, p + Vector2(-1.3, -2.3), Affichage.COULEUR_BRIN)
-		fins.ajouter(p, p + Vector2(0.1, -3.0), Affichage.COULEUR_BRIN)
-		fins.ajouter(p, p + Vector2(1.4, -2.1), Affichage.COULEUR_BRIN)
+		var vent := (((h >> 20) % 7) - 3) * 0.25
+		var brins := 4 + (h >> 23) % 3
+		for b in brins:
+			var hb := absi(hash(Vector3i(x, y, 200 + b)))
+			var ecart := (b - (brins - 1) / 2.0) * 0.7 + ((hb % 10) - 5) * 0.06
+			var longueur := 1.8 + (hb >> 4) % 15 * 0.12
+			var teinte := Affichage.COULEUR_BRIN.darkened(0.25) if b % 2 == 0 else Affichage.COULEUR_BRIN
+			fins.ajouter(p + Vector2(ecart * 0.5, 0), p + Vector2(ecart + vent * longueur, -longueur), teinte)
 	if (h >> 17) % 100 < 12:
 		var f := c + Vector2(((h >> 21) % 11 - 5) * 1.0, ((h >> 25) % 5 - 2) * 0.8)
 		fins.ajouter(f, f + Vector2(0, -3.2), Affichage.COULEUR_BRIN)
@@ -126,26 +133,74 @@ static func falaise(calque: Node2D, largeur: int, hauteur: int) -> void:
 
 
 static func _face_de_falaise(calque: Node2D, depart: Vector2, arrivee: Vector2, couleur: Color, graine: int) -> void:
-	var pas := 40
+	# Nuit 4 : une vraie tranche de terre et de roche sous l'île (avant : 9 de haut, un aplat strié). Une lèvre de
+	# terre sombre, puis des strates de roche feuilletée qui s'assombrissent vers le bas, un bas déchiqueté en
+	# pointes, des fissures et des racines mortes qui pendent dans le vide.
+	var pas := 64
+	var h_max := Affichage.HAUTEUR_FALAISE
 	var haut := PackedVector2Array()
-	var dessous := PackedVector2Array()
+	var profondeurs := PackedFloat32Array()
 	for i in pas + 1:
-		var point := depart.lerp(arrivee, i / float(pas))
-		haut.append(point)
-		var irregularite := (absi(hash(Vector2i(i, graine))) % 100) / 100.0
-		dessous.append(point + Vector2(0, Affichage.HAUTEUR_FALAISE * (0.55 + 0.45 * irregularite)))
+		haut.append(depart.lerp(arrivee, i / float(pas)))
+		var a := (absi(hash(Vector2i(i, graine))) % 100) / 100.0
+		var pointe := 0.25 if (absi(hash(Vector2i(i, graine + 3))) % 100) < 22 else 0.0
+		var bord := minf(minf(i, pas - i) / 6.0, 1.0)
+		profondeurs.append(h_max * (0.45 + 0.3 * a + pointe) * (0.35 + 0.65 * bord))
 	var contour := haut.duplicate()
 	for i in range(pas, -1, -1):
-		contour.append(dessous[i])
-	calque.draw_colored_polygon(contour, couleur)
-	# Des strates verticales, de longueurs différentes.
+		contour.append(haut[i] + Vector2(0, profondeurs[i]))
+	calque.draw_colored_polygon(contour, couleur.darkened(0.35))
+	# Les strates : des bandes entre des lignes parallèles au bord, chacune d'un ton, plus sombres en descendant.
+	var bandes := [0.0, 0.07, 0.2, 0.34, 0.5, 0.68, 0.9]
+	for k in bandes.size() - 1:
+		var claire := 0.10 if k % 2 == 0 else -0.04
+		var ton := couleur.lightened(claire) if claire > 0.0 else couleur.darkened(-claire)
+		if k == 0:
+			ton = Affichage.COULEUR_TERRE_DES_MORTS.darkened(0.35)
+		ton = ton.darkened(0.08 * k)
+		for i in pas:
+			var y0a := minf(h_max * bandes[k] + _ondule(i, graine, k), profondeurs[i])
+			var y0b := minf(h_max * bandes[k] + _ondule(i + 1, graine, k), profondeurs[i + 1])
+			var y1a := minf(h_max * bandes[k + 1] + _ondule(i, graine, k + 1), profondeurs[i])
+			var y1b := minf(h_max * bandes[k + 1] + _ondule(i + 1, graine, k + 1), profondeurs[i + 1])
+			if y1a - y0a < 0.2 and y1b - y0b < 0.2:
+				continue
+			calque.draw_colored_polygon(PackedVector2Array([haut[i] + Vector2(0, y0a), haut[i + 1] + Vector2(0, y0b),
+					haut[i + 1] + Vector2(0, y1b), haut[i] + Vector2(0, y1a)]), ton)
+		if k > 0:
+			var ligne := PackedVector2Array()
+			for i in pas + 1:
+				ligne.append(haut[i] + Vector2(0, minf(h_max * bandes[k] + _ondule(i, graine, k), profondeurs[i])))
+			calque.draw_polyline(ligne, Affichage.COULEUR_FALAISE_STRIES, 0.6)
+	# Des fissures verticales, de longueurs différentes.
 	for i in range(1, pas):
-		var longueur := Affichage.HAUTEUR_FALAISE * (0.25 + 0.6 * ((absi(hash(Vector2i(i, graine + 7))) % 100) / 100.0))
-		calque.draw_line(haut[i], haut[i] + Vector2(0, longueur), Affichage.COULEUR_FALAISE_STRIES, 0.4)
-	var bord_du_bas := dessous.duplicate()
-	calque.draw_polyline(bord_du_bas, Affichage.COULEUR_CONTOUR_SOL, 0.9)
-	calque.draw_line(haut[0], dessous[0], Affichage.COULEUR_CONTOUR_SOL, 0.9)
-	calque.draw_line(haut[pas], dessous[pas], Affichage.COULEUR_CONTOUR_SOL, 0.9)
+		var hf := absi(hash(Vector2i(i, graine + 7)))
+		if hf % 100 < 45:
+			continue
+		var longueur := minf(h_max * (0.15 + 0.5 * ((hf >> 8) % 100) / 100.0), profondeurs[i])
+		var debut := haut[i] + Vector2(0, h_max * 0.08)
+		calque.draw_polyline(PackedVector2Array([debut, debut + Vector2(1.2, longueur * 0.5), debut + Vector2(-0.4, longueur)]),
+				Affichage.COULEUR_FALAISE_STRIES, 0.5)
+	# Des racines mortes qui pendent sous les pointes.
+	for i in range(2, pas - 1):
+		var hr := absi(hash(Vector2i(i, graine + 11)))
+		if hr % 100 < 78:
+			continue
+		var pied := haut[i] + Vector2(0, profondeurs[i] - 1.0)
+		var longueur := h_max * (0.15 + 0.3 * ((hr >> 8) % 100) / 100.0)
+		calque.draw_polyline(PackedVector2Array([pied, pied + Vector2(1.5, longueur * 0.4), pied + Vector2(-1.0, longueur * 0.75),
+				pied + Vector2(0.6, longueur)]), Color("1a1d1b"), 0.7)
+	var bord_du_bas := PackedVector2Array()
+	for i in pas + 1:
+		bord_du_bas.append(haut[i] + Vector2(0, profondeurs[i]))
+	calque.draw_polyline(bord_du_bas, Affichage.COULEUR_CONTOUR_SOL, 1.0)
+	calque.draw_line(haut[0], bord_du_bas[0], Affichage.COULEUR_CONTOUR_SOL, 0.9)
+	calque.draw_line(haut[pas], bord_du_bas[pas], Affichage.COULEUR_CONTOUR_SOL, 0.9)
+
+
+## Une petite ondulation des lignes de strates (toujours la même pour une colonne donnée).
+static func _ondule(i: int, graine: int, k: int) -> float:
+	return (float(absi(hash(Vector3i(i / 3, graine, k))) % 100) / 100.0 - 0.5) * 2.2
 
 
 ## Quelques traits courts, toujours aux mêmes endroits, pour que l'aplat ne soit pas plat.

@@ -44,7 +44,15 @@ const ELEMENTS: Dictionary = {
 	# Fin de l'étape 3 (2026-11-15) : les ruines de la famille « taillé dans le roc ».
 	"ruine_roc_1": {"hauteur": 0.95, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
 	"ruine_roc_2": {"hauteur": 0.95, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
+	# Nuit 4 (16-17/11/2026) : les rochers peints des cases de roche (images Scenario, outils/preparer_decor_nuit4.py).
+	"rocher_1": {"hauteur": 0.80, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
+	"rocher_2": {"hauteur": 0.86, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
+	"rocher_3": {"hauteur": 0.78, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
 }
+
+## Nuit 4 : les dessins des cases de roche (on ne construit pas sur la roche). Le rocher bas et plat (3) est le plus
+## fréquent ; le monolithe (2), plus rare, dépasse.
+const ROCHERS: Array[String] = ["rocher_1", "rocher_3", "rocher_1", "rocher_3", "rocher_2"]
 
 ## Ce qu'on pose près de chaque catégorie de voisin (le premier est le plus fréquent).
 const CHOIX_PAR_CATEGORIE: Dictionary = {
@@ -143,6 +151,22 @@ static func calculer(carte: Carte, etats: Dictionary = {}) -> Dictionary:
 			var dy := (float((h / 13) % 100) / 100.0 - 0.5) * 0.36
 			decor[Vector2i(x, y)] = {"nom": nom, "decalage": Vector2(dx, dy), "miroir": (h / 3) % 2 == 0}
 	return decor
+
+
+## Nuit 4 : un rocher peint sur chaque case de roche sans bâtiment (affichage seul ; à part de `calculer`, dont le
+## décor ne pousse que sur l'herbe). Déterministe : la graine est la case.
+static func rochers(carte: Carte) -> Dictionary:
+	var rocs := {}
+	for y in carte.hauteur:
+		for x in carte.largeur:
+			var c := ReglesCarte.lire_case(carte, x, y)
+			if c.terrain != Affichage.TERRAIN_ROCHER or c.batiment != Case.AUCUN_BATIMENT:
+				continue
+			var h := absi(hash(Vector3i(x, y, 4242)))
+			var dx := (float((h / 7) % 100) / 100.0 - 0.5) * 0.2
+			var dy := (float((h / 13) % 100) / 100.0 - 0.5) * 0.2
+			rocs[Vector2i(x, y)] = {"nom": ROCHERS[(h / 100) % ROCHERS.size()], "decalage": Vector2(dx, dy), "miroir": (h / 3) % 2 == 0}
+	return rocs
 
 
 ## La lampe du chemin de cette case, ou {} : il faut une maison (pas une parcelle vide) sur un des
