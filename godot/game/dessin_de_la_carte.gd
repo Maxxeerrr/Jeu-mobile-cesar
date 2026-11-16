@@ -161,7 +161,7 @@ func _init(ville: Ville) -> void:
 	_calculer_la_lumiere()
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	# Seuls les bâtiments ont des images : le sol est dessiné par le code.
-	for nom in Affichage.IMAGES_DE_BATIMENTS + Affichage.noms_des_variantes() + Affichage.noms_des_familles() + Affichage.noms_des_palais_signatures():
+	for nom in Affichage.IMAGES_DE_BATIMENTS + Affichage.noms_des_variantes() + Affichage.DESSINS_DE_LA_NUIT_4 + Affichage.noms_des_familles() + Affichage.noms_des_palais_signatures():
 		var texture := Affichage.image(nom)
 		if texture != null:
 			_images[nom] = texture

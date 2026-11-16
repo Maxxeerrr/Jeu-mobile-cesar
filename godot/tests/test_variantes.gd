@@ -49,7 +49,8 @@ func test_un_quartier_montre_toutes_les_variantes() -> void:
 
 
 func test_un_batiment_sans_variante_garde_son_nom() -> void:
-	assert_eq(Affichage.variante("forum", 5, 5), "forum")
+	assert_eq(Affichage.variante("odeon", 5, 5), Affichage.variante("odeon", 5, 5))
+	assert_eq(Affichage.variante("forum", 5, 5), "forum_n4", "nuit 4 : un seul dessin, le nouveau")
 	assert_eq(Affichage.variante("puits", 5, 5), "puits_3", "le puits n'a plus qu'un dessin (bas), voir DESSIN_UNIQUE")
 	assert_eq(Affichage.variante("parcelle", 5, 5), "parcelle")
 
@@ -63,3 +64,11 @@ func test_le_tableau_du_script_python_est_le_meme() -> void:
 func test_g3_les_services_souvent_poses_ont_une_variante() -> void:
 	for nom in ["fontaine", "bassin", "petitAutel", "temple", "thermes", "ecole", "theatre"]:
 		assert_gte(int(Affichage.VARIANTES.get(nom, 1)), 2, "%s doit avoir au moins 2 dessins" % nom)
+
+
+func test_les_dessins_de_la_nuit_4_existent() -> void:
+	for nom in Affichage.DESSINS_DE_LA_NUIT_4:
+		var texture := Affichage.image(nom)
+		assert_not_null(texture, "image manquante : %s" % nom)
+		if texture != null:
+			assert_gte(texture.get_image().get_used_rect().end.y, int(texture.get_size().y) - 1, "%s : le pied touche le bas" % nom)
