@@ -599,6 +599,16 @@ Max : « avancer à fond le gameplay » pour le faire tester à des amis. Une é
 
 *Après le test des amis :* carte à graine, sons, Steam, visuel des bâtiments.
 
+
+## Des cartes différentes à chaque partie (décidé par Max le 2026-11-16, « Go sur les cartes différentes », plan validé « Oui, go »)
+- [x] **K1 — La règle** (`REGLES.md` section 19) : numéro de carte, ce qu'une carte contient, garanties. Sonnet / moyen.
+- [x] **K2 — Le générateur** (`data/donnees_generation.gd`, `sim/regles_generation.gd`) : fleuve, lac, affluent, rochers ; 300 cartes
+  mesurées (`outils/mesurer_cartes.gd`), toutes tiennent les garanties ; sauvegarde ; 8 tests. Opus / élevé.
+- [x] **K3 — Le choix au lancement** (« Quelle carte ? » : classique, au hasard, numéro), numéro affiché (panneau, écran titre,
+  écran de fin, bilan), meilleur score par carte ; 1 test. Opus / moyen.
+- [x] **K4 — Contrôles** : 699 tests, captures de 3 cartes (`outils/capture_carte.gd`), endurance 10 ans, sauvegarde, export.
+- Le joueur automatique d'équilibrage joue toujours la carte classique (son plan est dessiné pour elle).
+
 ---
 
 ## Après la V1 — interdit d'y toucher avant

@@ -23,5 +23,8 @@ Les numéros J renvoient à `ROADMAP.md` ; les règles à `REGLES.md` section 17
 l'an 10, une partie est peut-être trop courte, ou trop pressée pour un débutant. À juger en J13 (ta partie à la main) :
 garder, ou allonger le mois (par exemple 10 secondes).
 
+**Fait en plus le 2026-11-16 :** des cartes différentes à chaque partie (`REGLES.md` section 19) ; la carte classique reste le
+choix par défaut pour comparer les scores entre amis.
+
 **Peut attendre après le test :** les trois difficultés (J9), les sons, Steam, la carte différente à chaque partie,
 le visuel des bâtiments.

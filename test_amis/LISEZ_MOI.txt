@@ -16,7 +16,10 @@ Merci d'essayer le jeu ! Il est encore en construction : tout retour aide.
    pause (barre d'espace) pour construire tranquillement. Vous pouvez arrêter et reprendre : la
    partie est sauvegardée toute seule.
 
-4. Après avoir joué
+4. La carte : au lancement, choisissez « Carte classique » pour votre première partie, comme tout
+   le monde : on pourra comparer les scores. Ensuite, essayez « Carte au hasard » si vous voulez.
+
+5. Après avoir joué
    - Répondez aux questions du fichier QUESTIONS.txt (5 minutes).
    - Envoyez aussi, si vous voulez bien, le fichier du bilan de vos parties. Il se trouve ici :
        %APPDATA%\Godot\app_userdata\Royaume des morts\bilan_des_parties.txt
