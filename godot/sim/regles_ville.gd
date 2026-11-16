@@ -25,6 +25,10 @@ static func peut_construire(ville: Ville, batiment: String, x: int, y: int) -> R
 	if not verdict.ok:
 		return verdict
 
+	# Un bâtiment sous cadenas (REGLES.md, section 18) ne se pose pas.
+	if not ReglesOuverture.est_ouvert(ville, batiment):
+		return Resultat.refus(Resultat.BATIMENT_FERME)
+
 	if ville.tresor < cout_de(batiment):
 		return Resultat.refus(Resultat.FONDS_INSUFFISANTS)
 
@@ -59,6 +63,8 @@ static func cases_constructibles(ville: Ville, batiment: String, cases: Array[Ve
 	var cout := cout_de(batiment)
 	var reste := ville.tresor
 	var posables: Array[Vector2i] = []
+	if not ReglesOuverture.est_ouvert(ville, batiment):
+		return posables
 
 	for p in cases:
 		if posables.has(p) or not _peut_poser(ville, p.x, p.y).ok:
@@ -102,6 +108,8 @@ static func _construire(ville: Ville, batiment: String, x: int, y: int, lot: int
 	# dès qu'elle touchera une route.
 	case_visee.maison = EtatMaison.new() if batiment == DonneesMaisons.BATIMENT_HABITATION else null
 	ville.tresor -= cout_de(batiment)
+	# Poser une habitation peut ouvrir des cadenas (section 18) ; « Retour » ne les referme pas.
+	ReglesOuverture.mettre_a_jour(ville)
 
 	_retenir(ville, avant, lot)
 

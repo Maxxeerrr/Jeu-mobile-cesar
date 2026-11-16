@@ -31,7 +31,7 @@ func test_les_valeurs_sont_celles_de_regles() -> void:
 
 
 func test_une_ville_neuve_declare_honnetement() -> void:
-	assert_eq(ReglesVille.creer_ville().declaration, "honnete")
+	assert_eq(AidesDeTest.ville_neuve().declaration, "honnete")
 
 
 func test_on_ne_declare_que_pendant_l_avertissement_d_une_annee_de_sacrifice() -> void:

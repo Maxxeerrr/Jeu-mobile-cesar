@@ -58,6 +58,10 @@ var decrets_ignores: bool = false
 ## portent sur autre chose (le blé, les impôts, les crues…) ne dépendent pas
 ## de la main-d'œuvre, comme ils ne dépendent pas du trésor de départ.
 var main_d_oeuvre_ignoree: bool = false
+## Les bâtiments sous cadenas (REGLES.md, section 18) : la plus haute ouverture atteinte (0 = départ).
+var cadenas_ouverts: int = 0
+## Réservé aux tests et aux outils (jamais utilisé par le jeu) : tous les bâtiments sont ouverts.
+var cadenas_ignores: bool = false
 
 
 func _init(carte_de_la_ville: Carte, tresor_de_depart: int) -> void:

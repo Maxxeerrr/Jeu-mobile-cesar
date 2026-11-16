@@ -7,7 +7,7 @@ var ames: AmesDuFleuve
 
 
 func before_each() -> void:
-	ville = ReglesVille.creer_ville()
+	ville = AidesDeTest.ville_neuve()
 	ames = AmesDuFleuve.new(ville)
 	add_child_autofree(ames)
 	ames.rafraichir()

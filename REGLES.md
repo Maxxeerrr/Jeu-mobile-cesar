@@ -899,3 +899,24 @@ change la dureté des décrets et le trésor de départ. À décider plus tard (
 ### Réponses de Max (2026-11-16)
 1. Étages payés en oboles **en plus** du sceau : **oui** · 2. Les six bonus : **oui** · 3. Le score : **oui** ·
 4. Des noms pour chaque palier : **oui, proposés par Claude** (17.2).
+
+## 18. Les bâtiments sous cadenas (session J10, 2026-11-16)
+
+> **Conception validée par Max le 2026-11-02** (choix « B » sur maquettes, `docs/superpowers/specs/2026-11-02-ecran-plus-simple-design.md`,
+> partie 1). Aucune nouvelle valeur chiffrée : on réutilise les niveaux de la section 4.
+
+Au début d'une partie, seuls le Chemin d'ombre et le Terrain sont posables. Les autres bâtiments s'ouvrent selon **le plus haut niveau
+d'habitation que la ville a atteint** : chaque ouverture donne ce que demande le niveau suivant.
+
+| Quand | Ce qui s'ouvre |
+|---|---|
+| Départ | Chemin d'ombre, Terrain |
+| 1ʳᵉ habitation posée | Puits d'oubli, Bassin d'oubli, Fontaine d'oubli, Jardin d'asphodèles, Entrepôt d'offrandes, Marché des oboles, Poste des gardiens |
+| 1ʳᵉ habitation au niveau **Tombe-maison** | Autel du souvenir, Sanctuaire, Salle des murmures, Théâtre d'ombres |
+| 1ʳᵉ habitation au niveau **Caveau** | Bains de flamme froide, Grands bains de brume, Grand sanctuaire, Fosse des spectres |
+| 1ʳᵉ habitation au niveau **Mausolée** | Salle des registres, Tribunal des âmes |
+
+- **Ouvert = ouvert pour toute la partie**, même si les habitations redescendent ensuite.
+- « 1ʳᵉ habitation posée » = un Terrain posé, même sans chemin.
+- La règle vaut aussi en partie libre. « Retour » ne referme jamais un cadenas.
+- Une ancienne sauvegarde (sans cadenas) recalcule les ouvertures d'après les habitations présentes.

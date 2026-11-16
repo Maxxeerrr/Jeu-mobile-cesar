@@ -29,6 +29,10 @@ func _aller_a(id: String) -> void:
 	for i in DonneesTuto.ETAPES.size():
 		if DonneesTuto.ETAPES[i]["id"] == id:
 			ville.tuto_etape = i
+			# Sauter les étapes « route » et « maisons » : on ouvre les cadenas (REGLES.md, 18) comme l'aurait fait
+			# le premier terrain posé dans une vraie partie.
+			if i > 2:
+				ville.cadenas_ouverts = maxi(ville.cadenas_ouverts, 1)
 			return
 	fail_test("étape inconnue : " + id)
 

@@ -120,6 +120,8 @@ static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
 	var emeute := ReglesMecontentement.declencher_l_emeute(ville)
 
 	ReglesMaisons.faire_evoluer_les_maisons(ville, nourriture_distribuee)
+	# Une habitation qui monte peut ouvrir des cadenas (section 18).
+	ReglesOuverture.mettre_a_jour(ville)
 	ReglesImprevus.vieillir_la_ville(ville)
 	avancer_la_date(ville)
 	# « Retour » ne défait que ce qui a été posé ou démoli pendant le mois (REGLES.md, section 3, session J1).

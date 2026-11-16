@@ -72,7 +72,7 @@ func test_mini_carte_aller_retour() -> void:
 
 
 func test_mini_carte_couleurs_par_categorie() -> void:
-	var ville := ReglesVille.creer_ville()
+	var ville := AidesDeTest.ville_neuve()
 	var sol := Case.new("herbe")
 	var eau := Case.new(DonneesCarte.TERRAIN_EAU)
 	assert_ne(MiniCarte.couleur_de_la_case(sol), MiniCarte.couleur_de_la_case(eau), "sol et fleuve se distinguent")
@@ -103,8 +103,8 @@ func _rapport_vide() -> Dictionary:
 
 
 func test_journal_mois_calme() -> void:
-	assert_eq(Journal.messages_du_mois(_rapport_vide(), ReglesVille.creer_ville()).size(), 0)
-	assert_eq(Journal.messages_du_mois({}, ReglesVille.creer_ville()).size(), 0, "pas encore de mois")
+	assert_eq(Journal.messages_du_mois(_rapport_vide(), AidesDeTest.ville_neuve()).size(), 0)
+	assert_eq(Journal.messages_du_mois({}, AidesDeTest.ville_neuve()).size(), 0, "pas encore de mois")
 
 
 func test_journal_les_dangers_en_rouge_et_d_abord() -> void:
@@ -112,7 +112,7 @@ func test_journal_les_dangers_en_rouge_et_d_abord() -> void:
 	r["tribut"] = 120
 	r["imprevus"]["feux_eteints"] = [Vector2i(1, 1)]
 	r["emeute"] = [{"batiment": "temple", "x": 2, "y": 3}]
-	var m := Journal.messages_du_mois(r, ReglesVille.creer_ville())
+	var m := Journal.messages_du_mois(r, AidesDeTest.ville_neuve())
 	assert_eq(m.size(), 3)
 	assert_eq(m[0]["gravite"], Journal.GRAVITE_DANGER)
 	assert_string_contains(m[0]["texte"], "Sanctuaire")
@@ -163,7 +163,7 @@ func _rects_du_hud(ecran: Vector2) -> Array[Rect2]:
 	add_child_autofree(bas)
 	bas.placer(ecran)
 	bas._ouvrir_la_categorie("culture")
-	var carte := MiniCarte.new(ReglesVille.creer_ville())
+	var carte := MiniCarte.new(AidesDeTest.ville_neuve())
 	add_child_autofree(carte)
 	carte.placer(ecran)
 	var rects: Array[Rect2] = []
@@ -253,7 +253,7 @@ func test_le_panneau_lateral_ne_depasse_pas_12_pourcent() -> void:
 # ─── Décor et lumière (R2) ───
 
 func test_le_decor_est_deterministe_et_jamais_sur_un_batiment() -> void:
-	var ville := ReglesVille.creer_ville()
+	var ville := AidesDeTest.ville_neuve()
 	ville.tresor = 100000
 	for x in range(10, 20):
 		ReglesVille.construire(ville, "route", x, 15)
@@ -277,7 +277,7 @@ func test_le_decor_est_deterministe_et_jamais_sur_un_batiment() -> void:
 
 
 func test_loin_de_la_ville_le_decor_est_clairseme() -> void:
-	var ville := ReglesVille.creer_ville()
+	var ville := AidesDeTest.ville_neuve()
 	var decor := DecorDeLaVille.calculer(ville.carte)
 	assert_gt(decor.size(), 0, "l'île vit avant la première construction")
 	assert_lt(decor.size(), ville.carte.cases.size() / 8, "mais reste clairsemée (moins d'une case sur huit)")
@@ -288,7 +288,7 @@ func test_loin_de_la_ville_le_decor_est_clairseme() -> void:
 
 
 func test_la_lande_a_des_lieux_reconnaissables() -> void:
-	var ville := ReglesVille.creer_ville()
+	var ville := AidesDeTest.ville_neuve()
 	var decor := DecorDeLaVille.calculer(ville.carte)
 	var coeurs := 0
 	var genres := {}
@@ -308,7 +308,7 @@ func test_la_lande_a_des_lieux_reconnaissables() -> void:
 
 
 func test_au_moins_un_decor_pour_trois_batiments() -> void:
-	var ville := ReglesVille.creer_ville()
+	var ville := AidesDeTest.ville_neuve()
 	ville.tresor = 100000
 	for x in range(8, 24, 4):
 		for y in range(8, 24, 4):
@@ -342,7 +342,7 @@ func test_l_etalonnage_glisse_et_change_de_teinte_selon_la_saison() -> void:
 # ─── Vie et retours (R3) ───
 
 func test_seuls_vivres_culture_et_bains_fument() -> void:
-	var ville := ReglesVille.creer_ville()
+	var ville := AidesDeTest.ville_neuve()
 	ville.tresor = 100000
 	ville.main_d_oeuvre_ignoree = true
 	for b in [["temple", 10, 10], ["puits", 12, 10], ["ferme", 14, 10], ["thermes", 16, 10], ["vigiles", 18, 10]]:
@@ -400,7 +400,7 @@ func test_le_curseur_change_de_lueur_selon_l_outil() -> void:
 
 
 func test_jardins_devant_les_maisons_modestes_seulement() -> void:
-	var ville := ReglesVille.creer_ville()
+	var ville := AidesDeTest.ville_neuve()
 	ville.tresor = 100000
 	var avec_jardin := 0
 	for x in range(8, 24):
@@ -435,7 +435,7 @@ func test_vue_des_besoins_choisit_la_couleur_du_diagnostic() -> void:
 
 
 func test_vue_des_besoins_lit_toutes_les_maisons() -> void:
-	var ville := ReglesVille.creer_ville()
+	var ville := AidesDeTest.ville_neuve()
 	ville.tresor = 100000
 	for x in range(10, 15):
 		ReglesVille.construire(ville, "route", x, 10)
@@ -470,7 +470,7 @@ func test_espace_ne_valide_jamais_un_bouton() -> void:
 
 
 func test_la_mini_carte_colore_chaque_case_a_sa_place() -> void:
-	var ville := ReglesVille.creer_ville()
+	var ville := AidesDeTest.ville_neuve()
 	ville.tresor = 100000
 	ReglesVille.construire(ville, "temple", 16, 16)
 	var carte := MiniCarte.new(ville)
@@ -485,7 +485,7 @@ func test_la_mini_carte_colore_chaque_case_a_sa_place() -> void:
 
 
 func test_la_zone_d_un_service_pose_s_allume_puis_s_efface() -> void:
-	var ville := ReglesVille.creer_ville()
+	var ville := AidesDeTest.ville_neuve()
 	var dessin := DessinDeLaCarte.new(ville)
 	add_child_autofree(dessin)
 	dessin.montrer_la_zone_posee(Vector2i(10, 10), "puits")
@@ -500,7 +500,7 @@ func test_le_journal_accorde_ses_pluriels() -> void:
 	assert_eq(Journal.accorde(3, "feu", "feux"), "3 feux")
 	var r := _rapport_vide()
 	r["imprevus"]["feux_eteints"] = [Vector2i(1, 1)]
-	var m := Journal.messages_du_mois(r, ReglesVille.creer_ville())
+	var m := Journal.messages_du_mois(r, AidesDeTest.ville_neuve())
 	assert_eq(m[0]["texte"], "Les gardiens ont éteint 1 feu.")
 	for message in m:
 		assert_false(String(message["texte"]).contains("(s)"), "plus de « (s) »")

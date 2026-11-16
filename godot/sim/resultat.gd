@@ -9,6 +9,7 @@ const TERRAIN_INTERDIT: String = "terrain-interdit"
 const CASE_OCCUPEE: String = "case-occupee"
 const FONDS_INSUFFISANTS: String = "fonds-insuffisants"
 const CASE_VIDE: String = "case-vide"
+const BATIMENT_FERME: String = "batiment-ferme"
 
 const MESSAGES: Dictionary = {
 	HORS_CARTE: "Cette case est en dehors de la carte.",
@@ -16,6 +17,7 @@ const MESSAGES: Dictionary = {
 	CASE_OCCUPEE: "Il y a déjà un bâtiment sur cette case.",
 	FONDS_INSUFFISANTS: "Pas assez d’oboles.",
 	CASE_VIDE: "Il n’y a rien à démolir sur cette case.",
+	BATIMENT_FERME: "Ce bâtiment n’est pas encore ouvert.",
 }
 
 var ok: bool

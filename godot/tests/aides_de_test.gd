@@ -28,6 +28,8 @@ static func ville_d_essai(cote: int = COTE_ESSAI, avec_main_d_oeuvre: bool = fal
 	var ville := Ville.new(ReglesCarte.creer_carte_depuis_dessin(dessin), 100000)
 	ville.ble = 1000
 	ville.main_d_oeuvre_ignoree = not avec_main_d_oeuvre
+	# Les cadenas (REGLES.md, 18) ne gênent pas les tests qui portent sur autre chose ; test_ouverture.gd les remet.
+	ville.cadenas_ignores = true
 	return ville
 
 
@@ -48,3 +50,12 @@ static func positions_du_terrain(carte: Carte, terrain: String, seulement_libres
 ## même si le dessin de la carte est modifié.
 static func premiere_case(carte: Carte, terrain: String) -> Vector2i:
 	return positions_du_terrain(carte, terrain)[0]
+
+
+## Une vraie ville de départ (carte de départ, trésor de départ), mais **sans cadenas** (REGLES.md, 18) :
+## pour les tests qui posent librement des bâtiments sur la vraie carte. Les tests des cadenas et du
+## tutoriel gardent `ReglesVille.creer_ville()`.
+static func ville_neuve() -> Ville:
+	var ville := ReglesVille.creer_ville()
+	ville.cadenas_ignores = true
+	return ville

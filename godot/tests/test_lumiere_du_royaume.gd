@@ -32,7 +32,7 @@ func test_le_mois_de_l_annee_suit_la_date_et_l_horloge() -> void:
 
 
 func test_la_carte_prend_la_lumiere_mais_pas_l_interface() -> void:
-	var ville := ReglesVille.creer_ville()
+	var ville := AidesDeTest.ville_neuve()
 	var dessin := DessinDeLaCarte.new(ville)
 	add_child_autofree(dessin)
 	dessin.appliquer_la_lumiere(8.0)

@@ -46,7 +46,7 @@ func test_la_pluie_suit_la_carte() -> void:
 
 
 func test_un_feu_ou_une_inondation_en_cours_compte_comme_un_imprevu_visible() -> void:
-	var ville := ReglesVille.creer_ville()
+	var ville := AidesDeTest.ville_neuve()
 	ville.tresor = 100000
 	var vide: Array[Vector2i] = []
 	assert_false(Meteo.imprevu_visible(ville, vide))

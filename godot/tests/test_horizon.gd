@@ -3,7 +3,7 @@ extends GutTest
 
 
 func test_la_cascade_tombe_la_ou_l_eau_touche_un_bord_visible() -> void:
-	var ville := ReglesVille.creer_ville()
+	var ville := AidesDeTest.ville_neuve()
 	var carte := ville.carte
 	for p in Cascade.cases_de_cascade(carte):
 		assert_eq(ReglesCarte.lire_case(carte, p.x, p.y).terrain, DonneesCarte.TERRAIN_EAU)
@@ -11,12 +11,12 @@ func test_la_cascade_tombe_la_ou_l_eau_touche_un_bord_visible() -> void:
 
 
 func test_la_carte_de_depart_a_une_cascade() -> void:
-	var ville := ReglesVille.creer_ville()
+	var ville := AidesDeTest.ville_neuve()
 	assert_gt(Cascade.cases_de_cascade(ville.carte).size(), 0)
 
 
 func test_sans_eau_au_bord_il_n_y_a_pas_de_cascade() -> void:
-	var ville := ReglesVille.creer_ville()
+	var ville := AidesDeTest.ville_neuve()
 	for c in ville.carte.cases:
 		c.terrain = "herbe"
 	assert_eq(Cascade.cases_de_cascade(ville.carte).size(), 0)
@@ -31,7 +31,7 @@ func test_l_horizon_est_derriere_la_carte() -> void:
 
 
 func test_les_cases_voisines_forment_une_seule_chute() -> void:
-	var ville := ReglesVille.creer_ville()
+	var ville := AidesDeTest.ville_neuve()
 	var cascade := Cascade.new(ville.carte)
 	add_child_autofree(cascade)
 	# Le fleuve de la carte de départ touche le bord sur plusieurs cases d'affilée : une seule chute.

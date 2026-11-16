@@ -77,7 +77,7 @@ func _case_d_habitation(ville: Ville) -> Vector2i:
 
 
 func test_l_echelle_d_une_case_suit_le_niveau_de_sa_maison() -> void:
-	var ville := ReglesVille.creer_ville()
+	var ville := AidesDeTest.ville_neuve()
 	var p := _case_d_habitation(ville)
 	var c := ReglesCarte.lire_case(ville.carte, p.x, p.y)
 	c.maison.niveau = "tente"
@@ -86,7 +86,7 @@ func test_l_echelle_d_une_case_suit_le_niveau_de_sa_maison() -> void:
 
 func test_les_flammes_d_une_petite_maison_partent_de_son_toit() -> void:
 	# Le haut d'un abri de brume est plus bas que celui d'un palais sur la même case.
-	var ville := ReglesVille.creer_ville()
+	var ville := AidesDeTest.ville_neuve()
 	var p := _case_d_habitation(ville)
 	var effets := EffetsDeLaCarte.new(ville)
 	add_child_autofree(effets)

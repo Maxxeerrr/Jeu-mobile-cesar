@@ -96,7 +96,7 @@ func test_le_travail_manquant_est_garde() -> void:
 
 
 func test_la_carte_de_depart_garde_son_terrain() -> void:
-	var ville := ReglesVille.creer_ville()
+	var ville := AidesDeTest.ville_neuve()
 	_c(ville, "route", 20, 20)
 
 	var relue := Sauvegarde.depuis_texte(Sauvegarde.vers_texte(ville))
@@ -111,7 +111,7 @@ func test_la_carte_de_depart_garde_son_terrain() -> void:
 
 func test_une_ville_neuve_fait_une_petite_sauvegarde() -> void:
 	# Seules les cases occupées sont écrites : une carte vide reste légère.
-	var texte := Sauvegarde.vers_texte(ReglesVille.creer_ville())
+	var texte := Sauvegarde.vers_texte(AidesDeTest.ville_neuve())
 
 	# Le terrain seul fait 48 × 48 = 2304 caractères (carte agrandie le 2026-11-11).
 	assert_lt(texte.length(), 3500)
@@ -194,8 +194,8 @@ func test_refuse_deux_batiments_sur_la_meme_case() -> void:
 
 
 func test_refuse_un_batiment_sur_l_eau() -> void:
-	var donnees := Sauvegarde.vers_dictionnaire(ReglesVille.creer_ville())
-	var eau := AidesDeTest.premiere_case(ReglesVille.creer_ville().carte, "eau")
+	var donnees := Sauvegarde.vers_dictionnaire(AidesDeTest.ville_neuve())
+	var eau := AidesDeTest.premiere_case(AidesDeTest.ville_neuve().carte, "eau")
 	donnees["cases"].append({"x": eau.x, "y": eau.y, "batiment": "route", "age": 0,
 			"en_feu": false, "mois_d_inondation": 0, "travailleurs_manquants": 0})
 

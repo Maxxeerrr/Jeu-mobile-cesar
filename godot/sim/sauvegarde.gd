@@ -101,6 +101,8 @@ static func vers_dictionnaire(ville: Ville) -> Dictionary:
 		# Le Colosse et le palier (section 17), facultatifs à la lecture.
 		"etages_du_colosse": ville.etages_du_colosse,
 		"palier": ville.palier,
+		# Les cadenas (section 18), facultatifs : une ancienne sauvegarde les recalcule.
+		"cadenas_ouverts": ville.cadenas_ouverts,
 	}
 
 
@@ -137,6 +139,7 @@ static func depuis_dictionnaire(donnees: Dictionary) -> Ville:
 	ville.sceaux = maxi(0, int(donnees.get("sceaux", 0)))
 	ville.etages_du_colosse = clampi(int(donnees.get("etages_du_colosse", 0)), 0, ReglesColosse.nombre_d_etages())
 	ville.palier = clampi(int(donnees.get("palier", 0)), 0, DonneesScenario.PALIERS_D_AMES.size())
+	ville.cadenas_ouverts = clampi(int(donnees.get("cadenas_ouverts", 0)), 0, DonneesOuverture.OUVERTURES.size() - 1)
 	ville.mecontentement = int(donnees["mecontentement"])
 	ville.mois_de_famine = int(donnees["mois_de_famine"])
 	ville.mois_de_dette = int(donnees["mois_de_dette"])
@@ -160,6 +163,8 @@ static func depuis_dictionnaire(donnees: Dictionary) -> Ville:
 		if entree.has("niveau"):
 			c.maison = EtatMaison.new(entree["niveau"], int(entree["mois_de_patience"]))
 
+	# Une ancienne sauvegarde (sans cadenas) ouvre ce que ses habitations méritent (section 18).
+	ReglesOuverture.mettre_a_jour(ville)
 	return ville
 
 

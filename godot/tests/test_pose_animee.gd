@@ -8,7 +8,7 @@ var case_libre: Vector2i
 
 
 func before_each() -> void:
-	ville = ReglesVille.creer_ville()
+	ville = AidesDeTest.ville_neuve()
 	ville.tresor = 100000
 	dessin = DessinDeLaCarte.new(ville)
 	add_child_autofree(dessin)

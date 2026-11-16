@@ -6,7 +6,7 @@ var herbe: Vector2i
 
 
 func before_each() -> void:
-	ville = ReglesVille.creer_ville()
+	ville = AidesDeTest.ville_neuve()
 	herbe = AidesDeTest.premiere_case(ville.carte, "herbe")
 
 

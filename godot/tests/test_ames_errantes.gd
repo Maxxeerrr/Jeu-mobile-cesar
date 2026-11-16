@@ -7,7 +7,7 @@ var ames: AmesErrantes
 
 
 func before_each() -> void:
-	ville = ReglesVille.creer_ville()
+	ville = AidesDeTest.ville_neuve()
 	ville.tresor = 1000000
 	ames = AmesErrantes.new(ville)
 	add_child_autofree(ames)

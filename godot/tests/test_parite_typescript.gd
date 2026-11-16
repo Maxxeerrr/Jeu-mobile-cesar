@@ -59,7 +59,7 @@ func _hasard_de_controle() -> Callable:
 
 func test_24_mois_identiques_a_la_version_typescript() -> void:
 	var hasard := _hasard_de_controle()
-	var ville := ReglesVille.creer_ville()
+	var ville := AidesDeTest.ville_neuve()
 	ville.tresor = 3000
 	# Parité avec la V1 (TypeScript) : sans les décrets de la section 15, qui n'existaient pas.
 	ville.decrets_ignores = true

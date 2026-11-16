@@ -7,7 +7,7 @@ var effets: EffetsDeLaCarte
 
 
 func before_each() -> void:
-	ville = ReglesVille.creer_ville()
+	ville = AidesDeTest.ville_neuve()
 	ville.tresor = 100000
 	effets = EffetsDeLaCarte.new(ville)
 	add_child_autofree(effets)

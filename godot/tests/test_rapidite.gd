@@ -11,7 +11,7 @@ extends GutTest
 
 
 func test_un_mois_coute_largement_moins_qu_un_battement_d_horloge() -> void:
-	var ville := ReglesVille.creer_ville()
+	var ville := AidesDeTest.ville_neuve()
 	ville.tresor = 1000000
 
 	var poses := 0

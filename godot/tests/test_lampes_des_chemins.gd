@@ -8,7 +8,7 @@ const Y: int = 15
 
 
 func before_each() -> void:
-	ville = ReglesVille.creer_ville()
+	ville = AidesDeTest.ville_neuve()
 	ville.tresor = 1000000
 
 

@@ -9,7 +9,7 @@ var ville: Ville
 ## Une ville variée : chemins, tous les bâtiments du jeu, des maisons de tous niveaux, et
 ## quelques bâtiments à l'arrêt.
 func before_each() -> void:
-	ville = ReglesVille.creer_ville()
+	ville = AidesDeTest.ville_neuve()
 	ville.tresor = 100000000
 	var batiments: Array = DonneesBatiments.BATIMENTS.keys()
 	var niveaux := DonneesMaisons.NIVEAUX_MAISON
