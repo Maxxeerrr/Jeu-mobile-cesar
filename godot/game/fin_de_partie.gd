@@ -231,13 +231,12 @@ static func texte_des_chiffres(ville: Ville) -> String:
 	if plus_haut_niveau != "":
 		ligne_des_habitations += "  (plus haut rang : %s)" % DonneesMaisons.NOM_DU_NIVEAU[plus_haut_niveau]
 	return "\n".join([
-		"Score : %d" % ReglesScenario.score(ville),
-		"Palier : %s   Colosse : %d / %d étages   Sceaux : %d" % ["aucun" if ville.palier == 0 else ReglesScenario.nom_du_palier(ville.palier),
+		# Quatre lignes, cinq avec celle du record : la boîte ne grandit pas (les boutons sont dessous).
+		"Score : %d   Palier : %s   Colosse : %d / %d   Sceaux : %d" % [ReglesScenario.score(ville),
+				"aucun" if ville.palier == 0 else ReglesScenario.nom_du_palier(ville.palier),
 				ville.etages_du_colosse, ReglesColosse.nombre_d_etages(), ville.sceaux],
-		"Fin : an %d, mois %d" % [ville.fin_an, ville.fin_mois],
-		"Âmes : %d  (record : %d)" % [ReglesMaisons.population(ville), ville.population_max],
-		"Trésor : %d oboles" % ville.tresor,
-		"Bâtiments : %d" % batiments,
+		"Fin : an %d, mois %d   Trésor : %d oboles" % [ville.fin_an, ville.fin_mois, ville.tresor],
+		"Âmes : %d  (record : %d)   Bâtiments : %d" % [ReglesMaisons.population(ville), ville.population_max, batiments],
 		ligne_des_habitations,
 	])
 

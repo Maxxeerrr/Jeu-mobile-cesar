@@ -575,12 +575,12 @@ Max : « avancer à fond le gameplay » pour le faire tester à des amis. Une é
 
 **Phase 2 — Une partie sans « victoire » : paliers, Colosse, score** *(direction validée par Max le 2026-11-16,
 « la victoire à 5 000 âmes, c'est une bêtise » ; règles proposées : `REGLES.md` section 17)*
-- [ ] **J4 — Règles de la section 17 validées par Max** (réponses aux 4 questions) — pas une session de code
-- [ ] **J5 — Des décrets plus durs** : cibles qui grandissent avec la ville et les années, mesurées (but : 5 à 7 sceaux sur 9
+- [x] **J4 — Règles de la section 17 validées par Max** (2026-11-16 : oui aux étages payés, aux bonus, au score ; noms des paliers par Claude)
+- [~] **J5 — Des décrets plus durs** *(codé le 2026-11-16, `REGLES.md` 17.6 bis ; mesure et ajustement à finir)* : cibles qui grandissent avec la ville et les années, mesurées (but : 5 à 7 sceaux sur 9
   en jouant, 2 ou 3 sans rien faire) ; Grande ville de l'an 2 à 6 — Opus / élevé
-- [ ] **J6 — Fin de partie à l'an 10, paliers, score** (simulation, sauvegarde, tests ; remplace 13.2 et 13.4-2) — Opus / moyen
-- [ ] **J7 — Le Colosse dans la simulation** : étages payés, bonus, mesure de l'équilibre (bonus « petits », coûts) — Opus / élevé
-- [ ] **J8 — À l'écran** : carte du décret (ancien D5), paliers, Colosse sur la carte (images existantes), écran de fin avec
+- [x] **J6 — Fin de partie à l'an 10, paliers, score** *(fait le 2026-11-16 ; meilleur score gardé sur le PC)* (simulation, sauvegarde, tests ; remplace 13.2 et 13.4-2) — Opus / moyen
+- [~] **J7 — Le Colosse dans la simulation** *(étages et 6 bonus codés et testés le 2026-11-16 ; mesure de l'équilibre à finir)* : étages payés, bonus, mesure de l'équilibre (bonus « petits », coûts) — Opus / élevé
+- [~] **J8 — À l'écran** *(fait le 2026-11-16 : panneau, journal, aide, tutoriel, écran de fin ; reste le Colosse dessiné sur la carte)* : carte du décret (ancien D5), paliers, Colosse sur la carte (images existantes), écran de fin avec
   score et meilleur score — Opus / moyen
 
 **Phase 3 — Envie de rejouer**

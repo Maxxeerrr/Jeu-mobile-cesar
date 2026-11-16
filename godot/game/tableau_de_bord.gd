@@ -110,6 +110,6 @@ static func decret_affiche(ville: Ville) -> Dictionary:
 		"maisons_servies":
 			condition = "%d %% des habitations servies par %d services" % [progression["cible"], definition["services"]]
 		_:
-			condition = "%d %% d'âmes de plus qu'au mois %d" % [progression["cible"], DonneesDecrets.MOIS_D_ANNONCE]
+			condition = "+%d %% d'âmes dans l'année" % progression["cible"]
 	return {"nom": definition["nom"], "condition": condition, "valeur": progression["valeur"], "cible": progression["cible"],
 			"rempli": progression["rempli"], "mois": DonneesDecrets.MOIS_DU_JUGEMENT}
