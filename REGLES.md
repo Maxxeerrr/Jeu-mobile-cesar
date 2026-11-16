@@ -853,6 +853,26 @@ Lecture :
 - Le joueur lent finit l'an 10 **en dette** (médiane −11 000) : il dépense pour le Colosse puis paie les pénalités. Pas de défaite
   (moins de 6 mois de dette), mais à surveiller en test.
 
+### 17.10 ⚠ Problème mesuré en fin d'heure (2026-11-16) : obéir au Roi nuit au joueur lent
+Joueur lent (rythme 3, gaspille 30 %), 6 parties par ligne, décrets de J5 (Grande ville +80 / +50 %) :
+
+| Ce que fait le joueur | Sceaux | Étages | Score médian | Villes effondrées (moins de 10 000 âmes à l'an 10) | Trésor médian an 10 |
+|---|---|---|---|---|---|
+| Joue les décrets, bâtit le Colosse | 7 | 3 | 26 040 | 3 sur 6 | −11 054 |
+| Joue les décrets, mêmes règles **sans les 6 bonus** | 6 | 3 | 20 300 | 4 sur 6 | −4 924 |
+| Joue les décrets, **n'achète aucun étage** | 7 | 0 | (âmes seules) | 3 sur 6 | +16 615 |
+| **Ignore** les décrets, bâtit le Colosse | 5 | 4 | **34 230** | 1 sur 6 | +64 142 |
+
+Lecture :
+- Les **bonus** sont bien « petits » : environ 6 000 points de score d'écart.
+- Acheter les étages n'est **pas** la cause principale des effondrements.
+- C'est **la façon d'obéir** qui abîme la ville : sans doute « Gardiens » (un Poste pour 6 à 4 habitations, 4 travailleurs chacun :
+  les travailleurs manquent ailleurs) et « Silence » (un an sans nouveau point d'oubli : les nouvelles habitations n'ont pas d'eau).
+  Pour le joueur rapide, obéir rapporte (39 560 contre 35 560) ; pour le lent, obéir coûte. **Un décret doit coûter un effort,
+  pas ruiner la ville.**
+- Une partie du problème vient peut-être du joueur automatique (il pose les Postes sans regarder ses travailleurs). À mesurer
+  caprice par caprice avant de changer une règle (prochaine session, priorité 1 de `PRET_POUR_LE_TEST.md`).
+
 ### 17.7 Les trois difficultés (à redéfinir)
 Sans objectif d'âmes, « facile / normal / difficile » ne peut plus être 4 000 / 5 000 / 7 000. Piste : la difficulté
 change la dureté des décrets et le trésor de départ. À décider plus tard (phase 3).
