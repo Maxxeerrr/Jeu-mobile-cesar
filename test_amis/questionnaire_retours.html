@@ -1,0 +1,258 @@
+<title>Retours Asphodèle</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+/* Mise en page : une seule colonne étroite, comme une feuille de registre des morts ; l'or ne sert qu'aux titres et au bouton d'envoi. */
+:root {
+  --fond: #eef1ef; --carte: #ffffff; --texte: #1f2a28; --discret: #5b6b67; --ligne: #cfd8d5;
+  --ame: #1d8f86; --or: #9a7420; --choisi: #dff3f0; --erreur: #b3402f;
+  --titre: "Cinzel", Georgia, serif; --corps: "Source Sans 3", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --fond: #121a19; --carte: #1a2423; --texte: #e3ebe8; --discret: #93a4a0; --ligne: #2c3a38;
+  --ame: #5fd1c4; --or: #d8b25a; --choisi: #1f3a37; --erreur: #ff8a74; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --fond: #121a19; --carte: #1a2423; --texte: #e3ebe8; --discret: #93a4a0; --ligne: #2c3a38;
+  --ame: #5fd1c4; --or: #d8b25a; --choisi: #1f3a37; --erreur: #ff8a74; color-scheme: dark }
+body { background: var(--fond); color: var(--texte); font-family: var(--corps); font-size: 16px; line-height: 1.5; }
+main { max-width: 680px; margin: 0 auto; padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 22px; }
+h1 { font-family: var(--titre); color: var(--or); font-size: 1.9rem; margin: 0; letter-spacing: .02em; text-wrap: balance; }
+.intro { color: var(--discret); margin: 0; }
+fieldset { border: 1px solid var(--ligne); background: var(--carte); border-radius: 10px; padding: 18px; margin: 0;
+  display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+legend { font-family: var(--titre); font-weight: 700; font-size: .95rem; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--ame); padding: 0 6px; }
+.q { display: flex; flex-direction: column; gap: 8px; }
+.q > label, .q > .etiquette { font-weight: 600; }
+.aide { color: var(--discret); font-size: .9rem; margin-top: -4px; }
+.choix { display: flex; flex-wrap: wrap; gap: 8px; }
+.choix label { border: 1px solid var(--ligne); border-radius: 999px; padding: 6px 14px; cursor: pointer; user-select: none; }
+.choix input { position: absolute; opacity: 0; pointer-events: none; }
+.choix label:has(input:checked) { background: var(--choisi); border-color: var(--ame); color: var(--texte); }
+.choix label:has(input:focus-visible) { outline: 2px solid var(--ame); outline-offset: 2px; }
+.echelle label { min-width: 2.6em; text-align: center; padding: 6px 0; font-variant-numeric: tabular-nums; }
+input[type=text], input[type=number], textarea { font: inherit; color: var(--texte); background: var(--fond);
+  border: 1px solid var(--ligne); border-radius: 8px; padding: 9px 11px; width: 100%; box-sizing: border-box; }
+textarea { min-height: 76px; resize: vertical; }
+input:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--ame); outline-offset: 2px; }
+.ligne2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+button { font: inherit; font-weight: 600; border-radius: 8px; padding: 11px 20px; cursor: pointer; border: 1px solid var(--or); }
+.principal { background: var(--or); color: var(--carte); }
+.second { background: transparent; color: var(--texte); border-color: var(--ligne); }
+#etat { color: var(--discret); font-size: .95rem; }
+#etat.ok { color: var(--ame); } #etat.ko { color: var(--erreur); }
+#copie { display: none; }
+@media (prefers-reduced-motion: no-preference) { .choix label { transition: background .15s, border-color .15s; } }
+</style>
+
+<main>
+  <header>
+    <h1>Retours sur Asphodèle</h1>
+    <p class="intro">Merci d'avoir joué ! Réponds juste après ta partie, en quelques mots : il n'y a pas de bonne réponse, et les critiques dures sont les bienvenues. Environ 5 minutes.</p>
+  </header>
+
+  <form id="formulaire" novalidate>
+    <div style="display:flex;flex-direction:column;gap:22px">
+
+    <fieldset>
+      <legend>Ta partie</legend>
+      <div class="q"><label for="pseudo">Ton prénom ou ton pseudo</label>
+        <input type="text" id="pseudo" name="pseudo" autocomplete="nickname" placeholder="Ex. : Max"></div>
+      <div class="ligne2">
+        <div class="q"><label for="minutes">Minutes jouées</label><input type="number" id="minutes" name="minutes" min="0" inputmode="numeric"></div>
+        <div class="q"><label for="parties">Nombre de parties</label><input type="number" id="parties" name="parties" min="0" inputmode="numeric"></div>
+        <div class="q"><label for="score">Meilleur score</label><input type="number" id="score" name="score" min="0" inputmode="numeric"></div>
+      </div>
+      <div class="q"><span class="etiquette">Comment ta dernière partie s'est-elle finie ?</span>
+        <div class="choix" data-nom="fin">
+          <label><input type="radio" name="fin" value="Fin de l'an 10">Fin de l'an 10</label>
+          <label><input type="radio" name="fin" value="Défaite : dette">Défaite (dette)</label>
+          <label><input type="radio" name="fin" value="Défaite : ville vide">Défaite (ville vide)</label>
+          <label><input type="radio" name="fin" value="Arrêtée avant la fin">J'ai arrêté avant</label>
+        </div></div>
+      <div class="q"><span class="etiquette">Étages du Colosse bâtis (sur 6)</span>
+        <div class="choix echelle" data-nom="etages">
+          <label><input type="radio" name="etages" value="0">0</label><label><input type="radio" name="etages" value="1">1</label>
+          <label><input type="radio" name="etages" value="2">2</label><label><input type="radio" name="etages" value="3">3</label>
+          <label><input type="radio" name="etages" value="4">4</label><label><input type="radio" name="etages" value="5">5</label>
+          <label><input type="radio" name="etages" value="6">6</label>
+        </div></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Comprendre le jeu</legend>
+      <div class="q"><span class="etiquette">Les 5 premières minutes étaient…</span>
+        <div class="choix" data-nom="debut">
+          <label><input type="radio" name="debut" value="Très claires">Très claires</label>
+          <label><input type="radio" name="debut" value="Plutôt claires">Plutôt claires</label>
+          <label><input type="radio" name="debut" value="Confuses">Confuses</label>
+          <label><input type="radio" name="debut" value="Très confuses">Très confuses</label>
+        </div></div>
+      <div class="q"><label for="confus">Qu'est-ce qui était confus au début ?</label><textarea id="confus" name="confus"></textarea></div>
+      <div class="q"><span class="etiquette">As-tu compris comment faire un bon score ?</span>
+        <div class="choix" data-nom="but">
+          <label><input type="radio" name="but" value="Oui">Oui</label>
+          <label><input type="radio" name="but" value="À moitié">À moitié</label>
+          <label><input type="radio" name="but" value="Non">Non</label>
+        </div></div>
+      <div class="q"><span class="etiquette">Les bâtiments « Fermé » (qui s'ouvrent au fil de la partie)</span>
+        <div class="choix" data-nom="cadenas">
+          <label><input type="radio" name="cadenas" value="Pratiques">Pratiques, ça guide</label>
+          <label><input type="radio" name="cadenas" value="Pas gênants">Pas gênants</label>
+          <label><input type="radio" name="cadenas" value="Gênants">Gênants</label>
+        </div></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Rythme et difficulté</legend>
+      <div class="q"><span class="etiquette">Le temps passe…</span>
+        <p class="aide">Une année de jeu dure 1 minute à la vitesse normale (sans pause).</p>
+        <div class="choix" data-nom="rythme">
+          <label><input type="radio" name="rythme" value="Beaucoup trop vite">Beaucoup trop vite</label>
+          <label><input type="radio" name="rythme" value="Un peu trop vite">Un peu trop vite</label>
+          <label><input type="radio" name="rythme" value="Bien">Bien</label>
+          <label><input type="radio" name="rythme" value="Trop lentement">Trop lentement</label>
+        </div></div>
+      <div class="q"><span class="etiquette">As-tu utilisé la pause ?</span>
+        <div class="choix" data-nom="pause">
+          <label><input type="radio" name="pause" value="Souvent">Souvent</label>
+          <label><input type="radio" name="pause" value="Parfois">Parfois</label>
+          <label><input type="radio" name="pause" value="Jamais">Jamais</label>
+        </div></div>
+      <div class="q"><span class="etiquette">Le jeu dans l'ensemble était…</span>
+        <div class="choix" data-nom="difficulte">
+          <label><input type="radio" name="difficulte" value="Trop facile">Trop facile</label>
+          <label><input type="radio" name="difficulte" value="Bien">Bien</label>
+          <label><input type="radio" name="difficulte" value="Trop dur">Trop dur</label>
+        </div></div>
+      <div class="q"><label for="bloque">Un moment où tu étais bloqué ou ne savais plus quoi faire ?</label><textarea id="bloque" name="bloque"></textarea></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Le Roi, ses décrets et son Colosse</legend>
+      <div class="q"><span class="etiquette">Les décrets du Roi (un caprice par an)</span>
+        <div class="choix" data-nom="decrets">
+          <label><input type="radio" name="decrets" value="Pas remarqués">Pas remarqués</label>
+          <label><input type="radio" name="decrets" value="Trop faciles">Trop faciles</label>
+          <label><input type="radio" name="decrets" value="Bien">Bien</label>
+          <label><input type="radio" name="decrets" value="Trop durs">Trop durs</label>
+          <label><input type="radio" name="decrets" value="Pas compris">Pas compris</label>
+        </div></div>
+      <div class="q"><span class="etiquette">Envie de gagner des sceaux pour bâtir le Colosse (1 = aucune, 5 = énorme)</span>
+        <div class="choix echelle" data-nom="envie_colosse">
+          <label><input type="radio" name="envie_colosse" value="1">1</label><label><input type="radio" name="envie_colosse" value="2">2</label>
+          <label><input type="radio" name="envie_colosse" value="3">3</label><label><input type="radio" name="envie_colosse" value="4">4</label>
+          <label><input type="radio" name="envie_colosse" value="5">5</label>
+        </div></div>
+      <div class="q"><span class="etiquette">Les bonus des étages, tu les as sentis ?</span>
+        <div class="choix" data-nom="bonus">
+          <label><input type="radio" name="bonus" value="Oui">Oui</label>
+          <label><input type="radio" name="bonus" value="Un peu">Un peu</label>
+          <label><input type="radio" name="bonus" value="Non">Non</label>
+          <label><input type="radio" name="bonus" value="Pas bâti d'étage">Pas bâti d'étage</label>
+        </div></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Ton avis</legend>
+      <div class="q"><label for="meilleur">Le moment le plus agréable</label><textarea id="meilleur" name="meilleur"></textarea></div>
+      <div class="q"><label for="pire">Le moment le plus pénible ou ennuyeux</label><textarea id="pire" name="pire"></textarea></div>
+      <div class="q"><span class="etiquette">Envie de rejouer pour battre ton score (0 à 10)</span>
+        <div class="choix echelle" data-nom="rejouer">
+          <label><input type="radio" name="rejouer" value="0">0</label><label><input type="radio" name="rejouer" value="1">1</label>
+          <label><input type="radio" name="rejouer" value="2">2</label><label><input type="radio" name="rejouer" value="3">3</label>
+          <label><input type="radio" name="rejouer" value="4">4</label><label><input type="radio" name="rejouer" value="5">5</label>
+          <label><input type="radio" name="rejouer" value="6">6</label><label><input type="radio" name="rejouer" value="7">7</label>
+          <label><input type="radio" name="rejouer" value="8">8</label><label><input type="radio" name="rejouer" value="9">9</label>
+          <label><input type="radio" name="rejouer" value="10">10</label>
+        </div></div>
+      <div class="q"><label for="changer">Une chose à changer en priorité</label><textarea id="changer" name="changer"></textarea></div>
+      <div class="q"><label for="bugs">Des bugs ? (ce que tu faisais, ce qui s'est passé)</label><textarea id="bugs" name="bugs"></textarea></div>
+    </fieldset>
+
+    <div class="actions">
+      <button type="submit" class="principal" id="envoyer">Enregistrer mes réponses</button>
+      <button type="button" class="second" id="copier">Copier mes réponses</button>
+      <span id="etat" role="status"></span>
+    </div>
+    <textarea id="copie" aria-label="Tes réponses, à copier" readonly></textarea>
+    </div>
+  </form>
+</main>
+
+<script>
+(function () {
+  const form = document.getElementById("formulaire");
+  const etat = document.getElementById("etat");
+  const copie = document.getElementById("copie");
+  const CHAMPS = ["pseudo","minutes","parties","score","fin","etages","debut","confus","but","cadenas","rythme","pause",
+    "difficulte","bloque","decrets","envie_colosse","bonus","meilleur","pire","rejouer","changer","bugs"];
+  const LIBELLES = {pseudo:"Pseudo",minutes:"Minutes jouées",parties:"Parties",score:"Meilleur score",fin:"Fin",
+    etages:"Étages du Colosse",debut:"5 premières minutes",confus:"Confus au début",but:"But compris",cadenas:"Cadenas",
+    rythme:"Rythme",pause:"Pause",difficulte:"Difficulté",bloque:"Bloqué",decrets:"Décrets",envie_colosse:"Envie de Colosse (1-5)",
+    bonus:"Bonus sentis",meilleur:"Meilleur moment",pire:"Pire moment",rejouer:"Envie de rejouer (0-10)",changer:"À changer",bugs:"Bugs"};
+  let db = null, monId = null;
+
+  function lire() {
+    const donnees = new FormData(form); const r = {};
+    for (const c of CHAMPS) { const v = donnees.get(c); r[c] = v == null ? "" : String(v).trim(); }
+    return r;
+  }
+  function remplir(r) {
+    for (const c of CHAMPS) {
+      if (!(c in r)) continue;
+      const champs = form.elements[c]; if (!champs) continue;
+      if (champs instanceof RadioNodeList) { for (const b of champs) b.checked = b.value === r[c]; }
+      else champs.value = r[c];
+    }
+  }
+  function enTexte(r) {
+    return "Retours Asphodèle\n" + CHAMPS.filter(c => r[c] !== "").map(c => LIBELLES[c] + " : " + r[c]).join("\n");
+  }
+  function dire(texte, classe) { etat.textContent = texte; etat.className = classe || ""; }
+
+  document.getElementById("copier").addEventListener("click", async () => {
+    const texte = enTexte(lire());
+    copie.value = texte;
+    try { await navigator.clipboard.writeText(texte); dire("Réponses copiées : colle-les dans un message à Max.", "ok"); }
+    catch (e) { copie.style.display = "block"; copie.select(); dire("Sélectionne le texte ci-dessous et copie-le (Ctrl+C).", ""); }
+  });
+
+  form.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const r = lire();
+    if (!db || !monId) {
+      dire("L'enregistrement en ligne n'est pas disponible ici : utilise « Copier mes réponses » et envoie-les à Max.", "ko");
+      return;
+    }
+    dire("Enregistrement…", "");
+    try {
+      await db.doc("reponses/" + monId).set(Object.assign({}, r, { envoye_le: new Date().toISOString() }));
+      dire("Réponses enregistrées. Merci ! Tu peux les modifier et réenregistrer.", "ok");
+    } catch (e) {
+      dire("L'enregistrement a échoué : utilise « Copier mes réponses » et envoie-les à Max.", "ko");
+    }
+  });
+
+  (async () => {
+    if (!window.claude || !window.claude.use) return;
+    try {
+      db = await window.claude.use("db");
+      const user = await window.claude.use("user");
+      if (db && user) {
+        monId = await user.id();
+        try {
+          const doc = await db.doc("reponses/" + monId).get();
+          if (doc && doc.exists && doc.data) remplir(typeof doc.data === "function" ? doc.data() : doc.data);
+        } catch (e) { /* rien d'enregistré encore */ }
+      } else {
+        dire("Astuce : sans compte, utilise « Copier mes réponses » à la fin.", "");
+      }
+    } catch (e) { db = null; }
+  })();
+})();
+</script>

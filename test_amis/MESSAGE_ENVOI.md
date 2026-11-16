@@ -12,3 +12,11 @@
 - Le jeu se lance sur un autre PC que celui de Max.
 - Une partie neuve démarre bien sur le tutoriel.
 - Le bilan s'écrit à la fin d'une partie (finir une partie de test).
+
+## Le questionnaire en ligne (2026-11-16)
+Page : https://claude.ai/artifact/5uaLCVC9uyGruZP21Mgf3E (copie locale : `questionnaire_retours.html`).
+- Privée tant que Max ne la partage pas (menu « Partager » de la page).
+- Pour que les réponses soient **enregistrées**, il faut partager avec le niveau qui permet d'**interagir** (pas « voir »),
+  et le testeur doit être connecté à claude.ai. Chaque testeur ne voit que ses propres réponses ; Max (et Claude) les voient toutes.
+- Sinon, le bouton « Copier mes réponses » donne un texte à envoyer à Max par message.
+- `QUESTIONS.txt` reste la version texte, pour qui n'ouvre pas la page.
