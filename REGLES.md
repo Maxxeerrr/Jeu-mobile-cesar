@@ -932,3 +932,39 @@ leurs 2 mois de patience. Le joueur rapide le sent le plus ; le joueur lent, qui
 La conception fixait « au plus 6 mois plus tard » : **dépassé pour le joueur rapide**. Comme prévu par la conception, aucune valeur
 n'est changée. **Décision de Max (2026-11-16) : on garde les cadenas tels quels.**
 Correction de l'outil au passage : le joueur automatique rayait de son plan un bâtiment refusé par un cadenas ; il l'attend maintenant.
+
+## 19. Des cartes différentes à chaque partie (session K1, 2026-11-16)
+
+> **Plan validé par Max le 2026-11-16** (« Oui, go ») avec les trois recommandations de Claude : choix de la carte au lancement,
+> même carte pour comparer les scores entre amis, meilleur score retenu par carte. Les chiffres ci-dessous sont proposés par Claude,
+> calés sur la carte classique (mesurée), et vérifiés sur 500 cartes (session K2).
+
+### 19.1 Le numéro de carte
+- Chaque partie a un **numéro de carte** de 1 à 99 999. Le même numéro donne toujours la même carte (sur tout PC).
+- Le numéro **0** est la **carte classique** (le dessin fixe de la section 1, inchangé). La règle « carte de départ fixe » de la
+  section 1 devient : la carte classique reste disponible ; les autres cartes suivent cette section.
+- Le numéro est gardé dans la sauvegarde, affiché en jeu, sur l'écran de fin et dans le bilan de partie.
+
+### 19.2 Ce qu'une carte contient (48 × 48, comme la carte classique)
+- **Le fleuve d'Oubli**, 3 cases de large, traverse la carte d'un bord à l'autre (du haut vers le bas, ou de gauche à droite :
+  une chance sur deux). Il entre à au moins 8 cases d'un coin et serpente : à chaque case, il dévie d'une case d'un côté ou de
+  l'autre (une chance sur quatre chacun), sans jamais s'approcher à moins de 3 cases d'un bord parallèle.
+- **Un lac** une fois sur deux : un ovale de 7 à 11 cases de long et 5 à 9 de large, accolé au fleuve.
+- **Des rochers** : 12 à 16 massifs de 1 à 11 cases, jamais sur l'eau ni contre elle (les berges restent constructibles).
+- Tout le reste est de la terre des morts (constructible).
+
+### 19.3 Les garanties (une carte qui ne les tient pas est retirée en secret, avec le même numéro : même résultat partout)
+| Mesure | Garantie | Carte classique |
+|---|---|---|
+| Terre des morts | au moins **78 %** des cases | 83 % |
+| Eau | au plus **18 %** des cases | 13 % |
+| Berges constructibles (terre qui touche l'eau) | au moins **150** | 221 |
+| Plus grand morceau de terre d'un seul tenant | au moins **70 %** de la terre | 82 % |
+
+### 19.4 Ce qui ne change pas
+- Toutes les autres règles (sections 2 à 18) valent sur toutes les cartes.
+- Le joueur automatique d'équilibrage joue toujours la **carte classique** (son plan de ville est dessiné pour elle) ; les
+  mesures d'équilibre restent donc comparables. Le test de parité avec l'ancienne version aussi.
+
+### 19.5 Au lancement d'une nouvelle partie
+« Carte classique », « Carte au hasard » (un numéro tiré) ou « Entrer un numéro ». Le **meilleur score est retenu par carte**.
