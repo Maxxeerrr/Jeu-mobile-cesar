@@ -24,3 +24,18 @@ et or (inspirée de l'allure d'une hache de jeu existant, sans la copier ni la n
 | B, hache 2 (halo blanc autour : écartée) | asset_kXEvEgYmwaYJKxmAudGf66zv | |
 
 Budget cumulé : 216 + 7 = **223 crédits utilisés sur 300, 77 restants**. Planche : `planche_haches.jpg`.
+
+## Les 6 étapes de construction (2026-11-16, approuvé par Max : « la hache me convient mais surtout pas le halo blanc »)
+Retouches de la hache 1 (référence) : 5 images à 4 crédits = **20 crédits** (annoncé : environ 18). L'étage 6 est la hache 1.
+
+| Étage | Contenu | Asset Scenario |
+|---|---|---|
+| 1 | socle et blocs, échafaudage d'os | asset_U4jNf4fot6PwDPWvHLsSJsej |
+| 2 | bas de la robe, échafaudage (halo blanc **retiré par traitement**, sans crédit) | asset_Pj9qyhWwCcYAjswg3GpdEjHQ |
+| 3 | jusqu'à la taille | asset_J1TviCbkipGB5TsmM4vGo7ga |
+| 4 | corps complet, sans hache ni couronne | asset_RMBk3t1xxHRG97EnF2xaQUn3 |
+| 5 | avec la hache, sans couronne | asset_G56Lic7ZXZBUTesQdsFpTWPi |
+| 6 | complet (couronne et brume) | asset_3PsCqadfNznmF6gxLz8Fimdm |
+
+Budget cumulé : 223 + 20 = **243 crédits utilisés sur 300, 57 restants**. Planche : `planche_etapes.jpg`.
+Images brutes : `brut/etape_1.png` à `etape_6.png` (non versionnées). Pas encore intégrées au jeu.
