@@ -12,5 +12,15 @@ Modèle : GPT Image 2.5 Flare, 1024 × 1024, fond transparent, qualité moyenne,
 | C — Le Colosse de basalte | asset_Y4GrTEZcRQcE1RF25CpmxVFu | 3 |
 | **Total** | | **9** |
 
-Budget cumulé : 207 + 9 = **216 crédits utilisés sur 300, 84 restants**.
-Planche : `planche_3_styles.jpg`. Images brutes dans `brut/` (non versionnées). Choix de Max : *(à remplir)*.
+Budget après les 3 styles : 207 + 9 = 216 crédits utilisés.
+Planche : `planche_3_styles.jpg`. Images brutes dans `brut/` (non versionnées).
+
+**Choix de Max (2026-11-16) : le style B**, mais avec une vraie arme dans la main droite : une hache de guerre géante en fer noir
+et or (inspirée de l'allure d'une hache de jeu existant, sans la copier ni la nommer). Retouche de l'image B (référence), 2 versions :
+
+| Image | Asset Scenario | Crédits |
+|---|---|---|
+| B, hache 1 (retenue proposée) | asset_3PsCqadfNznmF6gxLz8Fimdm | 7 pour les deux |
+| B, hache 2 (halo blanc autour : écartée) | asset_kXEvEgYmwaYJKxmAudGf66zv | |
+
+Budget cumulé : 216 + 7 = **223 crédits utilisés sur 300, 77 restants**. Planche : `planche_haches.jpg`.
