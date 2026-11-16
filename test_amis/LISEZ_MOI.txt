@@ -12,7 +12,7 @@ Merci d'essayer le jeu ! Il est encore en construction : tout retour aide.
    de l'an 10 sur un SCORE : vos âmes, les paliers de la ville et les étages du Colosse du Roi.
    Le tutoriel du début et le livre (en haut à droite) expliquent tout.
 
-3. Jouez comme vous voulez. Les 10 ans défilent en 10 minutes si on ne met jamais pause : mettez
+3. Jouez comme vous voulez. Les 10 ans défilent en 20 minutes si on ne met jamais pause : mettez
    pause (barre d'espace) pour construire tranquillement. Vous pouvez arrêter et reprendre : la
    partie est sauvegardée toute seule.
 

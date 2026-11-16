@@ -18,7 +18,7 @@ Les numéros J renvoient à `ROADMAP.md` ; les règles à `REGLES.md` section 17
 | 10 | **🔸 Max joue deux parties à la main** (J13) | Vérifier le rythme réel et le plaisir avant les amis | Max | à faire |
 | 11 | **Kit de test (J14)** : `jeu.exe`, fichier « bilan de partie » écrit par le jeu, fiche de questions, message neutre | Recueillir des retours comparables | Sonnet / moyen | **brouillon fait** (`test_amis/`, bilan écrit par le jeu) ; reste à zipper avec le `jeu.exe` final |
 
-**Question pour Max (vue pendant l'heure d'autonomie) :** un mois dure 5 secondes à la vitesse ×1
+**Réglé (Max, 2026-11-16) : un mois dure maintenant 10 secondes, soit 20 minutes pour 10 ans.** Question d'origine : un mois dure 5 secondes à la vitesse ×1
 (`data/donnees_temps.gd`), donc **les 10 ans défilent en 10 minutes** sans pause (5 minutes en ×2). Avec la fin à
 l'an 10, une partie est peut-être trop courte, ou trop pressée pour un débutant. À juger en J13 (ta partie à la main) :
 garder, ou allonger le mois (par exemple 10 secondes).

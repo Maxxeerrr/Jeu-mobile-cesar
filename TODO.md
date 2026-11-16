@@ -353,7 +353,7 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
 13. **Le joueur automatique ne sort pas de ce blocage** (il attend des travailleurs qui ne viendront pas) : limite de l'outil.
 
 ## Heure d'autonomie du 2026-11-16 (J5-J8) — vu en passant, à décider par Max
-14. **Durée d'une partie** : un mois dure 5 s en ×1, donc les 10 ans défilent en **10 minutes** sans pause. Avec la fin à l'an 10,
+14. **Durée d'une partie** (réglé le 2026-11-16 par Max : 10 secondes par mois, soit 20 minutes) : un mois dure 5 s en ×1, donc les 10 ans défilent en **10 minutes** sans pause. Avec la fin à l'an 10,
     c'est peut-être trop court ou trop pressé : à juger en jouant (allonger le mois ?).
 15. ~~**Le Colosse n'est pas dessiné sur la carte**~~ (fait le 2026-11-16 : style B à la hache, îlot au bord de la carte) : seule image existante, `experimentation_visuelle/scenario/colosse_six_etapes.png`,
     dans l'ancien style gravure (fond sombre, or). Choix de style à faire avant de l'intégrer (ou nouvelle image Scenario).

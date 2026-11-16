@@ -9,7 +9,7 @@ const AN_DE_DEPART: int = 1
 const MOIS_DE_DEPART: int = 1
 
 ## Durée réelle d'un mois à la vitesse x1, en millisecondes.
-const DUREE_DUN_MOIS_MS: int = 5000
+const DUREE_DUN_MOIS_MS: int = 10000
 
 ## Les vitesses de jeu, et le nombre de mois qu'elles font passer par tour d'horloge.
 const VITESSES: Dictionary = {

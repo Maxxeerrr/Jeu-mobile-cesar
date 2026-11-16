@@ -107,7 +107,7 @@ les précédents, plus ce qui est écrit dans sa ligne.
 
 ## 6. Temps
 - 1 tick = 1 mois
-- Durée d'un mois en vitesse x1 : 5 secondes
+- Durée d'un mois en vitesse x1 : **10 secondes** *(décidé par Max le 2026-11-16 ; avant : 5 secondes, soit 10 ans en 10 minutes)*. Une partie de 10 ans dure 20 minutes en ×1, 10 minutes en ×2, sans compter les pauses.
 - Vitesses : pause, x1, x2
 
 ## 7. Scénario
@@ -252,7 +252,7 @@ La jauge reste toujours entre 0 et 100.
 > flammes errantes, poste de gardiens, malédiction du Passeur, offrandes gâtées, contagion d'oubli, éboulement.
 > Chiffres proposés par Claude, corrigés puis acceptés par Max.
 
-Rappel : 1 mois = 5 secondes en ×1, une partie dure au plus 10 ans (120 mois).
+Rappel : 1 mois = 10 secondes en ×1 (5 secondes avant le 2026-11-16), une partie dure au plus 10 ans (120 mois).
 Les chances sont données **par mois**, sauf mention contraire.
 
 ### 11.1 Flammes errantes
