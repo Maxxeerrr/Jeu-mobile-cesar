@@ -144,6 +144,10 @@ const DUREE_DE_LA_ZONE_RECENTE: float = 1.4
 var _etats_des_maisons: Dictionary = {}
 
 
+## Le Colosse sur son îlot (affichage seul).
+var colosse: ColosseSurLaCarte
+
+
 func _init(ville: Ville) -> void:
 	_ville = ville
 	_ordre = Affichage.ordre_de_dessin(ville.carte.largeur, ville.carte.hauteur)
@@ -168,6 +172,10 @@ func _init(ville: Ville) -> void:
 
 	# Des rochers flottent dans le vide, derrière tout le reste.
 	add_child(RochersFlottants.new(Affichage.taille_du_monde(ville.carte.largeur, ville.carte.hauteur)))
+	# Le Colosse du Roi (REGLES.md, 17.3) sur son îlot, au bord de la carte.
+	colosse = ColosseSurLaCarte.new(Affichage.taille_du_monde(ville.carte.largeur, ville.carte.hauteur))
+	add_child(colosse)
+	colosse.changer(ville.etages_du_colosse)
 	_vue_du_sol = _creer_une_vue_cuite()
 	_falaise = _calque(func(calque: Node2D) -> void: DecorDuSol.falaise(calque, _ville.carte.largeur, _ville.carte.hauteur), _vue_du_sol)
 	_terrain = _calque(_dessiner_le_terrain, _vue_du_sol)
@@ -544,6 +552,7 @@ func _losange(calque: Node2D, p: Vector2i, remplissage: Color, contour: Color, e
 ## Redessine tout, d'après l'état actuel de la ville, et lance les animations
 ## de ce qui a changé (construction, montée de niveau, feu…).
 func rafraichir() -> void:
+	colosse.changer(_ville.etages_du_colosse)
 	var etait_maudite := _il_y_a_une_malediction
 	_calculer_les_classes()
 	if _il_y_a_une_malediction and not etait_maudite:

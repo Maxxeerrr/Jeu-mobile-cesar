@@ -1202,6 +1202,8 @@ func batir_l_etage_du_colosse() -> void:
 	if ReglesColosse.batir_l_etage(ville):
 		journal.ajouter("%s du Colosse bâti. Bonus : %s." % [DonneesColosse.NOMS_DES_ETAGES[etage], DonneesColosse.BONUS_EXPLIQUES[etage]],
 				Journal.GRAVITE_BON, "An %d, mois %d" % [ville.date.an, ville.date.mois])
+		dessin.colosse.changer(ville.etages_du_colosse)
+		sons.jouer("evolution")
 		sauvegarder()
 		_ecrire_les_finances()
 

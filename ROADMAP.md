@@ -580,7 +580,7 @@ Max : « avancer à fond le gameplay » pour le faire tester à des amis. Une é
   en jouant, 2 ou 3 sans rien faire) ; Grande ville de l'an 2 à 6 — Opus / élevé
 - [x] **J6 — Fin de partie à l'an 10, paliers, score** *(fait le 2026-11-16 ; meilleur score gardé sur le PC)* (simulation, sauvegarde, tests ; remplace 13.2 et 13.4-2) — Opus / moyen
 - [x] **J7 — Le Colosse dans la simulation** *(fait le 2026-11-16 ; mesure 17.9 : complet = exploit du bon joueur, lent vers 4 étages)* : étages payés, bonus, mesure de l'équilibre (bonus « petits », coûts) — Opus / élevé
-- [~] **J8 — À l'écran** *(fait le 2026-11-16 : panneau, journal, aide, tutoriel, écran de fin ; reste le Colosse dessiné sur la carte)* : carte du décret (ancien D5), paliers, Colosse sur la carte (images existantes), écran de fin avec
+- [x] **J8 — À l'écran** *(fait le 2026-11-16 : panneau, journal, aide, tutoriel, écran de fin ; Colosse « Souverain d'os et de fer » à la hache, choisi par Max, sur son îlot au bord de la carte, 6 images Scenario)* : carte du décret (ancien D5), paliers, Colosse sur la carte (images existantes), écran de fin avec
   score et meilleur score — Opus / moyen
 
 **Phase 3 — Envie de rejouer**

@@ -16,7 +16,8 @@ var _rochers: Array[Dictionary] = []
 ## carte, refroidies et noyées dans la brume : la profondeur, et une histoire au-delà de la ville.
 ## [image, position (fraction de la taille du monde), largeur dans le monde, phase].
 const RUINES: Array = [
-	["ruine_main", Vector2(0.12, 0.16), 210.0, 0.0],
+	# Déplacée vers le haut le 2026-11-16 : sa place est prise par l'îlot du Colosse (colosse_sur_la_carte.gd).
+	["ruine_main", Vector2(0.30, 0.08), 210.0, 0.0],
 	["ruine_couronne", Vector2(0.87, 0.13), 160.0, 1.7],
 	["ruine_arche", Vector2(0.11, 0.86), 100.0, 3.1],
 	["ruine_escalier", Vector2(0.88, 0.9), 170.0, 4.4],
