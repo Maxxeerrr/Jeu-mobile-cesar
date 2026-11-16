@@ -34,6 +34,9 @@ const NOM_DU_NIVEAU: Dictionary = {
 
 ## Il faut tenir les conditions ce nombre de mois avant de monter d'un niveau.
 const MOIS_POUR_MONTER_DUN_NIVEAU: int = 2
+## Une habitation qui ne remplit plus ses conditions descend d'au plus ce nombre de niveaux par mois
+## (REGLES.md, section 4 ; session J3 : avant, elle tombait d'un coup au niveau qu'elle méritait encore).
+const NIVEAUX_PERDUS_PAR_MOIS: int = 1
 
 ## Les services exigés par chaque niveau.
 ##

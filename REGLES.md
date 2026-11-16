@@ -79,8 +79,9 @@ les précédents, plus ce qui est écrit dans sa ligne.
   *(validé par Max)*
 - Délai avant de monter d'un niveau : 2 mois avec les conditions remplies.
   On monte **un seul niveau à la fois**. *(validé par Max)*
-- Descente : **immédiate** dès qu'une condition disparaît. La maison retombe
-  directement au niveau qu'elle mérite encore. Aucun sursis. *(validé par Max)*
+- Descente : dès qu'une condition disparaît, la maison descend **d'un niveau par mois**, jusqu'au niveau qu'elle
+  mérite encore (comme la montée, un seul niveau à la fois). *(Session J3, 2026-11-16, décidé par Claude en autonomie,
+  à relire par Max ; avant : « immédiate, aucun sursis », validé par Max. Raison mesurée en section 16.)*
 - Âmes : une maison est **pleine dès qu'elle atteint son niveau** — elle
   compte toujours autant d'âmes que son maximum. *(validé par Max)*
 
@@ -697,3 +698,54 @@ victoire se mesure en session D4, avec un joueur qui joue les décrets.
 
 ### Réponses de Max
 1. Valeurs de départ des cinq caprices : **oui, telles quelles** (2026-11-15), à recalibrer en D4 · 2. Pénalité (point 15.6-1) : **10 % du trésor avant prélèvement, plafonnée au trésor restant : oui** (2026-11-15) · 3. Mots « décret » / « sceau » : **oui** (2026-11-15)
+
+## 16. Équilibrage de la phase 1 du gameplay (sessions J2 et J3, 2026-11-16)
+
+> Phase menée **en autonomie** par Claude (Max : « je te laisse prendre les décisions tout seul »), **à relire par Max**.
+> Outil : `outils/simuler_partie_prudente.gd`. Trois profils de joueur : **rapide** (agit chaque mois, ne gaspille rien),
+> **lent** (`--rythme 3 --gaspillage 30` : agit un mois sur trois, perd 30 % de ses impôts, plus proche d'un débutant),
+> **très lent** (`--rythme 2 --gaspillage 50`).
+
+### 16.1 L'argent déborde-t-il pendant la partie ? (J2) Non.
+Trésor médian à la fin de chaque an (après le sacrifice), en oboles :
+
+| An | Rapide | Lent (rythme 3) | Lent + gaspille 30 % |
+|---|---|---|---|
+| 2 | 780 | 585 | 459 |
+| 4 | 2 231 | 4 385 | 1 755 |
+| 5 | 5 742 | 10 523 | 3 511 |
+| 6 | 16 664 | 31 303 | 3 909 |
+| 7 | 132 919 | 126 756 | 7 106 |
+| 8 | 314 779 | 313 619 | 11 073 |
+| 10 | 613 637 | 532 546 | 91 990 |
+
+- Tant que la ville se bâtit, **le trésor reste de l'ordre d'une obole par âme** : chaque obole repart en construction.
+  L'argent est le frein de la croissance, ce qui est voulu.
+- L'argent ne déborde qu'**une fois la carte pleine** (environ 22 500 âmes, an 7 à 8), donc **après la victoire** dans
+  tous les profils (victoire médiane : an 5 mois 7 rapide, an 7 mois 4 lent).
+- **Décision (J2) : on ne touche ni à l'impôt, ni au sacrifice, ni à l'entretien.** Les monter freinerait les joueurs lents,
+  qui gagnent déjà tard (jusqu'à l'an 9) et frôlent parfois l'effondrement (16.2). Le débordement de la partie libre
+  (après « Continuer à jouer ») se traitera en donnant de quoi dépenser (le Colosse, session D6), pas en taxant.
+
+### 16.2 Le vrai trou mesuré : l'effondrement d'un coup (J2)
+Partie 3 du profil lent : une disette de 2 mois à l'an 3 fait passer la ville de **920 âmes à 80 en un mois** (des palais
+d'ossements qui tombent en abris de brume d'un coup, section 4 « descente immédiate »). La ville perd ses travailleurs,
+le théâtre s'arrête, les maisons ne peuvent plus remonter : **bloquée 3 ans à 192 âmes** (voir `TODO.md`, point 12).
+
+### 16.3 Remède (J3) : la descente progressive
+- Une habitation qui ne remplit plus ses conditions descend **d'un niveau par mois** (`DonneesMaisons.NIVEAUX_PERDUS_PAR_MOIS = 1`),
+  jusqu'au niveau qu'elle mérite encore. La montée restait déjà d'un niveau à la fois (après 2 mois).
+- Une disette, un sanctuaire brûlé ou un puits démoli restent punis, mais le joueur a le temps de voir la fiche rouge
+  et de réparer avant que tout tombe.
+- Rien d'autre ne change : abandon des habitations après 3 mois de disette (10.5), mécontentement, troubles.
+
+### 16.4 Mesure avant / après (J3)
+| Profil | Avant (descente immédiate) | Après (un niveau par mois) |
+|---|---|---|
+| Rapide, 20 parties | 20 victoires, médiane an 5 mois 7 (D4) | **20 victoires**, médiane an 5 mois 7 (an 5 m3 à an 6 m8) |
+| Lent, 6 parties | 6 victoires, an 6 m11 à **an 9 m7**, médiane an 7 m8 ; une ville bloquée 3 ans | 6 victoires, an 6 m11 à **an 8 m1**, médiane an 7 m4 ; aucun blocage |
+| Très lent, 6 parties | 0 victoire ; **1 défaite par la dette**, 2 villes effondrées (920 → 70 et 920 → 192 âmes) | 0 victoire ; **aucun effondrement**, pic médian 1 920 âmes (avant 1 680), toutes à l'an 10 |
+
+Lecture : le bon joueur n'y gagne rien (la victoire ne vient pas plus tôt) ; le joueur lent ne se fait plus achever par
+un seul accident. Le joueur très lent (qui gaspille la moitié de ses impôts) perd toujours, mais **par le temps**, avec une
+ville qui grandit, au lieu de s'effondrer. C'est la défaite qu'on veut pour un débutant : il comprend qu'il doit aller plus vite.

@@ -201,14 +201,20 @@ func test_descend_des_le_mois_suivant_sans_sursis() -> void:
 	assert_eq(_niveau(C, C), "maison")
 
 
-func test_descend_de_plusieurs_niveaux_d_un_coup_si_tout_disparait() -> void:
+func test_descend_d_un_niveau_par_mois_si_tout_disparait() -> void:
+	# Session J3 (REGLES.md, section 4) : avant, la villa tombait en tente d'un coup.
 	_partir_d_une_villa()
 	_demolir(C + 1, C) # le puits
 	_demolir(C + 2, C) # le marché
 
 	_passer_des_mois(1)
+	assert_eq(_niveau(C, C), "maison")
 
+	_passer_des_mois(1)
 	assert_eq(_niveau(C, C), "tente")
+
+	_passer_des_mois(1)
+	assert_eq(_niveau(C, C), "tente", "elle s'arrête au niveau qu'elle mérite encore")
 
 
 func test_retombe_en_parcelle_si_la_route_disparait() -> void:
@@ -216,7 +222,9 @@ func test_retombe_en_parcelle_si_la_route_disparait() -> void:
 	_demolir(C, C - 1)
 
 	_passer_des_mois(1)
+	assert_eq(_niveau(C, C), "maison")
 
+	_passer_des_mois(2)
 	assert_eq(_niveau(C, C), "parcelle")
 
 
@@ -350,9 +358,10 @@ func test_un_palais_prive_de_thermes_retombe_en_villa_pas_en_domus() -> void:
 	_demolir(C - 1, C) # les thermes
 
 	_passer_des_mois(1)
+	assert_eq(_niveau(C, C), "domus", "un niveau par mois (session J3)")
 
-	# Sans hygiène, ni la domus ni le palais ne tiennent : on redescend
-	# directement au plus haut niveau tenable.
+	# Sans hygiène, ni la domus ni le palais ne tiennent : on s'arrête au plus haut niveau tenable.
+	_passer_des_mois(2)
 	assert_eq(_niveau(C, C), "villa")
 
 

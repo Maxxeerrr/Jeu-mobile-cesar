@@ -71,7 +71,7 @@ func test_l_evolution_des_maisons_suit_le_niveau_atteignable_de_chaque_case() ->
 			var rang := ReglesMaisons.rang_de(etat.niveau)
 			var possible := ReglesMaisons.rang_de(ReglesMaisons.niveau_atteignable(ville, m["x"], m["y"], approvisionnement))
 			var monte := possible > rang and etat.mois_de_patience + 1 >= DonneesMaisons.MOIS_POUR_MONTER_DUN_NIVEAU
-			attendus[Vector2i(m["x"], m["y"])] = possible if possible < rang else (rang + 1 if monte else rang)
+			attendus[Vector2i(m["x"], m["y"])] = maxi(possible, rang - DonneesMaisons.NIVEAUX_PERDUS_PAR_MOIS) if possible < rang else (rang + 1 if monte else rang)
 		ReglesMaisons.faire_evoluer_les_maisons(ville, approvisionnement)
 		var differences := 0
 		for m in ReglesMaisons.maisons_de_la_ville(ville):

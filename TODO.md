@@ -341,3 +341,13 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
       `captures/validation_G3/comparaison_services_*`. Budget Scenario : 93 crédits restants.
    c. Aucun quartier « allumé » dans la ville de validation (cinq services ne suffisent pas) : vérifier les monuments
       dans un quartier allumé lors d'une prochaine capture.
+
+## Phase 1 du gameplay (J2-J3, 2026-11-16) — vu en passant, non corrigé
+12. **Blocage faute de travailleurs après un effondrement** (mesuré, joueur automatique lent, partie 3) : après une disette,
+    la ville tombe à 16 tombe-maisons (192 âmes, 96 travailleurs). Les vivres, l'eau, les gardiens, l'hygiène, l'école et le
+    sanctuaire prennent tous les travailleurs ; le théâtre (culture, servi en dernier) reste à l'arrêt, donc les maisons ne
+    peuvent pas devenir caveaux, donc la ville ne regagne jamais de travailleurs. Elle reste bloquée **3 ans** avec 3 000 oboles.
+    Un humain s'en sort en démolissant un bâtiment, s'il comprend. Pistes (à décider) : pouvoir « fermer » un bâtiment pour
+    libérer ses travailleurs ; une alerte « le théâtre est à l'arrêt : il manque 6 travailleurs » ; ou servir d'abord ce qui
+    fait monter les maisons. La descente progressive (J3) rend ce cas plus rare sans l'empêcher.
+13. **Le joueur automatique ne sort pas de ce blocage** (il attend des travailleurs qui ne viendront pas) : limite de l'outil.

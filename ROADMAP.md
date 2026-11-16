@@ -570,8 +570,8 @@ Max : « avancer à fond le gameplay » pour le faire tester à des amis. Une é
 
 **Phase 1 — Boucher les trous**
 - [x] **J1 — « Retour » limité au mois en cours** — Sonnet / moyen. Fait le 2026-11-16 : l'historique se vide à la fin de chaque mois (`sim/regles_temps.gd`), `REGLES.md` section 3, Aide, 2 tests (659).
-- [ ] **J2 — Mesurer l'économie, choisir un remède à l'argent qui déborde** — Opus / élevé
-- [ ] **J3 — Coder le remède, remesurer sur 20 parties** — Sonnet / élevé
+- [x] **J2 — Mesurer l'économie, choisir un remède à l'argent qui déborde** — Opus / élevé. Fait le 2026-11-16 : l'argent ne déborde qu'une fois la carte pleine, **après la victoire** ; impôt, sacrifice et entretien **inchangés** (`REGLES.md` 16.1). Vrai trou trouvé : l'effondrement d'un coup après une disette (16.2).
+- [x] **J3 — Coder le remède, remesurer sur 20 parties** — Sonnet / élevé. Fait le 2026-11-16 : **descente progressive** des habitations (un niveau par mois, `data/donnees_maisons.gd`, `sim/regles_maisons.gd`) ; 20 victoires sur 20 inchangées, plus aucun effondrement chez les joueurs lents (`REGLES.md` 16.3-16.4) ; 5 tests mis à jour (659).
 
 **Phase 2 — Des décrets qui comptent**
 - [ ] **J4 — Recalibrer les caprices** (mesure sans effort, cibles au-dessus ; Grande ville de l'an 2 à 6) — Sonnet / moyen

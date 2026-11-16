@@ -100,14 +100,16 @@ func test_la_nuisance_la_plus_severe_l_emporte() -> void:
 	assert_eq(_niveau(), "maison")
 
 
-func test_une_habitation_trop_haute_redescend_tout_de_suite() -> void:
+func test_une_habitation_trop_haute_redescend_d_un_niveau_par_mois() -> void:
 	_tout_pour_un_palais()
 	_passer_des_mois(20)
 	assert_eq(_niveau(), "palais")
 
 	_construire("ferme", C + 1, C)
 	_passer_des_mois(1)
+	assert_eq(_niveau(), "domus")
 
+	_passer_des_mois(2)
 	assert_eq(_niveau(), "maison")
 
 

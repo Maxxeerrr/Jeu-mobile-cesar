@@ -153,7 +153,8 @@ static func faire_evoluer_les_maisons(ville: Ville, approvisionnement: Variant =
 		var rang_actuel := rang_de(etat.niveau)
 
 		if rang_possible < rang_actuel:
-			etat.niveau = possible
+			# Descente progressive (section 4, session J3) : un niveau par mois au plus.
+			etat.niveau = DonneesMaisons.NIVEAUX_MAISON[maxi(rang_possible, rang_actuel - DonneesMaisons.NIVEAUX_PERDUS_PAR_MOIS)]
 			etat.mois_de_patience = 0
 			continue
 
