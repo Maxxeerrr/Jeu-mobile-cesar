@@ -114,6 +114,8 @@ func mettre_a_jour(d: Dictionary) -> void:
 			marge_de_l_etage.add_child(bouton_etage)
 			_boite.add_child(marge_de_l_etage)
 			_note("bonus : %s" % d["colosse_bonus"])
+			if d.get("colosse_risque", false):
+				_note("attention : il ne resterait pas de quoi payer le sacrifice")
 
 	var mois: int = d["sacrifice_mois"]
 	_ligne("Sacrifice", Affichage.ETAT_ATTENTION if mois <= 2 else Affichage.ETAT_BON)

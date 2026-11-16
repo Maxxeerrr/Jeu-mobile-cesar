@@ -730,3 +730,15 @@ func test_le_bilan_des_parties_ajoute_une_ligne_par_partie() -> void:
 	var texte := FileAccess.get_file_as_string(chemin)
 	assert_eq(texte.count("\n"), 2)
 	DirAccess.remove_absolute(chemin)
+
+
+func test_le_panneau_previent_si_l_etage_empeche_de_payer_le_sacrifice() -> void:
+	var ville := AidesDeTest.ville_d_essai()
+	ville.date = DateJeu.new(3, 6)
+	assert_true(ReglesVille.construire(ville, "parcelle", 5, 5).ok)
+	ReglesCarte.lire_case(ville.carte, 5, 5).maison.niveau = "palais"
+	ville.sceaux = 1
+	ville.tresor = 520
+	assert_true(TableauDeBord.objectifs(ville)["colosse_risque"], "il resterait 20 oboles pour un sacrifice de 180")
+	ville.tresor = 5000
+	assert_false(TableauDeBord.objectifs(ville)["colosse_risque"])

@@ -72,6 +72,9 @@ static func objectifs(ville: Ville) -> Dictionary:
 		"colosse_nom": DonneesColosse.NOMS_DES_ETAGES[mini(ville.etages_du_colosse, ReglesColosse.nombre_d_etages() - 1)],
 		"colosse_bonus": DonneesColosse.BONUS_EXPLIQUES[mini(ville.etages_du_colosse, ReglesColosse.nombre_d_etages() - 1)],
 		"colosse_possible": ReglesColosse.peut_batir_l_etage(ville),
+		# Bâtir l'étage laisserait-il moins que le sacrifice à venir ? (risque de dette, mesure J5-J7)
+		"colosse_risque": ReglesColosse.peut_batir_l_etage(ville) and ville.date.an >= DonneesEconomie.PREMIER_AN_DU_TRIBUT \
+				and ville.tresor - ReglesColosse.cout_du_prochain_etage(ville) < ReglesDepenses.tribut_declare(ville, ville.declaration),
 		"partie_libre": ville.partie_libre, "objectif_en_alerte": ReglesScenario.objectif_en_alerte(ville),
 		"sacrifice_mois": mois, "sacrifice_montant": ReglesDepenses.tribut_declare(ville, ville.declaration),
 		"declaration_possible": ReglesDepenses.peut_declarer(ville),
