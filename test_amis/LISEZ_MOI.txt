@@ -1,0 +1,23 @@
+ASPHODÈLE — version de test
+===========================
+
+Merci d'essayer le jeu ! Il est encore en construction : tout retour aide.
+
+1. Lancer
+   Double-cliquez sur jeu.exe (Windows). Si Windows affiche « Windows a protégé votre ordinateur »,
+   cliquez sur « Informations complémentaires » puis « Exécuter quand même » (le jeu n'est pas signé).
+
+2. Le but
+   Vous bâtissez une cité du royaume des morts pendant 10 ans de jeu. La partie s'arrête à la fin
+   de l'an 10 sur un SCORE : vos âmes, les paliers de la ville et les étages du Colosse du Roi.
+   Le tutoriel du début et le livre (en haut à droite) expliquent tout.
+
+3. Jouez comme vous voulez, aussi longtemps que vous voulez (une partie entière dure environ
+   1 à 2 heures). Vous pouvez arrêter et reprendre : la partie est sauvegardée toute seule.
+
+4. Après avoir joué
+   - Répondez aux questions du fichier QUESTIONS.txt (5 minutes).
+   - Envoyez aussi, si vous voulez bien, le fichier du bilan de vos parties. Il se trouve ici :
+       %APPDATA%\Godot\app_userdata\Royaume des morts\bilan_des_parties.txt
+     (copiez cette ligne dans la barre d'adresse de l'explorateur de fichiers).
+     Il contient seulement les chiffres de vos parties (score, durée, âmes) : rien de personnel.
