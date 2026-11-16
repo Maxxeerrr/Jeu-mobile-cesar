@@ -121,6 +121,8 @@ static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
 	ReglesMaisons.faire_evoluer_les_maisons(ville, nourriture_distribuee)
 	ReglesImprevus.vieillir_la_ville(ville)
 	avancer_la_date(ville)
+	# « Retour » ne défait que ce qui a été posé ou démoli pendant le mois (REGLES.md, section 3, session J1).
+	ville.historique.clear()
 	# Annoncé quand on entre au mois 1 (la ville est déjà celle du nouveau mois).
 	var decret_annonce := ReglesDecrets.annoncer(ville, hasard) if not ville.decrets_ignores and ReglesDecrets.est_le_mois_d_annonce(ville.date) else DonneesDecrets.AUCUN
 

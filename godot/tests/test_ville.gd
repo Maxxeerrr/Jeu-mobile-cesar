@@ -389,3 +389,26 @@ func test_defaire_une_demolition_ne_reprend_rien() -> void:
 	ReglesVille.annuler_la_derniere_action(ville)
 
 	assert_eq(ville.tresor, avant_retour)
+
+
+# ─── ↩ Retour limité au mois en cours (REGLES.md, section 3, session J1) ───
+
+func test_retour_ne_defait_plus_rien_une_fois_le_mois_passe() -> void:
+	ReglesVille.construire(ville, "route", herbe.x, herbe.y)
+	assert_true(ReglesVille.peut_annuler(ville))
+
+	ReglesTemps.passer_un_mois(ville, Hasard.jamais())
+
+	assert_false(ReglesVille.peut_annuler(ville))
+	assert_false(ReglesVille.annuler_la_derniere_action(ville))
+	assert_eq(_case(herbe).batiment, "route")
+
+
+func test_retour_defait_ce_qui_est_pose_apres_le_passage_du_mois() -> void:
+	ReglesVille.construire(ville, "route", herbe.x, herbe.y)
+	ReglesTemps.passer_un_mois(ville, Hasard.jamais())
+	ReglesVille.demolir(ville, herbe.x, herbe.y)
+
+	assert_true(ReglesVille.annuler_la_derniere_action(ville))
+	assert_eq(_case(herbe).batiment, "route")
+	assert_false(ReglesVille.peut_annuler(ville))

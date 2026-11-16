@@ -564,6 +564,39 @@ Spécification : `REGLES.md` section 15 (proposée, non validée). Une tâche pa
 
 ---
 
+## Gameplay jusqu'au test des amis (décidé par Max le 2026-11-16)
+Max : « avancer à fond le gameplay » pour le faire tester à des amis. Une étape par session. Phase 1 en autonomie
+(Max : « je te laisse prendre les décisions tout seul »), relue par Max ensuite.
+
+**Phase 1 — Boucher les trous**
+- [x] **J1 — « Retour » limité au mois en cours** — Sonnet / moyen. Fait le 2026-11-16 : l'historique se vide à la fin de chaque mois (`sim/regles_temps.gd`), `REGLES.md` section 3, Aide, 2 tests (659).
+- [ ] **J2 — Mesurer l'économie, choisir un remède à l'argent qui déborde** — Opus / élevé
+- [ ] **J3 — Coder le remède, remesurer sur 20 parties** — Sonnet / élevé
+
+**Phase 2 — Des décrets qui comptent**
+- [ ] **J4 — Recalibrer les caprices** (mesure sans effort, cibles au-dessus ; Grande ville de l'an 2 à 6) — Sonnet / moyen
+- [ ] **J5 — Un enjeu pour les sceaux** (score de fin recommandé) — Opus / moyen
+- [ ] **J6 — Carte du décret à l'écran, journal, Aide** (ancien D5) — Opus / moyen
+
+**Phase 3 — Envie de rejouer**
+- [ ] **J7 — Écran de fin avec score, meilleur score gardé** — Sonnet / moyen
+- [ ] **J8 — Trois niveaux de difficulté** (4 000 / 5 000 / 7 000 âmes) — Sonnet / moyen
+
+**Phase 4 — Un nouveau joueur comprend seul**
+- [ ] **J9 — Bâtiments sous cadenas** (ancien S17, plan écrit) — Opus / élevé
+- [ ] **J10 — Barre du haut allégée** (ancien S18, plan écrit) — Opus / élevé
+- [ ] **J11 — Le tutoriel parle de l'audit et des décrets** — Sonnet / moyen
+
+**Phase 5 — 🔸 J12 : Max joue deux parties à la main.** Décision : ____
+
+**Phase 6 — Le kit des amis**
+- [ ] **J13 — Kit de test** (`jeu.exe`, bilan de partie écrit par le jeu, fiche de questions, message neutre) — Sonnet / moyen
+- [ ] 🔸 **Test amis**, puis dépouillement — Opus / moyen
+
+*Après le test des amis :* Colosse (D6), carte à graine, sons, Steam, visuel des bâtiments.
+
+---
+
 ## Après la V1 — interdit d'y toucher avant
 Vue isométrique · walkers · commerce · dieux · armée · plusieurs scénarios / carrière · publication Play Store
 

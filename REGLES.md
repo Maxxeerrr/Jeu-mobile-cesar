@@ -54,6 +54,9 @@ rayon qui compte, pas celui du service.
 - Un bâtiment doit-il toucher une route pour fonctionner ? **Non.**
   (Attention : les maisons, elles, ont besoin d'une route pour devenir un abri de brume — voir section 4.)
 - Démolir rembourse : **0 %**. On ne récupère rien.
+- « Retour » défait la dernière construction ou démolition **du mois en cours** seulement : dès qu'un mois passe,
+  on ne peut plus rien défaire. *(Session J1, 2026-11-16, décidé par Claude en autonomie, à relire par Max ; avant :
+  sans limite de temps, on récupérait 100 % du prix d'un bâtiment posé des années plus tôt.)*
 - Entretien annuel des bâtiments : **aucun** en V1.
   *(⚠ la section 10 propose de remplacer cette ligne par un entretien mensuel ;
   tant que tu n'as pas validé la section 10, cette ligne reste vraie)*

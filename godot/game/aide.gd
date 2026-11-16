@@ -246,7 +246,7 @@ En bas : les catégories de bâtiments ; cliquez-en une pour voir ses bâtiments
 
 		"CONSTRUIRE
 Cliquez un bâtiment du menu : un aperçu suit la souris sur la carte, vert si la case convient, rouge sinon (la raison s'affiche). Un clic pose le bâtiment ; il reste en main pour en poser un autre. Un clic droit (ou Échap) le repose.
-Chemins et terrains : glissez avec le clic gauche pour tracer une ligne (chemins) ou un rectangle (terrains). Les cases vertes seront posées, les rouges sont ignorées (occupées, ou plus assez d'oboles). Le prix total est affiché ; relâchez pour tout poser. « Retour » défait tout le lot d'un coup.
+Chemins et terrains : glissez avec le clic gauche pour tracer une ligne (chemins) ou un rectangle (terrains). Les cases vertes seront posées, les rouges sont ignorées (occupées, ou plus assez d'oboles). Le prix total est affiché ; relâchez pour tout poser. « Retour » défait tout le lot d'un coup, tant que le mois n'est pas fini.
 Sans rien en main, passez la souris sur une case pour voir ce qu'il y a dessus, et cliquez (gauche ou droit) pour ouvrir sa fiche.",
 
 		"SOURIS ET CLAVIER
