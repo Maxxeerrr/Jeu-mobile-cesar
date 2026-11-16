@@ -232,7 +232,7 @@ const VARIANTES: Dictionary = {"tente": 2, "maison": 2, "villa": 3, "domus": 2, 
 ## Étape 5 (essai, 15/11) : le puits d'oubli n'a plus qu'UN dessin à l'écran, le puits bas (`puits_3`). Ses anciens dessins
 ## (`puits`, `puits_2`, à grande arche d'os) masquaient le pied des monuments ; ils restent dans les fichiers et dans
 ## l'atlas (barre de construction, retour arrière : retirer cette ligne).
-const DESSIN_UNIQUE: Dictionary = {"puits": "puits_3",
+const DESSIN_UNIQUE: Dictionary = {
 	"grandTemple": "grandTemple_n4", "arene": "arene_n4", "bains": "bains_n4", "forum": "forum_n4"}
 
 ## Nuit 4 : les six services les plus posés ont deux dessins neufs, choisis case par case (stable) : une rangée de
@@ -241,6 +241,10 @@ const DESSINS_ALTERNES: Dictionary = {
 	"temple": ["temple_n4", "temple_n4b"], "ecole": ["ecole_n4", "ecole_n4b"], "thermes": ["thermes_n4", "thermes_n4b"],
 	"fontaine": ["fontaine_n4", "fontaine_n4b"], "theatre": ["theatre_n4", "theatre_n4b"], "marche": ["marche_n4", "marche_n4b"],
 	"ferme": ["ferme_n4", "ferme_n4b"], "grenier": ["grenier_n4", "grenier_n4b"],
+	# Les cinq petits services de l'étape 5 : leur dessin bas du 15/11 et un second dessin neuf ; les anciens (hautes
+	# arches d'os) ne sont plus montrés.
+	"puits": ["puits_3", "puits_n4b"], "bassin": ["bassin_3", "bassin_n4b"], "petitAutel": ["petitAutel_3", "petitAutel_n4b"],
+	"odeon": ["odeon_2", "odeon_n4b"], "vigiles": ["vigiles_3", "vigiles_n4b"],
 }
 
 ## Nuit 4 (16-17/11/2026) : les 12 services encore à l'ancien dessin sont refaits au gabarit de l'étape 5 (bas, pierre
@@ -248,7 +252,8 @@ const DESSINS_ALTERNES: Dictionary = {
 ## Retour arrière : retirer leurs lignes de DESSIN_UNIQUE (les anciens fichiers sont toujours là).
 const DESSINS_DE_LA_NUIT_4: Array[String] = ["ferme_n4", "grenier_n4", "marche_n4", "fontaine_n4", "thermes_n4",
 	"temple_n4", "ecole_n4", "theatre_n4", "grandTemple_n4", "arene_n4", "bains_n4", "forum_n4",
-	"temple_n4b", "ecole_n4b", "thermes_n4b", "fontaine_n4b", "theatre_n4b", "marche_n4b", "ferme_n4b", "grenier_n4b"]
+	"temple_n4b", "ecole_n4b", "thermes_n4b", "fontaine_n4b", "theatre_n4b", "marche_n4b", "ferme_n4b", "grenier_n4b",
+	"puits_n4b", "bassin_n4b", "petitAutel_n4b", "odeon_n4b", "vigiles_n4b"]
 
 ## Un bâtiment sans image : couleur et lettre de secours (vides depuis S13).
 const COULEUR_BATIMENT: Dictionary = {}

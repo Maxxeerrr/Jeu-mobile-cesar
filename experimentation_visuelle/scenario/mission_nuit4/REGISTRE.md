@@ -76,3 +76,16 @@ Choix case par case (`Affichage.DESSINS_ALTERNES`). Cumul de la nuit : **95 / 15
 | Entrepôt d'offrandes : grenier carré, toit pyramidal, poulie | `grenier_n4b` | asset_prEicEGNLkSi9hGjHXaLyNE7 |
 
 Cumul de la nuit : **101 / 150**.
+
+## Lot 7 : second dessin neuf des cinq petits services de l'étape 5 (15 crédits)
+
+| Service | Intégré comme | Asset Scenario |
+|---|---|---|
+| Puits d'oubli : margelle carrée sous petit toit d'ardoise, treuil d'os | `puits_n4b` | asset_5dtsE4BtHk4AcDS8dCG9SXpw |
+| Bassin d'oubli : bassin rond, dalles, nénuphars pâles | `bassin_n4b` | asset_BNghccHAq38Bq3uHRp7Pzd9n |
+| Autel du souvenir : estrade ronde à degrés, urne à flamme | `petitAutel_n4b` | asset_SyfrfM4ocqP9R1ip19gjSY5n |
+| Salle des murmures : salle à pignon, rangée d'ouïes rondes | `odeon_n4b` | asset_D4xcZCe2eN1tHYZJbWYRvgpV |
+| Poste des gardiens : tour ronde trapue, toit conique | `vigiles_n4b` | asset_zwxLhchX6oW9RercTBgNDVn9 |
+
+Ces cinq services ne montrent plus que leurs deux dessins neufs (les anciens, à hautes arches d'os, restent dans les
+fichiers). **Tous les services du jeu sont maintenant au gabarit de l'étape 5.** Cumul de la nuit : **116 / 150**.

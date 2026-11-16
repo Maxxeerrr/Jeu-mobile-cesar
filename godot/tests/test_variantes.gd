@@ -51,7 +51,7 @@ func test_un_quartier_montre_toutes_les_variantes() -> void:
 func test_un_batiment_sans_variante_garde_son_nom() -> void:
 	assert_eq(Affichage.variante("odeon", 5, 5), Affichage.variante("odeon", 5, 5))
 	assert_eq(Affichage.variante("forum", 5, 5), "forum_n4", "nuit 4 : un seul dessin, le nouveau")
-	assert_eq(Affichage.variante("puits", 5, 5), "puits_3", "le puits n'a plus qu'un dessin (bas), voir DESSIN_UNIQUE")
+	assert_has(["puits_3", "puits_n4b"], Affichage.variante("puits", 5, 5), "nuit 4 : le puits n'a plus que ses deux dessins bas (DESSINS_ALTERNES)")
 	assert_eq(Affichage.variante("parcelle", 5, 5), "parcelle")
 
 

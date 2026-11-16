@@ -16,7 +16,8 @@ PETITS = ["ferme", "grenier", "marche", "fontaine", "thermes", "temple", "ecole"
 GRANDS = ["grandTemple", "arene", "bains", "forum"]
 SOURCE_DU_GRAND = {"forum": "forum_a"}
 LARGEUR_D_UN_GRAND = 0.80
-ALTERNES = ["temple", "ecole", "thermes", "fontaine", "theatre", "marche", "ferme", "grenier"]
+ALTERNES = ["temple", "ecole", "thermes", "fontaine", "theatre", "marche", "ferme", "grenier",
+            "puits", "bassin", "petitAutel", "odeon", "vigiles"]
 
 if __name__ == "__main__":
     dossier = tempfile.mkdtemp()
