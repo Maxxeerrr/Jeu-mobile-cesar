@@ -713,3 +713,20 @@ func test_le_journal_explique_un_batiment_a_l_arret() -> void:
 	var message := Journal.message_des_batiments_a_l_arret(ville)
 	assert_true(String(message["texte"]).contains("à l'arrêt : il manque 6 travailleurs"))
 	assert_true(String(message["texte"]).contains("démolissez"))
+
+
+func test_le_bilan_des_parties_ajoute_une_ligne_par_partie() -> void:
+	var chemin := "user://bilan_essai.txt"
+	if FileAccess.file_exists(chemin):
+		DirAccess.remove_absolute(chemin)
+	var ville := AidesDeTest.ville_d_essai()
+	ville.fin = DonneesScenario.FIN_VICTOIRE
+	ville.raison_de_la_fin = DonneesScenario.RAISON_FIN_DU_REGNE
+	var ligne := Stockage.ligne_du_bilan(ville, 42)
+	assert_true(ligne.contains("score 0"))
+	assert_true(ligne.contains("42 min de jeu"))
+	Stockage.ajouter_au_bilan(ligne, chemin)
+	Stockage.ajouter_au_bilan(ligne, chemin)
+	var texte := FileAccess.get_file_as_string(chemin)
+	assert_eq(texte.count("\n"), 2)
+	DirAccess.remove_absolute(chemin)

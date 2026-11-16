@@ -278,6 +278,7 @@ func _ready() -> void:
 
 	# Une partie déjà terminée (sauvegardée sur l'écran de fin) le montre de nouveau.
 	if ville.fin != DonneesScenario.FIN_AUCUNE:
+		_bilan_ecrit = true # déjà écrit quand la partie s'est terminée
 		_montrer_la_fin()
 	# Le tutoriel d'une partie neuve commence le temps arrêté : on lit d'abord.
 	elif partie_neuve and ReglesTuto.est_actif(ville):
@@ -806,6 +807,10 @@ func _montrer_la_fin() -> void:
 		aide.cacher()
 	# Le meilleur score n'est retenu que pour un règne mené jusqu'au bout (REGLES.md, 17.5).
 	var meilleur_avant := Stockage.retenir_le_score(ReglesScenario.score(ville)) if ville.fin == DonneesScenario.FIN_VICTOIRE else -1
+	# Le bilan de la partie, une seule fois (pas au relancement sur l'écran de fin déjà vu).
+	if not _bilan_ecrit:
+		Stockage.ajouter_au_bilan(Stockage.ligne_du_bilan(ville, int(Time.get_ticks_msec() / 60000)))
+		_bilan_ecrit = true
 	fin_de_partie.montrer(ville, get_viewport().get_visible_rect().size, meilleur_avant)
 
 
@@ -1207,6 +1212,8 @@ func _ecrire_les_finances() -> void:
 var _ames_au_debut_de_l_an: int = 0
 ## Les bâtiments à l'arrêt le mois dernier (pour n'alerter que quand il y en a de plus). Affichage seul.
 var _batiments_a_l_arret_avant: int = 0
+## Le bilan de la partie a-t-il déjà été écrit pendant cette séance ? (Affichage seul.)
+var _bilan_ecrit: bool = false
 
 
 ## Les événements du mois, dans le journal (et ses pastilles).

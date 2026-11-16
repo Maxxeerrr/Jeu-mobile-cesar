@@ -110,3 +110,24 @@ static func retenir_le_score(score: int, chemin: String = CHEMIN_MEILLEUR_SCORE)
 			fichier.store_string(str(score))
 			fichier.close()
 	return avant
+
+
+## Le bilan des parties (pour le test des amis, J14) : une ligne par partie terminée, ajoutée à la fin du fichier.
+## Le joueur peut l'envoyer tel quel ; rien n'est envoyé tout seul.
+const CHEMIN_DES_BILANS: String = "user://bilan_des_parties.txt"
+
+
+static func ligne_du_bilan(ville: Ville, minutes_jouees: int) -> String:
+	return "%s | fin : %s %s, an %d mois %d | score %d | palier %d | Colosse %d/%d | sceaux %d | âmes %d (record %d) | trésor %d | %d min de jeu" % [
+		Time.get_datetime_string_from_system(false, true), ville.fin, ville.raison_de_la_fin, ville.fin_an, ville.fin_mois,
+		ReglesScenario.score(ville), ville.palier, ville.etages_du_colosse, ReglesColosse.nombre_d_etages(), ville.sceaux,
+		ReglesMaisons.population(ville), ville.population_max, ville.tresor, minutes_jouees]
+
+
+static func ajouter_au_bilan(ligne: String, chemin: String = CHEMIN_DES_BILANS) -> void:
+	var fichier := FileAccess.open(chemin, FileAccess.READ_WRITE) if FileAccess.file_exists(chemin) else FileAccess.open(chemin, FileAccess.WRITE)
+	if fichier == null:
+		return
+	fichier.seek_end()
+	fichier.store_line(ligne)
+	fichier.close()
