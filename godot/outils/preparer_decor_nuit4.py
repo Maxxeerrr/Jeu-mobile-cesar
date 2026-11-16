@@ -58,3 +58,5 @@ if __name__ == "__main__":
     print(rocher("stele_n4", "stele"))
     for n in ["steles_penchees", "cercle_de_pierres", "souche"]:
         print(rocher(n))
+    # Les bougies : flamme blanc glacé au lieu de violette (le violet est la malédiction, D5).
+    print(rocher("bougies_n4", "bougies"))

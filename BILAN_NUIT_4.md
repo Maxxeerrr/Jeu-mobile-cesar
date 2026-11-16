@@ -2,7 +2,7 @@
 
 Branche : **`nuit-4-glow-up`** (poussée sur GitHub ; `pc-refonte` n'a pas été touchée).
 Image à regarder en premier : `experimentation_visuelle/nuit_4/AVANT_APRES_NUIT_4.jpg`.
-Crédits Scenario : **116 sur 150 autorisés** (compteur du projet : 754 au départ). Détail : `experimentation_visuelle/scenario/mission_nuit4/REGISTRE.md`.
+Crédits Scenario : **119 sur 150 autorisés** (compteur du projet : 754 au départ). Détail : `experimentation_visuelle/scenario/mission_nuit4/REGISTRE.md`.
 
 ## 1. Liste complète des changements (obligatoire)
 
@@ -37,7 +37,7 @@ résultat qu'avant la nuit (comparé ligne à ligne avec le commit `480042e`).
 | **Fleuve** | eau laiteuse uniforme, berges en marches | berges arrondies, milieu des bras sombre et profond, écume qui respire sur la berge |
 | **Bord de l'île** | 9 de haut, aplat | **64 de haut** : strates, pointes, fissures, racines qui pendent ; cascades allongées (150) |
 | **Herbe** | touffes en « v » toutes pareilles | touffes irrégulières penchées par le vent |
-| **Lande** | 2 % des cases décorées | 4 % ; stèle redessinée ; 3 décors neufs (stèles penchées, cercle de pierres, souche) |
+| **Lande** | 2 % des cases décorées | 4 % ; stèle et bougies redessinées (flamme blanc glacé au lieu de violette) ; 3 décors neufs (stèles penchées, cercle de pierres, souche) |
 | **Îlots du vide** | losanges plats sous les ruines et le Colosse ; petits losanges | îlot peint (plateau de cendre, cône de roche, racines), en grand et en miniature |
 | **Colosse** | posé sur le bord de la carte, son îlot caché | sur son îlot peint, bien visible dans le vide |
 | **Accroche du menu** | aurore violette, pas de Roi | même tableau, **le Colosse domine la cité**, aurore turquoise (règle des couleurs D5) |

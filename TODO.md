@@ -370,5 +370,5 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
 
 ## Nuit 4 (2026-11-17) — vu en passant, non corrigé
 21. **`outils/capture_colosse.gd`** : ses vues 01 à 04 ne cadrent plus le Colosse (il a été déplacé sur son îlot, `POSITION` 0,045 ; 0,30) ; seule la vue large le montre.
-22. **Bougies du décor** : flamme et lumière violettes, alors que le violet est réservé à la malédiction (D5). Passer en blanc glacé ?
+22. ~~**Bougies du décor** : flamme violette~~ (corrigé la même nuit : redessinées, flamme blanc glacé, 3 crédits).
 23. **Mise au repos (REGLES §20)** : réveillé en cours de mois, un bâtiment fonctionne jusqu'à la fin du mois sans ses travailleurs (petit avantage accepté, à surveiller).

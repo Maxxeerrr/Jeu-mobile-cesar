@@ -17,7 +17,8 @@ extends RefCounted
 const ELEMENTS: Dictionary = {
 	"lanterne": {"hauteur": 0.62, "lumiere": Color(1.0, 0.72, 0.32), "flamme": 0.53, "flamme_x": 0.07},
 	"lanterne_os": {"hauteur": 0.56, "lumiere": Color(0.3, 0.95, 0.85), "flamme": 0.39, "flamme_x": 0.09},
-	"bougies": {"hauteur": 0.30, "lumiere": Color(0.65, 0.45, 1.0), "flamme": 0.58, "flamme_x": 0.03},
+	# Nuit 4 : bougies redessinées, flamme blanc glacé (avant : violette, couleur réservée à la malédiction, D5).
+	"bougies": {"hauteur": 0.32, "lumiere": Color(0.9, 0.98, 0.98), "flamme": 0.88, "flamme_x": 0.02},
 	"urne": {"hauteur": 0.46, "lumiere": Color(0.3, 0.95, 0.85), "flamme": 0.65, "flamme_x": 0.0},
 	"arbre_mort": {"hauteur": 0.66, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
 	"cypres": {"hauteur": 0.72, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},

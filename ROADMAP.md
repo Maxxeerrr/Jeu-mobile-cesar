@@ -617,7 +617,7 @@ Vue isométrique · walkers · commerce · dieux · armée · plusieurs scénari
 *(Les incendies et effondrements ont été remontés dans la V1, en S10.2, par décision de Max après S9.)*
 
 ## Nuit 4 (2026-11-16/17, autonomie demandée par Max : game design + glow-up)
-- [x] **Glow-up visuel** : 13 services en deux dessins neufs, sol, fleuve, falaise, rochers, îlots, décor de lande, accroche (116 crédits).
+- [x] **Glow-up visuel** : 13 services en deux dessins neufs, sol, fleuve, falaise, rochers, îlots, décor de lande, accroche, bougies (119 crédits).
 - [x] **Dossier de game design** : `GAME_DESIGN_NUIT_4.md` (diagnostic, 5 propositions A à E, ordre recommandé, 4 questions).
 - [x] **Proposition A codée** : mettre un bâtiment au repos (`REGLES.md` §20), 6 tests. À relire par Max.
 - Bilan et liste des changements : `BILAN_NUIT_4.md`. Prochaine étape inchangée : 🔸 J13 (Max joue deux parties).

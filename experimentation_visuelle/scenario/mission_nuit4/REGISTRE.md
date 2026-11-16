@@ -89,3 +89,7 @@ Cumul de la nuit : **101 / 150**.
 
 Ces cinq services ne montrent plus que leurs deux dessins neufs (les anciens, à hautes arches d'os, restent dans les
 fichiers). **Tous les services du jeu sont maintenant au gabarit de l'étape 5.** Cumul de la nuit : **116 / 150**.
+
+## Lot 8 : bougies du décor (3 crédits)
+Trois bougies d'os sur une dalle, flamme blanc glacé (avant : violette, couleur de la malédiction, D5) :
+asset_ha6PBRPNmnVE2QAqoFKzskwG → `assets/decor/bougies.png`. **Total de la nuit : 119 / 150.**
