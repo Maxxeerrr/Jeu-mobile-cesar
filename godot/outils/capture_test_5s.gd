@@ -56,6 +56,7 @@ func _initialize() -> void:
 
 func _composer_la_ville() -> void:
 	var ville := _scene.ville
+	ville.cadenas_ignores = true # outil d'image : pas de cadenas (REGLES.md, 18)
 	ville.tresor = 100000000
 	_scene.changer_la_vitesse("pause")
 	var centre := Vector2(STATUE.position) + Vector2(STATUE.size) / 2.0 - Vector2(0.5, 0.5)

@@ -341,6 +341,7 @@ func _montrer_les_jauges() -> void:
 ## ferait bouton par bouton), puis quelques mois qui passent.
 func _poser_une_ville() -> void:
 	var ville := _scene.ville
+	ville.cadenas_ignores = true # outil d'image : pas de cadenas (REGLES.md, 18)
 	ville.tresor = 20000
 	for x in range(14, 23):
 		ReglesVille.construire(ville, "route", x, 15)

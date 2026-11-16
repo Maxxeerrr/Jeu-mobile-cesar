@@ -70,6 +70,7 @@ func _quatre_quartiers() -> Array[Vector2i]:
 
 func _composer() -> void:
 	var ville := _scene.ville
+	ville.cadenas_ignores = true # outil d'image : pas de cadenas (REGLES.md, 18)
 	ville.tresor = 100000000
 	_scene.changer_la_vitesse("pause")
 	var coin := _blocs[0] * COTE

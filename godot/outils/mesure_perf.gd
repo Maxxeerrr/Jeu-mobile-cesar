@@ -30,6 +30,7 @@ func _initialize() -> void:
 
 func _remplir_la_carte() -> void:
 	var ville := _scene.ville
+	ville.cadenas_ignores = true # outil d'image : pas de cadenas (REGLES.md, 18)
 	ville.tresor = 100000000
 	var niveaux := ["tente", "maison", "villa", "domus", "palais"]
 	var services := ["puits", "fontaine", "temple", "marche", "ferme", "grenier", "vigiles", "theatre"]

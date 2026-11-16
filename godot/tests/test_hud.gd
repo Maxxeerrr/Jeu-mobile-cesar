@@ -742,3 +742,17 @@ func test_le_panneau_previent_si_l_etage_empeche_de_payer_le_sacrifice() -> void
 	assert_true(TableauDeBord.objectifs(ville)["colosse_risque"], "il resterait 20 oboles pour un sacrifice de 180")
 	ville.tresor = 5000
 	assert_false(TableauDeBord.objectifs(ville)["colosse_risque"])
+
+
+func test_la_barre_grise_les_batiments_sous_cadenas() -> void:
+	var ville := ReglesVille.creer_ville()
+	var barre := BarreDeConstruction.new()
+	add_child_autofree(barre)
+	barre.rafraichir_les_cadenas(ville)
+	assert_eq((barre._couts["puits"] as Label).text, "Fermé")
+	assert_eq((barre._couts["route"] as Label).text, "%d oboles" % DonneesBatiments.BATIMENTS["route"]["cout"])
+	assert_true(BarreDeConstruction.comment_l_ouvrir("puits").contains("premier terrain"))
+	assert_true(BarreDeConstruction.comment_l_ouvrir("ecole").contains("Mausolée"))
+	assert_true(ReglesVille.construire(ville, "parcelle", 20, 20).ok or ReglesVille.construire(ville, "parcelle", 25, 25).ok)
+	barre.rafraichir_les_cadenas(ville)
+	assert_ne((barre._couts["puits"] as Label).text, "Fermé")

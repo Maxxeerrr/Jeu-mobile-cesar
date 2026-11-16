@@ -215,6 +215,9 @@ func _ready() -> void:
 
 	infobulle = Infobulle.new()
 	interface.add_child(infobulle)
+	barre.batiment_ferme_touche.connect(func(batiment: String) -> void:
+		journal.ajouter("%s : %s" % [DonneesBatiments.BATIMENTS[batiment]["nom"], BarreDeConstruction.comment_l_ouvrir(batiment).trim_prefix("Fermé : ")],
+				Journal.GRAVITE_INFO, "An %d, mois %d" % [ville.date.an, ville.date.mois]))
 	barre.survol_commence.connect(func(texte: String, rect: Rect2) -> void:
 		_case_de_l_infobulle = Vector2i(-1, -1)
 		# La souris a quitté la carte : la zone d'un service survolé doit s'effacer aussi.
@@ -1178,7 +1181,9 @@ func rafraichir_l_interface() -> void:
 	_rafraichir_la_selection()
 	mini_carte.lumiere = dessin.lumiere
 	mini_carte.rafraichir()
+	barre.rafraichir_les_cadenas(ville)
 	barre.marquer_les_prix(ville.tresor)
+	_annoncer_les_ouvertures()
 	_ranger_le_cote_droit()
 
 
@@ -1214,6 +1219,25 @@ var _ames_au_debut_de_l_an: int = 0
 var _batiments_a_l_arret_avant: int = 0
 ## Le bilan de la partie a-t-il déjà été écrit pendant cette séance ? (Affichage seul.)
 var _bilan_ecrit: bool = false
+## La plus haute ouverture des cadenas déjà annoncée (REGLES.md, 18) ; -1 : pas encore lue (au chargement,
+## on ne réannonce pas ce qui était déjà ouvert). Affichage seul.
+var _ouverture_annoncee: int = -1
+
+
+## Quand des bâtiments s'ouvrent (section 18) : « Nouveau : … » dans le journal, avec le son d'évolution.
+func _annoncer_les_ouvertures() -> void:
+	if _ouverture_annoncee < 0:
+		_ouverture_annoncee = ville.cadenas_ouverts
+		return
+	if ville.cadenas_ouverts <= _ouverture_annoncee:
+		return
+	var noms: Array[String] = []
+	for i in range(_ouverture_annoncee + 1, ville.cadenas_ouverts + 1):
+		for batiment: String in DonneesOuverture.OUVERTURES[i]["batiments"]:
+			noms.append(String(DonneesBatiments.BATIMENTS[batiment]["nom"]))
+	_ouverture_annoncee = ville.cadenas_ouverts
+	journal.ajouter("Nouveau : %s." % ", ".join(noms), Journal.GRAVITE_BON, "An %d, mois %d" % [ville.date.an, ville.date.mois])
+	sons.jouer("evolution")
 
 
 ## Les événements du mois, dans le journal (et ses pastilles).

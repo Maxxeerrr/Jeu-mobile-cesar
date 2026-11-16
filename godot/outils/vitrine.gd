@@ -89,6 +89,7 @@ func _c(batiment: String, x: int, y: int) -> void:
 ## Une ville au bord de la rivière, qu'on laisse vivre quelques mois.
 func _batir() -> void:
 	var ville := _scene.ville
+	ville.cadenas_ignores = true # outil d'image : pas de cadenas (REGLES.md, 18)
 	ville.tresor = 50000
 	_scene.hasard = Hasard.jamais()
 	_scene.changer_la_vitesse("pause")

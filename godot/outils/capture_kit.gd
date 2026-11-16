@@ -122,6 +122,7 @@ func _remplir(p: Control) -> void:
 	haut.position = Vector2(0, 440)
 	haut.marquer_la_vitesse("x2")
 	var ville := ReglesVille.creer_ville()
+	ville.cadenas_ignores = true # outil d'image : pas de cadenas (REGLES.md, 18)
 	for xx in range(10, 20):
 		ReglesVille.construire(ville, "route", xx, 15)
 	var carte := MiniCarte.new(ville)

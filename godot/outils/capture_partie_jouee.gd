@@ -57,6 +57,7 @@ func _initialize() -> void:
 ## Le joueur automatique, mois par mois (copie de la boucle de simuler_partie.gd).
 func _jouer_jusqu_a(mois_vise: int) -> void:
 	var ville := _scene.ville
+	ville.cadenas_ignores = true # outil d'image : pas de cadenas (REGLES.md, 18)
 	while _mois_joues < mois_vise:
 		_mois_joues += 1
 		var reserve := ReglesDepenses.entretien_du_mois(ville) + 30

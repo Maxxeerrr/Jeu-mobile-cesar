@@ -15,6 +15,8 @@ signal outil_change
 ## La souris passe sur un bouton du menu : le texte de son infobulle, et où il est.
 signal survol_commence(texte: String, rect: Rect2)
 signal survol_fini
+## Le joueur clique un bâtiment encore sous cadenas (REGLES.md, 18) : la scène explique comment l'ouvrir.
+signal batiment_ferme_touche(batiment: String)
 
 ## L'outil « démolir ». Sinon, l'outil est un bâtiment, ou "" (rien en main).
 const DEMOLIR: String = "demolir"
@@ -40,6 +42,9 @@ var _boutons_batiment: Dictionary = {}
 var _couts: Dictionary = {}
 var _noms: Dictionary = {}
 var _bouton_demolir: Bouton
+## Les bâtiments sous cadenas (lu dans la simulation par rafraichir_les_cadenas), et le texte de leur bulle.
+var _fermes: Dictionary = {}
+var _infobulles: Dictionary = {}
 var _fleche_gauche: Bouton
 var _fleche_droite: Bouton
 var _categorie_ouverte: String = ""
@@ -68,7 +73,11 @@ func _init() -> void:
 		for id in DonneesBatiments.batiments_de_la_categorie(cat):
 			var batiment: String = id
 			var definition: Dictionary = DonneesBatiments.BATIMENTS[batiment]
-			var carte := Bouton.new("", func() -> void: _choisir(batiment))
+			var carte := Bouton.new("", func() -> void:
+				if _fermes.get(batiment, false):
+					batiment_ferme_touche.emit(batiment)
+				else:
+					_choisir(batiment))
 			# Une carte : la miniature à gauche, le nom (deux lignes) et le coût en or à droite.
 			var miniature := ThemeHud.image_d_icone(Affichage.miniature_du_menu(batiment), COTE_MINIATURE)
 			miniature.position = Vector2(2, (HAUTEUR_PLATEAU - 6.0 - COTE_MINIATURE) / 2.0)
@@ -134,7 +143,7 @@ func _brancher_l_infobulle(bouton: Bouton, texte: String) -> void:
 		if _plateau.visible and rect.position.y >= _plateau.get_global_rect().position.y:
 			var haut: float = (_boutons_categorie[DonneesBatiments.CATEGORIES[0]] as Bouton).get_global_rect().position.y
 			rect = Rect2(rect.position.x, haut, rect.size.x, rect.end.y - haut)
-		survol_commence.emit(texte, rect))
+		survol_commence.emit(String(_infobulles.get(bouton, texte)), rect))
 	bouton.mouse_exited.connect(func() -> void: survol_fini.emit())
 
 
@@ -218,6 +227,8 @@ func _defiler(sens: int) -> void:
 ## Le coût passe en rouge quand le trésor ne suffit pas (simple comparaison de deux chiffres publics).
 func marquer_les_prix(tresor: int) -> void:
 	for id in _couts:
+		if _fermes.get(id, false):
+			continue
 		var cout: Label = _couts[id]
 		var trop_cher := tresor < int(DonneesBatiments.BATIMENTS[id]["cout"])
 		cout.add_theme_color_override("font_color", Affichage.ETAT_DANGER if trop_cher else Affichage.HUD_OR)
@@ -330,3 +341,36 @@ func zones_occupees() -> Array[Rect2]:
 	if _plateau.visible:
 		zones.append(_plateau.get_global_rect())
 	return zones
+
+
+## Les cadenas (REGLES.md, section 18) : un bâtiment fermé est grisé, sa carte dit « Fermé » et sa bulle comment
+## l'ouvrir ; une catégorie sans aucun bâtiment ouvert est grisée aussi (on peut l'ouvrir pour voir ce qui viendra).
+func rafraichir_les_cadenas(ville: Ville) -> void:
+	for id: String in _boutons_batiment:
+		var ferme := not ReglesOuverture.est_ouvert(ville, id)
+		_fermes[id] = ferme
+		var carte: Bouton = _boutons_batiment[id]
+		carte.modulate = Color(1, 1, 1, 0.45) if ferme else Color.WHITE
+		var cout: Label = _couts[id]
+		if ferme:
+			cout.text = "Fermé"
+			cout.add_theme_color_override("font_color", Affichage.HUD_TEXTE_DISCRET)
+			_infobulles[carte] = "%s\n%s" % [comment_l_ouvrir(id), description(id)]
+		else:
+			cout.text = "%d oboles" % DonneesBatiments.BATIMENTS[id]["cout"]
+			_infobulles.erase(carte)
+	for categorie: String in _boutons_categorie:
+		var tout_ferme := true
+		for id in DonneesBatiments.batiments_de_la_categorie(categorie):
+			if not _fermes.get(id, false):
+				tout_ferme = false
+		(_boutons_categorie[categorie] as Bouton).modulate = Color(1, 1, 1, 0.45) if tout_ferme else Color.WHITE
+
+
+## « S'ouvre dès votre premier terrain » ou « S'ouvre quand une habitation atteint le niveau X ».
+static func comment_l_ouvrir(batiment: String) -> String:
+	var ouverture := ReglesOuverture.ouverture_de(batiment)
+	if ouverture <= 1:
+		return "Fermé : s'ouvre dès votre premier terrain."
+	var niveau: String = DonneesOuverture.OUVERTURES[ouverture]["niveau"]
+	return "Fermé : s'ouvre quand une habitation atteint le niveau « %s »." % DonneesMaisons.NOM_DU_NIVEAU[niveau]

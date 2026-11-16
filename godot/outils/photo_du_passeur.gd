@@ -25,6 +25,7 @@ func _process(_delta: float) -> bool:
 		# « -- malediction » : maudit trois jardins près de la barque pour voir l'animation.
 		if OS.get_cmdline_user_args().has("malediction"):
 			var ville: Ville = _scene.ville
+			ville.cadenas_ignores = true # outil d'image : pas de cadenas (REGLES.md, 18)
 			ville.tresor = 100000
 			var poses := 0
 			var centre := Affichage.case_sous(ou)

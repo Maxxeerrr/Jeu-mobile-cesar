@@ -48,6 +48,7 @@ func _milieu() -> Vector2i:
 
 func _poser_le_catalogue() -> void:
 	var ville := _scene.ville
+	ville.cadenas_ignores = true # outil d'image : pas de cadenas (REGLES.md, 18)
 	ville.tresor = 1000000
 	for i in A_POSER.size():
 		var colonne := i % COLONNES

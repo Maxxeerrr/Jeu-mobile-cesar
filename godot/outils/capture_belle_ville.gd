@@ -78,6 +78,7 @@ func _ecarter_le_curseur() -> void:
 
 func _composer() -> void:
 	var ville := _scene.ville
+	ville.cadenas_ignores = true # outil d'image : pas de cadenas (REGLES.md, 18)
 	ville.tresor = 100000000
 	# Le temps est arrêté : sinon les maisons perdent leurs niveaux pendant les captures.
 	_scene.changer_la_vitesse("pause")

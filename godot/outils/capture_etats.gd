@@ -65,6 +65,7 @@ func _initialize() -> void:
 
 func _composer_les_quartiers() -> void:
 	var ville := _scene.ville
+	ville.cadenas_ignores = true # outil d'image : pas de cadenas (REGLES.md, 18)
 	ville.tresor = 100000000
 	_scene.changer_la_vitesse("pause")
 	for y in ROUTES_Y:
@@ -99,6 +100,7 @@ func _composer_les_quartiers() -> void:
 
 func _servir_le_quartier_froid() -> void:
 	var ville := _scene.ville
+	ville.cadenas_ignores = true # outil d'image : pas de cadenas (REGLES.md, 18)
 	for p: Vector2i in [Vector2i(30, 16), Vector2i(34, 16), Vector2i(32, 13), Vector2i(32, 19)]:
 		ReglesCarte.vider_la_case(ReglesCarte.lire_case(ville.carte, p.x, p.y))
 	ReglesVille.construire(ville, "petitAutel", 30, 16)

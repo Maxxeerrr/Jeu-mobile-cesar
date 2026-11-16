@@ -101,6 +101,7 @@ func _region_des_quatre_familles() -> Vector2i:
 
 func _composer() -> void:
 	var ville := _scene.ville
+	ville.cadenas_ignores = true # outil d'image : pas de cadenas (REGLES.md, 18)
 	ville.tresor = 100000000
 	_scene.changer_la_vitesse("pause")
 	var o := _coin * COTE
@@ -143,6 +144,7 @@ func _poser_un_service(p: Vector2i, nom: String) -> void:
 ## Les quartiers servis deviennent froids (leurs services font place à des maisons) et l'inverse (ici : tous froids).
 func _inverser_les_quartiers_servis() -> void:
 	var ville := _scene.ville
+	ville.cadenas_ignores = true # outil d'image : pas de cadenas (REGLES.md, 18)
 	for bloc: Vector2i in _servis_d_abord:
 		for place: Vector2i in PLACES_DES_SERVICES:
 			var p := bloc * COTE + place
@@ -160,6 +162,7 @@ func _inverser_les_quartiers_servis() -> void:
 ## Écrit dans la console ce que contient la ville (familles, rangs, monuments, états).
 func _decrire() -> void:
 	var ville := _scene.ville
+	ville.cadenas_ignores = true # outil d'image : pas de cadenas (REGLES.md, 18)
 	var familles := {}
 	var rangs := {}
 	var etats := {}
