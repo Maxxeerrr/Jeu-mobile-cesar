@@ -4,9 +4,6 @@ extends Node2D
 ## doucement : l'île des morts est suspendue dans le néant. Un décor : aucune règle.
 
 const NOMBRE: int = 16
-const COULEUR_DESSUS := Color("4b524f")
-const COULEUR_GAUCHE := Color("343a37")
-const COULEUR_DROITE := Color("252a28")
 
 ## Chaque rocher : {centre, taille, phase, amplitude}.
 var _rochers: Array[Dictionary] = []
@@ -79,21 +76,12 @@ func _draw() -> void:
 	for r in _ruines:
 		_dessiner_une_ruine(r, temps)
 	for r in _rochers:
+		# Nuit 4 : chaque petit rocher est l'îlot peint en miniature (avant : un losange à trois faces), d'autant plus
+		# voilé par la brume qu'il est petit (donc lointain).
 		var t: float = r["taille"]
 		var c: Vector2 = r["centre"] + Vector2(0, sin(temps * 0.7 + float(r["phase"])) * float(r["amplitude"]))
-		var haut := c + Vector2(0, -t * 0.5)
-		var droite := c + Vector2(t, 0)
-		var bas := c + Vector2(0, t * 0.5)
-		var gauche := c + Vector2(-t, 0)
-		var pointe := c + Vector2(0, t * 1.1)
-		# Les flancs, qui finissent en pointe vers le bas, puis le dessus.
-		draw_colored_polygon(PackedVector2Array([gauche, bas, pointe]), COULEUR_GAUCHE)
-		draw_colored_polygon(PackedVector2Array([bas, droite, pointe]), COULEUR_DROITE)
-		draw_colored_polygon(PackedVector2Array([haut, droite, bas, gauche]), COULEUR_DESSUS)
-		var contour := PackedVector2Array([haut, droite, pointe, gauche, haut])
-		draw_polyline(contour, Affichage.COULEUR_CONTOUR_SOL, 0.8)
-		draw_line(gauche, bas, Affichage.COULEUR_CONTOUR_SOL, 0.5)
-		draw_line(bas, droite, Affichage.COULEUR_CONTOUR_SOL, 0.5)
+		var voile := clampf((t - 3.0) / 6.0, 0.0, 1.0)
+		dessiner_l_ilot(self, c, t * 1.6, Color(0.55, 0.66, 0.68, 0.55 + 0.35 * voile).darkened(0.25 * (1.0 - voile)))
 
 
 ## Un grand îlot (le même dessin qu'un rocher, en plus large) et sa ruine posée dessus.

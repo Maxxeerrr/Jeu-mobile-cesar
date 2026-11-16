@@ -13,9 +13,6 @@ const POSITION: Vector2 = Vector2(0.045, 0.30)
 const HAUTEUR: float = 300.0
 const LARGEUR_DE_L_ILOT: float = 190.0
 
-const COULEUR_DESSUS := Color("4b524f")
-const COULEUR_GAUCHE := Color("343a37")
-const COULEUR_DROITE := Color("252a28")
 
 var _images: Array[Texture2D] = []
 var _centre: Vector2
