@@ -364,6 +364,6 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
 18. **Plan de S17 (cadenas)** écrit pour le mobile en 2026-11-02 : il veut une « section 14 » de `REGLES.md` déjà prise par l'audit,
     et parle de « doigt ». À remettre à jour avant de le coder (J10).
 19. **Cadenas (J10) : le joueur rapide grandit 12 mois plus lentement** (5 000 âmes à l'an 6 mois 9 au lieu de l'an 5 mois 9 ;
-    joueur lent : +3 mois). La conception fixait 6 mois au plus. Rien changé (`REGLES.md` 18.1) : à décider par Max.
+    joueur lent : +3 mois). La conception fixait 6 mois au plus. **Décidé par Max le 2026-11-16 : on garde.**
 20. **`outils/capture.gd`, étape 08** : le clic « maison posée d'un clic » ne pose rien (déjà vrai avant les cadenas, 1 500 oboles
     intactes). Outil seul, à regarder.

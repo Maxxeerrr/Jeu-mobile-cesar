@@ -930,5 +930,5 @@ d'habitation que la ville a atteint** : chaque ouverture donne ce que demande le
 Lecture : on ne peut plus poser un Sanctuaire « d'avance » ; chaque niveau d'habitation attend que ses bâtiments s'ouvrent, puis
 leurs 2 mois de patience. Le joueur rapide le sent le plus ; le joueur lent, qui ne bâtissait pas d'avance, beaucoup moins.
 La conception fixait « au plus 6 mois plus tard » : **dépassé pour le joueur rapide**. Comme prévu par la conception, aucune valeur
-n'est changée : **à décider par Max** (garder ; ou ouvrir la culture dès le premier terrain ; ou ouvrir chaque palier un niveau plus tôt).
+n'est changée. **Décision de Max (2026-11-16) : on garde les cadenas tels quels.**
 Correction de l'outil au passage : le joueur automatique rayait de son plan un bâtiment refusé par un cadenas ; il l'attend maintenant.

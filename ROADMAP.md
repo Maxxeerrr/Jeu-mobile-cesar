@@ -587,7 +587,7 @@ Max : « avancer à fond le gameplay » pour le faire tester à des amis. Une é
 - [ ] **J9 — Trois niveaux de difficulté** (à redéfinir : dureté des décrets, trésor de départ ; `REGLES.md` 17.7) — Sonnet / moyen
 
 **Phase 4 — Un nouveau joueur comprend seul**
-- [x] **J10 — Bâtiments sous cadenas** (ancien S17) — fait le 2026-11-16 : `REGLES.md` section 18, simulation, sauvegarde, menu grisé « Fermé », bulle et journal pour l'ouvrir, annonce « Nouveau » ; 690 tests. Mesure 18.1 : joueur rapide +12 mois (à décider par Max)
+- [x] **J10 — Bâtiments sous cadenas** (ancien S17) — fait le 2026-11-16 : `REGLES.md` section 18, simulation, sauvegarde, menu grisé « Fermé », bulle et journal pour l'ouvrir, annonce « Nouveau » ; 690 tests. Mesure 18.1 : joueur rapide +12 mois, **gardé par Max**
 - [ ] **J11 — Barre du haut allégée** (ancien S18, plan écrit) — Opus / élevé
 - [ ] **J12 — Le tutoriel parle de l'audit, des décrets et du Colosse** — Sonnet / moyen
 
