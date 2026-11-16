@@ -819,7 +819,7 @@ Trois humeurs du Roi : **ans 2 à 4**, **ans 5 à 7**, **ans 8 à 10**.
 | Caprice | Avant (D3) | Maintenant (ans 2-4 / 5-7 / 8-10) |
 |---|---|---|
 | Veillées | 2 Autels du souvenir de plus | **3 / 5 / 8** Autels de plus qu'au mois 1 |
-| Silence | aucun Bassin d'oubli posé | aucun **Bassin, Puits ni Fontaine** posé de l'année (on ne peut plus étendre l'oubli) |
+| Silence | aucun Bassin d'oubli posé | aucun **Bassin ni Fontaine** posé de l'année (les Puits restent permis : voir 17.10) |
 | Gardiens | 3 Postes présents | un Poste pour **6 / 5 / 4** habitations occupées (au moins 3) |
 | Ville vivante | 40 % des habitations servies par 2 services | **70 / 85 / 95 %** |
 | Grande ville | +20 % d'âmes | **+80 % (ans 2-4) / +50 % (ans 5-6)**, et plus jamais tiré après l'an 6 (d'abord +100 / +60 : impossible pour le joueur lent, 0 sur 6 ; avec +80 / +50 : 1 sur 6) |
@@ -872,6 +872,19 @@ Lecture :
   pas ruiner la ville.**
 - Une partie du problème vient peut-être du joueur automatique (il pose les Postes sans regarder ses travailleurs). À mesurer
   caprice par caprice avant de changer une règle (prochaine session, priorité 1 de `PRET_POUR_LE_TEST.md`).
+
+**Recherche de la cause (même joueur lent, 6 parties par ligne) :**
+
+| Variante | Score médian | Villes effondrées | Trésor médian an 10 |
+|---|---|---|---|
+| Obéit à tout sauf Gardiens (pas de Postes en plus) | 27 715 | 2 sur 6 (et 4 villes sous 17 000 âmes) | −622 |
+| Obéit à tout sauf **Silence** | 30 235 | 1 sur 6 | +23 154 |
+| **Correction retenue : Silence permet de nouveau les Puits** (interdit Bassins et Fontaines), obéit à tout | **37 160** | 1 sur 6 | +54 298 |
+
+**Cause : Silence version J5** (aucun Puits pendant un an) empêchait d'amener l'oubli aux nouvelles habitations. Corrigé : les Puits
+restent permis. Obéir rapporte maintenant aussi au joueur lent (37 160 contre 34 230 en ignorant les décrets ; 5 étages en médiane).
+La ville effondrée restante (partie 5) s'effondre aussi en ignorant les décrets : elle ne vient pas des décrets. Silence redevient
+facile pour ce joueur (13 tenus sur 13) : à revoir avec les retours humains.
 
 ### 17.7 Les trois difficultés (à redéfinir)
 Sans objectif d'âmes, « facile / normal / difficile » ne peut plus être 4 000 / 5 000 / 7 000. Piste : la difficulté

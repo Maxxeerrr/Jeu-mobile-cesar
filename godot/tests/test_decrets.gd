@@ -322,11 +322,13 @@ func test_grande_ville_n_est_plus_tiree_apres_l_an_6() -> void:
 			assert_ne(ReglesDecrets.annoncer(ville, func() -> float: return tirage), "grande_ville")
 
 
-func test_silence_interdit_aussi_puits_et_fontaines() -> void:
+func test_silence_interdit_aussi_les_fontaines_mais_pas_les_puits() -> void:
 	ville.decret = "silence"
 	ville.decret_depart = ReglesDecrets.photo_de_depart(ville)
 	_poser("puits", 3, 3)
-	assert_false(ReglesDecrets.progression(ville)["rempli"], "un puits posé : raté")
+	assert_true(ReglesDecrets.progression(ville)["rempli"], "un puits reste permis (mesure 17.10)")
+	_poser("fontaine", 6, 6)
+	assert_false(ReglesDecrets.progression(ville)["rempli"], "une fontaine posée : raté")
 
 
 func test_gardiens_un_poste_pour_quelques_habitations() -> void:

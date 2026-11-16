@@ -5,7 +5,7 @@ Les numéros J renvoient à `ROADMAP.md` ; les règles à `REGLES.md` section 17
 
 | # | Ce qu'il faut | Pourquoi c'est bloquant | Modèle / effort | État |
 |---|---|---|---|---|
-| 0 | **⚠ Obéir aux décrets nuit au joueur lent** (`REGLES.md` 17.10) : mesurer caprice par caprice (Gardiens et Silence soupçonnés), puis ajuster | Un débutant qui obéit au Roi voit sa ville s'effondrer : il ne comprendra pas pourquoi | Opus / élevé | **à faire en premier** |
+| 0 | **⚠ Obéir aux décrets nuit au joueur lent** (`REGLES.md` 17.10) : mesurer caprice par caprice (Gardiens et Silence soupçonnés), puis ajuster | Un débutant qui obéit au Roi voit sa ville s'effondrer : il ne comprendra pas pourquoi | Opus / élevé | **trouvé et corrigé** dans l'heure : c'était Silence (plus de Puits pendant un an). Les Puits sont de nouveau permis ; obéir rapporte (`REGLES.md` 17.10) |
 | 1 | **Fin à l'an 10, paliers, score** dans la simulation (J6) | Sans ça, le jeu s'arrête encore à 5 000 âmes | Opus / moyen | **fait** (simulation, sauvegarde, tests) |
 | 2 | **Le Colosse dans la simulation** : étages payés, 6 bonus (J7) | C'est l'objectif de long terme et le gros du score | Opus / élevé | **fait** (simulation, bouton dans le panneau ; mesure en cours) |
 | 3 | **Aide « But du jeu »** : 10 ans, score, paliers, décrets, sceaux, Colosse | Tes amis doivent comprendre seuls ce qu'ils cherchent | Sonnet / moyen | **fait** (section « Le but du jeu » en tête de l'aide) |
