@@ -820,9 +820,9 @@ Trois humeurs du Roi : **ans 2 à 4**, **ans 5 à 7**, **ans 8 à 10**.
 |---|---|---|
 | Veillées | 2 Autels du souvenir de plus | **3 / 5 / 8** Autels de plus qu'au mois 1 |
 | Silence | aucun Bassin d'oubli posé | aucun **Bassin, Puits ni Fontaine** posé de l'année (on ne peut plus étendre l'oubli) |
-| Gardiens | 3 Postes présents | un Poste pour **8 / 7 / 6** habitations occupées (au moins 3) |
-| Ville vivante | 40 % des habitations servies par 2 services | **60 / 75 / 85 %** |
-| Grande ville | +20 % d'âmes | **+60 / +40 %**, et plus jamais tiré après l'an 6 |
+| Gardiens | 3 Postes présents | un Poste pour **6 / 5 / 4** habitations occupées (au moins 3) |
+| Ville vivante | 40 % des habitations servies par 2 services | **70 / 85 / 95 %** |
+| Grande ville | +20 % d'âmes | **+100 % (ans 2-4) / +60 % (ans 5-6)**, et plus jamais tiré après l'an 6 |
 
 ### 17.8 Précisions de la session J5-J7 (tranchées sans demander, à relire)
 - La fin de l'an 10 garde le mot interne « victoire » (les sauvegardes restent lisibles) ; l'écran dit « Fin du règne ».

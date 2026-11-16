@@ -155,7 +155,7 @@ func test_ville_vivante_se_mesure_sur_toutes_les_maisons_occupees() -> void:
 	assert_eq(m.y, 11, "onze habitations occupées")
 	assert_gt(m.x, 0)
 	assert_lt(m.x, 11, "la maison isolée n'est pas servie")
-	assert_eq(ReglesDecrets.progression(ville)["rempli"], m.x * 100 >= 60 * m.y, "60 % les premières années (J5)")
+	assert_eq(ReglesDecrets.progression(ville)["rempli"], m.x * 100 >= 70 * m.y, "70 % les premières années (J5)")
 
 
 func test_grande_ville_vingt_pour_cent_d_ames_de_plus() -> void:
@@ -166,10 +166,10 @@ func test_grande_ville_vingt_pour_cent_d_ames_de_plus() -> void:
 	assert_true(ReglesDecrets.progression(ville)["rempli"], "250 contre 100 au mois 1")
 	ville.decret_depart = {"ames": 250}
 	assert_false(ReglesDecrets.progression(ville)["rempli"], "aucun gain")
-	ville.decret_depart = {"ames": 156}
-	assert_true(ReglesDecrets.progression(ville)["rempli"], "250 contre 156 : plus de 60 % (J5)")
-	ville.decret_depart = {"ames": 157}
-	assert_false(ReglesDecrets.progression(ville)["rempli"], "250 contre 157 : moins de 60 %")
+	ville.decret_depart = {"ames": 125}
+	assert_true(ReglesDecrets.progression(ville)["rempli"], "250 contre 125 : deux fois plus (J5)")
+	ville.decret_depart = {"ames": 126}
+	assert_false(ReglesDecrets.progression(ville)["rempli"], "250 contre 126 : pas tout à fait le double")
 
 
 func test_sans_decret_pas_de_progression() -> void:
@@ -333,12 +333,12 @@ func test_gardiens_un_poste_pour_quelques_habitations() -> void:
 	_decret("gardiens")
 	for x in range(1, 21):
 		_maison(x, 2)
-	_poser("vigiles", 4, 5, 3)
+	_poser("vigiles", 4, 5, 4)
 	var progression := ReglesDecrets.progression(ville)
-	assert_eq(progression["cible"], 3, "20 habitations / 8 = 3 postes")
+	assert_eq(progression["cible"], 4, "20 habitations / 6 = 4 postes")
 	assert_true(progression["rempli"])
 	for x in range(1, 21):
 		_maison(x, 8)
 	progression = ReglesDecrets.progression(ville)
-	assert_eq(progression["cible"], 5, "40 habitations / 8 = 5 postes")
+	assert_eq(progression["cible"], 7, "40 habitations / 6 = 7 postes")
 	assert_false(progression["rempli"])
