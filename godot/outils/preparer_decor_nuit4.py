@@ -2,6 +2,7 @@
 
 - Rochers (rocher_1 à 3) : godot/assets/decor/, 256 × 256, pied sur la dernière ligne, 92 % de la largeur ;
   assombris et refroidis pour tenir dans la lande (la pierre brute sortait plus claire que les maisons).
+- Stèle, stèles penchées, cercle de pierres, souche : mêmes réglages que les rochers.
 - Îlot flottant (ilot_1) : godot/assets/monde/ilot_1.png, 512 px de large, recadré au plus juste ; il porte les
   ruines du fond et le Colosse (rochers_flottants.gd, colosse_sur_la_carte.gd).
 
@@ -31,13 +32,13 @@ def _recadrer(image: Image.Image) -> Image.Image:
     return image.crop(boite)
 
 
-def rocher(nom: str) -> str:
+def rocher(nom: str, sortie: str = "") -> str:
     image = _teinter(_recadrer(Image.open(os.path.join(BRUT, nom + ".png")).convert("RGBA")))
     k = min(0.92 * COTE / image.width, 0.98 * COTE / image.height)
     petit = image.resize((round(image.width * k), round(image.height * k)), Image.LANCZOS)
     toile = Image.new("RGBA", (COTE, COTE), (0, 0, 0, 0))
     toile.paste(petit, ((COTE - petit.width) // 2, COTE - petit.height), petit)
-    toile.save(os.path.join(DECOR, nom + ".png"), optimize=True)
+    toile.save(os.path.join(DECOR, (sortie or nom) + ".png"), optimize=True)
     return f"{nom} {petit.size}"
 
 
@@ -53,3 +54,7 @@ if __name__ == "__main__":
     for n in ["rocher_1", "rocher_2", "rocher_3"]:
         print(rocher(n))
     print(ilot("ilot_1"))
+    # Décors de la lande (2e lot) ; la nouvelle stèle remplace l'ancienne (galet clair, dans l'historique git).
+    print(rocher("stele_n4", "stele"))
+    for n in ["steles_penchees", "cercle_de_pierres", "souche"]:
+        print(rocher(n))

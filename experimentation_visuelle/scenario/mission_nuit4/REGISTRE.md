@@ -35,3 +35,14 @@ Cumul de la nuit : **39 / 150**.
 | îlot flottant (plateau vide, cône de roche, racines) | `assets/monde/ilot_1.png` | asset_E2r4DoxrZ5VW636z6Zkh4jvp |
 
 Préparation : `godot/outils/preparer_decor_nuit4.py` (assombris à 78 %, saturation 85 %). Cumul de la nuit : **51 / 150**.
+
+## Lot 3 : décors de la lande (12 crédits)
+
+| Image | Intégrée comme | Asset Scenario |
+|---|---|---|
+| stèle à croissant gravé | `assets/decor/stele.png` (remplace le galet clair, ancien dans git) | asset_BxGEg4EXeqeKseetFnyGjm3n |
+| stèles penchées (petit cimetière oublié) | `assets/decor/steles_penchees.png` | asset_ba8kYHJw2c9RhA54GyTkZ6nW |
+| cercle de pierres levées, spirale turquoise | `assets/decor/cercle_de_pierres.png` | asset_55QK9L66udEeLjyaqJyiBgq7 |
+| souche creuse, champignons | `assets/decor/souche.png` | asset_7MF7pLLU7yqvTFZNBEhiobCJ |
+
+Cumul de la nuit : **63 / 150**.

@@ -48,6 +48,10 @@ const ELEMENTS: Dictionary = {
 	"rocher_1": {"hauteur": 0.80, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
 	"rocher_2": {"hauteur": 0.86, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
 	"rocher_3": {"hauteur": 0.78, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
+	# Nuit 4 : trois décors de la lande (la stèle a aussi été redessinée).
+	"steles_penchees": {"hauteur": 0.66, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
+	"cercle_de_pierres": {"hauteur": 0.74, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
+	"souche": {"hauteur": 0.52, "lumiere": Color(0, 0, 0, 0), "flamme": 0.0},
 }
 
 ## Nuit 4 : les dessins des cases de roche (on ne construit pas sur la roche). Le rocher bas et plat (3) est le plus
@@ -205,9 +209,11 @@ static func lampe_du_chemin(carte: Carte, x: int, y: int, habitees: PackedByteAr
 ## Le décor sauvage (avant même la première construction, l'île vit) : sur les berges, 9 cases sur
 ## 100 (cyprès, asphodèles, arbres morts, et quelques lanternes d'os qui éclairent l'eau) ; ailleurs, 2.
 const CHANCE_SUR_LES_BERGES: int = 9
-const CHANCE_DANS_LA_LANDE: int = 2
+## Nuit 4 : 2 → 4 (la lande vide était un aplat sur des dizaines de cases ; reste bien sous une case sur huit).
+const CHANCE_DANS_LA_LANDE: int = 4
 const SAUVAGE_DES_BERGES: Array[String] = ["cypres", "asphodeles", "saule", "lanterne_os", "champignons", "saule"]
-const SAUVAGE_DE_LA_LANDE: Array[String] = ["arbre_mort", "asphodeles", "cypres", "champignons", "stele"]
+const SAUVAGE_DE_LA_LANDE: Array[String] = ["arbre_mort", "asphodeles", "cypres", "champignons", "stele",
+	"souche", "steles_penchees", "asphodeles", "souche", "cercle_de_pierres"]
 
 
 ## Les lieux de la lande : loin de la ville, le décor se rassemble en petits endroits qu'on
