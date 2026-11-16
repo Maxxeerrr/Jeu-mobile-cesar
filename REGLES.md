@@ -614,6 +614,39 @@ Chaque caprice est une condition vérifiée **au mois 12** sur la ville. Les val
 4. **Le joueur automatique** (`outils/simuler_partie*.gd`) doit apprendre à jouer les décrets, sinon la mesure est faussée
    (il les raterait tous).
 
+### 15.9 Mesure de la session D4 (2026-11-15) : le joueur automatique joue les décrets
+Outil : `godot/outils/simuler_partie_prudente.gd -- --parties 20` (il joue les décrets : Autels et Postes posés près des
+habitations, aucun Bassin pendant « Silence ») et `-- --sans-decrets` (il les ignore). 20 parties de 10 ans chacune.
+
+| | Décrets joués | Décrets ignorés |
+|---|---|---|
+| Victoires | 20 sur 20 (médiane an 5 mois 7) | 20 sur 20 (médiane an 5 mois 8) |
+| Sceaux par partie (sur 9) | 7 à 9, médiane 8 | 4 à 8, médiane 6 |
+| Pénalités payées par partie | 0 à 122 664 oboles, médiane 45 119 | 383 à 192 954, médiane 107 004 |
+| Trésor médian à l'an 10 | 663 420 oboles | 626 101 oboles (−6 %) |
+
+| Caprice | Joués : tenus / ratés | Ignorés : tenus / ratés | Lecture |
+|---|---|---|---|
+| Veillées | 37 / 0 | 0 / 47 | le seul qui demande une action ; elle est bon marché |
+| Silence | 40 / 0 | 34 / 0 | tenu sans rien faire |
+| Gardiens | 34 / 0 | 31 / 0 | tenu sans rien faire (le joueur a 50 à 70 postes ; il en faut 3) |
+| Ville vivante | 30 / 0 | 32 / 0 | tenu sans rien faire |
+| Grande ville | 22 / 17 | 24 / 12 | **injouable en fin de partie** : la carte est pleine vers l'an 7 (22 560 âmes), +20 % devient impossible |
+
+**Constat.** Les décrets, tels que chiffrés, n'ajoutent presque pas de tension : trois caprices sur cinq sont tenus sans
+rien faire, un (Veillées) coûte deux Autels, un (Grande ville) est perdu d'avance après l'an 6. La victoire ne change pas.
+La pénalité (10 % du trésor) coûte de l'argent, mais l'argent déborde après l'an 6 (problème C9 de `ROADMAP.md`) : rater
+tous les décrets ne coûte que 6 % du trésor final. **Recalibrage à décider par Max (section 15.10, propositions).**
+
+### 15.10 Propositions de recalibrage (à valider, rien n'est changé)
+1. **Grande ville** : ne la tirer que de l'an 2 à l'an 6 (avant que la carte soit pleine).
+2. **Gardiens, Ville vivante, Silence** : des cibles qui demandent un effort, à **mesurer d'abord** (une session de mesure
+   de la valeur atteinte chaque année sans effort particulier, puis une cible un peu au-dessus). Pistes : Gardiens en
+   proportion des habitations, Ville vivante à 60 ou 70 %, Silence élargi (aucun service d'eau posé ?).
+3. **L'enjeu** : tant que l'argent déborde, une pénalité en argent ne pèse pas. Soit les sceaux comptent pour quelque
+   chose (le Colosse, une victoire plus belle, ou une défaite à trop de décrets ratés), soit l'économie de fin de partie
+   est resserrée (chantier C9, à part). C'est la décision la plus importante.
+
 ### 15.8 Précisions de la session D3 (codée le 2026-11-15, tranchées sans demander, à relire)
 - **« Veillées » et « Silence » se comptent en solde** : on compare le nombre d'Autels (ou de Bassins) en marche au
   mois 12 à celui du mois 1. Conséquence pour « Silence » : démolir un Bassin puis en reposer un ne se voit pas

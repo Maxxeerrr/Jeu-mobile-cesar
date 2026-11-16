@@ -21,6 +21,7 @@ extends SceneTree
 ##   … -- --parties 20   (nombre de parties, 10 par défaut)
 ##   … -- --detail       (une ligne par an pour chaque partie)
 ##   … -- --declaration arrangee   (ou truquee : ce qu'il déclare à l'audit chaque année)
+##   … -- --sans-decrets   (il ignore les décrets du Roi, REGLES.md section 15 ; par défaut il les joue)
 
 const PlanDuJoueur := preload("res://outils/plan_du_joueur.gd")
 
@@ -45,6 +46,12 @@ const VIGILES: String = DonneesBatiments.BATIMENT_VIGILES
 
 ## Ce que le joueur déclare à l'audit, chaque année (REGLES.md, section 14).
 var _declaration: String = DonneesEconomie.DECLARATION_DE_DEPART
+## Les décrets du Roi (section 15, session D4) : le joueur les joue-t-il ? Et le bilan de toutes les parties :
+## { caprice: [tenus, ratés] }, et la pénalité payée par chaque partie.
+var _joue_les_decrets: bool = true
+var _bilan_des_decrets: Dictionary = {}
+var _penalites_par_partie: Array[int] = []
+var _sceaux_par_partie: Array[int] = []
 
 const Mesures := preload("res://outils/mesures_des_decrets.gd")
 const MesuresFines := preload("res://outils/mesures_fines_des_decrets.gd")
@@ -83,6 +90,8 @@ func _initialize() -> void:
 	if place >= 0 and place + 1 < arguments.size():
 		_rythme = maxi(1, int(arguments[place + 1]))
 	_jubile = arguments.has("--jubile")
+	_joue_les_decrets = not arguments.has("--sans-decrets")
+	print("Décrets du Roi : %s" % ("joués" if _joue_les_decrets else "ignorés"))
 	_jeune = arguments.has("--jeune")
 	_renfort = arguments.has("--renfort")
 	place = arguments.find("--jeune-an")
@@ -144,6 +153,7 @@ func _initialize() -> void:
 		gains_de_l_audit.sort()
 		print("Audit : %d contrôles sur %d sacrifices ; gain net par partie (somme cachée moins amendes) : de %d à %d oboles (médiane %d)" % [
 			controles, sacrifices, gains_de_l_audit[0], gains_de_l_audit[-1], gains_de_l_audit[gains_de_l_audit.size() / 2]])
+	_afficher_le_bilan_des_decrets(parties)
 	print("")
 	print("palier d'âmes | parties qui l'atteignent | la plus rapide | médiane | la plus lente")
 	for palier in PALIERS:
@@ -198,6 +208,7 @@ func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 	var palais_vises := 0
 	var mois_des_palais := 0
 	var impots_du_mois_dernier := 0
+	var penalites := 0
 
 	for mois in range(1, MOIS_A_JOUER + 1):
 		var grandeurs := _an_des_grandeurs > 0 and (mois - 1) / 12 + 1 == _an_des_grandeurs
@@ -220,6 +231,12 @@ func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 			a_propager = _appliquer_la_limite_des_postes(ville, annee)
 		var rapport := ReglesTemps.passer_un_mois(ville, hasard)
 		impots_du_mois_dernier = int(rapport["impots"])
+		var jugement: Dictionary = rapport["decret"]
+		if not jugement.is_empty():
+			var compte: Array = _bilan_des_decrets.get(jugement["decret"], [0, 0])
+			compte[0 if jugement["respecte"] else 1] += 1
+			_bilan_des_decrets[jugement["decret"]] = compte
+			penalites += int(jugement["penalite"])
 		if grandeurs:
 			_monter_en_un_mois(ville)
 		_compter_les_flammes(ville, annee, rapport)
@@ -298,6 +315,8 @@ func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 		graine, "non" if mois_de_victoire == 0 else "an %d m%d" % [(mois_de_victoire - 1) / 12 + 1, (mois_de_victoire - 1) % 12 + 1],
 		pic, ReglesMaisons.population(ville), ville.tresor, batiments,
 		ReglesVille.compter_batiments(ville, VIGILES), fin])
+	_penalites_par_partie.append(penalites)
+	_sceaux_par_partie.append(ville.sceaux)
 	return {"mois_de_victoire": mois_de_victoire, "pic": pic, "paliers": paliers, "tresors": tresors,
 			"gain_de_l_audit": gain_de_l_audit, "controles": controles, "sacrifices": sacrifices, "mesures": mesures}
 
@@ -500,6 +519,8 @@ func _jouer_le_tour(ville: Ville, plan: Array, construit: Array[bool], prochaine
 	if _declaration != ville.declaration and ReglesDepenses.peut_declarer(ville):
 		ReglesDepenses.changer_la_declaration(ville, _declaration)
 	var reserve := _reserve(ville)
+	if _joue_les_decrets:
+		_jouer_le_decret(ville, reserve)
 
 	# 1. L'urgence : un feu sans gardiens à portée (on a un mois pour réagir).
 	_proteger(ville, reserve, true)
@@ -542,6 +563,8 @@ func _travailleurs_libres(ville: Ville) -> int:
 ## Construit si la case est libre, si l'argent reste au-dessus de la réserve et
 ## s'il y a assez de travailleurs pour faire tourner le bâtiment.
 func _construire_si_possible(ville: Ville, batiment: String, x: int, y: int, reserve: int) -> bool:
+	if _joue_les_decrets and ville.decret == "silence" and batiment == "bassin":
+		return false
 	if ville.tresor - ReglesVille.cout_de(batiment) < reserve:
 		return false
 	if ReglesMainDOeuvre.travailleurs_de(batiment) > _travailleurs_libres(ville):
@@ -745,3 +768,56 @@ func _est_reservee(x: int, y: int) -> bool:
 		for f in PlanDuJoueur.FERMES:
 			_cases_du_plan[Vector2i(f[0], f[1])] = true
 	return _cases_du_plan.has(Vector2i(x, y))
+
+
+# ─── Les décrets du Roi (REGLES.md, section 15 ; session D4) ───
+
+## Le joueur tient le décret de l'année quand une action simple y suffit : poser des Autels du souvenir
+## (Veillées) ou des Postes des gardiens (Gardiens) près des habitations, ne poser aucun Bassin d'oubli
+## (Silence, voir _construire_si_possible). « Ville vivante » et « Grande ville » ne demandent rien de plus
+## que son plan : il ne fait rien de spécial (ce que mesure aussi le bilan).
+func _jouer_le_decret(ville: Ville, reserve: int) -> void:
+	if ville.decret == DonneesDecrets.AUCUN:
+		return
+	var progression := ReglesDecrets.progression(ville)
+	if progression["rempli"]:
+		return
+	var definition: Dictionary = DonneesDecrets.DEFINITIONS[ville.decret]
+	if definition["genre"] in ["gain_de_batiments", "batiments_presents"]:
+		var manque: int = int(progression["cible"]) - int(progression["valeur"])
+		for i in manque:
+			if not _poser_pres_des_habitations(ville, definition["batiment"], reserve):
+				return
+
+
+## Pose ce bâtiment sur la première case libre voisine d'une habitation occupée (hors des cases du plan).
+func _poser_pres_des_habitations(ville: Ville, batiment: String, reserve: int) -> bool:
+	for m in ReglesMecontentement.habitations_occupees(ville):
+		var mx: int = m["x"]
+		var my: int = m["y"]
+		for y in range(my - 1, my + 2):
+			for x in range(mx - 1, mx + 2):
+				if ReglesVille._peut_poser(ville, x, y).ok and not _est_reservee(x, y) \
+						and _construire_si_possible(ville, batiment, x, y, reserve):
+					return true
+	return false
+
+
+func _afficher_le_bilan_des_decrets(parties: int) -> void:
+	if _bilan_des_decrets.is_empty():
+		return
+	print("")
+	print("Décrets (%s) : caprice | tenus | ratés" % ("joués" if _joue_les_decrets else "ignorés"))
+	var tenus := 0
+	var rates := 0
+	for caprice in DonneesDecrets.CAPRICES:
+		var compte: Array = _bilan_des_decrets.get(caprice, [0, 0])
+		tenus += int(compte[0])
+		rates += int(compte[1])
+		print("  %-14s | %5d | %5d" % [DonneesDecrets.DEFINITIONS[caprice]["nom"], compte[0], compte[1]])
+	print("  %-14s | %5d | %5d" % ["total", tenus, rates])
+	_penalites_par_partie.sort()
+	_sceaux_par_partie.sort()
+	print("Pénalités payées par partie : de %d à %d oboles (médiane %d) ; sceaux par partie : de %d à %d (médiane %d), sur %d parties" % [
+		_penalites_par_partie[0], _penalites_par_partie[-1], _penalites_par_partie[_penalites_par_partie.size() / 2],
+		_sceaux_par_partie[0], _sceaux_par_partie[-1], _sceaux_par_partie[_sceaux_par_partie.size() / 2], parties])

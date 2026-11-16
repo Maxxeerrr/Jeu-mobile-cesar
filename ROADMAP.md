@@ -555,7 +555,9 @@ Spécification : `REGLES.md` section 15 (proposée, non validée). Une tâche pa
 - [x] **D3 — Données et logique** (2026-11-15) : `data/donnees_decrets.gd`, `sim/regles_decrets.gd` (calendrier, tirage,
   cinq caprices, jugement, sceaux, pénalité plafonnée), branché dans `regles_temps.gd`, sauvegardé ; `tests/test_decrets.gd`
   (22 tests) ; 657 tests sur 657. Précisions : `REGLES.md` §15.8. Aucun affichage encore (D5).
-- [ ] **D4 — Joueur automatique** qui joue les décrets, puis 20 parties : remesure de l'équilibre.
+- [x] **D4 — Joueur automatique** (2026-11-15) : il joue les décrets (`-- --sans-decrets` pour les ignorer) ; 20 parties de chaque
+  (`REGLES.md` §15.9). Victoire inchangée (20 sur 20) ; 3 caprices sur 5 tenus sans effort, « Grande ville » impossible après l'an 6,
+  la pénalité ne pèse pas (l'argent déborde). **Recalibrage à décider** (§15.10).
 - [ ] **D5 — Carte du décret à l'écran** + journal.
 - [ ] 🔸 **Checkpoint décrets** : Max joue une partie à la main. Décision : ____
 - [ ] **D6 — Le Colosse en jeu** (étages scellés par les sceaux). Chantier à part.
