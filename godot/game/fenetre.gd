@@ -91,6 +91,8 @@ func ajouter_un_texte(texte: String, taille: int = Affichage.TEXTE_HUD, couleur:
 func ouvrir(ecran: Vector2) -> void:
 	# Rouverte pendant son fondu de fermeture : elle est de nouveau ouverte pour le jeu.
 	_fermee_logiquement = false
+	if not visible:
+		Sons.jouer_si_possible("fenetre_ouvre")
 	visible = true
 	placer(ecran)
 	if _fondu != null:
@@ -114,6 +116,7 @@ func donner_le_focus() -> void:
 func fermer() -> void:
 	if not visible:
 		return
+	Sons.jouer_si_possible("fenetre_ferme")
 	if _fondu != null:
 		_fondu.kill()
 	_fondu = create_tween()

@@ -1,22 +1,42 @@
 class_name Sons
 extends Node
-## Les sons du jeu (S14) : bruitages des actions. La musique d'ambiance synthétisée a été
-## retirée à la demande de Max (2026-11-07) ; une vraie musique viendra avec G5.
-## Les fichiers sont fabriqués par `outils/creer_sons.py` (synthèse, aucun droit
-## à payer). Le joueur coupe ou remet le son depuis l'Aide ; ce choix est
-## rangé à part de la partie (`user://son_coupe`).
+## Le son du jeu, en un seul endroit (S14, G5, nuit 3, mission audio) :
+## - les **bruitages** des actions et des événements (plusieurs voix, bus « Effets ») ;
+## - la **musique** (`Musique` : lit qui boucle + phrases au hasard + motifs, bus « Musique ») ;
+## - l'**ambiance** (`AmbianceSonore` : vent, fleuve, événements rares, bus « Ambiance »).
+## Les 12 bruitages de G5 ont été générés avec Scenario (Mirelo SFX) et choisis par Max ; les
+## autres sons sont fabriqués par `outils/creer_audio.py` (synthèse, aucun droit à payer).
+## Le joueur coupe ou remet le son depuis l'Aide (`user://son_coupe`, à part de la partie) et
+## règle chaque famille dans les Options.
 ##
 ## Ne décide rien du jeu : on lui dit quoi jouer.
 
 const DOSSIER: String = "res://assets/sons/"
-## G5 : bruitages générés avec Scenario (Mirelo SFX), choisis par Max ; 4 nouveaux pour les aléas.
+## G5 : bruitages générés avec Scenario (Mirelo SFX), choisis par Max ; puis ceux de la mission audio.
 const BRUITAGES: Array[String] = ["pose", "demolition", "evolution", "feu", "alerte", "clic", "victoire", "defaite",
-		"eboulement", "contagion", "debordement", "feu_eteint"]
+		"eboulement", "contagion", "debordement", "feu_eteint",
+		"selection", "selection_service", "fenetre_ouvre", "fenetre_ferme", "curseur", "nouvel_an",
+		"decret_tenu", "decret_rate", "sacrifice", "controle", "palier", "repos", "reveil"]
+## Les bruitages qui varient un peu de hauteur à chaque fois (ceux qu'on entend souvent).
+const VARIES: Array[String] = ["pose", "demolition", "clic", "selection", "selection_service",
+		"fenetre_ouvre", "fenetre_ferme", "evolution"]
+const VARIATION_DE_HAUTEUR: float = 0.04
+## Un même bruitage n'est pas rejoué avant cet écart (secondes) : pas de mitraillette.
+const ECART_MINIMUM: float = 0.08
+## Les bruitages d'un même mois s'enchaînent avec ce décalage, et pas plus de N à la fois.
+const DECALAGE_DU_MOIS: float = 0.35
+const BRUITAGES_PAR_MOIS: int = 3
 const CHEMIN_SON_COUPE: String = "user://son_coupe"
-## Volume des bruitages, en décibels.
+## Volume des bruitages, en décibels (avant le curseur « Effets »).
 const VOLUME_BRUITAGES: float = -6.0
 ## Plusieurs voix : deux bruitages rapprochés ne se coupent pas.
-const VOIX: int = 4
+const VOIX: int = 6
+
+const BUS_MUSIQUE: StringName = &"Musique"
+const BUS_AMBIANCE: StringName = &"Ambiance"
+const BUS_EFFETS: StringName = &"Effets"
+## Le bus maître ne sature pas : un limiteur rattrape les crêtes quand tout sonne en même temps.
+const PLAFOND_DU_LIMITEUR_DB: float = -1.0
 
 ## Le seul lecteur de sons, pour que n'importe quel bouton puisse faire « clic ».
 static var instance: Sons
@@ -25,20 +45,23 @@ var coupe: bool = false
 ## Volumes réglés dans les options (0 à 1), en plus du volume général.
 var volume_effets: float = 1.0
 var volume_ambiance: float = 0.7
+var volume_musique: float = 0.6
 var _flux: Dictionary = {}
 var _voix: Array[AudioStreamPlayer] = []
 var _prochaine_voix: int = 0
-## Pas de musique pour l'instant (G5) : reste nul.
-var _musique: AudioStreamPlayer = null
-## Nuit 3 : l'ambiance de fond en boucle (bourdon, vent, souffles, clochettes), par synthèse
-## (`outils/creer_sons.py --ambiance`). Réglée par le curseur « Ambiance » des options.
-const VOLUME_AMBIANCE: float = -15.0
-var _ambiance: AudioStreamPlayer
+var _dernier_depart: Dictionary = {}
+var _hasard := RandomNumberGenerator.new()
+## Musique et ambiance : seulement avec un écran (sans écran, tests et outils en ligne de
+## commande, le moteur garderait les flux à la fermeture).
+var _musique: Musique = null
+var _ambiance: AmbianceSonore = null
 
 
 func _ready() -> void:
 	instance = self
+	_hasard.randomize()
 	coupe = FileAccess.file_exists(CHEMIN_SON_COUPE)
+	Sons.preparer_les_bus()
 
 	for nom in BRUITAGES:
 		var chemin := DOSSIER + nom + ".wav"
@@ -47,48 +70,86 @@ func _ready() -> void:
 
 	for i in VOIX:
 		var lecteur := AudioStreamPlayer.new()
+		lecteur.bus = BUS_EFFETS
 		lecteur.volume_db = VOLUME_BRUITAGES
 		add_child(lecteur)
 		_voix.append(lecteur)
 
-	var chemin_ambiance := DOSSIER + "ambiance.wav"
-	# Sans écran (tests, contrôles en ligne de commande), pas d'ambiance : le moteur la garderait à la fermeture.
-	if ResourceLoader.exists(chemin_ambiance) and DisplayServer.get_name() != "headless":
-		var flux := load(chemin_ambiance) as AudioStreamWAV
-		if flux != null:
-			flux = flux.duplicate()
-			flux.loop_mode = AudioStreamWAV.LOOP_FORWARD
-			flux.loop_begin = 0
-			flux.loop_end = int(flux.get_length() * flux.mix_rate)
-			_ambiance = AudioStreamPlayer.new()
-			_ambiance.stream = flux
-			add_child(_ambiance)
-			_regler_l_ambiance()
+	if DisplayServer.get_name() != "headless":
+		_musique = Musique.new()
+		add_child(_musique)
+		_ambiance = AmbianceSonore.new()
+		add_child(_ambiance)
+	_appliquer()
 
 
 func _exit_tree() -> void:
 	if instance == self:
 		instance = null
-	# L'ambiance joue encore quand le jeu se ferme : on l'arrête, sinon le moteur garde son flux.
+
+
+## Avant de quitter : les sons longs s'arrêtent une image plus tôt, sinon le moteur garde leurs
+## flux en mémoire à la fermeture (« leaked instances »). Les bruitages courts finissent seuls.
+func tout_arreter() -> void:
+	if _musique != null:
+		_musique.arreter()
 	if _ambiance != null:
-		_ambiance.stop()
-		_ambiance.stream = null
+		_ambiance.arreter()
 
 
-## Joue un bruitage (s'il existe et si le son n'est pas coupé).
-func jouer(nom: String) -> void:
+func _notification(quoi: int) -> void:
+	if quoi == NOTIFICATION_WM_CLOSE_REQUEST:
+		tout_arreter()
+
+
+## Crée les bus Musique, Ambiance et Effets (sous Master) s'ils n'existent pas, et le limiteur.
+static func preparer_les_bus() -> void:
+	for nom in [BUS_MUSIQUE, BUS_AMBIANCE, BUS_EFFETS]:
+		if AudioServer.get_bus_index(nom) == -1:
+			AudioServer.add_bus()
+			var i := AudioServer.bus_count - 1
+			AudioServer.set_bus_name(i, nom)
+			AudioServer.set_bus_send(i, &"Master")
+	var maitre := AudioServer.get_bus_index(&"Master")
+	for e in AudioServer.get_bus_effect_count(maitre):
+		if AudioServer.get_bus_effect(maitre, e) is AudioEffectHardLimiter:
+			return
+	var limiteur := AudioEffectHardLimiter.new()
+	limiteur.ceiling_db = PLAFOND_DU_LIMITEUR_DB
+	AudioServer.add_bus_effect(maitre, limiteur)
+
+
+## Joue un bruitage (s'il existe, si le son n'est pas coupé et s'il n'a pas sonné à l'instant).
+## `hauteur` : 1 = normal (le curseur de volume monte un peu avec la valeur).
+func jouer(nom: String, hauteur: float = 1.0) -> void:
 	if coupe or not _flux.has(nom):
 		return
+	var maintenant := Time.get_ticks_msec() / 1000.0
+	if maintenant - float(_dernier_depart.get(nom, -10.0)) < ECART_MINIMUM:
+		return
+	_dernier_depart[nom] = maintenant
 	var lecteur := _voix[_prochaine_voix]
 	_prochaine_voix = (_prochaine_voix + 1) % _voix.size()
 	lecteur.stream = _flux[nom]
+	var variation := _hasard.randf_range(-VARIATION_DE_HAUTEUR, VARIATION_DE_HAUTEUR) if VARIES.has(nom) else 0.0
+	lecteur.pitch_scale = hauteur * (1.0 + variation)
 	lecteur.play()
 
 
-## Les bruitages d'un mois qui vient de passer : la fin de partie couvre tout le reste ; sinon
-## les dangers (alerte, feu, imprévus), puis les bonnes nouvelles (une maison qui monte).
+## Les bruitages d'un mois, l'un après l'autre (décalés), les plus importants d'abord.
+func jouer_en_suite(noms: Array[String]) -> void:
+	for i in mini(noms.size(), BRUITAGES_PAR_MOIS):
+		if i == 0:
+			jouer(noms[i])
+		elif is_inside_tree():
+			get_tree().create_timer(DECALAGE_DU_MOIS * i).timeout.connect(jouer.bind(noms[i]))
+
+
+## Les bruitages d'un mois qui vient de passer, du plus important au moins important : la fin de
+## partie couvre tout le reste ; puis les dangers (alerte, feu, imprévus), le jugement du décret,
+## la nouvelle année, les nouvelles du Roi (palier, contrôle, sacrifice), une maison qui monte.
 ## `detruites` : des bâtiments ont disparu (feu, éboulement ou révolte).
-static func bruitages_du_mois(rapport: Dictionary, detruites: bool, montees: int, fin: String) -> Array[String]:
+static func bruitages_du_mois(rapport: Dictionary, detruites: bool, montees: int, fin: String, nouvel_an: bool = false) -> Array[String]:
 	var noms: Array[String] = []
 	if fin != DonneesScenario.FIN_AUCUNE:
 		noms.append("victoire" if fin == DonneesScenario.FIN_VICTOIRE else "defaite")
@@ -108,42 +169,77 @@ static func bruitages_du_mois(rapport: Dictionary, detruites: bool, montees: int
 		noms.append("debordement")
 	if not imprevus["epidemie"].is_empty():
 		noms.append("contagion")
+	# La cloche de l'an passe avant les nouvelles du Roi : elle ouvre l'année.
+	if nouvel_an:
+		noms.append("nouvel_an")
+	var jugement: Dictionary = rapport.get("decret", {})
+	if not jugement.is_empty():
+		noms.append("decret_tenu" if jugement.get("respecte", false) else "decret_rate")
+	if int(rapport.get("palier_atteint", 0)) > 0:
+		noms.append("palier")
+	if rapport.get("controle", false):
+		noms.append("controle")
+	if int(rapport.get("tribut", 0)) > 0:
+		noms.append("sacrifice")
 	if montees > 0:
 		noms.append("evolution")
 	return noms
 
 
-## Les volumes des options : bruitages et ambiance (l'ambiance sonore arrive en R3).
-func regler_les_volumes(effets: float, ambiance: float) -> void:
+## Le motif musical d'un mois : le Roi quand il annonce le décret de l'année.
+static func motif_du_mois(rapport: Dictionary) -> String:
+	if String(rapport.get("decret_annonce", DonneesDecrets.AUCUN)) != DonneesDecrets.AUCUN:
+		return "roi"
+	return ""
+
+
+## Change de thème musical (« titre » ou « ville »).
+func jouer_le_theme(theme: String) -> void:
+	if _musique != null:
+		_musique.jouer_le_theme(theme)
+
+
+## Joue un motif musical (« roi » ou « colosse »), sauf son coupé ; `delai` en secondes (le Roi
+## laisse sonner la cloche de l'an avant de parler).
+func jouer_un_motif(nom: String, delai: float = 0.0) -> void:
+	if _musique == null or coupe or nom == "":
+		return
+	if delai > 0.0 and is_inside_tree():
+		get_tree().create_timer(delai).timeout.connect(_musique.jouer_un_motif.bind(nom))
+	else:
+		_musique.jouer_un_motif(nom)
+
+
+## Les volumes des options : bruitages, ambiance et musique (chacun règle son bus).
+func regler_les_volumes(effets: float, ambiance: float, musique: float = -1.0) -> void:
 	volume_effets = effets
 	volume_ambiance = ambiance
-	for lecteur in _voix:
-		lecteur.volume_db = VOLUME_BRUITAGES + Reglages.en_decibels(effets)
-	_regler_l_ambiance()
+	if musique >= 0.0:
+		volume_musique = musique
+	_appliquer()
 
 
-## L'ambiance joue en continu, sauf son coupé ou curseur à zéro.
-func _regler_l_ambiance() -> void:
-	if _ambiance == null:
-		return
-	_ambiance.volume_db = VOLUME_AMBIANCE + Reglages.en_decibels(volume_ambiance)
-	var doit_jouer := not coupe and volume_ambiance > 0.001
-	if doit_jouer and not _ambiance.playing:
-		_ambiance.play()
-	elif not doit_jouer and _ambiance.playing:
-		_ambiance.stop()
+func _appliquer() -> void:
+	for famille in [[BUS_EFFETS, volume_effets], [BUS_AMBIANCE, volume_ambiance], [BUS_MUSIQUE, volume_musique]]:
+		var i := AudioServer.get_bus_index(famille[0])
+		if i == -1:
+			continue
+		AudioServer.set_bus_volume_db(i, Reglages.en_decibels(famille[1]))
+		AudioServer.set_bus_mute(i, coupe or float(famille[1]) <= 0.001)
+	if _ambiance != null:
+		_ambiance.activer(not coupe and volume_ambiance > 0.001)
 
 
 ## Pour les boutons : joue si un lecteur existe (pas dans les tests).
-static func jouer_si_possible(nom: String) -> void:
+static func jouer_si_possible(nom: String, hauteur: float = 1.0) -> void:
 	if instance != null:
-		instance.jouer(nom)
+		instance.jouer(nom, hauteur)
 
 
 ## Coupe ou remet tout le son ; le choix est retenu pour les prochaines parties.
 func basculer() -> void:
 	coupe = not coupe
-	_regler_l_ambiance()
+	_appliquer()
 	if coupe:
 		var fichier := FileAccess.open(CHEMIN_SON_COUPE, FileAccess.WRITE)
 		if fichier != null:

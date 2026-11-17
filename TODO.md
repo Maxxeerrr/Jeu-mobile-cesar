@@ -372,3 +372,7 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
 21. **`outils/capture_colosse.gd`** : ses vues 01 à 04 ne cadrent plus le Colosse (il a été déplacé sur son îlot, `POSITION` 0,045 ; 0,30) ; seule la vue large le montre.
 22. ~~**Bougies du décor** : flamme violette~~ (corrigé la même nuit : redessinées, flamme blanc glacé, 3 crédits).
 23. **Mise au repos (REGLES §20)** : réveillé en cours de mois, un bâtiment fonctionne jusqu'à la fin du mois sans ses travailleurs (petit avantage accepté, à surveiller).
+
+## Mission audio (2026-11-17) — vu en passant, non corrigé
+24. **Fuite d'une texture à la fermeture** (« 1 RID allocations of type GLES3 Texture were leaked at exit », puis « RenderingServer::get_singleton() is null » dans `~ImageTexture`) : déjà présente dans le `jeu.exe` d'avant la mission (vérifié), donc sans lien avec le son. Une `ImageTexture` gardée dans une variable statique, sans doute.
+25. **Fichiers sons inutilisés** : `assets/sons/musique.wav` (S14) et `assets/sons/ambiance.wav` (nuit 3, gardé pour comparer dans la scène d'écoute) ; à supprimer quand Max aura validé la nouvelle ambiance.

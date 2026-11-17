@@ -335,7 +335,7 @@ Aucune règle de jeu ne change : tout est de l'affichage (`godot/game/`).
 | G2 | Aléas | Les cinq imprévus mis en scène (feu d'âme, débordement, offrandes gâtées, contagion, éboulement), halo au sol |
 | G3 | Bâtiments | Variantes et silhouettes des bâtiments qui n'en ont pas |
 | G4 | Ambiances | Lumière, météo, fleuve vivant, horizon |
-| G5 | Sons et musiques | Pistes et bruitages proposés via Scenario, choisis à l'écoute avec Max |
+| G5 | Sons et musiques | Pistes et bruitages proposés via Scenario, choisis à l'écoute avec Max. **Mission audio (2026-11-17, branche `audio`)** : identité sonore complète par synthèse (musique générative, ambiance en couches, 13 bruitages, bus et curseur Musique) ; **à valider à l'écoute par Max** (`BILAN_AUDIO.md`) |
 | G6 | Nouveautés visuelles | Liste d'idées proposée à Max |
 
 - [x] **G1 — Moins de cubes** *(2026-11-07, validé par Max)* — Opus / élevé. Conception : `docs/superpowers/specs/2026-11-07-moins-de-cubes-design.md`. **Terminé quand** Max a vu les captures avant / après, les tests passent et le joueur automatique donne les mêmes 10 ans.

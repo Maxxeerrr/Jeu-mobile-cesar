@@ -32,12 +32,20 @@
   générés avec **Scenario** (*GPT Image 2.5 Flare*), découpés par `godot/outils/decouper_planche.py`. Originaux et
   image d'accroche de réserve : `assets_ia/proposes_v2/`. *Licence : comme les sprites, à vérifier par Max.*
 - **Matière de l'interface, mini-carte, pictogrammes, étalonnage, fumées, chauves-souris** : dessinés par le code.
-- **Ambiance sonore** `ambiance.wav` : synthèse par `godot/outils/creer_sons.py --ambiance` (appartient au projet).
+- **Ancienne ambiance sonore** `ambiance.wav` (nuit 3, plus jouée depuis la mission audio, gardée pour comparer) : synthèse par `godot/outils/creer_sons.py --ambiance` (appartient au projet).
 
 ## Sons (`godot/assets/sons/`)
-- **Tous fabriqués par synthèse** (S14) : pose, démolition, évolution, feu,
-  alerte, clic, victoire, défaite, musique d'ambiance. Script :
-  `godot/outils/creer_sons.py` (Python standard). Ils appartiennent au projet.
+- **12 bruitages générés avec Scenario (modèle Mirelo SFX) et choisis à l'écoute par Max** (G5, 2026-11-07) :
+  pose, démolition, évolution, feu, alerte, clic, victoire, défaite, éboulement, contagion, débordement, feu éteint.
+  *Licence : droits d'usage des sons générés à vérifier par Max selon son abonnement Scenario.*
+  (Les versions S14 de ces bruitages, faites par synthèse avec `godot/outils/creer_sons.py`, ont été remplacées.)
+- **Mission audio (2026-11-17), tout par synthèse avec `godot/outils/creer_audio.py`** (Python + numpy, aucun
+  échantillon extérieur, aucun modèle d'IA, aucune œuvre imitée) ; ils appartiennent au projet :
+  - musique (`musique/`) : 2 lits (écran titre, ville), 11 phrases (piano, cordes, cloches, chœur), motifs du Roi et du Colosse ;
+  - ambiance (`ambiance/`) : vent, fleuve, 5 événements rares ;
+  - 13 bruitages : sélection (2), fenêtres (2), curseur, nouvel an, décret tenu, décret raté, sacrifice, contrôle,
+    palier, repos, réveil.
+- `musique.wav` (S14, synthèse) n'est plus jouée depuis le 2026-11-07.
 
 Aucune image, aucun nom ni aucun son ne vient de Caesar III ou d'un autre jeu.
 

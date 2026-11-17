@@ -48,7 +48,7 @@ static func credits(fermer: Callable) -> Fenetre:
 	return f
 
 
-## Les options : volumes (général, effets, ambiance), plein écran, Rétablir. Chaque changement
+## Les options : volumes (général, musique, effets, ambiance), plein écran, Rétablir. Chaque changement
 ## est appliqué tout de suite et rangé dans `user://reglages.cfg`.
 static func options(reglages: Reglages, fenetre_du_jeu: Window, fermer: Callable) -> Fenetre:
 	var f := Fenetre.new("Options", 290.0)
@@ -56,7 +56,7 @@ static func options(reglages: Reglages, fenetre_du_jeu: Window, fermer: Callable
 	var enregistrer := func() -> void:
 		reglages.appliquer(fenetre_du_jeu)
 		reglages.ecrire()
-	for v in [["volume_general", "Volume général"], ["volume_effets", "Effets"], ["volume_ambiance", "Ambiance"]]:
+	for v in [["volume_general", "Volume général"], ["volume_musique", "Musique"], ["volume_effets", "Effets"], ["volume_ambiance", "Ambiance"]]:
 		var cle: String = v[0]
 		var ligne := HBoxContainer.new()
 		ligne.add_theme_constant_override("separation", 6)
@@ -68,7 +68,9 @@ static func options(reglages: Reglages, fenetre_du_jeu: Window, fermer: Callable
 		curseur.value = float(reglages.get(cle))
 		curseur.value_changed.connect(func(valeur: float) -> void:
 			reglages.set(cle, valeur)
-			enregistrer.call())
+			enregistrer.call()
+			# On entend le réglage : un petit tintement, plus aigu quand le volume monte.
+			Sons.jouer_si_possible("curseur", 0.8 + 0.4 * valeur))
 		curseurs[cle] = curseur
 		ligne.add_child(curseur)
 		f.contenu.add_child(ligne)

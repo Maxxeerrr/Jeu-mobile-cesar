@@ -252,6 +252,7 @@ func _ready() -> void:
 	interface.add_child(ecran_titre)
 	# Sur le menu principal, le HUD du jeu s'efface : seule la ville vit derrière.
 	ecran_titre.visibility_changed.connect(func() -> void:
+		sons.jouer_le_theme(Musique.THEME_TITRE if ecran_titre.visible else Musique.THEME_VILLE)
 		for noeud in [barre_haut, barre, mini_carte, journal]:
 			(noeud as CanvasItem).visible = not ecran_titre.visible
 		_rafraichir_le_tuto()
@@ -623,6 +624,10 @@ func cliquer_la_carte(position_ecran: Vector2) -> void:
 	# Sans outil en main, cliquer la carte ouvre la fiche d'info.
 	if barre.outil == BarreDeConstruction.AUCUN_OUTIL:
 		abandonner_l_apercu()
+		if ReglesCarte.est_dans_la_carte(ville.carte, x, y):
+			var batiment := ReglesCarte.lire_case(ville.carte, x, y).batiment
+			var a_un_service := batiment not in [Case.AUCUN_BATIMENT, DonneesBatiments.BATIMENT_ROUTE, DonneesMaisons.BATIMENT_HABITATION]
+			sons.jouer("selection_service" if a_un_service else "selection")
 		fiche.montrer(x, y)
 		_rafraichir_la_selection()
 		return
@@ -761,6 +766,7 @@ func valider() -> void:
 ## REGLES.md, section 20 (nuit 4) : le bouton « Mettre au repos » / « Réveiller » de la fiche.
 func _basculer_le_repos(case_: Vector2i) -> void:
 	if ReglesVille.basculer_le_repos(ville, case_.x, case_.y):
+		sons.jouer("repos" if ReglesCarte.lire_case(ville.carte, case_.x, case_.y).au_repos else "reveil")
 		sauvegarder()
 		dessin.rafraichir()
 		rafraichir_l_interface()
@@ -973,6 +979,9 @@ func _resume_de_la_partie() -> String:
 ## « Quitter » : la partie est rangée, puis le jeu se ferme.
 func quitter() -> void:
 	sauvegarder()
+	# Les sons longs s'arrêtent une image avant la fermeture (voir Sons.tout_arreter).
+	sons.tout_arreter()
+	await get_tree().process_frame
 	get_tree().quit()
 
 
@@ -1064,6 +1073,10 @@ func _au_top_d_horloge() -> void:
 		passer_un_mois()
 
 
+## Mission audio : le motif du Roi attend que la cloche de l'an ait sonné (secondes).
+const DELAI_DU_MOTIF_APRES_LA_CLOCHE: float = 2.0
+
+
 ## Les sons du mois qui vient de passer : la fin de partie couvre tout le
 ## reste ; sinon les dangers (alerte, feu, destructions), puis les bonnes
 ## nouvelles (une maison qui monte).
@@ -1071,8 +1084,9 @@ func _jouer_les_sons_du_mois(detruites: Array[Vector2i]) -> void:
 	var r := _dernier_rapport.duplicate()
 	# L'alerte de famine ne sonne qu'au premier mois de famine.
 	r["famine"] = r["famine"] and ville.mois_de_famine == 1
-	for nom in Sons.bruitages_du_mois(r, not detruites.is_empty(), dessin.effets.montees, ville.fin):
-		sons.jouer(nom)
+	var nouvel_an := ville.date.mois == 1 and ville.date.an > 1
+	sons.jouer_en_suite(Sons.bruitages_du_mois(r, not detruites.is_empty(), dessin.effets.montees, ville.fin, nouvel_an))
+	sons.jouer_un_motif(Sons.motif_du_mois(_dernier_rapport), DELAI_DU_MOTIF_APRES_LA_CLOCHE if nouvel_an else 0.0)
 
 
 ## Un mois passe : la simulation avance, l'écran suit.
@@ -1235,7 +1249,7 @@ func batir_l_etage_du_colosse() -> void:
 		journal.ajouter("%s du Colosse bâti. Bonus : %s." % [DonneesColosse.NOMS_DES_ETAGES[etage], DonneesColosse.BONUS_EXPLIQUES[etage]],
 				Journal.GRAVITE_BON, "An %d, mois %d" % [ville.date.an, ville.date.mois])
 		dessin.colosse.changer(ville.etages_du_colosse)
-		sons.jouer("evolution")
+		sons.jouer_un_motif("colosse")
 		sauvegarder()
 		_ecrire_les_finances()
 

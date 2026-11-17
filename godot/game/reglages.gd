@@ -12,12 +12,15 @@ const SECTION: String = "reglages"
 const VOLUME_GENERAL_PAR_DEFAUT: float = 0.8
 const VOLUME_EFFETS_PAR_DEFAUT: float = 1.0
 const VOLUME_AMBIANCE_PAR_DEFAUT: float = 0.7
+## Mission audio : la musique a son propre curseur.
+const VOLUME_MUSIQUE_PAR_DEFAUT: float = 0.7
 const PLEIN_ECRAN_PAR_DEFAUT: bool = false
 
 ## Volumes de 0 (muet) à 1 (plein).
 var volume_general: float = VOLUME_GENERAL_PAR_DEFAUT
 var volume_effets: float = VOLUME_EFFETS_PAR_DEFAUT
 var volume_ambiance: float = VOLUME_AMBIANCE_PAR_DEFAUT
+var volume_musique: float = VOLUME_MUSIQUE_PAR_DEFAUT
 var plein_ecran: bool = PLEIN_ECRAN_PAR_DEFAUT
 
 ## Les réglages du jeu en cours (lus au lancement).
@@ -33,6 +36,7 @@ static func lire(chemin: String = CHEMIN) -> Reglages:
 	r.volume_general = clampf(float(fichier.get_value(SECTION, "volume_general", VOLUME_GENERAL_PAR_DEFAUT)), 0.0, 1.0)
 	r.volume_effets = clampf(float(fichier.get_value(SECTION, "volume_effets", VOLUME_EFFETS_PAR_DEFAUT)), 0.0, 1.0)
 	r.volume_ambiance = clampf(float(fichier.get_value(SECTION, "volume_ambiance", VOLUME_AMBIANCE_PAR_DEFAUT)), 0.0, 1.0)
+	r.volume_musique = clampf(float(fichier.get_value(SECTION, "volume_musique", VOLUME_MUSIQUE_PAR_DEFAUT)), 0.0, 1.0)
 	r.plein_ecran = bool(fichier.get_value(SECTION, "plein_ecran", PLEIN_ECRAN_PAR_DEFAUT))
 	return r
 
@@ -42,6 +46,7 @@ func ecrire(chemin: String = CHEMIN) -> Error:
 	fichier.set_value(SECTION, "volume_general", volume_general)
 	fichier.set_value(SECTION, "volume_effets", volume_effets)
 	fichier.set_value(SECTION, "volume_ambiance", volume_ambiance)
+	fichier.set_value(SECTION, "volume_musique", volume_musique)
 	fichier.set_value(SECTION, "plein_ecran", plein_ecran)
 	return fichier.save(chemin)
 
@@ -51,6 +56,7 @@ func retablir() -> void:
 	volume_general = VOLUME_GENERAL_PAR_DEFAUT
 	volume_effets = VOLUME_EFFETS_PAR_DEFAUT
 	volume_ambiance = VOLUME_AMBIANCE_PAR_DEFAUT
+	volume_musique = VOLUME_MUSIQUE_PAR_DEFAUT
 	plein_ecran = PLEIN_ECRAN_PAR_DEFAUT
 
 
@@ -59,11 +65,11 @@ static func en_decibels(volume: float) -> float:
 	return -80.0 if volume <= 0.001 else linear_to_db(volume)
 
 
-## Applique les volumes (bus principal, bruitages, ambiance) et le mode de la fenêtre.
+## Applique les volumes (bus principal, bruitages, ambiance, musique) et le mode de la fenêtre.
 func appliquer(fenetre: Window) -> void:
 	AudioServer.set_bus_volume_db(0, en_decibels(volume_general))
 	if Sons.instance != null:
-		Sons.instance.regler_les_volumes(volume_effets, volume_ambiance)
+		Sons.instance.regler_les_volumes(volume_effets, volume_ambiance, volume_musique)
 	if fenetre != null and DisplayServer.get_name() != "headless":
 		var voulu := Window.MODE_FULLSCREEN if plein_ecran else Window.MODE_WINDOWED
 		if fenetre.mode != voulu and not (fenetre.mode == Window.MODE_MAXIMIZED and not plein_ecran):
