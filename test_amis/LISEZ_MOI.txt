@@ -16,6 +16,9 @@ Merci d'essayer le jeu ! Il est encore en construction : tout retour aide.
    pause (barre d'espace) pour construire tranquillement. Vous pouvez arrêter et reprendre : la
    partie est sauvegardée toute seule.
 
+3 bis. Le son : jouez avec le son si possible (au casque, c'est l'idéal). Le volume de la musique,
+   des bruitages et de l'ambiance se règle dans les Options.
+
 4. La carte : au lancement, choisissez « Carte classique » pour votre première partie, comme tout
    le monde : on pourra comparer les scores. Ensuite, essayez « Carte au hasard » si vous voulez.
 
