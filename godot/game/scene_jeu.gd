@@ -252,6 +252,7 @@ func _ready() -> void:
 	interface.add_child(ecran_titre)
 	# Sur le menu principal, le HUD du jeu s'efface : seule la ville vit derrière.
 	ecran_titre.visibility_changed.connect(func() -> void:
+		_regler_l_humeur_de_la_musique()
 		sons.jouer_le_theme(Musique.THEME_TITRE if ecran_titre.visible else Musique.THEME_VILLE)
 		for noeud in [barre_haut, barre, mini_carte, journal]:
 			(noeud as CanvasItem).visible = not ecran_titre.visible
@@ -1087,6 +1088,14 @@ func _jouer_les_sons_du_mois(detruites: Array[Vector2i]) -> void:
 	var nouvel_an := ville.date.mois == 1 and ville.date.an > 1
 	sons.jouer_en_suite(Sons.bruitages_du_mois(r, not detruites.is_empty(), dessin.effets.montees, ville.fin, nouvel_an))
 	sons.jouer_un_motif(Sons.motif_du_mois(_dernier_rapport), DELAI_DU_MOTIF_APRES_LA_CLOCHE if nouvel_an else 0.0)
+	_regler_l_humeur_de_la_musique()
+
+
+## La musique suit la ville : calme avant le premier palier, vivante ensuite, sombre pendant une
+## famine ou une révolte (l'affichage lit l'état, il ne décide rien).
+func _regler_l_humeur_de_la_musique() -> void:
+	var revolte := not _dernier_rapport.is_empty() and not (_dernier_rapport["emeute"] as Array).is_empty()
+	sons.regler_l_humeur(Musique.humeur_de_la_ville(ville.palier, ville.mois_de_famine > 0 or revolte))
 
 
 ## Un mois passe : la simulation avance, l'écran suit.

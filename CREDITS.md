@@ -45,6 +45,12 @@
   - ambiance (`ambiance/`) : vent, fleuve, 5 événements rares ;
   - 13 bruitages : sélection (2), fenêtres (2), curseur, nouvel an, décret tenu, décret raté, sacrifice, contrôle,
     palier, repos, réveil.
+- **Morceaux de musique (2026-11-17, après l'écoute de Max)** : `musique/piste_titre.mp3`, `piste_calme.mp3`,
+  `piste_ville.mp3`, `piste_crise.mp3`, générés par **Google Lyria 3.5** via Scenario (texte → musique, 16 crédits
+  chacun, 64 en tout), à partir de descriptions écrites pour le projet (aucun titre, aucun compositeur ni aucun jeu
+  cité). Les 2 lits et 11 phrases de synthèse ne sont plus joués (gardés pour comparer).
+  *Licence : conditions de l'API Gemini de Google (https://ai.google.dev/gemini-api/terms) et abonnement Scenario ;
+  à relire par Max avant une sortie commerciale.*
 - `musique.wav` (S14, synthèse) n'est plus jouée depuis le 2026-11-07.
 
 Aucune image, aucun nom ni aucun son ne vient de Caesar III ou d'un autre jeu.

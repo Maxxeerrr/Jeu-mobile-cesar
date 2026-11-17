@@ -68,10 +68,9 @@ func test_chaque_bruitage_a_son_fichier() -> void:
 
 func test_chaque_musique_et_ambiance_a_son_fichier() -> void:
 	var chemins: Array[String] = []
-	for theme: String in Musique.PHRASES:
-		chemins.append(Musique.DOSSIER + "lit_%s.wav" % theme)
-		for nom: String in Musique.PHRASES[theme]:
-			chemins.append(Musique.DOSSIER + "phrase_%s.wav" % nom)
+	for nom: String in Musique.PISTES.values():
+		chemins.append(Musique.DOSSIER + nom + ".mp3")
+		assert_true(Musique.GAINS_DB.has(nom), "gain manquant : %s" % nom)
 	for motif in ["roi", "colosse"]:
 		chemins.append(Musique.DOSSIER + "motif_%s.wav" % motif)
 	for nom: String in AmbianceSonore.NAPPES:
@@ -150,13 +149,19 @@ func test_le_roi_chante_quand_il_annonce_un_decret() -> void:
 	assert_eq(Sons.motif_du_mois(r), "")
 
 
-func test_une_phrase_ne_revient_pas_trop_vite() -> void:
-	var liste := ["a", "b", "c", "d"]
-	var recentes: Array[String] = ["a", "b", "c"]
-	for tirage in 20:
-		assert_eq(Musique.choisir_la_suivante(liste, recentes, tirage), "d")
-	recentes = ["a", "b", "c", "d"]
-	assert_has(liste, Musique.choisir_la_suivante(liste, recentes, 5), "toutes récentes : on reprend la liste")
+func test_la_musique_suit_l_humeur_de_la_ville() -> void:
+	assert_eq(Musique.humeur_de_la_ville(0, false), Musique.HUMEUR_CALME, "avant le premier palier : calme")
+	assert_eq(Musique.humeur_de_la_ville(1, false), Musique.HUMEUR_VIE, "premier palier atteint : la ville vit")
+	assert_eq(Musique.humeur_de_la_ville(3, false), Musique.HUMEUR_VIE)
+	assert_eq(Musique.humeur_de_la_ville(0, true), Musique.HUMEUR_CRISE, "la crise passe avant tout")
+	assert_eq(Musique.humeur_de_la_ville(4, true), Musique.HUMEUR_CRISE)
+
+
+func test_chaque_moment_a_son_morceau() -> void:
+	assert_eq(Musique.piste_pour(Musique.THEME_TITRE, Musique.HUMEUR_CRISE), "piste_titre", "l'écran titre ignore l'humeur")
+	assert_eq(Musique.piste_pour(Musique.THEME_VILLE, Musique.HUMEUR_CALME), "piste_calme")
+	assert_eq(Musique.piste_pour(Musique.THEME_VILLE, Musique.HUMEUR_VIE), "piste_ville")
+	assert_eq(Musique.piste_pour(Musique.THEME_VILLE, Musique.HUMEUR_CRISE), "piste_crise")
 
 
 func test_le_volume_de_la_musique_est_retenu() -> void:

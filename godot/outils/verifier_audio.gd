@@ -1,7 +1,7 @@
 extends "res://outils/capture.gd"
 ## Outil de contrôle (mission audio, pas une partie du jeu) : joue la vraie scène avec une fenêtre et
-## vérifie que les sons partent au bon moment : musique de l'écran titre puis de la ville, motif du
-## Roi, sélection d'une case, fenêtre, repos, étage du Colosse, mois qui passent ; mesure le temps
+## vérifie que les sons partent au bon moment : morceau de l'écran titre puis de la ville (calme,
+## crise immédiate, fin de crise à la fin du morceau), sélection d'une case, fenêtre, repos, étage du Colosse, mois qui passent ; mesure le temps
 ## par image avec le son en marche. Ne touche pas à la vraie partie (sauvegarde coupée).
 ## Utilisation (depuis godot/) :
 ##   Godot_v4.7.1-stable_win64_console.exe -s outils/verifier_audio.gd
@@ -32,11 +32,17 @@ func _initialize() -> void:
 			_scene.ecran_titre.montrer(true, _scene.get_viewport().get_visible_rect().size, ""),
 		func() -> void: _attendre_images(40),
 		func() -> void: _verifier("thème de l'écran titre", _scene.sons._musique.theme == Musique.THEME_TITRE),
-		func() -> void: _attendre_images(240),
-		func() -> void: _verifier("motif du Roi sur l'écran titre", _scene.sons._musique._motif_du_titre_joue and _scene.sons._musique._motif.playing),
+		func() -> void: _verifier("morceau de l'écran titre", _scene.sons._musique.piste == "piste_titre" and _scene.sons._musique._lecteurs[_scene.sons._musique._actif].playing),
 		func() -> void: _scene._fermer_l_ecran_titre(),
 		func() -> void: _attendre_images(30),
 		func() -> void: _verifier("thème de la ville", _scene.sons._musique.theme == Musique.THEME_VILLE),
+		func() -> void: _verifier("morceau calme au début (palier %d)" % _scene.ville.palier, _scene.ville.palier > 0 or _scene.sons._musique.piste == "piste_calme"),
+		func() -> void:
+			_scene.sons.regler_l_humeur(Musique.HUMEUR_CRISE),
+		func() -> void: _verifier("la crise arrive tout de suite", _scene.sons._musique.piste == "piste_crise"),
+		func() -> void:
+			_scene.sons.regler_l_humeur(Musique.HUMEUR_VIE),
+		func() -> void: _verifier("la fin de la crise attend la fin du morceau", _scene.sons._musique.piste == "piste_crise" and _scene.sons._musique.humeur == Musique.HUMEUR_VIE),
 		func() -> void: _verifier("vent et fleuve en marche", _scene.sons._ambiance._nappes.all(func(l: AudioStreamPlayer) -> bool: return l.playing)),
 		func() -> void: _poser(),
 		func() -> void: _scene.cliquer_la_carte(_ecran_de(CASE)),

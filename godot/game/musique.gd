@@ -1,58 +1,70 @@
 class_name Musique
 extends Node
-## La musique d'Asphodèle (mission audio, `AUDIO_AUDIT.md` §3) : un **lit** qui boucle sans couture,
-## et des **phrases** (piano, cordes, cloches, chœur) tirées au hasard avec de longs silences. On
-## n'entend jamais deux fois la même suite. Deux **motifs** : le Roi (décret annoncé, écran titre)
-## et le Colosse (étage bâti).
+## La musique d'Asphodèle (mission audio, retouche après écoute de Max) : quatre **morceaux** composés
+## avec Google Lyria 3.5 (Scenario), et deux **motifs** (le Roi, le Colosse) qui passent par-dessus.
+## - écran titre : « titre » en boucle ;
+## - dans la ville, la musique suit l'**humeur** de la ville :
+##   « calme » tant que le premier palier n'est pas atteint, « vie » ensuite, « crise » pendant une
+##   famine ou une révolte. La crise arrive tout de suite (fondu) ; les autres changements attendent
+##   la fin du morceau en cours, pour ne pas couper une mélodie au milieu.
 ##
-## Fichiers : `assets/sons/musique/`, fabriqués par `outils/creer_audio.py`. Joue sur le bus
-## « Musique ». Ne décide rien du jeu, et n'utilise pas le hasard de la partie.
+## Fichiers : `assets/sons/musique/`. Joue sur le bus « Musique ». Ne décide rien du jeu : on lui
+## dit l'humeur, il ne lit pas la ville lui-même.
 
 const DOSSIER: String = "res://assets/sons/musique/"
 const THEME_TITRE: String = "titre"
 const THEME_VILLE: String = "ville"
+const HUMEUR_CALME: String = "calme"
+const HUMEUR_VIE: String = "vie"
+const HUMEUR_CRISE: String = "crise"
 
-## Les phrases que chaque thème peut tirer.
-const PHRASES: Dictionary = {
-	THEME_TITRE: ["choeur_1", "choeur_2", "cloche_1", "cordes_2", "piano_4"],
-	THEME_VILLE: ["piano_1", "piano_2", "piano_3", "piano_4", "cordes_1", "cordes_2",
-			"cloche_1", "cloche_2", "clochettes", "choeur_1", "choeur_2"],
+## Le morceau de chaque moment, et son volume relatif (dB) : les quatre morceaux n'ont pas la même
+## sonie ; ces gains les ramènent au même niveau, sous les bruitages et l'ambiance (mesuré, voir
+## `BILAN_AUDIO.md` §9).
+const PISTES: Dictionary = {
+	THEME_TITRE: "piste_titre",
+	HUMEUR_CALME: "piste_calme",
+	HUMEUR_VIE: "piste_ville",
+	HUMEUR_CRISE: "piste_crise",
 }
-## Silence entre la fin d'une phrase et la suivante (secondes) : de quoi respirer.
-const SILENCE_MIN: float = 10.0
-const SILENCE_MAX: float = 32.0
-## Une phrase ne revient pas tant que les N dernières n'ont pas été jouées.
-const MEMOIRE: int = 3
+const GAINS_DB: Dictionary = {
+	# Mesuré : titre −10,8, calme −11,5, ville −10,8, crise −11,6 LUFS ; cible −20 LUFS par morceau
+	# (un peu plus présent que l'ancien lit à −23 : Max trouvait la musique trop effacée).
+	"piste_titre": -9.2,
+	"piste_calme": -8.5,
+	"piste_ville": -9.2,
+	"piste_crise": -8.4,
+}
 const FONDU: float = 4.0
 const SILENCE_DB: float = -60.0
-## Pendant un motif, le lit et les phrases s'effacent un peu.
+## Pendant un motif, le morceau s'efface un peu.
 const BAISSE_PENDANT_UN_MOTIF_DB: float = -7.0
-## Délai avant le motif du Roi sur l'écran titre.
-const ATTENTE_DU_MOTIF_TITRE: float = 2.5
 
 var theme: String = ""
-var _lits: Array[AudioStreamPlayer] = []
-var _lit_actif: int = 0
-var _phrase: AudioStreamPlayer
+var humeur: String = HUMEUR_CALME
+## Le morceau qui joue (nom du fichier sans extension).
+var piste: String = ""
+var _lecteurs: Array[AudioStreamPlayer] = []
+var _actif: int = 0
 var _motif: AudioStreamPlayer
 var _flux: Dictionary = {}
-var _recentes: Array[String] = []
-var _attente: float = 0.0
-var _hasard := RandomNumberGenerator.new()
 ## Un fondu en cours par lecteur : un nouveau fondu remplace l'ancien au lieu de se battre avec lui.
 var _fondus: Dictionary = {}
-var _motif_du_titre_joue: bool = false
 
 
 func _ready() -> void:
-	_hasard.randomize()
 	for i in 2:
-		var lit := _lecteur()
-		lit.volume_db = SILENCE_DB
-		_lits.append(lit)
-	_phrase = _lecteur()
+		var lecteur := _lecteur()
+		lecteur.volume_db = SILENCE_DB
+		lecteur.finished.connect(_fin_du_morceau.bind(lecteur))
+		_lecteurs.append(lecteur)
 	_motif = _lecteur()
 	_motif.finished.connect(_fin_du_motif)
+	# Chargés dès le départ (≈ 3 Mo chacun) : changer d'humeur en pleine partie ne fait pas d'à-coup.
+	for nom: String in PISTES.values():
+		_charger(nom)
+	for nom in ["motif_roi", "motif_colosse"]:
+		_charger(nom)
 
 
 func _lecteur() -> AudioStreamPlayer:
@@ -69,55 +81,93 @@ func _exit_tree() -> void:
 ## Arrête tout et lâche les flux (à la fermeture : sinon le moteur les garde).
 func arreter() -> void:
 	theme = ""
-	for lecteur: AudioStreamPlayer in _lits + [_phrase, _motif]:
+	piste = ""
+	for lecteur: AudioStreamPlayer in _lecteurs + [_motif]:
 		if lecteur != null:
 			lecteur.stop()
 			lecteur.stream = null
 
 
 ## Un fichier de musique (gardé en mémoire après le premier chargement).
-func _charger(nom: String, boucle: bool = false) -> AudioStream:
+func _charger(nom: String) -> AudioStream:
 	if _flux.has(nom):
 		return _flux[nom]
-	var chemin := DOSSIER + nom + ".wav"
-	if not ResourceLoader.exists(chemin):
-		return null
-	var flux := load(chemin) as AudioStreamWAV
-	if flux != null and boucle:
-		flux = flux.duplicate()
-		flux.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		flux.loop_begin = 0
-		flux.loop_end = int(round(flux.get_length() * flux.mix_rate))
+	var flux: AudioStream = null
+	for extension in [".mp3", ".wav"]:
+		if ResourceLoader.exists(DOSSIER + nom + extension):
+			flux = load(DOSSIER + nom + extension)
+			break
 	_flux[nom] = flux
 	return flux
 
 
-## Passe au thème demandé : le nouveau lit monte pendant que l'ancien s'éteint.
+## L'humeur de la ville, d'après ce que la scène sait déjà. Fonction pure (testée).
+static func humeur_de_la_ville(palier: int, crise: bool) -> String:
+	if crise:
+		return HUMEUR_CRISE
+	return HUMEUR_VIE if palier > 0 else HUMEUR_CALME
+
+
+## Le morceau qui va avec un thème et une humeur. Fonction pure (testée).
+static func piste_pour(theme_: String, humeur_: String) -> String:
+	if theme_ == THEME_TITRE:
+		return PISTES[THEME_TITRE]
+	return PISTES.get(humeur_, PISTES[HUMEUR_CALME])
+
+
+## Passe au thème demandé (« titre » ou « ville ») : fondu enchaîné de 4 s.
 func jouer_le_theme(nouveau: String) -> void:
-	if nouveau == theme or not PHRASES.has(nouveau):
+	if nouveau == theme or (nouveau != THEME_TITRE and nouveau != THEME_VILLE):
 		return
 	theme = nouveau
-	var flux := _charger("lit_" + nouveau, true)
+	_enchainer(Musique.piste_pour(theme, humeur))
+
+
+## L'humeur de la ville change : la crise arrive tout de suite, le reste à la fin du morceau.
+func changer_l_humeur(nouvelle: String) -> void:
+	if nouvelle == humeur:
+		return
+	humeur = nouvelle
+	if theme == THEME_VILLE and nouvelle == HUMEUR_CRISE:
+		_enchainer(Musique.piste_pour(theme, humeur))
+
+
+## Fait monter un morceau pendant que l'autre s'éteint.
+func _enchainer(nom: String) -> void:
+	var flux := _charger(nom)
 	if flux == null:
 		return
-	var ancien := _lits[_lit_actif]
-	_lit_actif = 1 - _lit_actif
-	var lit := _lits[_lit_actif]
-	lit.stream = flux
-	lit.volume_db = SILENCE_DB
-	lit.play()
-	_fondre(lit, 0.0, FONDU)
+	var ancien := _lecteurs[_actif]
+	_actif = 1 - _actif
+	var lecteur := _lecteurs[_actif]
+	piste = nom
+	lecteur.stream = flux
+	lecteur.volume_db = SILENCE_DB
+	lecteur.play()
+	_fondre(lecteur, _volume_de(nom), FONDU)
 	_fondre(ancien, SILENCE_DB, FONDU, true)
-	_fondre(_phrase, SILENCE_DB, FONDU, true)
-	_recentes.clear()
-	_motif_du_titre_joue = false
-	if nouveau == THEME_TITRE:
-		_attente = ATTENTE_DU_MOTIF_TITRE
-	else:
-		_attente = _hasard.randf_range(SILENCE_MIN * 0.5, SILENCE_MIN)
 
 
-## Joue un motif (« roi » ou « colosse ») par-dessus, en baissant le reste.
+func _volume_de(nom: String) -> float:
+	var gain: float = GAINS_DB.get(nom, 0.0)
+	return gain + (BAISSE_PENDANT_UN_MOTIF_DB if _motif != null and _motif.playing else 0.0)
+
+
+## Un morceau est fini : on rejoue celui de l'humeur du moment (le même, ou le nouveau).
+func _fin_du_morceau(lecteur: AudioStreamPlayer) -> void:
+	if theme == "" or lecteur != _lecteurs[_actif]:
+		return
+	var nom := Musique.piste_pour(theme, humeur)
+	var flux := _charger(nom)
+	if flux == null:
+		return
+	piste = nom
+	lecteur.stream = flux
+	lecteur.volume_db = _volume_de(nom)
+	lecteur.play()
+
+
+## Joue un motif (« roi » ou « colosse ») par-dessus, en baissant le morceau.
 func jouer_un_motif(nom: String) -> void:
 	var flux := _charger("motif_" + nom)
 	if flux == null:
@@ -125,53 +175,11 @@ func jouer_un_motif(nom: String) -> void:
 	_motif.stream = flux
 	_motif.volume_db = 0.0
 	_motif.play()
-	_fondre(_lits[_lit_actif], BAISSE_PENDANT_UN_MOTIF_DB, 1.5)
-	_fondre(_phrase, SILENCE_DB, 1.5, true)
-	_attente = maxf(_attente, flux.get_length() + SILENCE_MIN * 0.5)
+	_fondre(_lecteurs[_actif], _volume_de(piste), 1.5)
 
 
 func _fin_du_motif() -> void:
-	_fondre(_lits[_lit_actif], 0.0, FONDU)
-
-
-func _process(delta: float) -> void:
-	if theme == "" or _phrase.playing or _motif.playing:
-		return
-	_attente -= delta
-	if _attente > 0.0:
-		return
-	if theme == THEME_TITRE and _recentes.is_empty() and not _motif_du_titre_joue:
-		_motif_du_titre_joue = true
-		jouer_un_motif("roi")
-		return
-	var nom := Musique.choisir_la_suivante(PHRASES[theme], _recentes, _hasard.randi())
-	var flux := _charger("phrase_" + nom)
-	_recentes.append(nom)
-	while _recentes.size() > MEMOIRE:
-		_recentes.pop_front()
-	if flux != null:
-		var fondu: Tween = _fondus.get(_phrase)
-		if fondu != null and fondu.is_valid():
-			fondu.kill()
-		_phrase.stream = flux
-		_phrase.volume_db = _hasard.randf_range(-3.0, 0.0)
-		_phrase.play()
-		_attente = flux.get_length() + _hasard.randf_range(SILENCE_MIN, SILENCE_MAX)
-	else:
-		_attente = SILENCE_MIN
-
-
-## Choisit la phrase suivante parmi celles qui n'ont pas été jouées récemment.
-## Fonction pure (testée) : `tirage` est un entier au hasard.
-static func choisir_la_suivante(liste: Array, recentes: Array[String], tirage: int) -> String:
-	var possibles: Array[String] = []
-	for nom: String in liste:
-		if not recentes.has(nom):
-			possibles.append(nom)
-	if possibles.is_empty():
-		for nom: String in liste:
-			possibles.append(nom)
-	return possibles[absi(tirage) % possibles.size()]
+	_fondre(_lecteurs[_actif], _volume_de(piste), FONDU)
 
 
 func _fondre(lecteur: AudioStreamPlayer, cible_db: float, duree: float, arreter_a_la_fin: bool = false) -> void:

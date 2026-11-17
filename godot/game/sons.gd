@@ -199,6 +199,12 @@ func jouer_le_theme(theme: String) -> void:
 		_musique.jouer_le_theme(theme)
 
 
+## L'humeur de la ville pour la musique (« calme », « vie », « crise », voir `Musique`).
+func regler_l_humeur(humeur: String) -> void:
+	if _musique != null:
+		_musique.changer_l_humeur(humeur)
+
+
 ## Joue un motif musical (« roi » ou « colosse »), sauf son coupé ; `delai` en secondes (le Roi
 ## laisse sonner la cloche de l'an avant de parler).
 func jouer_un_motif(nom: String, delai: float = 0.0) -> void:

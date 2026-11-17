@@ -105,3 +105,22 @@ Pour garder le reste mais retrouver l'ancien bruitage du Colosse : remettre `son
   **Cela coûte des crédits : uniquement avec ton accord.** La structure est faite pour : il suffit de remplacer les WAV.
 - Plus tard : une couche de musique qui **change avec la ville** (plus de phrases quand la ville brille, plus sombre en
   disette) : la structure le permet sans rien changer aux règles.
+
+## 9. Retouche après ton écoute (17 novembre, suite)
+
+Ton retour : *musique trop plate, sauf le Colosse (les cloches) ; il faut un twist, ça ne donne pas envie de jouer.*
+
+| Quoi | Résultat |
+|---|---|
+| Choix | le modèle le moins cher (Google Lyria 3.5 via Scenario), un essai validé par toi, puis 3 morceaux |
+| Crédits | **64** (4 × 16), rien d'autre |
+| Morceaux (`godot/assets/sons/musique/`) | `piste_titre` (majestueux, chœur qui monte), `piste_calme` (début de partie, dépouillé), `piste_ville` (ton essai : pulsation 76, cloches, mélodie à la flûte grave), `piste_crise` (glas, tambours en battement de cœur, accord de mi bémol qui ne se résout pas) ; ≈ 2 min chacun, ré mineur avec le même « accord qui grince » |
+| Ce qui change en jeu | la musique suit la ville : **calme** avant le premier palier, **vie** ensuite, **crise** pendant une famine ou une révolte. La crise arrive tout de suite (fondu de 4 s) ; les autres changements attendent la fin du morceau (pas de mélodie coupée). Les motifs du Roi et du Colosse restent par-dessus (le morceau baisse de 7 dB) ; le motif du Roi ne joue plus seul sur l'écran titre (le morceau du titre le remplace) |
+| Niveaux | morceaux mesurés à −10,8 / −11,5 / −10,8 / −11,6 LUFS, ramenés chacun à **−20 LUFS** par un gain dans `musique.gd` (un peu plus présent que l'ancien lit, −23) |
+| Code | `game/musique.gd` réécrit (morceaux au lieu de lit + phrases) ; `sons.gd` : `regler_l_humeur` ; `scene_jeu.gd` : `_regler_l_humeur_de_la_musique` (lit `ville.palier`, `ville.mois_de_famine`, la révolte du rapport : rien n'est décidé) ; scène d'écoute (boutons calme / vie / crise, « ancienne musique ») ; `verifier_audio.gd` |
+| Vérifications | tests **717 / 717** ; projet sans erreur ; `verifier_audio` **15 / 15** (dont : calme au début, crise immédiate, fin de crise à la fin du morceau) ; sauvegarde « ville identique après relance » ; temps par image 30,4 ms avec le son, 30,3 sans ; `jeu.exe` refait (139 Mo) |
+| Pas touché | `sim/`, `data/`, `REGLES.md`, la sauvegarde ; les ambiances et bruitages |
+
+**Pas vérifié (je ne peux pas écouter)** : que les morceaux calme, crise et titre suivent bien leur description ; que le
+retour au début d'un morceau ne s'entende pas trop (chaque morceau finit en s'éteignant, puis repart) ; l'équilibre
+morceau / motifs / bruitages. Licence : conditions de l'API Gemini, à relire avant une sortie commerciale.

@@ -375,4 +375,4 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
 
 ## Mission audio (2026-11-17) — vu en passant, non corrigé
 24. **Fuite d'une texture à la fermeture** (« 1 RID allocations of type GLES3 Texture were leaked at exit », puis « RenderingServer::get_singleton() is null » dans `~ImageTexture`) : déjà présente dans le `jeu.exe` d'avant la mission (vérifié), donc sans lien avec le son. Une `ImageTexture` gardée dans une variable statique, sans doute.
-25. **Fichiers sons inutilisés** : `assets/sons/musique.wav` (S14) et `assets/sons/ambiance.wav` (nuit 3, gardé pour comparer dans la scène d'écoute) ; à supprimer quand Max aura validé la nouvelle ambiance.
+25. **Fichiers sons inutilisés** : `assets/sons/musique.wav` (S14) et `assets/sons/ambiance.wav` (nuit 3, gardé pour comparer dans la scène d'écoute) ; à supprimer quand Max aura validé la nouvelle ambiance. Depuis les morceaux Lyria : `musique/lit_*.wav` et `musique/phrase_*.wav` (synthèse, 13 fichiers) ne sont plus joués non plus (seulement dans la scène d'écoute pour comparer).

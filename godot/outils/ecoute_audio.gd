@@ -58,22 +58,15 @@ func _ready() -> void:
 		ligne.add_child(curseur)
 		colonne.add_child(ligne)
 
-	_titre(colonne, "Musique en jeu (générative)")
+	_titre(colonne, "Musique en jeu (les morceaux changent avec la ville)")
 	_rangee(colonne, [
-		["Thème écran titre", func() -> void: _theme(Musique.THEME_TITRE)],
-		["Thème ville", func() -> void: _theme(Musique.THEME_VILLE)],
+		["Écran titre", func() -> void: _theme(Musique.THEME_TITRE)],
+		["Ville : calme", func() -> void: _humeur(Musique.HUMEUR_CALME)],
+		["Ville : vie", func() -> void: _humeur(Musique.HUMEUR_VIE)],
+		["Ville : crise", func() -> void: _humeur(Musique.HUMEUR_CRISE)],
 		["Motif du Roi", func() -> void: _motif("roi")],
 		["Motif du Colosse", func() -> void: _motif("colosse")],
 	])
-
-	_titre(colonne, "Phrases seules (sans le lit)")
-	var phrases: Array = []
-	for nom: String in Musique.PHRASES[Musique.THEME_VILLE]:
-		phrases.append([nom, _direct.bind("res://assets/sons/musique/phrase_%s.wav" % nom)])
-	phrases.append(["lit ville seul", _direct.bind("res://assets/sons/musique/lit_ville.wav")])
-	phrases.append(["lit titre seul", _direct.bind("res://assets/sons/musique/lit_titre.wav")])
-	phrases.append(["■ arrêter", func() -> void: _lecteur_direct.stop()])
-	_rangee(colonne, phrases)
 
 	_titre(colonne, "Ambiance : le vent et le fleuve tournent en fond ; événements rares")
 	var evenements: Array = []
@@ -95,12 +88,22 @@ func _ready() -> void:
 	_rangee(colonne, effets)
 
 	_titre(colonne, "Comparer : l'ancienne ambiance (nuit 3)")
-	_rangee(colonne, [["ancienne ambiance.wav", _direct.bind("res://assets/sons/ambiance.wav")], ["■ arrêter", func() -> void: _lecteur_direct.stop()]])
+	_rangee(colonne, [["ancienne musique (lit ville)", _direct.bind("res://assets/sons/musique/lit_ville.wav")], ["ancienne ambiance.wav", _direct.bind("res://assets/sons/ambiance.wav")], ["■ arrêter", func() -> void: _lecteur_direct.stop()]])
 
 
 func _theme(theme: String) -> void:
 	sons.jouer_le_theme(theme)
-	_etat.text = "Thème « %s » : fondu de 4 s ; une phrase toutes les 10 à 30 s environ." % theme
+	_etat.text = "Thème « %s » : fondu de 4 s." % theme
+
+
+## Comme en jeu : l'humeur change ; la crise arrive tout de suite, le reste à la fin du morceau.
+## Ici on force l'enchaînement pour écouter sans attendre.
+func _humeur(humeur: String) -> void:
+	sons.jouer_le_theme(Musique.THEME_VILLE)
+	sons.regler_l_humeur(humeur)
+	if sons._musique != null:
+		sons._musique._enchainer(Musique.piste_pour(Musique.THEME_VILLE, humeur))
+	_etat.text = "Ville, humeur « %s » (en jeu : la crise coupe tout de suite, le reste attend la fin du morceau)." % humeur
 
 
 func _motif(nom: String) -> void:
