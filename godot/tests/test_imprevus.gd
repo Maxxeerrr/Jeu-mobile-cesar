@@ -222,7 +222,7 @@ func test_le_passeur_maudit_un_seul_batiment_tire_au_sort() -> void:
 	_construire("ferme", 1, 5)
 	_construire("ferme", 1, 8)
 
-	# Deux tirages de feu (ratés), puis la malédiction (réussie : 0,07 < 0,08), puis le bâtiment (0,6 : le 2e).
+	# Deux tirages de feu (ratés), puis la malédiction (réussie : 0,07 < 0,2), puis le bâtiment (0,6 : le 2e).
 	var imprevus := _imprevus(Hasard.tirages_fixes([0.99, 0.99, 0.07, 0.6]))
 
 	assert_true(imprevus["crue"])
@@ -232,11 +232,13 @@ func test_le_passeur_maudit_un_seul_batiment_tire_au_sort() -> void:
 	assert_eq(ReglesImprevus.production_de_la_ferme(ville, 1, 5), 20, "l'autre jardin n'est pas touché")
 
 
-func test_8_pourcent_par_mois_pas_plus() -> void:
+func test_20_pourcent_par_mois_pas_plus() -> void:
+	assert_eq(DonneesImprevus.CHANCE_DE_MALEDICTION, 0.2, "comme dans REGLES.md 11.2")
+	assert_eq(DonneesImprevus.MOIS_D_INONDATION, 4)
 	ville = _ville_avec_riviere()
 	_construire("ferme", 1, 5)
 
-	assert_false(_imprevus(Hasard.tirages_fixes([0.99, 0.08]))["crue"], "0,08 n'est pas sous 0,08")
+	assert_false(_imprevus(Hasard.tirages_fixes([0.99, 0.2]))["crue"], "0,2 n'est pas sous 0,2")
 
 
 func test_pas_de_malediction_la_premiere_annee() -> void:
