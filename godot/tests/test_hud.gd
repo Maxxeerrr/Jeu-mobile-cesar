@@ -450,6 +450,19 @@ func test_les_dangers_passent_avant_les_avertissements_et_le_bandeau_en_montre_t
 		assert_true(r.size.x <= BandeauDesAlertes.LARGEUR_MAX + 0.01)
 
 
+func test_le_journal_nomme_le_batiment_maudit_par_le_passeur() -> void:
+	var ville := AidesDeTest.ville_d_essai()
+	ReglesVille.construire(ville, "marche", 3, 3)
+	var maudits: Array[Vector2i] = [Vector2i(3, 3)]
+	var imprevus := {"feux_eteints": [], "batiments_brules": [], "nouveaux_feux": [], "crue": true,
+			"fermes_inondees": maudits, "mauvaise_recolte_annoncee": false, "epidemie": [], "effondrements": []}
+	var messages := Journal.messages_du_mois({"imprevus": imprevus, "emeute": [], "famine": false, "habitations_abandonnees": 0,
+			"tribut": 0, "tribut_impaye": false}, ville)
+	assert_eq(messages.size(), 1)
+	assert_true(String(messages[0]["texte"]).contains("Marché des oboles"), messages[0]["texte"])
+	assert_true(String(messages[0]["texte"]).contains("%d mois" % DonneesImprevus.MOIS_D_INONDATION))
+
+
 func test_les_montees_de_rang_ne_font_pas_de_pastille() -> void:
 	var j := Journal.new()
 	add_child_autofree(j)

@@ -181,25 +181,43 @@ static func production_des_fermes(ville: Ville) -> int:
 	return total
 
 
-## La crue, au mois 4 avec un tirage réussi. Renvoie les fermes inondées,
-## ou null s'il n'y a pas de crue.
-static func _peut_etre_la_crue(ville: Ville, hasard: Callable) -> Variant:
-	if ville.date.mois != DonneesImprevus.MOIS_DE_LA_CRUE \
-			or not Hasard.arrive(hasard, DonneesImprevus.CHANCE_DE_CRUE):
-		return null
-
-	var inondees: Array[Vector2i] = []
-
-	for index in ville.carte.cases.size():
-		var c := ville.carte.cases[index]
+## Les bâtiments que le Passeur peut maudire (REGLES.md, 11.2) : à 2 cases ou moins d'une case d'eau, hors
+## chemins et habitations, pas déjà maudits. Dans l'ordre de lecture de la carte.
+static func batiments_maudissables(ville: Ville) -> Array[Vector2i]:
+	var cibles: Array[Vector2i] = []
+	var d := DonneesImprevus.DISTANCE_DE_LA_MALEDICTION
+	var carte := ville.carte
+	for index in carte.cases.size():
+		var c := carte.cases[index]
+		if c.batiment == Case.AUCUN_BATIMENT or c.batiment == DonneesBatiments.BATIMENT_ROUTE \
+				or c.batiment == DonneesMaisons.BATIMENT_HABITATION or c.est_maudit():
+			continue
 		var p := _position(ville, index)
-		if c.batiment == DonneesBatiments.BATIMENT_FERME and au_bord_de_l_eau(ville, p.x, p.y):
-			inondees.append(p)
+		var pres := false
+		for vy in range(maxi(0, p.y - d), mini(carte.hauteur, p.y + d + 1)):
+			for vx in range(maxi(0, p.x - d), mini(carte.largeur, p.x + d + 1)):
+				if carte.cases[vy * carte.largeur + vx].terrain == DonneesCarte.TERRAIN_EAU:
+					pres = true
+					break
+			if pres:
+				break
+		if pres:
+			cibles.append(p)
+	return cibles
 
-	for p in inondees:
-		ReglesCarte.lire_case(ville.carte, p.x, p.y).mois_d_inondation = DonneesImprevus.MOIS_D_INONDATION
 
-	return inondees
+## La malédiction du Passeur (11.2) : à partir de l'an 2, chaque mois, une chance qu'il maudisse un bâtiment tiré
+## au sort près du fleuve. Renvoie la case maudite, ou null s'il ne frappe pas (aucun tirage s'il n'y a rien à
+## maudire). Deux tirages : la chance, puis le bâtiment.
+static func _peut_etre_la_crue(ville: Ville, hasard: Callable) -> Variant:
+	if ville.date.an <= DonneesImprevus.DERNIERE_ANNEE_SANS_MALEDICTION:
+		return null
+	var cibles := batiments_maudissables(ville)
+	if cibles.is_empty() or not Hasard.arrive(hasard, DonneesImprevus.CHANCE_DE_MALEDICTION):
+		return null
+	var cible: Vector2i = cibles[mini(floori(float(hasard.call()) * cibles.size()), cibles.size() - 1)]
+	ReglesCarte.lire_case(ville.carte, cible.x, cible.y).mois_d_inondation = DonneesImprevus.MOIS_D_INONDATION
+	return cible
 
 
 # ─── 11.3 Mauvaise récolte ───
@@ -355,7 +373,7 @@ static func _effondrer_les_batiments(ville: Ville, hasard: Callable) -> Array[Di
 ## - feux_eteints : feux éteints par un poste de vigiles ;
 ## - batiments_brules : bâtiments détruits par le feu ;
 ## - nouveaux_feux : bâtiments qui viennent de prendre feu (propagation comprise) ;
-## - crue, fermes_inondees ;
+## - crue, fermes_inondees : le Passeur a-t-il maudit un bâtiment, et lequel (une case au plus, 11.2) ;
 ## - mauvaise_recolte_annoncee ;
 ## - epidemie : habitations abandonnées à cause d'une épidémie ;
 ## - effondrements.
@@ -365,18 +383,21 @@ static func subir_les_imprevus(ville: Ville, hasard: Callable) -> Dictionary:
 
 	_allumer_de_nouveaux_feux(ville, hasard, nouveaux_feux)
 
-	var fermes_inondees: Variant = _peut_etre_la_crue(ville, hasard)
 	var mauvaise_recolte_annoncee := _tirer_la_recolte_de_l_annee(ville, hasard)
 	var epidemie := _propager_les_epidemies(ville, hasard)
 	var effondrements := _effondrer_les_batiments(ville, hasard)
-	var aucune_ferme: Array[Vector2i] = []
+	# La malédiction du Passeur, en dernier (11.6) : un bâtiment éboulé ce mois-ci ne peut plus être maudit.
+	var maudit: Variant = _peut_etre_la_crue(ville, hasard)
+	var batiments_maudits: Array[Vector2i] = []
+	if maudit != null:
+		batiments_maudits.append(maudit)
 
 	return {
 		"feux_eteints": feux["feux_eteints"],
 		"batiments_brules": feux["batiments_brules"],
 		"nouveaux_feux": nouveaux_feux,
-		"crue": fermes_inondees != null,
-		"fermes_inondees": aucune_ferme if fermes_inondees == null else fermes_inondees,
+		"crue": maudit != null,
+		"fermes_inondees": batiments_maudits,
 		"mauvaise_recolte_annoncee": mauvaise_recolte_annoncee,
 		"epidemie": epidemie,
 		"effondrements": effondrements,

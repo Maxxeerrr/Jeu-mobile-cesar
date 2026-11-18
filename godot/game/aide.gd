@@ -210,11 +210,13 @@ Pour la calmer : passez l'impôt sur « Bas », amenez l'oubli partout, apportez
 			-eco.MECONTENTEMENT_CALME, -eco.MECONTENTEMENT_DU_TAUX["bas"],
 			eco.SEUIL_DE_REFUS_DE_L_IMPOT, eco.SEUIL_D_EMEUTE, eco.BATIMENTS_DETRUITS_PAR_EMEUTE, eco.MECONTENTEMENT_APRES_EMEUTE],
 
-		"""LE DÉBORDEMENT DU FLEUVE
-Un jardin qui touche le fleuve d'Oubli produit %d offrandes au lieu de %d. Mais chaque année au mois %d, le fleuve peut déborder (%s de risque) : les jardins au bord du fleuve sont inondés (les pieds dans une eau laiteuse) et ne produisent rien pendant %d mois.
-Pour tenir : gardez aussi des jardins loin du fleuve, et des offrandes d'avance à l'entrepôt.""" % [
-			imp.PRODUCTION_DUNE_FERME_AU_BORD_DE_L_EAU, eco.PRODUCTION_DUNE_FERME, imp.MOIS_DE_LA_CRUE,
-			pourcent.call(imp.CHANCE_DE_CRUE), imp.MOIS_D_INONDATION],
+		"""LA MALÉDICTION DU PASSEUR
+Le Passeur rôde sur le fleuve d'Oubli. Dès l'an %d, chaque mois, il a %s de chance de maudire un bâtiment à %d cases ou moins de l'eau (pas les chemins ni les habitations). On le voit s'arrêter face à lui et le frapper de sa lanterne violette.
+Le bâtiment maudit est à l'arrêt pendant %d mois : un jardin ne récolte rien, un service ne sert plus personne. Ses travailleurs vont ailleurs, son entretien reste dû, puis il repart tout seul. Il n'y a rien à faire.
+En échange, un jardin qui touche le fleuve produit %d offrandes au lieu de %d.
+Pour tenir : ne mettez pas tous vos jardins ni tous vos services importants au bord de l'eau, et gardez des offrandes d'avance à l'entrepôt.""" % [
+			imp.DERNIERE_ANNEE_SANS_MALEDICTION + 1, pourcent.call(imp.CHANCE_DE_MALEDICTION), imp.DISTANCE_DE_LA_MALEDICTION,
+			imp.MOIS_D_INONDATION, imp.PRODUCTION_DUNE_FERME_AU_BORD_DE_L_EAU, eco.PRODUCTION_DUNE_FERME],
 
 		"""LES OFFRANDES GÂTÉES
 Au mois %d de chaque année, il y a %s de risque que les offrandes se gâtent : tous les jardins produisent %d fois moins pendant toute l'année.

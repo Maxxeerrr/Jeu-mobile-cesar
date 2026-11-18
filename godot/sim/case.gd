@@ -13,7 +13,8 @@ var maison: EtatMaison = null
 var age: int = 0
 ## Le bâtiment brûle : il sera sauvé ou détruit au début du mois prochain.
 var en_feu: bool = false
-## Mois pendant lesquels la ferme, inondée, ne produit plus rien.
+## Mois pendant lesquels le bâtiment, maudit par le Passeur, est à l'arrêt (REGLES.md, 11.2). Le nom vient de
+## l'ancienne crue ; il est gardé tel quel (sauvegardes).
 var mois_d_inondation: int = 0
 ## Les travailleurs qui lui manquaient au début du mois (REGLES.md, 12.2).
 ## Plus de 0 : le bâtiment est à l'arrêt.
@@ -29,9 +30,15 @@ func _init(terrain_de_la_case: String) -> void:
 	terrain = terrain_de_la_case
 
 
-## Le bâtiment est-il à l'arrêt (faute de travailleurs, ou mis au repos par le joueur, section 20) ?
+## Le bâtiment est-il à l'arrêt (faute de travailleurs, mis au repos par le joueur, section 20, ou maudit par le
+## Passeur, 11.2) ?
 func est_a_l_arret() -> bool:
-	return travailleurs_manquants > 0 or au_repos
+	return travailleurs_manquants > 0 or au_repos or est_maudit()
+
+
+## Maudit par le Passeur (REGLES.md, 11.2) : à l'arrêt quelques mois, sans travailleurs.
+func est_maudit() -> bool:
+	return mois_d_inondation > 0 and batiment != AUCUN_BATIMENT
 
 
 ## Une copie indépendante, pour pouvoir remettre la case telle quelle plus tard.

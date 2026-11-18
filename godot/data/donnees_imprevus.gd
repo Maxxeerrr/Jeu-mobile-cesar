@@ -21,18 +21,22 @@ const DISTANCE_DE_LA_RIVIERE_QUI_PROTEGE: int = 2
 ## Chance que chacun des 4 voisins d'un bâtiment brûlé prenne feu à son tour.
 const CHANCE_DE_PROPAGATION: float = 0.25
 
-# ─── 11.2 Crue ───
+# ─── 11.2 Malédiction du Passeur (« crue » et « inondation » dans les noms internes) ───
 
 ## Production d'une ferme qui touche l'eau par l'un de ses 4 côtés.
 const PRODUCTION_DUNE_FERME_AU_BORD_DE_L_EAU: int = 20
 
-## La crue ne peut arriver qu'à ce mois-là de chaque année.
-const MOIS_DE_LA_CRUE: int = 4
+## Chance, chaque mois, que le Passeur maudisse un bâtiment près du fleuve (2026-11-18 ; avant : 20 % une fois
+## par an, au mois 4, sur tous les jardins au bord de l'eau).
+const CHANCE_DE_MALEDICTION: float = 0.08
 
-## Chance de crue, une fois par an.
-const CHANCE_DE_CRUE: float = 0.2
+## Pas de malédiction pendant cette année de la partie (et avant), comme pour les flammes errantes.
+const DERNIERE_ANNEE_SANS_MALEDICTION: int = 1
 
-## Une ferme inondée ne produit rien pendant ce nombre de mois.
+## Le Passeur ne maudit que les bâtiments à cette distance (ou moins, en carré) d'une case d'eau.
+const DISTANCE_DE_LA_MALEDICTION: int = 2
+
+## Un bâtiment maudit est à l'arrêt pendant ce nombre de mois.
 const MOIS_D_INONDATION: int = 3
 
 # ─── 11.3 Mauvaise récolte ───

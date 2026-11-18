@@ -105,13 +105,15 @@ var chiffres: ChiffresFlottants
 var fumees: Fumees
 var chauves_souris: ChauvesSouris
 
-## Une ferme est-elle inondée en ce moment ? (pour animer l'écume)
+## Un bâtiment est-il maudit par le Passeur en ce moment (REGLES.md 11.2) ?
 var _il_y_a_une_malediction := false
-## Les jardins maudits par le Passeur (REGLES.md 11.2) et l'échelle de leur dessin.
+## Les bâtiments maudits par le Passeur (REGLES.md 11.2) et l'échelle de leur dessin.
 var _cases_maudites: Array[Vector2i] = []
 var _echelles_maudites := PackedFloat32Array()
 ## L'instant (secondes) où la malédiction en cours est tombée : pour l'animation de la frappe.
 var _debut_de_la_malediction: float = -100.0
+## Les cases de la dernière frappe (les autres bâtiments maudits le sont déjà depuis un moment).
+var _cases_frappees: Array[Vector2i] = []
 ## La brume dépasse la carte de cette part de sa taille, de chaque côté.
 const MARGE_DE_LA_BRUME: float = 0.6
 ## La « classe » d'une case hors de la carte.
@@ -554,13 +556,19 @@ func _losange(calque: Node2D, p: Vector2i, remplissage: Color, contour: Color, e
 ## de ce qui a changé (construction, montée de niveau, feu…).
 func rafraichir() -> void:
 	colosse.changer(_ville.etages_du_colosse)
-	var etait_maudite := _il_y_a_une_malediction
+	var maudites_avant := _cases_maudites.duplicate()
 	_calculer_les_classes()
-	if _il_y_a_une_malediction and not etait_maudite:
-		# La malédiction vient de tomber : le Passeur reparaît face aux jardins, puis frappe de sa lanterne.
+	# 11.2 (2026-11-18) : un bâtiment à la fois, parfois pendant qu'un autre est encore maudit. Chaque nouveau
+	# bâtiment maudit a sa frappe : le Passeur reparaît face à lui, puis frappe de sa lanterne.
+	var nouvelles: Array[Vector2i] = []
+	for p in _cases_maudites:
+		if not maudites_avant.has(p):
+			nouvelles.append(p)
+	if not nouvelles.is_empty():
+		_cases_frappees = nouvelles
 		_debut_de_la_malediction = Time.get_ticks_msec() / 1000.0 + Passeur.DELAI_AVANT_LA_FRAPPE
-		passeur.apparaitre(_cases_maudites)
-	elif etait_maudite and not _il_y_a_une_malediction:
+		passeur.apparaitre(nouvelles)
+	elif not _il_y_a_une_malediction and not maudites_avant.is_empty():
 		passeur.lever_la_malediction()
 	_melange_avant_de_preparer = _melange_de_lumiere
 	var la_lumiere_a_change := _calculer_la_lumiere()
@@ -915,11 +923,12 @@ func _dessiner_la_malediction(calque: Node2D) -> void:
 	var frappe := (temps - _debut_de_la_malediction) / DUREE_DE_LA_FRAPPE
 	var halo := Affichage.disque_flou(32)
 	var t := Affichage.TAILLE_CASE
-	# Le Passeur n'a pas encore frappé (il reparaît face aux jardins) : rien n'est encore maudit à l'écran.
-	if frappe < 0.0:
-		return
 	for i in _cases_maudites.size():
 		var p := _cases_maudites[i]
+		var vient_d_etre_frappee := _cases_frappees.has(p)
+		# Le Passeur n'a pas encore frappé ce bâtiment (il reparaît face à lui) : rien ne se voit encore.
+		if vient_d_etre_frappee and frappe < 0.0:
+			continue
 		var taille := _echelles_maudites[i]
 		var sol := Affichage.centre_sol(p.x, p.y)
 		var graine := float(absi(hash(p)) % 100) / 100.0
@@ -947,7 +956,7 @@ func _dessiner_la_malediction(calque: Node2D) -> void:
 				Color(0.9, 0.82, 1.0, 0.95))
 		# La frappe (2026-11-18) : un trait de lumière violette part de la lanterne du Passeur et retombe en
 		# arc sur le jardin, puis un anneau s'élargit au sol. (Sans fleuve, il tombe du ciel.)
-		if frappe >= 0.0 and frappe < 1.0:
+		if vient_d_etre_frappee and frappe >= 0.0 and frappe < 1.0:
 			var chute := clampf(frappe / 0.35, 0.0, 1.0)
 			var force := 1.0 - frappe
 			var depart := passeur.lanterne() if passeur.en_route() else sol + Vector2(0, -t * 6.0)

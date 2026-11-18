@@ -291,12 +291,22 @@ Les chances sont données **par mois**, sauf mention contraire.
 | Poste des gardiens | Sécurité *(nouvelle catégorie du menu, choix de Max)* | 100 | 4 | 2 | Éteint les feux dans son rayon |
 
 ### 11.2 Malédiction du Passeur
+*(Refaite le 2026-11-18, choix de Max : « près du fleuve », « à l'arrêt 3 mois », « remplacer la grande malédiction
+annuelle ». Avant : au mois 4, 20 % de chance que **tous** les jardins au bord de l'eau ne produisent rien pendant 3 mois.)*
 - Un jardin **au bord de l'eau** (qui touche une case d'eau par l'un de ses
   4 côtés) produit **20** unités d'offrandes par mois au lieu de 15.
-- Chaque année, au **mois 4**, **20 %** de chance que le Passeur maudisse la ville.
-- Quand la malédiction tombe, chaque jardin au bord de l'eau est **maudit** : il ne
-  produit **rien pendant 3 mois**. Il n'est pas détruit.
-- La malédiction du Passeur est annoncée à l'écran, avec les jardins maudits mis en évidence.
+- Le Passeur rôde sur le fleuve. **Chaque mois, à partir de l'an 2**, il a **8 %** de chance de maudire
+  **un seul bâtiment**, tiré au sort parmi ceux qui sont **à 2 cases ou moins d'une case d'eau** (carré de
+  5 × 5), **hors chemins et habitations**, et qui ne sont pas déjà maudits. S'il n'y en a aucun, rien n'arrive.
+- Le bâtiment maudit est **à l'arrêt pendant 3 mois** : il ne fonctionne plus (un jardin ne produit rien, un
+  service ne sert plus personne, un entrepôt ne reçoit plus rien, les gardiens n'éteignent plus rien). Ses
+  travailleurs vont ailleurs, comme pour un bâtiment au repos (section 20) ; son entretien reste dû. Il n'est pas
+  détruit et repart tout seul. **Il n'y a rien à faire** : c'est un risque, à mettre en balance avec les jardins
+  plus riches au bord de l'eau.
+- La malédiction est annoncée à l'écran : on voit le Passeur frapper le bâtiment de sa lanterne.
+- *Pourquoi 8 % :* environ une malédiction par an, soit à peu près autant de « mois de jardin perdus » qu'avant
+  (20 % × ~5 jardins au bord × 3 mois ≈ 3 par an ; maintenant 12 × 8 % × 3 mois ≈ 2,9), mais étalés et lisibles.
+  Pas de malédiction la 1re année, comme pour les flammes errantes. Mesure au joueur automatique : voir 11.7.
 
 ### 11.3 Offrandes gâtées
 - Chaque année, au **mois 1**, **15 %** de chance d'offrandes gâtées.
@@ -337,8 +347,25 @@ Les chances sont données **par mois**, sauf mention contraire.
 - Ordre du mois : les imprévus arrivent **au début du mois**, avant la récolte
   (pour qu'une malédiction du Passeur ou des offrandes gâtées compte dès ce mois-ci). Les
   flammes errantes à éteindre ou détruire sont réglés au même moment.
+- Ordre des tirages : feux en cours, nouveaux feux, offrandes gâtées, contagion d'oubli, éboulement, puis la
+  malédiction du Passeur (2026-11-18 : passée en dernier quand elle est devenue mensuelle).
 - Chaque imprévu est **annoncé** à l'écran (message) et ses cases sont **mises
   en évidence** sur la carte.
+
+### 11.7 Mesure de la nouvelle malédiction (2026-11-18)
+Joueur automatique prudent (`outils/simuler_partie_prudente.gd -- --parties 6`), même outil, avant puis après :
+
+| | Ancienne (tous les jardins du bord, mois 4, 20 %) | Nouvelle (1 bâtiment, 8 % par mois) |
+|---|---|---|
+| 5 000 âmes, médiane | an 6 mois 9 | an 5 mois 9 |
+| 20 000 âmes, médiane | an 8 mois 6 | an 7 mois 5 |
+| Colosse fini, an médian | an 9 | an 8 |
+| Score médian | 39 560 | 39 560 |
+
+**La nouvelle malédiction est plus douce** : les villes grandissent environ **un an plus vite** (elle ne coupe plus
+toute la récolte du bord de l'eau d'un coup, et le bâtiment maudit libère ses travailleurs). Le score ne bouge pas
+(ce joueur atteint déjà tout). Seulement 6 parties : à confirmer. Si Max la veut plus mordante : monter la chance
+(12 %), ou la durée (4 mois). À trancher dans une session d'ajustement.
 
 ### Réponses de Max (premier tour)
 1. Feu à 0,5 % : trop rare → **relevé à 1 %**.

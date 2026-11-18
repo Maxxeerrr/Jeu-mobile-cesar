@@ -201,27 +201,72 @@ func test_une_ferme_qui_touche_l_eau_produit_20_les_autres_15() -> void:
 	assert_eq(ReglesImprevus.production_de_la_ferme(ville, 2, 5), 15)
 
 
-func test_la_crue_n_arrive_qu_au_mois_4() -> void:
+# ─── malédiction du Passeur (REGLES.md, 11.2, refaite le 2026-11-18) ───
+
+func test_seuls_les_batiments_a_2_cases_de_l_eau_sont_maudissables() -> void:
+	ville = _ville_avec_riviere()
+	_construire("ferme", 1, 5)    # touche l'eau
+	_construire("puits", 2, 7)    # à 2 cases de l'eau
+	_construire("temple", 3, 3)   # à 3 cases : trop loin
+	_construire("route", 1, 8)    # un chemin : jamais
+	_poser_une_tente(2, 9)        # une habitation : jamais
+
+	assert_eq(ReglesImprevus.batiments_maudissables(ville), [Vector2i(1, 5), Vector2i(2, 7)] as Array[Vector2i])
+
+	_case(1, 5).mois_d_inondation = 2
+	assert_eq(ReglesImprevus.batiments_maudissables(ville), [Vector2i(2, 7)] as Array[Vector2i], "pas deux fois le même")
+
+
+func test_le_passeur_maudit_un_seul_batiment_tire_au_sort() -> void:
 	ville = _ville_avec_riviere()
 	_construire("ferme", 1, 5)
+	_construire("ferme", 1, 8)
 
-	# Un seul bâtiment : un tirage de feu (raté), puis aucun autre tirage.
-	assert_false(_imprevus(Hasard.tirages_fixes([0.99, 0.0]))["crue"])
-
-
-func test_au_mois_4_une_crue_inonde_les_fermes_au_bord_de_l_eau_seulement() -> void:
-	ville = _ville_avec_riviere()
-	_construire("ferme", 1, 5)
-	_construire("ferme", 3, 5)
-	ville.date = DateJeu.new(2, 4)
-
-	# Deux tirages de feu (ratés), puis la crue (réussie : 0,19 < 0,2).
-	var imprevus := _imprevus(Hasard.tirages_fixes([0.99, 0.99, 0.19]))
+	# Deux tirages de feu (ratés), puis la malédiction (réussie : 0,07 < 0,08), puis le bâtiment (0,6 : le 2e).
+	var imprevus := _imprevus(Hasard.tirages_fixes([0.99, 0.99, 0.07, 0.6]))
 
 	assert_true(imprevus["crue"])
-	assert_eq(imprevus["fermes_inondees"], [Vector2i(1, 5)] as Array[Vector2i])
-	assert_eq(ReglesImprevus.production_de_la_ferme(ville, 1, 5), 0)
-	assert_eq(ReglesImprevus.production_de_la_ferme(ville, 3, 5), 15)
+	assert_eq(imprevus["fermes_inondees"], [Vector2i(1, 8)] as Array[Vector2i])
+	assert_eq(_case(1, 8).mois_d_inondation, DonneesImprevus.MOIS_D_INONDATION)
+	assert_eq(ReglesImprevus.production_de_la_ferme(ville, 1, 8), 0)
+	assert_eq(ReglesImprevus.production_de_la_ferme(ville, 1, 5), 20, "l'autre jardin n'est pas touché")
+
+
+func test_8_pourcent_par_mois_pas_plus() -> void:
+	ville = _ville_avec_riviere()
+	_construire("ferme", 1, 5)
+
+	assert_false(_imprevus(Hasard.tirages_fixes([0.99, 0.08]))["crue"], "0,08 n'est pas sous 0,08")
+
+
+func test_pas_de_malediction_la_premiere_annee() -> void:
+	ville = _ville_avec_riviere()
+	ville.date = DateJeu.new(1, 6)
+	_construire("ferme", 1, 5)
+
+	assert_false(_imprevus(Hasard.toujours())["crue"])
+
+
+func test_sans_rien_pres_du_fleuve_le_passeur_ne_frappe_pas() -> void:
+	ville = _ville_avec_riviere()
+	_construire("ferme", 6, 5)
+
+	assert_false(_imprevus(Hasard.tirages_fixes([0.99, 0.0, 0.0]))["crue"])
+
+
+func test_un_batiment_maudit_est_a_l_arret_et_libere_ses_travailleurs() -> void:
+	ville = AidesDeTest.ville_d_essai(AidesDeTest.COTE_ESSAI, true)
+	_construire("marche", 4, 4)
+	ville.main_d_oeuvre_ignoree = true
+	assert_true(ReglesRayons.services_qui_couvrent(ville, 5, 5)["nourriture"], "avant : il nourrit")
+	ville.main_d_oeuvre_ignoree = false
+	_case(4, 4).mois_d_inondation = 2
+
+	assert_true(_case(4, 4).est_a_l_arret())
+	ReglesMainDOeuvre.repartir(ville)
+	assert_eq(_case(4, 4).travailleurs_manquants, 0, "il ne demande personne")
+	assert_eq(ReglesMainDOeuvre.bilan(ville)["batiments_a_l_arret"], 0, "pas compté comme « il manque des âmes »")
+	assert_false(ReglesRayons.services_qui_couvrent(ville, 5, 5)["nourriture"], "il ne sert plus personne")
 
 
 func test_une_ferme_inondee_ne_produit_rien_pendant_3_mois_puis_repart() -> void:

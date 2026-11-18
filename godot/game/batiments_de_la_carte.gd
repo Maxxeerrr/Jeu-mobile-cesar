@@ -180,7 +180,7 @@ func preparer(ville: Ville, ordre: Array[Vector2i], decor: Dictionary, lumiere: 
 				f.teinte *= lerpf(ASSOMBRI_DANS_LE_FROID, 1.0, lumiere.force_d_une_lampe_du_decor(p))
 		f.teinte_avant = teintes_d_avant.get(p, f.teinte)
 		if c.mois_d_inondation > 0:
-			# Maudit par le Passeur : le jardin se ternit et vire au violet.
+			# Maudit par le Passeur (11.2) : le bâtiment se ternit et vire au violet.
 			f.teinte = Color(0.5, 0.44, 0.66)
 		f.en_feu = c.en_feu
 		f.est_un_jardin = c.batiment == DonneesBatiments.BATIMENT_FERME

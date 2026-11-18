@@ -216,7 +216,7 @@ func _decrire_un_batiment(c: Case) -> String:
 		lignes.append("Âge : %d mois%s" % [c.age, vieux])
 
 	if c.mois_d_inondation > 0:
-		lignes.append("Maudit par le Passeur : ne produit rien pendant encore %d mois" % c.mois_d_inondation)
+		lignes.append("MAUDIT PAR LE PASSEUR : à l'arrêt encore %d mois (ses travailleurs sont libres), puis il repart seul." % c.mois_d_inondation)
 
 	var travailleurs := ReglesMainDOeuvre.travailleurs_de(c.batiment)
 	if c.au_repos:

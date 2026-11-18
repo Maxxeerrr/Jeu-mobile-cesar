@@ -632,3 +632,6 @@ Vue isométrique · walkers · commerce · dieux · armée · plusieurs scénari
 - [x] **Le Passeur rôde** (affichage seul) : trajet lissé au milieu du fleuve, élan et freinage, demi-tour doux, sillage,
   reflet de la lanterne ; présent en permanence. À la malédiction, il reparaît face aux jardins et frappe de sa lanterne
   (violette tant que dure la malédiction). Version « il maudit un bâtiment à la fois » (nouvelle règle) : pas encore décidée.
+- [x] **Le Passeur maudit un bâtiment à la fois** (REGLES §11.2 refaite, choix de Max : près du fleuve, à l'arrêt 3 mois,
+  remplace la grande malédiction annuelle) : 8 % par mois dès l'an 2, un bâtiment à 2 cases de l'eau (hors chemins
+  et habitations), ses travailleurs libérés ; une frappe par nouveau bâtiment maudit ; journal, fiche, Aide ; 7 tests.

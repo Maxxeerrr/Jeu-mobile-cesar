@@ -225,6 +225,14 @@ static func bilan_de_l_an(an: int, ames: int, ames_au_debut: int, tresor: int) -
 	}
 
 
+## Des cases, mises au format des bâtiments perdus ({ batiment }) pour les nommer.
+static func _perdus(cases: Array, ville: Ville) -> Array:
+	var perdus: Array = []
+	for p: Vector2i in cases:
+		perdus.append({"batiment": ReglesCarte.lire_case(ville.carte, p.x, p.y).batiment})
+	return perdus
+
+
 ## Les messages d'un mois qui vient de passer, tirés du rapport de la simulation :
 ## [{ texte, gravite }], les plus graves d'abord. Ne décide rien : il met en mots.
 static func messages_du_mois(rapport: Dictionary, ville: Ville) -> Array[Dictionary]:
@@ -249,7 +257,9 @@ static func messages_du_mois(rapport: Dictionary, ville: Ville) -> Array[Diction
 	if not imprevus["effondrements"].is_empty():
 		liste.append({"texte": "Éboulement : %s." % noms.call(imprevus["effondrements"]), "gravite": GRAVITE_DANGER})
 	if imprevus["crue"]:
-		liste.append({"texte": "Malédiction du Passeur : %s." % accorde(imprevus["fermes_inondees"].size(), "jardin maudit", "jardins maudits"), "gravite": GRAVITE_ATTENTION})
+		# 11.2 (2026-11-18) : un seul bâtiment à la fois, près du fleuve.
+		liste.append({"texte": "Le Passeur a maudit : %s, à l'arrêt %d mois. Rien à faire : il repartira seul." % [
+				noms.call(_perdus(imprevus["fermes_inondees"], ville)), DonneesImprevus.MOIS_D_INONDATION], "gravite": GRAVITE_ATTENTION})
 	if not imprevus["epidemie"].is_empty():
 		liste.append({"texte": "Contagion d'oubli : %s (quartier dense sans hygiène). Des « %s » à portée l'empêchent." % [
 				accorde(imprevus["epidemie"].size(), "habitation abandonnée", "habitations abandonnées"),
