@@ -298,6 +298,8 @@ annuelle ». Avant : au mois 4, 20 % de chance que **tous** les jardins au bord 
 - Le Passeur rôde sur le fleuve. **Chaque mois, à partir de l'an 2**, il a **20 %** de chance de maudire
   **un seul bâtiment**, tiré au sort parmi ceux qui sont **à 2 cases ou moins d'une case d'eau** (carré de
   5 × 5), **hors chemins et habitations**, et qui ne sont pas déjà maudits. S'il n'y en a aucun, rien n'arrive.
+- **Il vise d'abord les jardins** *(2026-11-18, choix de Max)* : s'il y a au moins un jardin d'asphodèles parmi ces
+  bâtiments, il tire au sort parmi les jardins seulement ; sinon, parmi les autres.
 - Le bâtiment maudit est **à l'arrêt pendant 4 mois** : il ne fonctionne plus (un jardin ne produit rien, un
   service ne sert plus personne, un entrepôt ne reçoit plus rien, les gardiens n'éteignent plus rien). Ses
   travailleurs vont ailleurs, comme pour un bâtiment au repos (section 20) ; son entretien reste dû. Il n'est pas
@@ -382,6 +384,13 @@ coupait *tous* les jardins du bord d'un coup, d'où une disette. Les chiffres se
 dure ; pour cela il faudrait changer sa forme (par exemple viser d'abord les jardins, ou maudire 2 ou 3 bâtiments
 voisins d'un coup) : une session de règle, pas d'ajustement. 20 % est gardé parce que c'est le plus lisible : le
 Passeur frappe souvent, on le voit.
+
+**Puis « il vise d'abord les jardins » (choix de Max, même jour)** — 20 %, 4 mois, 6 parties : 5 000 âmes à
+**an 5 mois 8**, 20 000 à **an 7 mois 4**, score médian 39 540. **Presque rien ne change pour ce joueur
+automatique**, et c'est lui qui l'explique : il pose jusqu'à 30 jardins, presque tous au bord du fleuve, et en
+rajoute un dès que la récolte baisse. Perdre un jardin sur trente pendant 4 mois, il le compense aussitôt. Un joueur
+humain, avec moins de jardins et moins de réflexes, sentira davantage chaque jardin maudit. **À juger en jouant**
+(test de Max), pas avec cet outil.
 
 ### Réponses de Max (premier tour)
 1. Feu à 0,5 % : trop rare → **relevé à 1 %**.

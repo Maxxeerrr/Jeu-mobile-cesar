@@ -232,6 +232,31 @@ func test_le_passeur_maudit_un_seul_batiment_tire_au_sort() -> void:
 	assert_eq(ReglesImprevus.production_de_la_ferme(ville, 1, 5), 20, "l'autre jardin n'est pas touché")
 
 
+func test_le_passeur_vise_d_abord_les_jardins() -> void:
+	ville = _ville_avec_riviere()
+	_construire("puits", 1, 3)
+	_construire("ferme", 1, 5)
+	_construire("marche", 2, 7)
+
+	assert_eq(ReglesImprevus.cibles_du_passeur(ville), [Vector2i(1, 5)] as Array[Vector2i], "le jardin seul")
+	# Même un tirage qui tomberait sur le dernier bâtiment de la liste vise le jardin.
+	var imprevus := _imprevus(Hasard.tirages_fixes([0.99, 0.99, 0.99, 0.0, 0.99]))
+	assert_eq(imprevus["fermes_inondees"], [Vector2i(1, 5)] as Array[Vector2i])
+
+
+func test_sans_jardin_pres_du_fleuve_il_vise_les_autres_batiments() -> void:
+	ville = _ville_avec_riviere()
+	_construire("puits", 1, 3)
+	_construire("marche", 2, 7)
+	_construire("ferme", 6, 5)   # trop loin du fleuve
+
+	assert_eq(ReglesImprevus.cibles_du_passeur(ville), [Vector2i(1, 3), Vector2i(2, 7)] as Array[Vector2i])
+	# Le jardin déjà maudit ne compte plus : les autres redeviennent des cibles.
+	_construire("ferme", 1, 5)
+	_case(1, 5).mois_d_inondation = 2
+	assert_eq(ReglesImprevus.cibles_du_passeur(ville), [Vector2i(1, 3), Vector2i(2, 7)] as Array[Vector2i])
+
+
 func test_20_pourcent_par_mois_pas_plus() -> void:
 	assert_eq(DonneesImprevus.CHANCE_DE_MALEDICTION, 0.2, "comme dans REGLES.md 11.2")
 	assert_eq(DonneesImprevus.MOIS_D_INONDATION, 4)

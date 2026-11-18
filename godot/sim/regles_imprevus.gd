@@ -206,13 +206,24 @@ static func batiments_maudissables(ville: Ville) -> Array[Vector2i]:
 	return cibles
 
 
+## Ceux que le Passeur vise vraiment (11.2, 2026-11-18, choix de Max) : les jardins maudissables d'abord ; s'il
+## n'y en a aucun, les autres bâtiments maudissables.
+static func cibles_du_passeur(ville: Ville) -> Array[Vector2i]:
+	var toutes := batiments_maudissables(ville)
+	var jardins: Array[Vector2i] = []
+	for p in toutes:
+		if ReglesCarte.lire_case(ville.carte, p.x, p.y).batiment == DonneesImprevus.CIBLE_PREFEREE_DU_PASSEUR:
+			jardins.append(p)
+	return jardins if not jardins.is_empty() else toutes
+
+
 ## La malédiction du Passeur (11.2) : à partir de l'an 2, chaque mois, une chance qu'il maudisse un bâtiment tiré
-## au sort près du fleuve. Renvoie la case maudite, ou null s'il ne frappe pas (aucun tirage s'il n'y a rien à
-## maudire). Deux tirages : la chance, puis le bâtiment.
+## au sort parmi ses cibles (les jardins près du fleuve d'abord). Renvoie la case maudite, ou null s'il ne frappe
+## pas (aucun tirage s'il n'y a rien à maudire). Deux tirages : la chance, puis le bâtiment.
 static func _peut_etre_la_crue(ville: Ville, hasard: Callable) -> Variant:
 	if ville.date.an <= DonneesImprevus.DERNIERE_ANNEE_SANS_MALEDICTION:
 		return null
-	var cibles := batiments_maudissables(ville)
+	var cibles := cibles_du_passeur(ville)
 	if cibles.is_empty() or not Hasard.arrive(hasard, DonneesImprevus.CHANCE_DE_MALEDICTION):
 		return null
 	var cible: Vector2i = cibles[mini(floori(float(hasard.call()) * cibles.size()), cibles.size() - 1)]

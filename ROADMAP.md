@@ -633,5 +633,5 @@ Vue isométrique · walkers · commerce · dieux · armée · plusieurs scénari
   reflet de la lanterne ; présent en permanence. À la malédiction, il reparaît face aux jardins et frappe de sa lanterne
   (violette tant que dure la malédiction). Version « il maudit un bâtiment à la fois » (nouvelle règle) : pas encore décidée.
 - [x] **Le Passeur maudit un bâtiment à la fois** (REGLES §11.2 refaite, choix de Max : près du fleuve, à l'arrêt 3 mois,
-  remplace la grande malédiction annuelle) : 20 % par mois dès l'an 2 (ajusté depuis 8 %, « plus mordante »), 4 mois, un bâtiment à 2 cases de l'eau (hors chemins
+  remplace la grande malédiction annuelle) : 20 % par mois dès l'an 2 (ajusté depuis 8 %, « plus mordante »), 4 mois, un bâtiment à 2 cases de l'eau, les jardins d'abord (hors chemins
   et habitations), ses travailleurs libérés ; une frappe par nouveau bâtiment maudit ; journal, fiche, Aide ; 7 tests.

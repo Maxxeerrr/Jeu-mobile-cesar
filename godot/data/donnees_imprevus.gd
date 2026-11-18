@@ -37,6 +37,9 @@ const DERNIERE_ANNEE_SANS_MALEDICTION: int = 1
 ## Le Passeur ne maudit que les bâtiments à cette distance (ou moins, en carré) d'une case d'eau.
 const DISTANCE_DE_LA_MALEDICTION: int = 2
 
+## Le Passeur vise d'abord ce bâtiment (les jardins d'asphodèles), s'il y en a près du fleuve (2026-11-18, Max).
+const CIBLE_PREFEREE_DU_PASSEUR: String = "ferme"
+
 ## Un bâtiment maudit est à l'arrêt pendant ce nombre de mois.
 const MOIS_D_INONDATION: int = 4
 

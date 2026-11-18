@@ -211,7 +211,7 @@ Pour la calmer : passez l'impôt sur « Bas », amenez l'oubli partout, apportez
 			eco.SEUIL_DE_REFUS_DE_L_IMPOT, eco.SEUIL_D_EMEUTE, eco.BATIMENTS_DETRUITS_PAR_EMEUTE, eco.MECONTENTEMENT_APRES_EMEUTE],
 
 		"""LA MALÉDICTION DU PASSEUR
-Le Passeur rôde sur le fleuve d'Oubli. Dès l'an %d, chaque mois, il a %s de chance de maudire un bâtiment à %d cases ou moins de l'eau (pas les chemins ni les habitations). On le voit s'arrêter face à lui et le frapper de sa lanterne violette.
+Le Passeur rôde sur le fleuve d'Oubli. Dès l'an %d, chaque mois, il a %s de chance de maudire un bâtiment à %d cases ou moins de l'eau : un jardin d'abord s'il y en a, sinon un autre bâtiment (pas les chemins ni les habitations). On le voit s'arrêter face à lui et le frapper de sa lanterne violette.
 Le bâtiment maudit est à l'arrêt pendant %d mois : un jardin ne récolte rien, un service ne sert plus personne. Ses travailleurs vont ailleurs, son entretien reste dû, puis il repart tout seul. Il n'y a rien à faire.
 En échange, un jardin qui touche le fleuve produit %d offrandes au lieu de %d.
 Pour tenir : ne mettez pas tous vos jardins ni tous vos services importants au bord de l'eau, et gardez des offrandes d'avance à l'entrepôt.""" % [
