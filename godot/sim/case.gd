@@ -2,7 +2,7 @@ class_name Case
 extends RefCounted
 ## Une case de la carte.
 
-## Le terrain ne change jamais.
+## Le terrain. Il ne change que lorsqu'un rocher est déblayé (REGLES.md, 1.1) : il devient de la terre.
 var terrain: String
 ## Le bâtiment posé sur la case, ou AUCUN_BATIMENT ("") si elle est vide.
 var batiment: String = AUCUN_BATIMENT

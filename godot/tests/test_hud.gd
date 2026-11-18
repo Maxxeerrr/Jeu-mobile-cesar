@@ -239,15 +239,21 @@ func test_le_bouton_a_cinq_etats() -> void:
 	assert_eq(b.get_theme_stylebox("hover"), b.get_theme_stylebox("disabled"), "éteint : ne réagit plus au survol")
 
 
-func test_le_panneau_lateral_ne_depasse_pas_12_pourcent() -> void:
+## 2026-11-18 : le panneau est passé de 12 % à 18 % de la largeur (à 12 %, chaque ligne se coupait en
+## deux ou trois et le panneau sortait de l'écran : retour du test de Max). Il ne descend jamais sous
+## la barre du bas : son contenu défile.
+func test_le_panneau_lateral_ne_depasse_pas_18_pourcent_ni_le_bas() -> void:
+	var ville := AidesDeTest.ville_d_essai()
+	ville.date = DateJeu.new(2, 10)
 	var panneau := PanneauObjectifs.new()
 	add_child_autofree(panneau)
-	panneau.mettre_a_jour({"ames": 1520, "objectif": 1500, "an_limite": 10, "partie_libre": false, "sacrifice_mois": 23,
-			"sacrifice_montant": 4560, "travailleurs_utilises": 810, "travailleurs_disponibles": 760, "a_l_arret": 12, "entretien": 170,
-			"menaces": [{"nom": "Mécontentement", "valeur": 65, "maximum": 100, "seuil": 80}]})
-	panneau.placer(Vector2(853.33, 480), 29)
-	assert_true(panneau.size.x <= 853.33 * 0.12 + 0.01, "largeur %.1f" % panneau.size.x)
+	panneau.mettre_a_jour(TableauDeBord.objectifs(ville))
+	panneau.placer(Vector2(853.33, 480), 29, 380)
+	assert_true(panneau.size.x <= 853.33 * 0.18 + 0.01, "largeur %.1f" % panneau.size.x)
 	assert_true(Rect2(0, 0, 853.33, 480).encloses(panneau.get_rect()), "dans l'écran")
+	assert_true(panneau.get_rect().end.y <= 380.0 + 0.01, "au-dessus de la barre du bas : %.1f" % panneau.get_rect().end.y)
+	panneau.placer(Vector2(853.33, 480), 29, 120)
+	assert_true(panneau.get_rect().end.y <= 120.0 + 0.01, "petit écran : le contenu défile")
 
 
 # ─── Décor et lumière (R2) ───
@@ -375,19 +381,81 @@ func test_un_vol_de_chauves_souris_passe_puis_s_en_va() -> void:
 	assert_false(v.en_vol(), "le vol a traversé et s'en est allé")
 
 
-func test_les_noms_des_menaces_tiennent_sur_une_ligne() -> void:
-	var panneau := PanneauObjectifs.new()
-	add_child_autofree(panneau)
-	panneau.mettre_a_jour({"ames": 30, "objectif": 1500, "an_limite": 10, "partie_libre": false, "sacrifice_mois": 11,
-			"sacrifice_montant": 90, "travailleurs_utilises": 0, "travailleurs_disponibles": 15, "a_l_arret": 0, "entretien": 0,
-			"menaces": [{"nom": "Mécontentement", "valeur": 65, "maximum": 100, "seuil": 80}]})
+## 2026-11-18 : le mécontentement est toujours visible dans la barre du haut (Max ne le voyait plus).
+func test_la_jauge_de_mecontentement_est_dans_la_barre_du_haut() -> void:
+	var ville := AidesDeTest.ville_d_essai()
+	ville.mecontentement = 85
+	var haut := BarreDuHaut.new()
+	add_child_autofree(haut)
+	haut.placer(853.33)
+	haut.mettre_a_jour(TableauDeBord.barre_du_haut(ville, {}, {}))
 	await wait_frames(2)
-	var trouve := false
-	for etiquette in panneau.find_children("*", "Label", true, false):
-		if (etiquette as Label).text == "Mécontentement":
-			trouve = true
-			assert_eq((etiquette as Label).get_line_count(), 1, "pas coupé au milieu du mot")
-	assert_true(trouve)
+	assert_true(haut._mecontentement.visible, "la jauge a sa place")
+	assert_eq(haut._mecontentement.chiffre.text, "85")
+	assert_eq(haut._mecontentement.couleur_de_l_etat(), Affichage.ETAT_DANGER, "au-delà du seuil du refus de l'impôt : rouge")
+	assert_eq(haut._mecontentement.nom.get_line_count(), 1, "« Mécontentement » sur une ligne")
+	assert_true(haut._mecontentement.details.contains("85 / 100"), "la bulle donne le chiffre")
+	assert_true(haut.zones_occupees().has(haut._mecontentement.get_global_rect()), "elle arrête la souris")
+
+
+func test_les_alertes_previennent_de_la_disette_avant_les_abandons() -> void:
+	var ville := AidesDeTest.ville_d_essai()
+	ville.mois_de_famine = 1
+	var a := TableauDeBord.alertes(ville)
+	assert_eq(a.size(), 1)
+	assert_eq(a[0]["cle"], "disette")
+	assert_eq(a[0]["gravite"], TableauDeBord.ALERTE_ATTENTION)
+	assert_true(String(a[0]["texte"]).contains("dans 3 mois"), a[0]["texte"])
+	ville.mois_de_famine = DonneesEconomie.MOIS_DE_FAMINE_TOLERES
+	assert_true(String(TableauDeBord.alertes(ville)[0]["texte"]).contains("le mois prochain"))
+	ville.mois_de_famine = DonneesEconomie.MOIS_DE_FAMINE_TOLERES + 1
+	assert_eq(TableauDeBord.alertes(ville)[0]["gravite"], TableauDeBord.ALERTE_DANGER)
+
+
+func test_les_alertes_montrent_les_quartiers_exposes_a_la_contagion() -> void:
+	var ville := AidesDeTest.ville_d_essai()
+	for y in 3:
+		for x in 3:
+			ReglesVille.construire(ville, "parcelle", x, y)
+			ReglesCarte.lire_case(ville.carte, x, y).maison.niveau = "tente"
+	var a := TableauDeBord.alertes(ville)
+	assert_eq(a.size(), 1)
+	assert_eq(a[0]["cle"], "contagion")
+	assert_eq((a[0]["cases"] as Array).size(), 9, "un clic montre ces habitations")
+	assert_true(String(a[0]["details"]).contains(String(DonneesBatiments.BATIMENTS["thermes"]["nom"])), "dit quoi bâtir")
+
+
+func test_les_dangers_passent_avant_les_avertissements_et_le_bandeau_en_montre_trois() -> void:
+	var ville := AidesDeTest.ville_d_essai()
+	for y in 3:
+		for x in 3:
+			ReglesVille.construire(ville, "parcelle", x, y)
+			ReglesCarte.lire_case(ville.carte, x, y).maison.niveau = "tente"
+	ville.mois_de_famine = 1
+	ville.mois_de_dette = 2
+	ville.mecontentement = 90
+	ReglesCarte.lire_case(ville.carte, 0, 0).en_feu = true
+	var a := TableauDeBord.alertes(ville)
+	assert_eq(a.size(), 5)
+	assert_eq(a[0]["gravite"], TableauDeBord.ALERTE_DANGER)
+	assert_eq(a[a.size() - 1]["gravite"], TableauDeBord.ALERTE_ATTENTION)
+	var bandeau := BandeauDesAlertes.new()
+	add_child_autofree(bandeau)
+	bandeau.placer(Vector2(853.33, 480), 29)
+	bandeau.mettre_a_jour(a)
+	await wait_frames(2)
+	assert_eq(bandeau.nombre(), BandeauDesAlertes.ALERTES_MAX)
+	for r in bandeau.zones_occupees():
+		assert_true(Rect2(0, 29, 853.33, 200).encloses(r), "sous la barre du haut : %s" % r)
+		assert_true(r.size.x <= BandeauDesAlertes.LARGEUR_MAX + 0.01)
+
+
+func test_les_montees_de_rang_ne_font_pas_de_pastille() -> void:
+	var j := Journal.new()
+	add_child_autofree(j)
+	j.ajouter("3 habitations montent en rang.", Journal.GRAVITE_BON, "An 1, mois 2", false)
+	assert_eq(j._pastilles.size(), 0)
+	assert_eq(j.messages.size(), 1, "mais il est dans la liste")
 
 
 func test_le_curseur_change_de_lueur_selon_l_outil() -> void:

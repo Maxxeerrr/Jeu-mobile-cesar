@@ -31,6 +31,8 @@ const HAUTEUR_PASTILLE: float = 20.0
 const COTE_EMBLEME: float = 26.0
 const COTE_ROND: float = 21.0
 const ECART: float = 3.0
+const LARGEUR_MAX_DE_LA_JAUGE: float = 130.0
+const LARGEUR_MIN_DE_LA_JAUGE: float = 60.0
 const VITESSES_AFFICHEES: Array = [["pause", "pause", "Pause (Espace)"], ["x1", "lecture", "Vitesse normale (1)"], ["x2", "rapide", "Vitesse ×2 (2)"]]
 
 
@@ -79,6 +81,70 @@ class Pastille:
 		return largeur
 
 
+## 2026-11-18 : la jauge de mécontentement, toujours visible entre les ressources et la date (avant, elle
+## était tout en bas du panneau des objectifs, souvent hors de l'écran). Le nom et le chiffre en haut,
+## la jauge dessous, avec la marque du seuil où l'impôt est refusé. Le survol donne les causes.
+class JaugeDuMecontentement:
+	extends Panel
+	var nom: Label
+	var chiffre: Label
+	var valeur: int = 0
+	var maximum: int = 100
+	var seuil: int = 80
+	var details: String = ""
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		add_theme_stylebox_override("panel", ThemeHud.plaque())
+		nom = ThemeHud.texte(Affichage.TEXTE_HUD_MIN, Affichage.HUD_TEXTE)
+		nom.text = "Mécontentement"
+		nom.clip_text = true
+		add_child(nom)
+		chiffre = ThemeHud.texte(Affichage.TEXTE_HUD_MIN, Affichage.HUD_TITRE)
+		chiffre.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		add_child(chiffre)
+
+	func ecrire(v: int, m: int, s: int, texte_details: String) -> void:
+		valeur = v
+		maximum = maxi(m, 1)
+		seuil = s
+		details = texte_details
+		chiffre.text = "%d" % valeur
+		var couleur := couleur_de_l_etat()
+		chiffre.add_theme_color_override("font_color", couleur.lightened(0.2))
+		nom.add_theme_color_override("font_color", couleur.lightened(0.35) if valeur >= seuil else Affichage.HUD_TEXTE)
+		queue_redraw()
+
+	## Vert au calme, ambre qui monte, rouge à partir du seuil du refus de l'impôt.
+	func couleur_de_l_etat() -> Color:
+		if valeur >= seuil:
+			return Affichage.ETAT_DANGER
+		if valeur <= 0:
+			return Affichage.ETAT_BON
+		return Affichage.ETAT_ATTENTION.lerp(Affichage.ETAT_DANGER, clampf(float(valeur) / float(seuil), 0.0, 1.0) * 0.6)
+
+	func ranger(x: float, y: float, largeur: float, hauteur: float) -> void:
+		position = Vector2(x, y)
+		size = Vector2(largeur, hauteur)
+		chiffre.size = Vector2.ZERO
+		var lc := chiffre.get_combined_minimum_size().x
+		chiffre.position = Vector2(largeur - lc - 6.0, -0.5)
+		chiffre.size = Vector2(lc, 12)
+		nom.position = Vector2(6, -0.5)
+		nom.size = Vector2(maxf(largeur - lc - 15.0, 0.0), 12)
+		queue_redraw()
+
+	func _draw() -> void:
+		var r := Rect2(6, size.y - 7.0, size.x - 12.0, 3.5)
+		draw_rect(r, Affichage.HUD_CREUX)
+		var rapport := clampf(float(valeur) / float(maximum), 0.0, 1.0)
+		if rapport > 0.0:
+			draw_rect(Rect2(r.position, Vector2(r.size.x * rapport, r.size.y)), couleur_de_l_etat())
+		var xs := r.position.x + r.size.x * float(seuil) / float(maximum)
+		draw_line(Vector2(xs, r.position.y - 1.0), Vector2(xs, r.end.y + 1.0), Affichage.HUD_OS, 1.0)
+		draw_rect(r, Affichage.HUD_METAL.darkened(0.2), false, 0.6)
+
+
 ## L'emblème rond du Roi Sans-Tête (sa couronne sur un col vide), dans un médaillon de métal.
 class Embleme:
 	extends Control
@@ -110,6 +176,7 @@ var _oboles: Pastille
 var _ames: Pastille
 var _offrandes: Pastille
 var _bouton_impot: Bouton
+var _mecontentement: JaugeDuMecontentement
 var _plaque_date: Panel
 var _texte_date: Label
 var _texte_sacrifice: Label
@@ -154,6 +221,11 @@ func _init() -> void:
 	_bouton_impot.serre()
 	_brancher_la_bulle(_bouton_impot, "Impôt des âmes : un clic change le taux (bas, normal, haut).\nPlus haut rapporte plus, mais mécontente.")
 	add_child(_bouton_impot)
+
+	_mecontentement = JaugeDuMecontentement.new()
+	_mecontentement.mouse_entered.connect(func() -> void: survol_commence.emit(_mecontentement.details, _mecontentement.get_global_rect()))
+	_mecontentement.mouse_exited.connect(func() -> void: survol_fini.emit())
+	add_child(_mecontentement)
 
 	_plaque_date = Panel.new()
 	_plaque_date.add_theme_stylebox_override("panel", ThemeHud.plaque())
@@ -260,6 +332,14 @@ func placer(largeur_ecran: float) -> void:
 	_texte_sacrifice.position = Vector2(20 + ld + 6.0, 0.5)
 	_texte_sacrifice.size = Vector2(ls, HAUTEUR_PASTILLE)
 
+	# La jauge de mécontentement prend la place libre entre l'impôt et la date (au plus 130 points).
+	var gauche_libre := x + largeur_impot + ECART * 2.0
+	var droite_libre := droite - ECART * 2.0
+	var largeur_jauge := minf(droite_libre - gauche_libre, LARGEUR_MAX_DE_LA_JAUGE)
+	_mecontentement.visible = largeur_jauge >= LARGEUR_MIN_DE_LA_JAUGE
+	if _mecontentement.visible:
+		_mecontentement.ranger(gauche_libre + (droite_libre - gauche_libre - largeur_jauge) / 2.0, y, largeur_jauge, HAUTEUR_PASTILLE)
+
 
 func _process(_delta: float) -> void:
 	var t := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * 4.0)
@@ -277,6 +357,8 @@ func zones_occupees() -> Array[Rect2]:
 	for c in [_oboles, _ames, _offrandes, _bouton_impot, _plaque_date, _plaque_vitesses, _bouton_defaire,
 			_bouton_objectifs, _bouton_journal, _bouton_aide, _bouton_menu]:
 		zones.append((c as Control).get_global_rect())
+	if _mecontentement.visible:
+		zones.append(_mecontentement.get_global_rect())
 	return zones
 
 
@@ -301,6 +383,8 @@ func mettre_a_jour(d: Dictionary) -> void:
 	if not _sacrifice_ce_mois:
 		_texte_sacrifice.modulate = Color.WHITE
 	_bouton_impot.text = d["impot"]
+	_mecontentement.ecrire(d.get("mecontentement", 0), d.get("mecontentement_max", DonneesEconomie.MECONTENTEMENT_MAXIMUM),
+			d.get("mecontentement_seuil", DonneesEconomie.SEUIL_DE_REFUS_DE_L_IMPOT), d.get("details_mecontentement", ""))
 	placer(_largeur_ecran)
 
 

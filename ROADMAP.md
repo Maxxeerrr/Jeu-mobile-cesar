@@ -621,3 +621,10 @@ Vue isométrique · walkers · commerce · dieux · armée · plusieurs scénari
 - [x] **Dossier de game design** : `GAME_DESIGN_NUIT_4.md` (diagnostic, 5 propositions A à E, ordre recommandé, 4 questions).
 - [x] **Proposition A codée** : mettre un bâtiment au repos (`REGLES.md` §20), 6 tests. À relire par Max.
 - Bilan et liste des changements : `BILAN_NUIT_4.md`. Prochaine étape inchangée : 🔸 J13 (Max joue deux parties).
+
+## Retour du test de Max (2026-11-18, « fais tout »)
+- [x] **HUD** : jauge de mécontentement toujours visible (barre du haut, bulle avec les causes), bandeau des alertes au centre
+  (disette et compte à rebours, dette, feux, impôt refusé, quartiers exposés à la contagion ; clic : aller voir), panneau des
+  objectifs plus large qui ne sort plus de l'écran, pastilles du journal à gauche du panneau, montées de rang sans pastille.
+- [x] **Maisons qui disparaissent** : cause expliquée (contagion d'oubli et disette, REGLES §11.4 et §10.5), alertes avant, messages clairs.
+- [x] **Rochers** : « Démolir » déblaie un rocher pour 30 oboles (REGLES §1.1, prix à valider par Max), « Retour » le remet ; 6 tests.

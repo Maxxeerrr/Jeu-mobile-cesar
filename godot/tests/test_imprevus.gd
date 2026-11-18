@@ -318,6 +318,24 @@ func test_l_hygiene_protege_pas_d_epidemie_pres_de_thermes() -> void:
 	assert_eq(_imprevus(Hasard.toujours())["epidemie"].size(), 0)
 
 
+func test_les_habitations_exposees_a_la_contagion_sont_denses_et_sans_hygiene() -> void:
+	_poser_un_quartier(0, 0)
+	_poser_une_tente(6, 0)
+
+	var exposees := ReglesImprevus.habitations_exposees_a_la_contagion(ville)
+
+	assert_eq(exposees.size(), 9, "les 9 tentes du quartier, pas la tente isolée")
+	assert_false(exposees.has(Vector2i(6, 0)))
+	assert_eq(ReglesMaisons.population(ville) > 0, true, "rien n'a changé")
+
+
+func test_des_thermes_a_portee_retirent_le_quartier_des_exposees() -> void:
+	_poser_un_quartier(0, 0)
+	_construire("thermes", 3, 3)
+
+	assert_eq(ReglesImprevus.habitations_exposees_a_la_contagion(ville).size(), 0)
+
+
 # ─── effondrement (REGLES.md, 11.5) ───
 
 func test_un_batiment_est_vieux_au_dela_de_60_mois() -> void:

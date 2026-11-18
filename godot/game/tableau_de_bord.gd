@@ -50,7 +50,104 @@ static func barre_du_haut(ville: Ville, rapport: Dictionary, variations: Diction
 		"details_date": "Un mois passe toutes les %d secondes (à ×1).\nSacrifice au Roi Sans-Tête %s : %d oboles." % [
 				int(DonneesTemps.DUREE_DUN_MOIS_MS / 1000.0), "ce mois-ci" if mois == 0 else "dans %d mois" % mois, montant],
 		"impot": String(DonneesEconomie.NOM_DU_TAUX[ville.taux_d_impot]),
+		"mecontentement": ville.mecontentement,
+		"mecontentement_max": DonneesEconomie.MECONTENTEMENT_MAXIMUM,
+		"mecontentement_seuil": DonneesEconomie.SEUIL_DE_REFUS_DE_L_IMPOT,
+		"details_mecontentement": details_du_mecontentement(ville),
 	}
+
+
+## La bulle de la jauge de mécontentement (REGLES.md, 10.6 et 10.7) : où elle en est, ce qui la fait
+## bouger en ce moment, et ce qui arrive aux seuils. La variation est demandée à la simulation.
+static func details_du_mecontentement(ville: Ville) -> String:
+	var eco := DonneesEconomie
+	var lignes: Array[String] = ["Mécontentement : %d / %d" % [ville.mecontentement, eco.MECONTENTEMENT_MAXIMUM]]
+	var causes: Array[String] = []
+	if ville.mois_de_famine > 0:
+		causes.append("disette d'offrandes (+%d)" % eco.MECONTENTEMENT_FAMINE)
+	var du_taux: int = eco.MECONTENTEMENT_DU_TAUX[ville.taux_d_impot]
+	if du_taux != 0:
+		causes.append("impôt %s (%+d)" % [String(eco.NOM_DU_TAUX[ville.taux_d_impot]).to_lower(), du_taux])
+	if ville.tresor < 0:
+		causes.append("trésor négatif (+%d)" % eco.MECONTENTEMENT_TRESOR_NEGATIF)
+	var sans_eau := ReglesMecontentement.habitations_sans_eau(ville)
+	if sans_eau > 0:
+		causes.append("%s sans eau (+%d)" % [Journal.accorde(sans_eau, "habitation", "habitations"),
+				mini(eco.MECONTENTEMENT_SANS_EAU_AU_PLUS, sans_eau * eco.MECONTENTEMENT_PAR_HABITATION_SANS_EAU)])
+	lignes.append("Ce qui le fait monter : %s" % (", ".join(causes) if not causes.is_empty() else "rien, la ville se calme"))
+	var variation := ReglesMecontentement.variation_du_mecontentement(ville, {"famine": ville.mois_de_famine > 0, "tribut_impaye": false})
+	lignes.append("Le mois prochain : %+d (si rien ne change)" % variation)
+	lignes.append("À %d : les âmes refusent l'impôt. À %d : troubles des ombres (%d bâtiments détruits)." % [
+			eco.SEUIL_DE_REFUS_DE_L_IMPOT, eco.SEUIL_D_EMEUTE, eco.BATIMENTS_DETRUITS_PAR_EMEUTE])
+	return "\n".join(lignes)
+
+
+## Gravités des alertes (les mêmes mots que le journal).
+const ALERTE_DANGER: String = "danger"
+const ALERTE_ATTENTION: String = "attention"
+
+
+## Les dangers en cours, pour le bandeau sous la barre du haut : [{ cle, texte, gravite, details, cases }],
+## les plus graves d'abord. `cases` : où regarder sur la carte (vide si rien à montrer). Tout est lu dans
+## la simulation ; rien n'est décidé ici.
+static func alertes(ville: Ville) -> Array[Dictionary]:
+	var eco := DonneesEconomie
+	var liste: Array[Dictionary] = []
+	var vide: Array[Vector2i] = []
+
+	# Disette (10.5) : d'abord un compte à rebours, puis les abandons.
+	if ville.mois_de_famine > 0:
+		var reste := eco.MOIS_DE_FAMINE_TOLERES - ville.mois_de_famine
+		var jardins := String(DonneesBatiments.BATIMENTS["ferme"]["nom"])
+		var entrepots := String(DonneesBatiments.BATIMENTS["grenier"]["nom"])
+		if reste >= 0:
+			liste.append({"cle": "disette", "gravite": ALERTE_ATTENTION if reste > 0 else ALERTE_DANGER, "cases": vide,
+					"texte": "Disette d'offrandes : des habitations partiront %s" % ("le mois prochain" if reste == 0 else "dans %d mois" % (reste + 1)),
+					"details": "Les âmes n'ont pas eu assez d'offrandes (%d mois d'affilée). Après %d mois, %d %% des habitations sont abandonnées chaque mois.\nBâtissez des « %s » et des « %s »." % [
+						ville.mois_de_famine, eco.MOIS_DE_FAMINE_TOLERES, roundi(eco.PART_DES_HABITATIONS_ABANDONNEES * 100.0), jardins, entrepots]})
+		else:
+			liste.append({"cle": "disette", "gravite": ALERTE_DANGER, "cases": vide,
+					"texte": "Disette d'offrandes : %d %% des habitations partent chaque mois !" % roundi(eco.PART_DES_HABITATIONS_ABANDONNEES * 100.0),
+					"details": "Disette depuis %d mois. Tant qu'elle dure, des habitations sont abandonnées chaque mois.\nBâtissez des « %s » et des « %s »." % [
+						ville.mois_de_famine, jardins, entrepots]})
+
+	# Dette (10.2) : la défaite approche.
+	if ville.mois_de_dette > 0:
+		var reste_dette := eco.MOIS_DE_DETTE_AVANT_DEFAITE - ville.mois_de_dette
+		liste.append({"cle": "dette", "gravite": ALERTE_DANGER, "cases": vide,
+				"texte": "Trésor négatif : fin du règne dans %d mois" % maxi(reste_dette, 0),
+				"details": "Le trésor est négatif depuis %d mois. Au bout de %d mois, le règne s'arrête.\nMontez l'impôt, démolissez ou mettez au repos des bâtiments coûteux." % [
+					ville.mois_de_dette, eco.MOIS_DE_DETTE_AVANT_DEFAITE]})
+
+	# Flammes errantes (11.1) : un mois pour poser des gardiens.
+	var en_feu: Array[Vector2i] = []
+	for i in ville.carte.cases.size():
+		if ville.carte.cases[i].en_feu:
+			en_feu.append(Vector2i(i % ville.carte.largeur, i / ville.carte.largeur))
+	if not en_feu.is_empty():
+		liste.append({"cle": "feu", "gravite": ALERTE_DANGER, "cases": en_feu,
+				"texte": "%s en feu" % Journal.accorde(en_feu.size(), "bâtiment", "bâtiments"),
+				"details": "Sans « %s » à portée, ils seront détruits le mois prochain.\nClic : aller voir." % DonneesBatiments.BATIMENTS["vigiles"]["nom"]})
+
+	# Mécontentement (10.7) : l'impôt refusé.
+	if ReglesMecontentement.refus_de_l_impot(ville):
+		liste.append({"cle": "mecontentement", "gravite": ALERTE_DANGER, "cases": vide,
+				"texte": "Mécontentement : les âmes refusent l'impôt",
+				"details": details_du_mecontentement(ville)})
+
+	# Contagion d'oubli (11.4) : les quartiers denses sans hygiène.
+	var exposees := ReglesImprevus.habitations_exposees_a_la_contagion(ville)
+	if not exposees.is_empty():
+		liste.append({"cle": "contagion", "gravite": ALERTE_ATTENTION, "cases": exposees,
+				"texte": "%s à la contagion d'oubli" % Journal.accorde(exposees.size(), "habitation exposée", "habitations exposées"),
+				"details": "Quartier dense sans hygiène : chaque mois, une contagion peut y vider d'un coup une habitation et toutes ses voisines sans hygiène.\nBâtissez des « %s » ou des « %s » à portée.\nClic : aller voir." % [
+					DonneesBatiments.BATIMENTS["thermes"]["nom"], DonneesBatiments.BATIMENTS["bains"]["nom"]]})
+
+	# Les dangers d'abord, sans changer l'ordre à l'intérieur de chaque gravité.
+	var triee: Array[Dictionary] = []
+	triee.assign(liste.filter(func(a: Dictionary) -> bool: return a["gravite"] == ALERTE_DANGER))
+	triee.append_array(liste.filter(func(a: Dictionary) -> bool: return a["gravite"] != ALERTE_DANGER))
+	return triee
 
 
 ## Les données du panneau des objectifs.
@@ -84,11 +181,6 @@ static func objectifs(ville: Ville) -> Dictionary:
 		"declaration_amende": ReglesDepenses.amende_du_controle(ville, ville.declaration),
 		"travailleurs_utilises": travail["utilises"], "travailleurs_disponibles": travail["disponibles"],
 		"a_l_arret": travail["batiments_a_l_arret"], "entretien": ReglesDepenses.entretien_du_mois(ville),
-		"menaces": [
-			{"nom": "Mécontentement" + (" : impôt refusé !" if ReglesMecontentement.refus_de_l_impot(ville) else ""), "valeur": ville.mecontentement, "maximum": eco.MECONTENTEMENT_MAXIMUM, "seuil": eco.SEUIL_DE_REFUS_DE_L_IMPOT},
-			{"nom": "Disette", "valeur": ville.mois_de_famine, "maximum": eco.MOIS_DE_FAMINE_TOLERES + 1, "seuil": -1},
-			{"nom": "Dette", "valeur": ville.mois_de_dette, "maximum": eco.MOIS_DE_DETTE_AVANT_DEFAITE, "seuil": -1},
-		],
 	}
 
 

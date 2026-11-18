@@ -1,9 +1,13 @@
 class_name PanneauObjectifs
 extends Panel
-## Les objectifs et les menaces (nuit 3), repliables, sur le côté droit sous la barre du haut :
-## l'objectif d'âmes (et l'an limite), le prochain sacrifice au Roi Sans-Tête, les travailleurs,
-## l'entretien, et les jauges des dangers qui montent (mécontentement, disette, dette).
-## Une pastille de couleur dit l'état de chaque ligne (bon, attention, danger).
+## Les objectifs (nuit 3, resserrés le 2026-11-18), repliables, sur le côté droit sous la barre du haut :
+## l'objectif d'âmes (et l'an limite), le décret du Roi, le Colosse, le prochain sacrifice au Roi
+## Sans-Tête, les travailleurs et l'entretien. Une ligne par sujet : le nom à gauche, le chiffre à droite,
+## une pastille de couleur pour l'état (bon, attention, danger).
+##
+## Les menaces (mécontentement, disette, dette, feux, contagion) ne sont plus ici : la jauge de
+## mécontentement est toujours dans la barre du haut, et les dangers en cours dans le bandeau des alertes.
+## Le panneau ne descend jamais sous `bas_max` : au-delà, son contenu défile.
 ##
 ## Il ne calcule rien : la scène lui donne les chiffres (lus dans la simulation).
 
@@ -13,9 +17,11 @@ signal declaration_suivante_demandee
 ## Le joueur veut bâtir l'étage suivant du Colosse (REGLES.md, 17.3).
 signal etage_du_colosse_demande
 
-## 102 points : 12 % de la largeur de l'écran (plafond de DESIGN_REFONTE.md §6).
-const LARGEUR: float = 102.0
+## 150 points (18 % de la largeur de l'écran) : à 102, chaque ligne se coupait en deux ou trois.
+const LARGEUR: float = 150.0
 const MARGE: float = 5.0
+const HAUTEUR_TITRE: float = 16.0
+const RETRAIT: int = 9
 
 ## Une jauge : rainure creuse, remplissage ambre → rouge, marque de seuil en os.
 class Jauge:
@@ -38,19 +44,27 @@ class Jauge:
 		draw_rect(r, Affichage.HUD_METAL.darkened(0.2), false, 0.8)
 
 
+var _defilement: ScrollContainer
 var _boite: VBoxContainer
 var _titre: Label
 var _bouton_fermer: Bouton
+var _haut: float = 29.0
+var _bas_max: float = 400.0
+var _ecran := Vector2(853.33, 480)
 
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	add_theme_stylebox_override("panel", ThemeHud.panneau(true))
+	_defilement = ScrollContainer.new()
+	_defilement.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_defilement.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	add_child(_defilement)
 	_boite = VBoxContainer.new()
-	_boite.add_theme_constant_override("separation", 2)
+	_boite.add_theme_constant_override("separation", 1)
 	_boite.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_boite.position = Vector2(MARGE, MARGE)
-	add_child(_boite)
+	_boite.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0, 0)
+	_defilement.add_child(_boite)
 	_titre = ThemeHud.texte(Affichage.TEXTE_HUD, Affichage.HUD_TITRE)
 	_titre.text = "Objectifs"
 	add_child(_titre)
@@ -59,129 +73,87 @@ func _init() -> void:
 
 
 ## `d` : ames, objectif, an_limite, partie_libre, sacrifice_mois, sacrifice_montant,
-## travailleurs_utilises, travailleurs_disponibles, a_l_arret, entretien, et `menaces`
-## (liste de { nom, valeur, maximum, seuil }).
+## travailleurs_utilises, travailleurs_disponibles, a_l_arret, entretien (et, s'ils y sont : score,
+## carte, decret, colosse_*, declaration_*, palier_*). Une clé `menaces` est ignorée (voir plus haut).
 func mettre_a_jour(d: Dictionary) -> void:
 	for enfant in _boite.get_children():
 		_boite.remove_child(enfant)
 		enfant.queue_free()
-	_boite.add_child(_espace(14.0))
 
 	var ames: int = d["ames"]
 	var objectif: int = d["objectif"]
 	if d["partie_libre"]:
-		_ligne("Partie libre", Affichage.ETAT_BON)
-		_note(Affichage.ames(ames))
+		_ligne("Partie libre", Affichage.ames(ames), Affichage.ETAT_BON)
 	else:
 		var etat := Affichage.ETAT_BON if ames >= objectif else (Affichage.ETAT_DANGER if d.get("objectif_en_alerte", false) else Affichage.ETAT_ATTENTION)
-		_ligne("Âmes %d/%d" % [ames, objectif], etat)
+		_ligne("Âmes", "%d / %d" % [ames, objectif], etat)
 		var barre := Jauge.new()
-		barre.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - 13.0, 5.0)
+		barre.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - RETRAIT - 2.0, 4.0)
 		barre.rapport = clampf(float(ames) / float(maxi(objectif, 1)), 0.0, 1.0)
-		var marge := MarginContainer.new()
-		marge.add_theme_constant_override("margin_left", 10)
-		marge.add_child(barre)
-		marge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_boite.add_child(marge)
 		# La jauge de l'objectif se remplit en turquoise, pas en couleur de danger.
 		barre.couleur = Affichage.HUD_ACTIF
+		_en_retrait(barre)
 		var suivant := String(d.get("palier_suivant_nom", ""))
-		_note(("vers : %s" % suivant) if suivant != "" else String(d.get("palier_nom", "")))
-		_note("fin : an %d" % d["an_limite"])
+		_note("%s · fin : an %d" % [("vers « %s »" % suivant) if suivant != "" else String(d.get("palier_nom", "")), d["an_limite"]])
 	if d.has("score"):
-		_ligne("Score %d" % d["score"], Affichage.ETAT_BON)
-		if d.has("carte"):
-			_note(String(d["carte"]))
+		_ligne("Score", "%d" % d["score"], Affichage.ETAT_BON)
 
 	# Le décret du Roi de l'année (section 15) : nom, condition, avancée, mois du jugement.
 	var decret: Dictionary = d.get("decret", {})
 	if not decret.is_empty():
-		_ligne("Décret : %s" % decret["nom"], Affichage.ETAT_BON if decret["rempli"] else Affichage.ETAT_ATTENTION)
-		_note(String(decret["condition"]))
-		_note("%s · jugé au mois %d" % ["tenu" if decret["rempli"] else "%d / %d" % [decret["valeur"], decret["cible"]], decret["mois"]])
+		_ligne("Décret : %s" % decret["nom"], "tenu" if decret["rempli"] else "%d / %d" % [decret["valeur"], decret["cible"]],
+				Affichage.ETAT_BON if decret["rempli"] else Affichage.ETAT_ATTENTION)
+		_note("%s · jugé au mois %d" % [String(decret["condition"]), decret["mois"]])
 
 	# Le Colosse (17.3) : étages bâtis, et le bouton quand un sceau attend son étage.
 	if d.has("colosse_etages"):
-		_ligne("Colosse %d/%d" % [d["colosse_etages"], d["colosse_total"]], Affichage.ETAT_BON)
+		_ligne("Colosse", "%d / %d" % [d["colosse_etages"], d["colosse_total"]], Affichage.ETAT_BON)
 		if d.get("colosse_en_attente", false):
-			var bouton_etage := Bouton.new("Bâtir : %d" % d["colosse_cout"], func() -> void: etage_du_colosse_demande.emit()).serre()
+			var bouton_etage := _petit_bouton("Bâtir l'étage : %d oboles" % d["colosse_cout"], func() -> void: etage_du_colosse_demande.emit())
 			bouton_etage.name = "EtageDuColosse"
 			bouton_etage.disabled = not d.get("colosse_possible", false)
-			bouton_etage.add_theme_font_size_override("font_size", Affichage.TEXTE_HUD_MIN)
-			bouton_etage.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - 12.0, 13.0)
 			bouton_etage.tooltip_text = "%s du Colosse, %d oboles. Bonus : %s." % [d["colosse_nom"], d["colosse_cout"], d["colosse_bonus"]]
-			var marge_de_l_etage := MarginContainer.new()
-			marge_de_l_etage.add_theme_constant_override("margin_left", 10)
-			marge_de_l_etage.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			marge_de_l_etage.add_child(bouton_etage)
-			_boite.add_child(marge_de_l_etage)
 			_note("bonus : %s" % d["colosse_bonus"])
 			if d.get("colosse_risque", false):
-				_note("attention : il ne resterait pas de quoi payer le sacrifice")
+				_note("attention : il ne resterait pas de quoi payer le sacrifice", Affichage.ETAT_ATTENTION)
 
 	var mois: int = d["sacrifice_mois"]
-	_ligne("Sacrifice", Affichage.ETAT_ATTENTION if mois <= 2 else Affichage.ETAT_BON)
-	_note("ce mois-ci" if mois == 0 else "dans %d mois" % mois)
+	_ligne("Sacrifice", "ce mois-ci" if mois == 0 else "dans %d mois" % mois, Affichage.ETAT_ATTENTION if mois <= 2 else Affichage.ETAT_BON)
 	_note("%d oboles" % d["sacrifice_montant"])
 	# L'audit : pendant les mois d'avertissement, un clic change la déclaration.
 	if d.get("declaration_possible", false):
-		var bouton := Bouton.new(String(d["declaration_nom"]), func() -> void: declaration_suivante_demandee.emit()).serre()
+		var bouton := _petit_bouton(String(d["declaration_nom"]), func() -> void: declaration_suivante_demandee.emit())
 		bouton.name = "Declaration"
-		bouton.add_theme_font_size_override("font_size", Affichage.TEXTE_HUD_MIN)
-		bouton.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - 12.0, 13.0)
 		bouton.tooltip_text = "Votre déclaration d'âmes au Roi Sans-Tête. Clic : changer."
-		var marge_du_bouton := MarginContainer.new()
-		marge_du_bouton.add_theme_constant_override("margin_left", 10)
-		marge_du_bouton.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		marge_du_bouton.add_child(bouton)
-		_boite.add_child(marge_du_bouton)
 		var controle: int = d["declaration_controle"]
-		_note("aucun contrôle" if controle == 0 else "contrôle : %d %%" % controle)
-		if controle > 0:
-			_note("amende : %d" % d["declaration_amende"])
+		_note("aucun contrôle" if controle == 0 else "contrôle : %d %% · amende : %d" % [controle, d["declaration_amende"]])
 
 	var arret: int = d["a_l_arret"]
-	_ligne("Travailleurs", Affichage.ETAT_DANGER if arret > 0 else Affichage.ETAT_BON)
-	_note("%d / %d" % [d["travailleurs_utilises"], d["travailleurs_disponibles"]])
+	_ligne("Travailleurs", "%d / %d" % [d["travailleurs_utilises"], d["travailleurs_disponibles"]], Affichage.ETAT_DANGER if arret > 0 else Affichage.ETAT_BON)
 	if arret > 0:
-		_note("%d bâtiment%s à l'arrêt" % [arret, "s" if arret > 1 else ""])
-	_ligne("Entretien", Affichage.HUD_TEXTE_DISCRET)
-	_note("%d oboles / mois" % d["entretien"])
-
-	var menaces: Array = d["menaces"].filter(func(m: Dictionary) -> bool: return m["valeur"] > 0)
-	_boite.add_child(_espace(2.0))
-	if menaces.is_empty():
-		_ligne("Aucune menace", Affichage.ETAT_BON)
-	for m in menaces:
-		var rapport := clampf(float(m["valeur"]) / float(m["maximum"]), 0.0, 1.0)
-		# Le nom d'une menace prend toute la largeur (sa jauge dit déjà son état) : « Mécontentement »
-		# tient ainsi sur une ligne.
-		var nom := ThemeHud.texte(Affichage.TEXTE_HUD_MIN, Affichage.ETAT_ATTENTION.lerp(Affichage.ETAT_DANGER, rapport).lightened(0.25))
-		nom.text = String(m["nom"])
-		nom.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		nom.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0, 0)
-		_boite.add_child(nom)
-		var jauge := Jauge.new()
-		jauge.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - 13.0, 5.0)
-		jauge.rapport = rapport
-		jauge.seuil = float(m["seuil"]) / float(m["maximum"]) if m["seuil"] >= 0 else -1.0
-		var marge := MarginContainer.new()
-		marge.add_theme_constant_override("margin_left", 10)
-		marge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		marge.add_child(jauge)
-		_boite.add_child(marge)
+		_note("%d bâtiment%s à l'arrêt" % [arret, "s" if arret > 1 else ""], Affichage.ETAT_DANGER.lightened(0.3))
+	_ligne("Entretien", "%d / mois" % d["entretien"], Affichage.HUD_TEXTE_DISCRET)
 	_dimensionner()
 
 
-func _espace(hauteur: float) -> Control:
-	var c := Control.new()
-	c.custom_minimum_size = Vector2(1, hauteur)
-	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return c
+func _en_retrait(controle: Control) -> void:
+	var marge := MarginContainer.new()
+	marge.add_theme_constant_override("margin_left", RETRAIT)
+	marge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	marge.add_child(controle)
+	_boite.add_child(marge)
 
 
-## Une ligne : une pastille d'état, puis le texte.
-func _ligne(texte: String, etat: Color) -> void:
+func _petit_bouton(texte: String, action: Callable) -> Bouton:
+	var bouton := Bouton.new(texte, action).serre()
+	bouton.add_theme_font_size_override("font_size", Affichage.TEXTE_HUD_MIN)
+	bouton.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - RETRAIT - 2.0, 14.0)
+	_en_retrait(bouton)
+	return bouton
+
+
+## Une ligne : une pastille d'état, le nom, puis le chiffre serré à droite.
+func _ligne(texte: String, valeur: String, etat: Color) -> void:
 	var ligne := HBoxContainer.new()
 	ligne.add_theme_constant_override("separation", 3)
 	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -196,35 +168,43 @@ func _ligne(texte: String, etat: Color) -> void:
 	ligne.add_child(pastille)
 	var etiquette := ThemeHud.texte(Affichage.TEXTE_HUD_MIN, Affichage.HUD_TEXTE)
 	etiquette.text = texte
-	etiquette.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	etiquette.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - 9.0, 0)
+	etiquette.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	etiquette.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	etiquette.clip_text = true
 	ligne.add_child(etiquette)
+	var chiffre := ThemeHud.texte(Affichage.TEXTE_HUD_MIN, Affichage.HUD_TITRE)
+	chiffre.text = valeur
+	chiffre.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	ligne.add_child(chiffre)
 	_boite.add_child(ligne)
 
 
 ## Une précision en petit, sous la ligne d'avant.
-func _note(texte: String) -> void:
-	var etiquette := ThemeHud.texte(Affichage.TEXTE_HUD_MIN, Affichage.HUD_TEXTE_DISCRET)
+func _note(texte: String, couleur: Color = Affichage.HUD_TEXTE_DISCRET) -> void:
+	var etiquette := ThemeHud.texte(Affichage.TEXTE_HUD_MIN, couleur)
 	etiquette.text = texte
 	etiquette.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	etiquette.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - 9.0, 0)
-	var marge := MarginContainer.new()
-	marge.add_theme_constant_override("margin_left", 10)
-	marge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	marge.add_child(etiquette)
-	_boite.add_child(marge)
+	etiquette.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - RETRAIT - 2.0, 0)
+	_en_retrait(etiquette)
 
 
 func _dimensionner() -> void:
 	_boite.size = Vector2.ZERO
-	var hauteur := _boite.get_combined_minimum_size().y + MARGE * 2.0
+	var contenu := _boite.get_combined_minimum_size().y
+	var hauteur_max := maxf(_bas_max - _haut - 3.0, 60.0)
+	var hauteur := minf(contenu + HAUTEUR_TITRE + MARGE * 2.0, hauteur_max)
 	size = Vector2(LARGEUR, hauteur)
 	_titre.position = Vector2(MARGE + 2.0, MARGE - 2.0)
 	_titre.size = Vector2(LARGEUR - 30.0, 14.0)
 	_bouton_fermer.deplacer(LARGEUR - 18.0, 3.0, 15.0, 15.0)
+	_defilement.position = Vector2(MARGE, MARGE + HAUTEUR_TITRE)
+	_defilement.size = Vector2(LARGEUR - MARGE * 2.0 + 2.0, hauteur - HAUTEUR_TITRE - MARGE * 2.0)
+	position = Vector2(_ecran.x - LARGEUR - 3.0, _haut + 3.0)
 
 
-## À droite, juste sous la barre du haut.
-func placer(ecran: Vector2, haut: float) -> void:
+## À droite, juste sous la barre du haut ; jamais plus bas que `bas_max` (le haut de la barre du bas).
+func placer(ecran: Vector2, haut: float, bas_max: float = -1.0) -> void:
+	_ecran = ecran
+	_haut = haut
+	_bas_max = bas_max if bas_max > 0.0 else ecran.y - 6.0
 	_dimensionner()
-	position = Vector2(ecran.x - LARGEUR - 3.0, haut + 3.0)

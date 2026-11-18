@@ -34,7 +34,7 @@ const LARGEUR_CARTE: float = 112.0
 const COTE_MINIATURE: float = 32.0
 const LARGEUR_FLECHE: float = 15.0
 
-const TEXTE_DEMOLIR: String = "Démolir\nUn clic sur un bâtiment le rase.\n« Retour » (Ctrl+Z) le remet."
+var TEXTE_DEMOLIR: String = "Démolir\nUn clic sur un bâtiment le rase.\nUn clic sur un rocher le déblaie (%d oboles) : on peut bâtir dessus.\n« Retour » (Ctrl+Z) le remet." % DonneesCarte.COUT_DU_DEBLAIEMENT
 
 var _plateau: Panel
 var _boutons_categorie: Dictionary = {}

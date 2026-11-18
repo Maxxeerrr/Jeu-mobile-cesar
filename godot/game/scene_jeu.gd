@@ -39,6 +39,8 @@ var _mois_par_tour: int = 1
 var mini_carte: MiniCarte
 var objectifs: PanneauObjectifs
 var journal: Journal
+## Les dangers en cours, au centre sous la barre du haut (2026-11-18).
+var alertes: BandeauDesAlertes
 ## Le joueur veut voir les objectifs (le bouton du haut les ouvre et les ferme).
 var _objectifs_voulus := true
 var _variations: Dictionary = {}
@@ -175,6 +177,8 @@ func _ready() -> void:
 	barre_haut.journal_demande.connect(basculer_le_journal)
 	barre_haut.menu_demande.connect(ouvrir_le_menu)
 	interface.add_child(barre_haut)
+	alertes = BandeauDesAlertes.new()
+	interface.add_child(alertes)
 
 	barre = BarreDeConstruction.new()
 	barre.outil_change.connect(func() -> void:
@@ -231,11 +235,15 @@ func _ready() -> void:
 			dessin.rafraichir_les_marques()
 		infobulle.montrer_au_dessus(texte, rect))
 	barre.survol_fini.connect(_cacher_l_infobulle)
-	for source in [barre_haut, mini_carte]:
+	for source in [barre_haut, mini_carte, alertes]:
 		source.survol_commence.connect(func(texte: String, rect: Rect2) -> void:
 			_case_de_l_infobulle = Vector2i(-1, -1)
-			infobulle.montrer_en_dessous(texte, rect) if source == barre_haut else infobulle.montrer_au_dessus(texte, rect))
+			infobulle.montrer_en_dessous(texte, rect) if source != mini_carte else infobulle.montrer_au_dessus(texte, rect))
 		source.survol_fini.connect(_cacher_l_infobulle)
+	alertes.case_demandee.connect(func(case_: Vector2i) -> void:
+		commandes.centrer_sur(Affichage.centre_sol(case_.x, case_.y))
+		var a_montrer: Array[Vector2i] = [case_]
+		dessin.montrer_les_cases(a_montrer))
 	interface.add_child(fin_de_partie)
 
 	_partie_neuve = partie_neuve
@@ -537,7 +545,10 @@ func _cacher_l_infobulle() -> void:
 func _decrire_la_case(case_visee: Vector2i) -> String:
 	var c := ReglesCarte.lire_case(ville.carte, case_visee.x, case_visee.y)
 	if c.batiment == Case.AUCUN_BATIMENT:
-		return String(DonneesCarte.NOM_DU_TERRAIN.get(c.terrain, String(c.terrain).capitalize()))
+		var nom := String(DonneesCarte.NOM_DU_TERRAIN.get(c.terrain, String(c.terrain).capitalize()))
+		if c.terrain == DonneesCarte.TERRAIN_ROCHER:
+			return "%s\nDémolir : le déblayer (%d oboles)" % [nom, DonneesCarte.COUT_DU_DEBLAIEMENT]
+		return nom
 	var diagnostic: Variant = ReglesMaisons.diagnostic_de_la_maison(ville, case_visee.x, case_visee.y)
 	var lignes: Array[String] = []
 	if diagnostic != null:
@@ -607,6 +618,7 @@ func zones_de_l_interface() -> Array[Rect2]:
 	zones.append_array(barre.zones_occupees())
 	zones.append_array(mini_carte.zones_occupees())
 	zones.append_array(journal.zones_occupees())
+	zones.append_array(alertes.zones_occupees())
 	if tutoriel.visible:
 		zones.append(tutoriel.get_global_rect())
 	if fiche.visible:
@@ -710,9 +722,19 @@ func viser(x: int, y: int) -> void:
 	dessin.couleur_apercu = Affichage.COULEUR_APERCU_POSSIBLE if verdict.ok else Affichage.COULEUR_APERCU_REFUSE
 	dessin.rafraichir_les_marques()
 
+	var rocher := ReglesVille.est_un_rocher_a_deblayer(ville, x, y)
 	if verdict.ok:
-		_raison_apercu.text = "Clic : démolir" if outil == BarreDeConstruction.DEMOLIR \
-				else "Clic : construire (%d oboles)" % ReglesVille.cout_de(outil)
+		if outil != BarreDeConstruction.DEMOLIR:
+			_raison_apercu.text = "Clic : construire (%d oboles)" % ReglesVille.cout_de(outil)
+		elif rocher:
+			_raison_apercu.text = "Clic : déblayer le rocher (%d oboles)" % DonneesCarte.COUT_DU_DEBLAIEMENT
+		else:
+			_raison_apercu.text = "Clic : démolir"
+	elif rocher and verdict.raison == Resultat.FONDS_INSUFFISANTS:
+		_raison_apercu.text = "Déblayer ce rocher coûte %d oboles." % DonneesCarte.COUT_DU_DEBLAIEMENT
+	elif rocher:
+		# Un outil de construction sur un rocher : dire comment s'en débarrasser.
+		_raison_apercu.text = "Rocher : déblayez-le d'abord avec « Démolir » (%d oboles)." % DonneesCarte.COUT_DU_DEBLAIEMENT
 	else:
 		_raison_apercu.text = verdict.message
 	_raison_apercu.visible = true
@@ -745,6 +767,7 @@ func valider() -> void:
 	if cible.x < 0 or outil == BarreDeConstruction.AUCUN_OUTIL:
 		return
 
+	var deblaiement := outil == BarreDeConstruction.DEMOLIR and ReglesVille.est_un_rocher_a_deblayer(ville, cible.x, cible.y)
 	var resultat := ReglesVille.demolir(ville, cible.x, cible.y) if outil == BarreDeConstruction.DEMOLIR \
 			else ReglesVille.construire(ville, outil, cible.x, cible.y)
 
@@ -752,6 +775,9 @@ func valider() -> void:
 
 	if resultat.ok:
 		sons.jouer("demolition" if outil == BarreDeConstruction.DEMOLIR else "pose")
+		if deblaiement:
+			dessin.chiffres.ajouter("−%d" % DonneesCarte.COUT_DU_DEBLAIEMENT, Affichage.HUD_OR,
+					Affichage.centre_sol(cible.x, cible.y) + Vector2(0, -Affichage.TAILLE_CASE * 0.9), 0.25)
 		if outil != BarreDeConstruction.DEMOLIR:
 			dessin.montrer_la_zone_posee(cible, outil)
 			dessin.chiffres.ajouter("−%d" % ReglesVille.cout_de(outil), Affichage.HUD_OR,
@@ -1190,8 +1216,12 @@ func _ranger_le_cote_droit() -> void:
 	var ecran := get_viewport().get_visible_rect().size
 	objectifs.visible = _objectifs_voulus and not tutoriel.visible and not journal.fenetre_ouverte() \
 			and not (ecran_titre != null and ecran_titre.visible)
-	objectifs.placer(ecran, barre_haut.hauteur())
-	journal.placer(ecran, barre_haut.hauteur(), ecran.y - barre.hauteur_occupee() - 6.0)
+	var bas_libre := ecran.y - barre.hauteur_occupee() - 6.0
+	objectifs.placer(ecran, barre_haut.hauteur(), bas_libre)
+	journal.placer(ecran, barre_haut.hauteur(), bas_libre)
+	# Les pastilles du journal passent à gauche du panneau des objectifs, au lieu de le recouvrir.
+	journal.decaler_les_pastilles(PanneauObjectifs.LARGEUR + 6.0 if objectifs.visible else 0.0)
+	alertes.placer(ecran, barre_haut.hauteur())
 	barre_haut.marquer_les_panneaux(objectifs.visible, journal.fenetre_ouverte())
 	# Pendant le tutoriel, sa bulle prend la place des objectifs : le bouton est éteint.
 	barre_haut.rendre_les_objectifs_disponibles(not tutoriel.visible)
@@ -1267,6 +1297,7 @@ func batir_l_etage_du_colosse() -> void:
 func _ecrire_les_finances() -> void:
 	barre_haut.mettre_a_jour(TableauDeBord.barre_du_haut(ville, _dernier_rapport, _variations))
 	objectifs.mettre_a_jour(TableauDeBord.objectifs(ville))
+	alertes.mettre_a_jour(TableauDeBord.alertes(ville))
 
 
 ## Les âmes au début de l'année en cours (pour le bilan annuel du journal). Affichage seul :
@@ -1320,7 +1351,7 @@ func _ecrire_le_journal_du_mois() -> void:
 		_ames_au_debut_de_l_an = ames
 	var montees: int = dessin.effets.montees
 	if montees > 0:
-		journal.ajouter("%d habitation%s monte%s en rang." % [montees, "s" if montees > 1 else "", "nt" if montees > 1 else ""], Journal.GRAVITE_BON, date)
+		journal.ajouter("%d habitation%s monte%s en rang." % [montees, "s" if montees > 1 else "", "nt" if montees > 1 else ""], Journal.GRAVITE_BON, date, false)
 
 
 const CHIFFRES_DE_RANG_PAR_MOIS: int = 4

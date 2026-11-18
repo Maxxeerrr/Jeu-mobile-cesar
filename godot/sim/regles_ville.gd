@@ -122,10 +122,16 @@ static func _construire(ville: Ville, batiment: String, x: int, y: int, lot: int
 	return Resultat.reussite()
 
 
-## Dit si on pourrait démolir ici, sans rien changer.
+## Dit si on pourrait démolir ici, sans rien changer. Sur un rocher, « démolir » le déblaie (REGLES.md, 1.1) :
+## il faut alors de quoi payer.
 static func peut_demolir(ville: Ville, x: int, y: int) -> Resultat:
 	if not ReglesCarte.est_dans_la_carte(ville.carte, x, y):
 		return Resultat.refus(Resultat.HORS_CARTE)
+
+	if est_un_rocher_a_deblayer(ville, x, y):
+		if ville.tresor < DonneesCarte.COUT_DU_DEBLAIEMENT:
+			return Resultat.refus(Resultat.FONDS_INSUFFISANTS)
+		return Resultat.reussite()
 
 	if ReglesCarte.lire_case(ville.carte, x, y).batiment == Case.AUCUN_BATIMENT:
 		return Resultat.refus(Resultat.CASE_VIDE)
@@ -133,8 +139,17 @@ static func peut_demolir(ville: Ville, x: int, y: int) -> Resultat:
 	return Resultat.reussite()
 
 
-## Démolit le bâtiment posé sur la case.
-## Le remboursement est de 0 % en V1 : on ne récupère rien.
+## La case est-elle un rocher qu'on peut déblayer (REGLES.md, 1.1) ?
+static func est_un_rocher_a_deblayer(ville: Ville, x: int, y: int) -> bool:
+	if not ReglesCarte.est_dans_la_carte(ville.carte, x, y):
+		return false
+	var c := ReglesCarte.lire_case(ville.carte, x, y)
+	return c.terrain == DonneesCarte.TERRAIN_ROCHER and c.batiment == Case.AUCUN_BATIMENT
+
+
+## Démolit le bâtiment posé sur la case, ou déblaie le rocher (REGLES.md, 1.1 : la case devient de la terre
+## des morts, contre COUT_DU_DEBLAIEMENT oboles ; « Retour » le défait et rend l'argent).
+## Le remboursement d'un bâtiment est de 0 % en V1 : on ne récupère rien.
 static func demolir(ville: Ville, x: int, y: int) -> Resultat:
 	var verdict := peut_demolir(ville, x, y)
 
@@ -144,6 +159,12 @@ static func demolir(ville: Ville, x: int, y: int) -> Resultat:
 	var case_visee := ReglesCarte.lire_case(ville.carte, x, y)
 	var batiment := case_visee.batiment
 	var avant := _photographier(ville, x, y)
+
+	if est_un_rocher_a_deblayer(ville, x, y):
+		case_visee.terrain = DonneesCarte.TERRAIN_DEBLAYE
+		ville.tresor -= DonneesCarte.COUT_DU_DEBLAIEMENT
+		_retenir(ville, avant, 0)
+		return Resultat.reussite()
 
 	ReglesCarte.vider_la_case(case_visee)
 	ville.tresor += floori(cout_de(batiment) * DonneesBatiments.PART_REMBOURSEE_A_LA_DEMOLITION)
@@ -263,6 +284,8 @@ static func annuler_la_derniere_action(ville: Ville) -> bool:
 static func _defaire(ville: Ville, action: ActionAnnulable) -> void:
 	var case_visee := ReglesCarte.lire_case(ville.carte, action.x, action.y)
 
+	# Un rocher déblayé revient (REGLES.md, 1.1).
+	case_visee.terrain = action.case_avant.terrain
 	case_visee.batiment = action.case_avant.batiment
 	case_visee.maison = null if action.case_avant.maison == null else action.case_avant.maison.copier()
 	case_visee.age = action.case_avant.age

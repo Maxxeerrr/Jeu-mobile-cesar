@@ -27,6 +27,13 @@ const TERRAIN_CONSTRUCTIBLE: Dictionary = {
 	"rocher": false,
 }
 
+## Le rocher : on peut le déblayer avec « Démolir », en payant (REGLES.md, 1.1, ajouté le 2026-11-18).
+const TERRAIN_ROCHER: String = "rocher"
+## Ce que devient une case de rocher déblayée.
+const TERRAIN_DEBLAYE: String = "herbe"
+## Prix du déblaiement d'une case de rocher, en oboles (proposé par Claude le 2026-11-18, à valider par Max).
+const COUT_DU_DEBLAIEMENT: int = 30
+
 ## Le symbole utilisé pour dessiner chaque terrain dans la carte ci-dessous.
 const SYMBOLE_TERRAIN: Dictionary = {
 	".": "herbe",

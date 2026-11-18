@@ -126,6 +126,63 @@ func test_refuse_sur_un_rocher() -> void:
 	assert_eq(ville.tresor, 1500)
 
 
+# ─── déblayer un rocher (REGLES.md, 1.1) ───
+
+func test_le_deblaiement_coute_30_oboles_comme_dans_regles() -> void:
+	assert_eq(DonneesCarte.COUT_DU_DEBLAIEMENT, 30)
+
+
+func test_demolir_un_rocher_le_change_en_terre_contre_son_prix() -> void:
+	var rocher := AidesDeTest.premiere_case(ville.carte, "rocher")
+
+	assert_true(ReglesVille.peut_demolir(ville, rocher.x, rocher.y).ok)
+	assert_true(ReglesVille.demolir(ville, rocher.x, rocher.y).ok)
+
+	assert_eq(_case(rocher).terrain, "herbe")
+	assert_eq(ville.tresor, 1500 - DonneesCarte.COUT_DU_DEBLAIEMENT)
+	assert_true(ReglesVille.construire(ville, "route", rocher.x, rocher.y).ok, "on construit dessus ensuite")
+
+
+func test_sans_assez_d_oboles_le_rocher_reste() -> void:
+	var rocher := AidesDeTest.premiere_case(ville.carte, "rocher")
+	ville.tresor = DonneesCarte.COUT_DU_DEBLAIEMENT - 1
+
+	var resultat := ReglesVille.demolir(ville, rocher.x, rocher.y)
+
+	assert_eq(resultat.raison, Resultat.FONDS_INSUFFISANTS)
+	assert_eq(_case(rocher).terrain, "rocher")
+	assert_eq(ville.tresor, DonneesCarte.COUT_DU_DEBLAIEMENT - 1)
+
+
+func test_retour_remet_le_rocher_et_rend_l_argent() -> void:
+	var rocher := AidesDeTest.premiere_case(ville.carte, "rocher")
+	ReglesVille.demolir(ville, rocher.x, rocher.y)
+	ReglesVille.construire(ville, "puits", rocher.x, rocher.y)
+
+	ReglesVille.annuler_la_derniere_action(ville)
+	assert_eq(_case(rocher).terrain, "herbe", "le puits est défait, la terre reste")
+	ReglesVille.annuler_la_derniere_action(ville)
+
+	assert_eq(_case(rocher).terrain, "rocher")
+	assert_eq(ville.tresor, 1500)
+
+
+func test_l_eau_ne_se_deblaie_pas() -> void:
+	var eau := AidesDeTest.premiere_case(ville.carte, "eau")
+
+	assert_eq(ReglesVille.demolir(ville, eau.x, eau.y).raison, Resultat.CASE_VIDE)
+	assert_eq(_case(eau).terrain, "eau")
+
+
+func test_un_rocher_deblaye_est_garde_par_la_sauvegarde() -> void:
+	var rocher := AidesDeTest.premiere_case(ville.carte, "rocher")
+	ReglesVille.demolir(ville, rocher.x, rocher.y)
+
+	var relue := Sauvegarde.depuis_texte(Sauvegarde.vers_texte(ville))
+
+	assert_eq(ReglesCarte.lire_case(relue.carte, rocher.x, rocher.y).terrain, "herbe")
+
+
 func test_refuse_sur_une_case_deja_occupee_sans_remplacer() -> void:
 	ReglesVille.construire(ville, "puits", herbe.x, herbe.y)
 	var tresor_apres_le_puits := ville.tresor

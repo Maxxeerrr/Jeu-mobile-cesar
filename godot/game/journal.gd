@@ -13,7 +13,7 @@ const GRAVITE_ATTENTION: String = "attention"
 const GRAVITE_BON: String = "bon"
 const GRAVITE_INFO: String = "info"
 
-const PASTILLES_MAX: int = 4
+const PASTILLES_MAX: int = 3
 const DUREE_D_UNE_PASTILLE: float = 9.0
 const DUREE_DU_FONDU: float = 0.8
 const LARGEUR_PASTILLE: float = 176.0
@@ -29,6 +29,7 @@ var _defilement: ScrollContainer
 var _bas_libre: float = 400.0
 var _ecran := Vector2(853, 480)
 var _haut: float = 30.0
+var _decalage: float = 0.0
 
 
 static func couleur_de(gravite: String) -> Color:
@@ -66,11 +67,16 @@ func _init() -> void:
 	_defilement.add_child(_liste)
 
 
-## Ajoute un message : une pastille apparaît, et il entre dans la liste.
-func ajouter(texte: String, gravite: String, date: String) -> void:
+## Ajoute un message : il entre dans la liste, et une pastille apparaît (sauf `avec_pastille` faux :
+## les nouvelles ordinaires, comme les montées de rang, restent dans la liste sans encombrer l'écran).
+func ajouter(texte: String, gravite: String, date: String, avec_pastille: bool = true) -> void:
 	messages.append({"texte": texte, "gravite": gravite, "date": date})
 	while messages.size() > MESSAGES_GARDES:
 		messages.pop_front()
+	if not avec_pastille:
+		if _fenetre.visible:
+			_remplir_la_liste()
+		return
 	var pastille := _fabriquer_une_pastille(texte, gravite, LARGEUR_PASTILLE, self)
 	pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pastille.modulate.a = 0.0
@@ -124,14 +130,21 @@ func _process(delta: float) -> void:
 	_ranger_les_pastilles()
 
 
-## Les pastilles s'empilent en bas à droite, la plus récente en bas.
+## Les pastilles s'empilent en bas à droite, la plus récente en bas (à gauche du panneau des objectifs
+## quand il est ouvert : voir decaler_les_pastilles).
 func _ranger_les_pastilles() -> void:
 	var y := _bas_libre
 	for i in range(_pastilles.size() - 1, -1, -1):
 		var noeud: Control = _pastilles[i]["noeud"]
 		y -= noeud.size.y
-		noeud.position = Vector2(_ecran.x - LARGEUR_PASTILLE - 4.0, y)
+		noeud.position = Vector2(_ecran.x - LARGEUR_PASTILLE - 4.0 - _decalage, y)
 		y -= 3.0
+
+
+## Pousse les pastilles vers la gauche de `decalage` points (0 : contre le bord droit).
+func decaler_les_pastilles(decalage: float) -> void:
+	_decalage = decalage
+	_ranger_les_pastilles()
 
 
 ## `bas_libre` : le bas de la place libre à droite (au-dessus du plateau de construction).
@@ -222,7 +235,9 @@ static func messages_du_mois(rapport: Dictionary, ville: Ville) -> Array[Diction
 	var noms := func(perdus: Array) -> String:
 		var n: Array[String] = []
 		for perdu in perdus:
-			n.append(String(DonneesBatiments.BATIMENTS[perdu["batiment"]]["nom"]))
+			# Une habitation occupée est posée sur un « Terrain » : on dit « habitation », pas « Terrain ».
+			n.append("habitation" if perdu["batiment"] == DonneesMaisons.BATIMENT_HABITATION \
+					else String(DonneesBatiments.BATIMENTS[perdu["batiment"]]["nom"]))
 		return ", ".join(n)
 
 	if not rapport["emeute"].is_empty():
@@ -236,12 +251,14 @@ static func messages_du_mois(rapport: Dictionary, ville: Ville) -> Array[Diction
 	if imprevus["crue"]:
 		liste.append({"texte": "Malédiction du Passeur : %s." % accorde(imprevus["fermes_inondees"].size(), "jardin maudit", "jardins maudits"), "gravite": GRAVITE_ATTENTION})
 	if not imprevus["epidemie"].is_empty():
-		liste.append({"texte": "Contagion d'oubli : %s." % accorde(imprevus["epidemie"].size(), "habitation abandonnée", "habitations abandonnées"), "gravite": GRAVITE_DANGER})
+		liste.append({"texte": "Contagion d'oubli : %s (quartier dense sans hygiène). Des « %s » à portée l'empêchent." % [
+				accorde(imprevus["epidemie"].size(), "habitation abandonnée", "habitations abandonnées"),
+				DonneesBatiments.BATIMENTS["thermes"]["nom"]], "gravite": GRAVITE_DANGER})
 	if imprevus["mauvaise_recolte_annoncee"]:
 		liste.append({"texte": "Offrandes gâtées : les jardins produiront moins cette année.", "gravite": GRAVITE_ATTENTION})
 	if rapport["famine"]:
 		var abandons: int = rapport["habitations_abandonnees"]
-		liste.append({"texte": "Disette d'offrandes (%d mois)%s." % [ville.mois_de_famine, " : %s" % accorde(abandons, "habitation abandonnée", "habitations abandonnées") if abandons > 0 else ""], "gravite": GRAVITE_DANGER})
+		liste.append({"texte": "Disette d'offrandes (%d mois)%s." % [ville.mois_de_famine, " : %s, faute d'offrandes" % accorde(abandons, "habitation abandonnée", "habitations abandonnées") if abandons > 0 else ""], "gravite": GRAVITE_DANGER})
 	# Les décrets du Roi (section 15), les paliers (17.2).
 	var jugement: Dictionary = rapport.get("decret", {})
 	if not jugement.is_empty():

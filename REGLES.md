@@ -16,6 +16,14 @@
 - Carte de départ : **fixe** — toujours la même carte 48 × 48 : le fleuve d'Oubli qui serpente à l'ouest, un lac à l'est relié au fleuve par un bras, et des massifs de rochers. L'ancienne carte 32 × 32 en est le coin nord-ouest, inchangée.
 - Mesure des rayons : **carré** autour du bâtiment — une case en diagonale compte comme une case de distance.
 
+### 1.1 Déblayer un rocher (2026-11-18, demandé par Max après son test ; prix proposé par Claude, à valider)
+- L'outil **Démolir** sur une case de rocher la **déblaie** : elle devient de la **terre des morts**, constructible.
+- Prix : **30 oboles par case** (`COUT_DU_DEBLAIEMENT`). Sans assez d'oboles, le rocher reste.
+- **« Retour »** défait le déblaiement : le rocher revient et les 30 oboles sont rendues.
+- Le fleuve d'Oubli, lui, ne se déblaie pas.
+- *Pourquoi 30 :* entre un chemin (5) et un puits (60). Un massif moyen (5 cases) coûte 150, le plus gros (11 cases)
+  330, soit environ un cinquième du trésor de départ : possible dès le début, mais pas gratuit.
+
 ## 2. Départ
 - Trésor de départ : 1 500 oboles *(ajusté après checkpoint n°1, avant : 3 000)*
 - Date de départ : an 1, mois 1
