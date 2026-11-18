@@ -226,6 +226,7 @@ static func titre_de_l_etape(id: String) -> String:
 		"marche": return "Le marché"
 		"vigiles": return "Les gardiens"
 		"evoluer": return "Faire grandir une habitation"
+		"quartiers": return "Les quartiers serrés"
 		"conseils": return "Pour la suite"
 	return id
 
@@ -263,7 +264,12 @@ static func texte_de_l_etape(id: String) -> String:
 			return "Pas de flamme errante la 1re année : rien ne presse, mais prévoyez-le avant l'an 2. Ensuite un bâtiment peut prendre feu : s'il brûle, la flamme gagne ses voisins et ravage une rue entière. Menu « Sécurité » → Poste des gardiens (%d travailleurs) : il éteint les feux à %d cases. Posez-le au milieu de ce qui compte (habitations, jardin, entrepôt)." % [b["vigiles"]["travailleurs"], b["vigiles"]["rayon"]]
 		"evoluer":
 			return "Cliquez une habitation (sans rien en main) : sa fiche dit ce qui lui manque pour monter. Avec chemin, oubli et offrandes, elle devient une « Tombe-maison » (%d âmes). Attendez qu'une habitation atteigne ce niveau, c'est votre première évolution." % DonneesMaisons.HABITANTS_PAR_NIVEAU["maison"]
+		"quartiers":
+			var imp := DonneesImprevus
+			return "Attention quand la ville grandit : une habitation entourée d'au moins %d habitations occupées (à %d cases ou moins) est dans un quartier serré. Sans purification à portée, la contagion d'oubli peut y frapper (chaque mois, une chance sur %d par habitation) et vider d'un coup l'habitation et toutes ses voisines : elles redeviennent des terrains vides. Pour l'éviter : menu « Santé » → %s (%d cases de portée) ou, plus tard, %s (%d cases). Un bandeau orange, au centre en haut, prévient quand des habitations sont exposées : cliquez-le pour les voir." % [
+				imp.VOISINES_POUR_UN_QUARTIER_DENSE, imp.DISTANCE_DU_QUARTIER, roundi(1.0 / imp.CHANCE_D_EPIDEMIE),
+				b["thermes"]["nom"], b["thermes"]["rayon"], b["bains"]["nom"], b["bains"]["rayon"]]
 		"conseils":
-			return "Bravo ! Pour la suite : 1) gardez toujours de l'argent pour l'entretien, et pour le sacrifice au Roi Sans-Tête (mois %d de l'an %d) ; 2) agrandissez par petits morceaux, habitations et services ensemble ; 3) un bâtiment à l'arrêt ? il manque des âmes ; 4) dès l'an %d, le Roi impose un décret par an : tenez-le jusqu'au mois %d et il appose un sceau ; chaque sceau permet de bâtir un étage de son Colosse (et chaque étage donne un petit bonus) ; 5) le livre (en haut à droite) explique tout ; le panneau des objectifs, à droite, montre le décret, le score et les menaces. La partie s'arrête à la fin de l'an %d : faites le plus gros score !" % [
+			return "Bravo ! Pour la suite : 1) gardez toujours de l'argent pour l'entretien, et pour le sacrifice au Roi Sans-Tête (mois %d de l'an %d) ; 2) agrandissez par petits morceaux, habitations et services ensemble ; 3) un bâtiment à l'arrêt ? il manque des âmes ; 4) dès l'an %d, le Roi impose un décret par an : tenez-le jusqu'au mois %d et il appose un sceau ; chaque sceau permet de bâtir un étage de son Colosse (et chaque étage donne un petit bonus) ; 5) le livre (en haut à droite) explique tout ; la jauge du haut montre le mécontentement, le bandeau du centre les dangers en cours (un clic montre où), le panneau de droite le décret et le score. La partie s'arrête à la fin de l'an %d : faites le plus gros score !" % [
 				eco.MOIS_DU_TRIBUT, eco.PREMIER_AN_DU_TRIBUT, DonneesDecrets.PREMIER_AN, DonneesDecrets.MOIS_DU_JUGEMENT, DonneesScenario.AN_LIMITE]
 	return ""

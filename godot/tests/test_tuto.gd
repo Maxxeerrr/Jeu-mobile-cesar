@@ -44,7 +44,7 @@ func test_les_etapes_sont_dans_le_bon_ordre() -> void:
 	for e in DonneesTuto.ETAPES:
 		ids.append(e["id"])
 
-	assert_eq(ids, ["accueil", "route", "maisons", "eau", "ble", "patience", "marche", "vigiles", "evoluer", "conseils"])
+	assert_eq(ids, ["accueil", "route", "maisons", "eau", "ble", "patience", "marche", "vigiles", "evoluer", "quartiers", "conseils"])
 
 
 func test_chaque_etape_a_un_titre_et_un_texte_complet() -> void:
@@ -77,10 +77,10 @@ func test_une_ville_d_essai_n_a_pas_de_tutoriel() -> void:
 
 
 func test_la_progression_donne_l_etape_sur_le_total() -> void:
-	assert_eq(ReglesTuto.progression(ville), Vector2i(1, 10))
+	assert_eq(ReglesTuto.progression(ville), Vector2i(1, 11))
 
 	_aller_a("marche")
-	assert_eq(ReglesTuto.progression(ville), Vector2i(7, 10))
+	assert_eq(ReglesTuto.progression(ville), Vector2i(7, 11))
 
 
 # ─── ce qui fait avancer ───
@@ -197,7 +197,19 @@ func test_marche_vigiles_et_evolution() -> void:
 
 	ReglesCarte.lire_case(ville.carte, 14, 14).maison.niveau = "maison"
 	ReglesTuto.mettre_a_jour(ville)
+	assert_eq(_id(), "quartiers", "l'étape des quartiers serrés attend « Suivant »")
+
+	ReglesTuto.mettre_a_jour(ville)
+	assert_eq(_id(), "quartiers", "elle ne passe pas toute seule")
+	ReglesTuto.suivant(ville)
 	assert_eq(_id(), "conseils")
+
+
+func test_l_etape_des_quartiers_donne_les_vrais_chiffres_et_le_remede() -> void:
+	var texte := Tutoriel.texte_de_l_etape("quartiers")
+	assert_true(texte.contains("%d habitations" % DonneesImprevus.VOISINES_POUR_UN_QUARTIER_DENSE), "le seuil d'un quartier serré")
+	assert_true(texte.contains(String(DonneesBatiments.BATIMENTS["thermes"]["nom"])), "le bâtiment qui protège")
+	assert_true(texte.contains("bandeau"), "où regarder")
 
 
 func test_plusieurs_etapes_deja_faites_sont_sautees_d_un_coup() -> void:

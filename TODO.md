@@ -380,4 +380,4 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
 ## Retour du test de Max (2026-11-18) — vu en passant, non corrigé
 26. **Contagion d'oubli peut-être trop brutale** (REGLES §11.4) : un seul tirage vide l'habitation et **toutes** ses voisines sans hygiène dans un carré de 5 × 5 (jusqu'à 25 d'un coup), et presque toute ville en grille est « dense ». Le bandeau prévient maintenant, mais l'équilibrage reste à discuter avec Max (session d'ajustement).
 27. **Les « + rang » flottants** s'empilent en haut de l'écran quand la ville est en haut de la vue et passent sous le bandeau des alertes (affichage seul).
-28. **Fiche d'aide** : l'Aide ne parle pas encore du déblaiement des rochers ni du bandeau des alertes.
+28. ~~**Fiche d'aide** : rochers et bandeau des alertes~~ (fait le 2026-11-18 : Aide et étape « Les quartiers serrés » du tuto).

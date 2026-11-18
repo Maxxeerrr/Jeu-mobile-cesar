@@ -229,9 +229,11 @@ Pour l'éviter : jardins + entrepôts + marchés, et surveillez les offrandes da
 			eco.HABITANTS_NOURRIS_PAR_UNITE, eco.MOIS_DE_FAMINE_TOLERES, pourcent.call(eco.PART_DES_HABITATIONS_ABANDONNEES)],
 
 		"""LA CONTAGION D'OUBLI
-Une habitation entourée d'au moins %d autres habitations occupées (à %d cases ou moins) et sans purification risque la contagion d'oubli (%s par mois) : elle et ses voisines sans purification sont abandonnées.
-Pour l'éviter : posez des bains de flamme froide ou de grands bains de brume dans les quartiers serrés.""" % [
-			imp.VOISINES_POUR_UN_QUARTIER_DENSE, imp.DISTANCE_DU_QUARTIER, pourcent.call(imp.CHANCE_D_EPIDEMIE)],
+Une habitation entourée d'au moins %d autres habitations occupées (à %d cases ou moins) et sans purification risque la contagion d'oubli (%s par mois) : elle et toutes ses voisines sans purification, à %d cases ou moins, sont abandonnées d'un coup et redeviennent des terrains vides. C'est elle qui vide des quartiers entiers.
+Le bandeau orange, en haut au centre, compte les habitations exposées ; un clic dessus les montre une à une.
+Pour l'éviter : posez des %s (%d cases de portée) ou des %s (%d cases) dans les quartiers serrés. Une habitation purifiée n'est jamais touchée.""" % [
+			imp.VOISINES_POUR_UN_QUARTIER_DENSE, imp.DISTANCE_DU_QUARTIER, pourcent.call(imp.CHANCE_D_EPIDEMIE), imp.DISTANCE_DU_QUARTIER,
+			String(b["thermes"]["nom"]).to_lower(), b["thermes"]["rayon"], String(b["bains"]["nom"]).to_lower(), b["bains"]["rayon"]],
 
 		"""L'ÉBOULEMENT
 Au-delà de %d mois, un bâtiment est vieux : %s de risque par mois de s'ébouler (%d fois plus en dette). Avec un trésor négatif, même un bâtiment jeune risque de tomber (%s). Les chemins et les habitations ne s'éboulent pas.
@@ -273,8 +275,10 @@ En cas de contrôle : vous payez le sacrifice complet, plus une amende de %d foi
 
 		"L'ÉCRAN
 En haut à gauche : vos oboles, vos âmes et vos offrandes, avec ce qu'elles ont gagné ou perdu le mois dernier ; passez la souris dessus pour les détails. Le bouton de la balance change l'impôt.
+En haut au milieu : la jauge du mécontentement (le trait clair marque le seuil où l'impôt est refusé) ; passez la souris dessus pour voir ce qui la fait monter.
+Juste dessous, au centre : le bandeau des alertes, les dangers en cours (disette et son compte à rebours, dette, feux, impôt refusé, habitations exposées à la contagion). Il reste tant que le danger dure ; la souris dessus dit quoi faire, un clic montre l'endroit sur la carte.
 En haut à droite : la date et le compte à rebours du sacrifice, la vitesse du temps, « Retour » (défaire), puis les objectifs, le journal, cette aide et le menu.
-À droite : les objectifs et les menaces (mécontentement, disette, dette). En bas à droite : les derniers événements, qui s'effacent ; le bouton du journal les garde tous.
+À droite : les objectifs (âmes, décret, Colosse, sacrifice, travailleurs). En bas à droite : les derniers événements, qui s'effacent ; le bouton du journal les garde tous.
 En bas à gauche : la carte entière en petit (un clic y déplace la vue) ; l'œil montre les besoins des maisons (vert : elle va monter, ambre : il lui manque quelque chose, rouge : elle va redescendre).
 En bas : les catégories de bâtiments ; cliquez-en une pour voir ses bâtiments (nom et prix). Passez la souris sur un bâtiment pour lire ce qu'il apporte.",
 
@@ -282,6 +286,7 @@ En bas : les catégories de bâtiments ; cliquez-en une pour voir ses bâtiments
 Cliquez un bâtiment du menu : un aperçu suit la souris sur la carte, vert si la case convient, rouge sinon (la raison s'affiche). Un clic pose le bâtiment ; il reste en main pour en poser un autre. Un clic droit (ou Échap) le repose.
 Chemins et terrains : glissez avec le clic gauche pour tracer une ligne (chemins) ou un rectangle (terrains). Les cases vertes seront posées, les rouges sont ignorées (occupées, ou plus assez d'oboles). Le prix total est affiché ; relâchez pour tout poser. « Retour » défait tout le lot d'un coup, tant que le mois n'est pas fini.
 Les bâtiments marqués « Fermé » s'ouvrent quand vos habitations montent de niveau (la bulle dit lequel).
+Un rocher gêne ? Prenez « Démolir » et cliquez-le : il est déblayé pour " + str(DonneesCarte.COUT_DU_DEBLAIEMENT) + " oboles et la case devient constructible. « Retour » le remet.
 Sans rien en main, passez la souris sur une case pour voir ce qu'il y a dessus, et cliquez (gauche ou droit) pour ouvrir sa fiche.",
 
 		"SOURIS ET CLAVIER

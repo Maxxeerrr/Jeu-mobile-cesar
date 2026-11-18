@@ -21,6 +21,8 @@ const ETAPES: Array = [
 	{"id": "marche"},
 	{"id": "vigiles"},
 	{"id": "evoluer", "niveau": "maison"},
+	# 2026-11-18 (retour du test de Max) : la contagion d'oubli vidait des quartiers entiers sans prévenir.
+	{"id": "quartiers", "manuelle": true},
 	{"id": "conseils", "manuelle": true},
 ]
 
