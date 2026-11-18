@@ -628,3 +628,7 @@ Vue isométrique · walkers · commerce · dieux · armée · plusieurs scénari
   objectifs plus large qui ne sort plus de l'écran, pastilles du journal à gauche du panneau, montées de rang sans pastille.
 - [x] **Maisons qui disparaissent** : cause expliquée (contagion d'oubli et disette, REGLES §11.4 et §10.5), alertes avant, messages clairs.
 - [x] **Rochers** : « Démolir » déblaie un rocher pour 30 oboles (REGLES §1.1, prix à valider par Max), « Retour » le remet ; 6 tests.
+- [x] **Tuto et Aide** : étape « Les quartiers serrés » (contagion d'oubli), Aide à jour (bandeau, jauge, rochers).
+- [x] **Le Passeur rôde** (affichage seul) : trajet lissé au milieu du fleuve, élan et freinage, demi-tour doux, sillage,
+  reflet de la lanterne ; présent en permanence. À la malédiction, il reparaît face aux jardins et frappe de sa lanterne
+  (violette tant que dure la malédiction). Version « il maudit un bâtiment à la fois » (nouvelle règle) : pas encore décidée.

@@ -26,14 +26,60 @@ func test_sans_fleuve_pas_de_passeur() -> void:
 	assert_eq(Passeur.chemin_sur_le_fleuve(ville.carte).size(), 0)
 
 
-func test_le_passeur_finit_par_passer() -> void:
+## 2026-11-18 : il rôde en permanence (avant, il traversait puis disparaissait 40 à 90 secondes).
+func test_le_passeur_rode_sur_le_fleuve_sans_jamais_en_sortir() -> void:
 	var passeur := Passeur.new(ville.carte)
 	add_child_autofree(passeur)
-	var vu := false
-	for i in 200:
-		passeur._process(0.5)
-		vu = vu or passeur.en_route()
-	assert_true(vu)
+	assert_true(passeur.en_route(), "présent dès le début")
+	var depart := passeur._s
+	var a_bouge := false
+	for i in 600:
+		passeur._process(0.1)
+		assert_true(passeur._s >= 0.0 and passeur._s <= passeur._longueur)
+		assert_true(absf(passeur._v) <= Passeur.VITESSE + 0.01, "jamais plus vite que sa croisière")
+		a_bouge = a_bouge or absf(passeur._s - depart) > 20.0
+	assert_true(a_bouge, "il a glissé ailleurs")
+	assert_true(passeur.en_route())
+
+
+func test_le_trajet_du_passeur_est_lisse_et_reste_sur_l_eau() -> void:
+	var trace := Passeur.trace_lisse(ville.carte, Passeur.chemin_sur_le_fleuve(ville.carte))
+	assert_gt(trace.size(), 10)
+	# Pas d'angle vif : deux pas de suite ne tournent jamais de plus de 60°.
+	for i in range(2, trace.size()):
+		var a := trace[i - 1] - trace[i - 2]
+		var b := trace[i] - trace[i - 1]
+		if a.length() > 0.5 and b.length() > 0.5:
+			assert_true(absf(a.angle_to(b)) < deg_to_rad(60.0), "virage trop vif au point %d" % i)
+	# Chaque point est au-dessus d'une case d'eau (à une demi-case près).
+	for p in trace:
+		var proche_de_l_eau := false
+		for c in AidesDeTest.positions_du_terrain(ville.carte, "eau"):
+			if Affichage.centre_sol(c.x, c.y).distance_to(p) < Affichage.TAILLE_CASE * 0.75:
+				proche_de_l_eau = true
+				break
+		assert_true(proche_de_l_eau, "point %s loin de l'eau" % p)
+
+
+func test_quand_la_malediction_tombe_il_reparait_face_aux_jardins() -> void:
+	var passeur := Passeur.new(ville.carte)
+	add_child_autofree(passeur)
+	# Une case de terre au bord du fleuve, loin de là où il est.
+	var jardin := Vector2i(-1, -1)
+	for p in AidesDeTest.positions_du_terrain(ville.carte, "herbe"):
+		if ReglesCarte.est_dans_la_carte(ville.carte, p.x + 1, p.y) and ReglesCarte.lire_case(ville.carte, p.x + 1, p.y).terrain == "eau":
+			jardin = p
+			if absf(passeur._distance_la_plus_proche(Affichage.centre_sol(p.x, p.y)) - passeur._s) > 100.0:
+				break
+	var cases: Array[Vector2i] = [jardin]
+	passeur.apparaitre(cases)
+	for i in roundi(Passeur.DELAI_AVANT_LA_FRAPPE / 0.05) + 5:
+		passeur._process(0.05)
+	assert_true(passeur.en_route(), "il a reparu")
+	assert_lt(passeur.lanterne().distance_to(Affichage.centre_sol(jardin.x, jardin.y)), Affichage.TAILLE_CASE * 4.0, "face au jardin")
+	assert_gt(passeur._lieu_maudit, -1.0)
+	passeur.lever_la_malediction()
+	assert_eq(passeur._lieu_maudit, -1.0)
 
 
 func test_les_ames_arrivent_quand_la_ville_grandit() -> void:
@@ -57,10 +103,11 @@ func test_les_ames_descendent_vers_des_maisons_occupees() -> void:
 		assert_eq(ame["case"], p)
 
 
-func test_le_passeur_ne_redessine_pas_quand_il_attend() -> void:
+func test_sans_fleuve_le_passeur_ne_fait_rien() -> void:
+	for c in ville.carte.cases:
+		c.terrain = "herbe"
 	var passeur := Passeur.new(ville.carte)
 	add_child_autofree(passeur)
-	passeur._attente = 1000.0
 	passeur._process(0.1)
 	assert_false(passeur.en_route())
-	assert_false(passeur._doit_redessiner(), "pas de redessin pendant l'attente")
+	assert_eq(passeur.lanterne(), Vector2.ZERO)

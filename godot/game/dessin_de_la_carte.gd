@@ -557,9 +557,11 @@ func rafraichir() -> void:
 	var etait_maudite := _il_y_a_une_malediction
 	_calculer_les_classes()
 	if _il_y_a_une_malediction and not etait_maudite:
-		# La malédiction vient de tomber : le Passeur paraît sur le fleuve, la frappe commence.
-		_debut_de_la_malediction = Time.get_ticks_msec() / 1000.0
-		passeur.apparaitre()
+		# La malédiction vient de tomber : le Passeur reparaît face aux jardins, puis frappe de sa lanterne.
+		_debut_de_la_malediction = Time.get_ticks_msec() / 1000.0 + Passeur.DELAI_AVANT_LA_FRAPPE
+		passeur.apparaitre(_cases_maudites)
+	elif etait_maudite and not _il_y_a_une_malediction:
+		passeur.lever_la_malediction()
 	_melange_avant_de_preparer = _melange_de_lumiere
 	var la_lumiere_a_change := _calculer_la_lumiere()
 	decor = DecorDeLaVille.calculer(_ville.carte, lumiere.etats)
@@ -670,6 +672,10 @@ func _process(_delta: float) -> void:
 	# Les runes, les volutes et la flamme de la malédiction bougent sans cesse.
 	if _il_y_a_une_malediction:
 		_malediction.queue_redraw()
+		# La frappe attend que le Passeur ait reparu face aux jardins (le fondu suit les images, pas l'horloge).
+		var maintenant := Time.get_ticks_msec() / 1000.0
+		if _debut_de_la_malediction > maintenant and not passeur.pret_a_frapper():
+			_debut_de_la_malediction = maxf(_debut_de_la_malediction, maintenant + 0.3)
 
 
 ## Étape 2 : relit les états des habitations et refait la petite image de lumière (un pixel par case).
@@ -909,6 +915,9 @@ func _dessiner_la_malediction(calque: Node2D) -> void:
 	var frappe := (temps - _debut_de_la_malediction) / DUREE_DE_LA_FRAPPE
 	var halo := Affichage.disque_flou(32)
 	var t := Affichage.TAILLE_CASE
+	# Le Passeur n'a pas encore frappé (il reparaît face aux jardins) : rien n'est encore maudit à l'écran.
+	if frappe < 0.0:
+		return
 	for i in _cases_maudites.size():
 		var p := _cases_maudites[i]
 		var taille := _echelles_maudites[i]
@@ -936,13 +945,19 @@ func _dessiner_la_malediction(calque: Node2D) -> void:
 		calque.draw_texture_rect(halo, Rect2(flamme - Vector2(lueur, lueur), Vector2(lueur, lueur) * 2.0), false, Color(COULEUR_DE_LA_MALEDICTION, 0.7))
 		calque.draw_colored_polygon(PackedVector2Array([flamme + Vector2(0, -3.2), flamme + Vector2(1.5, 0), flamme + Vector2(0, 1.6), flamme + Vector2(-1.5, 0)]),
 				Color(0.9, 0.82, 1.0, 0.95))
-		# La frappe : un trait de lumière tombe du ciel, puis un anneau s'élargit au sol.
-		if frappe < 1.0:
+		# La frappe (2026-11-18) : un trait de lumière violette part de la lanterne du Passeur et retombe en
+		# arc sur le jardin, puis un anneau s'élargit au sol. (Sans fleuve, il tombe du ciel.)
+		if frappe >= 0.0 and frappe < 1.0:
 			var chute := clampf(frappe / 0.35, 0.0, 1.0)
 			var force := 1.0 - frappe
-			var haut := sol + Vector2(0, -t * 6.0)
-			calque.draw_line(haut, haut.lerp(sol, chute), Color(0.85, 0.75, 1.0, 0.8 * force), 1.6, true)
-			calque.draw_line(haut, haut.lerp(sol, chute), Color(COULEUR_DE_LA_MALEDICTION, 0.35 * force), 4.5, true)
+			var depart := passeur.lanterne() if passeur.en_route() else sol + Vector2(0, -t * 6.0)
+			var sommet := depart.lerp(sol, 0.5) + Vector2(0, -t * (1.5 + 0.02 * depart.distance_to(sol)))
+			var arc := PackedVector2Array()
+			for k in 25:
+				var u := chute * k / 24.0
+				arc.append(depart.lerp(sommet, u).lerp(sommet.lerp(sol, u), u))
+			calque.draw_polyline(arc, Color(COULEUR_DE_LA_MALEDICTION, 0.35 * force), 4.5, true)
+			calque.draw_polyline(arc, Color(0.85, 0.75, 1.0, 0.85 * force), 1.4, true)
 			if chute >= 1.0:
 				var onde := (frappe - 0.35) / 0.65
 				calque.draw_set_transform(sol, 0.0, Vector2(1.0, 0.5))
