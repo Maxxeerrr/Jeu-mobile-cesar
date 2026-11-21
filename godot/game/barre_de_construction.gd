@@ -373,4 +373,19 @@ static func comment_l_ouvrir(batiment: String) -> String:
 	if ouverture <= 1:
 		return "Fermé : s'ouvre dès votre première habitation."
 	var niveau: String = DonneesOuverture.OUVERTURES[ouverture]["niveau"]
-	return "Fermé : s'ouvre quand une habitation atteint le niveau « %s »." % DonneesMaisons.NOM_DU_NIVEAU[niveau]
+	return "Fermé : s'ouvre quand une habitation atteint le niveau « %s ».\n%s" % [DonneesMaisons.NOM_DU_NIVEAU[niveau], ce_qu_il_faut_pour(niveau)]
+
+
+## Ce qu'une habitation demande pour atteindre ce niveau (2026-11-21, retour du testeur : « cadenas
+## gênants » ; il ne savait pas comment faire monter une habitation pour les ouvrir).
+static func ce_qu_il_faut_pour(niveau: String) -> String:
+	var morceaux: Array[String] = []
+	if DonneesMaisons.ROUTE_EXIGEE[niveau]:
+		morceaux.append("un chemin à %d cases ou moins" % DonneesMaisons.DISTANCE_MAX_AU_CHEMIN)
+	for service: String in DonneesMaisons.SERVICES_EXIGES[niveau]:
+		var nom: String = DonneesServices.NOM_DU_SERVICE[service]
+		var batiments := Aide.batiments_du_service(service)
+		morceaux.append("%s (%s)" % [nom, " ou ".join(batiments)] if not batiments.is_empty() else nom)
+	if morceaux.is_empty():
+		return ""
+	return "Il lui faut : %s." % ", ".join(morceaux)

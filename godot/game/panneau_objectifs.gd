@@ -104,6 +104,7 @@ func mettre_a_jour(d: Dictionary) -> void:
 		_ligne("Décret : %s" % decret["nom"], "tenu" if decret["rempli"] else "%d / %d" % [decret["valeur"], decret["cible"]],
 				Affichage.ETAT_BON if decret["rempli"] else Affichage.ETAT_ATTENTION)
 		_note("%s · jugé au mois %d" % [String(decret["condition"]), decret["mois"]])
+		_note("Tenu : un sceau (un étage du Colosse) · raté : le Roi prend %d %% du trésor" % roundi(DonneesDecrets.PENALITE_PART_DU_TRESOR * 100.0))
 
 	# Le Colosse (17.3) : étages bâtis, et le bouton quand un sceau attend son étage.
 	if d.has("colosse_etages"):

@@ -14,6 +14,14 @@ static var sauvegarde_active: bool = true
 
 ## Dit au joueur que sa partie n'a pas pu être relue (fichier abîmé ou trop ancien).
 const MESSAGE_DE_SAUVEGARDE_ILLISIBLE: String = "La partie enregistrée n'a pas pu être relue : une copie est gardée, une nouvelle partie commence."
+## Le premier message d'une vraie partie neuve : le but du règne (REGLES.md, 17) et comment lancer le temps.
+static func message_du_debut_de_regne() -> String:
+	return ("Votre règne dure %d ans. Faites grandir la ville des morts : chaque palier d'âmes (le premier : %s, %d âmes) " \
+			+ "et chaque étage du Colosse font monter le score. Évitez la dette. Le temps est arrêté : " \
+			+ "lancez-le avec la vitesse en haut de l'écran (ou Espace) quand vous êtes prêt.") \
+			% [DonneesScenario.AN_LIMITE, ReglesScenario.nom_du_palier(1), DonneesScenario.PALIERS_D_AMES[0]]
+
+
 ## L'écran titre ne s'affiche qu'au lancement de l'appli, pas après « Nouvelle partie ».
 static var titre_deja_montre: bool = false
 ## Le numéro de carte choisi pour la prochaine partie neuve (REGLES.md, 19.5) ; garde sa valeur pendant le rechargement.
@@ -308,6 +316,11 @@ func _ready() -> void:
 	# Le tutoriel d'une partie neuve commence le temps arrêté : on lit d'abord.
 	elif partie_neuve and ReglesTuto.est_actif(ville):
 		changer_la_vitesse("pause")
+	# Une vraie partie neuve aussi (2026-11-21, retour du testeur : « but pas compris », « beaucoup trop
+	# vite ») : le temps attend le joueur, et le journal dit le but du règne.
+	elif partie_neuve and sauvegarde_active:
+		changer_la_vitesse("pause")
+		journal.ajouter(message_du_debut_de_regne(), Journal.GRAVITE_INFO, "An %d, mois %d" % [ville.date.an, ville.date.mois])
 
 	_ames_au_debut_de_l_an = ReglesMaisons.population(ville)
 	if sauvegarde_illisible:

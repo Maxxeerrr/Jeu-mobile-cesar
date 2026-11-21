@@ -851,6 +851,9 @@ func test_la_barre_grise_les_batiments_sous_cadenas() -> void:
 	assert_eq((barre._couts["route"] as Label).text, "%d oboles" % DonneesBatiments.BATIMENTS["route"]["cout"])
 	assert_true(BarreDeConstruction.comment_l_ouvrir("puits").contains("première habitation"))
 	assert_true(BarreDeConstruction.comment_l_ouvrir("ecole").contains("Mausolée"))
+	# Il dit aussi ce que l'habitation demande pour y arriver (retour du testeur, 2026-11-21).
+	assert_true(BarreDeConstruction.comment_l_ouvrir("ecole").contains("Il lui faut"))
+	assert_true(BarreDeConstruction.ce_qu_il_faut_pour("maison").contains(DonneesServices.NOM_DU_SERVICE["eau"]))
 	assert_true(ReglesVille.construire(ville, "parcelle", 20, 20).ok or ReglesVille.construire(ville, "parcelle", 25, 25).ok)
 	barre.rafraichir_les_cadenas(ville)
 	assert_ne((barre._couts["puits"] as Label).text, "Fermé")
@@ -907,3 +910,12 @@ func test_un_clic_dans_le_sommaire_ouvre_le_chapitre() -> void:
 	aide._boutons_des_chapitres[2].pressed.emit()
 	assert_eq(aide.chapitre_ouvert(), "Les habitations")
 	assert_true(aide._texte.text.contains(String(DonneesMaisons.NOM_DU_NIVEAU["tente"])))
+
+
+# Retour du testeur (2026-11-21, « but pas compris ») : une vraie partie neuve dit le but du règne.
+func test_le_message_du_debut_dit_le_but_du_regne() -> void:
+	var texte := SceneJeu.message_du_debut_de_regne()
+	assert_true(texte.contains("%d ans" % DonneesScenario.AN_LIMITE))
+	assert_true(texte.contains(ReglesScenario.nom_du_palier(1)))
+	assert_true(texte.contains("Colosse"))
+	assert_true(texte.contains("Espace"))

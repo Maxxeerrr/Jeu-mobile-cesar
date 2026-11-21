@@ -10,9 +10,11 @@ Merci d'essayer le jeu ! Il est encore en construction : tout retour aide.
 2. Le but
    Vous bâtissez une cité du royaume des morts pendant 10 ans de jeu. La partie s'arrête à la fin
    de l'an 10 sur un SCORE : vos âmes, les paliers de la ville et les étages du Colosse du Roi.
-   Le tutoriel du début et le livre (en haut à droite) expliquent tout.
+   Commencez par le bouton « Tutoriel » du menu (une petite partie à part, relançable) ;
+   le livre « Comment jouer » (en haut à droite) explique le reste, chapitre par chapitre.
 
-3. Jouez comme vous voulez. Les 10 ans défilent en 20 minutes si on ne met jamais pause : mettez
+3. Jouez comme vous voulez. Une partie commence le temps arrêté. Les 10 ans défilent en 30 minutes
+   si on ne met jamais pause : mettez
    pause (barre d'espace) pour construire tranquillement. Vous pouvez arrêter et reprendre : la
    partie est sauvegardée toute seule.
 

@@ -282,8 +282,9 @@ static func messages_du_mois(rapport: Dictionary, ville: Ville) -> Array[Diction
 	var annonce: String = rapport.get("decret_annonce", DonneesDecrets.AUCUN)
 	if annonce != DonneesDecrets.AUCUN:
 		var carte := TableauDeBord.decret_affiche(ville)
-		liste.append({"texte": "Décret du Roi pour l'année : « %s ». %s avant le mois %d." % [DonneesDecrets.DEFINITIONS[annonce]["nom"],
-				carte.get("condition", ""), DonneesDecrets.MOIS_DU_JUGEMENT], "gravite": GRAVITE_ATTENTION})
+		# 2026-11-21, retour du testeur (« décrets pas compris ») : ce que rapporte et coûte un décret.
+		liste.append({"texte": "Décret du Roi pour l'année : « %s ». %s avant le mois %d. Tenu : un sceau, qui permet de bâtir un étage du Colosse. Raté : le Roi prend %d %% du trésor." % [DonneesDecrets.DEFINITIONS[annonce]["nom"],
+				carte.get("condition", ""), DonneesDecrets.MOIS_DU_JUGEMENT, roundi(DonneesDecrets.PENALITE_PART_DU_TRESOR * 100.0)], "gravite": GRAVITE_ATTENTION})
 	var palier: int = rapport.get("palier_atteint", 0)
 	if palier > 0:
 		liste.append({"texte": "Palier atteint : votre ville devient « %s » (+%d au score)." % [ReglesScenario.nom_du_palier(palier), DonneesScenario.POINTS_PAR_PALIER], "gravite": GRAVITE_BON})

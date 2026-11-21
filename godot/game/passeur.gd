@@ -35,6 +35,10 @@ const DELAI_AVANT_LA_FRAPPE: float = DUREE_DU_FONDU * 2.0 + 0.3
 ## Les ronds laissés derrière lui : un toutes les… (secondes), et leur durée de vie.
 const INTERVALLE_DES_RONDS: float = 0.35
 const VIE_D_UN_ROND: float = 2.6
+## Le demi-tour : la route doit aller au moins à ce point vers la gauche ou la droite (0 à 1) pour que la
+## barque se retourne, et elle se retourne à cette vitesse (sens par seconde, de -1 à 1).
+const SEUIL_DE_DEMI_TOUR: float = 0.35
+const VITESSE_DU_DEMI_TOUR: float = 4.0
 
 const COULEUR_DE_LA_LANTERNE := Color(0.4, 1.0, 0.9)
 const COULEUR_MAUDITE := Color(0.62, 0.42, 1.0)
@@ -206,6 +210,16 @@ func _point_a(s: float) -> Array:
 	return [a.lerp(b, t), (b - a).normalized()]
 
 
+## Le sens (-1 gauche, 1 droite) où la barque devrait regarder pour avancer là où elle va maintenant.
+func _sens_de_la_route() -> float:
+	if absf(_v) < 0.01:
+		return _sens_affiche
+	var direction: Vector2 = _point_a(_s)[1] * signf(_v)
+	if absf(direction.x) <= SEUIL_DE_DEMI_TOUR:
+		return signf(_sens_affiche) if _sens_affiche != 0.0 else 1.0
+	return -1.0 if direction.x < 0.0 else 1.0
+
+
 func _position() -> Vector2:
 	return _point_a(_s)[0]
 
@@ -251,13 +265,19 @@ func _process(delta: float) -> void:
 	else:
 		var voulue := signf(reste) * VITESSE * clampf(absf(reste) / FREINAGE, 0.15, 1.0)
 		_v = move_toward(_v, voulue, ACCELERATION * delta * (2.0 if signf(voulue) != signf(_v) else 1.0))
-		_s = clampf(_s + _v * delta, 0.0, _longueur)
+		# Pendant un demi-tour, la barque attend d'être retournée avant d'avancer (2026-11-21, retour du
+		# testeur : « il fait du moonwalk » — elle glissait un instant à reculons).
+		var tournee := clampf(_sens_affiche * _sens_de_la_route(), 0.0, 1.0)
+		_s = clampf(_s + _v * delta * tournee, 0.0, _longueur)
 
-	# Le sens de la barque suit sa route (le demi-tour prend un instant).
+	# Le sens de la barque suit sa route (le demi-tour prend un instant). Seulement quand la route va
+	# franchement à gauche ou à droite : sur un bout de fleuve presque vertical, elle garde son sens au
+	# lieu de se retourner sans arrêt.
 	if absf(_v) > 0.5:
 		var direction: Vector2 = _point_a(_s)[1] * signf(_v)
-		_dernier_sens = -1.0 if direction.x < 0.0 else 1.0
-	_sens_affiche = move_toward(_sens_affiche, _dernier_sens, delta * 2.5)
+		if absf(direction.x) > SEUIL_DE_DEMI_TOUR:
+			_dernier_sens = -1.0 if direction.x < 0.0 else 1.0
+	_sens_affiche = move_toward(_sens_affiche, _dernier_sens, delta * VITESSE_DU_DEMI_TOUR)
 	_teinte_maudite = move_toward(_teinte_maudite, 1.0 if _lieu_maudit >= 0.0 else 0.0, delta * 0.8)
 
 	# Les ronds du sillage : plus serrés quand il file, un seul de temps en temps quand il dérive.

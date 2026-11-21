@@ -100,7 +100,7 @@ const PRIORITE_DU_TRAVAIL: Dictionary = {
 }
 
 ## Trésor au début d'une partie (REGLES.md, section 2).
-const TRESOR_DE_DEPART: int = 1500
+const TRESOR_DE_DEPART: int = 2500
 
 ## Part du coût rendue quand on démolit : 0 %, on ne récupère rien.
 const PART_REMBOURSEE_A_LA_DEMOLITION: float = 0.0

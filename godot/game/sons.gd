@@ -20,15 +20,34 @@ const BRUITAGES: Array[String] = ["pose", "demolition", "evolution", "feu", "ale
 ## Les bruitages qui varient un peu de hauteur à chaque fois (ceux qu'on entend souvent).
 const VARIES: Array[String] = ["pose", "demolition", "clic", "selection", "selection_service",
 		"fenetre_ouvre", "fenetre_ferme", "evolution"]
-const VARIATION_DE_HAUTEUR: float = 0.04
+const VARIATION_DE_HAUTEUR: float = 0.07
 ## Un même bruitage n'est pas rejoué avant cet écart (secondes) : pas de mitraillette.
 const ECART_MINIMUM: float = 0.08
+## 2026-11-21, retour du testeur (« bruitages agaçants à la longue ») : ceux qu'on entend sans arrêt
+## attendent plus longtemps avant de rejouer (secondes)…
+const ECARTS_PARTICULIERS: Dictionary = {
+	"evolution": 30.0,
+	"pose": 0.25,
+	"selection": 0.4,
+	"selection_service": 0.4,
+	"fenetre_ouvre": 0.3,
+	"fenetre_ferme": 0.3,
+}
+## … et les plus fréquents sonnent plus bas (décibels, en plus de VOLUME_BRUITAGES).
+const VOLUMES_PARTICULIERS: Dictionary = {
+	"clic": -5.0,
+	"curseur": -5.0,
+	"selection": -3.0,
+	"selection_service": -3.0,
+	"pose": -2.0,
+	"evolution": -3.0,
+}
 ## Les bruitages d'un même mois s'enchaînent avec ce décalage, et pas plus de N à la fois.
 const DECALAGE_DU_MOIS: float = 0.35
 const BRUITAGES_PAR_MOIS: int = 3
 const CHEMIN_SON_COUPE: String = "user://son_coupe"
 ## Volume des bruitages, en décibels (avant le curseur « Effets »).
-const VOLUME_BRUITAGES: float = -6.0
+const VOLUME_BRUITAGES: float = -9.0
 ## Plusieurs voix : deux bruitages rapprochés ne se coupent pas.
 const VOIX: int = 6
 
@@ -125,12 +144,13 @@ func jouer(nom: String, hauteur: float = 1.0) -> void:
 	if coupe or not _flux.has(nom):
 		return
 	var maintenant := Time.get_ticks_msec() / 1000.0
-	if maintenant - float(_dernier_depart.get(nom, -10.0)) < ECART_MINIMUM:
+	if maintenant - float(_dernier_depart.get(nom, -1000.0)) < float(ECARTS_PARTICULIERS.get(nom, ECART_MINIMUM)):
 		return
 	_dernier_depart[nom] = maintenant
 	var lecteur := _voix[_prochaine_voix]
 	_prochaine_voix = (_prochaine_voix + 1) % _voix.size()
 	lecteur.stream = _flux[nom]
+	lecteur.volume_db = VOLUME_BRUITAGES + float(VOLUMES_PARTICULIERS.get(nom, 0.0))
 	var variation := _hasard.randf_range(-VARIATION_DE_HAUTEUR, VARIATION_DE_HAUTEUR) if VARIES.has(nom) else 0.0
 	lecteur.pitch_scale = hauteur * (1.0 + variation)
 	lecteur.play()

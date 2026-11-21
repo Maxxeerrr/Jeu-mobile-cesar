@@ -21,9 +21,9 @@ func _cases_d_herbe(nombre: int) -> Array[Vector2i]:
 
 # ─── nouvelle ville ───
 
-func test_commence_avec_1500_deniers_comme_dans_regles() -> void:
+func test_commence_avec_2500_oboles_comme_dans_regles() -> void:
 	assert_eq(ville.tresor, DonneesBatiments.TRESOR_DE_DEPART)
-	assert_eq(ville.tresor, 1500)
+	assert_eq(ville.tresor, 2500)
 
 
 func test_commence_sans_aucun_batiment() -> void:
@@ -77,7 +77,7 @@ func test_pose_le_batiment_sur_la_case() -> void:
 func test_debite_le_tresor_du_cout_exact() -> void:
 	ReglesVille.construire(ville, "puits", herbe.x, herbe.y)
 
-	assert_eq(ville.tresor, 1500 - 60)
+	assert_eq(ville.tresor, DonneesBatiments.TRESOR_DE_DEPART - 60)
 
 
 func test_debite_a_chaque_construction() -> void:
@@ -87,7 +87,7 @@ func test_debite_a_chaque_construction() -> void:
 	ReglesVille.construire(ville, "temple", cases[1].x, cases[1].y)
 	ReglesVille.construire(ville, "ferme", cases[2].x, cases[2].y)
 
-	assert_eq(ville.tresor, 1500 - 5 - 300 - 150)
+	assert_eq(ville.tresor, DonneesBatiments.TRESOR_DE_DEPART - 5 - 300 - 150)
 
 
 func test_accepte_quand_le_tresor_vaut_exactement_le_cout() -> void:
@@ -106,7 +106,7 @@ func test_refuse_en_dehors_de_la_carte_sur_les_quatre_bords() -> void:
 		assert_false(resultat.ok)
 		assert_eq(resultat.raison, Resultat.HORS_CARTE)
 
-	assert_eq(ville.tresor, 1500)
+	assert_eq(ville.tresor, DonneesBatiments.TRESOR_DE_DEPART)
 
 
 func test_refuse_sur_l_eau() -> void:
@@ -115,7 +115,7 @@ func test_refuse_sur_l_eau() -> void:
 
 	assert_eq(resultat.raison, Resultat.TERRAIN_INTERDIT)
 	assert_eq(_case(eau).batiment, Case.AUCUN_BATIMENT)
-	assert_eq(ville.tresor, 1500)
+	assert_eq(ville.tresor, DonneesBatiments.TRESOR_DE_DEPART)
 
 
 func test_refuse_sur_un_rocher() -> void:
@@ -123,7 +123,7 @@ func test_refuse_sur_un_rocher() -> void:
 	var resultat := ReglesVille.construire(ville, "route", rocher.x, rocher.y)
 
 	assert_eq(resultat.raison, Resultat.TERRAIN_INTERDIT)
-	assert_eq(ville.tresor, 1500)
+	assert_eq(ville.tresor, DonneesBatiments.TRESOR_DE_DEPART)
 
 
 # ─── déblayer un rocher (REGLES.md, 1.1) ───
@@ -139,7 +139,7 @@ func test_demolir_un_rocher_le_change_en_terre_contre_son_prix() -> void:
 	assert_true(ReglesVille.demolir(ville, rocher.x, rocher.y).ok)
 
 	assert_eq(_case(rocher).terrain, "herbe")
-	assert_eq(ville.tresor, 1500 - DonneesCarte.COUT_DU_DEBLAIEMENT)
+	assert_eq(ville.tresor, DonneesBatiments.TRESOR_DE_DEPART - DonneesCarte.COUT_DU_DEBLAIEMENT)
 	assert_true(ReglesVille.construire(ville, "route", rocher.x, rocher.y).ok, "on construit dessus ensuite")
 
 
@@ -164,7 +164,7 @@ func test_retour_remet_le_rocher_et_rend_l_argent() -> void:
 	ReglesVille.annuler_la_derniere_action(ville)
 
 	assert_eq(_case(rocher).terrain, "rocher")
-	assert_eq(ville.tresor, 1500)
+	assert_eq(ville.tresor, DonneesBatiments.TRESOR_DE_DEPART)
 
 
 func test_l_eau_ne_se_deblaie_pas() -> void:
@@ -229,7 +229,7 @@ func test_ne_rembourse_rien_0_pourcent() -> void:
 	ReglesVille.demolir(ville, herbe.x, herbe.y)
 
 	assert_eq(ville.tresor, tresor_apres_construction)
-	assert_eq(ville.tresor, 1500 - 380)
+	assert_eq(ville.tresor, DonneesBatiments.TRESOR_DE_DEPART - 380)
 
 
 func test_libere_la_case_on_peut_reconstruire_dessus() -> void:
@@ -243,7 +243,7 @@ func test_demolir_refuse_sur_une_case_vide() -> void:
 	var resultat := ReglesVille.demolir(ville, herbe.x, herbe.y)
 
 	assert_eq(resultat.raison, Resultat.CASE_VIDE)
-	assert_eq(ville.tresor, 1500)
+	assert_eq(ville.tresor, DonneesBatiments.TRESOR_DE_DEPART)
 
 
 func test_demolir_refuse_en_dehors_de_la_carte() -> void:
@@ -258,7 +258,7 @@ func test_peut_construire_laisse_la_ville_intacte() -> void:
 	var verdict := ReglesVille.peut_construire(ville, "puits", herbe.x, herbe.y)
 
 	assert_true(verdict.ok)
-	assert_eq(ville.tresor, 1500)
+	assert_eq(ville.tresor, DonneesBatiments.TRESOR_DE_DEPART)
 	assert_eq(_case(herbe).batiment, Case.AUCUN_BATIMENT)
 
 
@@ -280,12 +280,12 @@ func test_ne_defait_rien_sur_une_ville_neuve() -> void:
 
 func test_defaire_enleve_le_batiment_et_rend_l_argent() -> void:
 	ReglesVille.construire(ville, "temple", herbe.x, herbe.y)
-	assert_eq(ville.tresor, 1500 - 300)
+	assert_eq(ville.tresor, DonneesBatiments.TRESOR_DE_DEPART - 300)
 
 	assert_true(ReglesVille.annuler_la_derniere_action(ville))
 
 	assert_eq(_case(herbe).batiment, Case.AUCUN_BATIMENT)
-	assert_eq(ville.tresor, 1500)
+	assert_eq(ville.tresor, DonneesBatiments.TRESOR_DE_DEPART)
 
 
 func test_defaire_remet_le_batiment_demoli_et_reprend_l_argent() -> void:
@@ -327,7 +327,7 @@ func test_defait_plusieurs_actions_de_la_plus_recente_a_la_plus_ancienne() -> vo
 	ReglesVille.annuler_la_derniere_action(ville)
 	ReglesVille.annuler_la_derniere_action(ville)
 
-	assert_eq(ville.tresor, 1500)
+	assert_eq(ville.tresor, DonneesBatiments.TRESOR_DE_DEPART)
 	assert_false(ReglesVille.peut_annuler(ville))
 
 

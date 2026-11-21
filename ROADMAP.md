@@ -653,3 +653,20 @@ Vue isométrique · walkers · commerce · dieux · armée · plusieurs scénari
   une fois), les chiffres de l'interface calculés une fois, le décor 3× plus rapide (même résultat), les effets
   sautent les cases inchangées. Ville de 338 bâtiments : mois ≈ 100 ms d'un bloc → 32 ms au pire par image ;
   déblaiement ou pose ≈ 100 ms → 48 ms. Aucune règle ni chiffre de jeu changé.
+
+## Questionnaire du premier testeur (2026-11-21, Max : « fais tout, t'es autonome »)
+Le testeur avait joué la version d'avant A-D (tuto, Comment jouer, Habitations et fluidité déjà corrigés).
+- [x] **E. Le Passeur ne fait plus de « moonwalk »** : la barque attend d'être retournée avant d'avancer, et ne se
+  retourne plus sur les bouts de fleuve presque verticaux (`game/passeur.gd`).
+- [x] **F. Rythme** (« beaucoup trop vite ») : un mois dure **15 s** en ×1 (avant 10 s) ; une vraie partie neuve
+  **commence le temps arrêté** (REGLES §6). **À relire par Max.**
+- [x] **G. But du jeu** (« pas compris ») : premier message du journal d'une partie neuve : 10 ans, paliers, Colosse,
+  score, éviter la dette, comment lancer le temps.
+- [x] **H. Cadenas et décrets** (« gênants », « pas compris ») : la bulle d'un bâtiment fermé dit aussi ce qu'il faut à
+  l'habitation (chemin, services et quels bâtiments les apportent) ; l'annonce du décret et le panneau des objectifs
+  disent ce que rapporte un décret tenu (un sceau, un étage du Colosse) et ce que coûte un raté (10 % du trésor).
+- [x] **I. Bruitages** (« agaçants à la longue ») : 3 dB plus bas, les plus fréquents encore plus bas (clic, curseur,
+  sélection, pose, montée) ; la montée d'une habitation sonne au plus une fois par 30 s ; plus de variation de hauteur.
+  Les sons « trop IA » eux-mêmes ne sont pas refaits.
+- [x] **J. Difficulté** (« trop dur ») : trésor de départ **2 500** oboles (avant 1 500) ; joueur automatique lent :
+  2 villes sur 3 au-delà de 5 000 âmes et une bloquée à 3 010 → 3 sur 3, aucune bloquée (REGLES §2). **À relire par Max.**

@@ -25,7 +25,12 @@
   330, soit environ un cinquième du trésor de départ : possible dès le début, mais pas gratuit.
 
 ## 2. Départ
-- Trésor de départ : 1 500 oboles *(ajusté après checkpoint n°1, avant : 3 000)*
+- Trésor de départ : **2 500 oboles** *(2026-11-21, choisi par Claude en autonomie après le premier testeur : « trop dur »,
+  « on peut vite se retrouver bloqué » ; avant : 1 500, ajusté après checkpoint n°1 ; avant encore : 3 000)*. **À relire par Max.**
+  Mesure (joueur automatique lent : 1 mois sur 3, 30 % gaspillé ; 3 parties, décrets joués) :
+  avec 1 500, 2 parties sur 3 atteignent 5 000 âmes et **une ville reste bloquée à 3 010 âmes** ;
+  avec 2 500, **3 sur 3** (an 5 m12 à an 7 m7), les trois remplissent la carte (environ 24 000 âmes), aucune bloquée.
+  Un millier d'oboles en plus au départ laisse au débutant de quoi se tromper sans rester coincé.
 - Date de départ : an 1, mois 1
 - Offrandes en réserve au départ : 0 *(précisé en S6)*
 
@@ -117,8 +122,12 @@ les précédents, plus ce qui est écrit dans sa ligne.
 
 ## 6. Temps
 - 1 tick = 1 mois
-- Durée d'un mois en vitesse x1 : **10 secondes** *(décidé par Max le 2026-11-16 ; avant : 5 secondes, soit 10 ans en 10 minutes)*. Une partie de 10 ans dure 20 minutes en ×1, 10 minutes en ×2, sans compter les pauses.
+- Durée d'un mois en vitesse x1 : **15 secondes** *(2026-11-21, choisi par Claude en autonomie après le premier testeur :
+  « beaucoup trop vite » ; avant : 10 secondes, décidé par Max le 2026-11-16 ; avant encore : 5 secondes)*. Une partie de
+  10 ans dure 30 minutes en ×1, 15 minutes en ×2, sans compter les pauses. **À relire par Max.**
 - Vitesses : pause, x1, x2
+- Une **vraie partie neuve commence le temps arrêté** (comme le tutoriel) : le journal dit le but du règne (section 17) et
+  comment lancer le temps *(2026-11-21, même retour du testeur ; aucune règle de simulation ne change)*.
 
 ## 7. Scénario
 *(Remplacée par la section 13, validée : l'objectif de 500 âmes était trop facile.)*
@@ -262,7 +271,7 @@ La jauge reste toujours entre 0 et 100.
 > flammes errantes, poste de gardiens, malédiction du Passeur, offrandes gâtées, contagion d'oubli, éboulement.
 > Chiffres proposés par Claude, corrigés puis acceptés par Max.
 
-Rappel : 1 mois = 10 secondes en ×1 (5 secondes avant le 2026-11-16), une partie dure au plus 10 ans (120 mois).
+Rappel : 1 mois = 15 secondes en ×1 (10 secondes avant le 2026-11-21, 5 avant le 2026-11-16), une partie dure au plus 10 ans (120 mois).
 Les chances sont données **par mois**, sauf mention contraire.
 
 ### 11.1 Flammes errantes
@@ -1053,7 +1062,7 @@ carte classique : un peu moins de jardins au bord de l'eau (20 offrandes au lieu
   - ne coûte que **la moitié de son entretien**, arrondie au-dessus (une oboles d'entretien reste une obole).
 - Mise au repos et réveil prennent effet **aussitôt** ; les travailleurs, eux, sont répartis de nouveau au début du mois
   suivant (12.2). Un bâtiment réveillé en cours de mois fonctionne donc jusqu'à la fin du mois même si ses travailleurs
-  sont partis ailleurs : un petit avantage accepté (un mois dure 10 secondes), à surveiller.
+  sont partis ailleurs : un petit avantage accepté (un mois dure 15 secondes), à surveiller.
 - « Retour » défait une mise au repos ou un réveil, comme une construction (section 3).
 - Démolir, raser ou rebâtir la case efface l'état « au repos ».
 - Valeur dans `godot/data/donnees_batiments.gd` : `PART_DE_L_ENTRETIEN_AU_REPOS = 0.5`.
