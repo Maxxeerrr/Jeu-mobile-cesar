@@ -50,7 +50,7 @@ func _diagnostic(x: int = C, y: int = C) -> Variant:
 	return ReglesMaisons.diagnostic_de_la_maison(ville, x, y)
 
 
-# ─── toucher une route ───
+# ─── un chemin assez proche (3 cases, carré autour) ───
 
 func test_compte_les_quatre_cotes() -> void:
 	for d in [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]:
@@ -60,16 +60,34 @@ func test_compte_les_quatre_cotes() -> void:
 		assert_true(ReglesMaisons.touche_une_route(ville, C, C))
 
 
-func test_ne_compte_pas_une_route_posee_en_diagonale() -> void:
+func test_compte_une_route_posee_en_diagonale() -> void:
 	_construire("route", C + 1, C + 1)
 
-	assert_false(ReglesMaisons.touche_une_route(ville, C, C))
+	assert_true(ReglesMaisons.touche_une_route(ville, C, C))
 
 
-func test_ne_compte_pas_une_route_a_deux_cases() -> void:
-	_construire("route", C + 2, C)
+func test_compte_une_route_a_trois_cases() -> void:
+	var portee := DonneesMaisons.DISTANCE_MAX_AU_CHEMIN
+	for d in [Vector2i(portee, 0), Vector2i(0, -portee), Vector2i(-portee, portee), Vector2i(portee, -portee)]:
+		ville = AidesDeTest.ville_d_essai()
+		_construire("route", C + d.x, C + d.y)
 
-	assert_false(ReglesMaisons.touche_une_route(ville, C, C))
+		assert_true(ReglesMaisons.touche_une_route(ville, C, C), "chemin en %s" % d)
+
+
+func test_ne_compte_pas_une_route_a_quatre_cases() -> void:
+	var loin := DonneesMaisons.DISTANCE_MAX_AU_CHEMIN + 1
+	for d in [Vector2i(loin, 0), Vector2i(0, loin), Vector2i(loin, loin), Vector2i(-loin, 1)]:
+		ville = AidesDeTest.ville_d_essai()
+		_construire("route", C + d.x, C + d.y)
+
+		assert_false(ReglesMaisons.touche_une_route(ville, C, C), "chemin en %s" % d)
+
+
+func test_une_habitation_au_bord_de_la_carte_ne_plante_pas() -> void:
+	_construire("route", 1, 0)
+
+	assert_true(ReglesMaisons.touche_une_route(ville, 0, 0))
 
 
 func test_ne_confond_pas_la_route_avec_un_autre_batiment() -> void:

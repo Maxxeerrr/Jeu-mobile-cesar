@@ -50,7 +50,7 @@ veillées pour qu'elles montent en rang, et tu offres son sacrifice au souverain
 ### 4.2 Niveaux d'habitation (identifiants internes inchangés)
 | Identifiant | Avant | Après |
 |---|---|---|
-| `parcelle` | Parcelle | **Terrain nu** |
+| `parcelle` | Parcelle | **Habitation vide** (avant le 2026-11-21 : « Terrain nu ») |
 | `tente` | Tente | **Abri de brume** |
 | `maison` | Maison | **Tombe-maison** |
 | `villa` | Villa | **Caveau** |
@@ -71,7 +71,7 @@ veillées pour qu'elles montent en rang, et tu offres son sacrifice au souverain
 | Identifiant | Avant | Après |
 |---|---|---|
 | `route` | Route | **Chemin d'ombre** |
-| `parcelle` | Maison | **Terrain** (la case à bâtir ; le niveau s'appelle « Terrain nu ») |
+| `parcelle` | Maison | **Habitation** (la case à bâtir ; le niveau s'appelle « Habitation vide ». Avant le 2026-11-21 : « Terrain », que le premier testeur ne reliait pas aux maisons) |
 | `ferme` | Ferme | **Jardin d'asphodèles** |
 | `grenier` | Grenier | **Entrepôt d'offrandes** |
 | `marche` | Marché | **Marché des oboles** |

@@ -24,7 +24,7 @@ const HABITANTS_PAR_NIVEAU: Dictionary = {
 
 ## Le nom à montrer au joueur.
 const NOM_DU_NIVEAU: Dictionary = {
-	"parcelle": "Terrain nu",
+	"parcelle": "Habitation vide",
 	"tente": "Abri de brume",
 	"maison": "Tombe-maison",
 	"villa": "Caveau",
@@ -51,7 +51,7 @@ const SERVICES_EXIGES: Dictionary = {
 	"palais": ["eau", "nourriture", "religion", "divertissement", "hygiene", "education"],
 }
 
-## À partir de la tente, l'habitation doit toucher une route.
+## À partir de la tente, l'habitation doit avoir un chemin proche (DISTANCE_MAX_AU_CHEMIN).
 ## Là encore c'est cumulatif : une villa sans route redescend.
 const ROUTE_EXIGEE: Dictionary = {
 	"parcelle": false,
@@ -62,6 +62,7 @@ const ROUTE_EXIGEE: Dictionary = {
 	"palais": true,
 }
 
-## Une route posée en diagonale ne compte pas comme « touchée » :
-## seuls les quatre côtés comptent (haut, bas, gauche, droite).
-const CONTACT_ROUTE_EN_DIAGONALE: bool = false
+## Le chemin peut être à cette distance au plus, en comptant le carré autour de l'habitation
+## (diagonales comprises) : 3 = un chemin dans le carré de 7 × 7 centré sur elle.
+## (2026-11-21, décision de Max après le premier testeur ; avant : toucher le chemin, 4 côtés seulement.)
+const DISTANCE_MAX_AU_CHEMIN: int = 3

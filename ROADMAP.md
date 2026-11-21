@@ -635,3 +635,10 @@ Vue isométrique · walkers · commerce · dieux · armée · plusieurs scénari
 - [x] **Le Passeur maudit un bâtiment à la fois** (REGLES §11.2 refaite, choix de Max : près du fleuve, à l'arrêt 3 mois,
   remplace la grande malédiction annuelle) : 20 % par mois dès l'an 2 (ajusté depuis 8 %, « plus mordante »), 4 mois, un bâtiment à 2 cases de l'eau, les jardins d'abord (hors chemins
   et habitations), ses travailleurs libérés ; une frappe par nouveau bâtiment maudit ; journal, fiche, Aide ; 7 tests.
+
+## Retour du premier testeur (2026-11-21)
+- [x] **A. Maisons** : « Terrain » devient **Habitation** (le niveau vide : « Habitation vide ») ; une habitation grandit
+  avec un chemin à **3 cases ou moins** (carré 7 × 7, diagonales comprises ; REGLES §4) ; fiche « Chemin à 3 cases ou moins » ; 5 tests.
+- [ ] **B. Vrai tutoriel à part** : bouton « Tutoriel » sur l'écran titre, partie et sauvegarde séparées, relançable à l'infini,
+  étapes courtes (une action + un « pourquoi ») ; une vraie partie ne lance plus le tuto.
+- [ ] **C. « Comment jouer » par chapitres** : sommaire à gauche, une page courte à la fois.

@@ -194,7 +194,7 @@ static func texte_de_l_aide() -> String:
 		"QUE FAIRE QUAND…",
 
 		"""LA FLAMME ERRANTE
-Pas de flamme errante la 1re année. Ensuite, tout bâtiment peut prendre feu (%s par mois), sauf les chemins et les terrains nus. Le risque est divisé par %d à portée d'un point d'oubli (puits, fontaine…) ou à %d cases du fleuve d'Oubli.
+Pas de flamme errante la 1re année. Ensuite, tout bâtiment peut prendre feu (%s par mois), sauf les chemins et les habitations vides. Le risque est divisé par %d à portée d'un point d'oubli (puits, fontaine…) ou à %d cases du fleuve d'Oubli.
 Un bâtiment en feu brûle d'une flamme violette, signalée par une petite flamme au-dessus de lui. Il brûle au début du mois suivant, et la flamme peut gagner ses 4 voisins.
 Pour le sauver : posez un %s (menu Sécurité). Il éteint les feux dans un rayon de %d cases. Mieux : posez-en avant, au milieu des quartiers.""" % [
 			pourcent.call(imp.CHANCE_DE_FEU), imp.DIVISEUR_DE_FEU_PRES_DE_L_EAU,
@@ -231,7 +231,7 @@ Pour l'éviter : jardins + entrepôts + marchés, et surveillez les offrandes da
 			eco.HABITANTS_NOURRIS_PAR_UNITE, eco.MOIS_DE_FAMINE_TOLERES, pourcent.call(eco.PART_DES_HABITATIONS_ABANDONNEES)],
 
 		"""LA CONTAGION D'OUBLI
-Une habitation entourée d'au moins %d autres habitations occupées (à %d cases ou moins) et sans purification risque la contagion d'oubli (%s par mois) : elle et toutes ses voisines sans purification, à %d cases ou moins, sont abandonnées d'un coup et redeviennent des terrains vides. C'est elle qui vide des quartiers entiers.
+Une habitation entourée d'au moins %d autres habitations occupées (à %d cases ou moins) et sans purification risque la contagion d'oubli (%s par mois) : elle et toutes ses voisines sans purification, à %d cases ou moins, sont abandonnées d'un coup et redeviennent des habitations vides. C'est elle qui vide des quartiers entiers.
 Le bandeau orange, en haut au centre, compte les habitations exposées ; un clic dessus les montre une à une.
 Pour l'éviter : posez des %s (%d cases de portée) ou des %s (%d cases) dans les quartiers serrés. Une habitation purifiée n'est jamais touchée.""" % [
 			imp.VOISINES_POUR_UN_QUARTIER_DENSE, imp.DISTANCE_DU_QUARTIER, pourcent.call(imp.CHANCE_D_EPIDEMIE), imp.DISTANCE_DU_QUARTIER,
@@ -286,7 +286,7 @@ En bas : les catégories de bâtiments ; cliquez-en une pour voir ses bâtiments
 
 		"CONSTRUIRE
 Cliquez un bâtiment du menu : un aperçu suit la souris sur la carte, vert si la case convient, rouge sinon (la raison s'affiche). Un clic pose le bâtiment ; il reste en main pour en poser un autre. Un clic droit (ou Échap) le repose.
-Chemins et terrains : glissez avec le clic gauche pour tracer une ligne (chemins) ou un rectangle (terrains). Les cases vertes seront posées, les rouges sont ignorées (occupées, ou plus assez d'oboles). Le prix total est affiché ; relâchez pour tout poser. « Retour » défait tout le lot d'un coup, tant que le mois n'est pas fini.
+Chemins et habitations : glissez avec le clic gauche pour tracer une ligne (chemins) ou un rectangle (habitations). Les cases vertes seront posées, les rouges sont ignorées (occupées, ou plus assez d'oboles). Le prix total est affiché ; relâchez pour tout poser. « Retour » défait tout le lot d'un coup, tant que le mois n'est pas fini.
 Les bâtiments marqués « Fermé » s'ouvrent quand vos habitations montent de niveau (la bulle dit lequel).
 Un rocher gêne ? Prenez « Démolir » et cliquez-le : il est déblayé pour " + str(DonneesCarte.COUT_DU_DEBLAIEMENT) + " oboles et la case devient constructible. « Retour » le remet.
 Sans rien en main, passez la souris sur une case pour voir ce qu'il y a dessus, et cliquez (gauche ou droit) pour ouvrir sa fiche.",

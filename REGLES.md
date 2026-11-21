@@ -35,7 +35,7 @@ Conseil : **tout en 1 × 1 case pour la V1**, c'est beaucoup plus simple à code
 | Bâtiment | Catégorie | Coût | Rayon | Effet |
 |---|---|---|---|---|
 | Chemin d'ombre | Base | 5 | — | Relie les bâtiments |
-| Terrain (case à bâtir) | Base | 10 | — | Accueille un abri de brume, qui peut évoluer |
+| Habitation (case à bâtir) | Base | 10 | — | Accueille un abri de brume, qui peut évoluer |
 | Jardin d'asphodèles | Vivres | 150 | — | Produit des offrandes chaque mois |
 | Entrepôt d'offrandes | Vivres | 220 | — | Stocke les offrandes de toute la ville |
 | Marché des oboles | Vivres | 180 | 5 | Fournit les offrandes si l'entrepôt n'est pas vide |
@@ -60,7 +60,7 @@ Plusieurs bâtiments peuvent fournir le même service : c'est leur **propre**
 rayon qui compte, pas celui du service.
 
 - Un bâtiment doit-il toucher une route pour fonctionner ? **Non.**
-  (Attention : les maisons, elles, ont besoin d'une route pour devenir un abri de brume — voir section 4.)
+  (Attention : les maisons, elles, ont besoin d'un chemin proche pour devenir un abri de brume — voir section 4.)
 - Démolir rembourse : **0 %**. On ne récupère rien.
 - « Retour » défait la dernière construction ou démolition **du mois en cours** seulement : dès qu'un mois passe,
   on ne peut plus rien défaire. *(Session J1, 2026-11-16, décidé par Claude en autonomie, à relire par Max ; avant :
@@ -75,16 +75,18 @@ les précédents, plus ce qui est écrit dans sa ligne.
 
 | Niveau | Âmes max | Ce qu'il faut **en plus** du niveau précédent |
 |---|---|---|
-| Terrain nu vide | 0 | — (une parcelle sans route reste vide) |
-| Abri de brume | 5 | Toucher une route |
+| Habitation vide | 0 | — (une habitation sans chemin proche reste vide) |
+| Abri de brume | 5 | Un chemin à 3 cases ou moins |
 | Tombe-maison | 12 | Eau + nourriture |
 | Caveau | 25 | Religion + divertissement |
 | Mausolée | 40 | Hygiène |
 | Palais d'ossements | 60 | Éducation |
 
-- « Toucher une route » : seuls les **quatre côtés** comptent (haut, bas,
-  gauche, droite). Une route posée en diagonale ne touche pas la parcelle.
-  *(validé par Max)*
+- « Un chemin à 3 cases ou moins » : il suffit d'une case de chemin dans le **carré de 7 × 7** centré sur
+  l'habitation (diagonales comprises). *(2026-11-21, décidé par Max après le premier testeur, qui ne comprenait
+  pas pourquoi ses maisons ne grandissaient pas ; avant : toucher la route par un des quatre côtés, validé par Max.)*
+  Mesure le jour même : le joueur automatique prudent gagne toujours 3 parties sur 3 (`simuler_partie_prudente.gd
+  -- --parties 3`). Ses plans collent déjà les maisons aux chemins, donc la règle aide surtout le joueur humain.
 - Délai avant de monter d'un niveau : 2 mois avec les conditions remplies.
   On monte **un seul niveau à la fois**. *(validé par Max)*
 - Descente : dès qu'une condition disparaît, la maison descend **d'un niveau par mois**, jusqu'au niveau qu'elle
@@ -965,19 +967,19 @@ change la dureté des décrets et le trésor de départ. À décider plus tard (
 > **Conception validée par Max le 2026-11-02** (choix « B » sur maquettes, `docs/superpowers/specs/2026-11-02-ecran-plus-simple-design.md`,
 > partie 1). Aucune nouvelle valeur chiffrée : on réutilise les niveaux de la section 4.
 
-Au début d'une partie, seuls le Chemin d'ombre et le Terrain sont posables. Les autres bâtiments s'ouvrent selon **le plus haut niveau
+Au début d'une partie, seuls le Chemin d'ombre et l'Habitation sont posables. Les autres bâtiments s'ouvrent selon **le plus haut niveau
 d'habitation que la ville a atteint** : chaque ouverture donne ce que demande le niveau suivant.
 
 | Quand | Ce qui s'ouvre |
 |---|---|
-| Départ | Chemin d'ombre, Terrain |
+| Départ | Chemin d'ombre, Habitation |
 | 1ʳᵉ habitation posée | Puits d'oubli, Bassin d'oubli, Fontaine d'oubli, Jardin d'asphodèles, Entrepôt d'offrandes, Marché des oboles, Poste des gardiens |
 | 1ʳᵉ habitation au niveau **Tombe-maison** | Autel du souvenir, Sanctuaire, Salle des murmures, Théâtre d'ombres |
 | 1ʳᵉ habitation au niveau **Caveau** | Bains de flamme froide, Grands bains de brume, Grand sanctuaire, Fosse des spectres |
 | 1ʳᵉ habitation au niveau **Mausolée** | Salle des registres, Tribunal des âmes |
 
 - **Ouvert = ouvert pour toute la partie**, même si les habitations redescendent ensuite.
-- « 1ʳᵉ habitation posée » = un Terrain posé, même sans chemin.
+- « 1ʳᵉ habitation posée » = une Habitation posée, même sans chemin.
 - La règle vaut aussi en partie libre. « Retour » ne referme jamais un cadenas.
 - Une ancienne sauvegarde (sans cadenas) recalcule les ouvertures d'après les habitations présentes.
 

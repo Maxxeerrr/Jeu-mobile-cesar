@@ -219,7 +219,7 @@ static func titre_de_l_etape(id: String) -> String:
 	match id:
 		"accueil": return "Bienvenue"
 		"route": return "Le chemin"
-		"maisons": return "Les terrains"
+		"maisons": return "Les habitations"
 		"eau": return "L'oubli"
 		"ble": return "Les offrandes"
 		"patience": return "Patience"
@@ -249,9 +249,9 @@ static func texte_de_l_etape(id: String) -> String:
 		"accueil":
 			return "Votre règne dure %d ans. Le but : finir avec le plus gros score possible (vos âmes, les paliers de la ville et les étages du Colosse du Roi). Vous partez de rien : %d oboles. Voici, pas à pas, comment bien commencer. Le jeu est en pause tant que vous n'avez pas posé le chemin." % [DonneesScenario.AN_LIMITE, DonneesBatiments.TRESOR_DE_DEPART]
 		"route":
-			return "Menu « Base » → Chemin d'ombre : posez %d cases de chemin, en ligne. Astuce : glissez avec le clic gauche sur la carte pour en poser plusieurs d'un coup. Une habitation ne peut grandir que si elle touche un chemin." % etapes["route"]["nombre"]
+			return "Menu « Base » → Chemin d'ombre : posez %d cases de chemin, en ligne. Astuce : glissez avec le clic gauche sur la carte pour en poser plusieurs d'un coup. Une habitation ne peut grandir que si un chemin passe à %d cases ou moins (diagonales comprises)." % [etapes["route"]["nombre"], DonneesMaisons.DISTANCE_MAX_AU_CHEMIN]
 		"maisons":
-			return "Menu « Base » → Terrain : posez %d terrains contre le chemin (un glissé avec le clic gauche en pose tout un rectangle). Deux mois plus tard, chacun devient un abri de brume de %d âmes. Les âmes sont aussi vos travailleurs : sans eux, vos bâtiments restent à l'arrêt (grisés). Relancez le temps avec ×1 ou ×2 quand vous voulez." % [etapes["maisons"]["nombre"], tente]
+			return "Menu « Base » → Habitation : posez %d habitations près du chemin (un glissé avec le clic gauche en pose tout un rectangle). Deux mois plus tard, chacune devient un abri de brume de %d âmes. Les âmes sont aussi vos travailleurs : sans eux, vos bâtiments restent à l'arrêt (grisés). Relancez le temps avec ×1 ou ×2 quand vous voulez." % [etapes["maisons"]["nombre"], tente]
 		"eau":
 			return "Menu « Santé » → Puits d'oubli : posez un puits à %d cases au plus des habitations. Sans oubli, une habitation ne dépasse pas le niveau abri de brume, et la ville finit par s'énerver." % b["puits"]["rayon"]
 		"ble":
@@ -266,7 +266,7 @@ static func texte_de_l_etape(id: String) -> String:
 			return "Cliquez une habitation (sans rien en main) : sa fiche dit ce qui lui manque pour monter. Avec chemin, oubli et offrandes, elle devient une « Tombe-maison » (%d âmes). Attendez qu'une habitation atteigne ce niveau, c'est votre première évolution." % DonneesMaisons.HABITANTS_PAR_NIVEAU["maison"]
 		"quartiers":
 			var imp := DonneesImprevus
-			return "Attention quand la ville grandit : une habitation entourée d'au moins %d habitations occupées (à %d cases ou moins) est dans un quartier serré. Sans purification à portée, la contagion d'oubli peut y frapper (chaque mois, une chance sur %d par habitation) et vider d'un coup l'habitation et toutes ses voisines : elles redeviennent des terrains vides. Pour l'éviter : menu « Santé » → %s (%d cases de portée) ou, plus tard, %s (%d cases). Un bandeau orange, au centre en haut, prévient quand des habitations sont exposées : cliquez-le pour les voir." % [
+			return "Attention quand la ville grandit : une habitation entourée d'au moins %d habitations occupées (à %d cases ou moins) est dans un quartier serré. Sans purification à portée, la contagion d'oubli peut y frapper (chaque mois, une chance sur %d par habitation) et vider d'un coup l'habitation et toutes ses voisines : elles redeviennent des habitations vides. Pour l'éviter : menu « Santé » → %s (%d cases de portée) ou, plus tard, %s (%d cases). Un bandeau orange, au centre en haut, prévient quand des habitations sont exposées : cliquez-le pour les voir." % [
 				imp.VOISINES_POUR_UN_QUARTIER_DENSE, imp.DISTANCE_DU_QUARTIER, roundi(1.0 / imp.CHANCE_D_EPIDEMIE),
 				b["thermes"]["nom"], b["thermes"]["rayon"], b["bains"]["nom"], b["bains"]["rayon"]]
 		"conseils":

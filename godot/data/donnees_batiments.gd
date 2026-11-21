@@ -47,7 +47,7 @@ const NOM_DE_LA_CATEGORIE: Dictionary = {
 ## - travailleurs : ce qu'il lui faut pour fonctionner (REGLES.md, section 12.2).
 const BATIMENTS: Dictionary = {
 	"route": {"nom": "Chemin d'ombre", "categorie": "base", "cout": 5, "entretien": 0, "rayon": null, "service": null, "travailleurs": 0},
-	"parcelle": {"nom": "Terrain", "categorie": "base", "cout": 10, "entretien": 0, "rayon": null, "service": null, "travailleurs": 0},
+	"parcelle": {"nom": "Habitation", "categorie": "base", "cout": 10, "entretien": 0, "rayon": null, "service": null, "travailleurs": 0},
 
 	"ferme": {"nom": "Jardin d'asphodèles", "categorie": "vivres", "cout": 150, "entretien": 2, "rayon": null, "service": null, "travailleurs": 6},
 	"grenier": {"nom": "Entrepôt d'offrandes", "categorie": "vivres", "cout": 220, "entretien": 3, "rayon": null, "service": null, "travailleurs": 3},

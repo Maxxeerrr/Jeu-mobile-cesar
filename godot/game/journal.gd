@@ -243,7 +243,7 @@ static func messages_du_mois(rapport: Dictionary, ville: Ville) -> Array[Diction
 	var noms := func(perdus: Array) -> String:
 		var n: Array[String] = []
 		for perdu in perdus:
-			# Une habitation occupée est posée sur un « Terrain » : on dit « habitation », pas « Terrain ».
+			# Une habitation occupée : on dit « habitation » (minuscule), pas le nom du bouton.
 			n.append("habitation" if perdu["batiment"] == DonneesMaisons.BATIMENT_HABITATION \
 					else String(DonneesBatiments.BATIMENTS[perdu["batiment"]]["nom"]))
 		return ", ".join(n)

@@ -371,6 +371,6 @@ func rafraichir_les_cadenas(ville: Ville) -> void:
 static func comment_l_ouvrir(batiment: String) -> String:
 	var ouverture := ReglesOuverture.ouverture_de(batiment)
 	if ouverture <= 1:
-		return "Fermé : s'ouvre dès votre premier terrain."
+		return "Fermé : s'ouvre dès votre première habitation."
 	var niveau: String = DonneesOuverture.OUVERTURES[ouverture]["niveau"]
 	return "Fermé : s'ouvre quand une habitation atteint le niveau « %s »." % DonneesMaisons.NOM_DU_NIVEAU[niveau]

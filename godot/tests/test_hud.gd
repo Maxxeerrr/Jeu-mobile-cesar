@@ -832,7 +832,7 @@ func test_la_barre_grise_les_batiments_sous_cadenas() -> void:
 	barre.rafraichir_les_cadenas(ville)
 	assert_eq((barre._couts["puits"] as Label).text, "Fermé")
 	assert_eq((barre._couts["route"] as Label).text, "%d oboles" % DonneesBatiments.BATIMENTS["route"]["cout"])
-	assert_true(BarreDeConstruction.comment_l_ouvrir("puits").contains("premier terrain"))
+	assert_true(BarreDeConstruction.comment_l_ouvrir("puits").contains("première habitation"))
 	assert_true(BarreDeConstruction.comment_l_ouvrir("ecole").contains("Mausolée"))
 	assert_true(ReglesVille.construire(ville, "parcelle", 20, 20).ok or ReglesVille.construire(ville, "parcelle", 25, 25).ok)
 	barre.rafraichir_les_cadenas(ville)

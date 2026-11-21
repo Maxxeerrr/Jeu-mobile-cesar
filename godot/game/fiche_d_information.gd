@@ -153,7 +153,7 @@ func _decrire_une_habitation(d: Dictionary) -> String:
 		lignes.append("Pour devenir %s :" % String(DonneesMaisons.NOM_DU_NIVEAU[d["niveau_suivant"]]).to_lower())
 
 		if d["route_exigee"]:
-			lignes.append("%s Chemin à côté" % _coche(d["touche_une_route"]))
+			lignes.append("%s Chemin à %d cases ou moins" % [_coche(d["touche_une_route"]), DonneesMaisons.DISTANCE_MAX_AU_CHEMIN])
 
 		for besoin in d["besoins"]:
 			var precision := ""

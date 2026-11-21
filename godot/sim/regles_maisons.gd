@@ -2,29 +2,21 @@ class_name ReglesMaisons
 extends RefCounted
 ## L'évolution des habitations et la population (traduction de src/sim/maisons.ts).
 
-## Les quatre côtés d'une case, et les diagonales si la règle les compte.
-const COTES: Array[Vector2i] = [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]
-const DIAGONALES: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)]
-
-
 ## Le rang d'un niveau dans l'échelle : parcelle 0, tente 1, maison 2, villa 3…
 static func rang_de(niveau: String) -> int:
 	return DonneesMaisons.NIVEAUX_MAISON.find(niveau)
 
 
-## Dit si la case (x, y) touche une route.
+## Dit si un chemin est assez proche de la case (x, y) (REGLES.md, section 4) : une case de chemin
+## dans le carré qui l'entoure, à DISTANCE_MAX_AU_CHEMIN cases ou moins (les diagonales comptent).
+## Le nom « touche » est resté de l'ancienne règle (il fallait toucher le chemin).
 static func touche_une_route(ville: Ville, x: int, y: int) -> bool:
-	return _un_voisin_est_une_route(ville.carte, x, y, COTES) \
-			or (DonneesMaisons.CONTACT_ROUTE_EN_DIAGONALE and _un_voisin_est_une_route(ville.carte, x, y, DIAGONALES))
-
-
-static func _un_voisin_est_une_route(carte: Carte, x: int, y: int, voisins: Array[Vector2i]) -> bool:
-	for d in voisins:
-		var vx := x + d.x
-		var vy := y + d.y
-		if vx >= 0 and vy >= 0 and vx < carte.largeur and vy < carte.hauteur \
-				and carte.cases[vy * carte.largeur + vx].batiment == DonneesBatiments.BATIMENT_ROUTE:
-			return true
+	var carte := ville.carte
+	var portee := DonneesMaisons.DISTANCE_MAX_AU_CHEMIN
+	for vy in range(maxi(0, y - portee), mini(carte.hauteur - 1, y + portee) + 1):
+		for vx in range(maxi(0, x - portee), mini(carte.largeur - 1, x + portee) + 1):
+			if (vx != x or vy != y) and carte.cases[vy * carte.largeur + vx].batiment == DonneesBatiments.BATIMENT_ROUTE:
+				return true
 
 	return false
 
