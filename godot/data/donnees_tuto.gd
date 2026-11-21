@@ -13,18 +13,27 @@ extends RefCounted
 
 const ETAPES: Array = [
 	{"id": "accueil", "manuelle": true},
+	# 2026-11-21 (retour du premier testeur : trop de lecture d'un coup, pas assez expliqué en jeu) : des étapes
+	# plus courtes (une action + un « pourquoi »), et de nouvelles étapes pour la vue, le temps, la fiche et le Roi.
+	{"id": "camera", "manuelle": true},
 	{"id": "route", "nombre": 6},
 	{"id": "maisons", "nombre": 6},
+	{"id": "arrivee"},
 	{"id": "eau"},
 	{"id": "ble"},
 	{"id": "patience"},
 	{"id": "marche"},
-	{"id": "vigiles"},
+	{"id": "fiche", "manuelle": true},
 	{"id": "evoluer", "niveau": "maison"},
+	{"id": "vigiles"},
 	# 2026-11-18 (retour du test de Max) : la contagion d'oubli vidait des quartiers entiers sans prévenir.
 	{"id": "quartiers", "manuelle": true},
+	{"id": "roi", "manuelle": true},
 	{"id": "conseils", "manuelle": true},
 ]
+
+## La carte de la partie d'apprentissage : la carte classique, la même pour tout le monde.
+const CARTE_DU_TUTO: int = DonneesGeneration.NUMERO_CLASSIQUE
 
 ## Pas de tutoriel (partie sans tutoriel, ou tutoriel terminé / quitté).
 const ETAPE_AUCUNE: int = -1

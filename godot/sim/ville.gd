@@ -41,6 +41,8 @@ var population_max: int = 0
 var mois_de_ville_videe: int = 0
 ## Où en est le tutoriel du début (S12.1) : numéro de l'étape, ou -1 s'il n'y en a pas.
 var tuto_etape: int = DonneesTuto.ETAPE_AUCUNE
+## Partie d'apprentissage (2026-11-21) : lancée depuis le menu, jamais sauvegardée, sans meilleur score ni bilan.
+var est_un_tutoriel: bool = false
 ## Les décrets du Roi (REGLES.md, section 15) : le caprice en cours ("" = aucun), la photo de la ville au mois 1
 ## ({ "petitAutel": n, "bassin": n, "ames": n }), le dernier caprice tiré (jamais deux fois de suite) et les sceaux.
 var decret: String = DonneesDecrets.AUCUN

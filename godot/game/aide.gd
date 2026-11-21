@@ -299,7 +299,7 @@ Espace : pause. 1 : vitesse ×1. 2 : vitesse ×2.
 Ctrl+Z : « Retour ». Échap : annuler ; s'il n'y a rien à annuler, ouvrir le menu. F11 : plein écran.",
 
 		"LA SAUVEGARDE
-Votre partie est sauvegardée toute seule, après chaque action et chaque mois, et reprise au prochain lancement. Le bouton « Nouvelle partie » (en haut de cette fiche, à cliquer deux fois) efface tout et recommence à zéro. « Revoir le tutoriel » relance les conseils du début.
+Votre partie est sauvegardée toute seule, après chaque action et chaque mois, et reprise au prochain lancement. Le bouton « Nouvelle partie » (en haut de cette fiche, à cliquer deux fois) efface tout et recommence à zéro. « Revoir le tutoriel » lance la partie d'apprentissage (aussi dans le menu principal) : votre vraie partie est gardée.
 
 Le bouton « Son » (en haut de cette fiche) coupe ou remet le son ; les volumes se règlent dans Menu > Options.
 

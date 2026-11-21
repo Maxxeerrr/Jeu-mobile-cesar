@@ -19,6 +19,7 @@ func _initialize() -> void:
 		func() -> void: _scene._rafraichir_le_tuto(),
 		func() -> void: _capturer("etape_accueil"),
 		func() -> void: _scene._tuto_suivant(),
+		func() -> void: _scene._tuto_suivant(), # 2026-11-21 : l'étape « Regarder la carte » vient avant le chemin
 		func() -> void: _scene._rafraichir_le_tuto(),
 		func() -> void: _capturer("etape_route_categorie_qui_pulse"),
 		func() -> void: _cliquer_bouton(_scene.barre._boutons_categorie["base"]),

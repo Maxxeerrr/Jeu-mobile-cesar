@@ -31,7 +31,7 @@ func _aller_a(id: String) -> void:
 			ville.tuto_etape = i
 			# Sauter les étapes « route » et « maisons » : on ouvre les cadenas (REGLES.md, 18) comme l'aurait fait
 			# le premier terrain posé dans une vraie partie.
-			if i > 2:
+			if i > 3:
 				ville.cadenas_ouverts = maxi(ville.cadenas_ouverts, 1)
 			return
 	fail_test("étape inconnue : " + id)
@@ -44,7 +44,7 @@ func test_les_etapes_sont_dans_le_bon_ordre() -> void:
 	for e in DonneesTuto.ETAPES:
 		ids.append(e["id"])
 
-	assert_eq(ids, ["accueil", "route", "maisons", "eau", "ble", "patience", "marche", "vigiles", "evoluer", "quartiers", "conseils"])
+	assert_eq(ids, ["accueil", "camera", "route", "maisons", "arrivee", "eau", "ble", "patience", "marche", "fiche", "evoluer", "vigiles", "quartiers", "roi", "conseils"])
 
 
 func test_chaque_etape_a_un_titre_et_un_texte_complet() -> void:
@@ -61,7 +61,7 @@ func test_les_textes_donnent_les_vrais_chiffres_du_jeu() -> void:
 	assert_true(Tutoriel.texte_de_l_etape("patience").contains("18 âmes"), "la moitié travaille")
 	assert_true(Tutoriel.texte_de_l_etape("accueil").contains("10 ans"), "la durée du règne")
 	assert_true(Tutoriel.texte_de_l_etape("conseils").contains("score"), "le but")
-	assert_true(Tutoriel.texte_de_l_etape("conseils").contains("Colosse"), "le Colosse")
+	assert_true(Tutoriel.texte_de_l_etape("roi").contains("Colosse"), "le Colosse")
 
 
 func test_sans_tutoriel_il_n_y_a_pas_d_etape() -> void:
@@ -77,10 +77,10 @@ func test_une_ville_d_essai_n_a_pas_de_tutoriel() -> void:
 
 
 func test_la_progression_donne_l_etape_sur_le_total() -> void:
-	assert_eq(ReglesTuto.progression(ville), Vector2i(1, 11))
+	assert_eq(ReglesTuto.progression(ville), Vector2i(1, DonneesTuto.ETAPES.size()))
 
 	_aller_a("marche")
-	assert_eq(ReglesTuto.progression(ville), Vector2i(7, 11))
+	assert_eq(ReglesTuto.progression(ville), Vector2i(9, DonneesTuto.ETAPES.size()))
 
 
 # ─── ce qui fait avancer ───
@@ -91,6 +91,9 @@ func test_l_accueil_attend_qu_on_touche_suivant() -> void:
 
 	ReglesTuto.suivant(ville)
 
+	assert_eq(_id(), "camera")
+	assert_false(ReglesTuto.mettre_a_jour(ville), "la vue attend « Suivant »")
+	ReglesTuto.suivant(ville)
 	assert_eq(_id(), "route")
 
 
@@ -118,6 +121,18 @@ func test_les_maisons_se_valident_a_6() -> void:
 	_c("parcelle", 19, 14)
 	ReglesTuto.mettre_a_jour(ville)
 
+	assert_eq(_id(), "arrivee")
+
+
+func test_l_arrivee_attend_un_premier_abri_de_brume() -> void:
+	_aller_a("arrivee")
+	_c("route", 14, 15)
+	_c("parcelle", 14, 14)
+	ReglesTuto.mettre_a_jour(ville)
+	assert_eq(_id(), "arrivee", "une habitation vide ne suffit pas")
+
+	ReglesCarte.lire_case(ville.carte, 14, 14).maison.niveau = "tente"
+	ReglesTuto.mettre_a_jour(ville)
 	assert_eq(_id(), "eau")
 
 
@@ -168,10 +183,10 @@ func test_la_patience_se_valide_quand_ils_tournent() -> void:
 	_c("ferme", 11, 11)
 	_c("grenier", 11, 9)
 	ReglesTuto.mettre_a_jour(ville)
-	assert_eq(_id(), "patience")
+	assert_eq(_id(), "arrivee", "les habitations sont encore vides")
 
 	var mois := 0
-	while _id() == "patience" and mois < 12:
+	while (_id() == "arrivee" or _id() == "patience") and mois < 12:
 		ReglesTemps.passer_un_mois(ville, Hasard.jamais())
 		ReglesTuto.mettre_a_jour(ville)
 		mois += 1
@@ -184,10 +199,8 @@ func test_marche_vigiles_et_evolution() -> void:
 	_aller_a("marche")
 	_c("marche", 18, 12)
 	ReglesTuto.mettre_a_jour(ville)
-	assert_eq(_id(), "vigiles")
-
-	_c("vigiles", 14, 11)
-	ReglesTuto.mettre_a_jour(ville)
+	assert_eq(_id(), "fiche", "la fiche attend « Suivant »")
+	ReglesTuto.suivant(ville)
 	assert_eq(_id(), "evoluer")
 
 	_c("parcelle", 14, 14)
@@ -197,10 +210,16 @@ func test_marche_vigiles_et_evolution() -> void:
 
 	ReglesCarte.lire_case(ville.carte, 14, 14).maison.niveau = "maison"
 	ReglesTuto.mettre_a_jour(ville)
+	assert_eq(_id(), "vigiles")
+
+	_c("vigiles", 14, 11)
+	ReglesTuto.mettre_a_jour(ville)
 	assert_eq(_id(), "quartiers", "l'étape des quartiers serrés attend « Suivant »")
 
 	ReglesTuto.mettre_a_jour(ville)
 	assert_eq(_id(), "quartiers", "elle ne passe pas toute seule")
+	ReglesTuto.suivant(ville)
+	assert_eq(_id(), "roi")
 	ReglesTuto.suivant(ville)
 	assert_eq(_id(), "conseils")
 
@@ -218,10 +237,12 @@ func test_plusieurs_etapes_deja_faites_sont_sautees_d_un_coup() -> void:
 		_c("route", x, 15)
 		_c("parcelle", x, 14)
 	_c("puits", 16, 12)
+	for x in range(14, 20):
+		ReglesCarte.lire_case(ville.carte, x, 14).maison.niveau = "tente"
 
 	ReglesTuto.mettre_a_jour(ville)
 
-	assert_eq(_id(), "ble", "route, maisons et eau sont déjà faites")
+	assert_eq(_id(), "ble", "route, maisons, arrivée et eau sont déjà faites")
 
 
 func test_les_conseils_finissent_le_tutoriel() -> void:
@@ -259,7 +280,41 @@ func test_relancer_repart_du_debut_et_saute_ce_qui_est_fait() -> void:
 	assert_eq(_id(), "accueil", "l'accueil attend toujours le joueur")
 	ReglesTuto.suivant(ville)
 	ReglesTuto.mettre_a_jour(ville)
+	assert_eq(_id(), "camera", "la vue attend « Suivant »")
+	ReglesTuto.suivant(ville)
+	ReglesTuto.mettre_a_jour(ville)
 	assert_eq(_id(), "maisons", "la route est déjà posée")
+
+
+# ─── la partie d'apprentissage (2026-11-21) ───
+
+func test_la_partie_de_tuto_est_neuve_et_commence_a_l_accueil() -> void:
+	var tuto := ReglesTuto.creer_partie_de_tuto()
+	assert_true(tuto.est_un_tutoriel)
+	assert_eq(ReglesTuto.etape_actuelle(tuto)["id"], "accueil")
+	assert_eq(tuto.numero_de_carte, DonneesTuto.CARTE_DU_TUTO)
+	assert_eq(tuto.tresor, DonneesBatiments.TRESOR_DE_DEPART)
+	assert_eq(ReglesMaisons.population(tuto), 0)
+
+
+func test_la_partie_de_tuto_se_relance_a_neuf() -> void:
+	var premiere := ReglesTuto.creer_partie_de_tuto()
+	assert_true(ReglesVille.construire(premiere, "route", 14, 15).ok)
+	var seconde := ReglesTuto.creer_partie_de_tuto()
+	assert_eq(ReglesVille.compter_batiments(seconde, "route"), 0, "chaque relance repart d'une ville vide")
+
+
+func test_une_vraie_partie_n_est_pas_un_tutoriel() -> void:
+	assert_false(ReglesVille.creer_ville().est_un_tutoriel)
+	assert_eq(ReglesVille.creer_ville().tuto_etape, DonneesTuto.ETAPE_AUCUNE, "une vraie partie ne lance plus le tuto")
+
+
+func test_chaque_etape_a_une_action_et_les_etapes_a_faire_un_pourquoi() -> void:
+	for e in DonneesTuto.ETAPES:
+		assert_gt(Tutoriel.action_de_l_etape(e["id"]).length(), 20, "action de " + e["id"])
+		if not e.get("manuelle", false):
+			assert_ne(Tutoriel.pourquoi_de_l_etape(e["id"]), "", "pourquoi de " + e["id"])
+		assert_lt(Tutoriel.texte_de_l_etape(e["id"]).length(), 480, "texte court pour " + e["id"])
 
 
 # ─── la sauvegarde et le fichier « déjà vu » ───

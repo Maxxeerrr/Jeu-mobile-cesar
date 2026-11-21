@@ -18,6 +18,9 @@ const MESSAGE_DE_SAUVEGARDE_ILLISIBLE: String = "La partie enregistrée n'a pas 
 static var titre_deja_montre: bool = false
 ## Le numéro de carte choisi pour la prochaine partie neuve (REGLES.md, 19.5) ; garde sa valeur pendant le rechargement.
 static var numero_de_carte_voulu: int = DonneesGeneration.NUMERO_CLASSIQUE
+## Le prochain chargement de la scène lance la partie d'apprentissage (bouton « Tutoriel ») au lieu de la vraie
+## partie (2026-11-21). Elle n'est jamais sauvegardée : la vraie partie reste intacte.
+static var lancer_le_tuto: bool = false
 
 var ville: Ville
 var dessin: DessinDeLaCarte
@@ -107,17 +110,17 @@ func _ready() -> void:
 	# On reprend la partie sauvegardée, ou on en commence une neuve.
 	var partie_neuve := false
 	var sauvegarde_illisible := false
-	if sauvegarde_active:
+	if lancer_le_tuto:
+		ville = ReglesTuto.creer_partie_de_tuto()
+		partie_neuve = true
+	elif sauvegarde_active:
 		ville = Stockage.lire()
 		if ville == null:
 			sauvegarde_illisible = Stockage.mettre_de_cote_si_illisible()
+	# Une vraie partie ne lance plus le tutoriel toute seule : il a son bouton dans le menu principal.
 	if ville == null:
 		ville = ReglesVille.creer_ville(numero_de_carte_voulu)
 		partie_neuve = true
-		# La toute première partie commence par le tutoriel (pas les outils de
-		# contrôle, pas les parties d'après).
-		if sauvegarde_active and not Stockage.tuto_deja_vu():
-			ville.tuto_etape = 0
 
 	dessin = DessinDeLaCarte.new(ville)
 	add_child(dessin)
@@ -251,6 +254,7 @@ func _ready() -> void:
 	ecran_titre = EcranTitre.new()
 	ecran_titre.continuer_demande.connect(_fermer_l_ecran_titre)
 	ecran_titre.nouvelle_partie_demandee.connect(_nouvelle_partie_depuis_le_menu)
+	ecran_titre.tutoriel_demande.connect(_lancer_la_partie_de_tuto)
 	ecran_titre.comment_jouer_demande.connect(func() -> void:
 		_au_dessus(aide)
 		aide.montrer())
@@ -314,7 +318,7 @@ func _ready() -> void:
 		titre_deja_montre = true
 		_vitesse_avant_le_titre = _vitesse
 		changer_la_vitesse("pause")
-		ecran_titre.montrer(not partie_neuve, get_viewport().get_visible_rect().size, _resume_de_la_partie())
+		ecran_titre.montrer(not partie_neuve, get_viewport().get_visible_rect().size, _resume_de_la_partie(), not Stockage.tuto_deja_vu())
 
 
 # ─── La souris et le clavier ───
@@ -857,9 +861,11 @@ func _montrer_la_fin() -> void:
 		_vitesse_avant_l_aide = ""
 		aide.cacher()
 	# Le meilleur score n'est retenu que pour un règne mené jusqu'au bout (REGLES.md, 17.5).
-	var meilleur_avant := Stockage.retenir_le_score(ReglesScenario.score(ville), Stockage.chemin_du_meilleur_score(ville.numero_de_carte)) if ville.fin == DonneesScenario.FIN_VICTOIRE else -1
+	# La partie d'apprentissage ne compte ni pour le meilleur score ni pour le bilan.
+	var meilleur_avant := Stockage.retenir_le_score(ReglesScenario.score(ville), Stockage.chemin_du_meilleur_score(ville.numero_de_carte)) \
+			if ville.fin == DonneesScenario.FIN_VICTOIRE and not ville.est_un_tutoriel else -1
 	# Le bilan de la partie, une seule fois (pas au relancement sur l'écran de fin déjà vu).
-	if not _bilan_ecrit:
+	if not _bilan_ecrit and not ville.est_un_tutoriel:
 		Stockage.ajouter_au_bilan(Stockage.ligne_du_bilan(ville, int(Time.get_ticks_msec() / 60000)))
 		_bilan_ecrit = true
 	fin_de_partie.montrer(ville, get_viewport().get_visible_rect().size, meilleur_avant)
@@ -879,12 +885,14 @@ func continuer_a_jouer() -> void:
 ## Range la partie dans le fichier. Appelé après chaque action du joueur et
 ## chaque mois qui passe.
 func sauvegarder() -> void:
-	if sauvegarde_active:
+	# La partie d'apprentissage n'est jamais rangée : la vraie partie reste dans le fichier.
+	if sauvegarde_active and not ville.est_un_tutoriel:
 		Stockage.ecrire(ville)
 
 
 ## Efface la sauvegarde et recommence une partie neuve.
 func nouvelle_partie() -> void:
+	lancer_le_tuto = false
 	if sauvegarde_active:
 		Stockage.effacer()
 	get_tree().reload_current_scene()
@@ -965,11 +973,14 @@ func _comment_jouer_depuis_la_pause() -> void:
 ## « Retour au menu principal » : la partie est rangée, le menu principal revient (temps arrêté).
 func _retour_au_menu_principal() -> void:
 	menu_pause.fermer()
+	if ville.est_un_tutoriel:
+		_quitter_la_partie_de_tuto()
+		return
 	sauvegarder()
 	_vitesse_avant_le_titre = _vitesse_avant_le_menu
 	_vitesse_avant_le_menu = ""
 	_au_dessus(ecran_titre)
-	ecran_titre.montrer(true, get_viewport().get_visible_rect().size, _resume_de_la_partie())
+	ecran_titre.montrer(true, get_viewport().get_visible_rect().size, _resume_de_la_partie(), not Stockage.tuto_deja_vu())
 
 
 ## « Nouvelle partie » depuis le menu principal : une partie neuve jamais touchée se lance tout de
@@ -1033,11 +1044,28 @@ func _tuto_quitter() -> void:
 	_apres_un_changement_du_tuto()
 
 
-## Depuis l'Aide : « Revoir le tutoriel ».
+## Depuis l'Aide : « Revoir le tutoriel » relance la partie d'apprentissage, depuis le début.
 func relancer_le_tutoriel() -> void:
-	ReglesTuto.relancer(ville)
 	aide.cacher()
-	_apres_un_changement_du_tuto()
+	_lancer_la_partie_de_tuto()
+
+
+## Lance la partie d'apprentissage (2026-11-21) : la vraie partie est rangée d'abord, puis la scène est
+## rechargée sur une ville de tutoriel neuve. On peut la relancer autant qu'on veut.
+func _lancer_la_partie_de_tuto() -> void:
+	sauvegarder()
+	lancer_le_tuto = true
+	titre_deja_montre = true
+	get_tree().reload_current_scene()
+
+
+## Fin de la partie d'apprentissage (terminée ou quittée) : retour au menu principal, sur la vraie partie.
+func _quitter_la_partie_de_tuto() -> void:
+	if sauvegarde_active:
+		Stockage.marquer_tuto_vu()
+	lancer_le_tuto = false
+	titre_deja_montre = false
+	get_tree().reload_current_scene()
 
 
 ## L'étape a changé (le joueur a fait ce qu'on demandait, ou touché un bouton).
@@ -1045,9 +1073,13 @@ func _apres_un_changement_du_tuto() -> void:
 	ReglesTuto.mettre_a_jour(ville)
 
 	if not ReglesTuto.est_actif(ville):
-		# Terminé ou quitté : une nouvelle partie ne le relancera pas toute seule.
+		# Terminé ou quitté : le menu principal ne le conseille plus.
 		if sauvegarde_active:
 			Stockage.marquer_tuto_vu()
+		# La partie d'apprentissage finie, on revient au menu principal.
+		if ville.est_un_tutoriel:
+			_quitter_la_partie_de_tuto()
+			return
 	elif ReglesTuto.etape_actuelle(ville)["id"] == "patience" and _vitesse == "pause":
 		# On attend que les habitants arrivent : le temps repart (×2).
 		changer_la_vitesse("x2")

@@ -11,13 +11,15 @@ extends Panel
 ##   texte défile quand il ne tient pas ;
 ## - « Réduire » la replie sur son titre, pour voir toute la carte pendant qu'on
 ##   construit. Elle se rouvre toute seule à chaque nouvelle étape.
+##
+## Depuis le 2026-11-21, le tutoriel se joue dans une partie à part (bouton « Tutoriel » du menu principal).
 
 ## Touché : « Suivant » (étapes d'information) ou « Passer l'étape » (les autres).
 signal suivant_demande
 ## Touché : « Quitter le tutoriel ».
 signal quitter_demande
 
-const LARGEUR: float = 250.0
+const LARGEUR: float = 300.0
 ## Largeur de la languette quand la bulle est réduite (c'est son état de base).
 const LARGEUR_REDUITE: float = 190.0
 const MARGE_INTERNE: float = 8.0
@@ -34,8 +36,8 @@ var _bouton_replier: Bouton
 var _haut: float = 0.0
 var _bas_max: float = 308.0
 var _largeur_ecran: float = 640.0
-## Réduite de base : une petite languette, que le joueur touche pour lire.
-var _replie := true
+## Ouverte de base (2026-11-21 : réduite, le premier testeur ne la lisait pas) ; « Réduire » la replie.
+var _replie := false
 var _derniere_etape: String = ""
 var _rang := Vector2i.ZERO
 ## Une étape nouvelle n'a pas encore été lue : la languette clignote doucement.
@@ -100,6 +102,7 @@ func rafraichir(ville: Ville) -> void:
 		_derniere_etape = etape["id"]
 		_defilement.scroll_vertical = 0
 		_a_lire = true
+		_replie = false
 
 	var rang := ReglesTuto.progression(ville)
 	_rang = rang
@@ -218,58 +221,120 @@ static func menu_a_montrer(id: String) -> Dictionary:
 static func titre_de_l_etape(id: String) -> String:
 	match id:
 		"accueil": return "Bienvenue"
+		"camera": return "Regarder la carte"
 		"route": return "Le chemin"
 		"maisons": return "Les habitations"
+		"arrivee": return "Le temps qui passe"
 		"eau": return "L'oubli"
 		"ble": return "Les offrandes"
-		"patience": return "Patience"
+		"patience": return "Des bras pour travailler"
 		"marche": return "Le marché"
-		"vigiles": return "Les gardiens"
+		"fiche": return "Ce qui manque"
 		"evoluer": return "Faire grandir une habitation"
+		"vigiles": return "Les flammes errantes"
 		"quartiers": return "Les quartiers serrés"
-		"conseils": return "Pour la suite"
+		"roi": return "Le Roi Sans-Tête"
+		"conseils": return "À vous de jouer"
 	return id
 
 
-## Ce qu'on demande au joueur dans cette étape. Les chiffres viennent de data/.
+## Ce qu'on demande au joueur dans cette étape (2026-11-21) : d'abord l'action, en une ou deux phrases,
+## puis « Pourquoi ? » en une ou deux phrases. Les chiffres viennent de data/.
 static func texte_de_l_etape(id: String) -> String:
+	var faire := action_de_l_etape(id)
+	var raison := pourquoi_de_l_etape(id)
+	return faire if raison == "" else "%s\n\nPourquoi ? %s" % [faire, raison]
+
+
+## La partie « que faire » d'une étape.
+static func action_de_l_etape(id: String) -> String:
 	var b := DonneesBatiments.BATIMENTS
-	var eco := DonneesEconomie
-	var tente: int = DonneesMaisons.HABITANTS_PAR_NIVEAU["tente"]
+	var etapes := _etapes_par_id()
+	match id:
+		"accueil":
+			return "Vous bâtissez une cité des morts pendant %d ans. Le but : finir avec le plus gros score. Le temps est arrêté : prenez le temps de lire." % DonneesScenario.AN_LIMITE
+		"camera":
+			return "Déplacez la vue : glissez avec le clic droit, ou flèches / ZQSD. Zoomez avec la molette. Puis cliquez « Suivant »."
+		"route":
+			return "En bas : menu « Base » → %s. Posez %d cases de chemin (maintenez le clic gauche et glissez pour tracer une ligne)." % [b["route"]["nom"], etapes["route"]["nombre"]]
+		"maisons":
+			return "Menu « Base » → %s. Posez %d habitations à %d cases ou moins du chemin (glissez pour en poser un rectangle)." % [b["parcelle"]["nom"], etapes["maisons"]["nombre"], DonneesMaisons.DISTANCE_MAX_AU_CHEMIN]
+		"arrivee":
+			return "Lancez le temps : bouton ▶ en haut à droite (ou touche 1 ; 2 pour aller plus vite, Espace pour la pause). Attendez que des âmes s'installent."
+		"eau":
+			return "Menu « Santé » → %s. Posez-en un à %d cases ou moins des habitations." % [b["puits"]["nom"], b["puits"]["rayon"]]
+		"ble":
+			return "Menu « Vivres » : posez un %s et un %s, à %d cases au moins des habitations." % [b["ferme"]["nom"], b["grenier"]["nom"], int(DonneesBatiments.NUISANCES["ferme"]["rayon"]) + 1]
+		"patience":
+			var travailleurs := _travailleurs_du_ble()
+			return "Attendez que le jardin et l'entrepôt tournent (ils ne sont plus grisés). Il leur faut %d travailleurs, soit %d âmes. Le temps passe en ×2." % [travailleurs, _ames_pour(travailleurs)]
+		"marche":
+			return "Menu « Vivres » → %s. Posez-le à %d cases ou moins des habitations, mais pas collé à elles." % [b["marche"]["nom"], b["marche"]["rayon"]]
+		"fiche":
+			return "Sans rien en main, cliquez une habitation : sa fiche dit son niveau et ce qui lui manque pour monter. Puis « Suivant »."
+		"evoluer":
+			return "Attendez qu'une habitation devienne une « %s » (%d âmes). Si rien ne bouge, regardez sa fiche." % [DonneesMaisons.NOM_DU_NIVEAU["maison"], DonneesMaisons.HABITANTS_PAR_NIVEAU["maison"]]
+		"vigiles":
+			return "Menu « Sécurité » → %s. Posez-le au milieu de la ville : il éteint les feux à %d cases ou moins." % [b["vigiles"]["nom"], b["vigiles"]["rayon"]]
+		"quartiers":
+			return "Quand une habitation a %d habitations occupées ou plus autour d'elle (à %d cases ou moins), posez près d'elles des %s (menu « Santé »)." % [
+				DonneesImprevus.VOISINES_POUR_UN_QUARTIER_DENSE, DonneesImprevus.DISTANCE_DU_QUARTIER, b["thermes"]["nom"]]
+		"roi":
+			return "Au mois %d de chaque année, dès l'an %d, le Roi prend un sacrifice d'oboles : gardez-en de côté. Dès l'an %d, il impose aussi un décret par an (panneau de droite)." % [
+				DonneesEconomie.MOIS_DU_TRIBUT, DonneesEconomie.PREMIER_AN_DU_TRIBUT, DonneesDecrets.PREMIER_AN]
+		"conseils":
+			return "Le tutoriel est fini. Grandissez par petits morceaux : habitations et services ensemble. Le livre (en haut à droite) explique tout. « Terminer » vous ramène au menu : lancez une vraie partie avec « Jouer ». Elle s'arrête à la fin de l'an %d : faites le plus gros score !" % DonneesScenario.AN_LIMITE
+	return ""
+
+
+## La partie « pourquoi » d'une étape ("" = pas de pourquoi).
+static func pourquoi_de_l_etape(id: String) -> String:
+	var b := DonneesBatiments.BATIMENTS
+	var nuisances := DonneesBatiments.NUISANCES
+	match id:
+		"accueil":
+			return "Le score compte vos âmes, les paliers de la ville et les étages du Colosse du Roi. Vous partez avec %d oboles : chaque bâtiment coûte, et certains coûtent chaque mois." % DonneesBatiments.TRESOR_DE_DEPART
+		"route":
+			return "Une habitation ne grandit que si un chemin passe à %d cases ou moins d'elle (diagonales comprises)." % DonneesMaisons.DISTANCE_MAX_AU_CHEMIN
+		"maisons":
+			return "C'est là que vivent les âmes. Deux mois plus tard, chaque habitation devient un « %s » de %d âmes." % [DonneesMaisons.NOM_DU_NIVEAU["tente"], DonneesMaisons.HABITANTS_PAR_NIVEAU["tente"]]
+		"arrivee":
+			return "Rien ne bouge tant que le temps est arrêté. Un mois dure %d secondes en vitesse normale." % roundi(DonneesTemps.DUREE_DUN_MOIS_MS / 1000.0)
+		"eau":
+			return "Sans oubli, une habitation reste un « %s » et la ville finit par s'énerver." % DonneesMaisons.NOM_DU_NIVEAU["tente"]
+		"ble":
+			return "Le jardin fait pousser les offrandes, l'entrepôt les garde (sans lui, la récolte est perdue). Trop près, ils empêchent les habitations de dépasser « %s ». Au bord du fleuve, un jardin produit %d offrandes au lieu de %d." % [
+				DonneesMaisons.NOM_DU_NIVEAU[nuisances["ferme"]["niveau_max"]], DonneesImprevus.PRODUCTION_DUNE_FERME_AU_BORD_DE_L_EAU, DonneesEconomie.PRODUCTION_DUNE_FERME]
+		"patience":
+			return "Les âmes sont aussi vos travailleurs : sans assez d'âmes, un bâtiment reste à l'arrêt. Survolez le nombre d'âmes, en haut à gauche, pour voir les travailleurs."
+		"marche":
+			return "Le marché porte les offrandes de l'entrepôt jusqu'aux habitations. Collé à elles, il les bloque au niveau « %s »." % DonneesMaisons.NOM_DU_NIVEAU[nuisances["marche"]["niveau_max"]]
+		"fiche":
+			return "Chaque niveau demande un service de plus (oubli, offrandes, souvenir…). La fiche est le meilleur moyen de savoir quoi construire ensuite."
+		"evoluer":
+			return "Une habitation qui monte loge plus d'âmes : plus d'impôts, plus de travailleurs, plus de score."
+		"vigiles":
+			return "Dès l'an %d, un bâtiment peut prendre feu, et la flamme gagne ses voisins. Le poste demande %d travailleurs." % [DonneesImprevus.DERNIERE_ANNEE_SANS_INCENDIE + 1, b["vigiles"]["travailleurs"]]
+		"quartiers":
+			return "Dans un quartier serré sans purification, la contagion d'oubli peut vider d'un coup plusieurs habitations (une chance sur %d par mois et par habitation) : elles redeviennent des habitations vides. Un bandeau orange, en haut, prévient : cliquez-le pour les voir." % roundi(1.0 / DonneesImprevus.CHANCE_D_EPIDEMIE)
+		"roi":
+			return "Tenez le décret jusqu'au mois %d : le Roi appose un sceau. Chaque sceau permet de bâtir un étage de son Colosse, et chaque étage rapporte du score et un petit bonus." % DonneesDecrets.MOIS_DU_JUGEMENT
+	return ""
+
+
+static func _etapes_par_id() -> Dictionary:
 	var etapes := {}
 	for e in DonneesTuto.ETAPES:
 		etapes[e["id"]] = e
+	return etapes
 
-	# De quoi faire tourner la ferme et le grenier : la moitié des habitants travaille.
-	var travailleurs_du_ble: int = int(b["ferme"]["travailleurs"]) + int(b["grenier"]["travailleurs"])
-	var habitants_du_ble := ceili(travailleurs_du_ble / eco.PART_DES_HABITANTS_QUI_TRAVAILLENT)
-	var maisons_du_ble := ceili(habitants_du_ble / float(tente))
 
-	match id:
-		"accueil":
-			return "Votre règne dure %d ans. Le but : finir avec le plus gros score possible (vos âmes, les paliers de la ville et les étages du Colosse du Roi). Vous partez de rien : %d oboles. Voici, pas à pas, comment bien commencer. Le jeu est en pause tant que vous n'avez pas posé le chemin." % [DonneesScenario.AN_LIMITE, DonneesBatiments.TRESOR_DE_DEPART]
-		"route":
-			return "Menu « Base » → Chemin d'ombre : posez %d cases de chemin, en ligne. Astuce : glissez avec le clic gauche sur la carte pour en poser plusieurs d'un coup. Une habitation ne peut grandir que si un chemin passe à %d cases ou moins (diagonales comprises)." % [etapes["route"]["nombre"], DonneesMaisons.DISTANCE_MAX_AU_CHEMIN]
-		"maisons":
-			return "Menu « Base » → Habitation : posez %d habitations près du chemin (un glissé avec le clic gauche en pose tout un rectangle). Deux mois plus tard, chacune devient un abri de brume de %d âmes. Les âmes sont aussi vos travailleurs : sans eux, vos bâtiments restent à l'arrêt (grisés). Relancez le temps avec ×1 ou ×2 quand vous voulez." % [etapes["maisons"]["nombre"], tente]
-		"eau":
-			return "Menu « Santé » → Puits d'oubli : posez un puits à %d cases au plus des habitations. Sans oubli, une habitation ne dépasse pas le niveau abri de brume, et la ville finit par s'énerver." % b["puits"]["rayon"]
-		"ble":
-			return "Menu « Vivres » : posez un Jardin d'asphodèles et un Entrepôt d'offrandes (sans entrepôt, la récolte est perdue). Gardez-les à 3 cases au moins des habitations (trop près, elles ne montent pas au-dessus de « Tombe-maison »), mais pas trop loin pour que les gardiens les protègent. Bord du fleuve : le jardin produit %d offrandes au lieu de %d." % [DonneesImprevus.PRODUCTION_DUNE_FERME_AU_BORD_DE_L_EAU, eco.PRODUCTION_DUNE_FERME]
-		"patience":
-			return "Le jardin et l'entrepôt demandent %d travailleurs : il faut %d âmes, soit au moins %d abris de brume. Le temps tourne en ×2 : survolez vos âmes, en haut à gauche, pour voir les travailleurs. Quand ils fonctionnent (plus grisés), l'étape se valide toute seule." % [travailleurs_du_ble, habitants_du_ble, maisons_du_ble]
-		"marche":
-			return "Menu « Vivres » → Marché des oboles : il apporte les offrandes aux habitations à %d cases ou moins. Posez-le à 2 cases au moins des habitations (collé, il les bloque au niveau « Caveau »). Il demande %d travailleurs." % [b["marche"]["rayon"], b["marche"]["travailleurs"]]
-		"vigiles":
-			return "Pas de flamme errante la 1re année : rien ne presse, mais prévoyez-le avant l'an 2. Ensuite un bâtiment peut prendre feu : s'il brûle, la flamme gagne ses voisins et ravage une rue entière. Menu « Sécurité » → Poste des gardiens (%d travailleurs) : il éteint les feux à %d cases. Posez-le au milieu de ce qui compte (habitations, jardin, entrepôt)." % [b["vigiles"]["travailleurs"], b["vigiles"]["rayon"]]
-		"evoluer":
-			return "Cliquez une habitation (sans rien en main) : sa fiche dit ce qui lui manque pour monter. Avec chemin, oubli et offrandes, elle devient une « Tombe-maison » (%d âmes). Attendez qu'une habitation atteigne ce niveau, c'est votre première évolution." % DonneesMaisons.HABITANTS_PAR_NIVEAU["maison"]
-		"quartiers":
-			var imp := DonneesImprevus
-			return "Attention quand la ville grandit : une habitation entourée d'au moins %d habitations occupées (à %d cases ou moins) est dans un quartier serré. Sans purification à portée, la contagion d'oubli peut y frapper (chaque mois, une chance sur %d par habitation) et vider d'un coup l'habitation et toutes ses voisines : elles redeviennent des habitations vides. Pour l'éviter : menu « Santé » → %s (%d cases de portée) ou, plus tard, %s (%d cases). Un bandeau orange, au centre en haut, prévient quand des habitations sont exposées : cliquez-le pour les voir." % [
-				imp.VOISINES_POUR_UN_QUARTIER_DENSE, imp.DISTANCE_DU_QUARTIER, roundi(1.0 / imp.CHANCE_D_EPIDEMIE),
-				b["thermes"]["nom"], b["thermes"]["rayon"], b["bains"]["nom"], b["bains"]["rayon"]]
-		"conseils":
-			return "Bravo ! Pour la suite : 1) gardez toujours de l'argent pour l'entretien, et pour le sacrifice au Roi Sans-Tête (mois %d de l'an %d) ; 2) agrandissez par petits morceaux, habitations et services ensemble ; 3) un bâtiment à l'arrêt ? il manque des âmes ; 4) dès l'an %d, le Roi impose un décret par an : tenez-le jusqu'au mois %d et il appose un sceau ; chaque sceau permet de bâtir un étage de son Colosse (et chaque étage donne un petit bonus) ; 5) le livre (en haut à droite) explique tout ; la jauge du haut montre le mécontentement, le bandeau du centre les dangers en cours (un clic montre où), le panneau de droite le décret et le score. La partie s'arrête à la fin de l'an %d : faites le plus gros score !" % [
-				eco.MOIS_DU_TRIBUT, eco.PREMIER_AN_DU_TRIBUT, DonneesDecrets.PREMIER_AN, DonneesDecrets.MOIS_DU_JUGEMENT, DonneesScenario.AN_LIMITE]
-	return ""
+## De quoi faire tourner le jardin et l'entrepôt.
+static func _travailleurs_du_ble() -> int:
+	var b := DonneesBatiments.BATIMENTS
+	return int(b["ferme"]["travailleurs"]) + int(b["grenier"]["travailleurs"])
+
+
+## Combien d'âmes pour tant de travailleurs (une partie seulement des âmes travaille).
+static func _ames_pour(travailleurs: int) -> int:
+	return ceili(travailleurs / DonneesEconomie.PART_DES_HABITANTS_QUI_TRAVAILLENT)

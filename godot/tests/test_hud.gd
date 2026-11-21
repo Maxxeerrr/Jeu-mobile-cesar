@@ -136,10 +136,26 @@ func test_menu_principal_avec_et_sans_partie() -> void:
 	var menu := EcranTitre.new()
 	add_child_autofree(menu)
 	menu.montrer(false, Vector2(853, 480))
-	assert_eq(menu.boutons_visibles(), ["Jouer", "Comment jouer", "Options", "Crédits", "Quitter"] as Array[String])
+	assert_eq(menu.boutons_visibles(), ["Jouer", "Tutoriel", "Comment jouer", "Options", "Crédits", "Quitter"] as Array[String])
 	menu.montrer(true, Vector2(853, 480), "An 2, mois 3 · 40 âmes")
-	assert_eq(menu.boutons_visibles(), ["Continuer", "Nouvelle partie", "Comment jouer", "Options", "Crédits", "Quitter"] as Array[String])
+	assert_eq(menu.boutons_visibles(), ["Continuer", "Nouvelle partie", "Tutoriel", "Comment jouer", "Options", "Crédits", "Quitter"] as Array[String])
 	assert_true(menu.a_une_partie())
+
+
+func test_au_tout_premier_lancement_le_tutoriel_est_conseille() -> void:
+	var menu := EcranTitre.new()
+	add_child_autofree(menu)
+	menu.montrer(false, Vector2(853, 480), "", true)
+	assert_eq(menu.boutons_visibles(), ["Jouer", "Tutoriel (conseillé)", "Comment jouer", "Options", "Crédits", "Quitter"] as Array[String])
+	menu.montrer(true, Vector2(853, 480), "An 2, mois 3 · 40 âmes", true)
+	assert_true(menu.boutons_visibles().has("Tutoriel"), "avec une partie en cours, « Continuer » reste le bouton principal")
+
+
+func test_le_bouton_tutoriel_previent_la_scene() -> void:
+	var menu := EcranTitre.new()
+	watch_signals(menu)
+	menu._bouton_tutoriel.pressed.emit()
+	assert_signal_emitted(menu, "tutoriel_demande")
 
 
 func test_menu_principal_tient_a_l_ecran() -> void:

@@ -4,7 +4,7 @@ extends Control
 ##
 ## Plein écran : la ville vit derrière, assombrie à gauche ; l'emblème du Roi Sans-Tête, le titre
 ## « Asphodèle » en lettres d'os lumineuses, puis une colonne de boutons d'ardoise :
-## Continuer (s'il y a une partie, avec son résumé), Nouvelle partie (ou Jouer), Comment jouer,
+## Continuer (s'il y a une partie, avec son résumé), Nouvelle partie (ou Jouer), Tutoriel, Comment jouer,
 ## Options, Crédits, Quitter. La version du jeu en petit dans un coin.
 ##
 ## Il couvre tout l'écran et arrête la souris. Il ne décide rien : il prévient la scène.
@@ -12,6 +12,8 @@ extends Control
 signal continuer_demande
 signal nouvelle_partie_demandee
 signal comment_jouer_demande
+## « Tutoriel » : une partie d'apprentissage à part, qui ne touche pas la vraie partie.
+signal tutoriel_demande
 signal options_demandees
 signal credits_demandes
 signal quitter_demande
@@ -37,6 +39,7 @@ var _sous_titre: Label
 var _bouton_continuer: Bouton
 var _resume: Label
 var _bouton_nouvelle_partie: Bouton
+var _bouton_tutoriel: Bouton
 var _bouton_comment_jouer: Bouton
 var _bouton_options: Bouton
 var _bouton_credits: Bouton
@@ -167,6 +170,7 @@ func _init() -> void:
 			nouvelle_partie_demandee.emit()
 		else:
 			_partir(nouvelle_partie_demandee), "base")
+	_bouton_tutoriel = _bouton("Tutoriel", func() -> void: _partir(tutoriel_demande), "aide")
 	_bouton_comment_jouer = _bouton("Comment jouer", func() -> void: comment_jouer_demande.emit(), "aide")
 	_bouton_options = _bouton("Options", func() -> void: options_demandees.emit(), "reglages")
 	_bouton_credits = _bouton("Crédits", func() -> void: credits_demandes.emit(), "journal")
@@ -197,13 +201,17 @@ func _bouton(texte: String, au_clic: Callable, icone: String = "") -> Bouton:
 
 ## Montre le menu. Sans partie sauvegardée, « Continuer » disparaît et « Nouvelle partie »
 ## devient « Jouer ». `resume` : une ligne sur la partie en cours (« An 3, mois 7 · 412 âmes »).
-func montrer(a_une_partie: bool, ecran: Vector2, resume: String = "") -> void:
+## `tuto_conseille` : le joueur n'a jamais fini le tutoriel ; il devient le bouton principal (sans partie en cours).
+func montrer(a_une_partie: bool, ecran: Vector2, resume: String = "", tuto_conseille: bool = false) -> void:
 	_a_une_partie = a_une_partie
 	_bouton_continuer.visible = a_une_partie
 	_resume.visible = a_une_partie and resume != ""
 	_resume.text = resume
 	_bouton_nouvelle_partie.text = "Nouvelle partie" if a_une_partie else "Jouer"
-	_bouton_nouvelle_partie.principal(not a_une_partie)
+	var tuto_d_abord := tuto_conseille and not a_une_partie
+	_bouton_nouvelle_partie.principal(not a_une_partie and not tuto_d_abord)
+	_bouton_tutoriel.principal(tuto_d_abord)
+	_bouton_tutoriel.text = "Tutoriel (conseillé)" if tuto_d_abord else "Tutoriel"
 	visible = true
 	placer(ecran)
 	if _fondu != null:
@@ -214,7 +222,7 @@ func montrer(a_une_partie: bool, ecran: Vector2, resume: String = "") -> void:
 	_fondu = create_tween()
 	_fondu.tween_property(self, "modulate:a", 1.0, 0.35)
 	_entrer_en_scene()
-	(_bouton_continuer if a_une_partie else _bouton_nouvelle_partie).grab_focus()
+	(_bouton_continuer if a_une_partie else (_bouton_tutoriel if tuto_d_abord else _bouton_nouvelle_partie)).grab_focus()
 
 
 func cacher() -> void:
@@ -225,7 +233,7 @@ func cacher() -> void:
 ## l'autre en glissant depuis la gauche.
 func _entrer_en_scene() -> void:
 	var elements: Array[Control] = [_embleme, _titre, _sous_titre]
-	for b: Bouton in [_bouton_continuer, _bouton_nouvelle_partie, _bouton_comment_jouer, _bouton_options, _bouton_credits, _bouton_quitter]:
+	for b: Bouton in [_bouton_continuer, _bouton_nouvelle_partie, _bouton_tutoriel, _bouton_comment_jouer, _bouton_options, _bouton_credits, _bouton_quitter]:
 		if b.visible:
 			elements.append(b)
 		if b == _bouton_continuer and _resume.visible:
@@ -324,7 +332,7 @@ func placer(ecran: Vector2) -> void:
 			_resume.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			y += 28.0
 		y += ECART + 2.0
-	for b in [_bouton_nouvelle_partie, _bouton_comment_jouer, _bouton_options, _bouton_credits, _bouton_quitter]:
+	for b in [_bouton_nouvelle_partie, _bouton_tutoriel, _bouton_comment_jouer, _bouton_options, _bouton_credits, _bouton_quitter]:
 		(b as Bouton).deplacer(x, y, LARGEUR_COLONNE, HAUTEUR_BOUTON)
 		y += HAUTEUR_BOUTON + ECART
 		if b == _bouton_nouvelle_partie or b == _bouton_credits:
@@ -479,7 +487,7 @@ func _dessiner_l_embleme() -> void:
 ## Les boutons du menu, dans l'ordre (pour les tests).
 func boutons_visibles() -> Array[String]:
 	var noms: Array[String] = []
-	for b in [_bouton_continuer, _bouton_nouvelle_partie, _bouton_comment_jouer, _bouton_options, _bouton_credits, _bouton_quitter]:
+	for b in [_bouton_continuer, _bouton_nouvelle_partie, _bouton_tutoriel, _bouton_comment_jouer, _bouton_options, _bouton_credits, _bouton_quitter]:
 		if (b as Bouton).visible:
 			noms.append((b as Bouton).text)
 	return noms

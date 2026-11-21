@@ -639,6 +639,8 @@ Vue isométrique · walkers · commerce · dieux · armée · plusieurs scénari
 ## Retour du premier testeur (2026-11-21)
 - [x] **A. Maisons** : « Terrain » devient **Habitation** (le niveau vide : « Habitation vide ») ; une habitation grandit
   avec un chemin à **3 cases ou moins** (carré 7 × 7, diagonales comprises ; REGLES §4) ; fiche « Chemin à 3 cases ou moins » ; 5 tests.
-- [ ] **B. Vrai tutoriel à part** : bouton « Tutoriel » sur l'écran titre, partie et sauvegarde séparées, relançable à l'infini,
-  étapes courtes (une action + un « pourquoi ») ; une vraie partie ne lance plus le tuto.
+- [x] **B. Vrai tutoriel à part** : bouton « Tutoriel » sur l'écran titre (« conseillé » tant qu'il n'est pas fini), partie
+  d'apprentissage jamais sauvegardée (la vraie partie reste intacte), relançable à l'infini (menu ou Aide) ; 15 étapes courtes
+  (une action + « Pourquoi ? ») dont 4 nouvelles (vue, temps, fiche, Roi) ; bulle ouverte de base ; une vraie partie ne lance
+  plus le tuto ; « Terminer » ou « Quitter » ramène au menu. Captures : .
 - [ ] **C. « Comment jouer » par chapitres** : sommaire à gauche, une page courte à la fois.

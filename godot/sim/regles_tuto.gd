@@ -7,6 +7,15 @@ extends RefCounted
 ## sauvegardée avec la partie. -1 veut dire « pas de tutoriel ».
 
 
+## Une partie d'apprentissage neuve (2026-11-21) : la carte du tutoriel, le tutoriel à la première étape.
+## Elle est à part de la vraie partie : la scène ne la sauvegarde pas, et on peut la relancer autant qu'on veut.
+static func creer_partie_de_tuto() -> Ville:
+	var ville := ReglesVille.creer_ville(DonneesTuto.CARTE_DU_TUTO)
+	ville.tuto_etape = 0
+	ville.est_un_tutoriel = true
+	return ville
+
+
 ## L'étape en cours, ou {} s'il n'y a pas de tutoriel.
 static func etape_actuelle(ville: Ville) -> Dictionary:
 	if ville.tuto_etape < 0 or ville.tuto_etape >= DonneesTuto.ETAPES.size():
@@ -74,6 +83,11 @@ static func est_faite(ville: Ville, etape: Dictionary) -> bool:
 			return _compter(ville, "marche") >= 1
 		"vigiles":
 			return _compter(ville, DonneesBatiments.BATIMENT_VIGILES) >= 1
+		"arrivee":
+			for placee in ReglesMaisons.maisons_de_la_ville(ville):
+				if ReglesMaisons.rang_de((placee["etat"] as EtatMaison).niveau) >= ReglesMaisons.rang_de("tente"):
+					return true
+			return false
 		"evoluer":
 			var rang_voulu := ReglesMaisons.rang_de(etape["niveau"])
 			for placee in ReglesMaisons.maisons_de_la_ville(ville):

@@ -12,7 +12,7 @@ func test_chaque_etape_qui_demande_de_construire_montre_un_menu() -> void:
 
 
 func test_les_autres_etapes_ne_montrent_rien() -> void:
-	for id in ["accueil", "patience", "evoluer", "conseils", "n_importe_quoi"]:
+	for id in ["accueil", "camera", "arrivee", "patience", "fiche", "evoluer", "roi", "conseils", "n_importe_quoi"]:
 		assert_true(Tutoriel.menu_a_montrer(id).is_empty(), id)
 
 
