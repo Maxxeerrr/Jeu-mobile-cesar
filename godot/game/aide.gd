@@ -1,12 +1,13 @@
 class_name Aide
 extends Panel
-## Le mini tuto « Que faire quand… » : flamme errante, troubles, débordement, disette…
+## « Comment jouer », rangé en chapitres (2026-11-21, retour du premier testeur : un seul énorme bloc,
+## personne ne le lit). À gauche, le sommaire ; à droite, une page courte à la fois.
 ##
 ## Il ne décide rien : il explique les règles au joueur. Tous les chiffres
 ## sont lus dans data/, pour que le texte suive tout seul si une valeur change
 ## dans REGLES.md.
 ##
-## Son fond arrête le doigt : on peut faire défiler le texte sans toucher la
+## Son fond arrête la souris : on peut faire défiler une page sans toucher la
 ## carte dessous.
 
 signal fermee
@@ -15,15 +16,25 @@ signal nouvelle_partie_demandee
 ## Le joueur veut revoir le tutoriel du début.
 signal tutoriel_demande
 
+var _sommaire_defilement: ScrollContainer
+var _sommaire: VBoxContainer
+var _boutons_des_chapitres: Array[Bouton] = []
 var _defilement: ScrollContainer
+var _titre_du_chapitre: Label
 var _texte: Label
 var _bouton_fermer: Bouton
 var _bouton_nouvelle_partie: Bouton
 var _bouton_tutoriel: Bouton
 var _bouton_son: Bouton
 var _titre: Label
+var _chapitres: Array[Dictionary] = []
+## Le chapitre affiché (gardé d'une ouverture à l'autre).
+var _chapitre: int = 0
 ## Largeur maximale de la fenêtre d'aide (au-delà, les lignes seraient trop longues à lire).
-const LARGEUR_MAXIMALE: float = 600.0
+const LARGEUR_MAXIMALE: float = 720.0
+## La colonne du sommaire.
+const LARGEUR_DU_SOMMAIRE: float = 168.0
+const HAUTEUR_D_UN_CHAPITRE: float = 18.0
 ## « Nouvelle partie » demande une confirmation : un premier toucher arme le
 ## bouton, un second le valide (on perd sinon toute la ville sans le vouloir).
 var _nouvelle_partie_armee := false
@@ -39,18 +50,39 @@ func _init() -> void:
 	_titre.text = "Comment jouer"
 	add_child(_titre)
 
-	# Le défilement au doigt est géré ici (voir _gui_input) : celui de Godot
-	# ne marche qu'au doigt sur téléphone, pas à la souris sur PC.
+	# Le sommaire : un bouton par chapitre.
+	_chapitres = chapitres()
+	_sommaire_defilement = ScrollContainer.new()
+	_sommaire_defilement.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(_sommaire_defilement)
+	_sommaire = VBoxContainer.new()
+	_sommaire.add_theme_constant_override("separation", 2)
+	_sommaire.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_sommaire_defilement.add_child(_sommaire)
+	for i in _chapitres.size():
+		var b := Bouton.new(String(_chapitres[i]["titre"]), choisir_le_chapitre.bind(i))
+		b.custom_minimum_size = Vector2(0, HAUTEUR_D_UN_CHAPITRE)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		# Un peu plus petit que le texte de la page : tout le sommaire tient sans défiler.
+		b.add_theme_font_size_override("font_size", Affichage.TEXTE_HUD_MIN)
+		_sommaire.add_child(b)
+		_boutons_des_chapitres.append(b)
+
+	# La page : le défilement à la molette est géré ici (voir _gui_input).
 	_defilement = ScrollContainer.new()
 	_defilement.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_defilement.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_defilement)
-
+	var page := VBoxContainer.new()
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	page.add_theme_constant_override("separation", 8)
+	_defilement.add_child(page)
+	_titre_du_chapitre = ThemeHud.texte(Affichage.TEXTE_HUD_TITRE, Affichage.HUD_OR)
+	page.add_child(_titre_du_chapitre)
 	_texte = ThemeHud.texte(Affichage.TEXTE_HUD + 1, Affichage.HUD_TEXTE)
 	_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_texte.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_texte.text = texte_de_l_aide()
-	_defilement.add_child(_texte)
+	page.add_child(_texte)
 
 	_bouton_fermer = Bouton.new("", cacher).en_rond("fermer")
 	add_child(_bouton_fermer)
@@ -66,6 +98,7 @@ func _init() -> void:
 	add_child(_bouton_son)
 	_ecrire_le_bouton_son()
 	_desarmer()
+	choisir_le_chapitre(0)
 
 	visible = false
 
@@ -77,8 +110,12 @@ func placer(zone: Rect2) -> void:
 	size = Vector2(largeur, zone.size.y - 16.0)
 	_titre.position = Vector2(14, 8)
 	_titre.size = Vector2(160, 22)
-	_defilement.position = Vector2(16, 40)
-	_defilement.size = size - Vector2(16 + 14, 40 + 12)
+	var haut := 40.0
+	_sommaire_defilement.position = Vector2(12, haut)
+	_sommaire_defilement.size = Vector2(LARGEUR_DU_SOMMAIRE, size.y - haut - 12.0)
+	var gauche := 12.0 + LARGEUR_DU_SOMMAIRE + 16.0
+	_defilement.position = Vector2(gauche, haut)
+	_defilement.size = Vector2(size.x - gauche - 14.0, size.y - haut - 12.0)
 	_bouton_fermer.deplacer(size.x - 26, 8, 19, 19)
 	var x := size.x - 26 - 8
 	for b in [[_bouton_nouvelle_partie, 104.0], [_bouton_tutoriel, 118.0], [_bouton_son, 72.0]]:
@@ -86,6 +123,21 @@ func placer(zone: Rect2) -> void:
 		(b[0] as Bouton).deplacer(x, 7, b[1], 21)
 		x -= 5
 	_ecrire_le_bouton_son()
+
+
+## Montre le chapitre n (sommaire : le bouton du chapitre ouvert est marqué).
+func choisir_le_chapitre(n: int) -> void:
+	_chapitre = clampi(n, 0, _chapitres.size() - 1)
+	_titre_du_chapitre.text = String(_chapitres[_chapitre]["titre"])
+	_texte.text = String(_chapitres[_chapitre]["texte"])
+	_defilement.scroll_vertical = 0
+	for i in _boutons_des_chapitres.size():
+		_boutons_des_chapitres[i].marquer_choisi(i == _chapitre)
+
+
+## Le chapitre ouvert (pour les tests).
+func chapitre_ouvert() -> String:
+	return String(_chapitres[_chapitre]["titre"])
 
 
 ## Le son a pu changer ailleurs (écran titre).
@@ -104,8 +156,7 @@ func _ecrire_le_bouton_son() -> void:
 	_bouton_son.text = "Son : non" if coupe else "Son : oui"
 
 
-## Glisser le doigt (ou la souris, bouton appuyé) fait défiler le texte ;
-## la molette aussi.
+## Glisser la souris (bouton appuyé) fait défiler la page ; la molette aussi.
 func _gui_input(evenement: InputEvent) -> void:
 	if evenement is InputEventMouseMotion and (evenement as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT:
 		_defilement.scroll_vertical -= int((evenement as InputEventMouseMotion).relative.y)
@@ -178,94 +229,57 @@ Chaque sceau permet de bâtir l'étage suivant de son Colosse, en payant ses obo
 ".join(etages)]
 
 
-## Le texte du tuto, avec les chiffres de data/.
-static func texte_de_l_aide() -> String:
+## Les chapitres de « Comment jouer », dans l'ordre du sommaire : [{ titre, texte }]. Les chiffres viennent de data/.
+static func chapitres() -> Array[Dictionary]:
 	var b := DonneesBatiments.BATIMENTS
 	var eco := DonneesEconomie
 	var imp := DonneesImprevus
 	var b_nuisance := DonneesBatiments.NUISANCES
 	var pourcent := _pourcent
 
-	var sections: Array[String] = [
-		"LE BUT DU JEU",
+	var liste: Array[Dictionary] = [
+		{"titre": "Le but du jeu", "texte": texte_du_but_du_jeu()},
 
-		texte_du_but_du_jeu(),
+		{"titre": "Premiers pas", "texte": """Le bon ordre pour bien démarrer (le tutoriel le montre pas à pas) :
+1. Un %s (menu Base).
+2. Des habitations à %d cases ou moins du chemin. %d mois plus tard, des âmes s'y installent.
+3. Un %s à %d cases ou moins des habitations.
+4. Un %s et un %s, un peu à l'écart des habitations.
+5. Un %s près des habitations, pour leur porter les offrandes.
+6. Un %s au milieu de la ville, avant l'an %d.
+7. Cliquez une habitation : sa fiche dit ce qui lui manque pour monter. Construisez ce qu'elle demande.
 
-		"QUE FAIRE QUAND…",
+Grandissez par petits morceaux : habitations et services ensemble. Gardez toujours des oboles pour l'entretien et le sacrifice au Roi.""" % [
+			b["route"]["nom"], DonneesMaisons.DISTANCE_MAX_AU_CHEMIN, DonneesMaisons.MOIS_POUR_MONTER_DUN_NIVEAU,
+			b["puits"]["nom"], b["puits"]["rayon"], b["ferme"]["nom"], b["grenier"]["nom"], b["marche"]["nom"],
+			b["vigiles"]["nom"], DonneesImprevus.DERNIERE_ANNEE_SANS_INCENDIE + 1]},
 
-		"""LA FLAMME ERRANTE
-Pas de flamme errante la 1re année. Ensuite, tout bâtiment peut prendre feu (%s par mois), sauf les chemins et les habitations vides. Le risque est divisé par %d à portée d'un point d'oubli (puits, fontaine…) ou à %d cases du fleuve d'Oubli.
-Un bâtiment en feu brûle d'une flamme violette, signalée par une petite flamme au-dessus de lui. Il brûle au début du mois suivant, et la flamme peut gagner ses 4 voisins.
-Pour le sauver : posez un %s (menu Sécurité). Il éteint les feux dans un rayon de %d cases. Mieux : posez-en avant, au milieu des quartiers.""" % [
-			pourcent.call(imp.CHANCE_DE_FEU), imp.DIVISEUR_DE_FEU_PRES_DE_L_EAU,
-			imp.DISTANCE_DE_LA_RIVIERE_QUI_PROTEGE, String(b["vigiles"]["nom"]).to_lower(), b["vigiles"]["rayon"]],
+		{"titre": "Les habitations", "texte": texte_des_habitations()},
 
-		"""LE MÉCONTENTEMENT ET LES TROUBLES DES OMBRES
-La jauge monte chaque mois avec : la disette d'offrandes (+%d), l'impôt haut (+%d), un trésor négatif (+%d), chaque habitation sans oubli (+%d, au plus +%d), un sacrifice impayé (+%d).
-Elle baisse de %d par mois s'il n'y a aucune de ces causes, et l'impôt bas la fait baisser de %d de plus.
-À %d, les âmes refusent l'impôt. À %d, ce sont les troubles des ombres : les %d bâtiments les plus chers sont détruits, puis la jauge retombe à %d.
-Pour la calmer : passez l'impôt sur « Bas », amenez l'oubli partout, apportez des offrandes à la ville et gardez de quoi payer le sacrifice.""" % [
-			eco.MECONTENTEMENT_FAMINE, eco.MECONTENTEMENT_DU_TAUX["haut"], eco.MECONTENTEMENT_TRESOR_NEGATIF,
-			eco.MECONTENTEMENT_PAR_HABITATION_SANS_EAU, eco.MECONTENTEMENT_SANS_EAU_AU_PLUS, eco.MECONTENTEMENT_TRIBUT_IMPAYE,
-			-eco.MECONTENTEMENT_CALME, -eco.MECONTENTEMENT_DU_TAUX["bas"],
-			eco.SEUIL_DE_REFUS_DE_L_IMPOT, eco.SEUIL_D_EMEUTE, eco.BATIMENTS_DETRUITS_PAR_EMEUTE, eco.MECONTENTEMENT_APRES_EMEUTE],
+		{"titre": "Les travailleurs", "texte": """La moitié des âmes travaille (%d %%). Chaque bâtiment a besoin d'un nombre fixe de travailleurs (la fiche d'info le dit) ; sans eux, il est À L'ARRÊT et grisé : le jardin ne produit plus, le service ne sert plus personne, les gardiens n'éteignent plus rien. L'entretien reste dû.
 
-		"""LA MALÉDICTION DU PASSEUR
-Le Passeur rôde sur le fleuve d'Oubli. Dès l'an %d, chaque mois, il a %s de chance de maudire un bâtiment à %d cases ou moins de l'eau : un jardin d'abord s'il y en a, sinon un autre bâtiment (pas les chemins ni les habitations). On le voit s'arrêter face à lui et le frapper de sa lanterne violette.
-Le bâtiment maudit est à l'arrêt pendant %d mois : un jardin ne récolte rien, un service ne sert plus personne. Ses travailleurs vont ailleurs, son entretien reste dû, puis il repart tout seul. Il n'y a rien à faire.
-En échange, un jardin qui touche le fleuve produit %d offrandes au lieu de %d.
-Pour tenir : ne mettez pas tous vos jardins ni tous vos services importants au bord de l'eau, et gardez des offrandes d'avance à l'entrepôt.""" % [
-			imp.DERNIERE_ANNEE_SANS_MALEDICTION + 1, pourcent.call(imp.CHANCE_DE_MALEDICTION), imp.DISTANCE_DE_LA_MALEDICTION,
-			imp.MOIS_D_INONDATION, imp.PRODUCTION_DUNE_FERME_AU_BORD_DE_L_EAU, eco.PRODUCTION_DUNE_FERME],
-
-		"""LES OFFRANDES GÂTÉES
-Au mois %d de chaque année, il y a %s de risque que les offrandes se gâtent : tous les jardins produisent %d fois moins pendant toute l'année.
-Pour tenir : remplissez les entrepôts les bonnes années (%d offrandes par entrepôt) et ayez quelques jardins de plus que le strict nécessaire.""" % [
-			imp.MOIS_DE_LA_MAUVAISE_RECOLTE, pourcent.call(imp.CHANCE_DE_MAUVAISE_RECOLTE),
-			imp.DIVISEUR_DE_MAUVAISE_RECOLTE, eco.CAPACITE_DUN_GRENIER],
-
-		"""LA DISETTE D'OFFRANDES
-Une offrande contente %d âmes par mois. Sans entrepôt, les offrandes récoltées sont perdues ; sans offrandes, les marchés ne servent personne et les habitations redescendent.
-Après %d mois de disette d'affilée, %s des habitations sont abandonnées chaque mois.
-Pour l'éviter : jardins + entrepôts + marchés, et surveillez les offrandes dans la barre du haut.""" % [
-			eco.HABITANTS_NOURRIS_PAR_UNITE, eco.MOIS_DE_FAMINE_TOLERES, pourcent.call(eco.PART_DES_HABITATIONS_ABANDONNEES)],
-
-		"""LA CONTAGION D'OUBLI
-Une habitation entourée d'au moins %d autres habitations occupées (à %d cases ou moins) et sans purification risque la contagion d'oubli (%s par mois) : elle et toutes ses voisines sans purification, à %d cases ou moins, sont abandonnées d'un coup et redeviennent des habitations vides. C'est elle qui vide des quartiers entiers.
-Le bandeau orange, en haut au centre, compte les habitations exposées ; un clic dessus les montre une à une.
-Pour l'éviter : posez des %s (%d cases de portée) ou des %s (%d cases) dans les quartiers serrés. Une habitation purifiée n'est jamais touchée.""" % [
-			imp.VOISINES_POUR_UN_QUARTIER_DENSE, imp.DISTANCE_DU_QUARTIER, pourcent.call(imp.CHANCE_D_EPIDEMIE), imp.DISTANCE_DU_QUARTIER,
-			String(b["thermes"]["nom"]).to_lower(), b["thermes"]["rayon"], String(b["bains"]["nom"]).to_lower(), b["bains"]["rayon"]],
-
-		"""L'ÉBOULEMENT
-Au-delà de %d mois, un bâtiment est vieux : %s de risque par mois de s'ébouler (%d fois plus en dette). Avec un trésor négatif, même un bâtiment jeune risque de tomber (%s). Les chemins et les habitations ne s'éboulent pas.
-Pour l'éviter : gardez un trésor positif, et reconstruisez les vieux bâtiments importants (la fiche d'info donne leur âge).""" % [
-			imp.DUREE_DE_VIE_EN_MOIS, pourcent.call(imp.CHANCE_D_EFFONDREMENT_VIEUX),
-			imp.MULTIPLICATEUR_D_EFFONDREMENT_EN_DETTE, pourcent.call(imp.CHANCE_D_EFFONDREMENT_JEUNE_EN_DETTE)],
-
-		"""LES TRAVAILLEURS
-La moitié des âmes travaille (%d %%). Chaque bâtiment a besoin d'un nombre fixe de travailleurs (la fiche d'info le dit) ; sans eux, il est À L'ARRÊT et grisé : le jardin ne produit plus, le service ne sert plus personne, les gardiens n'éteignent plus rien. L'entretien reste dû.
 Les travailleurs vont d'abord aux vivres (jardins, entrepôts, marchés), puis à l'oubli, aux gardiens, à la purification, et enfin à la culture. Ils sont répartis au début de chaque mois.
+
 Pour en avoir plus : faites grandir la ville avant de construire de grands bâtiments (fosse des spectres, tribunal des âmes…). Le panneau des objectifs (à droite) affiche « Travailleurs utilisés / disponibles ».
-Il en manque ? Ouvrez la fiche d'un bâtiment moins utile et cliquez « Mettre au repos » : il ne sert plus, son entretien baisse de moitié, et ses travailleurs vont ailleurs dès le mois suivant. « Réveiller » le remet en marche.""" % [roundi(eco.PART_DES_HABITANTS_QUI_TRAVAILLENT * 100.0)],
 
-		"""LES NUISANCES
-Un jardin ou un entrepôt à %d cases ou moins d'une habitation l'empêche de dépasser le niveau « %s ». Un marché collé à une habitation (%d case) l'empêche de dépasser « %s ».
-Pour des caveaux et des palais : gardez les jardins et les entrepôts à l'écart, et posez le marché à 2 cases au moins (il nourrit jusqu'à %d cases).""" % [
-			b_nuisance["ferme"]["rayon"], DonneesMaisons.NOM_DU_NIVEAU[b_nuisance["ferme"]["niveau_max"]],
-			b_nuisance["marche"]["rayon"], DonneesMaisons.NOM_DU_NIVEAU[b_nuisance["marche"]["niveau_max"]],
-			b["marche"]["rayon"]],
+Il en manque ? Ouvrez la fiche d'un bâtiment moins utile et cliquez « Mettre au repos » : il ne sert plus, son entretien baisse de moitié, et ses travailleurs vont ailleurs dès le mois suivant. « Réveiller » le remet en marche.""" % [roundi(eco.PART_DES_HABITANTS_QUI_TRAVAILLENT * 100.0)]},
 
-		"""LA FIN DE PARTIE
-La partie s'arrête à la fin de l'an %d, sur votre score. Vous pouvez alors « Continuer à jouer » (partie libre, le score ne bouge plus) ou recommencer pour faire mieux.
-On peut perdre avant : le trésor reste négatif %d mois d'affilée, ou la ville se vide (moins de %d âmes pendant %d mois après avoir dépassé %d).""" % [
-			DonneesScenario.AN_LIMITE, eco.MOIS_DE_DETTE_AVANT_DEFAITE, DonneesScenario.SEUIL_DE_VILLE_VIDE,
-			DonneesScenario.MOIS_DE_VILLE_VIDE_AVANT_DEFAITE, DonneesScenario.SEUIL_DE_VILLE_PEUPLEE],
+		{"titre": "Construire", "texte": "Cliquez un bâtiment du menu du bas : un aperçu suit la souris sur la carte, vert si la case convient, rouge sinon (la raison s'affiche). Un clic pose le bâtiment ; il reste en main pour en poser un autre. Un clic droit (ou Échap) le repose.
 
-		"""LE SACRIFICE ET LA DETTE
-À partir de l'an %d, le Roi Sans-Tête prend chaque mois %d un sacrifice de %d oboles par âme. En haut à droite, sous la date, le compte à rebours passe en ambre %d mois avant.
+Chemins et habitations : glissez avec le clic gauche pour tracer une ligne (chemins) ou un rectangle (habitations). Les cases vertes seront posées, les rouges sont ignorées (occupées, ou plus assez d'oboles). Le prix total est affiché ; relâchez pour tout poser. « Retour » défait tout le lot d'un coup, tant que le mois n'est pas fini.
+
+Les bâtiments marqués « Fermé » s'ouvrent quand vos habitations montent de niveau (la bulle dit lequel).
+
+Un rocher gêne ? Prenez « Démolir » et cliquez-le : il est déblayé pour " + str(DonneesCarte.COUT_DU_DEBLAIEMENT) + " oboles et la case devient constructible. « Retour » le remet.
+
+Sans rien en main, passez la souris sur une case pour voir ce qu'il y a dessus, et cliquez (gauche ou droit) pour ouvrir sa fiche."},
+
+		{"titre": "Le sacrifice et la dette", "texte": """À partir de l'an %d, le Roi Sans-Tête prend chaque mois %d un sacrifice de %d oboles par âme. En haut à droite, sous la date, le compte à rebours passe en ambre %d mois avant.
+
 Chaque bâtiment coûte aussi un entretien tous les mois. Le trésor peut passer sous zéro, mais après %d mois d'affilée en dette, la partie est perdue.
+
 Pour tenir : mettez de côté avant le mois %d, et n'empilez pas les bâtiments chers sans âmes pour payer.
+
 La déclaration : le Roi ne voit rien, c'est vous qui déclarez vos âmes. Pendant le compte à rebours en ambre, cliquez votre déclaration dans le panneau des objectifs. « %s » : vous payez tout, aucun contrôle. « %s » : vous payez pour %d %% des âmes, %d %% de chance de contrôle. « %s » : %d %% des âmes, %d %% de chance de contrôle.
 En cas de contrôle : vous payez le sacrifice complet, plus une amende de %d fois la somme cachée, et le mécontentement monte de %d.""" % [
 			eco.PREMIER_AN_DU_TRIBUT, eco.MOIS_DU_TRIBUT, eco.TRIBUT_PAR_HABITANT, eco.MOIS_D_AVERTISSEMENT_DU_TRIBUT,
@@ -273,41 +287,158 @@ En cas de contrôle : vous payez le sacrifice complet, plus une amende de %d foi
 			eco.DECLARATION["honnete"]["nom"],
 			eco.DECLARATION["arrangee"]["nom"], eco.DECLARATION["arrangee"]["part"], roundi(eco.DECLARATION["arrangee"]["controle"] * 100.0),
 			eco.DECLARATION["truquee"]["nom"], eco.DECLARATION["truquee"]["part"], roundi(eco.DECLARATION["truquee"]["controle"] * 100.0),
-			eco.AMENDE_PAR_OBOLE_CACHEE, eco.MECONTENTEMENT_DU_CONTROLE],
+			eco.AMENDE_PAR_OBOLE_CACHEE, eco.MECONTENTEMENT_DU_CONTROLE]},
 
-		"L'ÉCRAN
-En haut à gauche : vos oboles, vos âmes et vos offrandes, avec ce qu'elles ont gagné ou perdu le mois dernier ; passez la souris dessus pour les détails. Le bouton de la balance change l'impôt.
+		{"titre": "Le mécontentement", "texte": """La jauge monte chaque mois avec : la disette d'offrandes (+%d), l'impôt haut (+%d), un trésor négatif (+%d), chaque habitation sans oubli (+%d, au plus +%d), un sacrifice impayé (+%d).
+Elle baisse de %d par mois s'il n'y a aucune de ces causes, et l'impôt bas la fait baisser de %d de plus.
+
+À %d, les âmes refusent l'impôt. À %d, ce sont les troubles des ombres : les %d bâtiments les plus chers sont détruits, puis la jauge retombe à %d.
+
+Pour la calmer : passez l'impôt sur « Bas », amenez l'oubli partout, apportez des offrandes à la ville et gardez de quoi payer le sacrifice.""" % [
+			eco.MECONTENTEMENT_FAMINE, eco.MECONTENTEMENT_DU_TAUX["haut"], eco.MECONTENTEMENT_TRESOR_NEGATIF,
+			eco.MECONTENTEMENT_PAR_HABITATION_SANS_EAU, eco.MECONTENTEMENT_SANS_EAU_AU_PLUS, eco.MECONTENTEMENT_TRIBUT_IMPAYE,
+			-eco.MECONTENTEMENT_CALME, -eco.MECONTENTEMENT_DU_TAUX["bas"],
+			eco.SEUIL_DE_REFUS_DE_L_IMPOT, eco.SEUIL_D_EMEUTE, eco.BATIMENTS_DETRUITS_PAR_EMEUTE, eco.MECONTENTEMENT_APRES_EMEUTE]},
+
+		{"titre": "Offrandes et disette", "texte": """Une offrande contente %d âmes par mois. Sans entrepôt, les offrandes récoltées sont perdues ; sans offrandes, les marchés ne servent personne et les habitations redescendent.
+Après %d mois de disette d'affilée, %s des habitations sont abandonnées chaque mois.
+Pour l'éviter : jardins + entrepôts + marchés, et surveillez les offrandes dans la barre du haut.
+
+LES OFFRANDES GÂTÉES
+Au mois %d de chaque année, il y a %s de risque que les offrandes se gâtent : tous les jardins produisent %d fois moins pendant toute l'année.
+Pour tenir : remplissez les entrepôts les bonnes années (%d offrandes par entrepôt) et ayez quelques jardins de plus que le strict nécessaire.""" % [
+			eco.HABITANTS_NOURRIS_PAR_UNITE, eco.MOIS_DE_FAMINE_TOLERES, pourcent.call(eco.PART_DES_HABITATIONS_ABANDONNEES),
+			imp.MOIS_DE_LA_MAUVAISE_RECOLTE, pourcent.call(imp.CHANCE_DE_MAUVAISE_RECOLTE),
+			imp.DIVISEUR_DE_MAUVAISE_RECOLTE, eco.CAPACITE_DUN_GRENIER]},
+
+		{"titre": "La flamme errante", "texte": """Pas de flamme errante la 1re année. Ensuite, tout bâtiment peut prendre feu (%s par mois), sauf les chemins et les habitations vides. Le risque est divisé par %d à portée d'un point d'oubli (puits, fontaine…) ou à %d cases du fleuve d'Oubli.
+
+Un bâtiment en feu brûle d'une flamme violette, signalée par une petite flamme au-dessus de lui. Il brûle au début du mois suivant, et la flamme peut gagner ses 4 voisins.
+
+Pour le sauver : posez un %s (menu Sécurité). Il éteint les feux dans un rayon de %d cases. Mieux : posez-en avant, au milieu des quartiers.
+
+L'ÉBOULEMENT
+Au-delà de %d mois, un bâtiment est vieux : %s de risque par mois de s'ébouler (%d fois plus en dette). Avec un trésor négatif, même un bâtiment jeune risque de tomber (%s). Les chemins et les habitations ne s'éboulent pas.
+Pour l'éviter : gardez un trésor positif, et reconstruisez les vieux bâtiments importants (la fiche d'info donne leur âge).""" % [
+			pourcent.call(imp.CHANCE_DE_FEU), imp.DIVISEUR_DE_FEU_PRES_DE_L_EAU,
+			imp.DISTANCE_DE_LA_RIVIERE_QUI_PROTEGE, String(b["vigiles"]["nom"]).to_lower(), b["vigiles"]["rayon"],
+			imp.DUREE_DE_VIE_EN_MOIS, pourcent.call(imp.CHANCE_D_EFFONDREMENT_VIEUX),
+			imp.MULTIPLICATEUR_D_EFFONDREMENT_EN_DETTE, pourcent.call(imp.CHANCE_D_EFFONDREMENT_JEUNE_EN_DETTE)]},
+
+		{"titre": "La contagion d'oubli", "texte": """Une habitation entourée d'au moins %d autres habitations occupées (à %d cases ou moins) et sans purification risque la contagion d'oubli (%s par mois) : elle et toutes ses voisines sans purification, à %d cases ou moins, sont abandonnées d'un coup et redeviennent des habitations vides. C'est elle qui vide des quartiers entiers.
+
+Le bandeau orange, en haut au centre, compte les habitations exposées ; un clic dessus les montre une à une.
+
+Pour l'éviter : posez des %s (%d cases de portée) ou des %s (%d cases) dans les quartiers serrés. Une habitation purifiée n'est jamais touchée.""" % [
+			imp.VOISINES_POUR_UN_QUARTIER_DENSE, imp.DISTANCE_DU_QUARTIER, pourcent.call(imp.CHANCE_D_EPIDEMIE), imp.DISTANCE_DU_QUARTIER,
+			String(b["thermes"]["nom"]).to_lower(), b["thermes"]["rayon"], String(b["bains"]["nom"]).to_lower(), b["bains"]["rayon"]]},
+
+		{"titre": "Le Passeur", "texte": """Le Passeur rôde sur le fleuve d'Oubli. Dès l'an %d, chaque mois, il a %s de chance de maudire un bâtiment à %d cases ou moins de l'eau : un jardin d'abord s'il y en a, sinon un autre bâtiment (pas les chemins ni les habitations). On le voit s'arrêter face à lui et le frapper de sa lanterne violette.
+
+Le bâtiment maudit est à l'arrêt pendant %d mois : un jardin ne récolte rien, un service ne sert plus personne. Ses travailleurs vont ailleurs, son entretien reste dû, puis il repart tout seul. Il n'y a rien à faire.
+
+En échange, un jardin qui touche le fleuve produit %d offrandes au lieu de %d.
+
+Pour tenir : ne mettez pas tous vos jardins ni tous vos services importants au bord de l'eau, et gardez des offrandes d'avance à l'entrepôt.""" % [
+			imp.DERNIERE_ANNEE_SANS_MALEDICTION + 1, pourcent.call(imp.CHANCE_DE_MALEDICTION), imp.DISTANCE_DE_LA_MALEDICTION,
+			imp.MOIS_D_INONDATION, imp.PRODUCTION_DUNE_FERME_AU_BORD_DE_L_EAU, eco.PRODUCTION_DUNE_FERME]},
+
+		{"titre": "L'écran", "texte": "En haut à gauche : vos oboles, vos âmes et vos offrandes, avec ce qu'elles ont gagné ou perdu le mois dernier ; passez la souris dessus pour les détails. Le bouton de la balance change l'impôt.
+
 En haut au milieu : la jauge du mécontentement (le trait clair marque le seuil où l'impôt est refusé) ; passez la souris dessus pour voir ce qui la fait monter.
+
 Juste dessous, au centre : le bandeau des alertes, les dangers en cours (disette et son compte à rebours, dette, feux, impôt refusé, habitations exposées à la contagion). Il reste tant que le danger dure ; la souris dessus dit quoi faire, un clic montre l'endroit sur la carte.
+
 En haut à droite : la date et le compte à rebours du sacrifice, la vitesse du temps, « Retour » (défaire), puis les objectifs, le journal, cette aide et le menu.
+
 À droite : les objectifs (âmes, décret, Colosse, sacrifice, travailleurs). En bas à droite : les derniers événements, qui s'effacent ; le bouton du journal les garde tous.
+
 En bas à gauche : la carte entière en petit (un clic y déplace la vue) ; l'œil montre les besoins des maisons (vert : elle va monter, ambre : il lui manque quelque chose, rouge : elle va redescendre).
-En bas : les catégories de bâtiments ; cliquez-en une pour voir ses bâtiments (nom et prix). Passez la souris sur un bâtiment pour lire ce qu'il apporte.",
 
-		"CONSTRUIRE
-Cliquez un bâtiment du menu : un aperçu suit la souris sur la carte, vert si la case convient, rouge sinon (la raison s'affiche). Un clic pose le bâtiment ; il reste en main pour en poser un autre. Un clic droit (ou Échap) le repose.
-Chemins et habitations : glissez avec le clic gauche pour tracer une ligne (chemins) ou un rectangle (habitations). Les cases vertes seront posées, les rouges sont ignorées (occupées, ou plus assez d'oboles). Le prix total est affiché ; relâchez pour tout poser. « Retour » défait tout le lot d'un coup, tant que le mois n'est pas fini.
-Les bâtiments marqués « Fermé » s'ouvrent quand vos habitations montent de niveau (la bulle dit lequel).
-Un rocher gêne ? Prenez « Démolir » et cliquez-le : il est déblayé pour " + str(DonneesCarte.COUT_DU_DEBLAIEMENT) + " oboles et la case devient constructible. « Retour » le remet.
-Sans rien en main, passez la souris sur une case pour voir ce qu'il y a dessus, et cliquez (gauche ou droit) pour ouvrir sa fiche.",
+En bas : les catégories de bâtiments ; cliquez-en une pour voir ses bâtiments (nom et prix). Passez la souris sur un bâtiment pour lire ce qu'il apporte."},
 
-		"SOURIS ET CLAVIER
-Clic gauche : choisir, poser, ouvrir une fiche. Clic droit : annuler (tracé, bâtiment en main, fiche, menu).
+		{"titre": "Souris et clavier", "texte": "Clic gauche : choisir, poser, ouvrir une fiche.
+Clic droit : annuler (tracé, bâtiment en main, fiche, menu).
 Déplacer la carte : glisser avec le clic droit ou le clic molette, ou les flèches, ou Z Q S D (W A S D sur un clavier anglais).
 Zoomer : la molette (autour de la souris), ou + et -.
 Espace : pause. 1 : vitesse ×1. 2 : vitesse ×2.
-Ctrl+Z : « Retour ». Échap : annuler ; s'il n'y a rien à annuler, ouvrir le menu. F11 : plein écran.",
+Ctrl+Z : « Retour ».
+Échap : annuler ; s'il n'y a rien à annuler, ouvrir le menu.
+F11 : plein écran."},
 
-		"LA SAUVEGARDE
+		{"titre": "Fin et sauvegarde", "texte": """La partie s'arrête à la fin de l'an %d, sur votre score. Vous pouvez alors « Continuer à jouer » (partie libre, le score ne bouge plus) ou recommencer pour faire mieux.
+On peut perdre avant : le trésor reste négatif %d mois d'affilée, ou la ville se vide (moins de %d âmes pendant %d mois après avoir dépassé %d).
+
+LA SAUVEGARDE
 Votre partie est sauvegardée toute seule, après chaque action et chaque mois, et reprise au prochain lancement. Le bouton « Nouvelle partie » (en haut de cette fiche, à cliquer deux fois) efface tout et recommence à zéro. « Revoir le tutoriel » lance la partie d'apprentissage (aussi dans le menu principal) : votre vraie partie est gardée.
 
 Le bouton « Son » (en haut de cette fiche) coupe ou remet le son ; les volumes se règlent dans Menu > Options.
 
-Le jeu est en pause pendant que vous lisez.",
+Le jeu est en pause pendant que vous lisez.""" % [
+			DonneesScenario.AN_LIMITE, eco.MOIS_DE_DETTE_AVANT_DEFAITE, DonneesScenario.SEUIL_DE_VILLE_VIDE,
+			DonneesScenario.MOIS_DE_VILLE_VIDE_AVANT_DEFAITE, DonneesScenario.SEUIL_DE_VILLE_PEUPLEE]},
 	]
-
 	# Sans le retrait des « \r », un fichier enregistré sous Windows ajouterait des lignes vides.
-	return "\n\n".join(sections).replace("\r", "")
+	for chapitre in liste:
+		chapitre["texte"] = String(chapitre["texte"]).replace("\r", "")
+	return liste
+
+
+## « Les habitations » : chaque niveau, ses âmes et ce qu'il demande en plus, puis le chemin, la montée,
+## la descente et les nuisances (REGLES.md, sections 4 et 12.1). Tout vient de data/.
+static func texte_des_habitations() -> String:
+	var b := DonneesBatiments.BATIMENTS
+	var b_nuisance := DonneesBatiments.NUISANCES
+	var lignes: Array[String] = []
+	var deja: Array = []
+	for niveau: String in DonneesMaisons.NIVEAUX_MAISON:
+		var en_plus: Array[String] = []
+		if DonneesMaisons.ROUTE_EXIGEE[niveau] and not deja.has("chemin"):
+			en_plus.append("un chemin à %d cases ou moins" % DonneesMaisons.DISTANCE_MAX_AU_CHEMIN)
+			deja.append("chemin")
+		for service: String in DonneesMaisons.SERVICES_EXIGES[niveau]:
+			if not deja.has(service):
+				en_plus.append("%s (%s)" % [DonneesServices.NOM_DU_SERVICE[service], ", ".join(batiments_du_service(service))])
+				deja.append(service)
+		var demande := "rien" if en_plus.is_empty() else ", ".join(en_plus)
+		lignes.append("• %s, %d âmes : %s" % [DonneesMaisons.NOM_DU_NIVEAU[niveau], DonneesMaisons.HABITANTS_PAR_NIVEAU[niveau],
+				demande if niveau == DonneesMaisons.NIVEAU_LE_PLUS_BAS else "+ " + demande])
+	return """Vous posez une %s (menu Base) : elle commence vide, puis grandit niveau par niveau. Chaque niveau demande tout ce que demandait le précédent, plus :
+%s
+
+Un chemin compte s'il passe à %d cases ou moins, diagonales comprises (un carré de %d × %d autour de l'habitation).
+Une habitation monte d'un niveau après %d mois avec tout ce qu'il faut. Si un service disparaît, elle redescend d'un niveau par mois.
+Une habitation est pleine dès qu'elle atteint son niveau.
+
+Le plus simple : cliquez une habitation. Sa fiche coche ce qu'elle a et dit ce qui lui manque. L'œil, en bas à gauche, colore toutes les maisons d'un coup.
+
+LES NUISANCES
+Un jardin ou un entrepôt à %d cases ou moins d'une habitation l'empêche de dépasser « %s ». Un marché collé à une habitation (%d case) l'empêche de dépasser « %s ».
+Pour des caveaux et des palais : gardez les jardins et les entrepôts à l'écart, et posez le marché à 2 cases au moins (il nourrit jusqu'à %d cases).""" % [
+		b["parcelle"]["nom"], "\n".join(lignes),
+		DonneesMaisons.DISTANCE_MAX_AU_CHEMIN, DonneesMaisons.DISTANCE_MAX_AU_CHEMIN * 2 + 1, DonneesMaisons.DISTANCE_MAX_AU_CHEMIN * 2 + 1,
+		DonneesMaisons.MOIS_POUR_MONTER_DUN_NIVEAU,
+		b_nuisance["ferme"]["rayon"], DonneesMaisons.NOM_DU_NIVEAU[b_nuisance["ferme"]["niveau_max"]],
+		b_nuisance["marche"]["rayon"], DonneesMaisons.NOM_DU_NIVEAU[b_nuisance["marche"]["niveau_max"]],
+		b["marche"]["rayon"]]
+
+
+## Les noms des bâtiments qui apportent ce service, dans l'ordre de data/.
+static func batiments_du_service(service: String) -> Array[String]:
+	var noms: Array[String] = []
+	for id: String in DonneesBatiments.BATIMENTS:
+		if DonneesBatiments.BATIMENTS[id]["service"] == service:
+			noms.append(String(DonneesBatiments.BATIMENTS[id]["nom"]).to_lower())
+	return noms
+
+
+## Tout le texte d'un bloc (chapitres en capitales, dans l'ordre) : pour les tests et la version texte.
+static func texte_de_l_aide() -> String:
+	var morceaux: Array[String] = []
+	for chapitre in chapitres():
+		morceaux.append(String(chapitre["titre"]).to_upper())
+		morceaux.append(String(chapitre["texte"]))
+	return "\n\n".join(morceaux)
 
 
 ## Une chance (entre 0 et 1) écrite en pourcentage, à la française : « 1 % », « 0,5 % ».

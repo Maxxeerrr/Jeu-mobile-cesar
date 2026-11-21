@@ -643,4 +643,6 @@ Vue isométrique · walkers · commerce · dieux · armée · plusieurs scénari
   d'apprentissage jamais sauvegardée (la vraie partie reste intacte), relançable à l'infini (menu ou Aide) ; 15 étapes courtes
   (une action + « Pourquoi ? ») dont 4 nouvelles (vue, temps, fiche, Roi) ; bulle ouverte de base ; une vraie partie ne lance
   plus le tuto ; « Terminer » ou « Quitter » ramène au menu. Captures : .
-- [ ] **C. « Comment jouer » par chapitres** : sommaire à gauche, une page courte à la fois.
+- [x] **C. « Comment jouer » par chapitres** : sommaire de 14 chapitres à gauche, une page courte à droite ; nouveaux
+  chapitres « Premiers pas » et « Les habitations » (chaque niveau, ses âmes, ce qu'il demande et quels bâtiments l'apportent,
+  tout lu dans data/) ; le texte d'avant est rangé dans les autres chapitres, sans perte.

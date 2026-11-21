@@ -760,6 +760,7 @@ func test_l_aide_explique_le_but_du_jeu() -> void:
 	assert_true(texte.contains("Capitale des morts (20 000 âmes)"))
 	assert_true(texte.contains("6. Couronne, 50 000 oboles"))
 	assert_true(Aide.texte_de_l_aide().begins_with("LE BUT DU JEU"))
+	assert_eq(Aide.chapitres()[0]["titre"], "Le but du jeu", "le premier chapitre ouvert")
 
 
 func test_la_carte_du_decret_dit_la_condition_et_l_avancee() -> void:
@@ -872,3 +873,37 @@ func test_le_choix_de_la_carte_lance_le_bon_numero() -> void:
 	assert_eq(Stockage.nom_de_la_carte(4213), "Carte n° 4213")
 	assert_eq(Stockage.chemin_du_meilleur_score(0), Stockage.CHEMIN_MEILLEUR_SCORE)
 	assert_ne(Stockage.chemin_du_meilleur_score(4213), Stockage.CHEMIN_MEILLEUR_SCORE)
+
+
+# ─── « Comment jouer » en chapitres (2026-11-21) ───
+
+func test_l_aide_est_rangee_en_chapitres_courts() -> void:
+	var liste := Aide.chapitres()
+	assert_gt(liste.size(), 8, "plusieurs chapitres, pas un seul bloc")
+	for chapitre in liste:
+		var titre := String(chapitre["titre"])
+		var texte := String(chapitre["texte"])
+		assert_ne(titre, "", "un titre")
+		assert_gt(texte.length(), 80, "texte de " + titre)
+		assert_lt(texte.length(), 1800, "page courte : " + titre)
+		assert_false(texte.contains("%d") or texte.contains("%s"), "un « %d » ou « %s » est resté dans " + titre)
+
+
+func test_le_chapitre_des_habitations_explique_les_niveaux() -> void:
+	var texte := Aide.texte_des_habitations()
+	for niveau in DonneesMaisons.NIVEAUX_MAISON:
+		assert_true(texte.contains(String(DonneesMaisons.NOM_DU_NIVEAU[niveau])), niveau)
+	assert_true(texte.contains("à %d cases ou moins" % DonneesMaisons.DISTANCE_MAX_AU_CHEMIN), "la règle du chemin")
+	assert_true(texte.contains("puits d'oubli"), "quel bâtiment apporte l'oubli")
+	assert_true(texte.contains("Habitation"), "le nom du bouton à poser")
+
+
+func test_un_clic_dans_le_sommaire_ouvre_le_chapitre() -> void:
+	var aide := Aide.new()
+	add_child_autofree(aide)
+	aide.placer(Rect2(0, 40, 853, 400))
+	aide.montrer()
+	assert_eq(aide.chapitre_ouvert(), "Le but du jeu")
+	aide._boutons_des_chapitres[2].pressed.emit()
+	assert_eq(aide.chapitre_ouvert(), "Les habitations")
+	assert_true(aide._texte.text.contains(String(DonneesMaisons.NOM_DU_NIVEAU["tente"])))
