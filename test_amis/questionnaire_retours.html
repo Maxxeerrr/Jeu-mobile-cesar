@@ -224,6 +224,11 @@ button { font: inherit; font-weight: 600; border-radius: 8px; padding: 11px 20px
     </fieldset>
 
     <fieldset>
+      <legend>Le Passeur</legend>
+      <div class="q"><label for="passeur">Le Passeur (il rôde sur le fleuve et maudit un bâtiment) : l'as-tu remarqué ? As-tu compris ce qu'il fait et comment s'en protéger ? Était-ce amusant, injuste, trop dur ?</label><textarea id="passeur" name="passeur"></textarea></div>
+    </fieldset>
+
+    <fieldset>
       <legend>Les graphismes</legend>
       <div class="q"><label for="graphismes">Les graphismes : ce qui te plaît, ce qui ne te va pas, tes idées (couleurs, bâtiments, lisibilité, ambiance…)</label><textarea id="graphismes" name="graphismes"></textarea></div>
     </fieldset>
@@ -261,11 +266,11 @@ button { font: inherit; font-weight: 600; border-radius: 8px; padding: 11px 20px
   const etat = document.getElementById("etat");
   const copie = document.getElementById("copie");
   const CHAMPS = ["pseudo","minutes","parties","score","fin","carte_jouee","numero_carte","cartes_variees","etages","debut","confus","but","cadenas","rythme","pause",
-    "difficulte","taille_carte","bloque","decrets","envie_colosse","bonus","son_joue","musique","musique_univers","musique_change","bruitages","volume_musique","son_marquant","graphismes","meilleur","pire","rejouer","changer","bugs"];
+    "difficulte","taille_carte","bloque","decrets","envie_colosse","bonus","son_joue","musique","musique_univers","musique_change","bruitages","volume_musique","son_marquant","graphismes","passeur","meilleur","pire","rejouer","changer","bugs"];
   const LIBELLES = {pseudo:"Pseudo",minutes:"Minutes jouées",parties:"Parties",score:"Meilleur score",fin:"Fin",carte_jouee:"Carte jouée",numero_carte:"Numéro de carte",cartes_variees:"Cartes variées",
     etages:"Étages du Colosse",debut:"5 premières minutes",confus:"Confus au début",but:"But compris",cadenas:"Cadenas",
     rythme:"Rythme",pause:"Pause",difficulte:"Difficulté",taille_carte:"Taille de la carte",bloque:"Bloqué",decrets:"Décrets",envie_colosse:"Envie de Colosse (1-5)",
-    bonus:"Bonus sentis",son_joue:"Son",musique:"Musique",musique_univers:"Musique et univers (1-5)",musique_change:"Musique qui change remarquée",bruitages:"Bruitages",volume_musique:"Volume de la musique",son_marquant:"Son marquant",graphismes:"Graphismes",meilleur:"Meilleur moment",pire:"Pire moment",rejouer:"Envie de rejouer (0-10)",changer:"À changer",bugs:"Bugs"};
+    bonus:"Bonus sentis",son_joue:"Son",musique:"Musique",musique_univers:"Musique et univers (1-5)",musique_change:"Musique qui change remarquée",bruitages:"Bruitages",volume_musique:"Volume de la musique",son_marquant:"Son marquant",graphismes:"Graphismes",passeur:"Le Passeur",meilleur:"Meilleur moment",pire:"Pire moment",rejouer:"Envie de rejouer (0-10)",changer:"À changer",bugs:"Bugs"};
   let db = null, monId = null;
 
   function lire() {
