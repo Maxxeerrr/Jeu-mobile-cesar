@@ -107,7 +107,21 @@ func test_le_pluriel_des_ames() -> void:
 	assert_eq(Affichage.ames(75), "75 âmes")
 
 
-# ─── Le sol « cuit » dans une texture (refait seulement quand la carte change) ───
+# ─── Le sol « cuit » dans des carreaux de texture (refaits seulement là où la carte change) ───
+
+func _figer_les_cuissons() -> void:
+	for vue in dessin.vues_du_sol():
+		vue.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	dessin._vue_des_contours.render_target_update_mode = SubViewport.UPDATE_DISABLED
+
+
+func _carreaux_recuits() -> int:
+	var n := 0
+	for vue in dessin.vues_du_sol():
+		if vue.render_target_update_mode == SubViewport.UPDATE_ONCE:
+			n += 1
+	return n
+
 
 func test_la_cuisson_est_refaite_quand_la_carte_change() -> void:
 	dessin.rafraichir()
@@ -115,37 +129,75 @@ func test_la_cuisson_est_refaite_quand_la_carte_change() -> void:
 	assert_eq(dessin._classes_cuites, avant, "la première photo est cuite")
 	var herbe := _premiere_case("herbe")
 	ReglesVille.construire(ville, DonneesBatiments.BATIMENT_ROUTE, herbe.x, herbe.y)
-	dessin._vue_du_sol.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_figer_les_cuissons()
 	dessin.rafraichir()
 	assert_ne(dessin._classes_cuites, avant, "la route est dans la nouvelle cuisson")
-	assert_eq(dessin._vue_du_sol.render_target_update_mode, SubViewport.UPDATE_ONCE, "on redessine la texture")
+	assert_gt(_carreaux_recuits(), 0, "on redessine le carreau de la route")
+
+
+func test_seuls_les_carreaux_autour_du_changement_sont_recuits() -> void:
+	dessin.rafraichir()
+	var herbe := _premiere_case("herbe")
+	ReglesVille.construire(ville, DonneesBatiments.BATIMENT_ROUTE, herbe.x, herbe.y)
+	_figer_les_cuissons()
+	dessin.rafraichir()
+	var total := dessin.vues_du_sol().size()
+	assert_eq(total, DessinDeLaCarte.CARREAUX_DU_SOL.x * DessinDeLaCarte.CARREAUX_DU_SOL.y)
+	assert_lte(_carreaux_recuits(), 4, "une case ne touche que les carreaux voisins (au plus 4 à un coin)")
+	assert_eq(dessin._vue_des_contours.render_target_update_mode, SubViewport.UPDATE_DISABLED, "les contours ne changent jamais")
+
+
+func test_le_carreau_recuit_est_celui_de_la_case() -> void:
+	dessin.rafraichir()
+	var herbe := _premiere_case("herbe")
+	ReglesVille.construire(ville, DonneesBatiments.BATIMENT_ROUTE, herbe.x, herbe.y)
+	_figer_les_cuissons()
+	dessin.rafraichir()
+	var centre := Affichage.centre_sol(herbe.x, herbe.y)
+	for carreau in dessin._carreaux_du_sol:
+		if (carreau["zone"] as Rect2).has_point(centre):
+			assert_eq((carreau["vue"] as SubViewport).render_target_update_mode, SubViewport.UPDATE_ONCE)
 
 
 func test_la_cuisson_n_est_pas_refaite_si_rien_n_a_change() -> void:
 	dessin.rafraichir()
-	dessin._vue_du_sol.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	dessin._vue_des_contours.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_figer_les_cuissons()
 	dessin.rafraichir()
-	assert_eq(dessin._vue_du_sol.render_target_update_mode, SubViewport.UPDATE_DISABLED)
+	assert_eq(_carreaux_recuits(), 0)
 	assert_eq(dessin._vue_des_contours.render_target_update_mode, SubViewport.UPDATE_DISABLED)
+
+
+func test_une_montee_de_niveau_recuit_son_carreau() -> void:
+	var herbe := _premiere_case("herbe")
+	ReglesVille.construire(ville, DonneesMaisons.BATIMENT_HABITATION, herbe.x, herbe.y)
+	ReglesCarte.lire_case(ville.carte, herbe.x, herbe.y).maison.niveau = "tente"
+	dessin.rafraichir()
+	_figer_les_cuissons()
+	ReglesCarte.lire_case(ville.carte, herbe.x, herbe.y).maison.niveau = "maison"
+	dessin.rafraichir()
+	assert_gt(_carreaux_recuits(), 0, "la terre retournée et la tache d'ancrage changent")
 
 
 func test_poser_un_batiment_sur_de_l_herbe_refait_la_cuisson_pour_cacher_la_vegetation() -> void:
 	dessin.rafraichir()
 	var herbe := _premiere_case("herbe")
 	ReglesVille.construire(ville, "puits", herbe.x, herbe.y)
-	dessin._vue_du_sol.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_figer_les_cuissons()
 	dessin.rafraichir()
-	assert_eq(dessin._vue_du_sol.render_target_update_mode, SubViewport.UPDATE_ONCE, "l'herbe sous le puits ne doit plus être dessinée")
+	assert_gt(_carreaux_recuits(), 0, "l'herbe sous le puits ne doit plus être dessinée")
 
 
-func test_les_textures_cuites_ont_la_taille_du_monde_fois_le_facteur() -> void:
+func test_les_carreaux_couvrent_le_monde_au_facteur_voulu() -> void:
 	var monde := Affichage.taille_du_monde(ville.carte.largeur, ville.carte.hauteur)
-	var attendu := Vector2i(ceili(monde.x * DessinDeLaCarte.FACTEUR_DE_LA_TEXTURE_DU_SOL), ceili(monde.y * DessinDeLaCarte.FACTEUR_DE_LA_TEXTURE_DU_SOL))
-	assert_eq(dessin._vue_du_sol.size, attendu)
-	assert_eq(dessin._vue_des_contours.size, attendu)
-	assert_lte(attendu.x, 8192, "pas plus grand que la limite de texture des cartes graphiques courantes")
-	assert_lte(attendu.y, 8192)
+	var couvert := Rect2()
+	for carreau in dessin._carreaux_du_sol:
+		var zone: Rect2 = carreau["zone"]
+		couvert = zone if couvert.size == Vector2.ZERO else couvert.merge(zone)
+		var attendu := Vector2i((zone.grow(DessinDeLaCarte.MARGE_DES_CARREAUX).size * DessinDeLaCarte.FACTEUR_DE_LA_TEXTURE_DU_SOL).ceil())
+		assert_eq((carreau["vue"] as SubViewport).size, attendu)
+		assert_lte(attendu.x, 8192, "pas plus grand que la limite de texture des cartes graphiques courantes")
+		assert_lte(attendu.y, 8192)
+	assert_true(couvert.encloses(Rect2(Vector2.ZERO, monde)), "les carreaux couvrent tout le monde")
 
 
 # ─── Les ressources en couleur dans la barre du haut ───
@@ -166,11 +218,11 @@ func test_le_sol_se_recuit_quand_un_abri_devient_une_tombe_maison() -> void:
 	c.maison.niveau = "tente"
 	dessin.rafraichir()
 	assert_eq(dessin._masque.get_pixelv(p).b, 1.0)
-	dessin._vue_du_sol.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_figer_les_cuissons()
 	c.maison.niveau = "maison"
 	dessin.rafraichir()
 	assert_eq(dessin._masque.get_pixelv(p).b, 0.0, "plus de terre retournée sous une tombe-maison")
-	assert_eq(dessin._vue_du_sol.render_target_update_mode, SubViewport.UPDATE_ONCE, "le sol est recuit")
+	assert_gt(_carreaux_recuits(), 0, "le sol est recuit")
 
 
 func test_il_n_y_a_plus_de_joint_entre_les_cases() -> void:
@@ -241,10 +293,10 @@ func test_le_sol_se_recuit_quand_une_maison_grandit_pour_agrandir_sa_tache_de_te
 	var c := ReglesCarte.lire_case(ville.carte, p.x, p.y)
 	c.maison.niveau = "maison"
 	dessin.rafraichir()
-	dessin._vue_du_sol.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_figer_les_cuissons()
 	c.maison.niveau = "palais"
 	dessin.rafraichir()
-	assert_eq(dessin._vue_du_sol.render_target_update_mode, SubViewport.UPDATE_ONCE)
+	assert_gt(_carreaux_recuits(), 0)
 
 
 func test_le_quadrillage_reste_pendant_le_trace_d_une_serie() -> void:

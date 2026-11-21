@@ -8,10 +8,28 @@ extends RefCounted
 
 ## Les données de la barre du haut. `rapport` : le rapport du dernier mois (vide au début) ;
 ## `variations` : { oboles, ames, offrandes } depuis le début du mois (vide si rien à montrer).
-static func barre_du_haut(ville: Ville, rapport: Dictionary, variations: Dictionary) -> Dictionary:
-	var habitants := ReglesMaisons.population(ville)
-	var travail := ReglesMainDOeuvre.bilan(ville)
-	var entretien := ReglesDepenses.entretien_du_mois(ville)
+## Les chiffres lourds à calculer (ils parcourent toute la ville), pris une seule fois par mise à jour de
+## l'écran et partagés entre la barre du haut, le panneau des objectifs et les alertes (2026-11-21 : ils
+## étaient recalculés jusqu'à six fois, ce qui faisait sauter des images à chaque mois).
+static func photo(ville: Ville) -> Dictionary:
+	return {
+		"population": ReglesMaisons.population(ville),
+		"travail": ReglesMainDOeuvre.bilan(ville),
+		"score": ReglesScenario.score(ville),
+		"entretien": ReglesDepenses.entretien_du_mois(ville),
+		"sans_eau": ReglesMecontentement.habitations_sans_eau(ville),
+	}
+
+
+static func _ou_photo(ville: Ville, deja: Dictionary) -> Dictionary:
+	return deja if not deja.is_empty() else photo(ville)
+
+
+static func barre_du_haut(ville: Ville, rapport: Dictionary, variations: Dictionary, deja: Dictionary = {}) -> Dictionary:
+	var p := _ou_photo(ville, deja)
+	var habitants: int = p["population"]
+	var travail: Dictionary = p["travail"]
+	var entretien: int = p["entretien"]
 	var mois := ReglesDepenses.mois_avant_le_tribut(ville.date)
 	var tribut_proche := ReglesDepenses.tribut_en_approche(ville.date)
 	var montant := ReglesDepenses.tribut_declare(ville, ville.declaration)
@@ -28,7 +46,7 @@ static func barre_du_haut(ville: Ville, rapport: Dictionary, variations: Diction
 			"Travailleurs : %d / %d" % [travail["utilises"], travail["disponibles"]]]
 	if not ville.partie_libre:
 		var suivant := ReglesScenario.ames_du_palier_suivant(ville)
-		details_ames.append("Score : %d (la partie s'arrête à la fin de l'an %d)" % [ReglesScenario.score(ville), DonneesScenario.AN_LIMITE])
+		details_ames.append("Score : %d (la partie s'arrête à la fin de l'an %d)" % [p["score"], DonneesScenario.AN_LIMITE])
 		if suivant > 0:
 			details_ames.append("Prochain palier : %s, à %d âmes" % [ReglesScenario.nom_du_palier(ville.palier + 1), suivant])
 
@@ -53,13 +71,13 @@ static func barre_du_haut(ville: Ville, rapport: Dictionary, variations: Diction
 		"mecontentement": ville.mecontentement,
 		"mecontentement_max": DonneesEconomie.MECONTENTEMENT_MAXIMUM,
 		"mecontentement_seuil": DonneesEconomie.SEUIL_DE_REFUS_DE_L_IMPOT,
-		"details_mecontentement": details_du_mecontentement(ville),
+		"details_mecontentement": details_du_mecontentement(ville, p),
 	}
 
 
 ## La bulle de la jauge de mécontentement (REGLES.md, 10.6 et 10.7) : où elle en est, ce qui la fait
 ## bouger en ce moment, et ce qui arrive aux seuils. La variation est demandée à la simulation.
-static func details_du_mecontentement(ville: Ville) -> String:
+static func details_du_mecontentement(ville: Ville, deja: Dictionary = {}) -> String:
 	var eco := DonneesEconomie
 	var lignes: Array[String] = ["Mécontentement : %d / %d" % [ville.mecontentement, eco.MECONTENTEMENT_MAXIMUM]]
 	var causes: Array[String] = []
@@ -70,7 +88,7 @@ static func details_du_mecontentement(ville: Ville) -> String:
 		causes.append("impôt %s (%+d)" % [String(eco.NOM_DU_TAUX[ville.taux_d_impot]).to_lower(), du_taux])
 	if ville.tresor < 0:
 		causes.append("trésor négatif (+%d)" % eco.MECONTENTEMENT_TRESOR_NEGATIF)
-	var sans_eau := ReglesMecontentement.habitations_sans_eau(ville)
+	var sans_eau: int = deja["sans_eau"] if deja.has("sans_eau") else ReglesMecontentement.habitations_sans_eau(ville)
 	if sans_eau > 0:
 		causes.append("%s sans eau (+%d)" % [Journal.accorde(sans_eau, "habitation", "habitations"),
 				mini(eco.MECONTENTEMENT_SANS_EAU_AU_PLUS, sans_eau * eco.MECONTENTEMENT_PAR_HABITATION_SANS_EAU)])
@@ -90,7 +108,7 @@ const ALERTE_ATTENTION: String = "attention"
 ## Les dangers en cours, pour le bandeau sous la barre du haut : [{ cle, texte, gravite, details, cases }],
 ## les plus graves d'abord. `cases` : où regarder sur la carte (vide si rien à montrer). Tout est lu dans
 ## la simulation ; rien n'est décidé ici.
-static func alertes(ville: Ville) -> Array[Dictionary]:
+static func alertes(ville: Ville, deja: Dictionary = {}) -> Array[Dictionary]:
 	var eco := DonneesEconomie
 	var liste: Array[Dictionary] = []
 	var vide: Array[Vector2i] = []
@@ -133,7 +151,7 @@ static func alertes(ville: Ville) -> Array[Dictionary]:
 	if ReglesMecontentement.refus_de_l_impot(ville):
 		liste.append({"cle": "mecontentement", "gravite": ALERTE_DANGER, "cases": vide,
 				"texte": "Mécontentement : les âmes refusent l'impôt",
-				"details": details_du_mecontentement(ville)})
+				"details": details_du_mecontentement(ville, deja)})
 
 	# Contagion d'oubli (11.4) : les quartiers denses sans hygiène.
 	var exposees := ReglesImprevus.habitations_exposees_a_la_contagion(ville)
@@ -151,36 +169,42 @@ static func alertes(ville: Ville) -> Array[Dictionary]:
 
 
 ## Les données du panneau des objectifs.
-static func objectifs(ville: Ville) -> Dictionary:
-	var travail := ReglesMainDOeuvre.bilan(ville)
+static func objectifs(ville: Ville, deja: Dictionary = {}) -> Dictionary:
+	var p := _ou_photo(ville, deja)
+	var travail: Dictionary = p["travail"]
+	var habitants: int = p["population"]
+	var suivant := ReglesScenario.ames_du_palier_suivant(ville)
+	var peut_batir := ReglesColosse.peut_batir_l_etage(ville)
+	var cout_de_l_etage := ReglesColosse.cout_du_prochain_etage(ville)
+	var tribut := ReglesDepenses.tribut_declare(ville, ville.declaration)
 	var mois := ReglesDepenses.mois_avant_le_tribut(ville.date)
 	var eco := DonneesEconomie
 	return {
 		# « objectif » : les âmes du prochain palier (17.2) ; les âmes actuelles quand le dernier est atteint.
-		"ames": ReglesMaisons.population(ville), "an_limite": DonneesScenario.AN_LIMITE,
-		"objectif": ReglesScenario.ames_du_palier_suivant(ville) if ReglesScenario.ames_du_palier_suivant(ville) > 0 else ReglesMaisons.population(ville),
+		"ames": habitants, "an_limite": DonneesScenario.AN_LIMITE,
+		"objectif": suivant if suivant > 0 else habitants,
 		"palier_nom": ReglesScenario.nom_du_palier(ville.palier),
-		"palier_suivant_nom": ReglesScenario.nom_du_palier(ville.palier + 1) if ReglesScenario.ames_du_palier_suivant(ville) > 0 else "",
-		"score": ReglesScenario.score(ville),
+		"palier_suivant_nom": ReglesScenario.nom_du_palier(ville.palier + 1) if suivant > 0 else "",
+		"score": p["score"],
 		"carte": Stockage.nom_de_la_carte(ville.numero_de_carte),
 		"decret": decret_affiche(ville),
 		"colosse_etages": ville.etages_du_colosse, "colosse_total": ReglesColosse.nombre_d_etages(),
 		"colosse_en_attente": ReglesColosse.a_un_sceau_en_attente(ville),
-		"colosse_cout": ReglesColosse.cout_du_prochain_etage(ville),
+		"colosse_cout": cout_de_l_etage,
 		"colosse_nom": DonneesColosse.NOMS_DES_ETAGES[mini(ville.etages_du_colosse, ReglesColosse.nombre_d_etages() - 1)],
 		"colosse_bonus": DonneesColosse.BONUS_EXPLIQUES[mini(ville.etages_du_colosse, ReglesColosse.nombre_d_etages() - 1)],
-		"colosse_possible": ReglesColosse.peut_batir_l_etage(ville),
+		"colosse_possible": peut_batir,
 		# Bâtir l'étage laisserait-il moins que le sacrifice à venir ? (risque de dette, mesure J5-J7)
-		"colosse_risque": ReglesColosse.peut_batir_l_etage(ville) and ville.date.an >= DonneesEconomie.PREMIER_AN_DU_TRIBUT \
-				and ville.tresor - ReglesColosse.cout_du_prochain_etage(ville) < ReglesDepenses.tribut_declare(ville, ville.declaration),
+		"colosse_risque": peut_batir and ville.date.an >= DonneesEconomie.PREMIER_AN_DU_TRIBUT \
+				and ville.tresor - cout_de_l_etage < tribut,
 		"partie_libre": ville.partie_libre, "objectif_en_alerte": ReglesScenario.objectif_en_alerte(ville),
-		"sacrifice_mois": mois, "sacrifice_montant": ReglesDepenses.tribut_declare(ville, ville.declaration),
+		"sacrifice_mois": mois, "sacrifice_montant": tribut,
 		"declaration_possible": ReglesDepenses.peut_declarer(ville),
 		"declaration_nom": eco.DECLARATION[ville.declaration]["nom"],
 		"declaration_controle": roundi(ReglesDepenses.chance_de_controle(ville.declaration) * 100.0),
 		"declaration_amende": ReglesDepenses.amende_du_controle(ville, ville.declaration),
 		"travailleurs_utilises": travail["utilises"], "travailleurs_disponibles": travail["disponibles"],
-		"a_l_arret": travail["batiments_a_l_arret"], "entretien": ReglesDepenses.entretien_du_mois(ville),
+		"a_l_arret": travail["batiments_a_l_arret"], "entretien": p["entretien"],
 	}
 
 

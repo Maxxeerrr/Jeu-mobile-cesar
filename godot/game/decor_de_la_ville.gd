@@ -113,14 +113,25 @@ static func categorie_de_la_case(c: Case) -> String:
 ## `etats` : { case: état } des habitations (CarteDeLumiere.etats), ou {} pour le décor ordinaire.
 static func calculer(carte: Carte, etats: Dictionary = {}) -> Dictionary:
 	var decor := {}
-	# Les cases habitées, une fois pour toute la carte (les lampes des chemins les consultent souvent).
+	var l := carte.largeur
+	var haut := carte.hauteur
+	# Lu une fois par case pour toute la carte (2026-11-21 : chaque case vide relisait ses 8 voisines deux
+	# fois, ~30 ms à chaque rafraîchissement) : habitée ?, catégorie d'affichage, eau ?
 	var habitees := PackedByteArray()
 	habitees.resize(carte.cases.size())
+	var categories := PackedStringArray()
+	categories.resize(carte.cases.size())
+	var eau := PackedByteArray()
+	eau.resize(carte.cases.size())
 	for i in carte.cases.size():
-		habitees[i] = 1 if CarteDeLumiere.est_habitee(carte.cases[i]) else 0
-	for y in carte.hauteur:
-		for x in carte.largeur:
-			var c := ReglesCarte.lire_case(carte, x, y)
+		var ci := carte.cases[i]
+		habitees[i] = 1 if CarteDeLumiere.est_habitee(ci) else 0
+		categories[i] = categorie_de_la_case(ci)
+		eau[i] = 1 if ci.terrain == DonneesCarte.TERRAIN_EAU else 0
+	var lieux := {}
+	for y in haut:
+		for x in l:
+			var c := carte.cases[y * l + x]
 			if c.batiment == DonneesBatiments.BATIMENT_ROUTE:
 				var lampe := lampe_du_chemin(carte, x, y, habitees)
 				if not lampe.is_empty():
@@ -131,9 +142,11 @@ static func calculer(carte: Carte, etats: Dictionary = {}) -> Dictionary:
 			var voisin := ""
 			var chemin := false
 			for d in VOISINS:
-				if not ReglesCarte.est_dans_la_carte(carte, x + d.x, y + d.y):
+				var vx := x + d.x
+				var vy := y + d.y
+				if vx < 0 or vy < 0 or vx >= l or vy >= haut:
 					continue
-				var cat := categorie_de_la_case(ReglesCarte.lire_case(carte, x + d.x, y + d.y))
+				var cat := categories[vy * l + vx]
 				if cat == "chemin":
 					chemin = true
 				elif cat != "" and voisin == "":
@@ -143,7 +156,17 @@ static func calculer(carte: Carte, etats: Dictionary = {}) -> Dictionary:
 			var h := absi(hash(Vector3i(x, y, 313)))
 			if voisin == "" and not chemin:
 				# Loin de la ville : un décor sauvage clairsemé, un peu plus dense sur les berges du fleuve.
-				var sauvage := _decor_sauvage(carte, x, y, h)
+				var bloc := Vector2i(x / COTE_D_UN_BLOC, y / COTE_D_UN_BLOC)
+				if not lieux.has(bloc):
+					lieux[bloc] = lieu_du_bloc(x, y)
+				var berge := false
+				for d in VOISINS:
+					var vx := x + d.x
+					var vy := y + d.y
+					if vx >= 0 and vy >= 0 and vx < l and vy < haut and eau[vy * l + vx] == 1:
+						berge = true
+						break
+				var sauvage := _sauvage(x, y, h, berge, lieux[bloc])
 				if not sauvage.is_empty():
 					decor[Vector2i(x, y)] = sauvage
 				continue
@@ -250,8 +273,7 @@ static func lieu_du_bloc(x: int, y: int) -> Dictionary:
 	return {"lieu": LIEUX[(hb / 4900) % LIEUX.size()], "coeur": coeur}
 
 
-static func _decor_d_un_lieu(x: int, y: int, h: int) -> Dictionary:
-	var trouve := lieu_du_bloc(x, y)
+static func _decor_d_un_lieu(x: int, y: int, h: int, trouve: Dictionary) -> Dictionary:
 	if trouve.is_empty():
 		return {}
 	var coeur: Vector2i = trouve["coeur"]
@@ -268,15 +290,20 @@ static func _decor_d_un_lieu(x: int, y: int, h: int) -> Dictionary:
 
 
 static func _decor_sauvage(carte: Carte, x: int, y: int, h: int) -> Dictionary:
-	var d_un_lieu := _decor_d_un_lieu(x, y, h)
-	if not d_un_lieu.is_empty():
-		return d_un_lieu
 	var berge := false
 	for d in VOISINS:
 		if ReglesCarte.est_dans_la_carte(carte, x + d.x, y + d.y) \
 				and ReglesCarte.lire_case(carte, x + d.x, y + d.y).terrain == DonneesCarte.TERRAIN_EAU:
 			berge = true
 			break
+	return _sauvage(x, y, h, berge, lieu_du_bloc(x, y))
+
+
+## Le décor sauvage d'une case, sachant si elle borde le fleuve et le lieu de son bloc (voir lieu_du_bloc).
+static func _sauvage(x: int, y: int, h: int, berge: bool, lieu: Dictionary) -> Dictionary:
+	var d_un_lieu := _decor_d_un_lieu(x, y, h, lieu)
+	if not d_un_lieu.is_empty():
+		return d_un_lieu
 	var chance := CHANCE_SUR_LES_BERGES if berge else CHANCE_DANS_LA_LANDE
 	if h % 100 >= chance:
 		return {}

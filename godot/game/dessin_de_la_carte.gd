@@ -24,26 +24,35 @@ var _dessin_des_batiments := BatimentsDeLaCarte.new()
 var _classes: PackedStringArray = PackedStringArray()
 ## Le sol est « cuit » : dessiné une seule fois dans une texture (et refait seulement quand la
 ## carte change), puis simplement affiché. Dessiné à chaque image, il coûtait ~10 ms.
-## Deux textures : celle du sol (sous l'eau animée) et celle des contours (au-dessus).
+## Deux sortes de textures : celles du sol (sous l'eau animée) et celle des contours (au-dessus).
 const FACTEUR_DE_LA_TEXTURE_DU_SOL: float = 4.0
-var _vue_du_sol: SubViewport
-## Le maillage du sol doit rester référencé : le dessin n'en garde que l'identifiant, et il serait libéré.
-var _maillage_du_sol: ArrayMesh
-var _maillage_des_steles: ArrayMesh
+## 2026-11-21 (baisses d'images au premier test) : le sol est découpé en carreaux, chacun cuit dans sa
+## propre texture. Quand une case change, seuls les carreaux autour d'elle sont recuits (avant : tout
+## le sol, ~45 ms à chaque pose, démolition ou montée de niveau sur une grande ville).
+const CARREAUX_DU_SOL: Vector2i = Vector2i(8, 8)
+## Chaque carreau dessine un peu au-delà de son bord (points du monde) : pas de couture au lissage.
+const MARGE_DES_CARREAUX: float = 2.0
+## Un changement de case touche le dessin jusqu'à tant de cases autour (décor, tache d'ancrage, berges lissées).
+const CASES_TOUCHEES_AUTOUR: float = 2.0
+## Les carreaux : { vue (SubViewport), zone (Rect2 du monde, sans la marge), sol (le calque du décor), image }.
+## Chacun cuit la terre (un polygone lu par le shader du sol) et le décor de ses cases.
+var _carreaux_du_sol: Array[Dictionary] = []
+## Au plus tant de carreaux recuits par image : quand tout un mois change la ville, les autres attendent
+## l'image suivante (quelques images de retard sur le sol, invisibles, au lieu d'un à-coup).
+const CARREAUX_RECUITS_PAR_IMAGE: int = 2
+var _carreaux_en_attente: Array[Dictionary] = []
 var _vue_des_contours: SubViewport
-## Ce qui était dessiné la dernière fois : si rien n'a changé, on ne refait pas les textures.
+var _vue_de_la_falaise: SubViewport
+## Ce qui était dessiné la dernière fois, case par case : si rien n'a changé, on ne refait pas les textures.
 var _classes_cuites: PackedStringArray = PackedStringArray()
-var _cases_cuites: Array[Vector2i] = []
-var _falaise: Node2D
-## La terre, le sable des chemins et la terre retournée des parcelles (un seul polygone, G1).
-var _terrain: Node2D
+var _echelles_cuites_par_case: PackedFloat32Array = PackedFloat32Array()
+var _masque_cuit: PackedByteArray = PackedByteArray()
 ## Le masque du sol (un pixel par case : chemin, eau, terre retournée) tel qu'il a été cuit.
 var _masque: Image
 var _texture_du_masque: ImageTexture
 var _bruit: ImageTexture
 ## Une texture blanche d'un pixel : sans texture, un polygone ne transmet pas ses UV au shader.
 var _blanc: ImageTexture
-var _sol: Node2D
 var _eau: Node2D
 var _contours: Node2D
 var _lueurs: Node2D
@@ -76,7 +85,6 @@ var _brume_haute: Sprite2D
 var _cases_a_lueur: Array[Vector2i] = []
 ## L'échelle du dessin de chacune de ces cases (la tache de terre du pied en dépend).
 var _echelles_a_lueur: PackedFloat32Array = PackedFloat32Array()
-var _echelles_cuites: PackedFloat32Array = PackedFloat32Array()
 var _batiments: Node2D
 ## Nuit 3 : les lampes des bâtiments et du décor (lumière additive, qui vacille).
 var _lampes: Node2D
@@ -178,11 +186,10 @@ func _init(ville: Ville) -> void:
 	colosse = ColosseSurLaCarte.new(Affichage.taille_du_monde(ville.carte.largeur, ville.carte.hauteur))
 	add_child(colosse)
 	colosse.changer(ville.etages_du_colosse)
-	_vue_du_sol = _creer_une_vue_cuite()
-	_falaise = _calque(func(calque: Node2D) -> void: DecorDuSol.falaise(calque, _ville.carte.largeur, _ville.carte.hauteur), _vue_du_sol)
-	_terrain = _calque(_dessiner_le_terrain, _vue_du_sol)
-	_terrain.material = ShaderDuSol.materiau(_texture_du_masque, _bruit, ville.carte.largeur, ville.carte.hauteur)
-	_sol = _calque(_dessiner_le_sol, _vue_du_sol)
+	# La falaise sous la carte ne change jamais : cuite une seule fois, à part des carreaux du sol.
+	_vue_de_la_falaise = _creer_une_vue_cuite()
+	_calque(func(calque: Node2D) -> void: DecorDuSol.falaise(calque, _ville.carte.largeur, _ville.carte.hauteur), _vue_de_la_falaise)
+	_creer_les_carreaux_du_sol()
 	# G4 : le fleuve tombe en cascade dans le vide là où il touche un bord du bas.
 	add_child(Cascade.new(ville.carte))
 	_eau = _calque(_dessiner_l_eau)
@@ -266,8 +273,10 @@ func _init(ville: Ville) -> void:
 ## Les vues cuites s'agrandissent d'un facteur : on le règle une fois dans l'arbre (le moteur
 ## ne connaît le canevas d'une vue qu'à ce moment-là).
 func _ready() -> void:
-	for vue in [_vue_du_sol, _vue_des_contours]:
+	for vue in [_vue_des_contours, _vue_de_la_falaise]:
 		(vue as SubViewport).canvas_transform = Transform2D.IDENTITY.scaled(Vector2.ONE * FACTEUR_DE_LA_TEXTURE_DU_SOL)
+	for carreau in _carreaux_du_sol:
+		(carreau["vue"] as SubViewport).canvas_transform = _cadrage_du_carreau(carreau["zone"])
 
 
 func _calque(dessiner: Callable, parent: Node = null) -> Node2D:
@@ -297,25 +306,120 @@ func _creer_une_vue_cuite() -> SubViewport:
 	return vue
 
 
-## Refait les textures du sol si la carte a changé depuis la dernière fois.
+## Découpe le sol en carreaux, chacun avec sa texture cuite : la terre (un polygone lu par le shader du sol)
+## et le décor de ses cases.
+func _creer_les_carreaux_du_sol() -> void:
+	var monde := Affichage.taille_du_monde(_ville.carte.largeur, _ville.carte.hauteur)
+	var taille := Vector2(ceilf(monde.x / CARREAUX_DU_SOL.x), ceilf(monde.y / CARREAUX_DU_SOL.y))
+	var materiau := ShaderDuSol.materiau(_texture_du_masque, _bruit, _ville.carte.largeur, _ville.carte.hauteur)
+	for j in CARREAUX_DU_SOL.y:
+		for i in CARREAUX_DU_SOL.x:
+			var zone := Rect2(Vector2(i, j) * taille, taille)
+			var dehors := zone.grow(MARGE_DES_CARREAUX)
+			var vue := SubViewport.new()
+			vue.size = Vector2i(ceili(dehors.size.x * FACTEUR_DE_LA_TEXTURE_DU_SOL), ceili(dehors.size.y * FACTEUR_DE_LA_TEXTURE_DU_SOL))
+			vue.transparent_bg = true
+			vue.disable_3d = true
+			vue.render_target_update_mode = SubViewport.UPDATE_ONCE
+			add_child(vue) # son cadrage est posé dans _ready (avant, la vue n'a pas encore de canevas)
+			# L'image n'affiche que la zone du carreau (sans sa marge), à la taille du monde.
+			var image := Sprite2D.new()
+			image.texture = vue.get_texture()
+			image.centered = false
+			image.region_enabled = true
+			image.region_rect = Rect2(Vector2.ONE * MARGE_DES_CARREAUX * FACTEUR_DE_LA_TEXTURE_DU_SOL, zone.size * FACTEUR_DE_LA_TEXTURE_DU_SOL)
+			image.position = zone.position
+			image.scale = Vector2.ONE / FACTEUR_DE_LA_TEXTURE_DU_SOL
+			image.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+			add_child(image)
+			var terrain := _calque(_dessiner_le_terrain, vue)
+			terrain.material = materiau
+			# Les cases dont le décor peut toucher ce carreau (calculées une fois : la carte ne change pas de taille).
+			var proche := zone.grow(MARGE_DES_CARREAUX + Affichage.TAILLE_CASE * CASES_TOUCHEES_AUTOUR)
+			var cellules: Array[Vector2i] = []
+			for y in _ville.carte.hauteur:
+				for x in _ville.carte.largeur:
+					if proche.has_point(Affichage.centre_sol(x, y)):
+						cellules.append(Vector2i(x, y))
+			var sol := _calque(func(calque: Node2D) -> void: _dessiner_le_sol(calque, cellules), vue)
+			_carreaux_du_sol.append({"vue": vue, "zone": zone, "sol": sol, "image": image})
+
+
+## Ce que voit la texture d'un carreau : sa zone du monde, marge comprise, agrandie du facteur.
+func _cadrage_du_carreau(zone: Rect2) -> Transform2D:
+	var f := FACTEUR_DE_LA_TEXTURE_DU_SOL
+	return Transform2D(0.0, Vector2(f, f), 0.0, -zone.grow(MARGE_DES_CARREAUX).position * f)
+
+
+## Les textures cuites du sol, une par carreau (pour les tests et les outils).
+func vues_du_sol() -> Array[SubViewport]:
+	var vues: Array[SubViewport] = []
+	for carreau in _carreaux_du_sol:
+		vues.append(carreau["vue"])
+	return vues
+
+
+## L'échelle du bâtiment debout de chaque case (0 sans bâtiment debout) : la tache d'ancrage du sol la suit.
+func _echelles_par_case() -> PackedFloat32Array:
+	var echelles := PackedFloat32Array()
+	echelles.resize(_classes.size())
+	for i in _cases_a_lueur.size():
+		var p := _cases_a_lueur[i]
+		echelles[p.y * _ville.carte.largeur + p.x] = _echelles_a_lueur[i]
+	return echelles
+
+
+## Refait les carreaux du sol touchés par ce qui a changé depuis la dernière fois.
+## (Les contours du bord de la carte ne changent jamais : ils ne sont cuits qu'une fois.)
 func _recuire_si_besoin() -> void:
 	# Le masque change aussi quand un abri de brume devient une tombe-maison (la terre
 	# retournée disparaît), sans que la sorte de sol de la case change.
 	var masque := MasqueDuSol.fabriquer(_ville.carte)
-	var masque_change := masque.get_data() != _masque.get_data()
-	if _classes == _classes_cuites and _cases_a_lueur == _cases_cuites and _echelles_a_lueur == _echelles_cuites \
-			and not masque_change:
+	var donnees_du_masque := masque.get_data()
+	var echelles := _echelles_par_case()
+	if _classes == _classes_cuites and echelles == _echelles_cuites_par_case and donnees_du_masque == _masque_cuit:
 		return
+	var tout := _classes_cuites.size() != _classes.size() or _masque_cuit.size() != donnees_du_masque.size()
+	var zones: Array[Rect2] = []
+	if not tout:
+		var largeur := _ville.carte.largeur
+		var octets := donnees_du_masque.size() / maxi(1, _classes.size())
+		for index in _classes.size():
+			var change := _classes[index] != _classes_cuites[index] or echelles[index] != _echelles_cuites_par_case[index]
+			if not change:
+				for k in octets:
+					if donnees_du_masque[index * octets + k] != _masque_cuit[index * octets + k]:
+						change = true
+						break
+			if change:
+				var coins := Affichage.losange(index % largeur, index / largeur)
+				var rect := Rect2(coins[0], Vector2.ZERO).expand(coins[1]).expand(coins[2]).expand(coins[3])
+				zones.append(rect.grow(Affichage.TAILLE_CASE * CASES_TOUCHEES_AUTOUR))
 	_classes_cuites = _classes.duplicate()
-	_cases_cuites = _cases_a_lueur.duplicate()
-	_echelles_cuites = _echelles_a_lueur.duplicate()
-	if masque_change:
+	_echelles_cuites_par_case = echelles
+	if donnees_du_masque != _masque_cuit:
 		_masque = masque
 		_texture_du_masque.update(masque)
-	for calque in [_falaise, _terrain, _sol, _contours]:
-		(calque as Node2D).queue_redraw()
-	for vue in [_vue_du_sol, _vue_des_contours]:
-		(vue as SubViewport).render_target_update_mode = SubViewport.UPDATE_ONCE
+	_masque_cuit = donnees_du_masque
+	for carreau in _carreaux_du_sol:
+		var a_refaire := tout
+		if not a_refaire:
+			var zone_du_carreau: Rect2 = (carreau["zone"] as Rect2).grow(MARGE_DES_CARREAUX)
+			for z in zones:
+				if z.intersects(zone_du_carreau):
+					a_refaire = true
+					break
+		if a_refaire and not _carreaux_en_attente.has(carreau):
+			_carreaux_en_attente.append(carreau)
+	# La toute première cuisson se fait d'un coup (sinon on verrait le vide quelques images).
+	_recuire_des_carreaux_en_attente(_carreaux_en_attente.size() if tout else CARREAUX_RECUITS_PAR_IMAGE)
+
+
+func _recuire_des_carreaux_en_attente(combien: int) -> void:
+	for i in mini(combien, _carreaux_en_attente.size()):
+		var carreau: Dictionary = _carreaux_en_attente.pop_front()
+		(carreau["sol"] as Node2D).queue_redraw()
+		(carreau["vue"] as SubViewport).render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 ## G4 : la force des lueurs turquoise sous les bâtiments (1 en brume claire, plus dans le sombre).
@@ -554,7 +658,19 @@ func _losange(calque: Node2D, p: Vector2i, remplissage: Color, contour: Color, e
 
 ## Redessine tout, d'après l'état actuel de la ville, et lance les animations
 ## de ce qui a changé (construction, montée de niveau, feu…).
+## La lumière a-t-elle changé dans la première moitié du rafraîchissement ? (La seconde replace les lucioles.)
+var _la_lumiere_a_change := false
+
+
+## Relit toute la ville et met la carte à jour. En deux moitiés (2026-11-21) : le mois étalé de la scène
+## les fait sur deux images, pour qu'aucune ne fige l'écran ; partout ailleurs, les deux d'un coup.
 func rafraichir() -> void:
+	rafraichir_debut()
+	rafraichir_fin()
+
+
+## Première moitié : les sortes de sol, la lumière, le décor et les bâtiments.
+func rafraichir_debut() -> void:
 	colosse.changer(_ville.etages_du_colosse)
 	var maudites_avant := _cases_maudites.duplicate()
 	_calculer_les_classes()
@@ -571,7 +687,7 @@ func rafraichir() -> void:
 	elif not _il_y_a_une_malediction and not maudites_avant.is_empty():
 		passeur.lever_la_malediction()
 	_melange_avant_de_preparer = _melange_de_lumiere
-	var la_lumiere_a_change := _calculer_la_lumiere()
+	_la_lumiere_a_change = _calculer_la_lumiere()
 	decor = DecorDeLaVille.calculer(_ville.carte, lumiere.etats)
 	decor.merge(DecorDeLaVille.rochers(_ville.carte))
 	_decor_eclaire = _decor_et_jardins()
@@ -582,6 +698,12 @@ func rafraichir() -> void:
 	Affichage.designer_les_palais_signatures(_ville.carte)
 	_dessin_des_batiments.preparer(_ville, _ordre, decor, lumiere)
 	_dessin_des_batiments.melange = _melange_de_lumiere
+	_batiments.queue_redraw()
+	_lampes.queue_redraw()
+
+
+## Seconde moitié : les fumées, le sol recuit, les effets et les âmes.
+func rafraichir_fin() -> void:
 	fumees.lumiere = lumiere
 	fumees.rafraichir()
 	if vue_des_besoins:
@@ -590,7 +712,7 @@ func rafraichir() -> void:
 	effets.synchroniser()
 	ames.lumiere = lumiere
 	ames.rafraichir()
-	if la_lumiere_a_change:
+	if _la_lumiere_a_change:
 		_placer_les_lucioles()
 	ames_du_fleuve.rafraichir()
 	arrivee_des_ames.rafraichir()
@@ -633,6 +755,8 @@ func page_des_batiments() -> int:
 
 
 func _process(_delta: float) -> void:
+	if not _carreaux_en_attente.is_empty():
+		_recuire_des_carreaux_en_attente(CARREAUX_RECUITS_PAR_IMAGE)
 	# Les lampes vacillent, chacune à son rythme : 20 fois par seconde suffit à l'œil (carte pleine :
 	# près de mille lampes, les redessiner à chaque image coûtait ~2 ms).
 	_attente_des_lampes -= _delta
@@ -748,7 +872,8 @@ func _dessiner_le_terrain(calque: Node2D) -> void:
 
 ## Le décor posé sur la terre : herbe, fleurs, os, cristaux, rochers, et de rares détails
 ## dans le sable des chemins. Le fond lui-même est dessiné par _dessiner_le_terrain.
-func _dessiner_le_sol(calque: Node2D) -> void:
+## `cellules` : les cases proches du carreau dessiné (leur décor peut déborder un peu sur lui), de haut en bas.
+func _dessiner_le_sol(calque: Node2D, cellules: Array[Vector2i]) -> void:
 	# Tout est d'abord rassemblé, puis dessiné en quelques appels : un maillage pour les
 	# formes et quelques lots de traits.
 	var decor := DecorDuSol.Lot.new()
@@ -758,47 +883,52 @@ func _dessiner_le_sol(calque: Node2D) -> void:
 	var os_pales := DecorDuSol.Traits.new()
 	var steles := DecorDuSol.Lot.new()
 	var contours_des_steles := DecorDuSol.Traits.new()
-	for y in _ville.carte.hauteur:
-		for x in _ville.carte.largeur:
-			var classe := _classe_du_sol(x, y)
-			var h := absi(hash(Vector3i(x, y, 99)))
-			if classe == DonneesCarte.TERRAIN_EAU:
-				continue
-			if classe == DonneesMaisons.NIVEAU_LE_PLUS_BAS:
-				DecorDuSol.stele(steles, contours_des_steles, x, y)
-				continue
-			if classe == Affichage.TERRAIN_ROCHER:
-				# Nuit 4 : le rocher est un dessin peint (DecorDeLaVille.rochers) ; au sol, une tache de terre sombre l'ancre.
-				decor.polygone(Affichage.tache_d_ancrage(Affichage.centre_sol(x, y), Affichage.TAILLE_CASE * 0.4, h), Affichage.COULEUR_ROCHER_OMBRE.darkened(0.45))
-				continue
-			if classe == DonneesBatiments.BATIMENT_ROUTE:
-				DecorDuSol.detail_du_sable(decor, os_noirs, os_pales, x, y)
-				continue
-			if classe == "herbe" and ReglesCarte.lire_case(_ville.carte, x, y).batiment == Case.AUCUN_BATIMENT:
-				DecorDuSol.motif(fins, x, y, Affichage.COULEUR_TERRE_MOTIF)
-				DecorDuSol.vegetation(decor, fins, os_noirs, os_pales, x, y, h)
+	for cellule in cellules:
+		var x := cellule.x
+		var y := cellule.y
+		var classe := _classe_du_sol(x, y)
+		var h := absi(hash(Vector3i(x, y, 99)))
+		if classe == DonneesCarte.TERRAIN_EAU:
+			continue
+		if classe == DonneesMaisons.NIVEAU_LE_PLUS_BAS:
+			DecorDuSol.stele(steles, contours_des_steles, x, y)
+			continue
+		if classe == Affichage.TERRAIN_ROCHER:
+			# Nuit 4 : le rocher est un dessin peint (DecorDeLaVille.rochers) ; au sol, une tache de terre sombre l'ancre.
+			decor.polygone(Affichage.tache_d_ancrage(Affichage.centre_sol(x, y), Affichage.TAILLE_CASE * 0.4, h), Affichage.COULEUR_ROCHER_OMBRE.darkened(0.45))
+			continue
+		if classe == DonneesBatiments.BATIMENT_ROUTE:
+			DecorDuSol.detail_du_sable(decor, os_noirs, os_pales, x, y)
+			continue
+		if classe == "herbe" and ReglesCarte.lire_case(_ville.carte, x, y).batiment == Case.AUCUN_BATIMENT:
+			DecorDuSol.motif(fins, x, y, Affichage.COULEUR_TERRE_MOTIF)
+			DecorDuSol.vegetation(decor, fins, os_noirs, os_pales, x, y, h)
 
-	_ancrer_les_batiments(decor)
-	_maillage_du_sol = decor.maillage()
-	calque.draw_mesh(_maillage_du_sol, null)
+	_ancrer_les_batiments(decor, cellules)
+	# Les maillages doivent rester référencés : le dessin n'en garde que l'identifiant.
+	var maillage_du_sol := decor.maillage()
+	calque.draw_mesh(maillage_du_sol, null)
 	fins.dessiner(calque, 0.5)
 	noirs.dessiner(calque, 0.7)
 	os_noirs.dessiner(calque, 1.7)
 	os_pales.dessiner(calque, 1.0)
 	# Les stèles par-dessus le décor (elles sont debout), avec leur fin contour noir.
-	_maillage_des_steles = steles.maillage()
-	calque.draw_mesh(_maillage_des_steles, null)
+	var maillage_des_steles := steles.maillage()
+	calque.draw_mesh(maillage_des_steles, null)
+	calque.set_meta("maillages", [maillage_du_sol, maillage_des_steles])
 	contours_des_steles.dessiner(calque, 0.4)
 
 
 ## Sous chaque bâtiment debout, une tache de terre aux bords irréguliers et deux ou trois
 ## cailloux : il sort du sol au lieu d'être une boîte posée dessus. Cuit avec le sol (rien ne
 ## bouge) ; sa taille suit celle du dessin (le sol est recuit quand une maison change de niveau).
-func _ancrer_les_batiments(decor: DecorDuSol.Lot) -> void:
+func _ancrer_les_batiments(decor: DecorDuSol.Lot, cellules: Array[Vector2i]) -> void:
 	var t := Affichage.TAILLE_CASE
-	for i in _cases_a_lueur.size():
-		var p := _cases_a_lueur[i]
-		var taille := _echelles_a_lueur[i]
+	var echelles := _echelles_cuites_par_case if _echelles_cuites_par_case.size() == _classes.size() else _echelles_par_case()
+	for p in cellules:
+		var taille := echelles[p.y * _ville.carte.largeur + p.x]
+		if taille <= 0.0:
+			continue
 		var centre := Affichage.centre_sol(p.x, p.y)
 		var graine := absi(hash(p))
 		decor.polygone(Affichage.tache_d_ancrage(centre, t * 0.45 * taille, graine), Affichage.COULEUR_TERRE_RETOURNEE)

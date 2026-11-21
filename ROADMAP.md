@@ -646,3 +646,10 @@ Vue isométrique · walkers · commerce · dieux · armée · plusieurs scénari
 - [x] **C. « Comment jouer » par chapitres** : sommaire de 14 chapitres à gauche, une page courte à droite ; nouveaux
   chapitres « Premiers pas » et « Les habitations » (chaque niveau, ses âmes, ce qu'il demande et quels bâtiments l'apportent,
   tout lu dans data/) ; le texte d'avant est rangé dans les autres chapitres, sans perte.
+- [x] **D. Fluidité** (baisses d'images aux montées de niveau et aux rochers déblayés) : mesurées avec
+  `outils/mesure_a_coups.gd` et `outils/mesure_detail_des_coups.gd` (« -- quartier » : ville de 338 bâtiments).
+  Le mois est étalé sur plusieurs images (×2 = horloge deux fois plus rapide, un mois à la fois), le sol est
+  découpé en 16 carreaux recuits seulement là où la ville change (4 par image au plus ; falaise et contours cuits
+  une fois), les chiffres de l'interface calculés une fois, le décor 3× plus rapide (même résultat), les effets
+  sautent les cases inchangées. Ville de 338 bâtiments : mois ≈ 100 ms d'un bloc → 32 ms au pire par image ;
+  déblaiement ou pose ≈ 100 ms → 48 ms. Aucune règle ni chiffre de jeu changé.

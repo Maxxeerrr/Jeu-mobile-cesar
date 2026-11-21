@@ -297,6 +297,7 @@ func _ready() -> void:
 	_horloge.timeout.connect(_au_top_d_horloge)
 	add_child(_horloge)
 	_horloge.start()
+	changer_la_vitesse(_vitesse) # règle le battement de l'horloge sur la vitesse
 
 	get_viewport().size_changed.connect(ranger)
 
@@ -1115,6 +1116,15 @@ func changer_la_vitesse(vitesse: String) -> void:
 	barre_haut.marquer_la_vitesse(vitesse)
 	if _horloge != null:
 		_horloge.paused = vitesse == "pause"
+		# ×2 : l'horloge bat deux fois plus vite, un mois à chaque battement (2026-11-21 : avant, deux mois
+		# passaient dans la même image, ce qui doublait l'à-coup). Le jeu va exactement aussi vite.
+		var mois_par_duree := int(DonneesTemps.VITESSES[vitesse])
+		if mois_par_duree > 0:
+			var attente := DonneesTemps.DUREE_DUN_MOIS_MS / 1000.0 / mois_par_duree
+			if not is_equal_approx(_horloge.wait_time, attente):
+				_horloge.wait_time = attente
+				if not _horloge.is_stopped() and _horloge.time_left > attente:
+					_horloge.start(attente)
 
 
 ## Le bouton d'impôt fait tourner les taux : bas, normal, haut, bas…
@@ -1128,8 +1138,12 @@ func changer_l_impot() -> void:
 
 ## Un tour d'horloge : à ×2, deux mois passent d'un coup.
 func _au_top_d_horloge() -> void:
-	for i in int(DonneesTemps.VITESSES[_vitesse]):
-		passer_un_mois()
+	if int(DonneesTemps.VITESSES[_vitesse]) > 0 and not _mois_en_cours:
+		passer_un_mois(true)
+
+
+## Un mois étalé est-il encore en train de s'afficher ? (Il dure quelques images.)
+var _mois_en_cours := false
 
 
 ## Mission audio : le motif du Roi attend que la cloche de l'an ait sonné (secondes).
@@ -1157,7 +1171,10 @@ func _regler_l_humeur_de_la_musique() -> void:
 
 
 ## Un mois passe : la simulation avance, l'écran suit.
-func passer_un_mois() -> void:
+## `etale` (2026-11-21, l'horloge du jeu) : le travail est réparti sur plusieurs images (la simulation,
+## puis le dessin de la carte, puis l'interface et le journal, puis la sauvegarde), pour qu'aucune image
+## ne fige l'écran. Sans `etale` (les outils de contrôle), tout est fait tout de suite, comme avant.
+func passer_un_mois(etale: bool = false) -> void:
 	# La partie est finie (gagnée ou perdue) : le temps s'arrête.
 	if ville.fin != DonneesScenario.FIN_AUCUNE:
 		changer_la_vitesse("pause")
@@ -1165,7 +1182,8 @@ func passer_un_mois() -> void:
 
 	var avant := _chiffres()
 	_dernier_rapport = ReglesTemps.passer_un_mois(ville, hasard)
-	sauvegarder()
+	if not etale:
+		sauvegarder()
 	var apres := _chiffres()
 	for cle in apres:
 		_variations[cle] = int(apres[cle]) - int(avant[cle])
@@ -1194,8 +1212,21 @@ func passer_un_mois() -> void:
 	if ville.fin != DonneesScenario.FIN_AUCUNE:
 		_montrer_la_fin()
 
-	dessin.rafraichir()
+	if etale:
+		_mois_en_cours = true
+		if not await _image_suivante():
+			return
+		dessin.rafraichir_debut()
+		if not await _image_suivante():
+			return
+		dessin.rafraichir_fin()
+	else:
+		dessin.rafraichir()
+	if etale and not await _image_suivante():
+		return
 	rafraichir_l_interface()
+	if etale and not await _image_suivante():
+		return
 	_jouer_les_sons_du_mois(detruites)
 	_ecrire_le_journal_du_mois()
 	_montrer_les_chiffres_du_mois()
@@ -1206,6 +1237,19 @@ func passer_un_mois() -> void:
 		viser(dessin.case_visee.x, dessin.case_visee.y)
 	elif not _serie.is_empty():
 		_actualiser_l_apercu_de_la_serie()
+	if etale:
+		if not await _image_suivante():
+			return
+		sauvegarder()
+		_mois_en_cours = false
+
+
+## Attend l'image suivante. Renvoie false si la scène a quitté l'arbre entre-temps (rechargement).
+func _image_suivante() -> bool:
+	if not is_inside_tree():
+		return false
+	await get_tree().process_frame
+	return is_inside_tree()
 
 
 # ─── L'écran ───
@@ -1327,9 +1371,10 @@ func batir_l_etage_du_colosse() -> void:
 
 ## La barre du haut et le panneau des objectifs (voir TableauDeBord).
 func _ecrire_les_finances() -> void:
-	barre_haut.mettre_a_jour(TableauDeBord.barre_du_haut(ville, _dernier_rapport, _variations))
-	objectifs.mettre_a_jour(TableauDeBord.objectifs(ville))
-	alertes.mettre_a_jour(TableauDeBord.alertes(ville))
+	var photo := TableauDeBord.photo(ville)
+	barre_haut.mettre_a_jour(TableauDeBord.barre_du_haut(ville, _dernier_rapport, _variations, photo))
+	objectifs.mettre_a_jour(TableauDeBord.objectifs(ville, photo))
+	alertes.mettre_a_jour(TableauDeBord.alertes(ville, photo))
 
 
 ## Les âmes au début de l'année en cours (pour le bilan annuel du journal). Affichage seul :

@@ -37,6 +37,10 @@ const DUREE_DES_TRACES_EN_MOIS: float = 1.0
 var _ville: Ville
 ## Ce qu'on a vu la dernière fois : case → [bâtiment, rang du niveau].
 var _vu: Dictionary = {}
+## Le même souvenir rangé par numéro de case (2026-11-21 : lu bien plus vite que le dictionnaire, pour sauter
+## d'un coup les cases qui n'ont pas changé, presque toutes).
+var _vu_batiment: PackedStringArray = PackedStringArray()
+var _vu_rang: PackedInt32Array = PackedInt32Array()
 var _premiere_fois := true
 ## Les feux en cours : case → {emetteurs: [flammes, fumée, cendres], naissance (temps de jeu)}.
 var _feux: Dictionary = {}
@@ -244,14 +248,22 @@ func synchroniser() -> void:
 
 	var cases := _ville.carte.cases
 	var largeur := _ville.carte.largeur
+	if _vu_batiment.size() != cases.size():
+		_vu_batiment.resize(cases.size())
+		_vu_batiment.fill(Case.AUCUN_BATIMENT)
+		_vu_rang.resize(cases.size())
+		_vu_rang.fill(-1)
 	for y in _ville.carte.hauteur:
 		for x in largeur:
-			var p := Vector2i(x, y)
-			var c := cases[y * largeur + x]
+			var index := y * largeur + x
+			var c := cases[index]
 			var rang := -1 if c.maison == null else ReglesMaisons.rang_de(c.maison.niveau)
-			var avant: Array = _vu.get(p, JAMAIS_VU)
 			# Rien de neuf sur cette case (le cas de presque toutes) : seuls le feu et l'eau comptent.
-			var inchangee: bool = not _premiere_fois and avant[0] == c.batiment and avant[1] == rang
+			var inchangee: bool = not _premiere_fois and _vu_batiment[index] == c.batiment and _vu_rang[index] == rang
+			if inchangee and not c.en_feu and c.mois_d_inondation <= 0 and (_inondees.is_empty() or not _inondees.has(Vector2i(x, y))):
+				continue
+			var p := Vector2i(x, y)
+			var avant: Array = _vu.get(p, JAMAIS_VU)
 
 			if c.en_feu:
 				feux_actuels[p] = true
@@ -291,6 +303,8 @@ func synchroniser() -> void:
 					_lancer(_etincelles(), _haut_du_batiment(p))
 
 			_vu[p] = [c.batiment, rang]
+			_vu_batiment[index] = c.batiment
+			_vu_rang[index] = rang
 
 	_premiere_fois = false
 	_detruites_par_un_imprevu.clear()

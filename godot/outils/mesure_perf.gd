@@ -38,6 +38,9 @@ func _remplir_la_carte() -> void:
 	for y in ville.carte.hauteur:
 		for x in ville.carte.largeur:
 			var p := Vector2i(x, y)
+			# « -- quartier » : une ville de taille réaliste (un carré de 20 × 20 cases) au lieu de la carte pleine.
+			if OS.get_cmdline_user_args().has("quartier") and (x >= 20 or y >= 20):
+				continue
 			if (x % 3 == 0) or (y % 3 == 0):
 				ReglesVille.construire(ville, "route", x, y)
 			elif (x + y) % 7 == 0:
@@ -95,12 +98,14 @@ func _couper_les_couches_demandees() -> void:
 			"eau":
 				dessin._eau.visible = false
 			"sol":
-				dessin._vue_du_sol.get_parent().get_child(dessin._vue_du_sol.get_index() + 1).visible = false
+				for carreau in dessin._carreaux_du_sol:
+					(carreau["image"] as Sprite2D).visible = false
 				dessin._vue_des_contours.get_parent().get_child(dessin._vue_des_contours.get_index() + 1).visible = false
 			"contours":
 				dessin._vue_des_contours.get_parent().get_child(dessin._vue_des_contours.get_index() + 1).visible = false
 			"solseul":
-				dessin._vue_du_sol.get_parent().get_child(dessin._vue_du_sol.get_index() + 1).visible = false
+				for carreau in dessin._carreaux_du_sol:
+					(carreau["image"] as Sprite2D).visible = false
 			"falaise":
 				dessin._falaise.visible = false
 			"vignette":
