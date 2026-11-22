@@ -285,3 +285,47 @@ func test_une_bonne_sauvegarde_ou_aucune_n_est_pas_mise_de_cote() -> void:
 	Stockage.ecrire(_une_ville_bien_remplie(), FICHIER_DE_TEST)
 	assert_false(Stockage.mettre_de_cote_si_illisible(FICHIER_DE_TEST, copie), "fichier sain")
 	assert_false(FileAccess.file_exists(copie))
+
+
+# ─── Les verdicts des décrets (mission 2, frise des sceaux) ───
+
+func test_les_verdicts_des_decrets_sont_gardes() -> void:
+	var ville := _une_ville_bien_remplie()
+	ville.jugements = [{"an": 2, "decret": "silence", "respecte": true}, {"an": 3, "decret": "gardiens", "respecte": false}]
+	var relue := Sauvegarde.depuis_texte(Sauvegarde.vers_texte(ville))
+	assert_not_null(relue)
+	assert_eq_deep(relue.jugements, ville.jugements)
+	assert_eq(typeof(relue.jugements[0]["an"]), TYPE_INT, "l'an relu est un entier (le JSON n'a que des nombres à virgule)")
+
+
+func test_une_ancienne_sauvegarde_sans_verdicts_se_lit() -> void:
+	var donnees := Sauvegarde.vers_dictionnaire(_une_ville_bien_remplie())
+	donnees.erase("jugements")
+	var relue := Sauvegarde.depuis_dictionnaire(donnees)
+	assert_not_null(relue, "une sauvegarde d'avant la mission 2 n'est pas refusée")
+	assert_eq(relue.jugements.size(), 0)
+
+
+func test_un_verdict_abime_est_ecarte_sans_refuser_la_sauvegarde() -> void:
+	var donnees := Sauvegarde.vers_dictionnaire(_une_ville_bien_remplie())
+	donnees["jugements"] = [{"an": 2, "decret": "silence", "respecte": true}, {"an": 3, "decret": "inconnu", "respecte": true},
+			{"an": 4, "respecte": false}, "n'importe quoi", {"an": 5, "decret": "veillees", "respecte": "oui"}]
+	var relue := Sauvegarde.depuis_dictionnaire(donnees)
+	assert_not_null(relue)
+	assert_eq(relue.jugements.size(), 1)
+	donnees["jugements"] = "pas une liste"
+	assert_not_null(Sauvegarde.depuis_dictionnaire(donnees))
+
+
+# ─── La courbe du règne (mission 2) ───
+
+func test_la_courbe_du_regne_est_gardee_et_une_ancienne_sauvegarde_se_lit() -> void:
+	var ville := _une_ville_bien_remplie()
+	ville.ames_par_an.assign([12, 340, 820])
+	var relue := Sauvegarde.depuis_texte(Sauvegarde.vers_texte(ville))
+	assert_eq(relue.ames_par_an, [12, 340, 820] as Array[int])
+	var donnees := Sauvegarde.vers_dictionnaire(ville)
+	donnees.erase("ames_par_an")
+	assert_eq(Sauvegarde.depuis_dictionnaire(donnees).ames_par_an.size(), 0, "ancienne sauvegarde : pas de courbe, pas de refus")
+	donnees["ames_par_an"] = [5, "abîmé", -3, 7.0]
+	assert_eq(Sauvegarde.depuis_dictionnaire(donnees).ames_par_an, [5, 7] as Array[int])

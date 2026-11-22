@@ -19,6 +19,15 @@ var _raison: Label
 var _chiffres: Label
 ## Après une défaite : un conseil pour la prochaine partie.
 var _conseil: Label
+## Mission 2 : la frise des sceaux du règne (une pastille par décret jugé), et son compte.
+var _frise: FriseDesSceaux
+var _texte_de_la_frise: Label
+var _bulle: Infobulle
+## Mission 2 : la courbe du règne (les âmes à la fin de chaque année), et sa légende.
+var _courbe: CourbeDuRegne
+var _texte_de_la_courbe: Label
+const HAUTEUR_DE_LA_COURBE: float = 44.0
+const HAUTEUR_DE_LA_FRISE: float = 26.0
 var _bouton_continuer: Bouton
 var _bouton_nouvelle_partie: Bouton
 ## Nuit 3 : l'image d'accroche en fond (assombrie), l'emblème du Roi Sans-Tête au-dessus du titre,
@@ -87,6 +96,27 @@ func _init() -> void:
 	_chiffres.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_boite.add_child(_chiffres)
 
+	_texte_de_la_frise = ThemeHud.texte(Affichage.TEXTE_HUD, Affichage.HUD_OR)
+	_texte_de_la_frise.name = "TexteDeLaFrise"
+	_texte_de_la_frise.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_boite.add_child(_texte_de_la_frise)
+	_frise = FriseDesSceaux.new()
+	_frise.name = "FriseDesSceaux"
+	_boite.add_child(_frise)
+	_texte_de_la_courbe = ThemeHud.texte(Affichage.TEXTE_HUD, Affichage.HUD_OR)
+	_texte_de_la_courbe.name = "TexteDeLaCourbe"
+	_texte_de_la_courbe.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_boite.add_child(_texte_de_la_courbe)
+	_courbe = CourbeDuRegne.new()
+	_courbe.name = "CourbeDuRegne"
+	_boite.add_child(_courbe)
+	# Au survol, chaque pastille dit son année, son décret et son verdict (bulle propre à l'écran de fin,
+	# qui passe par-dessus tout le reste).
+	_bulle = Infobulle.new()
+	_frise.activer_les_bulles("")
+	_frise.survol_commence.connect(func(texte: String, rect: Rect2) -> void: _bulle.montrer_au_dessus(texte, rect))
+	_frise.survol_fini.connect(_bulle.cacher)
+
 	_conseil = ThemeHud.texte(Affichage.TEXTE_HUD, Affichage.HUD_TITRE)
 	_conseil.name = "Conseil"
 	_conseil.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -98,6 +128,7 @@ func _init() -> void:
 
 	_bouton_nouvelle_partie = Bouton.new("Nouvelle partie", func() -> void: nouvelle_partie_demandee.emit()).accepter_le_clavier()
 	_boite.add_child(_bouton_nouvelle_partie)
+	add_child(_bulle)
 
 
 ## Couvre tout l'écran et centre la boîte.
@@ -113,7 +144,8 @@ func placer(ecran: Vector2) -> void:
 	_lueurs.emission_rect_extents = Vector2(ecran.x * 0.45, ecran.y * 0.08)
 
 	# Le conseil d'une défaite prend trois lignes de plus.
-	var hauteur := 326.0 + (HAUTEUR_DU_CONSEIL if _conseil.text != "" else 0.0)
+	var hauteur := 326.0 + (HAUTEUR_DU_CONSEIL if _conseil.text != "" else 0.0) + (HAUTEUR_DE_LA_FRISE if _frise.visible else 0.0) \
+			+ (HAUTEUR_DE_LA_COURBE if _courbe.visible else 0.0)
 	_boite.size = Vector2(LARGEUR_BOITE, hauteur)
 	_boite.position = Vector2((ecran.x - LARGEUR_BOITE) / 2.0, maxf(8.0, (ecran.y - hauteur) / 2.0)).round()
 
@@ -125,7 +157,20 @@ func placer(ecran: Vector2) -> void:
 	_raison.size = Vector2(LARGEUR_BOITE - 48, 40)
 	_chiffres.position = Vector2(24, 158)
 	_chiffres.size = Vector2(LARGEUR_BOITE - 48, 104)
-	_conseil.position = Vector2(24, 266)
+	# La frise sous les chiffres : « Décrets du Roi : 6 tenus sur 9 » puis les pastilles, centrées ensemble.
+	var y_frise := 266.0
+	var largeur_frise := FriseDesSceaux.nombre_d_annees() * 16.0
+	_texte_de_la_frise.position = Vector2(24, y_frise)
+	_texte_de_la_frise.size = Vector2(LARGEUR_BOITE / 2.0 - 24.0 - 4.0, 16)
+	_frise.position = Vector2(LARGEUR_BOITE / 2.0 + 4.0, y_frise + 1.0)
+	_frise.size = Vector2(largeur_frise, 15)
+	# La courbe du règne sous la frise : sa légende à gauche, la courbe à droite.
+	var y_courbe := y_frise + (HAUTEUR_DE_LA_FRISE if _frise.visible else 0.0)
+	_texte_de_la_courbe.position = Vector2(24, y_courbe + 12.0)
+	_texte_de_la_courbe.size = Vector2(LARGEUR_BOITE / 2.0 - 24.0 - 4.0, 16)
+	_courbe.position = Vector2(LARGEUR_BOITE / 2.0 + 4.0, y_courbe)
+	_courbe.size = Vector2(largeur_frise, HAUTEUR_DE_LA_COURBE - 6.0)
+	_conseil.position = Vector2(24, y_courbe + (HAUTEUR_DE_LA_COURBE if _courbe.visible else 0.0))
 	_conseil.size = Vector2(LARGEUR_BOITE - 48, HAUTEUR_DU_CONSEIL)
 
 	var gagne := _bouton_continuer.visible
@@ -158,6 +203,17 @@ func montrer(ville: Ville, ecran: Vector2, meilleur_avant: int = -1) -> void:
 	_bouton_nouvelle_partie.principal(not gagne)
 	_raison.text = texte_de_la_raison(ville)
 	_chiffres.text = texte_des_chiffres(ville) + texte_du_record(ReglesScenario.score(ville), meilleur_avant)
+	_frise.lire(ville.jugements, ville.date.an, false)
+	# Le dernier décret est jugé le mois même où le règne finit (sans carte d'annonce) : sa pastille luit.
+	_frise.an_mis_en_valeur = int(ville.jugements[-1]["an"]) if not ville.jugements.is_empty() else 0
+	var compte := _frise.compte()
+	_frise.visible = compte.y > 0
+	_texte_de_la_frise.visible = _frise.visible
+	_texte_de_la_frise.text = texte_de_la_frise(compte.x, compte.y)
+	_courbe.lire(ville.ames_par_an)
+	_courbe.visible = _courbe.a_une_courbe()
+	_texte_de_la_courbe.visible = _courbe.visible
+	_texte_de_la_courbe.text = texte_de_la_courbe(ville.ames_par_an, ville.date.an - 1)
 	_conseil.text = texte_du_conseil(ville)
 	_conseil.visible = _conseil.text != ""
 	_bouton_continuer.visible = gagne
@@ -239,6 +295,20 @@ static func texte_des_chiffres(ville: Ville) -> String:
 		"Âmes : %d  (record : %d)   Bâtiments : %d" % [ReglesMaisons.population(ville), ville.population_max, batiments],
 		ligne_des_habitations,
 	])
+
+
+## La légende de la courbe du règne : « Âmes, an 1 → an 10 : 12 → 5 994 ». `dernier_an` : la dernière année finie (la
+## courbe d'une partie reprise d'une ancienne sauvegarde ne commence pas à l'an 1 : on compte à rebours depuis elle).
+static func texte_de_la_courbe(ames_par_an: Array[int], dernier_an: int) -> String:
+	if ames_par_an.size() < 2:
+		return ""
+	return "Âmes, an %d → an %d : %s → %s" % [dernier_an - ames_par_an.size() + 1, dernier_an,
+			Aide._milliers(ames_par_an[0]), Aide._milliers(ames_par_an[-1])]
+
+
+## « Décrets du Roi : 6 tenus sur 9 » (mission 2, au-dessus de la frise des sceaux).
+static func texte_de_la_frise(tenus: int, juges: int) -> String:
+	return "Décrets du Roi : %d tenu%s sur %d" % [tenus, "s" if tenus > 1 else "", juges]
 
 
 ## « Nouveau record ! » ou « Meilleur score : N » ; rien quand on ne connaît pas le meilleur score.

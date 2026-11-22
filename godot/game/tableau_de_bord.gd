@@ -61,18 +61,43 @@ static func barre_du_haut(ville: Ville, rapport: Dictionary, variations: Diction
 		"avec_variations": not variations.is_empty(),
 		"oboles_var": variations.get("oboles", 0), "ames_var": variations.get("ames", 0), "offrandes_var": variations.get("offrandes", 0),
 		"details_oboles": "\n".join(details_oboles), "details_ames": "\n".join(details_ames), "details_offrandes": "\n".join(details_offrandes),
-		"date": "An %d, mois %d" % [ville.date.an, ville.date.mois],
+		"date": texte_de_la_date(ville),
 		"sacrifice": ("Sacrifice : %d, ce mois-ci" % montant if mois == 0 else "Sacrifice dans %d mois" % mois),
 		"sacrifice_proche": tribut_proche,
 		"sacrifice_ce_mois": tribut_proche and mois == 0,
-		"details_date": "Un mois passe toutes les %d secondes (à ×1).\nSacrifice au Roi Sans-Tête %s : %d oboles." % [
-				int(DonneesTemps.DUREE_DUN_MOIS_MS / 1000.0), "ce mois-ci" if mois == 0 else "dans %d mois" % mois, montant],
+		"details_date": "Un mois passe toutes les %d secondes (à ×1).\nSacrifice au Roi Sans-Tête %s : %d oboles.%s" % [
+				int(DonneesTemps.DUREE_DUN_MOIS_MS / 1000.0), "ce mois-ci" if mois == 0 else "dans %d mois" % mois, montant,
+				fin_du_regne_en_mots(ville)],
 		"impot": String(DonneesEconomie.NOM_DU_TAUX[ville.taux_d_impot]),
 		"mecontentement": ville.mecontentement,
 		"mecontentement_max": DonneesEconomie.MECONTENTEMENT_MAXIMUM,
 		"mecontentement_seuil": DonneesEconomie.SEUIL_DE_REFUS_DE_L_IMPOT,
 		"details_mecontentement": details_du_mecontentement(ville, p),
 	}
+
+
+## La date de la barre du haut. Pendant le règne, l'année sur la durée du règne (mission 2 : on sent les dix ans
+## passer) : « An 3/10, mois 1 ». En partie libre (après la fin du règne), seulement l'année.
+static func texte_de_la_date(ville: Ville) -> String:
+	if ville.partie_libre or ville.date.an > DonneesScenario.AN_LIMITE:
+		return "An %d, mois %d" % [ville.date.an, ville.date.mois]
+	return "An %d/%d, mois %d" % [ville.date.an, DonneesScenario.AN_LIMITE, ville.date.mois]
+
+
+## Une ligne pour la bulle de la date : combien de temps reste au règne ("" en partie libre). Le règne finit à la fin
+## du mois 12 de l'an AN_LIMITE : le mois en cours compte.
+static func fin_du_regne_en_mots(ville: Ville) -> String:
+	if ville.partie_libre or ville.date.an > DonneesScenario.AN_LIMITE:
+		return ""
+	var reste := (DonneesScenario.AN_LIMITE - ville.date.an) * DonneesTemps.MOIS_PAR_AN + (DonneesTemps.MOIS_PAR_AN - ville.date.mois) + 1
+	var ans := reste / DonneesTemps.MOIS_PAR_AN
+	var mois := reste % DonneesTemps.MOIS_PAR_AN
+	var morceaux: Array[String] = []
+	if ans > 0:
+		morceaux.append("%d an%s" % [ans, "s" if ans > 1 else ""])
+	if mois > 0:
+		morceaux.append("%d mois" % mois)
+	return "\nFin du règne à la fin de l'an %d : encore %s." % [DonneesScenario.AN_LIMITE, " et ".join(morceaux)]
 
 
 ## La bulle de la jauge de mécontentement (REGLES.md, 10.6 et 10.7) : où elle en est, ce qui la fait
@@ -128,6 +153,16 @@ static func alertes(ville: Ville, deja: Dictionary = {}) -> Array[Dictionary]:
 					"texte": "Disette d'offrandes : %d %% des habitations partent chaque mois !" % roundi(eco.PART_DES_HABITATIONS_ABANDONNEES * 100.0),
 					"details": "Disette depuis %d mois. Tant qu'elle dure, des habitations sont abandonnées chaque mois.\nBâtissez des « %s » et des « %s »." % [
 						ville.mois_de_famine, jardins, entrepots]})
+
+	# Ville vidée (13) : la défaite approche aussi (mission 2 : rien ne le disait avant l'écran de fin).
+	if ville.mois_de_ville_videe > 0:
+		var reste_vide := DonneesScenario.MOIS_DE_VILLE_VIDE_AVANT_DEFAITE - ville.mois_de_ville_videe
+		liste.append({"cle": "ville_videe", "gravite": ALERTE_DANGER, "cases": vide,
+				"texte": "La ville se vide : fin du règne dans %d mois" % maxi(reste_vide, 0),
+				"details": "Moins de %d âmes depuis %d mois. Au bout de %d mois, le règne s'arrête.
+%s" % [
+					DonneesScenario.SEUIL_DE_VILLE_VIDE, ville.mois_de_ville_videe, DonneesScenario.MOIS_DE_VILLE_VIDE_AVANT_DEFAITE,
+					AnnoncesDuRegne.CONSEIL_POUR_REPEUPLER]})
 
 	# Dette (10.2) : la défaite approche.
 	if ville.mois_de_dette > 0:
@@ -194,11 +229,13 @@ static func objectifs(ville: Ville, deja: Dictionary = {}) -> Dictionary:
 		"colosse_nom": DonneesColosse.NOMS_DES_ETAGES[mini(ville.etages_du_colosse, ReglesColosse.nombre_d_etages() - 1)],
 		"colosse_bonus": DonneesColosse.BONUS_EXPLIQUES[mini(ville.etages_du_colosse, ReglesColosse.nombre_d_etages() - 1)],
 		"colosse_possible": peut_batir,
+		# La frise des sceaux du règne (mission 2) : les verdicts, l'année, un décret en cours.
+		"jugements": ville.jugements, "an": ville.date.an, "decret_en_cours": ville.decret != DonneesDecrets.AUCUN,
 		# Bâtir l'étage laisserait-il moins que le sacrifice à venir ? (risque de dette, mesure J5-J7)
 		"colosse_risque": peut_batir and ville.date.an >= DonneesEconomie.PREMIER_AN_DU_TRIBUT \
 				and ville.tresor - cout_de_l_etage < tribut,
 		"partie_libre": ville.partie_libre, "objectif_en_alerte": ReglesScenario.objectif_en_alerte(ville),
-		"sacrifice_mois": mois, "sacrifice_montant": tribut,
+		"sacrifice_mois": mois, "sacrifice_montant": tribut, "sacrifice_detail": detail_du_sacrifice(ville),
 		"declaration_possible": ReglesDepenses.peut_declarer(ville),
 		"declaration_nom": eco.DECLARATION[ville.declaration]["nom"],
 		"declaration_controle": roundi(ReglesDepenses.chance_de_controle(ville.declaration) * 100.0),
@@ -206,6 +243,19 @@ static func objectifs(ville: Ville, deja: Dictionary = {}) -> Dictionary:
 		"travailleurs_utilises": travail["utilises"], "travailleurs_disponibles": travail["disponibles"],
 		"a_l_arret": travail["batiments_a_l_arret"], "entretien": p["entretien"],
 	}
+
+
+## Comment se calcule le sacrifice affiché, avec la déclaration et le bonus du Colosse du moment
+## (mission 2 : « 3 par âme » seul était faux pour une déclaration arrangée ou truquée).
+## Exemples : « 3 oboles par âme », « 3 oboles par âme déclarée (75 % des âmes) · −10 % (Colosse) ».
+static func detail_du_sacrifice(ville: Ville) -> String:
+	var part: int = DonneesEconomie.DECLARATION[ville.declaration]["part"]
+	var texte := "%d oboles par âme" % DonneesEconomie.TRIBUT_PAR_HABITANT
+	if part < 100:
+		texte += " déclarée (%d %% des âmes)" % part
+	if ReglesColosse.facteur_du_sacrifice(ville) < 1.0:
+		texte += " · −%d %% (Colosse)" % roundi(DonneesColosse.PART_DU_SACRIFICE_EN_MOINS * 100.0)
+	return texte
 
 
 ## Le décret en cours, prêt à afficher : { nom, condition, valeur, cible, rempli, mois } ; {} sans décret (an 1).
@@ -224,12 +274,24 @@ static func decret_affiche(ville: Ville) -> Dictionary:
 			var noms: Array[String] = []
 			for batiment: String in definition.get("batiments", [definition["batiment"]]):
 				noms.append(String(DonneesBatiments.BATIMENTS[batiment]["nom"]))
-			condition = "Ne poser aucun : %s" % ", ".join(noms)
-		"batiments_presents", "batiments_par_habitations":
+			# Mission 2 : « Ne poser aucun : Bassin d'oubli, Fontaine d'oubli » se lisait mal ; on dit « ni … ni … ».
+			var entre_guillemets: Array[String] = []
+			for nom in noms:
+				entre_guillemets.append("« %s »" % nom)
+			condition = ("Ne poser aucun %s" % entre_guillemets[0]) if entre_guillemets.size() == 1 \
+					else "Ne poser ni %s" % " ni ".join(entre_guillemets)
+		"batiments_presents":
 			condition = "Avoir %d « %s »" % [progression["cible"], nom_du_batiment]
+		"batiments_par_habitations":
+			# Mission 2 : la cible suit la ville (un poste pour N habitations occupées) ; on dit pourquoi elle monte.
+			var par: Array = definition["habitations_par_batiment"]
+			var n: int = par[mini(ReglesDecrets.niveau_du_roi(ville.date.an), par.size() - 1)]
+			condition = "Avoir %d « %s » (1 pour %d habitations occupées)" % [progression["cible"], nom_du_batiment, n]
 		"maisons_servies":
 			condition = "%d %% des habitations servies par %d services" % [progression["cible"], definition["services"]]
 		_:
 			condition = "+%d %% d'âmes dans l'année" % progression["cible"]
 	return {"nom": definition["nom"], "condition": condition, "valeur": progression["valeur"], "cible": progression["cible"],
-			"rempli": progression["rempli"], "mois": DonneesDecrets.MOIS_DU_JUGEMENT}
+			"rempli": progression["rempli"], "mois": DonneesDecrets.MOIS_DU_JUGEMENT,
+			# La part du trésor prise si le décret est raté (5 % avec la couronne du Colosse, 17.4).
+			"penalite": roundi(ReglesColosse.part_de_la_penalite(ville) * 100.0)}

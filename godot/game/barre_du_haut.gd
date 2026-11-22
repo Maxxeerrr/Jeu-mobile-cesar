@@ -409,6 +409,16 @@ func rendre_le_defaire_disponible(disponible: bool) -> void:
 	_bouton_defaire.rendre_disponible(disponible)
 
 
+## Mission 2 : un sceau attend son étage et le panneau des objectifs est fermé : son bouton pulse (là est « Bâtir »).
+func appeler_vers_les_objectifs(oui: bool) -> void:
+	if _bouton_objectifs.est_surligne() != oui and _bouton_objectifs.is_inside_tree():
+		_bouton_objectifs.surligner(oui)
+
+
+func objectifs_appelles() -> bool:
+	return _bouton_objectifs.est_surligne()
+
+
 func rendre_les_objectifs_disponibles(disponible: bool) -> void:
 	_bouton_objectifs.rendre_disponible(disponible)
 

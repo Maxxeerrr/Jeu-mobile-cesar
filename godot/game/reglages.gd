@@ -1,6 +1,6 @@
 class_name Reglages
 extends RefCounted
-## Les réglages du joueur (nuit 3, menu Options) : volumes et plein écran.
+## Les réglages du joueur (nuit 3, menu Options) : volumes, plein écran et cartes d'annonce (mission 2).
 ##
 ## Rangés à part, dans `user://reglages.cfg` (un `ConfigFile`), **jamais dans la sauvegarde de
 ## la partie** : effacer une partie ne touche pas aux réglages, et l'inverse. Rien ici n'est une
@@ -15,6 +15,9 @@ const VOLUME_AMBIANCE_PAR_DEFAUT: float = 0.7
 ## Mission audio : la musique a son propre curseur.
 const VOLUME_MUSIQUE_PAR_DEFAUT: float = 0.7
 const PLEIN_ECRAN_PAR_DEFAUT: bool = false
+## Mission 2 : les cartes d'annonce des temps forts du règne (décrets, paliers, Colosse). Sans elles, le
+## journal seul les raconte, comme avant.
+const ANNONCES_PAR_DEFAUT: bool = true
 
 ## Volumes de 0 (muet) à 1 (plein).
 var volume_general: float = VOLUME_GENERAL_PAR_DEFAUT
@@ -22,6 +25,7 @@ var volume_effets: float = VOLUME_EFFETS_PAR_DEFAUT
 var volume_ambiance: float = VOLUME_AMBIANCE_PAR_DEFAUT
 var volume_musique: float = VOLUME_MUSIQUE_PAR_DEFAUT
 var plein_ecran: bool = PLEIN_ECRAN_PAR_DEFAUT
+var annonces: bool = ANNONCES_PAR_DEFAUT
 
 ## Les réglages du jeu en cours (lus au lancement).
 static var actuels: Reglages
@@ -38,6 +42,7 @@ static func lire(chemin: String = CHEMIN) -> Reglages:
 	r.volume_ambiance = clampf(float(fichier.get_value(SECTION, "volume_ambiance", VOLUME_AMBIANCE_PAR_DEFAUT)), 0.0, 1.0)
 	r.volume_musique = clampf(float(fichier.get_value(SECTION, "volume_musique", VOLUME_MUSIQUE_PAR_DEFAUT)), 0.0, 1.0)
 	r.plein_ecran = bool(fichier.get_value(SECTION, "plein_ecran", PLEIN_ECRAN_PAR_DEFAUT))
+	r.annonces = bool(fichier.get_value(SECTION, "annonces", ANNONCES_PAR_DEFAUT))
 	return r
 
 
@@ -48,6 +53,7 @@ func ecrire(chemin: String = CHEMIN) -> Error:
 	fichier.set_value(SECTION, "volume_ambiance", volume_ambiance)
 	fichier.set_value(SECTION, "volume_musique", volume_musique)
 	fichier.set_value(SECTION, "plein_ecran", plein_ecran)
+	fichier.set_value(SECTION, "annonces", annonces)
 	return fichier.save(chemin)
 
 
@@ -58,6 +64,7 @@ func retablir() -> void:
 	volume_ambiance = VOLUME_AMBIANCE_PAR_DEFAUT
 	volume_musique = VOLUME_MUSIQUE_PAR_DEFAUT
 	plein_ecran = PLEIN_ECRAN_PAR_DEFAUT
+	annonces = ANNONCES_PAR_DEFAUT
 
 
 ## Un volume de 0 à 1 en décibels (0 → silence).

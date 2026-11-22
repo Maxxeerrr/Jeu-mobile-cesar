@@ -212,7 +212,8 @@ static func rappel_de_la_declaration(ville: Ville) -> Dictionary:
 
 
 ## Le bilan d'une année qui se termine : les âmes gagnées ou perdues, et le trésor.
-static func bilan_de_l_an(an: int, ames: int, ames_au_debut: int, tresor: int) -> Dictionary:
+## `score` et `score_au_debut` (mission 2, facultatifs) : le score et ce que l'année lui a rapporté, comme sur la carte.
+static func bilan_de_l_an(an: int, ames: int, ames_au_debut: int, tresor: int, score: int = -1, score_au_debut: int = -1) -> Dictionary:
 	var ecart := ames - ames_au_debut
 	var mouvement := "autant d'âmes qu'au début"
 	if ecart > 0:
@@ -220,7 +221,9 @@ static func bilan_de_l_an(an: int, ames: int, ames_au_debut: int, tresor: int) -
 	elif ecart < 0:
 		mouvement = "−%d âmes" % -ecart
 	return {
-		"texte": "Bilan de l'an %d : %s (%s), trésor de %d oboles." % [an, Affichage.ames(ames), mouvement, tresor],
+		"texte": "Bilan de l'an %d : %s (%s), trésor de %d oboles%s." % [an, Affichage.ames(ames), mouvement, tresor,
+				(", score %s (%s%s)" % [Aide._milliers(score), "+" if score >= score_au_debut else "−",
+						Aide._milliers(absi(score - score_au_debut))]) if score >= 0 and score_au_debut >= 0 else ""],
 		"gravite": GRAVITE_ATTENTION if ecart < 0 or tresor < 0 else GRAVITE_INFO,
 	}
 
@@ -244,8 +247,13 @@ static func messages_du_mois(rapport: Dictionary, ville: Ville) -> Array[Diction
 		var n: Array[String] = []
 		for perdu in perdus:
 			# Une habitation occupée : on dit « habitation » (minuscule), pas le nom du bouton.
-			n.append("habitation" if perdu["batiment"] == DonneesMaisons.BATIMENT_HABITATION \
-					else String(DonneesBatiments.BATIMENTS[perdu["batiment"]]["nom"]))
+			if perdu["batiment"] == DonneesMaisons.BATIMENT_HABITATION:
+				n.append("habitation")
+			# Mission 2 : le bâtiment a disparu le même mois (brûlé, effondré) : la case est vide, on ne plante pas.
+			elif not DonneesBatiments.BATIMENTS.has(perdu["batiment"]):
+				n.append("un bâtiment")
+			else:
+				n.append(String(DonneesBatiments.BATIMENTS[perdu["batiment"]]["nom"]))
 		return ", ".join(n)
 
 	if not rapport["emeute"].is_empty():
@@ -275,28 +283,28 @@ static func messages_du_mois(rapport: Dictionary, ville: Ville) -> Array[Diction
 		var nom_du_decret: String = DonneesDecrets.DEFINITIONS[jugement["decret"]]["nom"]
 		if jugement["respecte"]:
 			var en_attente := ReglesColosse.a_un_sceau_en_attente(ville)
-			liste.append({"texte": "Décret « %s » tenu : le Roi appose un sceau.%s" % [nom_du_decret,
-					" Vous pouvez bâtir un étage du Colosse (panneau des objectifs)." if en_attente else ""], "gravite": GRAVITE_BON})
+			liste.append({"texte": "Décret « %s » tenu !%s" % [nom_du_decret,
+					" Vous pouvez bâtir un étage du Colosse (panneau des objectifs)." if en_attente else ""], "gravite": GRAVITE_BON, "temps_fort": true})
 		else:
-			liste.append({"texte": "Décret « %s » raté : le Roi prend %d oboles, la ville grogne." % [nom_du_decret, jugement["penalite"]], "gravite": GRAVITE_DANGER})
+			liste.append({"texte": "Décret « %s » raté : le Roi prend %d oboles, la ville grogne." % [nom_du_decret, jugement["penalite"]], "gravite": GRAVITE_DANGER, "temps_fort": true})
 	var annonce: String = rapport.get("decret_annonce", DonneesDecrets.AUCUN)
 	if annonce != DonneesDecrets.AUCUN:
 		var carte := TableauDeBord.decret_affiche(ville)
 		# 2026-11-21, retour du testeur (« décrets pas compris ») : ce que rapporte et coûte un décret.
-		liste.append({"texte": "Décret du Roi pour l'année : « %s ». %s avant le mois %d. Tenu : un sceau, qui permet de bâtir un étage du Colosse. Raté : le Roi prend %d %% du trésor." % [DonneesDecrets.DEFINITIONS[annonce]["nom"],
-				carte.get("condition", ""), DonneesDecrets.MOIS_DU_JUGEMENT, roundi(DonneesDecrets.PENALITE_PART_DU_TRESOR * 100.0)], "gravite": GRAVITE_ATTENTION})
+		liste.append({"texte": "Le Roi ordonne pour l'année (décret « %s ») : %s, d'ici le mois %d. Tenu : vous pouvez bâtir un étage de son Colosse. Raté : il prend %d %% du trésor." % [DonneesDecrets.DEFINITIONS[annonce]["nom"],
+				carte.get("condition", ""), DonneesDecrets.MOIS_DU_JUGEMENT, roundi(ReglesColosse.part_de_la_penalite(ville) * 100.0)], "gravite": GRAVITE_ATTENTION, "temps_fort": true})
 	var palier: int = rapport.get("palier_atteint", 0)
 	if palier > 0:
-		liste.append({"texte": "Palier atteint : votre ville devient « %s » (+%d au score)." % [ReglesScenario.nom_du_palier(palier), DonneesScenario.POINTS_PAR_PALIER], "gravite": GRAVITE_BON})
+		liste.append({"texte": "Palier atteint : votre ville devient « %s » (+%d au score)." % [ReglesScenario.nom_du_palier(palier), DonneesScenario.POINTS_PAR_PALIER], "gravite": GRAVITE_BON, "temps_fort": true})
 	if rapport.get("controle", false):
-		liste.append({"texte": "Contrôle du Roi Sans-Tête : déclaration fausse, amende de %d oboles." % rapport["amende"], "gravite": GRAVITE_DANGER})
+		liste.append({"texte": "Contrôle du Roi Sans-Tête : déclaration fausse, amende de %d oboles." % rapport["amende"], "gravite": GRAVITE_DANGER, "temps_fort": true})
 	elif rapport["tribut"] > 0 and rapport.get("declaration", DonneesEconomie.DECLARATION_DE_DEPART) != DonneesEconomie.DECLARATION_DE_DEPART:
-		liste.append({"texte": "Pas de contrôle : la déclaration est passée.", "gravite": GRAVITE_BON})
+		liste.append({"texte": "Pas de contrôle : la déclaration est passée.", "gravite": GRAVITE_BON, "temps_fort": true})
 	if rapport["tribut"] > 0:
 		if rapport["tribut_impaye"]:
-			liste.append({"texte": "Sacrifice au Roi Sans-Tête impayé : %d oboles manquent !" % (int(rapport["tribut"]) + int(rapport.get("amende", 0))), "gravite": GRAVITE_DANGER})
+			liste.append({"texte": "Sacrifice au Roi Sans-Tête impayé : %d oboles manquent !" % (int(rapport["tribut"]) + int(rapport.get("amende", 0))), "gravite": GRAVITE_DANGER, "temps_fort": true})
 		else:
-			liste.append({"texte": "Sacrifice au Roi Sans-Tête payé : %d oboles." % rapport["tribut"], "gravite": GRAVITE_INFO})
+			liste.append({"texte": "Sacrifice au Roi Sans-Tête payé : %d oboles." % rapport["tribut"], "gravite": GRAVITE_INFO, "temps_fort": true})
 	if not imprevus["feux_eteints"].is_empty():
 		liste.append({"texte": "Les gardiens ont éteint %s." % accorde(imprevus["feux_eteints"].size(), "feu", "feux"), "gravite": GRAVITE_BON})
 	return liste

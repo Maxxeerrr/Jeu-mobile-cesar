@@ -178,6 +178,8 @@ static func avancer_la_date(ville: Ville) -> void:
 		ville.date.mois += 1
 		return
 
+	# La courbe du règne (mission 2) : les âmes à la fin de chaque année. Ne sert qu'à raconter.
+	ville.ames_par_an.append(ReglesMaisons.population(ville))
 	ville.date.mois = 1
 	ville.date.an += 1
 

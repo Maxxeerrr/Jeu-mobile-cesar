@@ -344,3 +344,30 @@ func test_gardiens_un_poste_pour_quelques_habitations() -> void:
 	progression = ReglesDecrets.progression(ville)
 	assert_eq(progression["cible"], 7, "40 habitations / 6 = 7 postes")
 	assert_false(progression["rempli"])
+
+
+## Mission 2 : chaque jugement est noté (an, décret, verdict) pour la frise des sceaux.
+func test_chaque_jugement_est_note_dans_l_ordre() -> void:
+	ville.date = DateJeu.new(2, 12)
+	_decret("silence", ReglesDecrets.photo_de_depart(ville))
+	ReglesDecrets.juger(ville, ville.tresor)
+	ville.date = DateJeu.new(3, 12)
+	_decret("gardiens")
+	_maison(8, 8)
+	ReglesDecrets.juger(ville, ville.tresor)
+	assert_eq(ville.jugements.size(), 2)
+	assert_eq_deep(ville.jugements[0], {"an": 2, "decret": "silence", "respecte": true})
+	assert_eq_deep(ville.jugements[1], {"an": 3, "decret": "gardiens", "respecte": false})
+	ReglesDecrets.juger(ville, ville.tresor)
+	assert_eq(ville.jugements.size(), 2, "sans décret, rien à noter")
+
+
+## Mission 2 : à chaque fin d'année, la simulation note les âmes (la courbe du règne).
+func test_chaque_fin_d_annee_note_les_ames() -> void:
+	_maison(8, 8)
+	ville.date = DateJeu.new(1, 11)
+	ReglesTemps.passer_un_mois(ville, Hasard.jamais())
+	assert_eq(ville.ames_par_an.size(), 0, "mois 11 : l'année n'est pas finie")
+	ReglesTemps.passer_un_mois(ville, Hasard.jamais())
+	assert_eq(ville.ames_par_an.size(), 1, "fin de l'an 1 : une valeur")
+	assert_eq(ville.ames_par_an[0], ReglesMaisons.population(ville))

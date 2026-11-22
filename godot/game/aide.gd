@@ -209,6 +209,8 @@ static func texte_du_but_du_jeu() -> String:
 		etages.append("%d. %s, %s oboles : %s" % [i + 1, DonneesColosse.NOMS_DES_ETAGES[i],
 				_milliers(DonneesColosse.COUTS_DES_ETAGES[i]), DonneesColosse.BONUS_EXPLIQUES[i]])
 	return """VOTRE RÈGNE DURE %d ANS
+EN BREF : posez des habitations et des services pour que des âmes s'y installent et montent de niveau. Dès l'an %d, le Roi donne chaque année un ordre (un décret) : le tenir vous donne le droit de bâtir un étage de son Colosse. À la fin du règne, plus la ville est grande et plus le Colosse est haut, meilleur est votre score.
+
 Il n'y a pas de victoire à un nombre d'âmes : la partie s'arrête à la fin de l'an %d, et vous cherchez le plus gros score.
 Score = vos âmes à la fin + %s par palier atteint + %s par étage du Colosse bâti.
 
@@ -218,11 +220,11 @@ Un palier atteint reste acquis, même si la ville perd des âmes ensuite.
 
 LES DÉCRETS DU ROI ET LES SCEAUX
 De l'an %d à l'an %d, le Roi Sans-Tête impose un décret chaque année : il est annoncé au mois %d et jugé au mois %d (le panneau des objectifs le montre, avec votre avancée).
-Tenu : le Roi appose un sceau. Raté : il prend %d %% du trésor et la ville grogne (+%d de mécontentement).
+Tenu : le Roi appose un sceau (un jeton qui vaut un étage du Colosse). Raté : il prend %d %% du trésor et la ville grogne (+%d de mécontentement).
 
 LE COLOSSE DU ROI
 Chaque sceau permet de bâtir l'étage suivant de son Colosse, en payant ses oboles quand vous le décidez (bouton dans le panneau des objectifs). Chaque étage donne un petit bonus pour toute la partie :
-%s""" % [sc.AN_LIMITE, sc.AN_LIMITE, _milliers(sc.POINTS_PAR_PALIER), _milliers(sc.POINTS_PAR_ETAGE_DU_COLOSSE),
+%s""" % [sc.AN_LIMITE, DonneesDecrets.PREMIER_AN, sc.AN_LIMITE, _milliers(sc.POINTS_PAR_PALIER), _milliers(sc.POINTS_PAR_ETAGE_DU_COLOSSE),
 		" ; ".join(paliers), DonneesDecrets.PREMIER_AN, DonneesDecrets.DERNIER_AN, DonneesDecrets.MOIS_D_ANNONCE,
 		DonneesDecrets.MOIS_DU_JUGEMENT, roundi(DonneesDecrets.PENALITE_PART_DU_TRESOR * 100.0), DonneesDecrets.MECONTENTEMENT_D_UN_ECHEC,
 		"
@@ -254,6 +256,8 @@ Grandissez par petits morceaux : habitations et services ensemble. Gardez toujou
 			b["puits"]["nom"], b["puits"]["rayon"], b["ferme"]["nom"], b["grenier"]["nom"], b["marche"]["nom"],
 			b["vigiles"]["nom"], DonneesImprevus.DERNIERE_ANNEE_SANS_INCENDIE + 1]},
 
+		{"titre": "Les mots du royaume", "texte": texte_des_mots()},
+
 		{"titre": "Les habitations", "texte": texte_des_habitations()},
 
 		{"titre": "Les travailleurs", "texte": """La moitié des âmes travaille (%d %%). Chaque bâtiment a besoin d'un nombre fixe de travailleurs (la fiche d'info le dit) ; sans eux, il est À L'ARRÊT et grisé : le jardin ne produit plus, le service ne sert plus personne, les gardiens n'éteignent plus rien. L'entretien reste dû.
@@ -268,13 +272,13 @@ Il en manque ? Ouvrez la fiche d'un bâtiment moins utile et cliquez « Mettre a
 
 Chemins et habitations : glissez avec le clic gauche pour tracer une ligne (chemins) ou un rectangle (habitations). Les cases vertes seront posées, les rouges sont ignorées (occupées, ou plus assez d'oboles). Le prix total est affiché ; relâchez pour tout poser. « Retour » défait tout le lot d'un coup, tant que le mois n'est pas fini.
 
-Les bâtiments marqués « Fermé » s'ouvrent quand vos habitations montent de niveau (la bulle dit lequel).
+Les bâtiments grisés, marqués d'un petit cadenas, s'ouvrent quand vos habitations montent de niveau (la bulle dit lequel).
 
 Un rocher gêne ? Prenez « Démolir » et cliquez-le : il est déblayé pour " + str(DonneesCarte.COUT_DU_DEBLAIEMENT) + " oboles et la case devient constructible. « Retour » le remet.
 
 Sans rien en main, passez la souris sur une case pour voir ce qu'il y a dessus, et cliquez (gauche ou droit) pour ouvrir sa fiche."},
 
-		{"titre": "Le sacrifice et la dette", "texte": """À partir de l'an %d, le Roi Sans-Tête prend chaque mois %d un sacrifice de %d oboles par âme. En haut à droite, sous la date, le compte à rebours passe en ambre %d mois avant.
+		{"titre": "Le sacrifice et la dette", "texte": """À partir de l'an %d, le Roi Sans-Tête prend chaque mois %d un sacrifice de %d oboles par âme déclarée (%d %% de moins une fois le %s du Colosse bâti). En haut à droite, sous la date, le compte à rebours passe en ambre %d mois avant.
 
 Chaque bâtiment coûte aussi un entretien tous les mois. Le trésor peut passer sous zéro, mais après %d mois d'affilée en dette, la partie est perdue.
 
@@ -282,7 +286,9 @@ Pour tenir : mettez de côté avant le mois %d, et n'empilez pas les bâtiments 
 
 La déclaration : le Roi ne voit rien, c'est vous qui déclarez vos âmes. Pendant le compte à rebours en ambre, cliquez votre déclaration dans le panneau des objectifs. « %s » : vous payez tout, aucun contrôle. « %s » : vous payez pour %d %% des âmes, %d %% de chance de contrôle. « %s » : %d %% des âmes, %d %% de chance de contrôle.
 En cas de contrôle : vous payez le sacrifice complet, plus une amende de %d fois la somme cachée, et le mécontentement monte de %d.""" % [
-			eco.PREMIER_AN_DU_TRIBUT, eco.MOIS_DU_TRIBUT, eco.TRIBUT_PAR_HABITANT, eco.MOIS_D_AVERTISSEMENT_DU_TRIBUT,
+			eco.PREMIER_AN_DU_TRIBUT, eco.MOIS_DU_TRIBUT, eco.TRIBUT_PAR_HABITANT,
+			roundi(DonneesColosse.PART_DU_SACRIFICE_EN_MOINS * 100.0), DonneesColosse.NOMS_DES_ETAGES[DonneesColosse.ETAGE_SACRIFICE - 1].to_lower(),
+			eco.MOIS_D_AVERTISSEMENT_DU_TRIBUT,
 			eco.MOIS_DE_DETTE_AVANT_DEFAITE, eco.MOIS_DU_TRIBUT,
 			eco.DECLARATION["honnete"]["nom"],
 			eco.DECLARATION["arrangee"]["nom"], eco.DECLARATION["arrangee"]["part"], roundi(eco.DECLARATION["arrangee"]["controle"] * 100.0),
@@ -349,9 +355,11 @@ En haut au milieu : la jauge du mécontentement (le trait clair marque le seuil 
 
 Juste dessous, au centre : le bandeau des alertes, les dangers en cours (disette et son compte à rebours, dette, feux, impôt refusé, habitations exposées à la contagion). Il reste tant que le danger dure ; la souris dessus dit quoi faire, un clic montre l'endroit sur la carte.
 
+Sous les alertes : les grandes nouvelles du règne sur une carte (le début du règne, le décret de l'année, son jugement, un palier, un étage du Colosse). Elle s'efface seule ; un clic ou Échap la ferme. Les Options permettent de n'avoir que le journal.
+
 En haut à droite : la date et le compte à rebours du sacrifice, la vitesse du temps, « Retour » (défaire), puis les objectifs, le journal, cette aide et le menu.
 
-À droite : les objectifs (âmes, décret, Colosse, sacrifice, travailleurs). En bas à droite : les derniers événements, qui s'effacent ; le bouton du journal les garde tous.
+À droite : les objectifs (âmes, décret, Colosse, sacrifice, travailleurs). Sous le Colosse, une pastille par année de décret : or, tenu ; rouge, raté ; anneau turquoise, en cours. En bas à droite : les derniers événements, qui s'effacent ; le bouton du journal les garde tous.
 
 En bas à gauche : la carte entière en petit (un clic y déplace la vue) ; l'œil montre les besoins des maisons (vert : elle va monter, ambre : il lui manque quelque chose, rouge : elle va redescendre).
 
@@ -367,7 +375,7 @@ Ctrl+Z : « Retour ».
 F11 : plein écran."},
 
 		{"titre": "Fin et sauvegarde", "texte": """La partie s'arrête à la fin de l'an %d, sur votre score. Vous pouvez alors « Continuer à jouer » (partie libre, le score ne bouge plus) ou recommencer pour faire mieux.
-On peut perdre avant : le trésor reste négatif %d mois d'affilée, ou la ville se vide (moins de %d âmes pendant %d mois après avoir dépassé %d).
+On peut perdre avant : le trésor reste négatif %d mois d'affilée, ou la ville se vide (moins de %d âmes pendant %d mois après avoir dépassé %d). Dans les deux cas, une alerte en haut compte les mois qui restent, et une carte vous prévient dès le premier mois.
 
 LA SAUVEGARDE
 Votre partie est sauvegardée toute seule, après chaque action et chaque mois, et reprise au prochain lancement. Le bouton « Nouvelle partie » (en haut de cette fiche, à cliquer deux fois) efface tout et recommence à zéro. « Revoir le tutoriel » lance la partie d'apprentissage (aussi dans le menu principal) : votre vraie partie est gardée.
@@ -382,6 +390,46 @@ Le jeu est en pause pendant que vous lisez.""" % [
 	for chapitre in liste:
 		chapitre["texte"] = String(chapitre["texte"]).replace("\r", "")
 	return liste
+
+
+## Le vocabulaire du jeu en mots simples (2026-11-22, retour du testeur : « termes trop compliqués »). Aucun mot
+## nouveau : chaque terme de THEME_MORTS.md est dit en une phrase, avec le mot de tous les jours entre parenthèses.
+static func texte_des_mots() -> String:
+	var simples := {"eau": "l'eau", "nourriture": "la nourriture", "religion": "la religion", "divertissement": "les loisirs",
+			"hygiene": "l'hygiène", "education": "l'école"}
+	var besoins: Array[String] = []
+	for service: String in DonneesServices.NOM_DU_SERVICE:
+		besoins.append("• %s (%s) : %s" % [DonneesServices.NOM_DU_SERVICE[service], simples[service], ", ".join(batiments_du_service(service))])
+	var niveaux: Array[String] = []
+	for niveau: String in DonneesMaisons.NIVEAUX_MAISON:
+		niveaux.append(String(DonneesMaisons.NOM_DU_NIVEAU[niveau]))
+	return """L'ARGENT ET LES HABITANTS
+• Obole : l'argent du jeu.
+• Âme : un habitant. La moitié des âmes travaille dans les bâtiments.
+• Offrandes : la nourriture des âmes. Un jardin les cultive, un entrepôt les garde, un marché les distribue.
+
+LES SIX BESOINS D'UNE HABITATION
+%s
+
+LES NIVEAUX D'UNE HABITATION
+%s.
+
+LE ROI SANS-TÊTE
+• Sacrifice : l'impôt que le Roi prend chaque année dès l'an %d (%d oboles par âme déclarée).
+• Décret : l'ordre que le Roi donne chaque année dès l'an %d (bâtir tant de choses, ne pas en bâtir d'autres…). Tenu, il donne un sceau ; raté, il coûte une part du trésor.
+• Sceau : un jeton. Un sceau permet de bâtir un étage du Colosse.
+• Colosse : la grande statue du Roi, en %d étages. Chaque étage rapporte des points et un petit bonus.
+• Palier : un cap de population (« Hameau des ombres »…). Il rapporte des points une fois atteint.
+
+LES MALHEURS
+• Flamme errante : un incendie. Les gardiens l'éteignent.
+• Contagion d'oubli : une épidémie qui vide des quartiers serrés sans purification.
+• Disette d'offrandes : la famine, quand il n'y a plus d'offrandes.
+• Malédiction du Passeur : un bâtiment près du fleuve s'arrête quelques mois.
+• Éboulement : un bâtiment trop vieux ou en dette s'effondre.
+• Troubles des ombres : la révolte, quand la jauge de mécontentement est pleine.""" % [
+			"\n".join(besoins), " → ".join(niveaux), DonneesEconomie.PREMIER_AN_DU_TRIBUT, DonneesEconomie.TRIBUT_PAR_HABITANT,
+			DonneesDecrets.PREMIER_AN, DonneesColosse.COUTS_DES_ETAGES.size()]
 
 
 ## « Les habitations » : chaque niveau, ses âmes et ce qu'il demande en plus, puis le chemin, la montée,

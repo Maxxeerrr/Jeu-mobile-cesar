@@ -49,6 +49,12 @@ var decret: String = DonneesDecrets.AUCUN
 var decret_depart: Dictionary = {}
 var dernier_decret: String = DonneesDecrets.AUCUN
 var sceaux: int = 0
+## Les décrets déjà jugés, dans l'ordre : [{ "an", "decret", "respecte" }] (mission 2, 2026-11-22 : la frise des
+## sceaux du règne). Ne sert qu'à raconter : aucune règle ne le lit.
+var jugements: Array[Dictionary] = []
+## Les âmes à la fin de chaque année, dans l'ordre (mission 2 : la courbe du règne sur l'écran de fin). Ne sert qu'à
+## raconter : aucune règle ne le lit.
+var ames_par_an: Array[int] = []
 ## Le Colosse (section 17.3) : étages bâtis (0 à 6). Le plus haut palier d'âmes jamais atteint (17.2, 0 = aucun).
 var etages_du_colosse: int = 0
 var palier: int = 0

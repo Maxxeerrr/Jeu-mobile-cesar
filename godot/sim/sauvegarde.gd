@@ -101,6 +101,10 @@ static func vers_dictionnaire(ville: Ville) -> Dictionary:
 		"decret_depart": ville.decret_depart,
 		"dernier_decret": ville.dernier_decret,
 		"sceaux": ville.sceaux,
+		# Les verdicts des décrets (mission 2), facultatifs : une ancienne sauvegarde n'a pas d'historique.
+		"jugements": ville.jugements,
+		# La courbe du règne (mission 2), facultative : une ancienne sauvegarde n'en a pas.
+		"ames_par_an": ville.ames_par_an,
 		# Le Colosse et le palier (section 17), facultatifs à la lecture.
 		"etages_du_colosse": ville.etages_du_colosse,
 		"palier": ville.palier,
@@ -142,6 +146,8 @@ static func depuis_dictionnaire(donnees: Dictionary) -> Ville:
 			if (depart as Dictionary).has(cle):
 				ville.decret_depart[cle] = int((depart as Dictionary)[cle])
 	ville.sceaux = maxi(0, int(donnees.get("sceaux", 0)))
+	ville.jugements = _lire_les_jugements(donnees.get("jugements", []))
+	ville.ames_par_an = _lire_les_ames_par_an(donnees.get("ames_par_an", []))
 	ville.etages_du_colosse = clampi(int(donnees.get("etages_du_colosse", 0)), 0, ReglesColosse.nombre_d_etages())
 	ville.palier = clampi(int(donnees.get("palier", 0)), 0, DonneesScenario.PALIERS_D_AMES.size())
 	ville.numero_de_carte = clampi(int(donnees.get("numero_de_carte", 0)), 0, DonneesGeneration.NUMERO_MAXIMUM)
@@ -173,6 +179,35 @@ static func depuis_dictionnaire(donnees: Dictionary) -> Ville:
 	# Une ancienne sauvegarde (sans cadenas) ouvre ce que ses habitations méritent (section 18).
 	ReglesOuverture.mettre_a_jour(ville)
 	return ville
+
+
+## Les verdicts des décrets relus : les entrées abîmées (an, décret inconnu, verdict absent) sont écartées une à
+## une, sans refuser la sauvegarde (ce n'est qu'un historique, aucune règle ne le lit).
+static func _lire_les_jugements(brut: Variant) -> Array[Dictionary]:
+	var jugements: Array[Dictionary] = []
+	if not brut is Array:
+		return jugements
+	for entree: Variant in brut:
+		if not entree is Dictionary:
+			continue
+		var e: Dictionary = entree
+		if not (e.has("an") and e.has("decret") and e.has("respecte")):
+			continue
+		if not (e["decret"] is String and DonneesDecrets.DEFINITIONS.has(e["decret"]) and e["respecte"] is bool):
+			continue
+		jugements.append({"an": int(e["an"]), "decret": String(e["decret"]), "respecte": bool(e["respecte"])})
+	return jugements
+
+
+## La courbe du règne relue : seulement des nombres positifs ; le reste est écarté (ce n'est qu'un historique).
+static func _lire_les_ames_par_an(brut: Variant) -> Array[int]:
+	var ames: Array[int] = []
+	if not brut is Array:
+		return ames
+	for valeur: Variant in brut:
+		if (valeur is int or valeur is float) and valeur >= 0:
+			ames.append(int(valeur))
+	return ames
 
 
 ## Cherche ce qui cloche dans les données ; renvoie "" si tout va bien.

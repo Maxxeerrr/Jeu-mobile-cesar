@@ -48,14 +48,15 @@ static func credits(fermer: Callable) -> Fenetre:
 	return f
 
 
-## Les options : volumes (général, musique, effets, ambiance), plein écran, Rétablir. Chaque changement
+## Les options : volumes (général, musique, effets, ambiance), plein écran, cartes d'annonce (mission 2), Rétablir. Chaque changement
 ## est appliqué tout de suite et rangé dans `user://reglages.cfg`.
-static func options(reglages: Reglages, fenetre_du_jeu: Window, fermer: Callable) -> Fenetre:
+## `chemin` : où ranger les réglages (les tests en donnent un autre, pour ne jamais toucher aux vrais réglages du joueur).
+static func options(reglages: Reglages, fenetre_du_jeu: Window, fermer: Callable, chemin: String = Reglages.CHEMIN) -> Fenetre:
 	var f := Fenetre.new("Options", 290.0)
 	var curseurs: Dictionary = {}
 	var enregistrer := func() -> void:
 		reglages.appliquer(fenetre_du_jeu)
-		reglages.ecrire()
+		reglages.ecrire(chemin)
 	for v in [["volume_general", "Volume général"], ["volume_musique", "Musique"], ["volume_effets", "Effets"], ["volume_ambiance", "Ambiance"]]:
 		var cle: String = v[0]
 		var ligne := HBoxContainer.new()
@@ -101,10 +102,42 @@ static func options(reglages: Reglages, fenetre_du_jeu: Window, fermer: Callable
 		reglages.plein_ecran = true
 		marquer.call()
 		enregistrer.call())
-	marquer.call()
-	# La scène rafraîchit les boutons à l'ouverture (F11 a pu changer le mode entre-temps).
-	f.set_meta("rafraichir", marquer)
 	f.contenu.add_child(ecran)
+
+	# Mission 2 : les cartes d'annonce des temps forts du règne (sinon, le journal seul les raconte).
+	var annonces := HBoxContainer.new()
+	annonces.add_theme_constant_override("separation", 5)
+	var nom_annonces := ThemeHud.texte(Affichage.TEXTE_HUD, Affichage.HUD_TEXTE)
+	nom_annonces.text = "Annonces"
+	nom_annonces.custom_minimum_size = Vector2(88, 0)
+	annonces.add_child(nom_annonces)
+	var cartes := Bouton.new("Cartes du Roi").accepter_le_clavier()
+	cartes.name = "AnnoncesCartes"
+	var journal_seul := Bouton.new("Journal seul").accepter_le_clavier()
+	journal_seul.name = "AnnoncesJournal"
+	for b in [cartes, journal_seul]:
+		(b as Bouton).clip_text = false
+		(b as Bouton).custom_minimum_size = Vector2(0, Fenetre.HAUTEUR_BOUTON)
+		(b as Bouton).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		annonces.add_child(b)
+	f.contenu.add_child(annonces)
+	var marquer_tout := func() -> void:
+		marquer.call()
+		cartes.marquer_choisi(reglages.annonces)
+		journal_seul.marquer_choisi(not reglages.annonces)
+	cartes.pressed.connect(func() -> void:
+		Sons.jouer_si_possible("clic")
+		reglages.annonces = true
+		marquer_tout.call()
+		enregistrer.call())
+	journal_seul.pressed.connect(func() -> void:
+		Sons.jouer_si_possible("clic")
+		reglages.annonces = false
+		marquer_tout.call()
+		enregistrer.call())
+	marquer_tout.call()
+	# La scène rafraîchit les boutons à l'ouverture (F11 a pu changer le mode entre-temps).
+	f.set_meta("rafraichir", marquer_tout)
 
 	var bas := HBoxContainer.new()
 	bas.add_theme_constant_override("separation", 5)
@@ -112,7 +145,7 @@ static func options(reglages: Reglages, fenetre_du_jeu: Window, fermer: Callable
 		reglages.retablir()
 		for cle in curseurs:
 			(curseurs[cle] as HSlider).set_value_no_signal(float(reglages.get(cle)))
-		marquer.call()
+		marquer_tout.call()
 		enregistrer.call()).accepter_le_clavier()
 	var retour := Bouton.new("Retour", fermer).accepter_le_clavier().principal()
 	for b in [retablir, retour]:

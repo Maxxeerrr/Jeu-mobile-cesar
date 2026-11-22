@@ -135,13 +135,15 @@ static func penalite_pour(tresor_avant_le_prelevement: int, part: float = Donnee
 
 ## Juge le décret au mois 12 (à appeler APRÈS le prélèvement du sacrifice et de l'amende). Respecté : un sceau.
 ## Raté : la pénalité est prélevée, **plafonnée au trésor qui reste** (elle ne fait pas, à elle seule, passer sous
-## zéro), et le mécontentement monte de 5 (non plafonné). Renvoie { "decret", "respecte", "penalite" } ; {} s'il
+## zéro), et le mécontentement monte de 5 (non plafonné). Renvoie { "decret", "respecte", "penalite", "valeur", "cible" }
+## (l'avancée du décret au moment du jugement) ; {} s'il
 ## n'y a pas de décret.
 static func juger(ville: Ville, tresor_avant_le_prelevement: int) -> Dictionary:
 	if ville.decret == DonneesDecrets.AUCUN:
 		return {}
 	var decret := ville.decret
-	var respecte: bool = progression(ville)["rempli"]
+	var avancee := progression(ville)
+	var respecte: bool = avancee["rempli"]
 	var penalite := 0
 	if respecte:
 		ville.sceaux += 1
@@ -152,4 +154,7 @@ static func juger(ville: Ville, tresor_avant_le_prelevement: int) -> Dictionary:
 				DonneesEconomie.MECONTENTEMENT_MINIMUM, DonneesEconomie.MECONTENTEMENT_MAXIMUM)
 	ville.decret = DonneesDecrets.AUCUN
 	ville.decret_depart = {}
-	return {"decret": decret, "respecte": respecte, "penalite": penalite}
+	# La frise des sceaux du règne (mission 2) : on garde le verdict de chaque année.
+	ville.jugements.append({"an": ville.date.an, "decret": decret, "respecte": respecte})
+	# « valeur » et « cible » : où en était la ville au jugement (mission 2 : la carte d'un décret raté dit de combien).
+	return {"decret": decret, "respecte": respecte, "penalite": penalite, "valeur": avancee["valeur"], "cible": avancee["cible"]}

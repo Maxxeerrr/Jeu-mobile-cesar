@@ -206,6 +206,16 @@ static func bruitages_du_mois(rapport: Dictionary, detruites: bool, montees: int
 	return noms
 
 
+## Dans combien de secondes `jouer_en_suite(noms)` fera entendre ce bruitage ; -1 s'il n'est pas joué
+## (absent, ou au-delà des BRUITAGES_PAR_MOIS). Mission 2 : le sceau du Roi tombe sur la carte d'annonce
+## au moment où sonne le jugement.
+static func retard_du_bruitage(noms: Array[String], nom: String) -> float:
+	var rang := noms.find(nom)
+	if rang < 0 or rang >= BRUITAGES_PAR_MOIS:
+		return -1.0
+	return DECALAGE_DU_MOIS * rang
+
+
 ## Le motif musical d'un mois : le Roi quand il annonce le décret de l'année.
 static func motif_du_mois(rapport: Dictionary) -> String:
 	if String(rapport.get("decret_annonce", DonneesDecrets.AUCUN)) != DonneesDecrets.AUCUN:

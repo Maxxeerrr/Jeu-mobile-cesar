@@ -16,6 +16,9 @@ signal fermeture_demandee
 signal declaration_suivante_demandee
 ## Le joueur veut bâtir l'étage suivant du Colosse (REGLES.md, 17.3).
 signal etage_du_colosse_demande
+## Mission 2 : la souris passe sur une pastille de la frise des sceaux (texte de la bulle, et où).
+signal survol_commence(texte: String, rect: Rect2)
+signal survol_fini
 
 ## 150 points (18 % de la largeur de l'écran) : à 102, chaque ligne se coupait en deux ou trois.
 const LARGEUR: float = 150.0
@@ -76,6 +79,10 @@ func _init() -> void:
 ## travailleurs_utilises, travailleurs_disponibles, a_l_arret, entretien (et, s'ils y sont : score,
 ## carte, decret, colosse_*, declaration_*, palier_*). Une clé `menaces` est ignorée (voir plus haut).
 func mettre_a_jour(d: Dictionary) -> void:
+	# La frise survolée va être refaite : sa bulle s'efface (sinon elle resterait affichée sans pastille dessous).
+	var frise_avant := _boite.find_child("FriseDesSceaux", true, false) as FriseDesSceaux
+	if frise_avant != null and frise_avant.est_survolee():
+		survol_fini.emit()
 	for enfant in _boite.get_children():
 		_boite.remove_child(enfant)
 		enfant.queue_free()
@@ -94,25 +101,53 @@ func mettre_a_jour(d: Dictionary) -> void:
 		barre.couleur = Affichage.HUD_ACTIF
 		_en_retrait(barre)
 		var suivant := String(d.get("palier_suivant_nom", ""))
-		_note("%s · fin : an %d" % [("vers « %s »" % suivant) if suivant != "" else String(d.get("palier_nom", "")), d["an_limite"]])
+		# 2026-11-22 : « Âmes 0 / 1500 » se lisait comme un objectif à atteindre pour gagner ; c'est le prochain palier.
+		if suivant != "":
+			_note("Prochain palier : « %s »" % suivant)
+		else:
+			_note("Palier : « %s »" % String(d.get("palier_nom", "")))
+		_note("Fin du règne : an %d" % d["an_limite"])
 	if d.has("score"):
 		_ligne("Score", "%d" % d["score"], Affichage.ETAT_BON)
+		# Tant que la ville est petite, on rappelle de quoi le score est fait (le but du jeu).
+		if ames < DonneesScenario.PALIERS_D_AMES[0] and not d["partie_libre"]:
+			_note("= âmes + paliers + étages du Colosse")
 
 	# Le décret du Roi de l'année (section 15) : nom, condition, avancée, mois du jugement.
 	var decret: Dictionary = d.get("decret", {})
 	if not decret.is_empty():
-		_ligne("Décret : %s" % decret["nom"], "tenu" if decret["rempli"] else "%d / %d" % [decret["valeur"], decret["cible"]],
+		# Mission 2 : un décret qui interdit (cible 0) est « rompu », pas « 1 / 0 ».
+		var avancee := "%d / %d" % [decret["valeur"], decret["cible"]] if int(decret["cible"]) > 0 else "rompu"
+		_ligne("Décret : %s" % decret["nom"], "tenu" if decret["rempli"] else avancee,
 				Affichage.ETAT_BON if decret["rempli"] else Affichage.ETAT_ATTENTION)
-		_note("%s · jugé au mois %d" % [String(decret["condition"]), decret["mois"]])
-		_note("Tenu : un sceau (un étage du Colosse) · raté : le Roi prend %d %% du trésor" % roundi(DonneesDecrets.PENALITE_PART_DU_TRESOR * 100.0))
+		# 2026-11-22 : la condition, puis ce qu'on gagne et ce qu'on risque, sans le mot « sceau » (expliqué dans l'Aide).
+		_note("%s, d'ici le mois %d" % [String(decret["condition"]), decret["mois"]])
+		_note("Tenu : un étage du Colosse à bâtir · raté : −%d %% du trésor" % int(decret.get("penalite", roundi(DonneesDecrets.PENALITE_PART_DU_TRESOR * 100.0))))
 
 	# Le Colosse (17.3) : étages bâtis, et le bouton quand un sceau attend son étage.
 	if d.has("colosse_etages"):
 		_ligne("Colosse", "%d / %d" % [d["colosse_etages"], d["colosse_total"]], Affichage.ETAT_BON)
+		if decret.is_empty() and d["colosse_etages"] == 0:
+			_note("un étage à chaque décret du Roi tenu (dès l'an %d)" % DonneesDecrets.PREMIER_AN)
+		# Mission 2 : la frise des sceaux du règne, dès le premier décret.
+		if int(d.get("an", 1)) >= DonneesDecrets.PREMIER_AN and d.has("jugements"):
+			var frise := FriseDesSceaux.new()
+			frise.name = "FriseDesSceaux"
+			frise.lire(d["jugements"], int(d["an"]), bool(d.get("decret_en_cours", false)))
+			frise.activer_les_bulles(String(decret.get("nom", "")))
+			frise.survol_commence.connect(func(texte: String, rect: Rect2) -> void: survol_commence.emit(texte, rect))
+			frise.survol_fini.connect(func() -> void: survol_fini.emit())
+			frise.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - RETRAIT - 2.0, 11.0)
+			_en_retrait(frise)
 		if d.get("colosse_en_attente", false):
-			var bouton_etage := _petit_bouton("Bâtir l'étage : %d oboles" % d["colosse_cout"], func() -> void: etage_du_colosse_demande.emit())
+			# Mission 2 : « Bâtir l'étage : 12000 oboles » était coupé dans le bouton ; le prix est écrit en milliers.
+			var bouton_etage := _petit_bouton("Bâtir : %s oboles" % Aide._milliers(int(d["colosse_cout"])), func() -> void: etage_du_colosse_demande.emit())
 			bouton_etage.name = "EtageDuColosse"
 			bouton_etage.disabled = not d.get("colosse_possible", false)
+			# Mission 2 : un sceau attend son étage et le trésor suffit : le bouton pulse (comme les guides du tutoriel),
+			# pour qu'un débutant ne laisse pas dormir son sceau.
+			if d.get("colosse_possible", false) and bouton_etage.is_inside_tree():
+				bouton_etage.surligner(true)
 			bouton_etage.tooltip_text = "%s du Colosse, %d oboles. Bonus : %s." % [d["colosse_nom"], d["colosse_cout"], d["colosse_bonus"]]
 			_note("bonus : %s" % d["colosse_bonus"])
 			if d.get("colosse_risque", false):
@@ -120,7 +155,11 @@ func mettre_a_jour(d: Dictionary) -> void:
 
 	var mois: int = d["sacrifice_mois"]
 	_ligne("Sacrifice", "ce mois-ci" if mois == 0 else "dans %d mois" % mois, Affichage.ETAT_ATTENTION if mois <= 2 else Affichage.ETAT_BON)
+	# 2026-11-22 : « 0 oboles » seul ne disait pas ce que c'est ; on dit comment le sacrifice se calcule.
+	# Mission 2 : le détail suit la déclaration et le bonus du Colosse (TableauDeBord.detail_du_sacrifice).
 	_note("%d oboles" % d["sacrifice_montant"])
+	if String(d.get("sacrifice_detail", "")) != "":
+		_note(String(d["sacrifice_detail"]))
 	# L'audit : pendant les mois d'avertissement, un clic change la déclaration.
 	if d.get("declaration_possible", false):
 		var bouton := _petit_bouton(String(d["declaration_nom"]), func() -> void: declaration_suivante_demandee.emit())
@@ -130,6 +169,10 @@ func mettre_a_jour(d: Dictionary) -> void:
 		_note("aucun contrôle" if controle == 0 else "contrôle : %d %% · amende : %d" % [controle, d["declaration_amende"]])
 
 	var arret: int = d["a_l_arret"]
+	# Rien à dire tant que rien n'est bâti : pas de « Travailleurs 0 / 0 » ni d'« Entretien 0 / mois ».
+	if d["travailleurs_disponibles"] == 0 and d["travailleurs_utilises"] == 0 and d["entretien"] == 0 and arret == 0:
+		_dimensionner()
+		return
 	_ligne("Travailleurs", "%d / %d" % [d["travailleurs_utilises"], d["travailleurs_disponibles"]], Affichage.ETAT_DANGER if arret > 0 else Affichage.ETAT_BON)
 	if arret > 0:
 		_note("%d bâtiment%s à l'arrêt" % [arret, "s" if arret > 1 else ""], Affichage.ETAT_DANGER.lightened(0.3))

@@ -101,3 +101,34 @@ func test_les_raccourcis_existent_et_zqsd_marche_en_azerty() -> void:
 	ctrl_z.ctrl_pressed = true
 	ctrl_z.pressed = true
 	assert_true(ctrl_z.is_action_pressed(Raccourcis.RETOUR), "Ctrl+Z défait")
+
+
+## Mission 2 (« Voir le Colosse ») : regarder un point à un zoom donné, sans jamais sortir de la carte.
+func test_regarder_un_point_le_met_au_milieu_au_zoom_voulu() -> void:
+	var milieu := Vector2(LARGEUR_MONDE / 2.0, HAUTEUR_MONDE / 2.0)
+	_camera.regarder(milieu, 1.5)
+	assert_almost_eq(_camera.zoom(), 1.5, 0.001)
+	assert_almost_eq(_camera.centre_de_la_vue().x, milieu.x, 0.5)
+	assert_almost_eq(_camera.centre_de_la_vue().y, milieu.y, 0.5)
+	# Un point au bord : la vue s'arrête au bord de la carte.
+	_camera.regarder(Vector2(-500, -500), 2.0)
+	_assert_vue_dans_la_carte()
+	# Un zoom hors limites est borné.
+	_camera.regarder(milieu, 1000.0)
+	assert_almost_eq(_camera.zoom(), Affichage.ZOOM_MAXIMUM, 0.001)
+	assert_almost_eq(_camera.zoom_pour_voir(152.0, 1.0), clampf(304.0 / 152.0, 0.0, Affichage.ZOOM_MAXIMUM), 0.001)
+
+
+## Mission 2 : un point à atteindre hors de la carte (le Colosse) peut être mis au milieu ; pas au-delà.
+func test_le_point_a_atteindre_peut_etre_centre_mais_pas_depasse() -> void:
+	var point := Vector2(-200.0, 100.0)
+	_camera.point_a_atteindre = point
+	_camera.regarder(point, 1.5)
+	assert_almost_eq(_camera.centre_de_la_vue().x, point.x, 0.5, "le point hors de la carte est au milieu")
+	assert_almost_eq(_camera.centre_de_la_vue().y, point.y, 0.5)
+	_camera.regarder(point + Vector2(-500, 0), 1.5)
+	assert_almost_eq(_camera.centre_de_la_vue().x, point.x, 0.5, "pas plus loin que le point")
+	# Sans point à atteindre, la vue reste dans la carte.
+	_camera.point_a_atteindre = Vector2.INF
+	_camera.regarder(point, 1.5)
+	_assert_vue_dans_la_carte()

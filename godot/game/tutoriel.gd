@@ -280,7 +280,7 @@ static func action_de_l_etape(id: String) -> String:
 			return "Quand une habitation a %d habitations occupées ou plus autour d'elle (à %d cases ou moins), posez près d'elles des %s (menu « Santé »)." % [
 				DonneesImprevus.VOISINES_POUR_UN_QUARTIER_DENSE, DonneesImprevus.DISTANCE_DU_QUARTIER, b["thermes"]["nom"]]
 		"roi":
-			return "Au mois %d de chaque année, dès l'an %d, le Roi prend un sacrifice d'oboles : gardez-en de côté. Dès l'an %d, il impose aussi un décret par an (panneau de droite)." % [
+			return "Au mois %d de chaque année, dès l'an %d, le Roi prend un sacrifice d'oboles : gardez-en de côté. Dès l'an %d, il impose aussi un décret par an : une carte l'annonce en haut de l'écran, le panneau de droite suit votre avancée." % [
 				DonneesEconomie.MOIS_DU_TRIBUT, DonneesEconomie.PREMIER_AN_DU_TRIBUT, DonneesDecrets.PREMIER_AN]
 		"conseils":
 			return "Le tutoriel est fini. Grandissez par petits morceaux : habitations et services ensemble. Le livre (en haut à droite) explique tout. « Terminer » vous ramène au menu : lancez une vraie partie avec « Jouer ». Elle s'arrête à la fin de l'an %d : faites le plus gros score !" % DonneesScenario.AN_LIMITE

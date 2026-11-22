@@ -670,3 +670,18 @@ Le testeur avait joué la version d'avant A-D (tuto, Comment jouer, Habitations 
   Les sons « trop IA » eux-mêmes ne sont pas refaits.
 - [x] **J. Difficulté** (« trop dur ») : trésor de départ **2 500** oboles (avant 1 500) ; joueur automatique lent :
   2 villes sur 3 au-delà de 5 000 âmes et une bloquée à 3 010 → 3 sur 3, aucune bloquée (REGLES §2). **À relire par Max.**
+
+## Mission 1 et mission 2 (2026-11-22, missions autonomes demandées par Max)
+- [x] **Mission 1 — Première expérience** : but du règne, décrets, cadenas, vocabulaire (chapitre « Les mots du
+  royaume »). Bilan : `BILAN_MISSION_EXPERIENCE_1.md` ; audit : `AUDIT_FINAL_MISSION_1.md`.
+- [x] **Mission 2, phase 1 — Consolidation** : bulle des bâtiments fermés repliée et toujours à l'écran ; « dès l'an 2 »
+  partout ; détail exact du sacrifice ; cadenas dessiné sur les cartes ; **bug corrigé** : le bonus « sacrifice −10 % »
+  du Colosse ne jouait pas sur le sacrifice payé (`REGLES.md` 17.4 précisé). **À relire par Max.**
+- [x] **Mission 2, chantier — Les temps forts du règne** : cartes d'annonce (début du règne, décret, jugement avec le
+  sceau qui tombe, décret rempli ou rompu, premier sacrifice et déclaration, palier, étage du Colosse, exemple du
+  tutoriel) ; frise des sceaux (panneau, carte, écran de fin ; verdicts gardés dans la sauvegarde, compatible) ;
+  « Voir le Colosse » et la statue qui monte ; onde de lumière au palier ; Options « Cartes du Roi / Journal seul ».
+  Approfondi : date « An 3/10 », score de l'année, décret raté « de combien », dette et ville vidée annoncées, bouton
+  « Bâtir » sur la carte du jugement, courbe du règne sur l'écran de fin. Corrigés en route : un ancien plantage du journal
+  (bâtiment maudit disparu) et les écritures du record et du bilan quand la sauvegarde est coupée.
+  Bilan : `BILAN_MISSION_2.md`, captures `captures/mission_2/`. **À essayer par Max**, puis par un nouveau joueur.

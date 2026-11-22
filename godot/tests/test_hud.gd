@@ -847,16 +847,118 @@ func test_la_barre_grise_les_batiments_sous_cadenas() -> void:
 	var barre := BarreDeConstruction.new()
 	add_child_autofree(barre)
 	barre.rafraichir_les_cadenas(ville)
-	assert_eq((barre._couts["puits"] as Label).text, "Fermé")
+	# La carte dit de quoi dépend l'ouverture (2026-11-22) : « 1re habitation », « Mausolée »… et porte un cadenas.
+	assert_true((barre._cadenas["puits"] as CadenasDessine).visible, "un bâtiment fermé montre son cadenas")
+	assert_false((barre._cadenas["route"] as CadenasDessine).visible, "un bâtiment ouvert n'en a pas")
+	assert_eq((barre._couts["puits"] as Label).text, "1re habitation")
+	assert_eq((barre._couts["ecole"] as Label).text, "Mausolée")
 	assert_eq((barre._couts["route"] as Label).text, "%d oboles" % DonneesBatiments.BATIMENTS["route"]["cout"])
-	assert_true(BarreDeConstruction.comment_l_ouvrir("puits").contains("première habitation"))
+	assert_true(BarreDeConstruction.comment_l_ouvrir("puits").contains("posé une habitation"))
 	assert_true(BarreDeConstruction.comment_l_ouvrir("ecole").contains("Mausolée"))
+	assert_true(BarreDeConstruction.comment_l_ouvrir("ecole").contains("%d âmes" % DonneesMaisons.HABITANTS_PAR_NIVEAU["domus"]))
 	# Il dit aussi ce que l'habitation demande pour y arriver (retour du testeur, 2026-11-21).
-	assert_true(BarreDeConstruction.comment_l_ouvrir("ecole").contains("Il lui faut"))
+	assert_true(BarreDeConstruction.comment_l_ouvrir("ecole").contains("il lui faut"))
 	assert_true(BarreDeConstruction.ce_qu_il_faut_pour("maison").contains(DonneesServices.NOM_DU_SERVICE["eau"]))
 	assert_true(ReglesVille.construire(ville, "parcelle", 20, 20).ok or ReglesVille.construire(ville, "parcelle", 25, 25).ok)
 	barre.rafraichir_les_cadenas(ville)
-	assert_ne((barre._couts["puits"] as Label).text, "Fermé")
+	assert_eq((barre._couts["puits"] as Label).text, "%d oboles" % DonneesBatiments.BATIMENTS["puits"]["cout"])
+	assert_false((barre._cadenas["puits"] as CadenasDessine).visible, "le cadenas disparaît à l'ouverture")
+
+
+func test_le_panneau_des_objectifs_ne_montre_pas_de_lignes_vides_au_debut() -> void:
+	var ville := ReglesVille.creer_ville()
+	var panneau: PanneauObjectifs = autofree(PanneauObjectifs.new())
+	add_child(panneau)
+	panneau.mettre_a_jour(TableauDeBord.objectifs(ville))
+	var textes: Array[String] = []
+	for etiquette in panneau.find_children("*", "Label", true, false):
+		textes.append((etiquette as Label).text)
+	var tout := " | ".join(textes)
+	assert_true(tout.contains("Prochain palier"), "le palier, pas un « objectif »")
+	assert_true(tout.contains("Fin du règne"))
+	assert_true(tout.contains("âmes + paliers + étages du Colosse"), "de quoi le score est fait")
+	assert_true(tout.contains("oboles par âme"), "le sacrifice dit comment il se calcule")
+	assert_false(tout.contains("déclarée"), "déclaration honnête : on paie pour toutes les âmes")
+	assert_false(tout.contains("Travailleurs"), "rien à dire tant que rien n'est bâti")
+	assert_false(tout.contains("Entretien"))
+
+
+func test_le_panneau_des_objectifs_dit_ce_que_rapporte_un_decret() -> void:
+	var ville := AidesDeTest.ville_d_essai()
+	ville.decret = "gardiens"
+	var panneau: PanneauObjectifs = autofree(PanneauObjectifs.new())
+	add_child(panneau)
+	panneau.mettre_a_jour(TableauDeBord.objectifs(ville))
+	var textes: Array[String] = []
+	for etiquette in panneau.find_children("*", "Label", true, false):
+		textes.append((etiquette as Label).text)
+	var tout := " | ".join(textes)
+	assert_true(tout.contains("d'ici le mois %d" % DonneesDecrets.MOIS_DU_JUGEMENT))
+	assert_true(tout.contains("un étage du Colosse à bâtir"))
+	assert_true(tout.contains("−%d %% du trésor" % roundi(DonneesDecrets.PENALITE_PART_DU_TRESOR * 100.0)))
+
+
+func test_l_aide_a_un_chapitre_des_mots_du_royaume() -> void:
+	var titres: Array[String] = []
+	for chapitre in Aide.chapitres():
+		titres.append(chapitre["titre"])
+	assert_true(titres.has("Les mots du royaume"))
+	var mots := Aide.texte_des_mots()
+	for terme in ["Obole", "Âme", "Offrandes", "Sacrifice", "Décret", "Sceau", "Colosse", "Palier", "Flamme errante", "Contagion d'oubli"]:
+		assert_true(mots.contains(terme), terme)
+	for service: String in DonneesServices.NOM_DU_SERVICE:
+		assert_true(mots.contains(DonneesServices.NOM_DU_SERVICE[service]), service)
+	assert_true(Aide.texte_du_but_du_jeu().contains("EN BREF"))
+	assert_false(mots.contains("%s"), "tous les trous du texte sont remplis")
+
+
+func test_le_message_du_debut_dit_le_but_et_le_decret() -> void:
+	var message := SceneJeu.message_du_debut_de_regne()
+	assert_true(message.contains("%d ans" % DonneesScenario.AN_LIMITE))
+	assert_true(message.contains("décret"))
+	assert_true(message.contains("Colosse"))
+	assert_true(message.contains("Espace"))
+	# Mission 2 : il n'y a pas de décret en l'an 1 ; le texte dit quand ils commencent.
+	assert_true(message.contains("Dès l'an %d" % DonneesDecrets.PREMIER_AN))
+
+
+## Mission 2 : aucun texte ne promet un décret ou un sacrifice « chaque année » sans dire qu'ils commencent à l'an 2.
+func test_les_textes_ne_promettent_pas_de_decret_en_l_an_1() -> void:
+	var textes: Array[String] = [SceneJeu.message_du_debut_de_regne(), Aide.texte_du_but_du_jeu(), Aide.texte_des_mots()]
+	for texte in textes:
+		for phrase in texte.split("\n"):
+			if phrase.contains("chaque année") and (phrase.contains("décret") or phrase.contains("Sacrifice")):
+				assert_true(phrase.contains("l'an %d" % DonneesDecrets.PREMIER_AN), "phrase qui ne dit pas « dès l'an %d » : %s" % [DonneesDecrets.PREMIER_AN, phrase])
+
+
+## Mission 2 : le détail du sacrifice suit la déclaration et le bonus du Colosse.
+func test_le_detail_du_sacrifice_suit_la_declaration_et_le_colosse() -> void:
+	var ville := AidesDeTest.ville_d_essai()
+	assert_eq(TableauDeBord.detail_du_sacrifice(ville), "%d oboles par âme" % DonneesEconomie.TRIBUT_PAR_HABITANT)
+	ville.declaration = "arrangee"
+	assert_string_contains(TableauDeBord.detail_du_sacrifice(ville), "par âme déclarée (%d %% des âmes)" % DonneesEconomie.DECLARATION["arrangee"]["part"])
+	ville.etages_du_colosse = DonneesColosse.ETAGE_SACRIFICE
+	assert_string_contains(TableauDeBord.detail_du_sacrifice(ville), "−%d %% (Colosse)" % roundi(DonneesColosse.PART_DU_SACRIFICE_EN_MOINS * 100.0))
+	ville.declaration = "honnete"
+	assert_false(TableauDeBord.detail_du_sacrifice(ville).contains("déclarée"))
+
+
+## Mission 2 (D6 de l'audit) : l'annonce des nouveaux bâtiments cite trois noms au plus.
+func test_l_annonce_des_nouveaux_batiments_reste_courte() -> void:
+	# Une seule ouverture de 4 bâtiments ou plus : trois noms, puis « et N autres ».
+	var premiere := SceneJeu.texte_des_ouvertures(1, 1)
+	var n: int = DonneesOuverture.OUVERTURES[1]["batiments"].size()
+	assert_true(premiere.begins_with("Nouveaux bâtiments : "))
+	assert_string_contains(premiere, "et %d autres (menus du bas)" % (n - 3))
+	assert_string_contains(premiere, String(DonneesBatiments.BATIMENTS[DonneesOuverture.OUVERTURES[1]["batiments"][0]]["nom"]))
+	# Deux ouvertures d'un coup (une habitation monte de deux niveaux) : les noms s'additionnent.
+	var deux := SceneJeu.texte_des_ouvertures(1, 2)
+	assert_string_contains(deux, "et %d autres" % (n + DonneesOuverture.OUVERTURES[2]["batiments"].size() - 3))
+	# Une petite ouverture : tous les noms, sans « autres ».
+	var derniere := SceneJeu.texte_des_ouvertures(4, 4)
+	assert_true(derniere.begins_with("Nouveau : "))
+	for batiment: String in DonneesOuverture.OUVERTURES[4]["batiments"]:
+		assert_string_contains(derniere, String(DonneesBatiments.BATIMENTS[batiment]["nom"]))
 
 
 func test_le_choix_de_la_carte_lance_le_bon_numero() -> void:
@@ -907,15 +1009,57 @@ func test_un_clic_dans_le_sommaire_ouvre_le_chapitre() -> void:
 	aide.placer(Rect2(0, 40, 853, 400))
 	aide.montrer()
 	assert_eq(aide.chapitre_ouvert(), "Le but du jeu")
-	aide._boutons_des_chapitres[2].pressed.emit()
+	aide._boutons_des_chapitres[3].pressed.emit()
 	assert_eq(aide.chapitre_ouvert(), "Les habitations")
 	assert_true(aide._texte.text.contains(String(DonneesMaisons.NOM_DU_NIVEAU["tente"])))
 
 
-# Retour du testeur (2026-11-21, « but pas compris ») : une vraie partie neuve dit le but du règne.
-func test_le_message_du_debut_dit_le_but_du_regne() -> void:
-	var texte := SceneJeu.message_du_debut_de_regne()
-	assert_true(texte.contains("%d ans" % DonneesScenario.AN_LIMITE))
-	assert_true(texte.contains(ReglesScenario.nom_du_palier(1)))
-	assert_true(texte.contains("Colosse"))
-	assert_true(texte.contains("Espace"))
+
+## Mission 2 : les cartes d'annonce peuvent être coupées dans les Options (réglage rangé avec les autres).
+func test_le_reglage_des_annonces_est_garde_et_retabli() -> void:
+	var r := Reglages.new()
+	assert_true(r.annonces, "les cartes sont montrées par défaut")
+	r.annonces = false
+	assert_eq(r.ecrire(CHEMIN_D_ESSAI), OK)
+	assert_false(Reglages.lire(CHEMIN_D_ESSAI).annonces)
+	r.retablir()
+	assert_true(r.annonces)
+
+
+func test_les_options_choisissent_cartes_ou_journal_seul() -> void:
+	var r := Reglages.new()
+	var avant := FileAccess.get_modified_time(Reglages.CHEMIN) if FileAccess.file_exists(Reglages.CHEMIN) else 0
+	var f := Menus.options(r, null, func() -> void: pass, CHEMIN_D_ESSAI)
+	add_child_autofree(f)
+	var journal_seul := f.find_child("AnnoncesJournal", true, false) as Bouton
+	var cartes := f.find_child("AnnoncesCartes", true, false) as Bouton
+	assert_not_null(journal_seul)
+	assert_not_null(cartes)
+	journal_seul.pressed.emit()
+	assert_false(r.annonces)
+	cartes.pressed.emit()
+	assert_true(r.annonces)
+	assert_true(Reglages.lire(CHEMIN_D_ESSAI).annonces, "rangé dans le fichier d'essai")
+	var apres := FileAccess.get_modified_time(Reglages.CHEMIN) if FileAccess.file_exists(Reglages.CHEMIN) else 0
+	assert_eq(apres, avant, "les vrais réglages du joueur ne sont jamais touchés par les tests")
+
+
+## Mission 2 (vu pendant un règne complet joué dans la vraie scène) : le bâtiment maudit par le Passeur a disparu le
+## même mois (brûlé, effondré) ; le journal ne doit pas planter en cherchant son nom.
+func test_le_journal_ne_plante_pas_si_le_batiment_maudit_a_disparu() -> void:
+	var ville := AidesDeTest.ville_d_essai()
+	var maudits: Array[Vector2i] = [Vector2i(3, 3)] # case vide : le bâtiment n'est plus là
+	var imprevus := {"feux_eteints": [], "batiments_brules": [], "nouveaux_feux": [], "crue": true,
+			"fermes_inondees": maudits, "mauvaise_recolte_annoncee": false, "epidemie": [], "effondrements": []}
+	var messages := Journal.messages_du_mois({"imprevus": imprevus, "emeute": [], "famine": false, "habitations_abandonnees": 0,
+			"tribut": 0, "tribut_impaye": false}, ville)
+	assert_eq(messages.size(), 1, "le message du Passeur est quand même écrit")
+	assert_string_contains(String(messages[0]["texte"]), "Le Passeur a maudit : un bâtiment")
+
+
+## Mission 2 : avec le score, le bilan de l'année dit ce que l'année a rapporté (comme la carte du jugement).
+func test_le_bilan_de_l_annee_du_journal_dit_le_score() -> void:
+	var bilan := Journal.bilan_de_l_an(3, 1200, 800, 950, 4200, 1800)
+	assert_string_contains(String(bilan["texte"]), "score 4 200 (+2 400)")
+	assert_false(String(Journal.bilan_de_l_an(3, 1200, 800, 950)["texte"]).contains("score"), "sans score : comme avant")
+	assert_string_contains(String(Journal.bilan_de_l_an(4, 700, 1200, 50, 2700, 3200)["texte"]), "score 2 700 (−500)", "une année qui recule le dit")

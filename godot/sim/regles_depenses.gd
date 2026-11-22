@@ -53,10 +53,17 @@ static func changer_la_declaration(ville: Ville, declaration: String) -> bool:
 
 
 ## Le tribut payé avec cette déclaration, s'il n'y a pas de contrôle : on ne
-## paie que pour les âmes déclarées (arrondies vers le bas).
+## paie que pour les âmes déclarées (arrondies vers le bas). Le bonus du troisième étage du Colosse
+## (17.4, sacrifice moins cher) s'applique aussi : avant le 2026-11-22 (mission 2), il ne jouait que
+## sur le sacrifice d'un contrôle, jamais sur celui qu'on paie vraiment.
 static func tribut_declare(ville: Ville, declaration: String) -> int:
+	return floori(ames_declarees(ville, declaration) * DonneesEconomie.TRIBUT_PAR_HABITANT * ReglesColosse.facteur_du_sacrifice(ville))
+
+
+## Les âmes que compte le Roi avec cette déclaration (arrondies vers le bas).
+static func ames_declarees(ville: Ville, declaration: String) -> int:
 	var part: int = DonneesEconomie.DECLARATION[declaration]["part"]
-	return (ReglesMaisons.population(ville) * part / 100) * DonneesEconomie.TRIBUT_PAR_HABITANT
+	return ReglesMaisons.population(ville) * part / 100
 
 
 ## La chance d'être contrôlé avec cette déclaration (entre 0 et 1).

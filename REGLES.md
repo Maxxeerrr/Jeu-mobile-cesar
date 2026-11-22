@@ -870,6 +870,10 @@ Proposition de départ, à mesurer ; chaque bonus touche une règle qui existe d
 | 5 | Impôt : **+5 %** | |
 | 6 — Couronne | Les décrets ratés ne coûtent plus que **5 %** du trésor (au lieu de 10 %) | le Roi est satisfait |
 
+*Précision (2026-11-22, mission 2) :* le −10 % de l'étage 3 s'applique au sacrifice **réellement payé**, quelle que soit la
+déclaration (14) : 2,7 oboles par âme déclarée. Avant cette date, le code ne l'appliquait qu'au sacrifice complet d'un contrôle :
+le bonus n'avait donc presque jamais d'effet (bug corrigé, test `test_le_bonus_du_sacrifice_joue_sur_le_sacrifice_paye`).
+
 ### 17.5 Le score (objectif d'une partie à l'autre)
 Proposition simple, lisible par un joueur :
 **score = âmes à la fin de l'an 10 + 1 000 par palier atteint + 2 000 par étage du Colosse bâti.**

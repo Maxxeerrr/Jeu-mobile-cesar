@@ -45,6 +45,8 @@ var _bouton_demolir: Bouton
 ## Les bâtiments sous cadenas (lu dans la simulation par rafraichir_les_cadenas), et le texte de leur bulle.
 var _fermes: Dictionary = {}
 var _infobulles: Dictionary = {}
+## Le petit cadenas dessiné de chaque carte (CadenasDessine), visible tant que le bâtiment est fermé.
+var _cadenas: Dictionary = {}
 var _fleche_gauche: Bouton
 var _fleche_droite: Bouton
 var _categorie_ouverte: String = ""
@@ -99,6 +101,11 @@ func _init() -> void:
 			cout.size = Vector2(LARGEUR_CARTE - COTE_MINIATURE - 7.0, 13.0)
 			carte.add_child(cout)
 			_couts[batiment] = cout
+			# Le cadenas, dans le coin bas droit de la miniature (montré par rafraichir_les_cadenas).
+			var cadenas := CadenasDessine.new()
+			cadenas.position = miniature.position + Vector2(COTE_MINIATURE - CadenasDessine.COTE, COTE_MINIATURE - CadenasDessine.COTE)
+			carte.add_child(cadenas)
+			_cadenas[batiment] = cadenas
 			_boutons_batiment[batiment] = carte
 			_brancher_l_infobulle(carte, description(batiment))
 			add_child(carte)
@@ -343,17 +350,19 @@ func zones_occupees() -> Array[Rect2]:
 	return zones
 
 
-## Les cadenas (REGLES.md, section 18) : un bâtiment fermé est grisé, sa carte dit « Fermé » et sa bulle comment
-## l'ouvrir ; une catégorie sans aucun bâtiment ouvert est grisée aussi (on peut l'ouvrir pour voir ce qui viendra).
+## Les cadenas (REGLES.md, section 18) : un bâtiment fermé est grisé, sa miniature porte un petit cadenas, sa carte
+## dit ce qui l'ouvre et sa bulle comment y arriver ; une catégorie sans aucun bâtiment ouvert est grisée aussi
+## (on peut l'ouvrir pour voir ce qui viendra).
 func rafraichir_les_cadenas(ville: Ville) -> void:
 	for id: String in _boutons_batiment:
 		var ferme := not ReglesOuverture.est_ouvert(ville, id)
 		_fermes[id] = ferme
 		var carte: Bouton = _boutons_batiment[id]
 		carte.modulate = Color(1, 1, 1, 0.45) if ferme else Color.WHITE
+		(_cadenas[id] as CadenasDessine).visible = ferme
 		var cout: Label = _couts[id]
 		if ferme:
-			cout.text = "Fermé"
+			cout.text = etiquette_du_cadenas(id)
 			cout.add_theme_color_override("font_color", Affichage.HUD_TEXTE_DISCRET)
 			_infobulles[carte] = "%s\n%s" % [comment_l_ouvrir(id), description(id)]
 		else:
@@ -367,13 +376,24 @@ func rafraichir_les_cadenas(ville: Ville) -> void:
 		(_boutons_categorie[categorie] as Bouton).modulate = Color(1, 1, 1, 0.45) if tout_ferme else Color.WHITE
 
 
-## « S'ouvre dès votre premier terrain » ou « S'ouvre quand une habitation atteint le niveau X ».
+## Ce que dit la carte (grisée) d'un bâtiment fermé : ce qui l'ouvre, en deux ou trois mots, à la place du prix
+## (2026-11-22, retour du testeur : « cadenas pas compris »). Avant : « Fermé », sans dire de quoi ça dépend.
+## « Fermé : » n'y tient pas (la carte est étroite) : le cadenas dessiné le montre, la bulle l'écrit en toutes lettres.
+static func etiquette_du_cadenas(batiment: String) -> String:
+	var ouverture := ReglesOuverture.ouverture_de(batiment)
+	if ouverture <= 1:
+		return "1re habitation"
+	return String(DonneesMaisons.NOM_DU_NIVEAU[DonneesOuverture.OUVERTURES[ouverture]["niveau"]])
+
+
+## « S'ouvre dès votre première habitation » ou « S'ouvre quand une de vos habitations devient X ».
 static func comment_l_ouvrir(batiment: String) -> String:
 	var ouverture := ReglesOuverture.ouverture_de(batiment)
 	if ouverture <= 1:
-		return "Fermé : s'ouvre dès votre première habitation."
+		return "Fermé : s'ouvre dès que vous avez posé une habitation."
 	var niveau: String = DonneesOuverture.OUVERTURES[ouverture]["niveau"]
-	return "Fermé : s'ouvre quand une habitation atteint le niveau « %s ».\n%s" % [DonneesMaisons.NOM_DU_NIVEAU[niveau], ce_qu_il_faut_pour(niveau)]
+	return "Fermé : s'ouvre quand une de vos habitations devient « %s » (%d âmes).\n%s" % [
+			DonneesMaisons.NOM_DU_NIVEAU[niveau], DonneesMaisons.HABITANTS_PAR_NIVEAU[niveau], ce_qu_il_faut_pour(niveau)]
 
 
 ## Ce qu'une habitation demande pour atteindre ce niveau (2026-11-21, retour du testeur : « cadenas
@@ -388,4 +408,4 @@ static func ce_qu_il_faut_pour(niveau: String) -> String:
 		morceaux.append("%s (%s)" % [nom, " ou ".join(batiments)] if not batiments.is_empty() else nom)
 	if morceaux.is_empty():
 		return ""
-	return "Il lui faut : %s." % ", ".join(morceaux)
+	return "Pour cela, il lui faut : %s." % ", ".join(morceaux)

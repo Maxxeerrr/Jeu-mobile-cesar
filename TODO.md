@@ -386,3 +386,28 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
 29. **Bâtiments peu cohérents entre eux** (« 7/10, incohérences sur les visuels des bâtiments ») : à reprendre dans la refonte visuelle.
 30. **Sons « trop IA »** : les bruitages sont seulement plus discrets et plus rares ; il faudrait en refaire (avec l'accord de Max).
 31. **« Termes trop compliqués »** : le vocabulaire vient de THEME_MORTS.md ; à revoir avec Max (des mots plus simples, ou une bulle d'explication sur chaque terme).
+
+## Mission 2 (2026-11-22) — vu en passant, non corrigé
+32. ~~**« Voir le Colosse » montre la statue au bord gauche de l'écran**~~ (corrigé pendant la mission 2 : la caméra peut
+    aller jusqu'à l'îlot, `CommandesDeCamera.point_a_atteindre`).
+33. **Les tests du HUD écrivaient-ils dans les vrais réglages ?** Non avant la mission 2 ; un test de la mission 2 l'a fait une
+    fois (corrigé : `Menus.options` prend un chemin, les tests en donnent un autre). Règle à garder : un test ne touche jamais
+    `user://reglages.cfg` ni la sauvegarde.
+34. **Fichiers du joueur touchés par des outils de la mission 2, puis restaurés** : la sauvegarde (un outil temporaire
+    lancé sans dossier temporaire), le meilleur score et le bilan des parties (deux règnes de vérification). Restaurés
+    le 2026-11-22 à 15 h 17 (la sauvegarde depuis une copie faite avant ; record remis à 4 911). Corrigé dans le code :
+    sauvegarde coupée = ni record ni bilan des parties (`SceneJeu._montrer_la_fin`), avec un test. Règle : un outil ou un
+    test met `SceneJeu.sauvegarde_active = false`, jamais `true`, même avec un dossier temporaire.
+35. **`outils/simuler_partie.gd` (le joueur automatique « simple ») voit sa ville s'effondrer** : 449 âmes en an 1,
+    75 en an 10, trésor négatif, « plan construit à 32 % ». Constaté le 2026-11-22 ; **identique sur le dernier commit,
+    avant les missions 1 et 2** (vérifié sur une copie de travail) : son plan ne suit plus les règles récentes
+    (cadenas, trésor de départ, contagion…). Le joueur « prudent » (`simuler_partie_prudente.gd`) gagne 3 parties sur 3.
+    À remettre à jour avant de s'en servir pour équilibrer.
+36. **Relecture des textes (mission 2)** : « 0 oboles » est au pluriel partout dans le jeu (en français, « 0 obole »),
+    laissé tel quel. (La condition de « Silence », qui se lisait mal, est corrigée : « Ne poser ni « Bassin d'oubli »
+    ni « Fontaine d'oubli » ».)
+37. **Cartes du Roi en file à vitesse ×2 (mission 2)** : à l'essai d'endurance, sans toucher aux cartes, la carte du
+    nouveau décret passe après celle du jugement et n'arrive qu'au mois 3 (la carte du jugement lit jusqu'à 16 s ; un
+    mois dure 15 s en ×1, 7,5 s en ×2 : décret vers le mois 2 en ×1, le mois 3 en ×2). Le décret est dans le panneau dès le
+    mois 1. Pistes, si les testeurs s'en plaignent : raccourcir la carte du jugement quand une autre attend, ou
+    réunir jugement et nouveau décret sur une même carte.

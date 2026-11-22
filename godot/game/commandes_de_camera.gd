@@ -24,6 +24,11 @@ var _zoom_minimal: float = 0.1
 ## Le point du monde affiché dans le coin haut-gauche de la zone.
 var _defilement := Vector2.ZERO
 
+## Un point du monde que la vue doit pouvoir mettre au milieu, même hors de la carte (mission 2 : le Colosse, sur
+## son îlot au bord gauche). Les limites de la vue s'élargissent juste assez pour lui ; sans lui (Vector2.INF), elles
+## restent celles de la carte.
+var point_a_atteindre := Vector2.INF
+
 ## Le glissé en cours (clic droit ou molette enfoncé).
 var _glisse_en_cours := false
 var _depart := Vector2.ZERO
@@ -111,6 +116,12 @@ func _ramener_la_vue_dans_la_carte() -> void:
 			else clampf(milieu.x, vue.x / 2.0, _largeur_monde - vue.x / 2.0)
 	milieu.y = _hauteur_monde / 2.0 if vue.y >= _hauteur_monde \
 			else clampf(milieu.y, vue.y / 2.0, _hauteur_monde - vue.y / 2.0)
+	# Le point à atteindre (le Colosse) : la vue peut aller jusqu'à le centrer, pas plus loin. Le milieu retenu
+	# ci-dessus est le bord de la carte le plus proche de ce qu'on voulait : on élargit jusqu'au point.
+	if point_a_atteindre != Vector2.INF:
+		var voulu := _defilement + vue / 2.0
+		milieu.x = clampf(voulu.x, minf(milieu.x, point_a_atteindre.x), maxf(milieu.x, point_a_atteindre.x))
+		milieu.y = clampf(voulu.y, minf(milieu.y, point_a_atteindre.y), maxf(milieu.y, point_a_atteindre.y))
 
 	_defilement = milieu - vue / 2.0
 	_appliquer()
@@ -165,6 +176,23 @@ func finir_le_glisse() -> bool:
 func centrer_sur(point_monde: Vector2) -> void:
 	_defilement = point_monde - _zone.size / _zoom / 2.0
 	_ramener_la_vue_dans_la_carte()
+
+
+## Le point du monde au milieu de la zone de la carte (mission 2 : pour glisser d'une vue à l'autre).
+func centre_de_la_vue() -> Vector2:
+	return _defilement + _zone.size / _zoom / 2.0
+
+
+## Met ce point au milieu de la zone, à ce zoom (borné), puis ramène la vue dans la carte.
+func regarder(centre: Vector2, zoom_voulu: float) -> void:
+	_zoom = clampf(zoom_voulu, _zoom_minimal, Affichage.ZOOM_MAXIMUM)
+	_defilement = centre - _zone.size / _zoom / 2.0
+	_ramener_la_vue_dans_la_carte()
+
+
+## Le zoom qui fait tenir cette hauteur du monde dans cette part de la hauteur de la zone.
+func zoom_pour_voir(hauteur_monde: float, part_de_l_ecran: float) -> float:
+	return clampf(_zone.size.y * part_de_l_ecran / maxf(hauteur_monde, 1.0), _zoom_minimal, Affichage.ZOOM_MAXIMUM)
 
 
 ## La taille du monde (toute la carte, en unités du monde).

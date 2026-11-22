@@ -16,10 +16,24 @@ static var sauvegarde_active: bool = true
 const MESSAGE_DE_SAUVEGARDE_ILLISIBLE: String = "La partie enregistrée n'a pas pu être relue : une copie est gardée, une nouvelle partie commence."
 ## Le premier message d'une vraie partie neuve : le but du règne (REGLES.md, 17) et comment lancer le temps.
 static func message_du_debut_de_regne() -> String:
-	return ("Votre règne dure %d ans. Faites grandir la ville des morts : chaque palier d'âmes (le premier : %s, %d âmes) " \
-			+ "et chaque étage du Colosse font monter le score. Évitez la dette. Le temps est arrêté : " \
-			+ "lancez-le avec la vitesse en haut de l'écran (ou Espace) quand vous êtes prêt.") \
-			% [DonneesScenario.AN_LIMITE, ReglesScenario.nom_du_palier(1), DonneesScenario.PALIERS_D_AMES[0]]
+	# Mission 2 : « chaque année » était faux pour l'an 1 (les décrets commencent à DonneesDecrets.PREMIER_AN).
+	return ("Votre règne dure %d ans : faites grandir la ville des morts pour faire le plus gros score. " \
+			+ "Dès l'an %d, le Roi donne chaque année un ordre (un décret) : le tenir vous permet de bâtir un étage de son Colosse. " \
+			+ "Évitez la dette. Le temps est arrêté : cliquez ▶ en haut (ou Espace) quand vous êtes prêt.") \
+			% [DonneesScenario.AN_LIMITE, DonneesDecrets.PREMIER_AN]
+
+
+## L'annonce du journal quand des cadenas s'ouvrent (REGLES.md, 18) : trois noms au plus, le reste est dans
+## les menus du bas (2026-11-22 : jusqu'à 17 noms d'un coup remplissaient l'écran).
+## `de` et `a` : les numéros des ouvertures annoncées (DonneesOuverture.OUVERTURES), bornes comprises.
+static func texte_des_ouvertures(de: int, a: int) -> String:
+	var noms: Array[String] = []
+	for i in range(de, a + 1):
+		for batiment: String in DonneesOuverture.OUVERTURES[i]["batiments"]:
+			noms.append(String(DonneesBatiments.BATIMENTS[batiment]["nom"]))
+	if noms.size() > 3:
+		return "Nouveaux bâtiments : %s et %d autres (menus du bas)." % [", ".join(noms.slice(0, 3)), noms.size() - 3]
+	return "Nouveau : %s." % ", ".join(noms)
 
 
 ## L'écran titre ne s'affiche qu'au lancement de l'appli, pas après « Nouvelle partie ».
@@ -52,6 +66,8 @@ var objectifs: PanneauObjectifs
 var journal: Journal
 ## Les dangers en cours, au centre sous la barre du haut (2026-11-18).
 var alertes: BandeauDesAlertes
+## Mission 2 : la carte d'annonce des temps forts du règne (AnnoncesDuRegne pour les mots).
+var proclamation: Proclamation
 ## Le joueur veut voir les objectifs (le bouton du haut les ouvre et les ferme).
 var _objectifs_voulus := true
 var _variations: Dictionary = {}
@@ -206,6 +222,18 @@ func _ready() -> void:
 	)
 	interface.add_child(barre)
 
+	# Mission 2 : les temps forts du règne (début, décrets, paliers, Colosse) sur une carte d'annonce.
+	proclamation = Proclamation.new()
+	proclamation.action_demandee.connect(func(action: String) -> void:
+		if action in [AnnoncesDuRegne.ACTION_VOIR_LE_COLOSSE, AnnoncesDuRegne.ACTION_VOIR_L_ETAGE]:
+			_glisser_vers_le_colosse(action == AnnoncesDuRegne.ACTION_VOIR_L_ETAGE)
+		elif action == AnnoncesDuRegne.ACTION_OUVRIR_LES_OBJECTIFS and not _objectifs_voulus:
+			basculer_les_objectifs()
+		elif action == AnnoncesDuRegne.ACTION_BATIR_L_ETAGE:
+			# La même chose que le bouton « Bâtir » du panneau ; la carte de l'étage suit, avec « Voir le Colosse ».
+			batir_l_etage_du_colosse())
+	interface.add_child(proclamation)
+
 	aide = Aide.new()
 	aide.fermee.connect(_a_la_fermeture_de_l_aide)
 	aide.nouvelle_partie_demandee.connect(_choisir_la_carte)
@@ -246,7 +274,8 @@ func _ready() -> void:
 			dessin.rafraichir_les_marques()
 		infobulle.montrer_au_dessus(texte, rect))
 	barre.survol_fini.connect(_cacher_l_infobulle)
-	for source in [barre_haut, mini_carte, alertes]:
+	# Mission 2 : le panneau des objectifs aussi (les pastilles de la frise des sceaux).
+	for source in [barre_haut, mini_carte, alertes, objectifs, proclamation]:
 		source.survol_commence.connect(func(texte: String, rect: Rect2) -> void:
 			_case_de_l_infobulle = Vector2i(-1, -1)
 			infobulle.montrer_en_dessous(texte, rect) if source != mini_carte else infobulle.montrer_au_dessus(texte, rect))
@@ -293,6 +322,8 @@ func _ready() -> void:
 	interface.add_child(choix_de_la_carte)
 
 	commandes = CommandesDeCamera.new(dessin, dessin.largeur(), dessin.hauteur())
+	# Mission 2 : la vue peut aller jusqu'à centrer le Colosse, sur son îlot au bord de la carte (« Voir le Colosse »).
+	commandes.point_a_atteindre = dessin.colosse.point_a_regarder()
 	mini_carte.brancher(commandes)
 
 	ranger()
@@ -320,9 +351,14 @@ func _ready() -> void:
 	# vite ») : le temps attend le joueur, et le journal dit le but du règne.
 	elif partie_neuve and sauvegarde_active:
 		changer_la_vitesse("pause")
-		journal.ajouter(message_du_debut_de_regne(), Journal.GRAVITE_INFO, "An %d, mois %d" % [ville.date.an, ville.date.mois])
+		# Mission 2 : le but du règne sur une carte d'annonce ; le journal le garde, sans bulle en double.
+		var carte := _temps_forts_actifs()
+		if carte:
+			proclamation.annoncer(AnnoncesDuRegne.debut_de_regne())
+		journal.ajouter(message_du_debut_de_regne(), Journal.GRAVITE_INFO, "An %d, mois %d" % [ville.date.an, ville.date.mois], not carte)
 
 	_ames_au_debut_de_l_an = ReglesMaisons.population(ville)
+	_score_au_debut_de_l_an = ReglesScenario.score(ville)
 	if sauvegarde_illisible:
 		journal.ajouter(MESSAGE_DE_SAUVEGARDE_ILLISIBLE, Journal.GRAVITE_ATTENTION,
 				"An %d, mois %d" % [ville.date.an, ville.date.mois])
@@ -358,9 +394,11 @@ func _unhandled_input(evenement: InputEvent) -> void:
 			MOUSE_BUTTON_LEFT:
 				_appui_gauche(clic.position)
 			MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE:
+				_arreter_le_vol_de_la_vue()
 				_bouton_de_camera = clic.button_index
 				commandes.commencer_le_glisse(clic.position)
 			MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
+				_arreter_le_vol_de_la_vue()
 				commandes.a_la_molette(clic.button_index == MOUSE_BUTTON_WHEEL_UP, clic.position)
 				_survoler(clic.position)
 
@@ -405,6 +443,8 @@ func _process(delta: float) -> void:
 		return
 	var direction := Input.get_vector(Raccourcis.GAUCHE, Raccourcis.DROITE, Raccourcis.HAUT, Raccourcis.BAS)
 	if direction != Vector2.ZERO:
+		# Le joueur reprend la caméra au clavier : le vol vers le Colosse s'arrête (comme pour la molette).
+		_arreter_le_vol_de_la_vue()
 		# On tire la carte dans l'autre sens : la vue part vers la flèche.
 		commandes.deplacer_de(-direction * Affichage.VITESSE_CLAVIER * delta)
 		_survoler(_position_souris)
@@ -444,6 +484,9 @@ func _touche_du_clavier(touche: InputEventKey) -> void:
 			dessus.retour_demande.emit()
 		elif aide.visible:
 			aide.cacher()
+		# Mission 2 : une carte d'annonce ouverte se ferme comme une petite fenêtre.
+		elif proclamation != null and proclamation.est_ouverte() and not (ecran_titre.visible or fin_de_partie.visible):
+			proclamation.fermer()
 		elif ecran_titre.visible or fin_de_partie.visible:
 			pass
 		elif rien_a_annuler():
@@ -637,6 +680,8 @@ func zones_de_l_interface() -> Array[Rect2]:
 	zones.append_array(mini_carte.zones_occupees())
 	zones.append_array(journal.zones_occupees())
 	zones.append_array(alertes.zones_occupees())
+	if proclamation != null:
+		zones.append_array(proclamation.zones_occupees())
 	if tutoriel.visible:
 		zones.append(tutoriel.get_global_rect())
 	if fiche.visible:
@@ -868,6 +913,8 @@ func _fermer_l_ecran_titre() -> void:
 func _montrer_la_fin() -> void:
 	changer_la_vitesse("pause")
 	_cacher_l_infobulle()
+	if proclamation != null:
+		proclamation.tout_effacer()
 	tutoriel.visible = false
 	abandonner_l_apercu()
 	fiche.cacher()
@@ -876,10 +923,13 @@ func _montrer_la_fin() -> void:
 		aide.cacher()
 	# Le meilleur score n'est retenu que pour un règne mené jusqu'au bout (REGLES.md, 17.5).
 	# La partie d'apprentissage ne compte ni pour le meilleur score ni pour le bilan.
+	# Mission 2 : sauvegarde coupée (outils de contrôle, tests) : ni meilleur score ni bilan des parties, comme pour la
+	# sauvegarde (deux règnes de vérification avaient ainsi écrit dans les vrais fichiers du joueur).
+	var compte := sauvegarde_active and not ville.est_un_tutoriel
 	var meilleur_avant := Stockage.retenir_le_score(ReglesScenario.score(ville), Stockage.chemin_du_meilleur_score(ville.numero_de_carte)) \
-			if ville.fin == DonneesScenario.FIN_VICTOIRE and not ville.est_un_tutoriel else -1
+			if ville.fin == DonneesScenario.FIN_VICTOIRE and compte else -1
 	# Le bilan de la partie, une seule fois (pas au relancement sur l'écran de fin déjà vu).
-	if not _bilan_ecrit and not ville.est_un_tutoriel:
+	if not _bilan_ecrit and compte:
 		Stockage.ajouter_au_bilan(Stockage.ligne_du_bilan(ville, int(Time.get_ticks_msec() / 60000)))
 		_bilan_ecrit = true
 	fin_de_partie.montrer(ville, get_viewport().get_visible_rect().size, meilleur_avant)
@@ -1085,6 +1135,10 @@ func _quitter_la_partie_de_tuto() -> void:
 ## L'étape a changé (le joueur a fait ce qu'on demandait, ou touché un bouton).
 func _apres_un_changement_du_tuto() -> void:
 	ReglesTuto.mettre_a_jour(ville)
+	# Les exemples du tutoriel (décret, puis jugement) ne vivent que le temps de l'étape du Roi.
+	var hors_du_roi: bool = not ReglesTuto.est_actif(ville) or ReglesTuto.etape_actuelle(ville)["id"] != "roi"
+	if proclamation != null and proclamation.montre_un_exemple() and hors_du_roi:
+		proclamation.tout_effacer()
 
 	if not ReglesTuto.est_actif(ville):
 		# Terminé ou quitté : le menu principal ne le conseille plus.
@@ -1097,6 +1151,10 @@ func _apres_un_changement_du_tuto() -> void:
 	elif ReglesTuto.etape_actuelle(ville)["id"] == "patience" and _vitesse == "pause":
 		# On attend que les habitants arrivent : le temps repart (×2).
 		changer_la_vitesse("x2")
+	elif ReglesTuto.etape_actuelle(ville)["id"] == "roi" and proclamation != null and not proclamation.est_ouverte():
+		# Mission 2 : l'étape du Roi montre une carte d'exemple, celle du premier vrai décret, puis celle de son jugement.
+		proclamation.annoncer(AnnoncesDuRegne.exemple_de_decret())
+		proclamation.annoncer(AnnoncesDuRegne.exemple_de_jugement())
 
 	sauvegarder()
 	_rafraichir_le_tuto()
@@ -1127,6 +1185,9 @@ func _surligner_le_menu_du_tuto() -> void:
 func changer_la_vitesse(vitesse: String) -> void:
 	_vitesse = vitesse
 	barre_haut.marquer_la_vitesse(vitesse)
+	# Une carte d'annonce ne s'efface pas pendant que le temps est arrêté : on a tout le temps de la lire.
+	if proclamation != null:
+		proclamation.temps_en_marche = vitesse != "pause"
 	if _horloge != null:
 		_horloge.paused = vitesse == "pause"
 		# ×2 : l'horloge bat deux fois plus vite, un mois à chaque battement (2026-11-21 : avant, deux mois
@@ -1171,7 +1232,11 @@ func _jouer_les_sons_du_mois(detruites: Array[Vector2i]) -> void:
 	# L'alerte de famine ne sonne qu'au premier mois de famine.
 	r["famine"] = r["famine"] and ville.mois_de_famine == 1
 	var nouvel_an := ville.date.mois == 1 and ville.date.an > 1
-	sons.jouer_en_suite(Sons.bruitages_du_mois(r, not detruites.is_empty(), dessin.effets.montees, ville.fin, nouvel_an))
+	var noms := Sons.bruitages_du_mois(r, not detruites.is_empty(), dessin.effets.montees, ville.fin, nouvel_an)
+	sons.jouer_en_suite(noms)
+	# Mission 2 : quand sonnera le jugement du décret (le sceau tombe sur la carte d'annonce à ce moment-là).
+	var retard := maxf(Sons.retard_du_bruitage(noms, "decret_tenu"), Sons.retard_du_bruitage(noms, "decret_rate"))
+	_moment_du_jugement_sonore = Time.get_ticks_msec() + int(retard * 1000.0) if retard >= 0.0 else -1
 	sons.jouer_un_motif(Sons.motif_du_mois(_dernier_rapport), DELAI_DU_MOTIF_APRES_LA_CLOCHE if nouvel_an else 0.0)
 	_regler_l_humeur_de_la_musique()
 
@@ -1241,7 +1306,8 @@ func passer_un_mois(etale: bool = false) -> void:
 	if etale and not await _image_suivante():
 		return
 	_jouer_les_sons_du_mois(detruites)
-	_ecrire_le_journal_du_mois()
+	var temps_forts := _annoncer_les_temps_forts()
+	_ecrire_le_journal_du_mois(temps_forts)
 	_montrer_les_chiffres_du_mois()
 
 	# Le trésor et le blé ont changé : un aperçu affiché peut être devenu
@@ -1311,9 +1377,64 @@ func _ranger_le_cote_droit() -> void:
 	# Les pastilles du journal passent à gauche du panneau des objectifs, au lieu de le recouvrir.
 	journal.decaler_les_pastilles(PanneauObjectifs.LARGEUR + 6.0 if objectifs.visible else 0.0)
 	alertes.placer(ecran, barre_haut.hauteur())
+	_placer_la_proclamation()
 	barre_haut.marquer_les_panneaux(objectifs.visible, journal.fenetre_ouverte())
+	_appeler_vers_les_objectifs()
 	# Pendant le tutoriel, sa bulle prend la place des objectifs : le bouton est éteint.
 	barre_haut.rendre_les_objectifs_disponibles(not tutoriel.visible)
+
+
+## La vue glisse jusqu'au Colosse (bouton « Voir le Colosse » d'une carte d'annonce) : la statue entière,
+## à peu près la moitié de la hauteur de l'écran, en 0,8 s. Affichage seul.
+const DUREE_DU_VOL_VERS_LE_COLOSSE: float = 0.8
+var _vol_de_la_vue: Tween
+
+
+## `rejouer_la_montee` : un étage vient d'être bâti ; à l'arrivée, la statue rejoue sa montée sous les yeux du joueur.
+func _glisser_vers_le_colosse(rejouer_la_montee: bool = false) -> void:
+	var depart := commandes.centre_de_la_vue()
+	var zoom_de_depart := commandes.zoom()
+	var arrivee := dessin.colosse.point_a_regarder()
+	var zoom_d_arrivee := commandes.zoom_pour_voir(ColosseSurLaCarte.HAUTEUR, 0.55)
+	_arreter_le_vol_de_la_vue()
+	_vol_de_la_vue = create_tween()
+	_vol_de_la_vue.tween_method(func(t: float) -> void:
+		commandes.regarder(depart.lerp(arrivee, t), lerpf(zoom_de_depart, zoom_d_arrivee, t)),
+		0.0, 1.0, DUREE_DU_VOL_VERS_LE_COLOSSE).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	if rejouer_la_montee:
+		_vol_de_la_vue.tween_callback(dessin.colosse.celebrer)
+
+
+## Le joueur reprend la caméra (glissé, molette) : le vol vers le Colosse s'arrête là où il en est.
+func _arreter_le_vol_de_la_vue() -> void:
+	if _vol_de_la_vue != null and _vol_de_la_vue.is_valid():
+		_vol_de_la_vue.kill()
+
+
+## Un étage du Colosse attend et le trésor le paie, mais le panneau des objectifs (et son bouton « Bâtir ») est fermé :
+## le bouton des objectifs de la barre du haut pulse (mission 2). Affichage seul : la règle vient de ReglesColosse.
+func _appeler_vers_les_objectifs() -> void:
+	if barre_haut != null and objectifs != null:
+		barre_haut.appeler_vers_les_objectifs(ReglesColosse.peut_batir_l_etage(ville) and not objectifs.visible)
+
+
+## La carte d'annonce : sous la barre du haut et les alertes, à gauche du panneau ouvert à droite
+## (objectifs, journal ou bulle du tutoriel).
+func _placer_la_proclamation() -> void:
+	if proclamation == null:
+		return
+	var ecran := get_viewport().get_visible_rect().size
+	var haut := barre_haut.hauteur()
+	for zone in alertes.zones_occupees():
+		haut = maxf(haut, zone.end.y)
+	var droite := ecran.x
+	for panneau: Control in [objectifs, tutoriel]:
+		if panneau.visible:
+			droite = minf(droite, panneau.get_global_rect().position.x)
+	for zone in journal.zones_occupees():
+		if zone.position.x > ecran.x / 2.0:
+			droite = minf(droite, zone.position.x)
+	proclamation.placer(ecran, haut, droite)
 
 
 func basculer_les_objectifs() -> void:
@@ -1350,6 +1471,7 @@ func rafraichir_l_interface() -> void:
 		_apres_un_changement_du_tuto()
 	_rafraichir_le_tuto()
 	_ecrire_les_finances()
+	_suivre_le_decret()
 	barre_haut.rendre_le_defaire_disponible(ReglesVille.peut_annuler(ville))
 	fiche.rafraichir()
 	_rafraichir_la_selection()
@@ -1374,8 +1496,11 @@ func passer_a_la_declaration_suivante() -> void:
 func batir_l_etage_du_colosse() -> void:
 	var etage := ville.etages_du_colosse
 	if ReglesColosse.batir_l_etage(ville):
+		var carte := _temps_forts_actifs()
+		if carte:
+			proclamation.annoncer(AnnoncesDuRegne.etage_bati(etage))
 		journal.ajouter("%s du Colosse bâti. Bonus : %s." % [DonneesColosse.NOMS_DES_ETAGES[etage], DonneesColosse.BONUS_EXPLIQUES[etage]],
-				Journal.GRAVITE_BON, "An %d, mois %d" % [ville.date.an, ville.date.mois])
+				Journal.GRAVITE_BON, "An %d, mois %d" % [ville.date.an, ville.date.mois], not carte)
 		dessin.colosse.changer(ville.etages_du_colosse)
 		sons.jouer_un_motif("colosse")
 		sauvegarder()
@@ -1386,13 +1511,21 @@ func batir_l_etage_du_colosse() -> void:
 func _ecrire_les_finances() -> void:
 	var photo := TableauDeBord.photo(ville)
 	barre_haut.mettre_a_jour(TableauDeBord.barre_du_haut(ville, _dernier_rapport, _variations, photo))
-	objectifs.mettre_a_jour(TableauDeBord.objectifs(ville, photo))
+	var donnees_des_objectifs := TableauDeBord.objectifs(ville, photo)
+	objectifs.mettre_a_jour(donnees_des_objectifs)
+	_appeler_vers_les_objectifs()
+	# Le décret affiché, gardé pour le suivi du décret (pas calculé deux fois : mesuré à 0,5 à 4 ms sur une grande ville).
+	_decret_affiche = donnees_des_objectifs.get("decret", {})
 	alertes.mettre_a_jour(TableauDeBord.alertes(ville, photo))
+	# Les alertes ont pu changer de nombre : la carte d'annonce se pose sous elles.
+	_placer_la_proclamation()
 
 
 ## Les âmes au début de l'année en cours (pour le bilan annuel du journal). Affichage seul :
 ## au relancement du jeu, on repart des âmes du moment.
 var _ames_au_debut_de_l_an: int = 0
+## Mission 2 : le score au début de l'année en cours (le bilan de la carte du jugement dit ce que l'année a rapporté).
+var _score_au_debut_de_l_an: int = -1
 ## Les bâtiments à l'arrêt le mois dernier (pour n'alerter que quand il y en a de plus). Affichage seul.
 var _batiments_a_l_arret_avant: int = 0
 ## Le bilan de la partie a-t-il déjà été écrit pendant cette séance ? (Affichage seul.)
@@ -1409,20 +1542,102 @@ func _annoncer_les_ouvertures() -> void:
 		return
 	if ville.cadenas_ouverts <= _ouverture_annoncee:
 		return
-	var noms: Array[String] = []
-	for i in range(_ouverture_annoncee + 1, ville.cadenas_ouverts + 1):
-		for batiment: String in DonneesOuverture.OUVERTURES[i]["batiments"]:
-			noms.append(String(DonneesBatiments.BATIMENTS[batiment]["nom"]))
+	var texte := texte_des_ouvertures(_ouverture_annoncee + 1, ville.cadenas_ouverts)
 	_ouverture_annoncee = ville.cadenas_ouverts
-	journal.ajouter("Nouveau : %s." % ", ".join(noms), Journal.GRAVITE_BON, "An %d, mois %d" % [ville.date.an, ville.date.mois])
+	journal.ajouter(texte, Journal.GRAVITE_BON, "An %d, mois %d" % [ville.date.an, ville.date.mois])
 	sons.jouer("evolution")
 
 
 ## Les événements du mois, dans le journal (et ses pastilles).
-func _ecrire_le_journal_du_mois() -> void:
+## Mission 2 : les temps forts du mois (jugement, décret, palier) sur la carte d'annonce. Renvoie true s'il y
+## en a eu : le journal les garde alors sans bulle (elle dirait la même chose, en plus petit, à côté).
+func _annoncer_les_temps_forts() -> bool:
+	# L'onde du palier est sur la carte : elle passe même quand les cartes d'annonce sont coupées.
+	if not ville.est_un_tutoriel:
+		_celebrer_le_palier(int(_dernier_rapport.get("palier_atteint", 0)))
+	# Les deux défaites qui approchent entrent aussi au journal (l'historique), sans bulle si une carte les montre.
+	_noter_les_defaites_qui_approchent()
+	if not _temps_forts_actifs():
+		return false
+	var cartes := AnnoncesDuRegne.cartes_du_mois(_dernier_rapport, ville, _ames_au_debut_de_l_an, _score_au_debut_de_l_an)
+	# Le premier mois d'une dette : la défaite approche, une carte dit comment remonter (une fois par dette).
+	if ville.mois_de_dette == 1 and ville.fin == DonneesScenario.FIN_AUCUNE:
+		cartes.push_front(AnnoncesDuRegne.entree_en_dette(ville))
+	# De même pour l'autre défaite : le premier mois où la ville tombe sous le seuil des âmes.
+	if ville.mois_de_ville_videe == 1 and ville.fin == DonneesScenario.FIN_AUCUNE:
+		cartes.push_front(AnnoncesDuRegne.ville_qui_se_vide(ville))
+	for carte in cartes:
+		# Le décret se suit dans le panneau des objectifs : s'il est fermé, la carte propose de le rouvrir.
+		if carte["genre"] == AnnoncesDuRegne.GENRE_DECRET and not _objectifs_voulus and String(carte.get("action", "")) == "":
+			carte["action"] = AnnoncesDuRegne.ACTION_OUVRIR_LES_OBJECTIFS
+			carte["texte_de_l_action"] = "Ouvrir les objectifs"
+		if carte["genre"] == AnnoncesDuRegne.GENRE_JUGEMENT and _moment_du_jugement_sonore >= 0:
+			carte["moment_du_sceau"] = _moment_du_jugement_sonore
+		proclamation.annoncer(carte)
+	return not cartes.is_empty()
+
+
+## Le premier mois d'une dette, ou d'une ville qui se vide : une ligne au journal (une bulle seulement si les cartes
+## d'annonce sont coupées, sinon la carte le dit déjà).
+func _noter_les_defaites_qui_approchent() -> void:
+	if ville.fin != DonneesScenario.FIN_AUCUNE:
+		return
+	var date := "An %d, mois %d" % [ville.date.an, ville.date.mois]
+	var bulle := not _temps_forts_actifs()
+	if ville.mois_de_dette == 1:
+		journal.ajouter("Le trésor est en dette : le Roi vous laisse %d mois pour remonter." % (DonneesEconomie.MOIS_DE_DETTE_AVANT_DEFAITE - 1),
+				Journal.GRAVITE_DANGER, date, bulle)
+	if ville.mois_de_ville_videe == 1:
+		journal.ajouter("La ville se vide : moins de %d âmes ; le Roi vous laisse %d mois pour la repeupler." % [
+				DonneesScenario.SEUIL_DE_VILLE_VIDE, DonneesScenario.MOIS_DE_VILLE_VIDE_AVANT_DEFAITE - 1], Journal.GRAVITE_DANGER, date, bulle)
+
+
+## Mission 2 : la mémoire du suivi du décret de l'année (AnnoncesDuRegne.suivre_le_decret), et le décret tel que le
+## panneau des objectifs vient de l'afficher (TableauDeBord.decret_affiche).
+var _suivi_du_decret: Dictionary = {}
+var _decret_affiche: Dictionary = {}
+
+
+## Après chaque mois, pose ou démolition : le décret vient-il d'être rempli, ou ne l'est-il plus ? On le dit
+## (carte d'annonce, et une ligne au journal) une fois par décret et par sorte de nouvelle.
+func _suivre_le_decret() -> void:
+	var sorte := AnnoncesDuRegne.suivre_le_decret(_suivi_du_decret, ville.decret, ville.date.an, bool(_decret_affiche.get("rempli", false)))
+	if sorte == "" or ville.fin != DonneesScenario.FIN_AUCUNE:
+		return
+	var rempli := sorte == AnnoncesDuRegne.DECRET_REMPLI
+	var carte := _temps_forts_actifs()
+	if carte:
+		proclamation.annoncer(AnnoncesDuRegne.avancee_du_decret(ville, rempli))
+	var ligne := AnnoncesDuRegne.avancee_pour_le_journal(ville, rempli)
+	journal.ajouter(ligne["texte"], ligne["gravite"], "An %d, mois %d" % [ville.date.an, ville.date.mois], not carte)
+
+
+## Un palier atteint : l'onde de lumière traverse la ville, et son nouveau nom monte au-dessus (affichage seul).
+func _celebrer_le_palier(palier: int) -> void:
+	if palier <= 0 or ville.fin != DonneesScenario.FIN_AUCUNE:
+		return
+	var centre := MiniCarte.centre_de_la_ville(ville, Vector2(dessin.largeur(), dessin.hauteur()))
+	dessin.onde_du_palier.lancer(ville, centre)
+	dessin.chiffres.ajouter("« %s »" % ReglesScenario.nom_du_palier(palier), Affichage.HUD_OR.lightened(0.2), centre + Vector2(0, -40), 0.4)
+
+
+## L'instant (Time.get_ticks_msec) où sonne le jugement du décret de ce mois ; -1 s'il ne sonne pas.
+var _moment_du_jugement_sonore: int = -1
+
+
+## La partie d'apprentissage a sa propre bulle (le tutoriel) : pas de carte d'annonce. Le joueur peut aussi
+## les couper dans les Options (« Annonces : Journal seul ») ; le journal reprend alors ses bulles.
+func _temps_forts_actifs() -> bool:
+	return proclamation != null and not ville.est_un_tutoriel \
+			and (Reglages.actuels == null or Reglages.actuels.annonces)
+
+
+## `temps_forts` : une carte d'annonce vient de dire le décret, son jugement ou le palier ; ces messages
+## (marqués « temps_fort » par le journal) et le bilan de l'an entrent alors au journal sans bulle.
+func _ecrire_le_journal_du_mois(temps_forts: bool = false) -> void:
 	var date := "An %d, mois %d" % [ville.date.an, ville.date.mois]
 	for m in Journal.messages_du_mois(_dernier_rapport, ville):
-		journal.ajouter(m["texte"], m["gravite"], date)
+		journal.ajouter(m["texte"], m["gravite"], date, not (temps_forts and m.get("temps_fort", false)))
 	# Plus de bâtiments à l'arrêt que le mois dernier : on le dit, avec la façon d'en sortir.
 	var arret := ReglesMainDOeuvre.bilan(ville)["batiments_a_l_arret"] as int
 	if arret > _batiments_a_l_arret_avant:
@@ -1432,13 +1647,19 @@ func _ecrire_le_journal_du_mois() -> void:
 	_batiments_a_l_arret_avant = arret
 	var rappel := Journal.rappel_de_la_declaration(ville)
 	if not rappel.is_empty():
-		journal.ajouter(rappel["texte"], rappel["gravite"], date)
+		# Mission 2 : le tout premier sacrifice a sa carte, qui explique la déclaration ; ensuite, le journal suffit.
+		var premiere_fois := ville.date.an == DonneesEconomie.PREMIER_AN_DU_TRIBUT and _temps_forts_actifs()
+		if premiere_fois:
+			proclamation.annoncer(AnnoncesDuRegne.sacrifice_en_approche(ville))
+		journal.ajouter(rappel["texte"], rappel["gravite"], date, not premiere_fois)
 	# Le mois 12 vient de passer : le bilan de l'année, à la date de son dernier mois.
 	var ames := ReglesMaisons.population(ville)
 	if ville.date.mois == 1 and ville.date.an > 1:
-		var bilan := Journal.bilan_de_l_an(ville.date.an - 1, ames, _ames_au_debut_de_l_an, ville.tresor)
-		journal.ajouter(bilan["texte"], bilan["gravite"], "An %d, mois %d" % [ville.date.an - 1, DonneesTemps.MOIS_PAR_AN])
+		var bilan := Journal.bilan_de_l_an(ville.date.an - 1, ames, _ames_au_debut_de_l_an, ville.tresor,
+				ReglesScenario.score(ville), _score_au_debut_de_l_an)
+		journal.ajouter(bilan["texte"], bilan["gravite"], "An %d, mois %d" % [ville.date.an - 1, DonneesTemps.MOIS_PAR_AN], not temps_forts)
 		_ames_au_debut_de_l_an = ames
+		_score_au_debut_de_l_an = ReglesScenario.score(ville)
 	var montees: int = dessin.effets.montees
 	if montees > 0:
 		journal.ajouter("%d habitation%s monte%s en rang." % [montees, "s" if montees > 1 else "", "nt" if montees > 1 else ""], Journal.GRAVITE_BON, date, false)

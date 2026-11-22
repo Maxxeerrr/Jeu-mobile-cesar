@@ -109,6 +109,8 @@ var arrivee_des_ames: ArriveeDesAmes
 var _marques: Node2D
 ## Nuit 3 : les chiffres qui montent de la carte (coût d'une pose, « + rang »…).
 var chiffres: ChiffresFlottants
+## Mission 2 : l'onde de lumière qui traverse la ville quand elle atteint un palier.
+var onde_du_palier: OndeDuPalier
 ## Nuit 3 : fumées et encens qui montent des bâtiments, et les vols de chauves-souris.
 var fumees: Fumees
 var chauves_souris: ChauvesSouris
@@ -263,6 +265,9 @@ func _init(ville: Ville) -> void:
 	add_child(chauves_souris)
 	arrivee_des_ames = ArriveeDesAmes.new(ville)
 	add_child(arrivee_des_ames)
+	# Mission 2 : l'onde de lumière d'un palier atteint.
+	onde_du_palier = OndeDuPalier.new()
+	add_child(onde_du_palier)
 
 	_marques = _calque(_dessiner_les_marques)
 	_marques.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS

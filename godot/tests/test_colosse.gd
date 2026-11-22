@@ -76,6 +76,19 @@ func test_le_bonus_du_jardin_et_du_sacrifice_touchent_les_regles() -> void:
 	assert_eq(ReglesDepenses.tribut_prevu(ville), floori(tribut * 0.9))
 
 
+## Mission 2 : le sacrifice qu'on paie vraiment (déclaration honnête ou non) profite aussi du bonus.
+func test_le_bonus_du_sacrifice_joue_sur_le_sacrifice_paye() -> void:
+	assert_true(ReglesVille.construire(ville, "parcelle", 5, 5).ok)
+	ReglesCarte.lire_case(ville.carte, 5, 5).maison.niveau = "palais"
+	var honnete := ReglesDepenses.tribut_declare(ville, "honnete")
+	var arrangee := ReglesDepenses.tribut_declare(ville, "arrangee")
+	assert_gt(honnete, 0)
+	ville.etages_du_colosse = 3
+	assert_eq(ReglesDepenses.tribut_declare(ville, "honnete"), floori(honnete * 0.9))
+	assert_eq(ReglesDepenses.tribut_declare(ville, "arrangee"), floori(arrangee * 0.9))
+	assert_eq(ReglesDepenses.tribut_declare(ville, "honnete"), ReglesDepenses.tribut_prevu(ville), "honnête = sacrifice complet")
+
+
 func test_la_couronne_divise_la_penalite_par_deux() -> void:
 	ville.decret = "silence"
 	ville.decret_depart = {"petitAutel": 0, "bassin": -1, "ames": 0}
