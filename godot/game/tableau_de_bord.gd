@@ -64,7 +64,7 @@ static func barre_du_haut(ville: Ville, rapport: Dictionary, variations: Diction
 		if suivant > 0:
 			details_ames.append("Prochain palier : %s, à %d âmes" % [ReglesScenario.nom_du_palier(ville.palier + 1), suivant])
 
-	var details_offrandes: Array[String] = ["Offrandes : %d (entrepôts : %d au plus)" % [ville.ble, ReglesVille.capacite_de_stockage(ville)]]
+	var details_offrandes: Array[String] = ["Offrandes : %d (greniers : %d au plus)" % [ville.ble, ReglesVille.capacite_de_stockage(ville)]]
 	if not rapport.is_empty():
 		details_offrandes.append("Le dernier mois : +%d produites, −%d données aux âmes" % [rapport["ble_stocke"], rapport["ble_consomme"]])
 	if ville.mois_de_famine > 0:

@@ -30,7 +30,7 @@ const CATEGORIES: Array[String] = ["base", "vivres", "sante", "culture", "securi
 
 const NOM_DE_LA_CATEGORIE: Dictionary = {
 	"base": "Base",
-	"vivres": "Vivres",
+	"vivres": "Nourriture",
 	"sante": "Santé",
 	"culture": "Culture",
 	"securite": "Sécurité",
@@ -46,29 +46,29 @@ const NOM_DE_LA_CATEGORIE: Dictionary = {
 ##   vigiles n'en fournit aucun : son rayon sert à éteindre les feux ;
 ## - travailleurs : ce qu'il lui faut pour fonctionner (REGLES.md, section 12.2).
 const BATIMENTS: Dictionary = {
-	"route": {"nom": "Chemin d'ombre", "categorie": "base", "cout": 5, "entretien": 0, "rayon": null, "service": null, "travailleurs": 0},
+	"route": {"nom": "Chemin", "categorie": "base", "cout": 5, "entretien": 0, "rayon": null, "service": null, "travailleurs": 0},
 	"parcelle": {"nom": "Habitation", "categorie": "base", "cout": 10, "entretien": 0, "rayon": null, "service": null, "travailleurs": 0},
 
-	"ferme": {"nom": "Jardin d'asphodèles", "categorie": "vivres", "cout": 150, "entretien": 2, "rayon": null, "service": null, "travailleurs": 6},
-	"grenier": {"nom": "Entrepôt d'offrandes", "categorie": "vivres", "cout": 220, "entretien": 3, "rayon": null, "service": null, "travailleurs": 3},
-	"marche": {"nom": "Marché des oboles", "categorie": "vivres", "cout": 180, "entretien": 2, "rayon": 5, "service": "nourriture", "travailleurs": 4},
+	"ferme": {"nom": "Potager", "categorie": "vivres", "cout": 150, "entretien": 2, "rayon": null, "service": null, "travailleurs": 6},
+	"grenier": {"nom": "Grenier", "categorie": "vivres", "cout": 220, "entretien": 3, "rayon": null, "service": null, "travailleurs": 3},
+	"marche": {"nom": "Marché", "categorie": "vivres", "cout": 180, "entretien": 2, "rayon": 5, "service": "nourriture", "travailleurs": 4},
 
-	"puits": {"nom": "Puits d'oubli", "categorie": "sante", "cout": 60, "entretien": 1, "rayon": 3, "service": "eau", "travailleurs": 0},
-	"fontaine": {"nom": "Fontaine d'oubli", "categorie": "sante", "cout": 130, "entretien": 2, "rayon": 5, "service": "eau", "travailleurs": 2},
-	"thermes": {"nom": "Bains de flamme froide", "categorie": "sante", "cout": 280, "entretien": 4, "rayon": 4, "service": "hygiene", "travailleurs": 6},
+	"puits": {"nom": "Puits", "categorie": "sante", "cout": 60, "entretien": 1, "rayon": 3, "service": "eau", "travailleurs": 0},
+	"fontaine": {"nom": "Fontaine", "categorie": "sante", "cout": 130, "entretien": 2, "rayon": 5, "service": "eau", "travailleurs": 2},
+	"thermes": {"nom": "Bains", "categorie": "sante", "cout": 280, "entretien": 4, "rayon": 4, "service": "hygiene", "travailleurs": 6},
 
-	"temple": {"nom": "Sanctuaire", "categorie": "culture", "cout": 300, "entretien": 4, "rayon": 5, "service": "religion", "travailleurs": 4},
-	"grandTemple": {"nom": "Grand sanctuaire", "categorie": "culture", "cout": 700, "entretien": 9, "rayon": 8, "service": "religion", "travailleurs": 10},
-	"ecole": {"nom": "Salle des registres", "categorie": "culture", "cout": 250, "entretien": 3, "rayon": 4, "service": "education", "travailleurs": 5},
-	"theatre": {"nom": "Théâtre d'ombres", "categorie": "culture", "cout": 380, "entretien": 5, "rayon": 6, "service": "divertissement", "travailleurs": 6},
-	"arene": {"nom": "Fosse des spectres", "categorie": "culture", "cout": 800, "entretien": 10, "rayon": 8, "service": "divertissement", "travailleurs": 12},
-	"petitAutel": {"nom": "Autel du souvenir", "categorie": "culture", "cout": 90, "entretien": 2, "rayon": 3, "service": "religion", "travailleurs": 0},
-	"bassin": {"nom": "Bassin d'oubli", "categorie": "sante", "cout": 70, "entretien": 1, "rayon": 2, "service": "eau", "travailleurs": 0},
-	"bains": {"nom": "Grands bains de brume", "categorie": "sante", "cout": 450, "entretien": 9, "rayon": 7, "service": "hygiene", "travailleurs": 10},
-	"forum": {"nom": "Tribunal des âmes", "categorie": "culture", "cout": 650, "entretien": 13, "rayon": 10, "service": "education", "travailleurs": 12},
-	"odeon": {"nom": "Salle des murmures", "categorie": "culture", "cout": 140, "entretien": 3, "rayon": 3, "service": "divertissement", "travailleurs": 3},
+	"temple": {"nom": "Temple", "categorie": "culture", "cout": 300, "entretien": 4, "rayon": 5, "service": "religion", "travailleurs": 4},
+	"grandTemple": {"nom": "Grand temple", "categorie": "culture", "cout": 700, "entretien": 9, "rayon": 8, "service": "religion", "travailleurs": 10},
+	"ecole": {"nom": "École", "categorie": "culture", "cout": 250, "entretien": 3, "rayon": 4, "service": "education", "travailleurs": 5},
+	"theatre": {"nom": "Théâtre", "categorie": "culture", "cout": 380, "entretien": 5, "rayon": 6, "service": "divertissement", "travailleurs": 6},
+	"arene": {"nom": "Arène", "categorie": "culture", "cout": 800, "entretien": 10, "rayon": 8, "service": "divertissement", "travailleurs": 12},
+	"petitAutel": {"nom": "Autel", "categorie": "culture", "cout": 90, "entretien": 2, "rayon": 3, "service": "religion", "travailleurs": 0},
+	"bassin": {"nom": "Bassin", "categorie": "sante", "cout": 70, "entretien": 1, "rayon": 2, "service": "eau", "travailleurs": 0},
+	"bains": {"nom": "Grands bains", "categorie": "sante", "cout": 450, "entretien": 9, "rayon": 7, "service": "hygiene", "travailleurs": 10},
+	"forum": {"nom": "Grande école", "categorie": "culture", "cout": 650, "entretien": 13, "rayon": 10, "service": "education", "travailleurs": 12},
+	"odeon": {"nom": "Petit théâtre", "categorie": "culture", "cout": 140, "entretien": 3, "rayon": 3, "service": "divertissement", "travailleurs": 3},
 
-	"vigiles": {"nom": "Poste des gardiens", "categorie": "securite", "cout": 100, "entretien": 2, "rayon": 4, "service": null, "travailleurs": 4},
+	"vigiles": {"nom": "Poste de pompiers", "categorie": "securite", "cout": 100, "entretien": 2, "rayon": 4, "service": null, "travailleurs": 4},
 }
 
 ## Les bâtiments auxquels une règle du jeu fait directement appel.

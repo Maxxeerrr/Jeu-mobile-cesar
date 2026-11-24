@@ -382,7 +382,7 @@ static func messages_du_mois(rapport: Dictionary, ville: Ville) -> Array[Diction
 	if not rapport["emeute"].is_empty():
 		liste.append({"texte": "Troubles des ombres : %s %s." % [noms.call(rapport["emeute"]), "détruit" if rapport["emeute"].size() == 1 else "détruits"], "gravite": GRAVITE_DANGER, "sorte": "troubles"})
 	if not imprevus["nouveaux_feux"].is_empty():
-		liste.append({"texte": "Flamme errante : %s en feu. Des gardiens, vite !" % accorde(imprevus["nouveaux_feux"].size(), "bâtiment", "bâtiments"), "gravite": GRAVITE_DANGER, "sorte": "feu"})
+		liste.append({"texte": "Flamme errante : %s en feu. Des pompiers, vite !" % accorde(imprevus["nouveaux_feux"].size(), "bâtiment", "bâtiments"), "gravite": GRAVITE_DANGER, "sorte": "feu"})
 	if not imprevus["batiments_brules"].is_empty():
 		liste.append({"texte": "La flamme errante a détruit : %s." % noms.call(imprevus["batiments_brules"]), "gravite": GRAVITE_DANGER, "sorte": "destruction"})
 	if not imprevus["effondrements"].is_empty():
@@ -396,7 +396,7 @@ static func messages_du_mois(rapport: Dictionary, ville: Ville) -> Array[Diction
 				accorde(imprevus["epidemie"].size(), "habitation abandonnée", "habitations abandonnées"),
 				DonneesBatiments.BATIMENTS["thermes"]["nom"]], "gravite": GRAVITE_DANGER, "sorte": "contagion"})
 	if imprevus["mauvaise_recolte_annoncee"]:
-		liste.append({"texte": "Offrandes gâtées : les jardins produiront moins cette année.", "gravite": GRAVITE_ATTENTION, "sorte": "recolte"})
+		liste.append({"texte": "Offrandes gâtées : les potagers produiront moins cette année.", "gravite": GRAVITE_ATTENTION, "sorte": "recolte"})
 	if rapport["famine"]:
 		var abandons: int = rapport["habitations_abandonnees"]
 		liste.append({"texte": "Disette d'offrandes (%d mois)%s." % [ville.mois_de_famine, " : %s, faute d'offrandes" % accorde(abandons, "habitation abandonnée", "habitations abandonnées") if abandons > 0 else ""], "gravite": GRAVITE_DANGER, "sorte": "disette"})
@@ -429,7 +429,7 @@ static func messages_du_mois(rapport: Dictionary, ville: Ville) -> Array[Diction
 		else:
 			liste.append({"texte": "Sacrifice au Roi Sans-Tête payé : %d oboles." % rapport["tribut"], "gravite": GRAVITE_INFO, "temps_fort": true, "sorte": "sacrifice"})
 	if not imprevus["feux_eteints"].is_empty():
-		liste.append({"texte": "Les gardiens ont éteint %s." % accorde(imprevus["feux_eteints"].size(), "feu", "feux"), "gravite": GRAVITE_BON, "sorte": "feux_eteints"})
+		liste.append({"texte": "Les pompiers ont éteint %s." % accorde(imprevus["feux_eteints"].size(), "feu", "feux"), "gravite": GRAVITE_BON, "sorte": "feux_eteints"})
 	return liste
 
 

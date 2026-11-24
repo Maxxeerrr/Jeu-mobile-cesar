@@ -115,7 +115,7 @@ func test_journal_les_dangers_en_rouge_et_d_abord() -> void:
 	var m := Journal.messages_du_mois(r, AidesDeTest.ville_neuve())
 	assert_eq(m.size(), 3)
 	assert_eq(m[0]["gravite"], Journal.GRAVITE_DANGER)
-	assert_string_contains(m[0]["texte"], "Sanctuaire")
+	assert_string_contains(m[0]["texte"], "Temple")
 	assert_string_contains(m[1]["texte"], "120")
 	assert_eq(m[2]["gravite"], Journal.GRAVITE_BON)
 
@@ -475,7 +475,7 @@ func test_le_journal_nomme_le_batiment_maudit_par_le_passeur() -> void:
 	var messages := Journal.messages_du_mois({"imprevus": imprevus, "emeute": [], "famine": false, "habitations_abandonnees": 0,
 			"tribut": 0, "tribut_impaye": false}, ville)
 	assert_eq(messages.size(), 1)
-	assert_true(String(messages[0]["texte"]).contains("Marché des oboles"), messages[0]["texte"])
+	assert_true(String(messages[0]["texte"]).contains("Marché"), messages[0]["texte"])
 	assert_true(String(messages[0]["texte"]).contains("%d mois" % DonneesImprevus.MOIS_D_INONDATION))
 
 
@@ -598,7 +598,7 @@ func test_le_journal_accorde_ses_pluriels() -> void:
 	var r := _rapport_vide()
 	r["imprevus"]["feux_eteints"] = [Vector2i(1, 1)]
 	var m := Journal.messages_du_mois(r, AidesDeTest.ville_neuve())
-	assert_eq(m[0]["texte"], "Les gardiens ont éteint 1 feu.")
+	assert_eq(m[0]["texte"], "Les pompiers ont éteint 1 feu.")
 	for message in m:
 		assert_false(String(message["texte"]).contains("(s)"), "plus de « (s) »")
 
@@ -847,14 +847,14 @@ func test_la_barre_grise_les_batiments_sous_cadenas() -> void:
 	var barre := BarreDeConstruction.new()
 	add_child_autofree(barre)
 	barre.rafraichir_les_cadenas(ville)
-	# La carte dit de quoi dépend l'ouverture (2026-11-22) : « 1re habitation », « Mausolée »… et porte un cadenas.
+	# La carte dit de quoi dépend l'ouverture (2026-11-22) : « 1re habitation », « Grande maison »… et porte un cadenas.
 	assert_true((barre._cadenas["puits"] as CadenasDessine).visible, "un bâtiment fermé montre son cadenas")
 	assert_false((barre._cadenas["route"] as CadenasDessine).visible, "un bâtiment ouvert n'en a pas")
 	assert_eq((barre._couts["puits"] as Label).text, "1re habitation")
-	assert_eq((barre._couts["ecole"] as Label).text, "Mausolée")
+	assert_eq((barre._couts["ecole"] as Label).text, "Grande maison")
 	assert_eq((barre._couts["route"] as Label).text, "%d oboles" % DonneesBatiments.BATIMENTS["route"]["cout"])
 	assert_true(BarreDeConstruction.comment_l_ouvrir("puits").contains("posé une habitation"))
-	assert_true(BarreDeConstruction.comment_l_ouvrir("ecole").contains("Mausolée"))
+	assert_true(BarreDeConstruction.comment_l_ouvrir("ecole").contains("Grande maison"))
 	assert_true(BarreDeConstruction.comment_l_ouvrir("ecole").contains("%d âmes" % DonneesMaisons.HABITANTS_PAR_NIVEAU["domus"]))
 	# Il dit aussi ce que l'habitation demande pour y arriver (retour du testeur, 2026-11-21).
 	assert_true(BarreDeConstruction.comment_l_ouvrir("ecole").contains("il lui faut"))
@@ -999,7 +999,7 @@ func test_le_chapitre_des_habitations_explique_les_niveaux() -> void:
 	for niveau in DonneesMaisons.NIVEAUX_MAISON:
 		assert_true(texte.contains(String(DonneesMaisons.NOM_DU_NIVEAU[niveau])), niveau)
 	assert_true(texte.contains("à %d cases ou moins" % DonneesMaisons.DISTANCE_MAX_AU_CHEMIN), "la règle du chemin")
-	assert_true(texte.contains("puits d'oubli"), "quel bâtiment apporte l'oubli")
+	assert_true(texte.contains("puits"), "quel bâtiment apporte l'eau")
 	assert_true(texte.contains("Habitation"), "le nom du bouton à poser")
 
 

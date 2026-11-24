@@ -25,11 +25,11 @@ const HABITANTS_PAR_NIVEAU: Dictionary = {
 ## Le nom à montrer au joueur.
 const NOM_DU_NIVEAU: Dictionary = {
 	"parcelle": "Habitation vide",
-	"tente": "Abri de brume",
-	"maison": "Tombe-maison",
-	"villa": "Caveau",
-	"domus": "Mausolée",
-	"palais": "Palais d'ossements",
+	"tente": "Cabane",
+	"maison": "Petite maison",
+	"villa": "Maison",
+	"domus": "Grande maison",
+	"palais": "Palais",
 }
 
 ## Une habitation « servie » : au moins ce nombre de services la couvrent (REGLES.md, section 15, décret

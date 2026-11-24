@@ -133,7 +133,7 @@ static func description(id: String) -> String:
 	if definition["service"] != null and definition["rayon"] != null:
 		lignes.append("Apporte : %s, à %d cases" % [DonneesServices.NOM_DU_SERVICE[definition["service"]], definition["rayon"]])
 	if id == DonneesBatiments.BATIMENT_FERME:
-		lignes.append("Produit %d offrandes par mois (s'il y a un entrepôt)" % DonneesEconomie.PRODUCTION_DUNE_FERME)
+		lignes.append("Produit %d offrandes par mois (s'il y a un grenier)" % DonneesEconomie.PRODUCTION_DUNE_FERME)
 	elif id == DonneesBatiments.BATIMENT_GRENIER:
 		lignes.append("Stocke jusqu'à %d offrandes" % DonneesEconomie.CAPACITE_DUN_GRENIER)
 	if definition["travailleurs"] > 0:

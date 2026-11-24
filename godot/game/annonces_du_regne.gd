@@ -36,7 +36,7 @@ const GENRE_DETTE: String = "dette"
 ## La ville tombe sous le seuil des âmes (premier mois) : l'autre défaite (REGLES.md, 13).
 const GENRE_VILLE_VIDEE: String = "ville_videe"
 ## Le conseil pour repeupler, le même que celui de l'écran de fin après cette défaite (FinDePartie.texte_du_conseil).
-const CONSEIL_POUR_REPEUPLER: String = "La disette et la contagion vident les habitations. Prévoyez assez de jardins, un entrepôt, et la purification dans les quartiers serrés."
+const CONSEIL_POUR_REPEUPLER: String = "La disette et la contagion vident les habitations. Prévoyez assez de potagers, un grenier, et la purification dans les quartiers serrés."
 
 ## Ce qu'il faut annoncer quand le décret change d'état en cours d'année (suivre_le_decret).
 const DECRET_REMPLI: String = "rempli"

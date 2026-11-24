@@ -260,11 +260,11 @@ Grandissez par petits morceaux : habitations et services ensemble. Gardez toujou
 
 		{"titre": "Les habitations", "texte": texte_des_habitations()},
 
-		{"titre": "Les travailleurs", "texte": """La moitié des âmes travaille (%d %%). Chaque bâtiment a besoin d'un nombre fixe de travailleurs (la fiche d'info le dit) ; sans eux, il est À L'ARRÊT et grisé : le jardin ne produit plus, le service ne sert plus personne, les gardiens n'éteignent plus rien. L'entretien reste dû.
+		{"titre": "Les travailleurs", "texte": """La moitié des âmes travaille (%d %%). Chaque bâtiment a besoin d'un nombre fixe de travailleurs (la fiche d'info le dit) ; sans eux, il est À L'ARRÊT et grisé : le potager ne produit plus, le service ne sert plus personne, les pompiers n'éteignent plus rien. L'entretien reste dû.
 
-Les travailleurs vont d'abord aux vivres (jardins, entrepôts, marchés), puis à l'oubli, aux gardiens, à la purification, et enfin à la culture. Ils sont répartis au début de chaque mois.
+Les travailleurs vont d'abord aux vivres (potagers, greniers, marchés), puis à l'oubli, aux pompiers, à la purification, et enfin à la culture. Ils sont répartis au début de chaque mois.
 
-Pour en avoir plus : faites grandir la ville avant de construire de grands bâtiments (fosse des spectres, tribunal des âmes…). Le panneau des objectifs (à droite) affiche « Travailleurs utilisés / disponibles ».
+Pour en avoir plus : faites grandir la ville avant de construire de grands bâtiments (arène, grande école…). Le panneau des objectifs (à droite) affiche « Travailleurs utilisés / disponibles ».
 
 Il en manque ? Ouvrez la fiche d'un bâtiment moins utile et cliquez « Mettre au repos » : il ne sert plus, son entretien baisse de moitié, et ses travailleurs vont ailleurs dès le mois suivant. « Réveiller » le remet en marche.""" % [roundi(eco.PART_DES_HABITANTS_QUI_TRAVAILLENT * 100.0)]},
 
@@ -306,13 +306,13 @@ Pour la calmer : passez l'impôt sur « Bas », amenez l'oubli partout, apportez
 			-eco.MECONTENTEMENT_CALME, -eco.MECONTENTEMENT_DU_TAUX["bas"],
 			eco.SEUIL_DE_REFUS_DE_L_IMPOT, eco.SEUIL_D_EMEUTE, eco.BATIMENTS_DETRUITS_PAR_EMEUTE, eco.MECONTENTEMENT_APRES_EMEUTE]},
 
-		{"titre": "Offrandes et disette", "texte": """Une offrande contente %d âmes par mois. Sans entrepôt, les offrandes récoltées sont perdues ; sans offrandes, les marchés ne servent personne et les habitations redescendent.
+		{"titre": "Offrandes et disette", "texte": """Une offrande contente %d âmes par mois. Sans grenier, les offrandes récoltées sont perdues ; sans offrandes, les marchés ne servent personne et les habitations redescendent.
 Après %d mois de disette d'affilée, %s des habitations sont abandonnées chaque mois.
-Pour l'éviter : jardins + entrepôts + marchés, et surveillez les offrandes dans la barre du haut.
+Pour l'éviter : potagers + greniers + marchés, et surveillez les offrandes dans la barre du haut.
 
 LES OFFRANDES GÂTÉES
-Au mois %d de chaque année, il y a %s de risque que les offrandes se gâtent : tous les jardins produisent %d fois moins pendant toute l'année.
-Pour tenir : remplissez les entrepôts les bonnes années (%d offrandes par entrepôt) et ayez quelques jardins de plus que le strict nécessaire.""" % [
+Au mois %d de chaque année, il y a %s de risque que les offrandes se gâtent : tous les potagers produisent %d fois moins pendant toute l'année.
+Pour tenir : remplissez les greniers les bonnes années (%d offrandes par grenier) et ayez quelques potagers de plus que le strict nécessaire.""" % [
 			eco.HABITANTS_NOURRIS_PAR_UNITE, eco.MOIS_DE_FAMINE_TOLERES, pourcent.call(eco.PART_DES_HABITATIONS_ABANDONNEES),
 			imp.MOIS_DE_LA_MAUVAISE_RECOLTE, pourcent.call(imp.CHANCE_DE_MAUVAISE_RECOLTE),
 			imp.DIVISEUR_DE_MAUVAISE_RECOLTE, eco.CAPACITE_DUN_GRENIER]},
@@ -339,13 +339,13 @@ Pour l'éviter : posez des %s (%d cases de portée) ou des %s (%d cases) dans le
 			imp.VOISINES_POUR_UN_QUARTIER_DENSE, imp.DISTANCE_DU_QUARTIER, pourcent.call(imp.CHANCE_D_EPIDEMIE), imp.DISTANCE_DU_QUARTIER,
 			String(b["thermes"]["nom"]).to_lower(), b["thermes"]["rayon"], String(b["bains"]["nom"]).to_lower(), b["bains"]["rayon"]]},
 
-		{"titre": "Le Passeur", "texte": """Le Passeur rôde sur le fleuve d'Oubli. Dès l'an %d, chaque mois, il a %s de chance de maudire un bâtiment à %d cases ou moins de l'eau : un jardin d'abord s'il y en a, sinon un autre bâtiment (pas les chemins ni les habitations). On le voit s'arrêter face à lui et le frapper de sa lanterne violette.
+		{"titre": "Le Passeur", "texte": """Le Passeur rôde sur le fleuve d'Oubli. Dès l'an %d, chaque mois, il a %s de chance de maudire un bâtiment à %d cases ou moins de l'eau : un potager d'abord s'il y en a, sinon un autre bâtiment (pas les chemins ni les habitations). On le voit s'arrêter face à lui et le frapper de sa lanterne violette.
 
-Le bâtiment maudit est à l'arrêt pendant %d mois : un jardin ne récolte rien, un service ne sert plus personne. Ses travailleurs vont ailleurs, son entretien reste dû, puis il repart tout seul. Il n'y a rien à faire.
+Le bâtiment maudit est à l'arrêt pendant %d mois : un potager ne récolte rien, un service ne sert plus personne. Ses travailleurs vont ailleurs, son entretien reste dû, puis il repart tout seul. Il n'y a rien à faire.
 
-En échange, un jardin qui touche le fleuve produit %d offrandes au lieu de %d.
+En échange, un potager qui touche le fleuve produit %d offrandes au lieu de %d.
 
-Pour tenir : ne mettez pas tous vos jardins ni tous vos services importants au bord de l'eau, et gardez des offrandes d'avance à l'entrepôt.""" % [
+Pour tenir : ne mettez pas tous vos potagers ni tous vos services importants au bord de l'eau, et gardez des offrandes d'avance à le grenier.""" % [
 			imp.DERNIERE_ANNEE_SANS_MALEDICTION + 1, pourcent.call(imp.CHANCE_DE_MALEDICTION), imp.DISTANCE_DE_LA_MALEDICTION,
 			imp.MOIS_D_INONDATION, imp.PRODUCTION_DUNE_FERME_AU_BORD_DE_L_EAU, eco.PRODUCTION_DUNE_FERME]},
 
@@ -406,7 +406,7 @@ static func texte_des_mots() -> String:
 	return """L'ARGENT ET LES HABITANTS
 • Obole : l'argent du jeu.
 • Âme : un habitant. La moitié des âmes travaille dans les bâtiments.
-• Offrandes : la nourriture des âmes. Un jardin les cultive, un entrepôt les garde, un marché les distribue.
+• Offrandes : la nourriture des âmes. Un potager les cultive, un grenier les garde, un marché les distribue.
 
 LES SIX BESOINS D'UNE HABITATION
 %s
@@ -422,7 +422,7 @@ LE ROI SANS-TÊTE
 • Palier : un cap de population (« Hameau des ombres »…). Il rapporte des points une fois atteint.
 
 LES MALHEURS
-• Flamme errante : un incendie. Les gardiens l'éteignent.
+• Flamme errante : un incendie. Les pompiers l'éteignent.
 • Contagion d'oubli : une épidémie qui vide des quartiers serrés sans purification.
 • Disette d'offrandes : la famine, quand il n'y a plus d'offrandes.
 • Malédiction du Passeur : un bâtiment près du fleuve s'arrête quelques mois.
@@ -461,8 +461,8 @@ Une habitation est pleine dès qu'elle atteint son niveau.
 Le plus simple : cliquez une habitation. Sa fiche coche ce qu'elle a et dit ce qui lui manque. L'œil, en bas à gauche, colore toutes les maisons d'un coup.
 
 LES NUISANCES
-Un jardin ou un entrepôt à %d cases ou moins d'une habitation l'empêche de dépasser « %s ». Un marché collé à une habitation (%d case) l'empêche de dépasser « %s ».
-Pour des caveaux et des palais : gardez les jardins et les entrepôts à l'écart, et posez le marché à 2 cases au moins (il nourrit jusqu'à %d cases).""" % [
+Un potager ou un grenier à %d cases ou moins d'une habitation l'empêche de dépasser « %s ». Un marché collé à une habitation (%d case) l'empêche de dépasser « %s ».
+Pour des maisons et des palais : gardez les potagers et les greniers à l'écart, et posez le marché à 2 cases au moins (il nourrit jusqu'à %d cases).""" % [
 		b["parcelle"]["nom"], "\n".join(lignes),
 		DonneesMaisons.DISTANCE_MAX_AU_CHEMIN, DonneesMaisons.DISTANCE_MAX_AU_CHEMIN * 2 + 1, DonneesMaisons.DISTANCE_MAX_AU_CHEMIN * 2 + 1,
 		DonneesMaisons.MOIS_POUR_MONTER_DUN_NIVEAU,

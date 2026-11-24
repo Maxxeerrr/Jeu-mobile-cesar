@@ -267,7 +267,7 @@ static func action_de_l_etape(id: String) -> String:
 			return "Menu « Vivres » : posez un %s et un %s, à %d cases au moins des habitations." % [b["ferme"]["nom"], b["grenier"]["nom"], int(DonneesBatiments.NUISANCES["ferme"]["rayon"]) + 1]
 		"patience":
 			var travailleurs := _travailleurs_du_ble()
-			return "Attendez que le jardin et l'entrepôt tournent (ils ne sont plus grisés). Il leur faut %d travailleurs, soit %d âmes. Le temps passe en ×2." % [travailleurs, _ames_pour(travailleurs)]
+			return "Attendez que le potager et le grenier tournent (ils ne sont plus grisés). Il leur faut %d travailleurs, soit %d âmes. Le temps passe en ×2." % [travailleurs, _ames_pour(travailleurs)]
 		"marche":
 			return "Menu « Vivres » → %s. Posez-le à %d cases ou moins des habitations, mais pas collé à elles." % [b["marche"]["nom"], b["marche"]["rayon"]]
 		"fiche":
@@ -303,12 +303,12 @@ static func pourquoi_de_l_etape(id: String) -> String:
 		"eau":
 			return "Sans oubli, une habitation reste un « %s » et la ville finit par s'énerver." % DonneesMaisons.NOM_DU_NIVEAU["tente"]
 		"ble":
-			return "Le jardin fait pousser les offrandes, l'entrepôt les garde (sans lui, la récolte est perdue). Trop près, ils empêchent les habitations de dépasser « %s ». Au bord du fleuve, un jardin produit %d offrandes au lieu de %d." % [
+			return "Le potager fait pousser les offrandes, le grenier les garde (sans lui, la récolte est perdue). Trop près, ils empêchent les habitations de dépasser « %s ». Au bord du fleuve, un potager produit %d offrandes au lieu de %d." % [
 				DonneesMaisons.NOM_DU_NIVEAU[nuisances["ferme"]["niveau_max"]], DonneesImprevus.PRODUCTION_DUNE_FERME_AU_BORD_DE_L_EAU, DonneesEconomie.PRODUCTION_DUNE_FERME]
 		"patience":
 			return "Les âmes sont aussi vos travailleurs : sans assez d'âmes, un bâtiment reste à l'arrêt. Survolez le nombre d'âmes, en haut à gauche, pour voir les travailleurs."
 		"marche":
-			return "Le marché porte les offrandes de l'entrepôt jusqu'aux habitations. Collé à elles, il les bloque au niveau « %s »." % DonneesMaisons.NOM_DU_NIVEAU[nuisances["marche"]["niveau_max"]]
+			return "Le marché porte les offrandes de le grenier jusqu'aux habitations. Collé à elles, il les bloque au niveau « %s »." % DonneesMaisons.NOM_DU_NIVEAU[nuisances["marche"]["niveau_max"]]
 		"fiche":
 			return "Chaque niveau demande un service de plus (oubli, offrandes, souvenir…). La fiche est le meilleur moyen de savoir quoi construire ensuite."
 		"evoluer":

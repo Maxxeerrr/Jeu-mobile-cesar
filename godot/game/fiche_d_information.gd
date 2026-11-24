@@ -98,7 +98,7 @@ func rafraichir() -> void:
 
 	var diagnostic: Variant = ReglesMaisons.diagnostic_de_la_maison(_ville, case_choisie.x, case_choisie.y)
 	var description := _decrire_une_habitation(diagnostic) if diagnostic != null else _decrire_un_batiment(c)
-	var alerte := ("\n" + Affichage.coloree("EN FEU : posez des gardiens à portée avant le mois prochain !", Affichage.COULEUR_NON)) if c.en_feu else ""
+	var alerte := ("\n" + Affichage.coloree("EN FEU : posez des pompiers à portée avant le mois prochain !", Affichage.COULEUR_NON)) if c.en_feu else ""
 
 	# La première ligne (le nom) devient le titre, à côté de la miniature.
 	var lignes := (description + alerte).split("\n")
@@ -158,7 +158,7 @@ func _decrire_une_habitation(d: Dictionary) -> String:
 		for besoin in d["besoins"]:
 			var precision := ""
 			if besoin["arrete_par_le_grenier"]:
-				precision = " (entrepôt vide)"
+				precision = " (grenier vide)"
 			elif besoin["arrete_faute_de_travailleurs"]:
 				precision = " (à l'arrêt : pas assez de travailleurs)"
 			lignes.append("%s %s%s" % [_coche(besoin["couvert"]), String(DonneesServices.NOM_DU_SERVICE[besoin["service"]]).capitalize(), precision])
