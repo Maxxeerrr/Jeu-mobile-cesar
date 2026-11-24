@@ -794,7 +794,8 @@ func test_le_nom_du_decret_n_est_pas_coupe_dans_le_panneau() -> void:
 		ville.decret_depart = ReglesDecrets.photo_de_depart(ville)
 		panneau.mettre_a_jour(TableauDeBord.objectifs(ville))
 		await wait_process_frames(1)
-		var nom := "Décret : %s" % DonneesDecrets.DEFINITIONS[decret]["nom"]
+		# Refonte du HUD : le nom est sur sa propre ligne, sous « Décret » (il était encore coupé à 2560 de large).
+		var nom := "« %s »" % DonneesDecrets.DEFINITIONS[decret]["nom"]
 		var etiquette: Label = null
 		for l in panneau.find_children("*", "Label", true, false):
 			if (l as Label).text == nom:

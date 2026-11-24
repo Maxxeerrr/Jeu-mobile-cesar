@@ -269,7 +269,8 @@ func placer(ecran: Vector2, haut: float, bas_libre: float) -> void:
 	position = Vector2.ZERO
 	size = ecran
 	_ranger_les_pastilles()
-	var hauteur := clampf(bas_libre - haut - 40.0, 80.0, 230.0)
+	# Refonte du HUD : la liste prend toute la colonne de droite (les objectifs sont cachés quand elle est ouverte).
+	var hauteur := maxf(bas_libre - haut - 6.0, 80.0)
 	_fenetre.position = Vector2(ecran.x - LARGEUR_FENETRE - 3.0, haut + 3.0)
 	_fenetre.size = Vector2(LARGEUR_FENETRE, hauteur)
 	_defilement.size = Vector2(LARGEUR_FENETRE - 10.0, hauteur - 31.0)

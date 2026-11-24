@@ -148,8 +148,10 @@ func mettre_a_jour(d: Dictionary) -> void:
 	if not decret.is_empty():
 		# Mission 2 : un décret qui interdit (cible 0) est « rompu », pas « 1 / 0 ».
 		var avancee := "%d / %d" % [decret["valeur"], decret["cible"]] if int(decret["cible"]) > 0 else "rompu"
-		_ligne("Décret : %s" % decret["nom"], "tenu" if decret["rempli"] else avancee,
+		# Refonte du HUD : le nom du décret sous la ligne, toujours visible (« Décret : Grande ville » était coupé).
+		_ligne("Décret", "tenu" if decret["rempli"] else avancee,
 				Affichage.ETAT_BON if decret["rempli"] else Affichage.ETAT_ATTENTION)
+		_note("« %s »" % decret["nom"], Affichage.HUD_TEXTE)
 		# 2026-11-22 : la condition, puis ce qu'on gagne et ce qu'on risque, sans le mot « sceau » (expliqué dans l'Aide).
 		_note("%s, d'ici le mois %d" % [String(decret["condition"]), decret["mois"]])
 		_note("Tenu : un étage du Colosse à bâtir · raté : −%d %% du trésor" % int(decret.get("penalite", roundi(DonneesDecrets.PENALITE_PART_DU_TRESOR * 100.0))))
