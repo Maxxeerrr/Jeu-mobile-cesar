@@ -270,11 +270,11 @@ Il en manque ? Ouvrez la fiche d'un bâtiment moins utile et cliquez « Mettre e
 
 		{"titre": "Construire", "texte": "Cliquez un bâtiment du menu du bas : un aperçu suit la souris sur la carte, vert si la case convient, rouge sinon (la raison s'affiche). Un clic pose le bâtiment ; il reste en main pour en poser un autre. Un clic droit (ou Échap) le repose.
 
-Chemins et habitations : glissez avec le clic gauche pour tracer une ligne (chemins) ou un rectangle (habitations). Les cases vertes seront posées, les rouges sont ignorées (occupées, ou plus assez d'oboles). Le prix total est affiché ; relâchez pour tout poser. « Retour » défait tout le lot d'un coup, tant que le mois n'est pas fini.
+Chemins et habitations : glissez avec le clic gauche pour tracer une ligne (chemins) ou un rectangle (habitations). Les cases vertes seront posées, les rouges sont ignorées (occupées, ou plus assez d'or). Le prix total est affiché ; relâchez pour tout poser. « Retour » défait tout le lot d'un coup, tant que le mois n'est pas fini.
 
 Les bâtiments grisés, marqués d'un petit cadenas, s'ouvrent quand vos habitations montent de niveau (la bulle dit lequel).
 
-Un rocher gêne ? Prenez « Démolir » et cliquez-le : il est déblayé pour " + str(DonneesCarte.COUT_DU_DEBLAIEMENT) + " oboles et la case devient constructible. « Retour » le remet.
+Un rocher gêne ? Prenez « Démolir » et cliquez-le : il est déblayé pour " + str(DonneesCarte.COUT_DU_DEBLAIEMENT) + " or et la case devient constructible. « Retour » le remet.
 
 Sans rien en main, passez la souris sur une case pour voir ce qu'il y a dessus, et cliquez (gauche ou droit) pour ouvrir sa fiche."},
 
@@ -349,13 +349,13 @@ Pour tenir : ne mettez pas tous vos potagers ni tous vos services importants au 
 			imp.DERNIERE_ANNEE_SANS_MALEDICTION + 1, pourcent.call(imp.CHANCE_DE_MALEDICTION), imp.DISTANCE_DE_LA_MALEDICTION,
 			imp.MOIS_D_INONDATION, imp.PRODUCTION_DUNE_FERME_AU_BORD_DE_L_EAU, eco.PRODUCTION_DUNE_FERME]},
 
-		{"titre": "L'écran", "texte": "En haut à gauche : vos oboles, vos âmes et vos offrandes, avec ce qu'elles ont gagné ou perdu le mois dernier ; passez la souris dessus pour les détails. Le bouton de la balance change l'impôt.
+		{"titre": "L'écran", "texte": "En haut à gauche : votre or, vos habitants et votre nourriture, avec ce qu'ils ont gagné ou perdu le mois dernier ; passez la souris dessus pour les détails. Le bouton de la balance change l'impôt.
 
 En haut au milieu : la jauge du mécontentement (le trait clair marque le seuil où l'impôt est refusé) ; passez la souris dessus pour voir ce qui la fait monter.
 
 Juste dessous, au centre : le bandeau des alertes, les dangers en cours (disette et son compte à rebours, dette, feux, impôt refusé, habitations exposées à la contagion). Il reste tant que le danger dure ; la souris dessus dit quoi faire, un clic montre l'endroit sur la carte.
 
-Sous les alertes : les grandes nouvelles du règne sur une carte (le début du règne, le décret de l'année, son jugement, un palier, un étage du Colosse). Elle s'efface seule ; un clic ou Échap la ferme. Les Options permettent de n'avoir que le journal.
+Sous les alertes : les grandes nouvelles du règne sur une carte (le début du règne, l'ordre du Roi de l'année, son jugement, un nouveau rang de la ville, un étage du Colosse). Elle s'efface seule ; un clic ou Échap la ferme. Les Options permettent de n'avoir que le journal.
 
 En haut à droite : la date et le compte à rebours du sacrifice, la vitesse du temps, « Retour » (défaire), puis les objectifs, le journal, cette aide et le menu.
 
