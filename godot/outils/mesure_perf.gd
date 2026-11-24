@@ -116,8 +116,11 @@ func _demarrer() -> void:
 	_couper_les_couches_demandees()
 	var dessin: Node = _scene.dessin
 	for nom in ["_sol", "_eau", "_contours", "_lueurs", "_batiments", "_marques", "_malediction", "_traces"]:
-		_redessins[nom] = 0
+		# Un calque qui n'existe plus (le sol est maintenant fait de carreaux) est ignoré, sans planter.
 		var calque: Node2D = dessin.get(nom)
+		if calque == null:
+			continue
+		_redessins[nom] = 0
 		calque.draw.connect(func() -> void: _redessins[nom] += 1)
 	_mesure_en_cours = true
 	_derniere = Time.get_ticks_usec()
