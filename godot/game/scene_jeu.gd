@@ -422,6 +422,8 @@ func _input(evenement: InputEvent) -> void:
 
 ## Les flèches (ou ZQSD) déplacent la carte tant qu'on les tient.
 func _process(delta: float) -> void:
+	# La sauvegarde demandée par une action est écrite ici, sur une image suivante (phase 2).
+	_sauvegarde.tic(Time.get_ticks_msec(), Engine.get_process_frames())
 	# Le temps de jeu des effets (traces, feux qui grandissent) suit l'horloge : il ne bouge
 	# pas en pause.
 	if dessin != null and _horloge != null and _horloge.wait_time > 0.0:
@@ -946,17 +948,33 @@ func continuer_a_jouer() -> void:
 
 # ─── La sauvegarde ───
 
-## Range la partie dans le fichier. Appelé après chaque action du joueur et
-## chaque mois qui passe.
+## Le moment où la partie est écrite dans le fichier (plan des à-coups, phase 2 : voir SauvegardeDifferee).
+var _sauvegarde := SauvegardeDifferee.new(_ecrire_la_partie)
+
+
+## Après une action du joueur : la partie sera rangée dans le fichier sur une image suivante, au plus une fois
+## toutes les 2 secondes (2026-11-24 : écrire au moment de l'action ajoutait ≈ 16 ms à chaque pose).
 func sauvegarder() -> void:
-	# La partie d'apprentissage n'est jamais rangée : la vraie partie reste dans le fichier.
-	if sauvegarde_active and not ville.est_un_tutoriel:
+	_sauvegarde.demander(Engine.get_process_frames())
+
+
+## Range tout de suite ce qui attend : ouverture d'un menu, retour au menu principal, fermeture, perte de focus,
+## sortie de la scène (rechargement, fin du jeu).
+func sauvegarder_maintenant() -> void:
+	_sauvegarde.forcer(Time.get_ticks_msec())
+
+
+## Écrit la partie dans le fichier. La partie d'apprentissage n'est jamais rangée : la vraie partie reste dans le fichier.
+func _ecrire_la_partie() -> void:
+	if ville != null and sauvegarde_active and not ville.est_un_tutoriel:
 		Stockage.ecrire(ville)
 
 
 ## Efface la sauvegarde et recommence une partie neuve.
 func nouvelle_partie() -> void:
 	lancer_le_tuto = false
+	# Rien de ce qui attend ne doit réécrire l'ancienne partie par-dessus la sauvegarde effacée.
+	_sauvegarde.oublier()
 	if sauvegarde_active:
 		Stockage.effacer()
 	get_tree().reload_current_scene()
@@ -966,9 +984,14 @@ func nouvelle_partie() -> void:
 ## d'appli, on éteint l'écran), on range la partie une dernière fois.
 func _notification(quoi: int) -> void:
 	if quoi == NOTIFICATION_APPLICATION_PAUSED or quoi == NOTIFICATION_WM_CLOSE_REQUEST \
-			or quoi == NOTIFICATION_APPLICATION_FOCUS_OUT:
+			or quoi == NOTIFICATION_APPLICATION_FOCUS_OUT or quoi == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		if ville != null:
-			sauvegarder()
+			sauvegarder_maintenant()
+
+
+## La scène quitte l'arbre (rechargement, fermeture du jeu) : rien de ce qui attend n'est perdu.
+func _exit_tree() -> void:
+	sauvegarder_maintenant()
 
 
 # ─── L'aide ───
@@ -990,6 +1013,8 @@ func ouvrir_le_menu() -> void:
 	if menu_pause.est_ouverte():
 		reprendre()
 		return
+	# Le joueur peut quitter depuis le menu : la partie est rangée dès qu'il s'ouvre.
+	sauvegarder_maintenant()
 	# L'aide ouverte se ferme d'abord (elle rend la vitesse d'avant), puis le menu la retient.
 	if aide.visible:
 		aide.cacher()
@@ -1040,7 +1065,7 @@ func _retour_au_menu_principal() -> void:
 	if ville.est_un_tutoriel:
 		_quitter_la_partie_de_tuto()
 		return
-	sauvegarder()
+	sauvegarder_maintenant()
 	_vitesse_avant_le_titre = _vitesse_avant_le_menu
 	_vitesse_avant_le_menu = ""
 	_au_dessus(ecran_titre)
@@ -1080,7 +1105,7 @@ func _resume_de_la_partie() -> String:
 
 ## « Quitter » : la partie est rangée, puis le jeu se ferme.
 func quitter() -> void:
-	sauvegarder()
+	sauvegarder_maintenant()
 	# Les sons longs s'arrêtent une image avant la fermeture (voir Sons.tout_arreter).
 	sons.tout_arreter()
 	await get_tree().process_frame
@@ -1117,7 +1142,7 @@ func relancer_le_tutoriel() -> void:
 ## Lance la partie d'apprentissage (2026-11-21) : la vraie partie est rangée d'abord, puis la scène est
 ## rechargée sur une ville de tutoriel neuve. On peut la relancer autant qu'on veut.
 func _lancer_la_partie_de_tuto() -> void:
-	sauvegarder()
+	sauvegarder_maintenant()
 	lancer_le_tuto = true
 	titre_deja_montre = true
 	get_tree().reload_current_scene()
@@ -1260,8 +1285,9 @@ func passer_un_mois(etale: bool = false) -> void:
 
 	var avant := _chiffres()
 	_dernier_rapport = ReglesTemps.passer_un_mois(ville, hasard)
+	# Le mois qui passe range toujours la partie, tout de suite (phase 2 : écriture forcée).
 	if not etale:
-		sauvegarder()
+		_sauvegarde.ecrire_maintenant(Time.get_ticks_msec())
 	var apres := _chiffres()
 	for cle in apres:
 		_variations[cle] = int(apres[cle]) - int(avant[cle])
@@ -1319,7 +1345,7 @@ func passer_un_mois(etale: bool = false) -> void:
 	if etale:
 		if not await _image_suivante():
 			return
-		sauvegarder()
+		_sauvegarde.ecrire_maintenant(Time.get_ticks_msec())
 		_mois_en_cours = false
 
 
