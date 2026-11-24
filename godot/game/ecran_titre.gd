@@ -59,6 +59,8 @@ const DUREE_DU_DEPART: float = 0.5
 ## L'image glisse un peu à l'opposé de la souris (effet de profondeur), au plus de tant de points.
 const PARALLAXE: float = 7.0
 var _decalage := Vector2.ZERO
+## L'animation de taille en cours de chaque bouton (une seule à la fois).
+var _animations_de_taille: Dictionary = {}
 ## L'étoile filante en cours : { depart, direction, age } (vide = aucune), et l'attente avant la suivante.
 var _etoile: Dictionary = {}
 var _attente_de_l_etoile: float = 2.5
@@ -185,18 +187,31 @@ func _bouton(texte: String, au_clic: Callable, icone: String = "") -> Bouton:
 	var b := Bouton.new(texte, au_clic).accepter_le_clavier()
 	if icone != "" and ThemeHud.icone(icone) != null:
 		b.icone_a_gauche(ThemeHud.icone(icone), 14.0)
-	# Sous la souris (ou au clavier), le bouton grossit un peu.
-	var grossir := func(echelle: float) -> void:
-		b.pivot_offset = b.size / 2.0
-		if b.is_inside_tree():
-			b.create_tween().tween_property(b, "scale", Vector2(echelle, echelle), 0.12).set_trans(Tween.TRANS_SINE)
-	b.mouse_entered.connect(grossir.bind(1.05))
-	b.mouse_exited.connect(grossir.bind(1.0))
-	b.focus_entered.connect(grossir.bind(1.05))
-	b.focus_exited.connect(grossir.bind(1.0))
+	# Sous la souris (ou au clavier), le bouton grossit un peu. Une seule animation par bouton :
+	# la précédente est arrêtée avant d'en lancer une autre (avant, chaque entrée / sortie de la
+	# souris en lançait une de plus, et elles se disputaient l'échelle : le bouton vibrait).
+	b.mouse_entered.connect(_ajuster_la_taille.bind(b))
+	b.mouse_exited.connect(_ajuster_la_taille.bind(b))
+	b.focus_entered.connect(_ajuster_la_taille.bind(b))
+	b.focus_exited.connect(_ajuster_la_taille.bind(b))
 	b.add_theme_font_size_override("font_size", Affichage.TEXTE_HUD + 2)
 	add_child(b)
 	return b
+
+
+## Le bouton grossit s'il est sous la souris ou choisi au clavier, sinon il reprend sa taille.
+func _ajuster_la_taille(b: Bouton) -> void:
+	b.pivot_offset = b.size / 2.0
+	var cible := 1.05 if (b.is_hovered() or b.has_focus()) else 1.0
+	var en_cours: Tween = _animations_de_taille.get(b)
+	if en_cours != null and en_cours.is_valid():
+		en_cours.kill()
+	if not b.is_inside_tree():
+		b.scale = Vector2(cible, cible)
+		return
+	var t := b.create_tween()
+	t.tween_property(b, "scale", Vector2(cible, cible), 0.12).set_trans(Tween.TRANS_SINE)
+	_animations_de_taille[b] = t
 
 
 ## Montre le menu. Sans partie sauvegardée, « Continuer » disparaît et « Nouvelle partie »
@@ -370,7 +385,11 @@ func _process(delta: float) -> void:
 		if float(_etoile["age"]) > DUREE_DE_L_ETOILE:
 			_etoile = {}
 		_fond.queue_redraw()
-		_brume.position.x = -size.x * 0.5 + fposmod(_temps * 9.0, size.x * 0.5)
+	# La brume glisse en continu. (Avant, cette ligne n'avançait que pendant une étoile filante :
+	# la brume restait figée, puis sautait de 20 à 70 points d'un coup à chaque étoile.) Elle
+	# boucle sur la largeur de sa texture, qui se répète : le retour au début ne se voit pas.
+	if _brume != null:
+		_brume.position.x = -size.x * 0.5 + fposmod(_temps * 9.0, float(_brume.texture.get_width()))
 	# Le titre respire doucement (sa lueur monte et descend).
 	var souffle := 0.45 + 0.15 * sin(_temps * 1.3)
 	_titre.add_theme_color_override("font_shadow_color", Color(Affichage.HUD_ACTIF, souffle))
