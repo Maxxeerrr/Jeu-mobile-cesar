@@ -23,7 +23,7 @@ const PENALITE_AVEC_LA_COURONNE: float = 0.05
 
 ## Ce que dit chaque bonus au joueur (même ordre que les étages).
 const BONUS_EXPLIQUES: Array[String] = [
-	"20 % de flammes errantes en moins",
+	"20 % d'incendies en moins",
 	"+2 offrandes par potager chaque mois",
 	"sacrifice 10 % moins cher",
 	"le mécontentement baisse de 1 de plus chaque mois",

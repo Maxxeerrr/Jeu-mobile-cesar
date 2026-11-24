@@ -380,26 +380,26 @@ static func messages_du_mois(rapport: Dictionary, ville: Ville) -> Array[Diction
 		return ", ".join(n)
 
 	if not rapport["emeute"].is_empty():
-		liste.append({"texte": "Troubles des ombres : %s %s." % [noms.call(rapport["emeute"]), "détruit" if rapport["emeute"].size() == 1 else "détruits"], "gravite": GRAVITE_DANGER, "sorte": "troubles"})
+		liste.append({"texte": "Révolte : %s %s." % [noms.call(rapport["emeute"]), "détruit" if rapport["emeute"].size() == 1 else "détruits"], "gravite": GRAVITE_DANGER, "sorte": "troubles"})
 	if not imprevus["nouveaux_feux"].is_empty():
-		liste.append({"texte": "Flamme errante : %s en feu. Des pompiers, vite !" % accorde(imprevus["nouveaux_feux"].size(), "bâtiment", "bâtiments"), "gravite": GRAVITE_DANGER, "sorte": "feu"})
+		liste.append({"texte": "Incendie : %s en feu. Des pompiers, vite !" % accorde(imprevus["nouveaux_feux"].size(), "bâtiment", "bâtiments"), "gravite": GRAVITE_DANGER, "sorte": "feu"})
 	if not imprevus["batiments_brules"].is_empty():
-		liste.append({"texte": "La flamme errante a détruit : %s." % noms.call(imprevus["batiments_brules"]), "gravite": GRAVITE_DANGER, "sorte": "destruction"})
+		liste.append({"texte": "L'incendie a détruit : %s." % noms.call(imprevus["batiments_brules"]), "gravite": GRAVITE_DANGER, "sorte": "destruction"})
 	if not imprevus["effondrements"].is_empty():
-		liste.append({"texte": "Éboulement : %s." % noms.call(imprevus["effondrements"]), "gravite": GRAVITE_DANGER, "sorte": "eboulement"})
+		liste.append({"texte": "Effondrement : %s." % noms.call(imprevus["effondrements"]), "gravite": GRAVITE_DANGER, "sorte": "eboulement"})
 	if imprevus["crue"]:
 		# 11.2 (2026-11-18) : un seul bâtiment à la fois, près du fleuve.
 		liste.append({"texte": "Le Passeur a maudit : %s, à l'arrêt %d mois. Rien à faire : il repartira seul." % [
 				noms.call(_perdus(imprevus["fermes_inondees"], ville)), DonneesImprevus.MOIS_D_INONDATION], "gravite": GRAVITE_ATTENTION, "sorte": "passeur"})
 	if not imprevus["epidemie"].is_empty():
-		liste.append({"texte": "Contagion d'oubli : %s (quartier dense sans hygiène). Des « %s » à portée l'empêchent." % [
+		liste.append({"texte": "Maladie : %s (quartier dense sans hygiène). Des « %s » à portée l'empêchent." % [
 				accorde(imprevus["epidemie"].size(), "habitation abandonnée", "habitations abandonnées"),
 				DonneesBatiments.BATIMENTS["thermes"]["nom"]], "gravite": GRAVITE_DANGER, "sorte": "contagion"})
 	if imprevus["mauvaise_recolte_annoncee"]:
-		liste.append({"texte": "Offrandes gâtées : les potagers produiront moins cette année.", "gravite": GRAVITE_ATTENTION, "sorte": "recolte"})
+		liste.append({"texte": "Mauvaise récolte : les potagers produiront moins cette année.", "gravite": GRAVITE_ATTENTION, "sorte": "recolte"})
 	if rapport["famine"]:
 		var abandons: int = rapport["habitations_abandonnees"]
-		liste.append({"texte": "Disette d'offrandes (%d mois)%s." % [ville.mois_de_famine, " : %s, faute d'offrandes" % accorde(abandons, "habitation abandonnée", "habitations abandonnées") if abandons > 0 else ""], "gravite": GRAVITE_DANGER, "sorte": "disette"})
+		liste.append({"texte": "Famine (%d mois)%s." % [ville.mois_de_famine, " : %s, faute d'offrandes" % accorde(abandons, "habitation abandonnée", "habitations abandonnées") if abandons > 0 else ""], "gravite": GRAVITE_DANGER, "sorte": "disette"})
 	# Les décrets du Roi (section 15), les paliers (17.2).
 	var jugement: Dictionary = rapport.get("decret", {})
 	if not jugement.is_empty():

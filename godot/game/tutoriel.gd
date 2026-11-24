@@ -231,7 +231,7 @@ static func titre_de_l_etape(id: String) -> String:
 		"marche": return "Le marché"
 		"fiche": return "Ce qui manque"
 		"evoluer": return "Faire grandir une habitation"
-		"vigiles": return "Les flammes errantes"
+		"vigiles": return "Les incendies"
 		"quartiers": return "Les quartiers serrés"
 		"roi": return "Le Roi Sans-Tête"
 		"conseils": return "À vous de jouer"
@@ -316,7 +316,7 @@ static func pourquoi_de_l_etape(id: String) -> String:
 		"vigiles":
 			return "Dès l'an %d, un bâtiment peut prendre feu, et la flamme gagne ses voisins. Le poste demande %d travailleurs." % [DonneesImprevus.DERNIERE_ANNEE_SANS_INCENDIE + 1, b["vigiles"]["travailleurs"]]
 		"quartiers":
-			return "Dans un quartier serré sans purification, la contagion d'oubli peut vider d'un coup plusieurs habitations (une chance sur %d par mois et par habitation) : elles redeviennent des habitations vides. Un bandeau orange, en haut, prévient : cliquez-le pour les voir." % roundi(1.0 / DonneesImprevus.CHANCE_D_EPIDEMIE)
+			return "Dans un quartier serré sans purification, la maladie peut vider d'un coup plusieurs habitations (une chance sur %d par mois et par habitation) : elles redeviennent des habitations vides. Un bandeau orange, en haut, prévient : cliquez-le pour les voir." % roundi(1.0 / DonneesImprevus.CHANCE_D_EPIDEMIE)
 		"roi":
 			return "Tenez le décret jusqu'au mois %d : le Roi appose un sceau. Chaque sceau permet de bâtir un étage de son Colosse, et chaque étage rapporte du score et un petit bonus." % DonneesDecrets.MOIS_DU_JUGEMENT
 	return ""

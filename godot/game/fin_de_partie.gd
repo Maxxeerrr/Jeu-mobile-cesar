@@ -264,7 +264,7 @@ static func texte_du_conseil(ville: Ville) -> String:
 		DonneesScenario.RAISON_DETTE:
 			return "Conseil : avant de bâtir, gardez de quoi payer l'entretien de plusieurs mois et le sacrifice du mois %d." % DonneesEconomie.MOIS_DU_TRIBUT
 		DonneesScenario.RAISON_VILLE_VIDEE:
-			return "Conseil : la disette et la contagion vident les habitations. Prévoyez assez de potagers, un grenier, et la purification dans les quartiers serrés."
+			return "Conseil : la famine et la maladie vident les habitations. Prévoyez assez de potagers, un grenier, et la purification dans les quartiers serrés."
 	return ""
 
 

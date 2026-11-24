@@ -295,10 +295,10 @@ En cas de contrôle : vous payez le sacrifice complet, plus une amende de %d foi
 			eco.DECLARATION["truquee"]["nom"], eco.DECLARATION["truquee"]["part"], roundi(eco.DECLARATION["truquee"]["controle"] * 100.0),
 			eco.AMENDE_PAR_OBOLE_CACHEE, eco.MECONTENTEMENT_DU_CONTROLE]},
 
-		{"titre": "Le mécontentement", "texte": """La jauge monte chaque mois avec : la disette d'offrandes (+%d), l'impôt haut (+%d), un trésor négatif (+%d), chaque habitation sans oubli (+%d, au plus +%d), un sacrifice impayé (+%d).
+		{"titre": "Le mécontentement", "texte": """La jauge monte chaque mois avec : la famine (+%d), l'impôt haut (+%d), un trésor négatif (+%d), chaque habitation sans oubli (+%d, au plus +%d), un sacrifice impayé (+%d).
 Elle baisse de %d par mois s'il n'y a aucune de ces causes, et l'impôt bas la fait baisser de %d de plus.
 
-À %d, les âmes refusent l'impôt. À %d, ce sont les troubles des ombres : les %d bâtiments les plus chers sont détruits, puis la jauge retombe à %d.
+À %d, les âmes refusent l'impôt. À %d, c'est la révolte : les %d bâtiments les plus chers sont détruits, puis la jauge retombe à %d.
 
 Pour la calmer : passez l'impôt sur « Bas », amenez l'oubli partout, apportez des offrandes à la ville et gardez de quoi payer le sacrifice.""" % [
 			eco.MECONTENTEMENT_FAMINE, eco.MECONTENTEMENT_DU_TAUX["haut"], eco.MECONTENTEMENT_TRESOR_NEGATIF,
@@ -306,32 +306,32 @@ Pour la calmer : passez l'impôt sur « Bas », amenez l'oubli partout, apportez
 			-eco.MECONTENTEMENT_CALME, -eco.MECONTENTEMENT_DU_TAUX["bas"],
 			eco.SEUIL_DE_REFUS_DE_L_IMPOT, eco.SEUIL_D_EMEUTE, eco.BATIMENTS_DETRUITS_PAR_EMEUTE, eco.MECONTENTEMENT_APRES_EMEUTE]},
 
-		{"titre": "Offrandes et disette", "texte": """Une offrande contente %d âmes par mois. Sans grenier, les offrandes récoltées sont perdues ; sans offrandes, les marchés ne servent personne et les habitations redescendent.
-Après %d mois de disette d'affilée, %s des habitations sont abandonnées chaque mois.
+		{"titre": "Nourriture et famine", "texte": """Une offrande contente %d âmes par mois. Sans grenier, les offrandes récoltées sont perdues ; sans offrandes, les marchés ne servent personne et les habitations redescendent.
+Après %d mois de famine d'affilée, %s des habitations sont abandonnées chaque mois.
 Pour l'éviter : potagers + greniers + marchés, et surveillez les offrandes dans la barre du haut.
 
-LES OFFRANDES GÂTÉES
-Au mois %d de chaque année, il y a %s de risque que les offrandes se gâtent : tous les potagers produisent %d fois moins pendant toute l'année.
+LA MAUVAISE RÉCOLTE
+Au mois %d de chaque année, il y a %s de risque de mauvaise récolte : tous les potagers produisent %d fois moins pendant toute l'année.
 Pour tenir : remplissez les greniers les bonnes années (%d offrandes par grenier) et ayez quelques potagers de plus que le strict nécessaire.""" % [
 			eco.HABITANTS_NOURRIS_PAR_UNITE, eco.MOIS_DE_FAMINE_TOLERES, pourcent.call(eco.PART_DES_HABITATIONS_ABANDONNEES),
 			imp.MOIS_DE_LA_MAUVAISE_RECOLTE, pourcent.call(imp.CHANCE_DE_MAUVAISE_RECOLTE),
 			imp.DIVISEUR_DE_MAUVAISE_RECOLTE, eco.CAPACITE_DUN_GRENIER]},
 
-		{"titre": "La flamme errante", "texte": """Pas de flamme errante la 1re année. Ensuite, tout bâtiment peut prendre feu (%s par mois), sauf les chemins et les habitations vides. Le risque est divisé par %d à portée d'un point d'oubli (puits, fontaine…) ou à %d cases du fleuve d'Oubli.
+		{"titre": "Les incendies", "texte": """Pas d'incendie la 1re année. Ensuite, tout bâtiment peut prendre feu (%s par mois), sauf les chemins et les habitations vides. Le risque est divisé par %d à portée d'un point d'oubli (puits, fontaine…) ou à %d cases du fleuve d'Oubli.
 
 Un bâtiment en feu brûle d'une flamme violette, signalée par une petite flamme au-dessus de lui. Il brûle au début du mois suivant, et la flamme peut gagner ses 4 voisins.
 
 Pour le sauver : posez un %s (menu Sécurité). Il éteint les feux dans un rayon de %d cases. Mieux : posez-en avant, au milieu des quartiers.
 
-L'ÉBOULEMENT
-Au-delà de %d mois, un bâtiment est vieux : %s de risque par mois de s'ébouler (%d fois plus en dette). Avec un trésor négatif, même un bâtiment jeune risque de tomber (%s). Les chemins et les habitations ne s'éboulent pas.
+L'EFFONDREMENT
+Au-delà de %d mois, un bâtiment est vieux : %s de risque par mois de s'effondrer (%d fois plus en dette). Avec un trésor négatif, même un bâtiment jeune risque de tomber (%s). Les chemins et les habitations ne s'effondrent pas.
 Pour l'éviter : gardez un trésor positif, et reconstruisez les vieux bâtiments importants (la fiche d'info donne leur âge).""" % [
 			pourcent.call(imp.CHANCE_DE_FEU), imp.DIVISEUR_DE_FEU_PRES_DE_L_EAU,
 			imp.DISTANCE_DE_LA_RIVIERE_QUI_PROTEGE, String(b["vigiles"]["nom"]).to_lower(), b["vigiles"]["rayon"],
 			imp.DUREE_DE_VIE_EN_MOIS, pourcent.call(imp.CHANCE_D_EFFONDREMENT_VIEUX),
 			imp.MULTIPLICATEUR_D_EFFONDREMENT_EN_DETTE, pourcent.call(imp.CHANCE_D_EFFONDREMENT_JEUNE_EN_DETTE)]},
 
-		{"titre": "La contagion d'oubli", "texte": """Une habitation entourée d'au moins %d autres habitations occupées (à %d cases ou moins) et sans purification risque la contagion d'oubli (%s par mois) : elle et toutes ses voisines sans purification, à %d cases ou moins, sont abandonnées d'un coup et redeviennent des habitations vides. C'est elle qui vide des quartiers entiers.
+		{"titre": "La maladie", "texte": """Une habitation entourée d'au moins %d autres habitations occupées (à %d cases ou moins) et sans purification risque la maladie (%s par mois) : elle et toutes ses voisines sans purification, à %d cases ou moins, sont abandonnées d'un coup et redeviennent des habitations vides. C'est elle qui vide des quartiers entiers.
 
 Le bandeau orange, en haut au centre, compte les habitations exposées ; un clic dessus les montre une à une.
 
@@ -422,12 +422,12 @@ LE ROI SANS-TÊTE
 • Palier : un cap de population (« Hameau des ombres »…). Il rapporte des points une fois atteint.
 
 LES MALHEURS
-• Flamme errante : un incendie. Les pompiers l'éteignent.
-• Contagion d'oubli : une épidémie qui vide des quartiers serrés sans purification.
-• Disette d'offrandes : la famine, quand il n'y a plus d'offrandes.
+• Incendie : un bâtiment brûle. Les pompiers l'éteignent.
+• Maladie : elle vide d'un coup les quartiers serrés sans hygiène.
+• Famine : quand il n'y a plus assez de nourriture.
 • Malédiction du Passeur : un bâtiment près du fleuve s'arrête quelques mois.
-• Éboulement : un bâtiment trop vieux ou en dette s'effondre.
-• Troubles des ombres : la révolte, quand la jauge de mécontentement est pleine.""" % [
+• Effondrement : un bâtiment trop vieux (ou en dette) s'écroule.
+• Révolte : quand la jauge de colère est pleine, des bâtiments sont détruits.""" % [
 			"\n".join(besoins), " → ".join(niveaux), DonneesEconomie.PREMIER_AN_DU_TRIBUT, DonneesEconomie.TRIBUT_PAR_HABITANT,
 			DonneesDecrets.PREMIER_AN, DonneesColosse.COUTS_DES_ETAGES.size()]
 

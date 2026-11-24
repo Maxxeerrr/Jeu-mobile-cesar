@@ -68,7 +68,7 @@ static func barre_du_haut(ville: Ville, rapport: Dictionary, variations: Diction
 	if not rapport.is_empty():
 		details_offrandes.append("Le dernier mois : +%d produites, −%d données aux âmes" % [rapport["ble_stocke"], rapport["ble_consomme"]])
 	if ville.mois_de_famine > 0:
-		details_offrandes.append("Disette d'offrandes depuis %d mois !" % ville.mois_de_famine)
+		details_offrandes.append("Famine depuis %d mois !" % ville.mois_de_famine)
 
 	return {
 		"oboles": ville.tresor, "ames": habitants, "offrandes": ville.ble,
@@ -121,7 +121,7 @@ static func details_du_mecontentement(ville: Ville, deja: Dictionary = {}) -> St
 	var lignes: Array[String] = ["Mécontentement : %d / %d" % [ville.mecontentement, eco.MECONTENTEMENT_MAXIMUM]]
 	var causes: Array[String] = []
 	if ville.mois_de_famine > 0:
-		causes.append("disette d'offrandes (+%d)" % eco.MECONTENTEMENT_FAMINE)
+		causes.append("famine (+%d)" % eco.MECONTENTEMENT_FAMINE)
 	var du_taux: int = eco.MECONTENTEMENT_DU_TAUX[ville.taux_d_impot]
 	if du_taux != 0:
 		causes.append("impôt %s (%+d)" % [String(eco.NOM_DU_TAUX[ville.taux_d_impot]).to_lower(), du_taux])
@@ -135,7 +135,7 @@ static func details_du_mecontentement(ville: Ville, deja: Dictionary = {}) -> St
 	lignes.append("Ce qui le fait monter : %s" % (", ".join(causes) if not causes.is_empty() else "rien, la ville se calme"))
 	var variation: int = deja["variation_mecontentement"] if deja.has("variation_mecontentement") 			else ReglesMecontentement.variation_du_mecontentement(ville, _causes_du_mois_en_cours(ville), couverture)
 	lignes.append("Le mois prochain : %+d (si rien ne change)" % variation)
-	lignes.append("À %d : les âmes refusent l'impôt. À %d : troubles des ombres (%d bâtiments détruits)." % [
+	lignes.append("À %d : les âmes refusent l'impôt. À %d : révolte (%d bâtiments détruits)." % [
 			eco.SEUIL_DE_REFUS_DE_L_IMPOT, eco.SEUIL_D_EMEUTE, eco.BATIMENTS_DETRUITS_PAR_EMEUTE])
 	return "\n".join(lignes)
 
@@ -160,13 +160,13 @@ static func alertes(ville: Ville, deja: Dictionary = {}) -> Array[Dictionary]:
 		var entrepots := String(DonneesBatiments.BATIMENTS["grenier"]["nom"])
 		if reste >= 0:
 			liste.append({"cle": "disette", "gravite": ALERTE_ATTENTION if reste > 0 else ALERTE_DANGER, "cases": vide,
-					"texte": "Disette d'offrandes : des habitations partiront %s" % ("le mois prochain" if reste == 0 else "dans %d mois" % (reste + 1)),
+					"texte": "Famine : des habitations partiront %s" % ("le mois prochain" if reste == 0 else "dans %d mois" % (reste + 1)),
 					"details": "Les âmes n'ont pas eu assez d'offrandes (%d mois d'affilée). Après %d mois, %d %% des habitations sont abandonnées chaque mois.\nBâtissez des « %s » et des « %s »." % [
 						ville.mois_de_famine, eco.MOIS_DE_FAMINE_TOLERES, roundi(eco.PART_DES_HABITATIONS_ABANDONNEES * 100.0), jardins, entrepots]})
 		else:
 			liste.append({"cle": "disette", "gravite": ALERTE_DANGER, "cases": vide,
-					"texte": "Disette d'offrandes : %d %% des habitations partent chaque mois !" % roundi(eco.PART_DES_HABITATIONS_ABANDONNEES * 100.0),
-					"details": "Disette depuis %d mois. Tant qu'elle dure, des habitations sont abandonnées chaque mois.\nBâtissez des « %s » et des « %s »." % [
+					"texte": "Famine : %d %% des habitations partent chaque mois !" % roundi(eco.PART_DES_HABITATIONS_ABANDONNEES * 100.0),
+					"details": "Famine depuis %d mois. Tant qu'elle dure, des habitations sont abandonnées chaque mois.\nBâtissez des « %s » et des « %s »." % [
 						ville.mois_de_famine, jardins, entrepots]})
 
 	# Ville vidée (13) : la défaite approche aussi (mission 2 : rien ne le disait avant l'écran de fin).
@@ -211,8 +211,8 @@ static func alertes(ville: Ville, deja: Dictionary = {}) -> Array[Dictionary]:
 		exposees = ReglesImprevus.habitations_exposees_a_la_contagion(ville, deja.get("couverture", {}))
 	if not exposees.is_empty():
 		liste.append({"cle": "contagion", "gravite": ALERTE_ATTENTION, "cases": exposees,
-				"texte": "%s à la contagion d'oubli" % Journal.accorde(exposees.size(), "habitation exposée", "habitations exposées"),
-				"details": "Quartier dense sans hygiène : chaque mois, une contagion peut y vider d'un coup une habitation et toutes ses voisines sans hygiène.\nBâtissez des « %s » ou des « %s » à portée.\nClic : aller voir." % [
+				"texte": "%s à la maladie" % Journal.accorde(exposees.size(), "habitation exposée", "habitations exposées"),
+				"details": "Quartier dense sans hygiène : chaque mois, une maladie peut y vider d'un coup une habitation et toutes ses voisines sans hygiène.\nBâtissez des « %s » ou des « %s » à portée.\nClic : aller voir." % [
 					DonneesBatiments.BATIMENTS["thermes"]["nom"], DonneesBatiments.BATIMENTS["bains"]["nom"]]})
 
 	# Les dangers d'abord, sans changer l'ordre à l'intérieur de chaque gravité.

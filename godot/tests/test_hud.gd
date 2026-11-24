@@ -904,7 +904,7 @@ func test_l_aide_a_un_chapitre_des_mots_du_royaume() -> void:
 		titres.append(chapitre["titre"])
 	assert_true(titres.has("Les mots du royaume"))
 	var mots := Aide.texte_des_mots()
-	for terme in ["Obole", "Âme", "Offrandes", "Sacrifice", "Décret", "Sceau", "Colosse", "Palier", "Flamme errante", "Contagion d'oubli"]:
+	for terme in ["Obole", "Âme", "Offrandes", "Sacrifice", "Décret", "Sceau", "Colosse", "Palier", "Incendie", "Maladie"]:
 		assert_true(mots.contains(terme), terme)
 	for service: String in DonneesServices.NOM_DU_SERVICE:
 		assert_true(mots.contains(DonneesServices.NOM_DU_SERVICE[service]), service)

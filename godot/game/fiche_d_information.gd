@@ -211,7 +211,7 @@ func _decrire_un_batiment(c: Case) -> String:
 
 	# Les routes ne vieillissent pas : leur âge n'intéresse personne.
 	if definition["entretien"] > 0:
-		var vieux := " — vieux (plus de %d), il peut s'ébouler" % DonneesImprevus.DUREE_DE_VIE_EN_MOIS \
+		var vieux := " — vieux (plus de %d), il peut s'effondrer" % DonneesImprevus.DUREE_DE_VIE_EN_MOIS \
 				if ReglesImprevus.est_vieux(c) else ""
 		lignes.append("Âge : %d mois%s" % [c.age, vieux])
 
