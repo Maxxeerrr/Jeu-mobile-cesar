@@ -77,7 +77,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var temps := Time.get_ticks_msec() / 1000.0
+	var temps := HorlogeDuDecor.secondes
 	for s in _sources:
 		var sorte: Dictionary = FOYER if s["sorte"] == "foyer" else SORTES[s["sorte"]]
 		var duree: float = sorte["duree"]

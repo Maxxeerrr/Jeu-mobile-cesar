@@ -141,6 +141,8 @@ static func valeur_du_chemin(masque: Image, point: Vector2) -> float:
 ## une berge arrondie qui ondule doucement, des volutes lentes et une frange de brume côté terre.
 const CODE_DU_FLEUVE := """
 shader_type canvas_item;
+// Le temps du décor (HorlogeDuDecor) : il s'arrête quand le jeu est en pause.
+global uniform float temps_du_decor;
 uniform sampler2D masque : filter_linear, repeat_disable;
 uniform sampler2D bruit : filter_linear, repeat_enable;
 uniform vec2 taille_carte = vec2(32.0, 32.0);
@@ -167,21 +169,21 @@ void fragment() {
 	vec2 d2 = vec2(1.8) / taille_carte;
 	float loin = (texture(masque, UV + vec2(d2.x, 0.0)).g + texture(masque, UV - vec2(d2.x, 0.0)).g
 			+ texture(masque, UV + vec2(0.0, d2.y)).g + texture(masque, UV - vec2(0.0, d2.y)).g) * 0.25;
-	float n = texture(bruit, cases / 5.0 + vec2(TIME * 0.006, 0.0)).r - 0.5;
+	float n = texture(bruit, cases / 5.0 + vec2(temps_du_decor * 0.006, 0.0)).r - 0.5;
 	float v = m + n * 0.3;
 	float eau = smoothstep(0.42, 0.58, v);
 
 	// Deux lectures du bruit qui glissent en sens contraires : des volutes lentes.
 	float vitesse = 1.0 + 2.5 * agitation;
-	float a = texture(bruit, cases / 3.0 + vec2(TIME * 0.025, TIME * 0.012) * vitesse).r;
-	float b = texture(bruit, cases / 4.0 - vec2(TIME * 0.018, -TIME * 0.02) * vitesse + vec2(0.5)).r;
-	float volute = smoothstep(0.52, 0.85, (a + b) * 0.5 + 0.06 * sin(TIME * 0.5 * vitesse));
+	float a = texture(bruit, cases / 3.0 + vec2(temps_du_decor * 0.025, temps_du_decor * 0.012) * vitesse).r;
+	float b = texture(bruit, cases / 4.0 - vec2(temps_du_decor * 0.018, -temps_du_decor * 0.02) * vitesse + vec2(0.5)).r;
+	float volute = smoothstep(0.52, 0.85, (a + b) * 0.5 + 0.06 * sin(temps_du_decor * 0.5 * vitesse));
 	float profondeur = smoothstep(0.65, 1.0, v) * 0.4 + smoothstep(0.55, 1.0, loin) * 0.6;
 	vec3 c = mix(couleur_eau.rgb, couleur_abysse.rgb, clamp(profondeur * 0.85 + 0.25 * agitation, 0.0, 1.0));
 	c = mix(c, couleur_volute.rgb, volute * (0.22 + 0.25 * agitation) * (1.0 - profondeur * 0.5));
 	// L'écume de la berge : un liseré clair qui respire, juste à l'intérieur de l'eau.
 	float bord = smoothstep(0.44, 0.52, v) * (1.0 - smoothstep(0.52, 0.66, v));
-	float respire = 0.6 + 0.4 * sin(TIME * 0.8 + (cases.x + cases.y) * 1.3 + n * 6.0);
+	float respire = 0.6 + 0.4 * sin(temps_du_decor * 0.8 + (cases.x + cases.y) * 1.3 + n * 6.0);
 	c = mix(c, couleur_volute.rgb, bord * 0.55 * respire);
 	// Les reflets des lampes : des traits horizontaux courts qui tremblent, seulement près d'un quartier éclairé.
 	// Le halo d'un quartier : la lumière lue autour (5 lectures, à 2,5 cases), seulement sur l'eau.
@@ -194,8 +196,8 @@ void fragment() {
 		}
 		clarte *= 0.4;
 	}
-	float trait = smoothstep(0.62, 0.9, texture(bruit, vec2(cases.x * 0.7, cases.y * 3.5) + vec2(TIME * 0.03, 0.0)).r);
-	float reflet = smoothstep(0.08, 0.5, clarte) * (0.25 + 0.75 * trait) * (0.85 + 0.15 * sin(TIME * 3.0 + cases.x * 2.0));
+	float trait = smoothstep(0.62, 0.9, texture(bruit, vec2(cases.x * 0.7, cases.y * 3.5) + vec2(temps_du_decor * 0.03, 0.0)).r);
+	float reflet = smoothstep(0.08, 0.5, clarte) * (0.25 + 0.75 * trait) * (0.85 + 0.15 * sin(temps_du_decor * 3.0 + cases.x * 2.0));
 	c = mix(c, couleur_reflet.rgb, reflet * 0.45);
 
 	// La frange de brume, sur la terre le long de la berge.

@@ -92,7 +92,7 @@ func _process(_delta: float) -> void:
 
 func _draw() -> void:
 	# L'îlot flotte doucement, comme les ruines du fond (rochers_flottants.gd).
-	var c := _centre + Vector2(0, sin(Time.get_ticks_msec() / 1000.0 * 0.3) * 3.0)
+	var c := _centre + Vector2(0, sin(HorlogeDuDecor.secondes * 0.3) * 3.0)
 	var t := LARGEUR_DE_L_ILOT * 0.5
 	RochersFlottants.dessiner_l_ilot(self, c, t)
 	if etages <= 0:

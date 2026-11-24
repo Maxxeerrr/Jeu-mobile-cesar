@@ -393,8 +393,25 @@ func test_un_vol_de_chauves_souris_passe_puis_s_en_va() -> void:
 	assert_false(v.en_vol())
 	v.lancer_maintenant()
 	assert_true(v.en_vol())
-	await wait_seconds(ChauvesSouris.DUREE + 0.3)
+	# Le vol suit l'horloge du décor (arrêtée en pause) : ici, c'est le test qui la fait avancer.
+	var fige_avant := HorlogeDuDecor.fige
+	HorlogeDuDecor.fige = false
+	HorlogeDuDecor.avancer(ChauvesSouris.DUREE + 0.3)
+	HorlogeDuDecor.fige = fige_avant
+	await wait_frames(2)
 	assert_false(v.en_vol(), "le vol a traversé et s'en est allé")
+
+
+func test_un_vol_de_chauves_souris_s_arrete_en_pause() -> void:
+	var v := ChauvesSouris.new(Vector2(1000, 600))
+	add_child_autofree(v)
+	v.lancer_maintenant()
+	var fige_avant := HorlogeDuDecor.fige
+	HorlogeDuDecor.fige = true
+	HorlogeDuDecor.avancer(ChauvesSouris.DUREE + 0.3)
+	HorlogeDuDecor.fige = fige_avant
+	await wait_frames(2)
+	assert_true(v.en_vol(), "en pause, le vol reste suspendu dans le ciel")
 
 
 ## 2026-11-18 : le mécontentement est toujours visible dans la barre du haut (Max ne le voyait plus).

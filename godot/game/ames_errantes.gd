@@ -254,7 +254,7 @@ func _process(delta: float) -> void:
 func position_de(ame: Dictionary) -> Vector2:
 	var depart := Affichage.centre_sol(ame["depart"].x, ame["depart"].y)
 	var arrivee := Affichage.centre_sol(ame["arrivee"].x, ame["arrivee"].y)
-	var ondulation := sin(Time.get_ticks_msec() / 1000.0 * 2.2 + float(ame["phase"])) * 0.8
+	var ondulation := sin(HorlogeDuDecor.secondes * 2.2 + float(ame["phase"])) * 0.8
 	return depart.lerp(arrivee, float(ame["avancement"])) + Vector2(0, -3.0 + ondulation)
 
 
@@ -280,7 +280,7 @@ func _draw() -> void:
 		var p := position_de(ame)
 		if lumiere != null:
 			opacite *= lumiere.force_d_une_lampe_du_decor(Affichage.case_sous(p))
-		var scintillement := 0.7 + 0.3 * sin(Time.get_ticks_msec() / 1000.0 * 5.0 + float(ame["phase"]))
+		var scintillement := 0.7 + 0.3 * sin(HorlogeDuDecor.secondes * 5.0 + float(ame["phase"]))
 		var cote_halo := 10.0 + eclat * 14.0
 		draw_texture_rect(halo, Rect2(p - Vector2(cote_halo, cote_halo) / 2.0, Vector2(cote_halo, cote_halo)), false,
 				Color(teinte, (0.45 * scintillement + 0.4 * eclat) * maxf(opacite, eclat)))

@@ -158,6 +158,9 @@ var _etats_des_maisons: Dictionary = {}
 
 ## Le Colosse sur son îlot (affichage seul).
 var colosse: ColosseSurLaCarte
+## Les rochers qui flottent derrière la carte, et la cascade du fleuve (figés en pause).
+var _rochers: RochersFlottants
+var _cascade: Cascade
 
 
 func _init(ville: Ville) -> void:
@@ -183,7 +186,8 @@ func _init(ville: Ville) -> void:
 	_dessin_des_batiments.atlas.construire()
 
 	# Des rochers flottent dans le vide, derrière tout le reste.
-	add_child(RochersFlottants.new(Affichage.taille_du_monde(ville.carte.largeur, ville.carte.hauteur)))
+	_rochers = RochersFlottants.new(Affichage.taille_du_monde(ville.carte.largeur, ville.carte.hauteur))
+	add_child(_rochers)
 	# Le Colosse du Roi (REGLES.md, 17.3) sur son îlot, au bord de la carte.
 	colosse = ColosseSurLaCarte.new(Affichage.taille_du_monde(ville.carte.largeur, ville.carte.hauteur))
 	add_child(colosse)
@@ -193,7 +197,8 @@ func _init(ville: Ville) -> void:
 	_calque(func(calque: Node2D) -> void: DecorDuSol.falaise(calque, _ville.carte.largeur, _ville.carte.hauteur), _vue_de_la_falaise)
 	_creer_les_carreaux_du_sol()
 	# G4 : le fleuve tombe en cascade dans le vide là où il touche un bord du bas.
-	add_child(Cascade.new(ville.carte))
+	_cascade = Cascade.new(ville.carte)
+	add_child(_cascade)
 	_eau = _calque(_dessiner_l_eau)
 	_eau.material = ShaderDuSol.materiau_du_fleuve(_texture_du_masque, _bruit, ville.carte.largeur, ville.carte.hauteur)
 	(_eau.material as ShaderMaterial).set_shader_parameter("lumiere", _texture_de_lumiere)
@@ -515,7 +520,7 @@ static func couleur_de_la_lampe(c: Case) -> Color:
 ## des lanternes, urnes et bougies du décor. Chacune vacille à son rythme (graine = sa case).
 func _dessiner_les_lampes(calque: Node2D) -> void:
 	var texture := Affichage.disque_flou(32)
-	var temps := Time.get_ticks_msec() / 1000.0
+	var temps := HorlogeDuDecor.secondes
 	var force := force_des_lueurs / FORCE_MAXIMALE_DES_LUEURS
 	for i in _cases_a_lueur.size():
 		var p := _cases_a_lueur[i]
@@ -687,7 +692,7 @@ func rafraichir_debut() -> void:
 			nouvelles.append(p)
 	if not nouvelles.is_empty():
 		_cases_frappees = nouvelles
-		_debut_de_la_malediction = Time.get_ticks_msec() / 1000.0 + Passeur.DELAI_AVANT_LA_FRAPPE
+		_debut_de_la_malediction = HorlogeDuDecor.secondes + Passeur.DELAI_AVANT_LA_FRAPPE
 		passeur.apparaitre(nouvelles)
 	elif not _il_y_a_une_malediction and not maudites_avant.is_empty():
 		passeur.lever_la_malediction()
@@ -742,6 +747,21 @@ func rafraichir_les_marques() -> void:
 const COTE_DES_IMAGES_DE_BATIMENTS: float = 256.0
 
 
+## Fige ou relance la vie du décor (retour de testeur du 2026-11-24 : en pause, tout s'arrête). Les nœuds qui
+## bougent image par image (âmes, fumées, météo, chauves-souris, Passeur, rochers, Colosse, cascade, lucioles,
+## flammes des feux) sont mis en sommeil ; le reste lit HorlogeDuDecor. Les retours au joueur (sélection,
+## chiffres, anneau d'une pose, onde d'un palier) continuent.
+func figer_le_decor(fige: bool) -> void:
+	HorlogeDuDecor.fige = fige
+	var mode := Node.PROCESS_MODE_DISABLED if fige else Node.PROCESS_MODE_INHERIT
+	for noeud: Node in [ames, ames_du_fleuve, passeur, fumees, meteo, chauves_souris, arrivee_des_ames,
+			colosse, _rochers, _cascade, _lucioles]:
+		if noeud != null:
+			noeud.process_mode = mode
+	if effets != null:
+		effets.figer_les_flammes(fige)
+
+
 ## Combien de pixels de l'écran fait une unité du monde (zoom de la caméra et taille de la fenêtre).
 func echelle_a_l_ecran() -> float:
 	if _batiments == null or not _batiments.is_inside_tree():
@@ -792,14 +812,16 @@ func _process(_delta: float) -> void:
 	# La brume épaissit quand la météo l'annonce (transition douce).
 	var brume_voulue := 2.6 if meteo.sorte == "brume" else 1.0
 	_brume.self_modulate.a = move_toward(_brume.self_modulate.a, brume_voulue, _delta * 0.5)
+	# Le décor s'arrête en pause (HorlogeDuDecor) : la brume aussi.
+	var pas_du_decor := HorlogeDuDecor.pas(_delta)
 	var region := _brume.region_rect
-	region.position += Vector2(4.0, 1.2) * _delta
+	region.position += Vector2(4.0, 1.2) * pas_du_decor
 	_brume.region_rect = region
 	var haute := _brume_haute.region_rect
-	haute.position += Vector2(-2.2, 0.6) * _delta
+	haute.position += Vector2(-2.2, 0.6) * pas_du_decor
 	_brume_haute.region_rect = haute
 	_brume_haute.self_modulate.a = _brume.self_modulate.a
-	_lueurs.modulate.a = (0.85 + 0.15 * sin(Time.get_ticks_msec() / 1000.0 * 1.4)) * force_des_lueurs / FORCE_MAXIMALE_DES_LUEURS
+	_lueurs.modulate.a = (0.85 + 0.15 * sin(HorlogeDuDecor.secondes * 1.4)) * force_des_lueurs / FORCE_MAXIMALE_DES_LUEURS
 	# Les traces s'effacent avec le temps de jeu, les halos pulsent.
 	if effets.a_des_traces() or not _cases_a_montrer.is_empty():
 		_traces.queue_redraw()
@@ -810,7 +832,7 @@ func _process(_delta: float) -> void:
 	if _il_y_a_une_malediction:
 		_malediction.queue_redraw()
 		# La frappe attend que le Passeur ait reparu face aux jardins (le fondu suit les images, pas l'horloge).
-		var maintenant := Time.get_ticks_msec() / 1000.0
+		var maintenant := HorlogeDuDecor.secondes
 		if _debut_de_la_malediction > maintenant and not passeur.pret_a_frapper():
 			_debut_de_la_malediction = maxf(_debut_de_la_malediction, maintenant + 0.3)
 
@@ -1054,7 +1076,7 @@ const DUREE_DE_LA_FRAPPE: float = 1.6
 
 
 func _dessiner_la_malediction(calque: Node2D) -> void:
-	var temps := Time.get_ticks_msec() / 1000.0
+	var temps := HorlogeDuDecor.secondes
 	var frappe := (temps - _debut_de_la_malediction) / DUREE_DE_LA_FRAPPE
 	var halo := Affichage.disque_flou(32)
 	var t := Affichage.TAILLE_CASE

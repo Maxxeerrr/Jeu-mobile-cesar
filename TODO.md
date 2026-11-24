@@ -425,3 +425,11 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
     - [Mineur] Seuil « 2 services » écrit deux fois (affichage et données du décret) ; `test_architecture` ne
       vérifie pas l'absence de règle dans `game/` ; `couleur_profonde` inutilisé (fleuve) ; lucioles redémarrées
       quand la lumière change ; deux tweens sur la même carte d'annonce ; « deniers » dans `verifier_sauvegarde`.
+39. **Retour écrit d'un testeur (2026-11-24)** — pause et son traités le même jour (décor figé en pause, vent
+    −14 dB, musique +3 dB). Reste à faire, une mission chacun :
+    - **Tuto guidé (mission B)** : les étapes d'action se valident seules (pas de « Suivant » tant que ce n'est pas
+      fait) ; poser exactement 6 chemins sur un emplacement imposé et surligné (idem habitations) ; expliquer
+      concrètement le « chemin d'ombre » ; expliquer le manque d'offrande (le testeur est resté bloqué). « J'ai fini
+      le tuto sans comprendre le jeu. »
+    - **Vocabulaire (mission C)** : la 1re fenêtre du tuto parle de « paliers de la ville » et d'« étages du Colosse du
+      Roi » sans les expliquer ; « oboles » n'est jamais présenté comme la monnaie.

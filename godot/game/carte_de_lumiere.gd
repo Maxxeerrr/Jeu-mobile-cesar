@@ -183,6 +183,8 @@ func image() -> Image:
 ## froide recouvre (ombre), en une seule passe.
 const CODE_DE_LA_NAPPE := """
 shader_type canvas_item;
+// Le temps du décor (HorlogeDuDecor) : il s'arrête quand le jeu est en pause.
+global uniform float temps_du_decor;
 render_mode blend_premul_alpha;
 uniform sampler2D lumiere : filter_linear, repeat_disable;
 // La carte d'avant le dernier changement, et la part de la nouvelle (0 → 1) : la lumière s'allume en fondu.
@@ -204,7 +206,7 @@ void fragment() {
 	float b = m.g;
 	// La nappe « respire » : un bruit qui glisse lentement fait varier sa force de quelques pour cent,
 	// comme des foyers qui vacillent ensemble (un quartier vivant n'est pas une lumière figée).
-	float souffle = texture(bruit, cases / 4.0 + vec2(TIME * 0.05, -TIME * 0.035)).r;
+	float souffle = texture(bruit, cases / 4.0 + vec2(temps_du_decor * 0.05, -temps_du_decor * 0.035)).r;
 	float chaud = smoothstep(0.22, 0.85, l) * (0.8 + 0.4 * n) * (0.88 + 0.24 * souffle);
 	// Le froid se mesure à la lumière **par bâti** : une maison allumée seule n'est pas « froide »
 	// parce que le flou a dilué sa lumière ; un quartier bâti mais sans lumière l'est.

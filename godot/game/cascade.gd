@@ -9,6 +9,8 @@ const HAUTEUR_DE_LA_CHUTE: float = 150.0
 
 const SHADER := """
 shader_type canvas_item;
+// Le temps du décor (HorlogeDuDecor) : il s'arrête quand le jeu est en pause.
+global uniform float temps_du_decor;
 uniform vec4 couleur : source_color;
 uniform vec4 ecume : source_color;
 float au_hasard(float x) { return fract(sin(x * 91.7) * 43758.5); }
@@ -16,7 +18,7 @@ void fragment() {
 	// Des filets d'eau qui descendent, plus ou moins rapides ; la chute pâlit en tombant.
 	float colonne = floor(UV.x * 40.0);
 	float vitesse = 0.6 + au_hasard(colonne) * 0.8;
-	float filet = fract(UV.y * 3.0 - TIME * vitesse + au_hasard(colonne + 3.0));
+	float filet = fract(UV.y * 3.0 - temps_du_decor * vitesse + au_hasard(colonne + 3.0));
 	float clair = smoothstep(0.7, 1.0, filet) * 0.5;
 	vec3 c = mix(couleur.rgb, ecume.rgb, clair + UV.y * 0.25);
 	float bords = smoothstep(0.0, 0.12, UV.x) * smoothstep(1.0, 0.88, UV.x);

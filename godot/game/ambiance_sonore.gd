@@ -9,7 +9,10 @@ extends Node
 
 const DOSSIER: String = "res://assets/sons/ambiance/"
 ## Les deux nappes qui bouclent, et leur volume relatif (dB).
-const NAPPES: Dictionary = {"vent": 0.0, "fleuve": -4.0}
+## Retour de testeur du 2026-11-24 (« le souffle du vent en permanence n'est pas agréable », « pas de musique,
+## juste le vent ») : mesuré, le vent seul est à −36 dB, la musique à −29 dB, mais ce souffle continu couvrait
+## le piano. Le vent passe de 0 à −14 dB : on le devine sous la musique, le fleuve porte l'ambiance.
+const NAPPES: Dictionary = {"vent": -14.0, "fleuve": -4.0}
 const EVENEMENTS: Array[String] = ["craquement", "grondement", "souffle", "echo_cloche", "echo_colosse"]
 ## Écart entre deux événements (secondes).
 const ECART_MIN: float = 20.0

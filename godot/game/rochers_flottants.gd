@@ -72,7 +72,7 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
-	var temps := Time.get_ticks_msec() / 1000.0
+	var temps := HorlogeDuDecor.secondes
 	for r in _ruines:
 		_dessiner_une_ruine(r, temps)
 	for r in _rochers:

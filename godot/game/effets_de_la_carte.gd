@@ -228,7 +228,7 @@ func intensite_du_feu(p: Vector2i) -> float:
 
 ## La teinte d'un bâtiment en feu : il noircit à mesure que le feu grandit, et vacille.
 func teinte_du_feu(p: Vector2i) -> Color:
-	var vacillement := 0.5 + 0.5 * sin(_maintenant() * 11.0 + p.x * 1.7 + p.y * 2.3)
+	var vacillement := 0.5 + 0.5 * sin(HorlogeDuDecor.secondes * 11.0 + p.x * 1.7 + p.y * 2.3)
 	var teinte := Color.WHITE.lerp(Color(0.38, 0.33, 0.45), 0.85 * intensite_du_feu(p))
 	var lueur := 0.92 + 0.08 * vacillement
 	return Color(teinte.r * lueur, teinte.g * lueur, teinte.b * (lueur + 0.04), 1.0)
@@ -814,6 +814,19 @@ func _etincelles() -> CPUParticles2D:
 	e.color_ramp = _degrade([Color(1, 1, 0.75), Color(1, 0.85, 0.3), Color(1, 0.75, 0.2, 0.0)])
 	e.material = Affichage.materiau_additif()
 	return e
+
+
+## En pause, les flammes, fumées et cendres des feux et les spores des jardins se figent (les effets ponctuels
+## d'un geste, eux, vont au bout). Les feux et les spores ne naissent qu'au passage d'un mois : pas en pause.
+func figer_les_flammes(fige: bool) -> void:
+	var mode := Node.PROCESS_MODE_DISABLED if fige else Node.PROCESS_MODE_INHERIT
+	for p in _feux:
+		for emetteur: Node in _feux[p]["emetteurs"]:
+			if is_instance_valid(emetteur):
+				emetteur.process_mode = mode
+	for p in _spores:
+		if is_instance_valid(_spores[p]):
+			(_spores[p] as Node).process_mode = mode
 
 
 ## Lance un effet ponctuel, qui se range tout seul quand il est fini.

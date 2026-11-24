@@ -318,7 +318,7 @@ func _draw() -> void:
 	var image := _init_image()
 	if image == null:
 		return
-	var temps := Time.get_ticks_msec() / 1000.0
+	var temps := HorlogeDuDecor.secondes
 	var halo := Affichage.disque_flou(32)
 	var pd := _point_a(_s)
 	var vitesse := absf(_v) / VITESSE

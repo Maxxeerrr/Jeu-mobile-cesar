@@ -30,10 +30,11 @@ const PISTES: Dictionary = {
 const GAINS_DB: Dictionary = {
 	# Mesuré : titre −10,8, calme −11,5, ville −10,8, crise −11,6 LUFS ; cible −20 LUFS par morceau
 	# (un peu plus présent que l'ancien lit à −23 : Max trouvait la musique trop effacée).
-	"piste_titre": -9.2,
-	"piste_calme": -8.5,
-	"piste_ville": -9.2,
-	"piste_crise": -8.4,
+	# Retour de testeur du 2026-11-24 (« pas de musique en jeu, juste le vent ») : +3 dB pour chaque morceau.
+	"piste_titre": -6.2,
+	"piste_calme": -5.5,
+	"piste_ville": -6.2,
+	"piste_crise": -5.4,
 }
 const FONDU: float = 4.0
 const SILENCE_DB: float = -60.0

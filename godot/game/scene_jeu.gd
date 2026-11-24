@@ -307,6 +307,7 @@ func _ready() -> void:
 	ecran_titre.visibility_changed.connect(func() -> void:
 		_regler_l_humeur_de_la_musique()
 		sons.jouer_le_theme(Musique.THEME_TITRE if ecran_titre.visible else Musique.THEME_VILLE)
+		_regler_le_decor()
 		for noeud in [barre_haut, barre, mini_carte, journal]:
 			(noeud as CanvasItem).visible = not ecran_titre.visible
 		_rafraichir_le_tuto()
@@ -428,6 +429,8 @@ func _input(evenement: InputEvent) -> void:
 func _process(delta: float) -> void:
 	# La sauvegarde demandée par une action est écrite ici, sur une image suivante (phase 2).
 	_sauvegarde.tic(Time.get_ticks_msec(), Engine.get_process_frames())
+	# Le temps du décor (âmes, brume, fleuve, ciel…) : il s'arrête en pause.
+	HorlogeDuDecor.avancer(delta)
 	# Le temps de jeu des effets (traces, feux qui grandissent) suit l'horloge : il ne bouge
 	# pas en pause.
 	if dessin != null and _horloge != null and _horloge.wait_time > 0.0:
@@ -1217,6 +1220,7 @@ func changer_la_vitesse(vitesse: String) -> void:
 	# Une carte d'annonce ne s'efface pas pendant que le temps est arrêté : on a tout le temps de la lire.
 	if proclamation != null:
 		proclamation.temps_en_marche = vitesse != "pause"
+	_regler_le_decor()
 	if _horloge != null:
 		_horloge.paused = vitesse == "pause"
 		# ×2 : l'horloge bat deux fois plus vite, un mois à chaque battement (2026-11-21 : avant, deux mois
@@ -1228,6 +1232,13 @@ func changer_la_vitesse(vitesse: String) -> void:
 				_horloge.wait_time = attente
 				if not _horloge.is_stopped() and _horloge.time_left > attente:
 					_horloge.start(attente)
+
+
+## Retour de testeur du 2026-11-24 : en pause, tout se fige, décor compris. Sur le menu principal, la ville
+## continue de vivre derrière (le temps du jeu y est pourtant arrêté).
+func _regler_le_decor() -> void:
+	if dessin != null:
+		dessin.figer_le_decor(_vitesse == "pause" and not (ecran_titre != null and ecran_titre.visible))
 
 
 ## Le bouton d'impôt fait tourner les taux : bas, normal, haut, bas…

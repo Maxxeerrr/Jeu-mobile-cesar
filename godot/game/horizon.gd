@@ -7,6 +7,8 @@ extends CanvasLayer
 
 const SHADER := """
 shader_type canvas_item;
+// Le temps du décor (HorlogeDuDecor) : il s'arrête quand le jeu est en pause.
+global uniform float temps_du_decor;
 uniform vec4 teinte : source_color = vec4(1.0);
 uniform float eclair = 0.0;
 
@@ -39,7 +41,7 @@ float volutes(vec2 p) {
 
 void fragment() {
 	vec2 uv = UV;
-	float t = TIME * 0.05;
+	float t = temps_du_decor * 0.05;
 	// Étape 2 (10 §7) : la brume du monde. Le néant n'est plus un ciel étoilé : une brume dense,
 	// de `0f1819` (en bas) à `2c4642` (en haut), qui roule lentement en larges volutes.
 	vec3 bas = vec3(0.059, 0.094, 0.098);
@@ -68,7 +70,7 @@ void fragment() {
 	if (h > 0.992) {
 		vec2 dans = fract(uv * vec2(120.0, 68.0)) - 0.5;
 		float point = smoothstep(0.25, 0.0, length(dans));
-		float scintille = 0.5 + 0.5 * sin(TIME * (1.0 + h * 3.0) + h * 40.0);
+		float scintille = 0.5 + 0.5 * sin(temps_du_decor * (1.0 + h * 3.0) + h * 40.0);
 		c += vec3(0.6, 1.0, 0.95) * point * scintille * (1.0 - uv.y) * 0.55 * (1.0 - nappes);
 	}
 	// Un éclair : il illumine la brume par en dessous.

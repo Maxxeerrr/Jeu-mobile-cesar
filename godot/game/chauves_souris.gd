@@ -24,7 +24,7 @@ func _init(taille_du_monde: Vector2) -> void:
 
 
 func _process(delta: float) -> void:
-	var maintenant := Time.get_ticks_msec() / 1000.0
+	var maintenant := HorlogeDuDecor.secondes
 	if _vol.is_empty():
 		_prochain -= delta
 		if _prochain <= 0.0:
@@ -54,13 +54,13 @@ func en_vol() -> bool:
 
 
 func lancer_maintenant() -> void:
-	_lancer(Time.get_ticks_msec() / 1000.0)
+	_lancer(HorlogeDuDecor.secondes)
 
 
 func _draw() -> void:
 	if _vol.is_empty():
 		return
-	var maintenant := Time.get_ticks_msec() / 1000.0
+	var maintenant := HorlogeDuDecor.secondes
 	var t := (maintenant - float(_vol["naissance"])) / DUREE
 	var centre: Vector2 = (_vol["depart"] as Vector2).lerp(_vol["arrivee"], t)
 	var sens := signf((_vol["arrivee"] as Vector2).x - (_vol["depart"] as Vector2).x)
