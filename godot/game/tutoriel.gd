@@ -20,10 +20,10 @@ signal suivant_demande
 ## Touché : « Quitter le tutoriel ».
 signal quitter_demande
 
-const LARGEUR: float = 300.0
+const LARGEUR: float = 320.0
 ## Largeur de la languette quand la bulle est réduite (c'est son état de base).
 const LARGEUR_REDUITE: float = 190.0
-const MARGE_INTERNE: float = 8.0
+const MARGE_INTERNE: float = 10.0
 const HAUTEUR_TITRE: float = 24.0
 const HAUTEUR_BOUTON: float = 26.0
 
@@ -119,7 +119,7 @@ func rafraichir(ville: Ville) -> void:
 	if fait.y > 0:
 		lignes.append("Posés : %d / %d" % [fait.x, fait.y])
 	lignes.append_array(ce_qui_manque(ville, etape["id"]))
-	_avancement.text = "\n".join(lignes)
+	_avancement.text = insecable("\n".join(lignes))
 
 	_avec_suivant = etape.get("manuelle", false)
 	_bouton_suivant.text = "Terminer" if ville.tuto_etape == DonneesTuto.ETAPES.size() - 1 else "Suivant"
@@ -171,14 +171,22 @@ func _dimensionner() -> void:
 		size = Vector2(largeur, HAUTEUR_TITRE + 2.0)
 		return
 
-	_avancement.size = Vector2.ZERO
-	var hauteur_avancement := _avancement.get_combined_minimum_size().y if _avancement.text != "" else 0.0
+	# La hauteur des lignes en direct, une fois coupées à la largeur de la bulle (avec un peu d'air sous la
+	# dernière : avant, elle touchait le bouton).
+	_avancement.size = Vector2(largeur_texte, 0.0)
+	var hauteur_avancement := 0.0
+	if _avancement.text != "":
+		hauteur_avancement = _avancement.get_line_count() * (_avancement.get_line_height() + 2.0) + 6.0
+		# Le texte se coupe à sa propre taille : on lui donne toute la hauteur (avant, le bas de la dernière ligne
+		# était rogné).
+		_avancement.size = Vector2(largeur_texte, hauteur_avancement)
 	var fixe := HAUTEUR_TITRE + hauteur_avancement + 4.0 + HAUTEUR_BOUTON + MARGE_INTERNE
 	var hauteur_possible := (_bas_max - 4.0) - (_haut + 4.0)
 
 	# La hauteur du texte, une fois mis à la largeur voulue.
 	_texte.size = Vector2.ZERO
-	var hauteur_texte := _texte.get_combined_minimum_size().y
+	# + 8 : un peu d'air sous la dernière ligne (le défilement la rognait de quelques pixels).
+	var hauteur_texte := _texte.get_combined_minimum_size().y + 8.0
 	var hauteur_zone := clampf(hauteur_texte, 48.0, maxf(48.0, hauteur_possible - fixe))
 
 	_defilement.position = Vector2(MARGE_INTERNE, HAUTEUR_TITRE)
@@ -229,29 +237,45 @@ static func menu_a_montrer(id: String) -> Dictionary:
 static func titre_de_l_etape(id: String) -> String:
 	match id:
 		"accueil": return "Bienvenue"
-		"camera": return "Regarder la carte"
+		"camera": return "La vue"
 		"route": return "Le chemin"
 		"maisons": return "Les habitations"
-		"arrivee": return "Le temps qui passe"
+		"arrivee": return "Le temps"
 		"eau": return "L'eau"
 		"ble": return "La nourriture"
-		"patience": return "Des bras pour travailler"
+		"patience": return "Les travailleurs"
 		"marche": return "Le marché"
-		"fiche": return "Ce qui manque"
-		"evoluer": return "Faire grandir une habitation"
-		"vigiles": return "Les incendies"
-		"quartiers": return "Les quartiers serrés"
-		"roi": return "Le Roi Sans-Tête"
+		"fiche": return "La fiche"
+		"evoluer": return "Grandir"
+		"vigiles": return "Le feu"
+		"quartiers": return "La maladie"
+		"roi": return "Le Roi"
 		"conseils": return "À vous de jouer"
 	return id
 
 
-## Ce qu'on demande au joueur dans cette étape (2026-11-21) : d'abord l'action, en une ou deux phrases,
-## puis « Pourquoi ? » en une ou deux phrases. Les chiffres viennent de data/.
+## Ce qu'on demande au joueur dans cette étape : l'action, puis « Pourquoi ? » en une phrase. Retour de
+## testeur du 2026-11-24 (« trop complexe, coupé par endroits ») : des phrases courtes, des mots simples, et des
+## espaces insécables pour qu'un nom (« Petite maison ») ou un chiffre ne soit jamais coupé en fin de ligne.
+## Les chiffres viennent de data/.
 static func texte_de_l_etape(id: String) -> String:
 	var faire := action_de_l_etape(id)
 	var raison := pourquoi_de_l_etape(id)
-	return faire if raison == "" else "%s\n\nPourquoi ? %s" % [faire, raison]
+	return insecable(faire if raison == "" else "%s\nPourquoi ? %s" % [faire, raison])
+
+
+## Colle les guillemets à leur mot et un chiffre au mot qui le suit (espace insécable).
+static func insecable(texte: String) -> String:
+	var t := texte.replace("« ", "«\u00a0").replace(" »", "\u00a0»").replace(" :", "\u00a0:").replace(" ?", "\u00a0?").replace(" !", "\u00a0!")
+	# Un nom entre guillemets reste d'un seul tenant (\u00ab Petite maison \u00bb), comme le nom d'un b\u00e2timent (Poste de pompiers).
+	for nom in RegEx.create_from_string("\u00ab[^\u00bb]*\u00bb").search_all(t):
+		t = t.replace(nom.get_string(), nom.get_string().replace(" ", "\u00a0"))
+	for id: String in DonneesBatiments.BATIMENTS:
+		var nom_du_batiment := String(DonneesBatiments.BATIMENTS[id]["nom"])
+		if nom_du_batiment.contains(" "):
+			t = t.replace(nom_du_batiment, nom_du_batiment.replace(" ", "\u00a0"))
+	var chiffre := RegEx.create_from_string("(\\d) ")
+	return chiffre.sub(t, "$1\u00a0", true)
 
 
 ## La partie « que faire » d'une étape.
@@ -260,73 +284,72 @@ static func action_de_l_etape(id: String) -> String:
 	var etapes := _etapes_par_id()
 	match id:
 		"accueil":
-			return "Vous bâtissez une ville pendant %d ans. Le but : y faire vivre beaucoup d'habitants pour gagner le plus de points (le score). Le temps est arrêté : prenez le temps de lire." % DonneesScenario.AN_LIMITE
+			return "Vous avez %d ans pour bâtir une ville et y faire vivre le plus d'habitants possible." % DonneesScenario.AN_LIMITE
 		"camera":
-			return "Déplacez la vue : glissez avec le clic droit, ou flèches / ZQSD. Zoomez avec la molette. Puis cliquez « Suivant »."
+			return "Bougez la vue : clic droit maintenu, ou flèches / ZQSD. Zoomez avec la molette."
 		"route":
-			return "En bas : menu « Base » → %s. Posez les %d cases de chemin qui brillent sur la carte (maintenez le clic gauche et glissez le long des cases)." % [b["route"]["nom"], etapes["route"]["nombre"]]
+			return "Menu « Base » → %s. Posez les %d cases qui brillent (glissez avec le clic gauche)." % [b["route"]["nom"], etapes["route"]["nombre"]]
 		"maisons":
-			return "Menu « Base » → %s. Posez les %d habitations sur les cases qui brillent, le long du chemin (glissez pour les poser d'un coup)." % [b["parcelle"]["nom"], etapes["maisons"]["nombre"]]
+			return "Menu « Base » → %s. Posez les %d cases qui brillent." % [b["parcelle"]["nom"], etapes["maisons"]["nombre"]]
 		"arrivee":
-			return "Lancez le temps : bouton ▶ en haut à droite (ou touche 1 ; 2 pour aller plus vite, Espace pour la pause). Attendez que des habitants s'installent."
+			return "Lancez le temps avec ▶, en haut à droite. Attendez les premiers habitants."
 		"eau":
-			return "Menu « Santé » → %s. Posez-le sur la case qui brille : il donne de l'eau aux habitations à %d cases ou moins." % [b["puits"]["nom"], b["puits"]["rayon"]]
+			return "Menu « Santé » → %s. Posez-le sur la case qui brille." % b["puits"]["nom"]
 		"ble":
-			return "Menu « Nourriture » : posez un %s et un %s sur les cases qui brillent, un peu à l'écart des habitations." % [b["ferme"]["nom"], b["grenier"]["nom"]]
+			return "Menu « Nourriture » → %s, puis %s. Posez les deux sur les cases qui brillent." % [b["ferme"]["nom"], b["grenier"]["nom"]]
 		"patience":
 			var travailleurs := _travailleurs_du_ble()
-			return "Attendez que le potager et le grenier tournent (ils ne sont plus grisés). Il leur faut %d travailleurs, soit %d habitants. Le temps passe en ×2." % [travailleurs, _ames_pour(travailleurs)]
+			return "Attendez que le potager et le grenier se mettent en marche. Il leur faut %d travailleurs, donc %d habitants." % [travailleurs, _ames_pour(travailleurs)]
 		"marche":
-			return "Menu « Nourriture » → %s. Posez-le sur la case qui brille : il sert les habitations à %d cases ou moins." % [b["marche"]["nom"], b["marche"]["rayon"]]
+			return "Menu « Nourriture » → %s. Posez-le sur la case qui brille." % b["marche"]["nom"]
 		"fiche":
-			return "Sans rien en main, cliquez une habitation : sa fiche dit son niveau et ce qui lui manque pour monter. Puis « Suivant »."
+			return "Sans rien en main, cliquez une habitation : sa fiche dit ce qui lui manque."
 		"evoluer":
-			return "Attendez qu'une habitation devienne une « %s » (%d habitants). Ce qui lui manque s'affiche juste en dessous." % [DonneesMaisons.NOM_DU_NIVEAU["maison"], DonneesMaisons.HABITANTS_PAR_NIVEAU["maison"]]
+			return "Attendez qu'une habitation devienne « %s ». Ce qui lui manque s'affiche ici." % DonneesMaisons.NOM_DU_NIVEAU["maison"]
 		"vigiles":
-			return "Menu « Sécurité » → %s. Posez-le sur la case qui brille, au milieu de la ville : il éteint les feux à %d cases ou moins." % [b["vigiles"]["nom"], b["vigiles"]["rayon"]]
+			return "Menu « Sécurité » → %s. Posez-le sur la case qui brille." % b["vigiles"]["nom"]
 		"quartiers":
-			return "Pour plus tard : quand une habitation a %d habitations occupées ou plus autour d'elle (à %d cases ou moins), posez près d'elles des %s (menu « Santé »)." % [
-				DonneesImprevus.VOISINES_POUR_UN_QUARTIER_DENSE, DonneesImprevus.DISTANCE_DU_QUARTIER, b["thermes"]["nom"]]
+			return "Plus tard : quand %d habitations ou plus se serrent autour d'une autre, posez des %s à côté (menu « Santé »)." % [
+				DonneesImprevus.VOISINES_POUR_UN_QUARTIER_DENSE, b["thermes"]["nom"]]
 		"roi":
-			return "Au mois %d de chaque année, dès l'an %d, le Roi prend une taxe en or : gardez-en de côté. Dès l'an %d, il donne aussi un ordre par an : une carte l'annonce en haut de l'écran, le panneau de droite suit votre avancée." % [
-				DonneesEconomie.MOIS_DU_TRIBUT, DonneesEconomie.PREMIER_AN_DU_TRIBUT, DonneesDecrets.PREMIER_AN]
+			return "Dès l'an %d, le Roi prend une taxe en or au mois %d : gardez-en de côté. Il donne aussi un ordre chaque année." % [
+				DonneesEconomie.PREMIER_AN_DU_TRIBUT, DonneesEconomie.MOIS_DU_TRIBUT]
 		"conseils":
-			return "Le tutoriel est fini. Le score, à la fin de l'an %d : vos habitants, plus des points à chaque rang de la ville (Hameau, Village… : des seuils d'habitants) et à chaque étage du Colosse. Grandissez par petits morceaux : habitations et services ensemble. Le livre (en haut à droite) explique tout. « Terminer » vous ramène au menu : lancez une vraie partie avec « Jouer »." % DonneesScenario.AN_LIMITE
+			return "Bravo, le tutoriel est fini ! Lancez une vraie partie avec « Jouer », dans le menu."
 	return ""
 
 
 ## La partie « pourquoi » d'une étape ("" = pas de pourquoi).
 static func pourquoi_de_l_etape(id: String) -> String:
-	var b := DonneesBatiments.BATIMENTS
-	var nuisances := DonneesBatiments.NUISANCES
 	match id:
 		"accueil":
-			return "Tout se paie en or : vous en avez %d (en haut à gauche). Chaque bâtiment coûte à la pose, et certains coûtent aussi un peu chaque mois. Les impôts des habitants en rapportent." % DonneesBatiments.TRESOR_DE_DEPART
+			return "Tout se paie en or. Vous en avez %d, en haut à gauche." % DonneesBatiments.TRESOR_DE_DEPART
 		"route":
-			return "Le chemin, c'est la rue de la ville. Une habitation sans chemin à %d cases ou moins reste vide : personne ne vient y vivre." % DonneesMaisons.DISTANCE_MAX_AU_CHEMIN
+			return "Personne ne vient vivre loin d'un chemin."
 		"maisons":
-			return "C'est là que vivent les habitants. Deux mois plus tard, chaque habitation passe au niveau « %s » (%d habitants)." % [DonneesMaisons.NOM_DU_NIVEAU["tente"], DonneesMaisons.HABITANTS_PAR_NIVEAU["tente"]]
+			return "Les habitants viendront y vivre."
 		"arrivee":
-			return "Rien ne bouge tant que le temps est arrêté. Un mois dure %d secondes en vitesse normale." % roundi(DonneesTemps.DUREE_DUN_MOIS_MS / 1000.0)
+			return "Rien ne bouge quand le temps est arrêté."
 		"eau":
-			return "Sans eau, une habitation reste au niveau « %s » et la ville finit par s'énerver." % DonneesMaisons.NOM_DU_NIVEAU["tente"]
+			return "Sans eau, une habitation ne grandit pas."
 		"ble":
-			return "Le potager fait pousser de la nourriture chaque mois, le grenier la garde (sans lui, la récolte est perdue). Trop près, ils empêchent les habitations de dépasser « %s »." % \
-				DonneesMaisons.NOM_DU_NIVEAU[nuisances["ferme"]["niveau_max"]]
+			return "Le potager fait la nourriture, le grenier la garde."
 		"patience":
-			return "Les habitants sont aussi vos travailleurs : sans assez d'habitants, un bâtiment reste à l'arrêt. Survolez le nombre d'habitants, en haut à gauche, pour voir les travailleurs."
+			return "Vos habitants sont aussi vos travailleurs."
 		"marche":
-			return "Le marché porte la nourriture du grenier jusqu'aux habitations. Collé à elles, il les bloque au niveau « %s »." % DonneesMaisons.NOM_DU_NIVEAU[nuisances["marche"]["niveau_max"]]
+			return "Il apporte la nourriture aux habitations."
 		"fiche":
-			return "Chaque niveau demande un service de plus (eau, nourriture, religion…). La fiche est le meilleur moyen de savoir quoi construire ensuite."
+			return "C'est le meilleur moyen de savoir quoi construire."
 		"evoluer":
-			return "Une habitation qui monte loge plus d'habitants : plus d'impôts, plus de travailleurs, plus de score."
+			return "Une habitation plus grande loge plus d'habitants."
 		"vigiles":
-			return "Dès l'an %d, un bâtiment peut prendre feu, et la flamme gagne ses voisins. Le poste demande %d travailleurs." % [DonneesImprevus.DERNIERE_ANNEE_SANS_INCENDIE + 1, b["vigiles"]["travailleurs"]]
+			return "Dès l'an %d, le feu peut prendre. Les pompiers l'éteignent autour d'eux." % (DonneesImprevus.DERNIERE_ANNEE_SANS_INCENDIE + 1)
 		"quartiers":
-			return "Dans un quartier serré sans hygiène, la maladie peut vider d'un coup plusieurs habitations (une chance sur %d par mois et par habitation) : elles redeviennent des habitations vides. Un bandeau orange, en haut, prévient : cliquez-le pour les voir." % roundi(1.0 / DonneesImprevus.CHANCE_D_EPIDEMIE)
+			return "Sinon, une maladie peut les vider. Un bandeau orange, en haut, vous prévient."
 		"roi":
-			return "Tenez l'ordre jusqu'au mois %d : le Roi vous donne une médaille. Le Colosse est sa grande statue, au bord de la carte : chaque médaille permet d'en bâtir un étage, et chaque étage rapporte des points et un petit bonus." % DonneesDecrets.MOIS_DU_JUGEMENT
+			return "Un ordre tenu donne une médaille. Une médaille permet de bâtir un étage du Colosse, sa grande statue : des points en plus."
+		"conseils":
+			return "Votre score : vos habitants, plus des points pour le rang de la ville et le Colosse."
 	return ""
 
 
@@ -344,9 +367,9 @@ static func ce_qui_manque(ville: Ville, id: String) -> Array[String]:
 	var lignes: Array[String] = []
 	match id:
 		"arrivee":
-			lignes.append("Les habitations sont encore vides : le temps doit tourner (bouton ▶ en haut à droite).")
+			lignes.append("Le temps doit tourner : bouton ▶ en haut à droite.")
 		"patience":
-			lignes.append("Travailleurs : %d sur les %d qu'il faut." % [
+			lignes.append("Travailleurs : %d (il en faut %d)" % [
 				ReglesMainDOeuvre.travailleurs_disponibles(ville), _travailleurs_du_ble()])
 			for batiment in [DonneesBatiments.BATIMENT_FERME, DonneesBatiments.BATIMENT_GRENIER]:
 				lignes.append(_etat_du_batiment(ville, batiment))
@@ -362,13 +385,13 @@ static func _etat_du_batiment(ville: Ville, batiment: String) -> String:
 		if c.batiment != batiment:
 			continue
 		if c.travailleurs_manquants > 0:
-			return "%s : à l'arrêt, il manque %d travailleurs." % [nom, c.travailleurs_manquants]
+			return "%s : à l'arrêt (il manque %d travailleurs)" % [nom, c.travailleurs_manquants]
 		if c.est_a_l_arret():
-			return "%s : à l'arrêt." % nom
+			return "%s : à l'arrêt" % nom
 		if c.age < 1:
-			return "%s : il démarre au début du mois prochain." % nom
-		return "%s : il tourne." % nom
-	return "%s : pas encore posé." % nom
+			return "%s : démarre le mois prochain" % nom
+		return "%s : en marche" % nom
+	return "%s : pas encore posé" % nom
 
 
 ## L'habitation la plus avancée, et ce qui lui manque pour monter d'un niveau (comme sa fiche).
@@ -383,7 +406,7 @@ static func _etat_de_la_meilleure_habitation(ville: Ville) -> Array[String]:
 	var d: Variant = ReglesMaisons.diagnostic_de_la_maison(ville, meilleure["x"], meilleure["y"])
 	if d == null or String(d["niveau_suivant"]) == "":
 		return lignes
-	lignes.append("Votre habitation la plus avancée (%s) :" % String(DonneesMaisons.NOM_DU_NIVEAU[d["niveau"]]))
+	lignes.append("Votre plus grande habitation (%s) :" % String(DonneesMaisons.NOM_DU_NIVEAU[d["niveau"]]))
 	if d["route_exigee"] and not d["touche_une_route"]:
 		lignes.append("• Chemin : non")
 	for besoin in d["besoins"]:
@@ -391,15 +414,15 @@ static func _etat_de_la_meilleure_habitation(ville: Ville) -> Array[String]:
 		if not besoin["couvert"]:
 			etat = "non"
 			if besoin["arrete_par_le_grenier"]:
-				etat = "non (grenier vide : il se remplit chaque mois si le potager tourne)"
+				etat = "non (grenier vide)"
 			elif besoin["arrete_faute_de_travailleurs"]:
-				etat = "non (à l'arrêt : pas assez de travailleurs)"
+				etat = "non (pas assez de travailleurs)"
 		lignes.append("• %s : %s" % [String(DonneesServices.NOM_DU_SERVICE[besoin["service"]]).capitalize(), etat])
 	if d["bloquee_par"] != "":
-		lignes.append("Bloquée : %s trop proche." % String(DonneesBatiments.BATIMENTS[d["bloquee_par"]]["nom"]).to_lower())
+		lignes.append("Bloquée : %s trop proche" % String(DonneesBatiments.BATIMENTS[d["bloquee_par"]]["nom"]).to_lower())
 	elif d["prete_pour_monter"]:
-		lignes.append("Tout y est : elle monte dans %d mois." % d["mois_avant_montee"])
-	lignes.append("Nourriture au grenier : %d" % ville.ble)
+		lignes.append("Tout y est : elle grandit dans %d mois." % d["mois_avant_montee"])
+	lignes.append("Grenier : %d de nourriture" % ville.ble)
 	return lignes
 
 

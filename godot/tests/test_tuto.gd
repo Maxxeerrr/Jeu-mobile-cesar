@@ -21,6 +21,11 @@ func _c(batiment: String, x: int, y: int) -> void:
 	assert_true(ReglesVille.construire(ville, batiment, x, y).ok, "%s en (%d, %d)" % [batiment, x, y])
 
 
+## Le texte d'une étape, espaces insécables remis en espaces simples (pour comparer).
+func _texte(id: String) -> String:
+	return Tutoriel.texte_de_l_etape(id).replace("\u00a0", " ")
+
+
 func _id() -> String:
 	return ReglesTuto.etape_actuelle(ville).get("id", "")
 
@@ -50,18 +55,18 @@ func test_les_etapes_sont_dans_le_bon_ordre() -> void:
 func test_chaque_etape_a_un_titre_et_un_texte_complet() -> void:
 	for e in DonneesTuto.ETAPES:
 		assert_ne(Tutoriel.titre_de_l_etape(e["id"]), e["id"], "titre de " + e["id"])
-		var texte := Tutoriel.texte_de_l_etape(e["id"])
+		var texte := _texte(e["id"])
 		assert_gt(texte.length(), 40, "texte de " + e["id"])
 		assert_false(texte.contains("%"), "un « %% » est resté dans le texte de " + e["id"])
 
 
 func test_les_textes_donnent_les_vrais_chiffres_du_jeu() -> void:
-	assert_true(Tutoriel.texte_de_l_etape("accueil").contains(str(DonneesBatiments.TRESOR_DE_DEPART)), "le trésor de départ")
-	assert_true(Tutoriel.texte_de_l_etape("patience").contains("9 travailleurs"), "ferme 6 + grenier 3")
-	assert_true(Tutoriel.texte_de_l_etape("patience").contains("18 habitants"), "la moitié travaille")
-	assert_true(Tutoriel.texte_de_l_etape("accueil").contains("10 ans"), "la durée du règne")
-	assert_true(Tutoriel.texte_de_l_etape("conseils").contains("score"), "le but")
-	assert_true(Tutoriel.texte_de_l_etape("roi").contains("Colosse"), "le Colosse")
+	assert_true(_texte("accueil").contains(str(DonneesBatiments.TRESOR_DE_DEPART)), "le trésor de départ")
+	assert_true(_texte("patience").contains("9 travailleurs"), "ferme 6 + grenier 3")
+	assert_true(_texte("patience").contains("18 habitants"), "la moitié travaille")
+	assert_true(_texte("accueil").contains("10 ans"), "la durée du règne")
+	assert_true(_texte("conseils").contains("score"), "le but")
+	assert_true(_texte("roi").contains("Colosse"), "le Colosse")
 
 
 func test_sans_tutoriel_il_n_y_a_pas_d_etape() -> void:
@@ -225,7 +230,7 @@ func test_marche_vigiles_et_evolution() -> void:
 
 
 func test_l_etape_des_quartiers_donne_les_vrais_chiffres_et_le_remede() -> void:
-	var texte := Tutoriel.texte_de_l_etape("quartiers")
+	var texte := _texte("quartiers")
 	assert_true(texte.contains("%d habitations" % DonneesImprevus.VOISINES_POUR_UN_QUARTIER_DENSE), "le seuil d'un quartier serré")
 	assert_true(texte.contains(String(DonneesBatiments.BATIMENTS["thermes"]["nom"])), "le bâtiment qui protège")
 	assert_true(texte.contains("bandeau"), "où regarder")
@@ -314,7 +319,7 @@ func test_chaque_etape_a_une_action_et_les_etapes_a_faire_un_pourquoi() -> void:
 		assert_gt(Tutoriel.action_de_l_etape(e["id"]).length(), 20, "action de " + e["id"])
 		if not e.get("manuelle", false):
 			assert_ne(Tutoriel.pourquoi_de_l_etape(e["id"]), "", "pourquoi de " + e["id"])
-		assert_lt(Tutoriel.texte_de_l_etape(e["id"]).length(), 480, "texte court pour " + e["id"])
+		assert_lt(_texte(e["id"]).length(), 480, "texte court pour " + e["id"])
 
 
 # ─── le plan imposé de la partie d'apprentissage (retour de testeur du 2026-11-24) ───
