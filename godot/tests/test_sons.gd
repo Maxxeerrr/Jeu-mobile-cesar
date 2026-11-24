@@ -150,8 +150,8 @@ func test_le_roi_chante_quand_il_annonce_un_decret() -> void:
 
 
 func test_la_musique_suit_l_humeur_de_la_ville() -> void:
-	assert_eq(Musique.humeur_de_la_ville(0, false), Musique.HUMEUR_CALME, "avant le premier palier : calme")
-	assert_eq(Musique.humeur_de_la_ville(1, false), Musique.HUMEUR_VIE, "premier palier atteint : la ville vit")
+	assert_eq(Musique.humeur_de_la_ville(0, false), Musique.HUMEUR_CALME, "avant le premier rang : calme")
+	assert_eq(Musique.humeur_de_la_ville(1, false), Musique.HUMEUR_VIE, "premier rang atteint : la ville vit")
 	assert_eq(Musique.humeur_de_la_ville(3, false), Musique.HUMEUR_VIE)
 	assert_eq(Musique.humeur_de_la_ville(0, true), Musique.HUMEUR_CRISE, "la crise passe avant tout")
 	assert_eq(Musique.humeur_de_la_ville(4, true), Musique.HUMEUR_CRISE)

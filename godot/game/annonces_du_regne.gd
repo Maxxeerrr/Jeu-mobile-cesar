@@ -65,9 +65,9 @@ static func debut_de_regne() -> Dictionary:
 	var an_du_roi := mini(DonneesDecrets.PREMIER_AN, DonneesEconomie.PREMIER_AN_DU_TRIBUT)
 	return _carte(GENRE_DEBUT, "AN 1 SUR %d · LE ROI VOUS CONFIE SA VILLE" % sc.AN_LIMITE,
 			"Votre règne commence", [
-				_ligne("%d ans pour faire grandir la ville des morts : visez le plus gros score (habitants, paliers, étages du Colosse)." \
+				_ligne("%d ans pour faire grandir la ville des morts : visez le plus gros score (habitants, rangs, étages du Colosse)." \
 						% sc.AN_LIMITE, Journal.GRAVITE_INFO),
-				_ligne("Dès l'an %d, chaque année : un décret (tenu, il donne un étage du Colosse) et une taxe en or au mois %d." % [
+				_ligne("Dès l'an %d, chaque année : un ordre (tenu, il donne un étage du Colosse) et une taxe en or au mois %d." % [
 						an_du_roi, DonneesEconomie.MOIS_DU_TRIBUT], Journal.GRAVITE_ATTENTION),
 				_ligne("Le temps est arrêté : ▶ en haut, ou Espace, pour commencer.", Journal.GRAVITE_INFO),
 			], EMBLEME_DU_ROI)
@@ -139,7 +139,7 @@ static func jugement_du_decret(jugement: Dictionary, ville: Ville, bilan: Array[
 	var lignes: Array[Dictionary] = []
 	var carte: Dictionary
 	if jugement["respecte"]:
-		lignes.append(_ligne("Le Roi appose son sceau.", Journal.GRAVITE_BON))
+		lignes.append(_ligne("Le Roi vous donne une médaille.", Journal.GRAVITE_BON))
 		if ReglesColosse.a_un_sceau_en_attente(ville):
 			lignes.append(_ligne("Vous pouvez bâtir un étage de son Colosse (« %s », %s or) : %s." % [
 					String(DonneesColosse.NOMS_DES_ETAGES[ville.etages_du_colosse]),
@@ -147,7 +147,7 @@ static func jugement_du_decret(jugement: Dictionary, ville: Ville, bilan: Array[
 					"bouton ci-dessous, ou dans le panneau des objectifs" if etage_batissable_sans_risque(ville) \
 							else "bouton dans le panneau des objectifs"], Journal.GRAVITE_BON))
 		lignes.append_array(bilan)
-		carte = _carte(GENRE_JUGEMENT, "FIN DE L'AN %d · JUGEMENT DU ROI" % an, "Décret « %s » tenu !" % nom, lignes, EMBLEME_DU_ROI)
+		carte = _carte(GENRE_JUGEMENT, "FIN DE L'AN %d · JUGEMENT DU ROI" % an, "Ordre « %s » tenu !" % nom, lignes, EMBLEME_DU_ROI)
 		carte["sceau"] = SCEAU_TENU
 		if ReglesColosse.a_un_sceau_en_attente(ville):
 			carte["action"] = ACTION_VOIR_LE_COLOSSE
@@ -159,7 +159,7 @@ static func jugement_du_decret(jugement: Dictionary, ville: Ville, bilan: Array[
 			elif ville.etages_du_colosse == 0:
 				carte["texte_de_l_action"] = "Voir l'îlot du Colosse"
 	else:
-		lignes.append(_ligne("Le Roi brise son sceau et prend %s or du trésor." % Aide._milliers(int(jugement["penalite"])), Journal.GRAVITE_DANGER))
+		lignes.append(_ligne("Pas de médaille : le Roi prend %s or du trésor." % Aide._milliers(int(jugement["penalite"])), Journal.GRAVITE_DANGER))
 		lignes.append(_ligne("La ville grogne : +%d de colère." % DonneesDecrets.MECONTENTEMENT_D_UN_ECHEC, Journal.GRAVITE_DANGER))
 		# De combien le décret a été manqué : c'est ce qui aide à faire mieux l'an prochain.
 		if jugement.has("valeur") and jugement.has("cible"):
@@ -167,7 +167,7 @@ static func jugement_du_decret(jugement: Dictionary, ville: Ville, bilan: Array[
 					est_en_pourcentage(String(jugement["decret"]))),
 					Journal.GRAVITE_ATTENTION))
 		lignes.append_array(bilan)
-		carte = _carte(GENRE_JUGEMENT, "FIN DE L'AN %d · JUGEMENT DU ROI" % an, "Décret « %s » raté" % nom, lignes, EMBLEME_DU_ROI)
+		carte = _carte(GENRE_JUGEMENT, "FIN DE L'AN %d · JUGEMENT DU ROI" % an, "Ordre « %s » raté" % nom, lignes, EMBLEME_DU_ROI)
 		carte["sceau"] = SCEAU_RATE
 	# La frise des sceaux du règne, l'année jugée mise en valeur (FriseDesSceaux).
 	carte["frise"] = {"jugements": ville.jugements.duplicate(true), "an": ville.date.an, "mis_en_valeur": an}
@@ -192,11 +192,11 @@ static func nouveau_decret(decret: String, ville: Ville, bilan: Array[Dictionary
 	lignes.append_array(bilan)
 	lignes.append(_ligne("%s, d'ici le mois %d.%s" % [String(affiche.get("condition", "")), DonneesDecrets.MOIS_DU_JUGEMENT,
 			ou_en_est_la_ville(definition, affiche)], Journal.GRAVITE_ATTENTION))
-	lignes.append(_ligne("Tenu : un sceau, donc un étage du Colosse à bâtir.", Journal.GRAVITE_BON))
+	lignes.append(_ligne("Tenu : une médaille, donc un étage du Colosse à bâtir.", Journal.GRAVITE_BON))
 	lignes.append(_ligne("Raté : −%d %% du trésor et +%d de colère." % [
 			roundi(ReglesColosse.part_de_la_penalite(ville) * 100.0), DonneesDecrets.MECONTENTEMENT_D_UN_ECHEC], Journal.GRAVITE_DANGER))
 	var sur_titre := "AN %d SUR %d · %s" % [ville.date.an, DonneesScenario.AN_LIMITE,
-			"PREMIER DÉCRET DU ROI" if premier else "DÉCRET DU ROI"]
+			"PREMIER ORDRE DU ROI" if premier else "ORDRE DU ROI"]
 	var carte := _carte(GENRE_DECRET, sur_titre, "Le Roi ordonne : « %s »" % definition["nom"], lignes, EMBLEME_DU_ROI)
 	if definition.has("batiment"):
 		carte["batiment"] = String(definition["batiment"])
@@ -213,7 +213,7 @@ static func exemple_de_decret() -> Dictionary:
 	var lignes: Array[Dictionary] = [
 		_ligne("Bâtir %d « %s » de plus, d'ici le mois %d." % [int(definition["cibles"][0]), nom_du_batiment, DonneesDecrets.MOIS_DU_JUGEMENT],
 				Journal.GRAVITE_ATTENTION),
-		_ligne("Tenu : un sceau, donc un étage du Colosse à bâtir.", Journal.GRAVITE_BON),
+		_ligne("Tenu : une médaille, donc un étage du Colosse à bâtir.", Journal.GRAVITE_BON),
 		_ligne("Raté : −%d %% du trésor et +%d de colère." % [
 				roundi(DonneesDecrets.PENALITE_PART_DU_TRESOR * 100.0), DonneesDecrets.MECONTENTEMENT_D_UN_ECHEC], Journal.GRAVITE_DANGER),
 	]
@@ -243,8 +243,8 @@ static func ou_en_est_la_ville(definition: Dictionary, affiche: Dictionary) -> S
 ## Pour le tutoriel, après l'exemple du décret : l'exemple de son jugement, le sceau qui tombe et ce qu'il permet.
 static func exemple_de_jugement() -> Dictionary:
 	var definition: Dictionary = DonneesDecrets.DEFINITIONS["veillees"]
-	var carte := _carte(GENRE_JUGEMENT, "EXEMPLE · À LA FIN DE L'ANNÉE, LE ROI JUGE", "Décret « %s » tenu !" % definition["nom"], [
-		_ligne("Le Roi appose son sceau.", Journal.GRAVITE_BON),
+	var carte := _carte(GENRE_JUGEMENT, "EXEMPLE · À LA FIN DE L'ANNÉE, LE ROI JUGE", "Ordre « %s » tenu !" % definition["nom"], [
+		_ligne("Le Roi vous donne une médaille.", Journal.GRAVITE_BON),
 		_ligne("Vous pouvez bâtir un étage de son Colosse (« %s », %s or) : bouton dans le panneau des objectifs." % [
 				DonneesColosse.NOMS_DES_ETAGES[0], Aide._milliers(DonneesColosse.COUTS_DES_ETAGES[0])], Journal.GRAVITE_BON),
 		_ligne("Chaque étage rapporte %s au score et un petit bonus." % Aide._milliers(DonneesScenario.POINTS_PAR_ETAGE_DU_COLOSSE), Journal.GRAVITE_INFO),
@@ -259,10 +259,10 @@ static func palier_atteint(palier: int, ville: Ville) -> Dictionary:
 	var lignes: Array[Dictionary] = [_ligne("+%s au score, acquis pour de bon." % Aide._milliers(DonneesScenario.POINTS_PAR_PALIER), Journal.GRAVITE_BON)]
 	var suivant := ReglesScenario.ames_du_palier_suivant(ville)
 	if suivant > 0:
-		lignes.append(_ligne("Prochain palier : « %s », à %s habitants." % [ReglesScenario.nom_du_palier(palier + 1), Aide._milliers(suivant)], Journal.GRAVITE_INFO))
+		lignes.append(_ligne("Prochain rang : « %s », à %s habitants." % [ReglesScenario.nom_du_palier(palier + 1), Aide._milliers(suivant)], Journal.GRAVITE_INFO))
 	else:
-		lignes.append(_ligne("C'est le dernier palier : chaque habitant de plus compte encore au score.", Journal.GRAVITE_INFO))
-	return _carte(GENRE_PALIER, "PALIER ATTEINT · %s" % Affichage.ames(ReglesMaisons.population(ville)).to_upper(),
+		lignes.append(_ligne("C'est le dernier rang : chaque habitant de plus compte encore au score.", Journal.GRAVITE_INFO))
+	return _carte(GENRE_PALIER, "NOUVEAU RANG · %s" % Affichage.ames(ReglesMaisons.population(ville)).to_upper(),
 			"Votre ville devient « %s »" % ReglesScenario.nom_du_palier(palier), lignes, "ames")
 
 
@@ -298,12 +298,12 @@ static func avancee_du_decret(ville: Ville, rempli: bool) -> Dictionary:
 	var carte: Dictionary
 	if rempli:
 		lignes.append(_ligne("Gardez-le ainsi jusqu'à la fin du mois %d : c'est là que le Roi juge." % DonneesDecrets.MOIS_DU_JUGEMENT, Journal.GRAVITE_BON))
-		carte = _carte(GENRE_AVANCEE, "AN %d · DÉCRET DU ROI" % ville.date.an, "Décret « %s » rempli" % nom, lignes, EMBLEME_DU_ROI)
+		carte = _carte(GENRE_AVANCEE, "AN %d · ORDRE DU ROI" % ville.date.an, "Ordre « %s » rempli" % nom, lignes, EMBLEME_DU_ROI)
 		carte["couleur"] = Affichage.ETAT_BON
 	else:
 		lignes.append(_ligne("%s : %s." % [String(affiche.get("condition", "")), avancee_lisible(affiche, est_en_pourcentage(ville.decret))], Journal.GRAVITE_ATTENTION))
 		lignes.append(_ligne("Il reste jusqu'à la fin du mois %d pour y revenir." % DonneesDecrets.MOIS_DU_JUGEMENT, Journal.GRAVITE_INFO))
-		carte = _carte(GENRE_AVANCEE, "AN %d · DÉCRET DU ROI" % ville.date.an, "Décret « %s » : plus rempli" % nom, lignes, EMBLEME_DU_ROI)
+		carte = _carte(GENRE_AVANCEE, "AN %d · ORDRE DU ROI" % ville.date.an, "Ordre « %s » : plus rempli" % nom, lignes, EMBLEME_DU_ROI)
 		carte["couleur"] = Affichage.ETAT_ATTENTION
 	if definition.has("batiment"):
 		carte["batiment"] = String(definition["batiment"])
@@ -315,9 +315,9 @@ static func avancee_du_decret(ville: Ville, rempli: bool) -> Dictionary:
 static func avancee_pour_le_journal(ville: Ville, rempli: bool) -> Dictionary:
 	var affiche := TableauDeBord.decret_affiche(ville)
 	if rempli:
-		return {"texte": "Décret « %s » rempli : gardez-le ainsi jusqu'au mois %d." % [affiche.get("nom", ""), DonneesDecrets.MOIS_DU_JUGEMENT],
+		return {"texte": "Ordre « %s » rempli : gardez-le ainsi jusqu'au mois %d." % [affiche.get("nom", ""), DonneesDecrets.MOIS_DU_JUGEMENT],
 				"gravite": Journal.GRAVITE_BON}
-	return {"texte": "Décret « %s » : plus rempli (%s)." % [affiche.get("nom", ""), avancee_lisible(affiche, est_en_pourcentage(ville.decret))],
+	return {"texte": "Ordre « %s » : plus rempli (%s)." % [affiche.get("nom", ""), avancee_lisible(affiche, est_en_pourcentage(ville.decret))],
 			"gravite": Journal.GRAVITE_ATTENTION}
 
 

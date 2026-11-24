@@ -34,9 +34,9 @@ const DERNIER_AN_DE_GRANDE_VILLE: int = 6
 ## `cible` : la valeur de départ de D3 (gardée pour mémoire et comme minimum).
 const CAPRICES: Array[String] = ["veillees", "silence", "gardiens", "ville_vivante", "grande_ville"]
 const DEFINITIONS: Dictionary = {
-	"veillees": {"nom": "Veillées", "genre": "gain_de_batiments", "batiment": "petitAutel", "cible": 2, "cibles": [3, 5, 8]},
-	"silence": {"nom": "Silence", "genre": "pas_plus_de_batiments", "batiment": "bassin", "batiments": ["bassin", "fontaine"], "cible": 0},
-	"gardiens": {"nom": "Gardiens", "genre": "batiments_par_habitations", "batiment": "vigiles", "cible": 3, "habitations_par_batiment": [6, 5, 4]},
-	"ville_vivante": {"nom": "Ville vivante", "genre": "maisons_servies", "services": DonneesMaisons.SERVICES_POUR_UNE_MAISON_SERVIE, "cible": 40, "cibles": [70, 85, 95]},
-	"grande_ville": {"nom": "Grande ville", "genre": "gain_d_ames", "cible": 20, "cibles": [80, 50, 50]},
+	"veillees": {"nom": "Plus d'autels", "genre": "gain_de_batiments", "batiment": "petitAutel", "cible": 2, "cibles": [3, 5, 8]},
+	"silence": {"nom": "Pas de fontaine", "genre": "pas_plus_de_batiments", "batiment": "bassin", "batiments": ["bassin", "fontaine"], "cible": 0},
+	"gardiens": {"nom": "Assez de pompiers", "genre": "batiments_par_habitations", "batiment": "vigiles", "cible": 3, "habitations_par_batiment": [6, 5, 4]},
+	"ville_vivante": {"nom": "Maisons bien servies", "genre": "maisons_servies", "services": DonneesMaisons.SERVICES_POUR_UNE_MAISON_SERVIE, "cible": 40, "cibles": [70, 85, 95]},
+	"grande_ville": {"nom": "Plus d'habitants", "genre": "gain_d_ames", "cible": 20, "cibles": [80, 50, 50]},
 }

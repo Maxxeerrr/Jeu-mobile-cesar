@@ -288,7 +288,7 @@ static func texte_des_chiffres(ville: Ville) -> String:
 		ligne_des_habitations += "  (plus haut rang : %s)" % DonneesMaisons.NOM_DU_NIVEAU[plus_haut_niveau]
 	return "\n".join([
 		# Quatre lignes, cinq avec celle du record : la boîte ne grandit pas (les boutons sont dessous).
-		"Score : %d   Palier : %s   Colosse : %d / %d   Sceaux : %d" % [ReglesScenario.score(ville),
+		"Score : %d   Rang : %s   Colosse : %d / %d   Médailles : %d" % [ReglesScenario.score(ville),
 				"aucun" if ville.palier == 0 else ReglesScenario.nom_du_palier(ville.palier),
 				ville.etages_du_colosse, ReglesColosse.nombre_d_etages(), ville.sceaux],
 		"%s   Fin : an %d, mois %d   Trésor : %d or" % [Stockage.nom_de_la_carte(ville.numero_de_carte), ville.fin_an, ville.fin_mois, ville.tresor],
@@ -308,7 +308,7 @@ static func texte_de_la_courbe(ames_par_an: Array[int], dernier_an: int) -> Stri
 
 ## « Décrets du Roi : 6 tenus sur 9 » (mission 2, au-dessus de la frise des sceaux).
 static func texte_de_la_frise(tenus: int, juges: int) -> String:
-	return "Décrets du Roi : %d tenu%s sur %d" % [tenus, "s" if tenus > 1 else "", juges]
+	return "Ordres du Roi : %d tenu%s sur %d" % [tenus, "s" if tenus > 1 else "", juges]
 
 
 ## « Nouveau record ! » ou « Meilleur score : N » ; rien quand on ne connaît pas le meilleur score.

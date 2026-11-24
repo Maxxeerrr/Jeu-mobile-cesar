@@ -18,7 +18,7 @@ const MESSAGE_DE_SAUVEGARDE_ILLISIBLE: String = "La partie enregistrée n'a pas 
 static func message_du_debut_de_regne() -> String:
 	# Mission 2 : « chaque année » était faux pour l'an 1 (les décrets commencent à DonneesDecrets.PREMIER_AN).
 	return ("Votre règne dure %d ans : faites grandir la ville des morts pour faire le plus gros score. " \
-			+ "Dès l'an %d, le Roi donne chaque année un ordre (un décret) : le tenir vous permet de bâtir un étage de son Colosse. " \
+			+ "Dès l'an %d, le Roi donne chaque année un ordre : le tenir vous permet de bâtir un étage de son Colosse. " \
 			+ "Évitez la dette. Le temps est arrêté : cliquez ▶ en haut (ou Espace) quand vous êtes prêt.") \
 			% [DonneesScenario.AN_LIMITE, DonneesDecrets.PREMIER_AN]
 
@@ -1697,7 +1697,7 @@ func _ecrire_le_journal_du_mois(temps_forts: bool = false) -> void:
 		_score_au_debut_de_l_an = ReglesScenario.score(ville)
 	var montees: int = dessin.effets.montees
 	if montees > 0:
-		journal.ajouter("%d habitation%s monte%s en rang." % [montees, "s" if montees > 1 else "", "nt" if montees > 1 else ""], Journal.GRAVITE_BON, date, false)
+		journal.ajouter("%d habitation%s monte%s d'un niveau." % [montees, "s" if montees > 1 else "", "nt" if montees > 1 else ""], Journal.GRAVITE_BON, date, false)
 
 
 const CHIFFRES_DE_RANG_PAR_MOIS: int = 4
@@ -1709,7 +1709,7 @@ func _montrer_les_chiffres_du_mois() -> void:
 	var montees: Array[Vector2i] = dessin.effets.cases_montees
 	for k in mini(montees.size(), CHIFFRES_DE_RANG_PAR_MOIS):
 		var p: Vector2i = montees[k * montees.size() / mini(montees.size(), CHIFFRES_DE_RANG_PAR_MOIS)]
-		dessin.chiffres.ajouter("+ rang", Affichage.ETAT_BON, Affichage.centre_sol(p.x, p.y) + Vector2(0, -Affichage.TAILLE_CASE * 1.1), k * 0.15)
+		dessin.chiffres.ajouter("+ niveau", Affichage.ETAT_BON, Affichage.centre_sol(p.x, p.y) + Vector2(0, -Affichage.TAILLE_CASE * 1.1), k * 0.15)
 	if not _dernier_rapport.is_empty() and _dernier_rapport["tribut"] > 0:
 		var centre := MiniCarte.centre_de_la_ville(ville, Vector2(dessin.largeur(), dessin.hauteur()))
 		dessin.chiffres.ajouter("Taxe −%d" % (int(_dernier_rapport["tribut"]) + int(_dernier_rapport.get("amende", 0))), Affichage.ETAT_DANGER.lightened(0.2), centre + Vector2(0, -24))

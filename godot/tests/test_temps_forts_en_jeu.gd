@@ -40,7 +40,7 @@ func test_une_fin_d_annee_montre_le_jugement_puis_le_decret() -> void:
 	await _finir_l_an_2()
 	assert_true(scene.proclamation.est_ouverte())
 	assert_eq(scene.proclamation.genre_affiche(), AnnoncesDuRegne.GENRE_JUGEMENT, "le jugement d'abord")
-	assert_eq(scene.proclamation.nombre_en_attente(), 1, "le décret de l'an 3 attend son tour")
+	assert_eq(scene.proclamation.nombre_en_attente(), 1, "l'ordre de l'an 3 attend son tour")
 	assert_eq(scene.ville.jugements.size(), 1, "le verdict est gardé pour la frise")
 	assert_not_null(scene.proclamation.find_child("Frise", true, false))
 
@@ -63,8 +63,8 @@ func test_journal_seul_coupe_les_cartes() -> void:
 	# Et il ne perd rien : le jugement et le nouveau décret sont en bulles (affichées ou en attente de leur tour
 	# dans la file des notifications, refonte du HUD), comme avant la mission 2.
 	var tout := " | ".join(scene.journal.textes_proposes())
-	assert_true(tout.contains("Décret « Silence » tenu"), "le jugement en bulle : %s" % tout)
-	assert_true(tout.contains("Le Roi ordonne"), "le nouveau décret en bulle")
+	assert_true(tout.contains("Ordre « Pas de fontaine » tenu"), "le jugement en bulle : %s" % tout)
+	assert_true(tout.contains("Le Roi ordonne"), "le nouveau ordre en bulle")
 	Reglages.actuels.annonces = true
 
 
@@ -85,7 +85,7 @@ func test_le_decret_rompu_en_cours_d_annee_s_annonce() -> void:
 	ville.decret_depart = ReglesDecrets.photo_de_depart(ville)
 	ville.cadenas_ignores = true
 	scene.rafraichir_l_interface()
-	assert_false(scene.proclamation.est_ouverte(), "le décret est noté, pas annoncé")
+	assert_false(scene.proclamation.est_ouverte(), "l'ordre est noté, pas annoncé")
 	var pose := false
 	for p in [Vector2i(20, 20), Vector2i(22, 22), Vector2i(18, 24), Vector2i(25, 18)]:
 		if ReglesVille.construire(ville, "bassin", p.x, p.y).ok:
@@ -140,7 +140,7 @@ func test_l_etape_du_roi_du_tutoriel_montre_l_exemple() -> void:
 	scene._apres_un_changement_du_tuto()
 	assert_eq(scene.proclamation.genre_affiche(), AnnoncesDuRegne.GENRE_DECRET)
 	assert_string_contains(AnnoncesDuRegne.texte_entier(scene.proclamation._carte), "EXEMPLE")
-	assert_eq(ville.decret, DonneesDecrets.AUCUN, "aucun vrai décret n'est lancé")
+	assert_eq(ville.decret, DonneesDecrets.AUCUN, "aucun vrai ordre n'est lancé")
 
 
 func test_l_exemple_s_en_va_avec_l_etape_du_roi() -> void:
@@ -163,14 +163,14 @@ func test_pas_de_bulle_du_journal_en_double_avec_la_carte() -> void:
 	await _finir_l_an_2()
 	# Ni affichées, ni en attente de leur tour (refonte du HUD : la file des notifications).
 	var tout := " | ".join(scene.journal.textes_proposes())
-	assert_false(tout.contains("Décret « Silence » tenu"), "le jugement est sur la carte")
-	assert_false(tout.contains("Le Roi ordonne"), "le décret est sur la carte")
+	assert_false(tout.contains("Ordre « Pas de fontaine » tenu"), "le jugement est sur la carte")
+	assert_false(tout.contains("Le Roi ordonne"), "l'ordre est sur la carte")
 	assert_false(tout.contains("Taxe du Roi payée"), "la taxe du Roi est dans le bilan de la carte")
 	assert_false(tout.contains("Bilan de l'an"), "le bilan est sur la carte")
 	var gardes: Array[String] = []
 	for m: Dictionary in scene.journal.messages:
 		gardes.append(String(m["texte"]))
-	assert_true(" | ".join(gardes).contains("Décret « Silence » tenu"), "le journal garde le jugement")
+	assert_true(" | ".join(gardes).contains("Ordre « Pas de fontaine » tenu"), "le journal garde le jugement")
 	assert_true(" | ".join(gardes).contains("Taxe du Roi payée"), "la taxe du Roi a bien eu lieu (et le journal le garde)")
 
 

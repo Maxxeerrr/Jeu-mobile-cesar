@@ -28,7 +28,7 @@ func test_un_sceau_et_ses_oboles_batissent_le_socle() -> void:
 	assert_true(ReglesColosse.batir_l_etage(ville))
 	assert_eq(ville.etages_du_colosse, 1)
 	assert_eq(ville.tresor, 100)
-	assert_false(ReglesColosse.a_un_sceau_en_attente(ville), "le sceau a servi")
+	assert_false(ReglesColosse.a_un_sceau_en_attente(ville), "le médaille a servi")
 
 
 func test_un_sceau_sans_assez_d_oboles_attend() -> void:

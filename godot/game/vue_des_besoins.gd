@@ -52,4 +52,4 @@ const LIGNES_DE_LA_LEGENDE: Array = [
 	[EN_DANGER, "va redescendre"],
 ]
 
-const LEGENDE: String = "Vue des besoins des maisons :\nvert : elle va monter de rang (ou elle est au plus haut)\nambre : il lui manque quelque chose (cliquez-la)\nrouge : elle va redescendre ou une nuisance la bloque"
+const LEGENDE: String = "Vue des besoins des maisons :\nvert : elle va monter d'un niveau (ou elle est au plus haut)\nambre : il lui manque quelque chose (cliquez-la)\nrouge : elle va redescendre ou une nuisance la bloque"

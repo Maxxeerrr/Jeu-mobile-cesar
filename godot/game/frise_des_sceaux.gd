@@ -64,14 +64,14 @@ func etat_de_l_an(an: int) -> String:
 func texte_de_l_an(an: int) -> String:
 	match etat_de_l_an(an):
 		ETAT_TENU:
-			return "An %d : décret « %s » tenu, le Roi a apposé son sceau." % [an, _noms.get(an, "")]
+			return "An %d : ordre « %s » tenu, le Roi a donné une médaille." % [an, _noms.get(an, "")]
 		ETAT_RATE:
-			return "An %d : décret « %s » raté." % [an, _noms.get(an, "")]
+			return "An %d : ordre « %s » raté." % [an, _noms.get(an, "")]
 		ETAT_EN_COURS:
-			return "An %d : décret « %s » en cours, jugé au mois %d." % [an, _nom_en_cours, DonneesDecrets.MOIS_DU_JUGEMENT]
+			return "An %d : ordre « %s » en cours, jugé au mois %d." % [an, _nom_en_cours, DonneesDecrets.MOIS_DU_JUGEMENT]
 		ETAT_INCONNU:
-			return "An %d : décret jugé (verdict non gardé par une ancienne sauvegarde)." % an
-	return "An %d : décret à venir." % an
+			return "An %d : ordre jugé (verdict non gardé par une ancienne sauvegarde)." % an
+	return "An %d : ordre à venir." % an
 
 
 ## Montre une bulle par pastille au survol (panneau des objectifs). `nom_en_cours` : le décret de l'année.

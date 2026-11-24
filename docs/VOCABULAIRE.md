@@ -76,7 +76,7 @@ Ce fichier remplace la partie « Vocabulaire » de `THEME_MORTS.md` pour tout ce
 | palier (de la ville) | **rang** (de la ville) | un seuil d'habitants qui rapporte des points au score |
 | Hameau des ombres / Bourg des âmes / Cité des brumes / Grande nécropole / Capitale des morts | **Hameau / Village / Ville / Grande ville / Capitale des morts** | les 5 rangs |
 | ordre « Veillées » | **« Plus d'autels »** | bâtir N autels de plus |
-| ordre « Silence » | **« Pas de nouvelle fontaine »** | ne poser ni bassin ni fontaine |
+| ordre « Silence » | **« Pas de fontaine »** | ne poser ni bassin ni fontaine |
 | ordre « Gardiens » | **« Assez de pompiers »** | 1 poste de pompiers pour N habitations |
 | ordre « Ville vivante » | **« Maisons bien servies »** | X % des habitations avec 2 services |
 | ordre « Grande ville » | **« Plus d'habitants »** | +X % d'habitants dans l'année |

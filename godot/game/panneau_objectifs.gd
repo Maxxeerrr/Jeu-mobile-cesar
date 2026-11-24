@@ -133,15 +133,15 @@ func mettre_a_jour(d: Dictionary) -> void:
 		var suivant := String(d.get("palier_suivant_nom", ""))
 		# 2026-11-22 : « Âmes 0 / 1500 » se lisait comme un objectif à atteindre pour gagner ; c'est le prochain palier.
 		if suivant != "":
-			_note("Prochain palier : « %s »" % suivant)
+			_note("Prochain rang : « %s »" % suivant)
 		else:
-			_note("Palier : « %s »" % String(d.get("palier_nom", "")))
+			_note("Rang : « %s »" % String(d.get("palier_nom", "")))
 		_note("Fin du règne : an %d" % d["an_limite"])
 	if d.has("score"):
 		_ligne("Score", "%d" % d["score"], Affichage.ETAT_BON)
 		# Tant que la ville est petite, on rappelle de quoi le score est fait (le but du jeu).
 		if ames < DonneesScenario.PALIERS_D_AMES[0] and not d["partie_libre"]:
-			_note("= habitants + paliers + étages du Colosse")
+			_note("= habitants + rangs + étages du Colosse")
 
 	# Le décret du Roi de l'année (section 15) : nom, condition, avancée, mois du jugement.
 	var decret: Dictionary = d.get("decret", {})
@@ -149,7 +149,7 @@ func mettre_a_jour(d: Dictionary) -> void:
 		# Mission 2 : un décret qui interdit (cible 0) est « rompu », pas « 1 / 0 ».
 		var avancee := "%d / %d" % [decret["valeur"], decret["cible"]] if int(decret["cible"]) > 0 else "rompu"
 		# Refonte du HUD : le nom du décret sous la ligne, toujours visible (« Décret : Grande ville » était coupé).
-		_ligne("Décret", "tenu" if decret["rempli"] else avancee,
+		_ligne("Ordre du Roi", "tenu" if decret["rempli"] else avancee,
 				Affichage.ETAT_BON if decret["rempli"] else Affichage.ETAT_ATTENTION)
 		_note("« %s »" % decret["nom"], Affichage.HUD_TEXTE)
 		# 2026-11-22 : la condition, puis ce qu'on gagne et ce qu'on risque, sans le mot « sceau » (expliqué dans l'Aide).
@@ -160,7 +160,7 @@ func mettre_a_jour(d: Dictionary) -> void:
 	if d.has("colosse_etages"):
 		_ligne("Colosse", "%d / %d" % [d["colosse_etages"], d["colosse_total"]], Affichage.ETAT_BON)
 		if decret.is_empty() and d["colosse_etages"] == 0:
-			_note("un étage à chaque décret du Roi tenu (dès l'an %d)" % DonneesDecrets.PREMIER_AN)
+			_note("un étage à chaque ordre du Roi tenu (dès l'an %d)" % DonneesDecrets.PREMIER_AN)
 		# Mission 2 : la frise des sceaux du règne, dès le premier décret.
 		if int(d.get("an", 1)) >= DonneesDecrets.PREMIER_AN and d.has("jugements"):
 			var frise := FriseDesSceaux.new()

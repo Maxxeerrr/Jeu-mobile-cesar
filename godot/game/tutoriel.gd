@@ -280,7 +280,7 @@ static func action_de_l_etape(id: String) -> String:
 			return "Quand une habitation a %d habitations occupées ou plus autour d'elle (à %d cases ou moins), posez près d'elles des %s (menu « Santé »)." % [
 				DonneesImprevus.VOISINES_POUR_UN_QUARTIER_DENSE, DonneesImprevus.DISTANCE_DU_QUARTIER, b["thermes"]["nom"]]
 		"roi":
-			return "Au mois %d de chaque année, dès l'an %d, le Roi prend une taxe en or : gardez-en de côté. Dès l'an %d, il impose aussi un décret par an : une carte l'annonce en haut de l'écran, le panneau de droite suit votre avancée." % [
+			return "Au mois %d de chaque année, dès l'an %d, le Roi prend une taxe en or : gardez-en de côté. Dès l'an %d, il donne aussi un ordre par an : une carte l'annonce en haut de l'écran, le panneau de droite suit votre avancée." % [
 				DonneesEconomie.MOIS_DU_TRIBUT, DonneesEconomie.PREMIER_AN_DU_TRIBUT, DonneesDecrets.PREMIER_AN]
 		"conseils":
 			return "Le tutoriel est fini. Grandissez par petits morceaux : habitations et services ensemble. Le livre (en haut à droite) explique tout. « Terminer » vous ramène au menu : lancez une vraie partie avec « Jouer ». Elle s'arrête à la fin de l'an %d : faites le plus gros score !" % DonneesScenario.AN_LIMITE
@@ -293,7 +293,7 @@ static func pourquoi_de_l_etape(id: String) -> String:
 	var nuisances := DonneesBatiments.NUISANCES
 	match id:
 		"accueil":
-			return "Le score compte vos habitants, les paliers de la ville et les étages du Colosse du Roi. Vous partez avec %d or : chaque bâtiment coûte, et certains coûtent chaque mois." % DonneesBatiments.TRESOR_DE_DEPART
+			return "Le score compte vos habitants, les rangs de la ville et les étages du Colosse du Roi. Vous partez avec %d or : chaque bâtiment coûte, et certains coûtent chaque mois." % DonneesBatiments.TRESOR_DE_DEPART
 		"route":
 			return "Une habitation ne grandit que si un chemin passe à %d cases ou moins d'elle (diagonales comprises)." % DonneesMaisons.DISTANCE_MAX_AU_CHEMIN
 		"maisons":
@@ -318,7 +318,7 @@ static func pourquoi_de_l_etape(id: String) -> String:
 		"quartiers":
 			return "Dans un quartier serré sans hygiène, la maladie peut vider d'un coup plusieurs habitations (une chance sur %d par mois et par habitation) : elles redeviennent des habitations vides. Un bandeau orange, en haut, prévient : cliquez-le pour les voir." % roundi(1.0 / DonneesImprevus.CHANCE_D_EPIDEMIE)
 		"roi":
-			return "Tenez le décret jusqu'au mois %d : le Roi appose un sceau. Chaque sceau permet de bâtir un étage de son Colosse, et chaque étage rapporte du score et un petit bonus." % DonneesDecrets.MOIS_DU_JUGEMENT
+			return "Tenez l'ordre jusqu'au mois %d : le Roi vous donne une médaille. Chaque médaille permet de bâtir un étage de son Colosse, et chaque étage rapporte du score et un petit bonus." % DonneesDecrets.MOIS_DU_JUGEMENT
 	return ""
 
 

@@ -28,5 +28,5 @@ const BONUS_EXPLIQUES: Array[String] = [
 	"taxe du Roi 10 % moins chère",
 	"la colère baisse de 1 de plus chaque mois",
 	"impôt +5 %",
-	"un décret raté ne coûte plus que 5 % du trésor",
+	"un ordre raté ne coûte plus que 5 % du trésor",
 ]

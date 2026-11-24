@@ -209,21 +209,21 @@ static func texte_du_but_du_jeu() -> String:
 		etages.append("%d. %s, %s or : %s" % [i + 1, DonneesColosse.NOMS_DES_ETAGES[i],
 				_milliers(DonneesColosse.COUTS_DES_ETAGES[i]), DonneesColosse.BONUS_EXPLIQUES[i]])
 	return """VOTRE RÈGNE DURE %d ANS
-EN BREF : posez des habitations et des services pour que des habitants s'y installent et montent de niveau. Dès l'an %d, le Roi donne chaque année un ordre (un décret) : le tenir vous donne le droit de bâtir un étage de son Colosse. À la fin du règne, plus la ville est grande et plus le Colosse est haut, meilleur est votre score.
+EN BREF : posez des habitations et des services pour que des habitants s'y installent et montent de niveau. Dès l'an %d, le Roi donne chaque année un ordre : le tenir vous donne le droit de bâtir un étage de son Colosse. À la fin du règne, plus la ville est grande et plus le Colosse est haut, meilleur est votre score.
 
 Il n'y a pas de victoire à un nombre d'habitants : la partie s'arrête à la fin de l'an %d, et vous cherchez le plus gros score.
-Score = vos habitants à la fin + %s par palier atteint + %s par étage du Colosse bâti.
+Score = vos habitants à la fin + %s par rang atteint + %s par étage du Colosse bâti.
 
-LES PALIERS DE LA VILLE
+LES RANGS DE LA VILLE
 %s.
-Un palier atteint reste acquis, même si la ville perd des habitants ensuite.
+Un rang atteint reste acquis, même si la ville perd des habitants ensuite.
 
-LES DÉCRETS DU ROI ET LES SCEAUX
-De l'an %d à l'an %d, le Roi Sans-Tête impose un décret chaque année : il est annoncé au mois %d et jugé au mois %d (le panneau des objectifs le montre, avec votre avancée).
-Tenu : le Roi appose un sceau (un jeton qui vaut un étage du Colosse). Raté : il prend %d %% du trésor et la ville grogne (+%d de colère).
+LES ORDRES DU ROI ET LES MÉDAILLES
+De l'an %d à l'an %d, le Roi Sans-Tête donne un ordre chaque année : il est annoncé au mois %d et jugé au mois %d (le panneau des objectifs le montre, avec votre avancée).
+Tenu : le Roi vous donne une médaille (elle vaut un étage du Colosse). Raté : il prend %d %% du trésor et la ville grogne (+%d de colère).
 
 LE COLOSSE DU ROI
-Chaque sceau permet de bâtir l'étage suivant de son Colosse, en payant en or quand vous le décidez (bouton dans le panneau des objectifs). Chaque étage donne un petit bonus pour toute la partie :
+Chaque médaille permet de bâtir l'étage suivant de son Colosse, en payant en or quand vous le décidez (bouton dans le panneau des objectifs). Chaque étage donne un petit bonus pour toute la partie :
 %s""" % [sc.AN_LIMITE, DonneesDecrets.PREMIER_AN, sc.AN_LIMITE, _milliers(sc.POINTS_PAR_PALIER), _milliers(sc.POINTS_PAR_ETAGE_DU_COLOSSE),
 		" ; ".join(paliers), DonneesDecrets.PREMIER_AN, DonneesDecrets.DERNIER_AN, DonneesDecrets.MOIS_D_ANNONCE,
 		DonneesDecrets.MOIS_DU_JUGEMENT, roundi(DonneesDecrets.PENALITE_PART_DU_TRESOR * 100.0), DonneesDecrets.MECONTENTEMENT_D_UN_ECHEC,
@@ -416,10 +416,10 @@ LES NIVEAUX D'UNE HABITATION
 
 LE ROI SANS-TÊTE
 • Taxe du Roi : l'or que le Roi prend chaque année dès l'an %d (%d or par habitant déclaré).
-• Décret : l'ordre que le Roi donne chaque année dès l'an %d (bâtir tant de choses, ne pas en bâtir d'autres…). Tenu, il donne un sceau ; raté, il coûte une part du trésor.
-• Sceau : un jeton. Un sceau permet de bâtir un étage du Colosse.
+• Ordre du Roi : ce que le Roi demande chaque année dès l'an %d (bâtir tant de choses, ne pas en bâtir d'autres…). Tenu, il donne une médaille ; raté, il coûte une part du trésor.
+• Médaille : gagnée pour un ordre tenu. Une médaille permet de bâtir un étage du Colosse.
 • Colosse : la grande statue du Roi, en %d étages. Chaque étage rapporte des points et un petit bonus.
-• Palier : un cap de population (« Hameau des ombres »…). Il rapporte des points une fois atteint.
+• Rang de la ville : un nombre d'habitants à atteindre (« Hameau »…). Il rapporte des points une fois atteint.
 
 LES MALHEURS
 • Incendie : un bâtiment brûle. Les pompiers l'éteignent.

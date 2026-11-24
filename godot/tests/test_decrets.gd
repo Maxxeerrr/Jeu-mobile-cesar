@@ -54,7 +54,7 @@ func test_un_decret_de_l_an_2_a_l_an_10_seulement() -> void:
 	assert_false(ReglesDecrets.est_le_mois_d_annonce(DateJeu.new(1, 1)), "l'an 1 est exempté")
 	assert_true(ReglesDecrets.est_le_mois_d_annonce(DateJeu.new(2, 1)))
 	assert_true(ReglesDecrets.est_le_mois_d_annonce(DateJeu.new(10, 1)))
-	assert_false(ReglesDecrets.est_le_mois_d_annonce(DateJeu.new(11, 1)), "après l'an 10 : plus de décret")
+	assert_false(ReglesDecrets.est_le_mois_d_annonce(DateJeu.new(11, 1)), "après l'an 10 : plus de ordre")
 	assert_false(ReglesDecrets.est_le_mois_d_annonce(DateJeu.new(3, 2)), "annoncé au mois 1 seulement")
 	assert_true(ReglesDecrets.est_le_mois_du_jugement(DateJeu.new(2, 12)))
 	assert_false(ReglesDecrets.est_le_mois_du_jugement(DateJeu.new(1, 12)))
@@ -190,7 +190,7 @@ func test_un_decret_respecte_donne_un_sceau_et_rien_d_autre() -> void:
 	assert_eq(ville.sceaux, 1)
 	assert_eq(ville.tresor, tresor, "aucun gain d'argent")
 	assert_eq(ville.mecontentement, mecontentement)
-	assert_eq(ville.decret, DonneesDecrets.AUCUN, "le décret est clos")
+	assert_eq(ville.decret, DonneesDecrets.AUCUN, "l'ordre est clos")
 	assert_eq(ville.decret_depart, {})
 
 
@@ -261,7 +261,7 @@ func test_un_decret_respecte_dans_un_vrai_mois_donne_un_sceau() -> void:
 	assert_true(rapport["decret"]["respecte"])
 	assert_eq(ville.sceaux, 1)
 	assert_eq(ville.date.an, 3, "l'année suivante commence")
-	assert_ne(ville.decret, DonneesDecrets.AUCUN, "le décret de l'an 3 est annoncé")
+	assert_ne(ville.decret, DonneesDecrets.AUCUN, "l'ordre de l'an 3 est annoncé")
 	assert_ne(ville.decret, "silence", "jamais le même deux ans de suite")
 
 
@@ -372,7 +372,7 @@ func test_chaque_jugement_est_note_dans_l_ordre() -> void:
 	assert_eq_deep(ville.jugements[0], {"an": 2, "decret": "silence", "respecte": true})
 	assert_eq_deep(ville.jugements[1], {"an": 3, "decret": "gardiens", "respecte": false})
 	ReglesDecrets.juger(ville, ville.tresor)
-	assert_eq(ville.jugements.size(), 2, "sans décret, rien à noter")
+	assert_eq(ville.jugements.size(), 2, "sans ordre, rien à noter")
 
 
 ## Mission 2 : à chaque fin d'année, la simulation note les âmes (la courbe du règne).

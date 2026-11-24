@@ -406,19 +406,19 @@ static func messages_du_mois(rapport: Dictionary, ville: Ville) -> Array[Diction
 		var nom_du_decret: String = DonneesDecrets.DEFINITIONS[jugement["decret"]]["nom"]
 		if jugement["respecte"]:
 			var en_attente := ReglesColosse.a_un_sceau_en_attente(ville)
-			liste.append({"texte": "Décret « %s » tenu !%s" % [nom_du_decret,
+			liste.append({"texte": "Ordre « %s » tenu !%s" % [nom_du_decret,
 					" Vous pouvez bâtir un étage du Colosse (panneau des objectifs)." if en_attente else ""], "gravite": GRAVITE_BON, "temps_fort": true, "sorte": "jugement"})
 		else:
-			liste.append({"texte": "Décret « %s » raté : le Roi prend %d or, la ville grogne." % [nom_du_decret, jugement["penalite"]], "gravite": GRAVITE_DANGER, "temps_fort": true, "sorte": "jugement"})
+			liste.append({"texte": "Ordre « %s » raté : le Roi prend %d or, la ville grogne." % [nom_du_decret, jugement["penalite"]], "gravite": GRAVITE_DANGER, "temps_fort": true, "sorte": "jugement"})
 	var annonce: String = rapport.get("decret_annonce", DonneesDecrets.AUCUN)
 	if annonce != DonneesDecrets.AUCUN:
 		var carte := TableauDeBord.decret_affiche(ville)
 		# 2026-11-21, retour du testeur (« décrets pas compris ») : ce que rapporte et coûte un décret.
-		liste.append({"texte": "Le Roi ordonne pour l'année (décret « %s ») : %s, d'ici le mois %d. Tenu : vous pouvez bâtir un étage de son Colosse. Raté : il prend %d %% du trésor." % [DonneesDecrets.DEFINITIONS[annonce]["nom"],
+		liste.append({"texte": "Le Roi ordonne pour l'année (ordre « %s ») : %s, d'ici le mois %d. Tenu : vous pouvez bâtir un étage de son Colosse. Raté : il prend %d %% du trésor." % [DonneesDecrets.DEFINITIONS[annonce]["nom"],
 				carte.get("condition", ""), DonneesDecrets.MOIS_DU_JUGEMENT, roundi(ReglesColosse.part_de_la_penalite(ville) * 100.0)], "gravite": GRAVITE_ATTENTION, "temps_fort": true, "sorte": "decret"})
 	var palier: int = rapport.get("palier_atteint", 0)
 	if palier > 0:
-		liste.append({"texte": "Palier atteint : votre ville devient « %s » (+%d au score)." % [ReglesScenario.nom_du_palier(palier), DonneesScenario.POINTS_PAR_PALIER], "gravite": GRAVITE_BON, "temps_fort": true, "sorte": "palier"})
+		liste.append({"texte": "Nouveau rang : votre ville devient « %s » (+%d au score)." % [ReglesScenario.nom_du_palier(palier), DonneesScenario.POINTS_PAR_PALIER], "gravite": GRAVITE_BON, "temps_fort": true, "sorte": "palier"})
 	if rapport.get("controle", false):
 		liste.append({"texte": "Contrôle du Roi Sans-Tête : déclaration fausse, amende de %d or." % rapport["amende"], "gravite": GRAVITE_DANGER, "temps_fort": true, "sorte": "controle"})
 	elif rapport["tribut"] > 0 and rapport.get("declaration", DonneesEconomie.DECLARATION_DE_DEPART) != DonneesEconomie.DECLARATION_DE_DEPART:

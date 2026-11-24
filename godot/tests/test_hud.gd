@@ -765,10 +765,10 @@ func test_l_aide_explique_le_but_du_jeu() -> void:
 
 func test_la_carte_du_decret_dit_la_condition_et_l_avancee() -> void:
 	var ville := AidesDeTest.ville_d_essai()
-	assert_eq(TableauDeBord.decret_affiche(ville), {}, "pas de décret l'an 1")
+	assert_eq(TableauDeBord.decret_affiche(ville), {}, "pas de ordre l'an 1")
 	ville.decret = "gardiens"
 	var carte := TableauDeBord.decret_affiche(ville)
-	assert_eq(carte["nom"], "Gardiens")
+	assert_eq(carte["nom"], "Assez de pompiers")
 	assert_true(String(carte["condition"]).begins_with("Avoir 3 "))
 	assert_eq([carte["valeur"], carte["cible"], carte["rempli"]], [0, 3, false])
 
@@ -874,9 +874,9 @@ func test_le_panneau_des_objectifs_ne_montre_pas_de_lignes_vides_au_debut() -> v
 	for etiquette in panneau.find_children("*", "Label", true, false):
 		textes.append((etiquette as Label).text)
 	var tout := " | ".join(textes)
-	assert_true(tout.contains("Prochain palier"), "le palier, pas un « objectif »")
+	assert_true(tout.contains("Prochain rang"), "le rang, pas un « objectif »")
 	assert_true(tout.contains("Fin du règne"))
-	assert_true(tout.contains("habitants + paliers + étages du Colosse"), "de quoi le score est fait")
+	assert_true(tout.contains("habitants + rangs + étages du Colosse"), "de quoi le score est fait")
 	assert_true(tout.contains("or par habitant"), "la taxe du Roi dit comment il se calcule")
 	assert_false(tout.contains("déclarée"), "déclaration honnête : on paie pour toutes les habitants")
 	assert_false(tout.contains("Travailleurs"), "rien à dire tant que rien n'est bâti")
@@ -904,7 +904,7 @@ func test_l_aide_a_un_chapitre_des_mots_du_royaume() -> void:
 		titres.append(chapitre["titre"])
 	assert_true(titres.has("Les mots du royaume"))
 	var mots := Aide.texte_des_mots()
-	for terme in ["Or", "Habitant", "Nourriture", "Taxe du Roi", "Décret", "Sceau", "Colosse", "Palier", "Incendie", "Maladie"]:
+	for terme in ["Or", "Habitant", "Nourriture", "Taxe du Roi", "Ordre du Roi", "Médaille", "Colosse", "Rang de la ville", "Incendie", "Maladie"]:
 		assert_true(mots.contains(terme), terme)
 	for service: String in DonneesServices.NOM_DU_SERVICE:
 		assert_true(mots.contains(DonneesServices.NOM_DU_SERVICE[service]), service)
@@ -915,7 +915,7 @@ func test_l_aide_a_un_chapitre_des_mots_du_royaume() -> void:
 func test_le_message_du_debut_dit_le_but_et_le_decret() -> void:
 	var message := SceneJeu.message_du_debut_de_regne()
 	assert_true(message.contains("%d ans" % DonneesScenario.AN_LIMITE))
-	assert_true(message.contains("décret"))
+	assert_true(message.contains("ordre"))
 	assert_true(message.contains("Colosse"))
 	assert_true(message.contains("Espace"))
 	# Mission 2 : il n'y a pas de décret en l'an 1 ; le texte dit quand ils commencent.
@@ -927,7 +927,7 @@ func test_les_textes_ne_promettent_pas_de_decret_en_l_an_1() -> void:
 	var textes: Array[String] = [SceneJeu.message_du_debut_de_regne(), Aide.texte_du_but_du_jeu(), Aide.texte_des_mots()]
 	for texte in textes:
 		for phrase in texte.split("\n"):
-			if phrase.contains("chaque année") and (phrase.contains("décret") or phrase.contains("Sacrifice")):
+			if phrase.contains("chaque année") and (phrase.contains("ordre") or phrase.contains("Sacrifice")):
 				assert_true(phrase.contains("l'an %d" % DonneesDecrets.PREMIER_AN), "phrase qui ne dit pas « dès l'an %d » : %s" % [DonneesDecrets.PREMIER_AN, phrase])
 
 

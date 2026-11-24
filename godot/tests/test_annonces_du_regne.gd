@@ -29,10 +29,10 @@ func test_le_debut_du_regne_dit_le_but_le_decret_le_sacrifice_et_le_temps_arrete
 	_carte_bien_remplie(carte)
 	var texte := AnnoncesDuRegne.texte_entier(carte)
 	assert_string_contains(texte, "AN 1 SUR %d" % DonneesScenario.AN_LIMITE)
-	assert_string_contains(texte, "Dès l'an %d, chaque année : un décret" % DonneesDecrets.PREMIER_AN)
+	assert_string_contains(texte, "Dès l'an %d, chaque année : un ordre" % DonneesDecrets.PREMIER_AN)
 	assert_string_contains(texte, "au mois %d" % DonneesEconomie.MOIS_DU_TRIBUT)
 	assert_string_contains(texte, "Espace")
-	assert_eq(carte["sceau"], "", "pas de sceau au début")
+	assert_eq(carte["sceau"], "", "pas de médaille au début")
 
 
 func test_un_mois_ordinaire_n_a_pas_de_carte() -> void:
@@ -46,16 +46,16 @@ func test_le_premier_decret_a_sa_carte_avec_le_bilan_de_l_an_1() -> void:
 	ville.date = DateJeu.new(1, 12)
 	var rapport := ReglesTemps.passer_un_mois(ville, Hasard.jamais())
 	var cartes := AnnoncesDuRegne.cartes_du_mois(rapport, ville, 0)
-	assert_eq(cartes.size(), 1, "pas de jugement en fin d'an 1 : seulement le décret")
+	assert_eq(cartes.size(), 1, "pas de jugement en fin d'an 1 : seulement l'ordre")
 	var carte := cartes[0]
 	_carte_bien_remplie(carte)
 	assert_eq(carte["genre"], AnnoncesDuRegne.GENRE_DECRET)
 	var texte := AnnoncesDuRegne.texte_entier(carte)
-	assert_string_contains(texte, "PREMIER DÉCRET")
+	assert_string_contains(texte, "PREMIER ORDRE")
 	assert_string_contains(texte, "AN %d SUR %d" % [DonneesDecrets.PREMIER_AN, DonneesScenario.AN_LIMITE])
 	assert_string_contains(texte, DonneesDecrets.DEFINITIONS[ville.decret]["nom"])
 	assert_string_contains(texte, "d'ici le mois %d" % DonneesDecrets.MOIS_DU_JUGEMENT)
-	assert_string_contains(texte, "L'an 1 :", "le bilan de l'année finie est sur la carte du décret")
+	assert_string_contains(texte, "L'an 1 :", "le bilan de l'année finie est sur la carte de l'ordre")
 	assert_string_contains(texte, "%d %% du trésor" % roundi(DonneesDecrets.PENALITE_PART_DU_TRESOR * 100.0))
 
 
@@ -67,13 +67,13 @@ func test_un_decret_tenu_donne_une_carte_de_jugement_avec_le_sceau_puis_le_nouve
 	var cartes := AnnoncesDuRegne.cartes_du_mois(rapport, ville, 0)
 	assert_eq(cartes.size(), 2)
 	assert_eq(cartes[0]["genre"], AnnoncesDuRegne.GENRE_JUGEMENT, "le jugement d'abord")
-	assert_eq(cartes[1]["genre"], AnnoncesDuRegne.GENRE_DECRET, "puis le décret de la nouvelle année")
+	assert_eq(cartes[1]["genre"], AnnoncesDuRegne.GENRE_DECRET, "puis l'ordre de la nouvelle année")
 	assert_eq(cartes[0]["sceau"], AnnoncesDuRegne.SCEAU_TENU)
 	# Un étage attend : la carte propose de le bâtir (s'il se paie sans risque) ou d'aller voir la statue.
 	assert_true(cartes[0]["action"] in [AnnoncesDuRegne.ACTION_BATIR_L_ETAGE, AnnoncesDuRegne.ACTION_VOIR_LE_COLOSSE])
 	var texte := AnnoncesDuRegne.texte_entier(cartes[0])
 	assert_string_contains(texte, "FIN DE L'AN 2")
-	assert_string_contains(texte, "« Silence » tenu")
+	assert_string_contains(texte, "« Pas de fontaine » tenu")
 	assert_string_contains(texte, DonneesColosse.NOMS_DES_ETAGES[0])
 	assert_string_contains(texte, "L'an 2 :", "le bilan va sur la carte du jugement")
 	assert_false(AnnoncesDuRegne.texte_entier(cartes[1]).contains("L'an 2 :"), "et pas deux fois")
@@ -91,7 +91,7 @@ func test_un_decret_rate_brise_le_sceau_et_dit_ce_qu_il_coute() -> void:
 	assert_eq(carte["sceau"], AnnoncesDuRegne.SCEAU_RATE)
 	assert_eq(carte["action"], "", "rien à bâtir")
 	var texte := AnnoncesDuRegne.texte_entier(carte)
-	assert_string_contains(texte, "« Gardiens » raté")
+	assert_string_contains(texte, "« Assez de pompiers » raté")
 	assert_string_contains(texte, "%s or" % Aide._milliers(int(rapport["decret"]["penalite"])))
 	assert_string_contains(texte, "+%d de colère" % DonneesDecrets.MECONTENTEMENT_D_UN_ECHEC)
 	assert_string_contains(texte, "Taxe du Roi payée : %s" % Aide._milliers(int(rapport["tribut"])))
@@ -103,9 +103,9 @@ func test_un_palier_atteint_a_sa_carte() -> void:
 	_carte_bien_remplie(carte)
 	var texte := AnnoncesDuRegne.texte_entier(carte)
 	assert_string_contains(texte, DonneesScenario.NOMS_DES_PALIERS[0])
-	assert_string_contains(texte, "Prochain palier : « %s »" % DonneesScenario.NOMS_DES_PALIERS[1])
+	assert_string_contains(texte, "Prochain rang : « %s »" % DonneesScenario.NOMS_DES_PALIERS[1])
 	ville.palier = DonneesScenario.PALIERS_D_AMES.size()
-	assert_string_contains(AnnoncesDuRegne.texte_entier(AnnoncesDuRegne.palier_atteint(ville.palier, ville)), "dernier palier")
+	assert_string_contains(AnnoncesDuRegne.texte_entier(AnnoncesDuRegne.palier_atteint(ville.palier, ville)), "dernier rang")
 
 
 func test_le_rapport_d_un_palier_donne_sa_carte() -> void:
@@ -287,7 +287,7 @@ func test_le_panneau_des_objectifs_montre_la_frise_des_l_an_2() -> void:
 	var panneau: PanneauObjectifs = autofree(PanneauObjectifs.new())
 	add_child(panneau)
 	panneau.mettre_a_jour(TableauDeBord.objectifs(ville))
-	assert_null(panneau.find_child("FriseDesSceaux", true, false), "an 1 : pas encore de décret")
+	assert_null(panneau.find_child("FriseDesSceaux", true, false), "an 1 : pas encore de ordre")
 	ville.date = DateJeu.new(2, 3)
 	panneau.mettre_a_jour(TableauDeBord.objectifs(ville))
 	assert_not_null(panneau.find_child("FriseDesSceaux", true, false))
@@ -312,11 +312,11 @@ func test_l_ecran_de_fin_montre_la_frise_des_decrets() -> void:
 	fin.montrer(ville, Vector2(1920, 1080) / Affichage.ECHELLE_INTERFACE)
 	var texte := fin.find_child("TexteDeLaFrise", true, false) as Label
 	assert_true(texte.visible)
-	assert_eq(texte.text, "Décrets du Roi : 2 tenus sur 3")
-	assert_eq(FinDePartie.texte_de_la_frise(1, 1), "Décrets du Roi : 1 tenu sur 1")
+	assert_eq(texte.text, "Ordres du Roi : 2 tenus sur 3")
+	assert_eq(FinDePartie.texte_de_la_frise(1, 1), "Ordres du Roi : 1 tenu sur 1")
 	ville.jugements.clear()
 	fin.montrer(ville, Vector2(1920, 1080) / Affichage.ECHELLE_INTERFACE)
-	assert_false(texte.visible, "aucun décret jugé (défaite en l'an 1, ancienne sauvegarde) : pas de frise")
+	assert_false(texte.visible, "aucun ordre jugé (défaite en l'an 1, ancienne sauvegarde) : pas de frise")
 
 
 ## « Silence » défend un bâtiment : sa miniature est barrée sur la carte ; les autres décrets ne le sont pas.
@@ -337,7 +337,7 @@ func test_le_batiment_d_un_decret_qui_interdit_est_barre() -> void:
 
 func test_le_suivi_du_decret_annonce_un_changement_une_fois_par_sorte() -> void:
 	var suivi := {}
-	assert_eq(AnnoncesDuRegne.suivre_le_decret(suivi, "silence", 3, true), "", "un nouveau décret ne s'annonce pas : on note son état")
+	assert_eq(AnnoncesDuRegne.suivre_le_decret(suivi, "silence", 3, true), "", "un nouveau ordre ne s'annonce pas : on note son état")
 	assert_eq(AnnoncesDuRegne.suivre_le_decret(suivi, "silence", 3, true), "", "rien n'a changé")
 	assert_eq(AnnoncesDuRegne.suivre_le_decret(suivi, "silence", 3, false), AnnoncesDuRegne.DECRET_PERDU)
 	assert_eq(AnnoncesDuRegne.suivre_le_decret(suivi, "silence", 3, true), AnnoncesDuRegne.DECRET_REMPLI)
@@ -346,7 +346,7 @@ func test_le_suivi_du_decret_annonce_un_changement_une_fois_par_sorte() -> void:
 	# L'année suivante (même caprice possible plus tard) : on repart de zéro.
 	assert_eq(AnnoncesDuRegne.suivre_le_decret(suivi, "gardiens", 4, false), "")
 	assert_eq(AnnoncesDuRegne.suivre_le_decret(suivi, "gardiens", 4, true), AnnoncesDuRegne.DECRET_REMPLI)
-	assert_eq(AnnoncesDuRegne.suivre_le_decret(suivi, DonneesDecrets.AUCUN, 4, false), "", "plus de décret (jugé)")
+	assert_eq(AnnoncesDuRegne.suivre_le_decret(suivi, DonneesDecrets.AUCUN, 4, false), "", "plus de ordre (jugé)")
 	assert_true(suivi.is_empty())
 
 
@@ -358,12 +358,12 @@ func test_la_carte_d_avancee_dit_rempli_ou_ce_qui_manque() -> void:
 	var perdu := AnnoncesDuRegne.avancee_du_decret(ville, false)
 	_carte_bien_remplie(perdu)
 	var texte := AnnoncesDuRegne.texte_entier(perdu)
-	assert_string_contains(texte, "« Gardiens » : plus rempli")
+	assert_string_contains(texte, "« Assez de pompiers » : plus rempli")
 	var affiche := TableauDeBord.decret_affiche(ville)
 	assert_string_contains(texte, "%d / %d" % [affiche["valeur"], affiche["cible"]])
 	assert_eq(perdu["couleur"], Affichage.ETAT_ATTENTION)
 	var rempli := AnnoncesDuRegne.avancee_du_decret(ville, true)
-	assert_string_contains(AnnoncesDuRegne.texte_entier(rempli), "« Gardiens » rempli")
+	assert_string_contains(AnnoncesDuRegne.texte_entier(rempli), "« Assez de pompiers » rempli")
 	assert_string_contains(AnnoncesDuRegne.texte_entier(rempli), "fin du mois %d" % DonneesDecrets.MOIS_DU_JUGEMENT)
 	assert_string_contains(String(AnnoncesDuRegne.avancee_pour_le_journal(ville, false)["texte"]), "plus rempli")
 
@@ -409,17 +409,17 @@ func test_la_frise_du_panneau_dit_chaque_annee_au_survol() -> void:
 	frise.size = Vector2(FriseDesSceaux.nombre_d_annees() * 10.0, 10.0)
 	var jugements: Array[Dictionary] = [{"an": 2, "decret": "silence", "respecte": true}, {"an": 3, "decret": "gardiens", "respecte": false}]
 	frise.lire(jugements, 4, true)
-	frise.activer_les_bulles("Veillées")
-	assert_eq(frise.texte_de_l_an(2), "An 2 : décret « Silence » tenu, le Roi a apposé son sceau.")
-	assert_eq(frise.texte_de_l_an(3), "An 3 : décret « Gardiens » raté.")
-	assert_string_contains(frise.texte_de_l_an(4), "« Veillées » en cours")
-	assert_eq(frise.texte_de_l_an(7), "An 7 : décret à venir.")
+	frise.activer_les_bulles("Plus d'autels")
+	assert_eq(frise.texte_de_l_an(2), "An 2 : ordre « Pas de fontaine » tenu, le Roi a donné une médaille.")
+	assert_eq(frise.texte_de_l_an(3), "An 3 : ordre « Assez de pompiers » raté.")
+	assert_string_contains(frise.texte_de_l_an(4), "« Plus d'autels » en cours")
+	assert_eq(frise.texte_de_l_an(7), "An 7 : ordre à venir.")
 	watch_signals(frise)
 	var mouvement := InputEventMouseMotion.new()
 	mouvement.position = Vector2(15.0, 5.0) # la deuxième pastille : l'an 3
 	frise._gui_input(mouvement)
 	assert_signal_emitted(frise, "survol_commence")
-	assert_eq(get_signal_parameters(frise, "survol_commence")[0], "An 3 : décret « Gardiens » raté.")
+	assert_eq(get_signal_parameters(frise, "survol_commence")[0], "An 3 : ordre « Assez de pompiers » raté.")
 	frise._sortie_de_la_souris()
 	assert_signal_emitted(frise, "survol_fini")
 
@@ -450,7 +450,7 @@ func test_l_ecran_de_fin_explique_chaque_pastille_au_survol() -> void:
 	frise._gui_input(mouvement)
 	var bulle: Infobulle = fin._bulle
 	assert_true(bulle.visible)
-	assert_eq(bulle.text, "An 2 : décret « Silence » tenu, le Roi a apposé son sceau.")
+	assert_eq(bulle.text, "An 2 : ordre « Pas de fontaine » tenu, le Roi a donné une médaille.")
 	frise._sortie_de_la_souris()
 	assert_false(bulle.visible)
 
@@ -631,7 +631,7 @@ func test_la_frise_de_la_carte_a_ses_bulles() -> void:
 	var mouvement := InputEventMouseMotion.new()
 	mouvement.position = Vector2(3.0, 5.0)
 	frise._gui_input(mouvement)
-	assert_signal_emitted_with_parameters(p, "survol_commence", ["An 2 : décret « Silence » tenu, le Roi a apposé son sceau.", frise.get_global_rect().grow_individual(0, 0, -frise.size.x + 13.0, 0)])
+	assert_signal_emitted_with_parameters(p, "survol_commence", ["An 2 : ordre « Pas de fontaine » tenu, le Roi a donné une médaille.", frise.get_global_rect().grow_individual(0, 0, -frise.size.x + 13.0, 0)])
 	p.tout_effacer()
 	assert_signal_emitted(p, "survol_fini", "la carte s'en va : la bulle aussi")
 
@@ -720,7 +720,7 @@ func test_l_onde_dort_tant_qu_aucun_palier_n_est_atteint() -> void:
 	var onde := OndeDuPalier.new()
 	add_child_autofree(onde)
 	await wait_process_frames(3)
-	assert_false(onde.is_processing(), "pas de palier : pas de travail à chaque image")
+	assert_false(onde.is_processing(), "pas de rang : pas de travail à chaque image")
 	assert_false(onde.en_cours())
 
 

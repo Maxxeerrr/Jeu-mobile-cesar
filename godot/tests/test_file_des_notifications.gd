@@ -279,11 +279,11 @@ func test_le_panneau_compact_garde_les_explications_dans_la_bulle() -> void:
 	for e in panneau.find_children("*", "Label", true, false):
 		if (e as Label).is_visible_in_tree():
 			visibles.append((e as Label).text)
-	assert_false(" | ".join(visibles).contains("d'ici le mois"), "replié : la condition du décret est dans la bulle")
+	assert_false(" | ".join(visibles).contains("d'ici le mois"), "replié : la condition de l'ordre est dans la bulle")
 	watch_signals(panneau)
 	var ligne_du_decret: Control = null
 	for e in panneau.find_children("*", "Label", true, false):
-		if (e as Label).text.begins_with("Décret"):
+		if (e as Label).text.begins_with("Ordre"):
 			ligne_du_decret = (e as Label).get_parent()
 	ligne_du_decret.mouse_entered.emit()
 	assert_signal_emitted(panneau, "survol_commence")

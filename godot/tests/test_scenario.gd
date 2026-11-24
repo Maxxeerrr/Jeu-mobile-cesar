@@ -63,7 +63,7 @@ func test_5000_ames_ne_terminent_plus_la_partie() -> void:
 	_verifier(3, 7)
 
 	assert_eq(ville.fin, DonneesScenario.FIN_AUCUNE)
-	assert_eq(ville.palier, 2, "Bourg des habitants")
+	assert_eq(ville.palier, 2, "Village")
 
 
 func test_les_paliers_suivent_les_ames() -> void:
@@ -73,7 +73,7 @@ func test_les_paliers_suivent_les_ames() -> void:
 	assert_eq(ReglesScenario.palier_pour(20000), 5)
 	assert_eq(ReglesScenario.palier_pour(99999), 5)
 	assert_eq(ReglesScenario.nom_du_palier(0), "")
-	assert_eq(ReglesScenario.nom_du_palier(1), "Hameau des ombres")
+	assert_eq(ReglesScenario.nom_du_palier(1), "Hameau")
 	assert_eq(ReglesScenario.nom_du_palier(5), "Capitale des morts")
 
 
@@ -103,7 +103,7 @@ func test_le_rapport_du_mois_annonce_le_palier_atteint() -> void:
 	# Le mois a pu faire bouger les âmes : on compare au palier calculé par la règle.
 	assert_eq(rapport["palier_atteint"], ville.palier if ville.palier > 0 else 0)
 	var second := ReglesTemps.passer_un_mois(ville, Hasard.jamais())
-	assert_eq(second["palier_atteint"], 0, "un palier n'est annoncé qu'une fois")
+	assert_eq(second["palier_atteint"], 0, "un rang n'est annoncé qu'une fois")
 
 
 func test_la_ville_retient_le_plus_gros_nombre_d_habitants() -> void:

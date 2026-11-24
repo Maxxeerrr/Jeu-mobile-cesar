@@ -337,7 +337,7 @@ func _rangee_de_la_frise(donnees: Dictionary) -> HBoxContainer:
 	frise.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var compte := frise.compte()
 	var etiquette := ThemeHud.texte(Affichage.TEXTE_HUD_MIN, Affichage.HUD_OR)
-	etiquette.text = "Sceaux du règne : %d sur %d" % [compte.x, compte.y]
+	etiquette.text = "Médailles : %d sur %d" % [compte.x, compte.y]
 	etiquette.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	rangee.add_child(etiquette)
 	rangee.add_child(frise)

@@ -62,7 +62,7 @@ static func barre_du_haut(ville: Ville, rapport: Dictionary, variations: Diction
 		var suivant := ReglesScenario.ames_du_palier_suivant(ville)
 		details_ames.append("Score : %d (la partie s'arrête à la fin de l'an %d)" % [p["score"], DonneesScenario.AN_LIMITE])
 		if suivant > 0:
-			details_ames.append("Prochain palier : %s, à %d habitants" % [ReglesScenario.nom_du_palier(ville.palier + 1), suivant])
+			details_ames.append("Prochain rang : %s, à %d habitants" % [ReglesScenario.nom_du_palier(ville.palier + 1), suivant])
 
 	var details_offrandes: Array[String] = ["Nourriture : %d (greniers : %d au plus)" % [ville.ble, ReglesVille.capacite_de_stockage(ville)]]
 	if not rapport.is_empty():

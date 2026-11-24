@@ -54,7 +54,7 @@ func _verifier_l_equivalence(etape: String) -> void:
 	for services in [1, DonneesMaisons.SERVICES_POUR_UNE_MAISON_SERVIE, 3, DonneesMaisons.SERVICES_POUR_UNE_MAISON_ALLUMEE]:
 		assert_eq(ReglesDecrets.maisons_servies(ville, services, couverture), ReglesDecrets.maisons_servies(ville, services),
 				etape + " : maisons servies par %d services" % services)
-	assert_eq(ReglesDecrets.progression(ville, couverture), ReglesDecrets.progression(ville), etape + " : progression du décret")
+	assert_eq(ReglesDecrets.progression(ville, couverture), ReglesDecrets.progression(ville), etape + " : progression de l'ordre")
 	assert_eq(CarteDeLumiere.calculer(ville, couverture).etats, CarteDeLumiere.calculer(ville).etats, etape + " : lumière")
 
 
@@ -68,7 +68,7 @@ func _verifier_la_photo(etape: String) -> void:
 	assert_eq(photo["variation_mecontentement"], ReglesMecontentement.variation_du_mecontentement(ville,
 			{"famine": ville.mois_de_famine > 0, "tribut_impaye": false}), etape + " : variation")
 	assert_eq(photo["exposees"], ReglesImprevus.habitations_exposees_a_la_contagion(ville), etape + " : maladie")
-	assert_eq(photo["decret"], TableauDeBord.decret_affiche(ville), etape + " : décret affiché")
+	assert_eq(photo["decret"], TableauDeBord.decret_affiche(ville), etape + " : ordre affiché")
 	# Les écrans construits avec la photo disent la même chose qu'avec une photo neuve prise par eux-mêmes.
 	assert_eq(TableauDeBord.alertes(ville, photo), TableauDeBord.alertes(ville), etape + " : alertes")
 	assert_eq(TableauDeBord.objectifs(ville, photo), TableauDeBord.objectifs(ville), etape + " : objectifs")
@@ -113,7 +113,7 @@ func test_avec_ou_sans_couverture_donnee_le_resultat_est_le_meme() -> void:
 	_verifier_l_equivalence("quartier bâti")
 	ville.decret = "ville_vivante"
 	ville.decret_depart = {}
-	_verifier_l_equivalence("décret Ville vivante en cours")
+	_verifier_l_equivalence("ordre Ville vivante en cours")
 
 
 # ─── Non-péremption ───
