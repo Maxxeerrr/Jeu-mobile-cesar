@@ -111,7 +111,7 @@ static func options(reglages: Reglages, fenetre_du_jeu: Window, fermer: Callable
 	nom_annonces.text = "Annonces"
 	nom_annonces.custom_minimum_size = Vector2(88, 0)
 	annonces.add_child(nom_annonces)
-	var cartes := Bouton.new("Cartes du Roi").accepter_le_clavier()
+	var cartes := Bouton.new("Grandes annonces").accepter_le_clavier()
 	cartes.name = "AnnoncesCartes"
 	var journal_seul := Bouton.new("Journal seul").accepter_le_clavier()
 	journal_seul.name = "AnnoncesJournal"

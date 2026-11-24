@@ -36,6 +36,12 @@ veillées pour qu'elles montent en rang, et tu offres son sacrifice au souverain
 
 ## 4. Vocabulaire (PROVISOIRE) — Rome → royaume des morts
 
+> **2026-11-24 : remplacé pour tout ce qui est affiché au joueur par `docs/VOCABULAIRE.md`** (retour des
+> testeurs : mots trop compliqués). Les mécaniques et les ressources portent des mots simples (or, habitants,
+> nourriture, taxe du Roi, ordre du Roi, médaille, famine, incendie…). Le décor garde le style ci-dessous
+> (Roi Sans-Tête, Passeur, fleuve d'Oubli, Colosse). Les tableaux suivants restent pour l'histoire et les
+> identifiants internes.
+
 ### 4.1 Mots du jeu
 | Avant | Après | Note |
 |---|---|---|

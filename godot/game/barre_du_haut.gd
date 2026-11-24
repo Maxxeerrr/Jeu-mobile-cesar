@@ -293,7 +293,7 @@ func _init() -> void:
 	_compteur_du_journal.visible = false
 	add_child(_compteur_du_journal)
 	_bouton_aide = Bouton.new("", func() -> void: aide_demandee.emit()).en_rond(ThemeHud.icone("aide"))
-	_brancher_la_bulle(_bouton_aide, "Aide : les règles du royaume")
+	_brancher_la_bulle(_bouton_aide, "Aide : les règles du jeu")
 	add_child(_bouton_aide)
 	_bouton_menu = Bouton.new("", func() -> void: menu_demande.emit()).en_rond("menu")
 	_brancher_la_bulle(_bouton_menu, "Menu (Échap)")

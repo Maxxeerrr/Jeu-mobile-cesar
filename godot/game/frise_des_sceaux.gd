@@ -70,7 +70,7 @@ func texte_de_l_an(an: int) -> String:
 		ETAT_EN_COURS:
 			return "An %d : ordre « %s » en cours, jugé au mois %d." % [an, _nom_en_cours, DonneesDecrets.MOIS_DU_JUGEMENT]
 		ETAT_INCONNU:
-			return "An %d : ordre jugé (verdict non gardé par une ancienne sauvegarde)." % an
+			return "An %d : ordre jugé (résultat inconnu : ancienne sauvegarde)." % an
 	return "An %d : ordre à venir." % an
 
 
