@@ -6,8 +6,8 @@ extends Control
 ## Refonte du HUD (2026-11-24, docs/HUD.md) : seuls les messages importants ou critiques font une
 ## **pastille** en bas à droite, et c'est la file des notifications (FileDesNotifications) qui décide quand :
 ## plafond à l'écran (carte d'annonce comprise), délai entre deux, fusion des doublons (« ×2 »). Ce que
-## le bandeau des alertes montre déjà (disette, feux) ne fait plus de pastille. Le bouton du journal compte
-## les nouvelles non lues.
+## le bandeau des alertes montre déjà (disette, feux) ne fait plus de pastille. Le bouton du journal porte une
+## pastille rouge « ! » tant qu'il y a des nouvelles non lues.
 ##
 ## Il ne décide rien : la scène lui passe le rapport du mois (de la simulation), il le met en mots.
 

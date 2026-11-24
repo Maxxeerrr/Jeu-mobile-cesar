@@ -209,7 +209,7 @@ var _largeur_ecran: float = 853.0
 var _details_date: String = ""
 ## Le mois du sacrifice : son compte à rebours pulse (on ne le rate pas).
 var _sacrifice_ce_mois := false
-## Refonte du HUD : le nombre de nouvelles non lues du journal, sur une pastille au coin de son bouton.
+## Refonte du HUD : une pastille rouge « ! » au coin du bouton du journal quand il y a du nouveau à lire.
 var _compteur_du_journal: Label
 var _non_lus: int = 0
 
@@ -455,41 +455,45 @@ func rendre_les_objectifs_disponibles(disponible: bool) -> void:
 	_bouton_objectifs.rendre_disponible(disponible)
 
 
-## Le compteur des nouvelles non lues du journal (0 : caché), coloré par la plus grave.
-func marquer_les_non_lus(nombre: int, gravite: String) -> void:
+## Des nouvelles non lues au journal : une pastille rouge « ! » au coin de son bouton (choix de Max, 2026-11-24 :
+## pas de nombre). Elle disparaît quand la liste est ouverte (`nombre` à 0). `gravite` n'est plus utilisée.
+func marquer_les_non_lus(nombre: int, _gravite: String = "") -> void:
 	_non_lus = nombre
 	_compteur_du_journal.visible = nombre > 0
 	if nombre <= 0:
 		return
-	_compteur_du_journal.text = str(nombre) if nombre < 100 else "99+"
+	_compteur_du_journal.text = "!"
 	var style := StyleBoxFlat.new()
-	style.bg_color = Journal.couleur_de(gravite).lightened(0.15)
+	style.bg_color = Affichage.ETAT_DANGER
 	style.border_color = Affichage.HUD_ENCRE_PROFONDE
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(8)
-	style.content_margin_left = 3
-	style.content_margin_right = 3
+	style.content_margin_left = 0
+	style.content_margin_right = 0
 	style.content_margin_top = 0
 	style.content_margin_bottom = 0
 	_compteur_du_journal.add_theme_stylebox_override("normal", style)
+	_compteur_du_journal.add_theme_color_override("font_color", Color.WHITE)
 	_placer_le_compteur()
 
 
-func non_lus_affiches() -> int:
-	return _non_lus if _compteur_du_journal.visible else 0
+## La pastille « ! » est-elle affichée ? (Pour les tests.)
+func a_des_non_lus() -> bool:
+	return _compteur_du_journal.visible
 
 
 func _bulle_du_journal() -> String:
 	if _non_lus <= 0:
 		return "Journal des événements"
-	return "Journal des événements : %d nouvelle%s" % [_non_lus, "s" if _non_lus > 1 else ""]
+	return "Journal des événements : du nouveau à lire"
 
 
 ## Au coin haut droit du bouton du journal, débordant un peu.
 func _placer_le_compteur() -> void:
 	_compteur_du_journal.size = Vector2.ZERO
 	var taille := _compteur_du_journal.get_combined_minimum_size()
-	taille.x = maxf(taille.x, taille.y)
+	# Un rond : aussi large que haut.
+	taille = Vector2.ONE * maxf(taille.x, taille.y)
 	_compteur_du_journal.size = taille
 	var coin := _bouton_journal.position + Vector2(COTE_ROND, 0)
 	_compteur_du_journal.position = Vector2(roundf(coin.x - taille.x * 0.6), roundf(coin.y - taille.y * 0.35))

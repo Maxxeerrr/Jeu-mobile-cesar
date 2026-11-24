@@ -12,7 +12,7 @@ Refonte du 2026-11-24 (branche `refonte-hud`). Affichage seul : rien dans `sim/`
 - **Frostpunk, Against the Storm** : peu d'alertes, mais **persistantes tant que le danger dure**, triées par gravité, avec un clic qui montre l'endroit ; le survol explique et donne le remède.
 - **Tropico** : un compteur de messages non lus plutôt que des fenêtres qui s'ouvrent seules.
 
-On garde : une hiérarchie stricte (toujours visible → au survol → au journal), des alertes qui sont des **états** (pas des annonces), un compteur de non-lus, la fusion des doublons, et très peu d'interruptions.
+On garde : une hiérarchie stricte (toujours visible → au survol → au journal), des alertes qui sont des **états** (pas des annonces), une marque « du nouveau » sur le journal, la fusion des doublons, et très peu d'interruptions.
 
 ## 2. Audit de l'existant (avant)
 
@@ -50,7 +50,7 @@ Pastilles apparues pendant le règne, par sorte : flamme errante a détruit 52, 
 2. **Une alerte est un état, pas une annonce.** Ce que le bandeau montre (disette, feux, dette, ville qui se vide, contagion, impôt refusé) ne refait jamais de pastille.
 3. **Peu de choses bougent à la fois.** Un plafond d'éléments qui poppent, une file d'attente, un délai entre deux apparitions.
 4. **Seul le critique interrompt.** Le reste attend son tour, se regroupe, ou va directement au journal.
-5. **Le journal dit qu'il y a du nouveau** (compteur de non-lus sur son bouton) au lieu de le crier.
+5. **Le journal dit qu'il y a du nouveau** (une pastille rouge « ! » sur son bouton) au lieu de le crier.
 
 ## 4. Règles des notifications (la file `FileDesNotifications`)
 
@@ -60,7 +60,7 @@ Trois priorités :
 |---|---|---|
 | **Critique** | troubles des ombres, sacrifice impayé, amende du contrôle, entrée en dette, ville qui se vide (quand aucune carte ne le dit) | tout de suite, sans délai ; si le plafond est atteint, la plus ancienne non critique cède sa place |
 | **Importante** | destructions (flamme, éboulement), contagion, bâtiments à l'arrêt, nouveaux bâtiments, offrandes gâtées | une pastille, dans la file : délai minimal entre deux, plafond respecté |
-| **Info** | bilan de l'an, rappel du sacrifice, Passeur, feux éteints, montées de rang, et tout ce qu'une alerte ou une carte dit déjà | **jamais de pastille** : journal seul (et compteur de non-lus) |
+| **Info** | bilan de l'an, rappel du sacrifice, Passeur, feux éteints, montées de rang, et tout ce qu'une alerte ou une carte dit déjà | **jamais de pastille** : journal seul (et pastille « ! » sur son bouton) |
 
 - **Plafond** : au plus `PLAFOND_A_L_ECRAN` éléments qui poppent en même temps, **carte d'annonce comprise**.
 - **Délai** : au moins `DELAI_ENTRE_DEUX` secondes entre deux apparitions (sauf critique).
@@ -73,7 +73,7 @@ Les cartes d'annonce gardent leur fonctionnement (une à la fois, file de 4, tem
 ## 5. Ce qui change à l'écran
 
 - Pastilles : passent par la file ; une sorte, une pastille (« N fois ») ; plus de doublon avec le bandeau.
-- Bouton « Journal » : un compteur de non-lus, coloré par la nouvelle la plus grave.
+- Bouton « Journal » : une pastille rouge « ! » tant qu'il y a du nouveau à lire (pas de nombre : choix de Max) ; elle part à l'ouverture.
 - Bandeau des alertes : n'est refait que si une alerte change (la bulle ne disparaît plus sous la souris) ; une alerte nouvelle s'éclaire une fois.
 - Panneau des objectifs : une ligne par sujet ; les explications passent dans la bulle de la ligne (et un bouton les déplie toutes).
 

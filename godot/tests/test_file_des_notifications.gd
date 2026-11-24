@@ -194,6 +194,19 @@ func test_les_non_lus_se_comptent_et_s_effacent_a_l_ouverture() -> void:
 	assert_signal_emitted_with_parameters(j, "non_lus_change", [0, ""])
 
 
+func test_le_bouton_du_journal_montre_un_point_d_exclamation_sans_nombre() -> void:
+	var barre: BarreDuHaut = autofree(BarreDuHaut.new())
+	add_child(barre)
+	barre.placer(853.33)
+	assert_false(barre.a_des_non_lus())
+	barre.marquer_les_non_lus(12, Journal.GRAVITE_ATTENTION)
+	assert_true(barre.a_des_non_lus())
+	var marque := barre.find_child("NonLus", true, false) as Label
+	assert_eq(marque.text, "!", "pas de nombre : juste « ! »")
+	barre.marquer_les_non_lus(0, "")
+	assert_false(barre.a_des_non_lus(), "partie à l'ouverture du journal")
+
+
 func test_le_plafond_tient_avec_la_carte_d_annonce_et_une_critique() -> void:
 	var j := _journal()
 	j.reserver_des_places(1)
