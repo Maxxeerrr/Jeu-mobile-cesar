@@ -54,6 +54,15 @@ var _bouton_fermer: Bouton
 var _haut: float = 29.0
 var _bas_max: float = 400.0
 var _ecran := Vector2(853.33, 480)
+## Refonte du HUD (2026-11-24, docs/HUD.md) : le panneau est compact par défaut, une ligne par sujet ; les
+## explications en petit (notes discrètes) passent dans la bulle de leur ligne. Le bouton « + » les déplie
+## toutes. Les notes en couleur (un risque, des bâtiments à l'arrêt) restent toujours visibles.
+static var details_ouverts: bool = false
+var _bouton_details: Bouton
+## La ligne en cours (ses notes vont dans sa bulle), et si la souris est sur une ligne.
+var _notes_de_la_ligne: Array[String] = []
+var _ligne_en_cours: Control
+var _ligne_survolee := false
 
 
 func _init() -> void:
@@ -73,16 +82,37 @@ func _init() -> void:
 	add_child(_titre)
 	_bouton_fermer = Bouton.new("", func() -> void: fermeture_demandee.emit()).en_rond("fermer")
 	add_child(_bouton_fermer)
+	_bouton_details = Bouton.new("", basculer_les_details).en_rond("moins" if details_ouverts else "plus")
+	_bouton_details.name = "Details"
+	_bouton_details.tooltip_text = "Déplier ou replier les explications"
+	add_child(_bouton_details)
+	_dernieres_donnees = {}
+
+
+var _dernieres_donnees: Dictionary = {}
+
+
+## Déplie ou replie les explications de toutes les lignes.
+func basculer_les_details() -> void:
+	details_ouverts = not details_ouverts
+	_bouton_details.glyphe = "moins" if details_ouverts else "plus"
+	_bouton_details.queue_redraw()
+	if not _dernieres_donnees.is_empty():
+		mettre_a_jour(_dernieres_donnees)
 
 
 ## `d` : ames, objectif, an_limite, partie_libre, sacrifice_mois, sacrifice_montant,
 ## travailleurs_utilises, travailleurs_disponibles, a_l_arret, entretien (et, s'ils y sont : score,
 ## carte, decret, colosse_*, declaration_*, palier_*). Une clé `menaces` est ignorée (voir plus haut).
 func mettre_a_jour(d: Dictionary) -> void:
+	_dernieres_donnees = d
 	# La frise survolée va être refaite : sa bulle s'efface (sinon elle resterait affichée sans pastille dessous).
 	var frise_avant := _boite.find_child("FriseDesSceaux", true, false) as FriseDesSceaux
-	if frise_avant != null and frise_avant.est_survolee():
+	if (frise_avant != null and frise_avant.est_survolee()) or _ligne_survolee:
+		_ligne_survolee = false
 		survol_fini.emit()
+	_ligne_en_cours = null
+	_notes_de_la_ligne = []
 	for enfant in _boite.get_children():
 		_boite.remove_child(enfant)
 		enfant.queue_free()
@@ -200,7 +230,20 @@ func _petit_bouton(texte: String, action: Callable) -> Bouton:
 func _ligne(texte: String, valeur: String, etat: Color) -> void:
 	var ligne := HBoxContainer.new()
 	ligne.add_theme_constant_override("separation", 3)
-	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# La souris passe (pour faire défiler le panneau) et montre les explications de la ligne dans une bulle.
+	ligne.mouse_filter = Control.MOUSE_FILTER_PASS
+	var notes: Array[String] = []
+	_notes_de_la_ligne = notes
+	_ligne_en_cours = ligne
+	ligne.mouse_entered.connect(func() -> void:
+		if notes.is_empty():
+			return
+		_ligne_survolee = true
+		survol_commence.emit("%s\n%s" % [texte, "\n".join(notes)], ligne.get_global_rect()))
+	ligne.mouse_exited.connect(func() -> void:
+		if _ligne_survolee:
+			_ligne_survolee = false
+			survol_fini.emit())
 	var pastille := Control.new()
 	pastille.custom_minimum_size = Vector2(6, 12)
 	pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -230,6 +273,11 @@ func _note(texte: String, couleur: Color = Affichage.HUD_TEXTE_DISCRET) -> void:
 	etiquette.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	etiquette.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - RETRAIT - 2.0, 0)
 	_en_retrait(etiquette)
+	# Une explication discrète va dans la bulle de sa ligne, et ne s'affiche que panneau déplié ; une note en
+	# couleur (un risque) reste toujours visible.
+	if couleur == Affichage.HUD_TEXTE_DISCRET:
+		_notes_de_la_ligne.append(texte)
+		etiquette.get_parent().visible = details_ouverts
 
 
 func _dimensionner() -> void:
@@ -239,8 +287,9 @@ func _dimensionner() -> void:
 	var hauteur := minf(contenu + HAUTEUR_TITRE + MARGE * 2.0, hauteur_max)
 	size = Vector2(LARGEUR, hauteur)
 	_titre.position = Vector2(MARGE + 2.0, MARGE - 2.0)
-	_titre.size = Vector2(LARGEUR - 30.0, 14.0)
+	_titre.size = Vector2(LARGEUR - 42.0, 14.0)
 	_bouton_fermer.deplacer(LARGEUR - 18.0, 3.0, 15.0, 15.0)
+	_bouton_details.deplacer(LARGEUR - 35.0, 3.0, 15.0, 15.0)
 	_defilement.position = Vector2(MARGE, MARGE + HAUTEUR_TITRE)
 	_defilement.size = Vector2(LARGEUR - MARGE * 2.0 + 2.0, hauteur - HAUTEUR_TITRE - MARGE * 2.0)
 	position = Vector2(_ecran.x - LARGEUR - 3.0, _haut + 3.0)

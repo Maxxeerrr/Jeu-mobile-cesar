@@ -64,7 +64,7 @@ Trois priorités :
 
 - **Plafond** : au plus `PLAFOND_A_L_ECRAN` éléments qui poppent en même temps, **carte d'annonce comprise**.
 - **Délai** : au moins `DELAI_ENTRE_DEUX` secondes entre deux apparitions (sauf critique).
-- **Fusion** : un message de même sorte qu'une pastille affichée ou en attente la remplace et la compte (« ×2 ») au lieu d'en faire une autre.
+- **Fusion** : un message de même sorte qu'une pastille affichée ou en attente la remplace et la compte (« 2 fois ») au lieu d'en faire une autre.
 - **Péremption** : une pastille qui attend plus de `PEREMPTION` secondes n'apparaît plus (elle est au journal).
 - **Tout est au journal**, pastille ou pas. La pastille n'est qu'un rappel.
 
@@ -72,7 +72,7 @@ Les cartes d'annonce gardent leur fonctionnement (une à la fois, file de 4, tem
 
 ## 5. Ce qui change à l'écran
 
-- Pastilles : passent par la file ; une sorte, une pastille (« ×N ») ; plus de doublon avec le bandeau.
+- Pastilles : passent par la file ; une sorte, une pastille (« N fois ») ; plus de doublon avec le bandeau.
 - Bouton « Journal » : un compteur de non-lus, coloré par la nouvelle la plus grave.
 - Bandeau des alertes : n'est refait que si une alerte change (la bulle ne disparaît plus sous la souris) ; une alerte nouvelle s'éclaire une fois.
 - Panneau des objectifs : une ligne par sujet ; les explications passent dans la bulle de la ligne (et un bouton les déplie toutes).

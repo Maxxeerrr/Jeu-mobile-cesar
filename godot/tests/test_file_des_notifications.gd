@@ -68,7 +68,7 @@ func test_les_doublons_fusionnent() -> void:
 	assert_eq(f.proposer("disette", "Disette (2 mois)", "danger", F.IMPORTANTE), F.RESULTAT_FUSIONNEE)
 	assert_eq(f.visibles.size(), 1, "une seule pastille")
 	assert_eq(int(f.visibles[0]["nombre"]), 2)
-	assert_eq(F.texte_affiche(f.visibles[0]), "Disette (2 mois) (×2)", "le texte le plus récent, et le compte")
+	assert_eq(F.texte_affiche(f.visibles[0]), "Disette (2 mois) (2 fois)", "le texte le plus récent, et le compte")
 
 
 func test_les_doublons_en_attente_fusionnent_aussi() -> void:
@@ -77,7 +77,7 @@ func test_les_doublons_en_attente_fusionnent_aussi() -> void:
 	f.proposer("b", "B1", "danger", F.IMPORTANTE)
 	f.proposer("b", "B2", "danger", F.IMPORTANTE)
 	assert_eq(f.en_attente.size(), 1)
-	assert_eq(F.texte_affiche(f.en_attente[0]), "B2 (×2)")
+	assert_eq(F.texte_affiche(f.en_attente[0]), "B2 (2 fois)")
 
 
 func test_une_sorte_vide_ne_fusionne_jamais() -> void:
@@ -169,7 +169,7 @@ func test_le_journal_fusionne_les_destructions() -> void:
 	j.ajouter("La flamme errante a détruit : Autel.", Journal.GRAVITE_DANGER, "An 3, mois 4", true, "destruction")
 	j.ajouter("La flamme errante a détruit : Bains.", Journal.GRAVITE_DANGER, "An 3, mois 5", true, "destruction")
 	assert_eq(j._pastilles.size(), 1)
-	assert_eq(j.textes_proposes(), ["La flamme errante a détruit : Bains. (×2)"] as Array[String])
+	assert_eq(j.textes_proposes(), ["La flamme errante a détruit : Bains. (2 fois)"] as Array[String])
 	assert_eq(j.messages.size(), 2, "les deux restent au journal")
 
 
@@ -248,6 +248,37 @@ func test_une_alerte_nouvelle_s_eclaire_une_fois() -> void:
 	b.mettre_a_jour([_alerte("feu", "3 bâtiments en feu"), _alerte("dette", "Trésor négatif")] as Array[Dictionary])
 	assert_false(b.s_eclaire("feu"), "déjà là : pas d'éclat")
 	assert_true(b.s_eclaire("dette"), "la nouvelle s'éclaire")
+
+
+# ─── Le panneau des objectifs compact (game/panneau_objectifs.gd) ───
+
+func test_le_panneau_compact_garde_les_explications_dans_la_bulle() -> void:
+	var avant := PanneauObjectifs.details_ouverts
+	PanneauObjectifs.details_ouverts = false
+	var ville := AidesDeTest.ville_d_essai()
+	ville.decret = "gardiens"
+	var panneau: PanneauObjectifs = autofree(PanneauObjectifs.new())
+	add_child(panneau)
+	panneau.mettre_a_jour(TableauDeBord.objectifs(ville))
+	panneau.placer(Vector2(853.33, 480), 29, 400)
+	var compact := panneau.size.y
+	var visibles: Array[String] = []
+	for e in panneau.find_children("*", "Label", true, false):
+		if (e as Label).is_visible_in_tree():
+			visibles.append((e as Label).text)
+	assert_false(" | ".join(visibles).contains("d'ici le mois"), "replié : la condition du décret est dans la bulle")
+	watch_signals(panneau)
+	var ligne_du_decret: Control = null
+	for e in panneau.find_children("*", "Label", true, false):
+		if (e as Label).text.begins_with("Décret"):
+			ligne_du_decret = (e as Label).get_parent()
+	ligne_du_decret.mouse_entered.emit()
+	assert_signal_emitted(panneau, "survol_commence")
+	assert_string_contains(String(get_signal_parameters(panneau, "survol_commence")[0]), "d'ici le mois")
+	panneau.basculer_les_details()
+	panneau.placer(Vector2(853.33, 480), 29, 400)
+	assert_gt(panneau.size.y, compact, "déplié : le panneau grandit")
+	PanneauObjectifs.details_ouverts = avant
 
 
 func test_fermer_une_pastille() -> void:

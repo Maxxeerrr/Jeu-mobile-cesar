@@ -8,7 +8,7 @@ extends RefCounted
 ## - Un plafond d'éléments qui poppent en même temps, des places pouvant être prises par d'autres
 ##   (la carte d'annonce) : voir `places_prises`.
 ## - Un délai minimal entre deux apparitions (sauf critique).
-## - Fusion : un message de même sorte qu'une pastille affichée ou en attente la met à jour (« ×2 »).
+## - Fusion : un message de même sorte qu'une pastille affichée ou en attente la met à jour (« 2 fois »).
 ## - Péremption : ce qui a trop attendu n'apparaît plus (le journal le garde).
 
 # ─── Les réglages (à ajuster selon le goût) ───
@@ -154,10 +154,10 @@ func pastille(id: int) -> Dictionary:
 	return {}
 
 
-## Le texte à afficher : avec « ×N » quand plusieurs messages de même sorte ont été regroupés.
+## Le texte à afficher : avec « N fois » quand plusieurs messages de même sorte ont été regroupés.
 static func texte_affiche(n: Dictionary) -> String:
 	var nombre := int(n.get("nombre", 1))
-	return String(n["texte"]) if nombre <= 1 else "%s (×%d)" % [n["texte"], nombre]
+	return String(n["texte"]) if nombre <= 1 else "%s (%d fois)" % [n["texte"], nombre]
 
 
 # ─── Le fonctionnement ───

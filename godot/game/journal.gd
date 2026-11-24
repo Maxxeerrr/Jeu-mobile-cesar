@@ -373,6 +373,9 @@ static func messages_du_mois(rapport: Dictionary, ville: Ville) -> Array[Diction
 				n.append("un bâtiment")
 			else:
 				n.append(String(DonneesBatiments.BATIMENTS[perdu["batiment"]]["nom"]))
+		# Refonte du HUD : trois noms au plus (la pastille restait sur cinq lignes) ; la carte montre le reste.
+		if n.size() > 3:
+			return "%s et %d autres" % [", ".join(n.slice(0, 3)), n.size() - 3]
 		return ", ".join(n)
 
 	if not rapport["emeute"].is_empty():
