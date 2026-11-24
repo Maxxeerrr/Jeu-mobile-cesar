@@ -157,7 +157,7 @@ func pastille(id: int) -> Dictionary:
 ## Le texte à afficher : avec « N fois » quand plusieurs messages de même sorte ont été regroupés.
 static func texte_affiche(n: Dictionary) -> String:
 	var nombre := int(n.get("nombre", 1))
-	return String(n["texte"]) if nombre <= 1 else "%s (%d fois)" % [n["texte"], nombre]
+	return String(n["texte"]) if nombre <= 1 else "%s (%d\u00a0fois)" % [n["texte"], nombre]
 
 
 # ─── Le fonctionnement ───

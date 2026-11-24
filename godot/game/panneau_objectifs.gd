@@ -208,7 +208,7 @@ func mettre_a_jour(d: Dictionary) -> void:
 	_ligne("Travailleurs", "%d / %d" % [d["travailleurs_utilises"], d["travailleurs_disponibles"]], Affichage.ETAT_DANGER if arret > 0 else Affichage.ETAT_BON)
 	if arret > 0:
 		_note("%d bâtiment%s à l'arrêt" % [arret, "s" if arret > 1 else ""], Affichage.ETAT_DANGER.lightened(0.3))
-	_ligne("Entretien", "%d / mois" % d["entretien"], Affichage.HUD_TEXTE_DISCRET)
+	_ligne("Frais", "%d / mois" % d["entretien"], Affichage.HUD_TEXTE_DISCRET)
 	_dimensionner()
 
 

@@ -27,7 +27,8 @@ const ECART: float = 3.0
 ## La place laissée à gauche pour la mini-carte et ses boutons.
 const LARGEUR_RESERVEE_A_GAUCHE: float = 146.0
 const HAUTEUR_ONGLET: float = 17.0
-const LARGEUR_ONGLET: float = 74.0
+## 2026-11-24 (termes simples) : 74 → 86, pour que « Nourriture » tienne dans son onglet.
+const LARGEUR_ONGLET: float = 86.0
 const HAUTEUR_PLATEAU: float = 47.0
 const LARGEUR_CARTE: float = 112.0
 ## La miniature, à gauche du nom dans chaque carte du plateau.

@@ -93,6 +93,14 @@ Ce fichier remplace la partie « Vocabulaire » de `THEME_MORTS.md` pour tout ce
 | offrandes gâtées | **mauvaise récolte** | les potagers produisent moins toute l'année |
 | malédiction du Passeur / maudit | inchangé | un bâtiment près du fleuve s'arrête quelques mois (le Passeur est un personnage du décor) |
 
+## Textes devenus trop longs (vérifié par `outils/capture_hud.gd` à 1280×720 et 1366×768)
+
+- Onglet « Nourriture » du menu du bas (53 points pour 44) : onglets élargis de 74 à 86 points.
+- « « Pas de nouvelle fontaine » » dans le panneau des objectifs (135 points pour 131) : l'ordre s'appelle
+  **« Pas de fontaine »** (la condition dessous dit « ni bassin ni fontaine »).
+- « (3 fois) » se coupait en fin de ligne dans les pastilles : espace insécable avant « fois ».
+- La page « Le but du jeu » de l'aide dépassait de 2 lettres sa limite : une tournure raccourcie.
+
 ## Hésitations (le mot le plus simple a été choisi)
 
 - **taxe du Roi** plutôt que « paiement au Roi » : plus court dans la barre du haut. À ne pas confondre avec

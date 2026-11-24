@@ -21,7 +21,7 @@ func test_la_ferme_et_le_grenier_disent_ce_qu_ils_font_du_ble() -> void:
 
 func test_la_route_n_a_ni_entretien_ni_travailleurs_et_se_trace() -> void:
 	var texte := BarreDeConstruction.description("route")
-	assert_false(texte.contains("Entretien"), "pas d'entretien affiché à 0")
+	assert_false(texte.contains("Frais"), "pas de frais affichés à 0")
 	assert_false(texte.contains("Travailleurs"), "pas de travailleurs affichés à 0")
 	assert_string_contains(texte, "Glissez")
 
