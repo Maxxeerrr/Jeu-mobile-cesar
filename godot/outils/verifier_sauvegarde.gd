@@ -38,7 +38,7 @@ func _process(_delta: float) -> bool:
 				_scene.passer_un_mois()
 			_scene.changer_l_impot()
 			_avant = Sauvegarde.vers_dictionnaire(_scene.ville)
-			print("Partie jouée : an %d mois %d, %d deniers, %d habitants" % [v.date.an, v.date.mois, v.tresor, ReglesMaisons.population(v)])
+			print("Partie jouée : an %d mois %d, %d oboles, %d habitants" % [v.date.an, v.date.mois, v.tresor, ReglesMaisons.population(v)])
 			_scene.queue_free()
 			_etape = 1
 			_attente = 3
