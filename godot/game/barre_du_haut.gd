@@ -92,12 +92,16 @@ class JaugeDuMecontentement:
 	var maximum: int = 100
 	var seuil: int = 80
 	var details: String = ""
+	## Le mot entier, et sa forme abrégée quand la jauge est trop étroite pour lui (petite fenêtre : à 1280 × 720
+	## il restait « Mécontenteme »). Le survol donne de toute façon le détail.
+	const NOM_COMPLET: String = "Mécontentement"
+	const NOM_ABREGE: String = "Mécont."
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		add_theme_stylebox_override("panel", ThemeHud.plaque())
 		nom = ThemeHud.texte(Affichage.TEXTE_HUD_MIN, Affichage.HUD_TEXTE)
-		nom.text = "Mécontentement"
+		nom.text = NOM_COMPLET
 		nom.clip_text = true
 		add_child(nom)
 		chiffre = ThemeHud.texte(Affichage.TEXTE_HUD_MIN, Affichage.HUD_TITRE)
@@ -110,6 +114,10 @@ class JaugeDuMecontentement:
 		seuil = s
 		details = texte_details
 		chiffre.text = "%d" % valeur
+		# Un chiffre à trois chiffres (100) prend plus de place que « 90 » : on recalcule la place du mot.
+		var lc := chiffre.get_combined_minimum_size().x
+		nom.size.x = maxf(size.x - lc - 15.0, 0.0)
+		_choisir_le_nom()
 		var couleur := couleur_de_l_etat()
 		chiffre.add_theme_color_override("font_color", couleur.lightened(0.2))
 		nom.add_theme_color_override("font_color", couleur.lightened(0.35) if valeur >= seuil else Affichage.HUD_TEXTE)
@@ -131,8 +139,17 @@ class JaugeDuMecontentement:
 		chiffre.position = Vector2(largeur - lc - 6.0, -0.5)
 		chiffre.size = Vector2(lc, 12)
 		nom.position = Vector2(6, -0.5)
-		nom.size = Vector2(maxf(largeur - lc - 15.0, 0.0), 12)
+		var place := maxf(largeur - lc - 15.0, 0.0)
+		nom.size = Vector2(place, 12)
+		_choisir_le_nom()
 		queue_redraw()
+
+	## Le mot entier tant qu'il tient dans la place laissée par le chiffre, sinon sa forme abrégée.
+	func _choisir_le_nom() -> void:
+		var police := nom.get_theme_font("font")
+		var taille := nom.get_theme_font_size("font_size")
+		var largeur_du_mot := police.get_string_size(NOM_COMPLET, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
+		nom.text = NOM_COMPLET if largeur_du_mot <= nom.size.x else NOM_ABREGE
 
 	func _draw() -> void:
 		var r := Rect2(6, size.y - 7.0, size.x - 12.0, 3.5)
