@@ -220,6 +220,19 @@ func test_la_penalite_ne_fait_pas_passer_sous_zero_a_elle_seule() -> void:
 	assert_eq(ville.tresor, -200)
 
 
+## Audit (T1) : un trésor négatif AVANT le prélèvement (la ville est déjà en dette) ne doit jamais faire de la pénalité
+## un gain. Sans le « maxi(…, 0) » de penalite_pour, 10 % de −1 000 donnerait −100 : le trésor monterait au lieu de baisser.
+func test_la_penalite_n_est_jamais_negative_meme_si_le_tresor_d_avant_est_negatif() -> void:
+	assert_eq(ReglesDecrets.penalite_pour(-1000), 0, "pas de pénalité négative")
+	assert_eq(ReglesDecrets.penalite_pour(0), 0)
+	_decret("gardiens")
+	ville.tresor = -200
+	var verdict := ReglesDecrets.juger(ville, -1000)
+	assert_eq(verdict["penalite"], 0, "en dette avant le prélèvement : rien de plus à payer")
+	assert_eq(ville.tresor, -200, "le trésor ne monte pas")
+	assert_eq(ville.mecontentement, 5, "le mécontentement reste dû")
+
+
 func test_le_mecontentement_reste_borne_a_cent() -> void:
 	_decret("gardiens")
 	ville.mecontentement = 98
