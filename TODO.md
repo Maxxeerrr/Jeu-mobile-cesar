@@ -411,3 +411,17 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
     mois dure 15 s en ×1, 7,5 s en ×2 : décret vers le mois 2 en ×1, le mois 3 en ×2). Le décret est dans le panneau dès le
     mois 1. Pistes, si les testeurs s'en plaignent : raccourcir la carte du jugement quand une autre attend, ou
     réunir jugement et nouveau décret sur une même carte.
+38. **Audit des outils (2026-11-24, détail : `AUDIT_OUTILS.md`)** — à trier par Max :
+    - **[Important] Fluidité carte pleine** : 1 912 cases bâties → chaque action fige ≈ 75 ms, le mois étalé donne
+      3 images de 52 à 61 ms. Piste n°1 : la couverture des services (`ReglesRayons.couverture_de_la_ville`) est
+      recalculée 7 fois sans mémoire (touche `sim/`, à décider).
+    - **[Important] Outils de mesure cassés** : `outils/mesure_perf.gd:121` attend le calque `_sol`, disparu avec le
+      sol en carreaux ; `mesure_a_coups`, `mesure_detail`, `mesure_detail_des_coups`, `mesure_sim` en héritent.
+    - **[Important] Export** : ajouter `addons/godot_ai/*` aux exclusions des préréglages Windows et Android.
+    - [Moyen] Métadonnées de l'exe « Jeu romain » / « City-builder romain », icône Godot (`modify_resources=false`),
+      pas de numéro de version.
+    - [Moyen] « Mécontentement » coupé en « Mécontenteme » à 1280 × 720 (barre du haut).
+    - [Moyen] Garde-fou non testé : pénalité de décret sur trésor négatif (`sim/regles_decrets.gd:133`).
+    - [Mineur] Seuil « 2 services » écrit deux fois (affichage et données du décret) ; `test_architecture` ne
+      vérifie pas l'absence de règle dans `game/` ; `couleur_profonde` inutilisé (fleuve) ; lucioles redémarrées
+      quand la lumière change ; deux tweens sur la même carte d'annonce ; « deniers » dans `verifier_sauvegarde`.
