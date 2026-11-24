@@ -614,7 +614,7 @@ func _decrire_la_case(case_visee: Vector2i) -> String:
 	if c.batiment == Case.AUCUN_BATIMENT:
 		var nom := String(DonneesCarte.NOM_DU_TERRAIN.get(c.terrain, String(c.terrain).capitalize()))
 		if c.terrain == DonneesCarte.TERRAIN_ROCHER:
-			return "%s\nDémolir : le déblayer (%d oboles)" % [nom, DonneesCarte.COUT_DU_DEBLAIEMENT]
+			return "%s\nDémolir : le déblayer (%d or)" % [nom, DonneesCarte.COUT_DU_DEBLAIEMENT]
 		return nom
 	var diagnostic: Variant = ReglesMaisons.diagnostic_de_la_maison(ville, case_visee.x, case_visee.y)
 	var lignes: Array[String] = []
@@ -766,7 +766,7 @@ func _actualiser_l_apercu_de_la_serie() -> void:
 	if posables.is_empty():
 		_raison_apercu.text = ReglesVille.peut_construire(ville, outil, _serie[0].x, _serie[0].y).message
 	else:
-		_raison_apercu.text = "Relâchez pour construire %d case%s : %d oboles%s" % [
+		_raison_apercu.text = "Relâchez pour construire %d case%s : %d or%s" % [
 			posables.size(), "" if posables.size() == 1 else "s",
 			posables.size() * ReglesVille.cout_de(outil),
 			"" if refusees.is_empty() else " (%d ignorée%s)" % [refusees.size(), "" if refusees.size() == 1 else "s"]]
@@ -794,16 +794,16 @@ func viser(x: int, y: int) -> void:
 	var rocher := ReglesVille.est_un_rocher_a_deblayer(ville, x, y)
 	if verdict.ok:
 		if outil != BarreDeConstruction.DEMOLIR:
-			_raison_apercu.text = "Clic : construire (%d oboles)" % ReglesVille.cout_de(outil)
+			_raison_apercu.text = "Clic : construire (%d or)" % ReglesVille.cout_de(outil)
 		elif rocher:
-			_raison_apercu.text = "Clic : déblayer le rocher (%d oboles)" % DonneesCarte.COUT_DU_DEBLAIEMENT
+			_raison_apercu.text = "Clic : déblayer le rocher (%d or)" % DonneesCarte.COUT_DU_DEBLAIEMENT
 		else:
 			_raison_apercu.text = "Clic : démolir"
 	elif rocher and verdict.raison == Resultat.FONDS_INSUFFISANTS:
-		_raison_apercu.text = "Déblayer ce rocher coûte %d oboles." % DonneesCarte.COUT_DU_DEBLAIEMENT
+		_raison_apercu.text = "Déblayer ce rocher coûte %d or." % DonneesCarte.COUT_DU_DEBLAIEMENT
 	elif rocher:
 		# Un outil de construction sur un rocher : dire comment s'en débarrasser.
-		_raison_apercu.text = "Rocher : déblayez-le d'abord avec « Démolir » (%d oboles)." % DonneesCarte.COUT_DU_DEBLAIEMENT
+		_raison_apercu.text = "Rocher : déblayez-le d'abord avec « Démolir » (%d or)." % DonneesCarte.COUT_DU_DEBLAIEMENT
 	else:
 		_raison_apercu.text = verdict.message
 	_raison_apercu.visible = true
@@ -1104,7 +1104,7 @@ func _lancer_la_carte(numero: int) -> void:
 
 ## Une ligne qui résume la partie, sous « Continuer ».
 func _resume_de_la_partie() -> String:
-	return "%s · an %d, mois %d\n%s · %d oboles" % [Stockage.nom_de_la_carte(ville.numero_de_carte), ville.date.an, ville.date.mois, Affichage.ames(ReglesMaisons.population(ville)), ville.tresor]
+	return "%s · an %d, mois %d\n%s · %d or" % [Stockage.nom_de_la_carte(ville.numero_de_carte), ville.date.an, ville.date.mois, Affichage.ames(ReglesMaisons.population(ville)), ville.tresor]
 
 
 ## « Quitter » : la partie est rangée, puis le jeu se ferme.
@@ -1623,7 +1623,7 @@ func _noter_les_defaites_qui_approchent() -> void:
 		journal.ajouter("Le trésor est en dette : le Roi vous laisse %d mois pour remonter." % (DonneesEconomie.MOIS_DE_DETTE_AVANT_DEFAITE - 1),
 				Journal.GRAVITE_DANGER, date, bulle, "dette")
 	if ville.mois_de_ville_videe == 1:
-		journal.ajouter("La ville se vide : moins de %d âmes ; le Roi vous laisse %d mois pour la repeupler." % [
+		journal.ajouter("La ville se vide : moins de %d habitants ; le Roi vous laisse %d mois pour la repeupler." % [
 				DonneesScenario.SEUIL_DE_VILLE_VIDE, DonneesScenario.MOIS_DE_VILLE_VIDE_AVANT_DEFAITE - 1], Journal.GRAVITE_DANGER, date, bulle, "ville_videe")
 
 
@@ -1712,7 +1712,7 @@ func _montrer_les_chiffres_du_mois() -> void:
 		dessin.chiffres.ajouter("+ rang", Affichage.ETAT_BON, Affichage.centre_sol(p.x, p.y) + Vector2(0, -Affichage.TAILLE_CASE * 1.1), k * 0.15)
 	if not _dernier_rapport.is_empty() and _dernier_rapport["tribut"] > 0:
 		var centre := MiniCarte.centre_de_la_ville(ville, Vector2(dessin.largeur(), dessin.hauteur()))
-		dessin.chiffres.ajouter("Sacrifice −%d" % (int(_dernier_rapport["tribut"]) + int(_dernier_rapport.get("amende", 0))), Affichage.ETAT_DANGER.lightened(0.2), centre + Vector2(0, -24))
+		dessin.chiffres.ajouter("Taxe −%d" % (int(_dernier_rapport["tribut"]) + int(_dernier_rapport.get("amende", 0))), Affichage.ETAT_DANGER.lightened(0.2), centre + Vector2(0, -24))
 	barre_haut.signaler_les_oboles(int(_variations.get("oboles", 0)))
 
 

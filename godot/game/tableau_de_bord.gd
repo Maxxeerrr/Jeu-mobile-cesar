@@ -48,25 +48,25 @@ static func barre_du_haut(ville: Ville, rapport: Dictionary, variations: Diction
 	var tribut_proche := ReglesDepenses.tribut_en_approche(ville.date)
 	var montant := ReglesDepenses.tribut_declare(ville, ville.declaration)
 
-	var details_oboles: Array[String] = ["Trésor : %d oboles" % ville.tresor]
+	var details_oboles: Array[String] = ["Trésor : %d or" % ville.tresor]
 	if not rapport.is_empty():
 		details_oboles.append("Impôts du dernier mois : +%d" % rapport["impots"])
-	details_oboles.append("Entretien : −%d par mois" % entretien)
-	details_oboles.append("Sacrifice au Roi Sans-Tête %s : %d" % ["ce mois-ci" if mois == 0 else "dans %d mois" % mois, montant])
+	details_oboles.append("Frais : −%d par mois" % entretien)
+	details_oboles.append("Taxe du Roi %s : %d" % ["ce mois-ci" if mois == 0 else "dans %d mois" % mois, montant])
 	if ville.mois_de_dette > 0:
 		details_oboles.append("Dette depuis %d mois !" % ville.mois_de_dette)
 
-	var details_ames: Array[String] = ["Âmes : %d (record : %d)" % [habitants, ville.population_max],
+	var details_ames: Array[String] = ["Habitants : %d (record : %d)" % [habitants, ville.population_max],
 			"Travailleurs : %d / %d" % [travail["utilises"], travail["disponibles"]]]
 	if not ville.partie_libre:
 		var suivant := ReglesScenario.ames_du_palier_suivant(ville)
 		details_ames.append("Score : %d (la partie s'arrête à la fin de l'an %d)" % [p["score"], DonneesScenario.AN_LIMITE])
 		if suivant > 0:
-			details_ames.append("Prochain palier : %s, à %d âmes" % [ReglesScenario.nom_du_palier(ville.palier + 1), suivant])
+			details_ames.append("Prochain palier : %s, à %d habitants" % [ReglesScenario.nom_du_palier(ville.palier + 1), suivant])
 
-	var details_offrandes: Array[String] = ["Offrandes : %d (greniers : %d au plus)" % [ville.ble, ReglesVille.capacite_de_stockage(ville)]]
+	var details_offrandes: Array[String] = ["Nourriture : %d (greniers : %d au plus)" % [ville.ble, ReglesVille.capacite_de_stockage(ville)]]
 	if not rapport.is_empty():
-		details_offrandes.append("Le dernier mois : +%d produites, −%d données aux âmes" % [rapport["ble_stocke"], rapport["ble_consomme"]])
+		details_offrandes.append("Le dernier mois : +%d produites, −%d données aux habitants" % [rapport["ble_stocke"], rapport["ble_consomme"]])
 	if ville.mois_de_famine > 0:
 		details_offrandes.append("Famine depuis %d mois !" % ville.mois_de_famine)
 
@@ -76,10 +76,10 @@ static func barre_du_haut(ville: Ville, rapport: Dictionary, variations: Diction
 		"oboles_var": variations.get("oboles", 0), "ames_var": variations.get("ames", 0), "offrandes_var": variations.get("offrandes", 0),
 		"details_oboles": "\n".join(details_oboles), "details_ames": "\n".join(details_ames), "details_offrandes": "\n".join(details_offrandes),
 		"date": texte_de_la_date(ville),
-		"sacrifice": ("Sacrifice : %d, ce mois-ci" % montant if mois == 0 else "Sacrifice dans %d mois" % mois),
+		"sacrifice": ("Taxe du Roi : %d, ce mois-ci" % montant if mois == 0 else "Taxe du Roi dans %d mois" % mois),
 		"sacrifice_proche": tribut_proche,
 		"sacrifice_ce_mois": tribut_proche and mois == 0,
-		"details_date": "Un mois passe toutes les %d secondes (à ×1).\nSacrifice au Roi Sans-Tête %s : %d oboles.%s" % [
+		"details_date": "Un mois passe toutes les %d secondes (à ×1).\nTaxe du Roi %s : %d or.%s" % [
 				int(DonneesTemps.DUREE_DUN_MOIS_MS / 1000.0), "ce mois-ci" if mois == 0 else "dans %d mois" % mois, montant,
 				fin_du_regne_en_mots(ville)],
 		"impot": String(DonneesEconomie.NOM_DU_TAUX[ville.taux_d_impot]),
@@ -118,7 +118,7 @@ static func fin_du_regne_en_mots(ville: Ville) -> String:
 ## bouger en ce moment, et ce qui arrive aux seuils. La variation est demandée à la simulation.
 static func details_du_mecontentement(ville: Ville, deja: Dictionary = {}) -> String:
 	var eco := DonneesEconomie
-	var lignes: Array[String] = ["Mécontentement : %d / %d" % [ville.mecontentement, eco.MECONTENTEMENT_MAXIMUM]]
+	var lignes: Array[String] = ["Colère : %d / %d" % [ville.mecontentement, eco.MECONTENTEMENT_MAXIMUM]]
 	var causes: Array[String] = []
 	if ville.mois_de_famine > 0:
 		causes.append("famine (+%d)" % eco.MECONTENTEMENT_FAMINE)
@@ -135,7 +135,7 @@ static func details_du_mecontentement(ville: Ville, deja: Dictionary = {}) -> St
 	lignes.append("Ce qui le fait monter : %s" % (", ".join(causes) if not causes.is_empty() else "rien, la ville se calme"))
 	var variation: int = deja["variation_mecontentement"] if deja.has("variation_mecontentement") 			else ReglesMecontentement.variation_du_mecontentement(ville, _causes_du_mois_en_cours(ville), couverture)
 	lignes.append("Le mois prochain : %+d (si rien ne change)" % variation)
-	lignes.append("À %d : les âmes refusent l'impôt. À %d : révolte (%d bâtiments détruits)." % [
+	lignes.append("À %d : les habitants refusent l'impôt. À %d : révolte (%d bâtiments détruits)." % [
 			eco.SEUIL_DE_REFUS_DE_L_IMPOT, eco.SEUIL_D_EMEUTE, eco.BATIMENTS_DETRUITS_PAR_EMEUTE])
 	return "\n".join(lignes)
 
@@ -161,7 +161,7 @@ static func alertes(ville: Ville, deja: Dictionary = {}) -> Array[Dictionary]:
 		if reste >= 0:
 			liste.append({"cle": "disette", "gravite": ALERTE_ATTENTION if reste > 0 else ALERTE_DANGER, "cases": vide,
 					"texte": "Famine : des habitations partiront %s" % ("le mois prochain" if reste == 0 else "dans %d mois" % (reste + 1)),
-					"details": "Les âmes n'ont pas eu assez d'offrandes (%d mois d'affilée). Après %d mois, %d %% des habitations sont abandonnées chaque mois.\nBâtissez des « %s » et des « %s »." % [
+					"details": "Les habitants n'ont pas eu assez de nourriture (%d mois d'affilée). Après %d mois, %d %% des habitations sont abandonnées chaque mois.\nBâtissez des « %s » et des « %s »." % [
 						ville.mois_de_famine, eco.MOIS_DE_FAMINE_TOLERES, roundi(eco.PART_DES_HABITATIONS_ABANDONNEES * 100.0), jardins, entrepots]})
 		else:
 			liste.append({"cle": "disette", "gravite": ALERTE_DANGER, "cases": vide,
@@ -184,7 +184,7 @@ static func alertes(ville: Ville, deja: Dictionary = {}) -> Array[Dictionary]:
 		var reste_dette := eco.MOIS_DE_DETTE_AVANT_DEFAITE - ville.mois_de_dette
 		liste.append({"cle": "dette", "gravite": ALERTE_DANGER, "cases": vide,
 				"texte": "Trésor négatif : fin du règne dans %d mois" % maxi(reste_dette, 0),
-				"details": "Le trésor est négatif depuis %d mois. Au bout de %d mois, le règne s'arrête.\nMontez l'impôt, démolissez ou mettez au repos des bâtiments coûteux." % [
+				"details": "Le trésor est négatif depuis %d mois. Au bout de %d mois, le règne s'arrête.\nMontez l'impôt, démolissez ou mettez en pause des bâtiments coûteux." % [
 					ville.mois_de_dette, eco.MOIS_DE_DETTE_AVANT_DEFAITE]})
 
 	# Flammes errantes (11.1) : un mois pour poser des gardiens.
@@ -200,7 +200,7 @@ static func alertes(ville: Ville, deja: Dictionary = {}) -> Array[Dictionary]:
 	# Mécontentement (10.7) : l'impôt refusé.
 	if ReglesMecontentement.refus_de_l_impot(ville):
 		liste.append({"cle": "mecontentement", "gravite": ALERTE_DANGER, "cases": vide,
-				"texte": "Mécontentement : les âmes refusent l'impôt",
+				"texte": "Colère : les habitants refusent l'impôt",
 				"details": details_du_mecontentement(ville, deja)})
 
 	# Contagion d'oubli (11.4) : les quartiers denses sans hygiène.
@@ -269,9 +269,9 @@ static func objectifs(ville: Ville, deja: Dictionary = {}) -> Dictionary:
 ## Exemples : « 3 oboles par âme », « 3 oboles par âme déclarée (75 % des âmes) · −10 % (Colosse) ».
 static func detail_du_sacrifice(ville: Ville) -> String:
 	var part: int = DonneesEconomie.DECLARATION[ville.declaration]["part"]
-	var texte := "%d oboles par âme" % DonneesEconomie.TRIBUT_PAR_HABITANT
+	var texte := "%d or par habitant" % DonneesEconomie.TRIBUT_PAR_HABITANT
 	if part < 100:
-		texte += " déclarée (%d %% des âmes)" % part
+		texte += " déclaré (%d %% des habitants)" % part
 	if ReglesColosse.facteur_du_sacrifice(ville) < 1.0:
 		texte += " · −%d %% (Colosse)" % roundi(DonneesColosse.PART_DU_SACRIFICE_EN_MOINS * 100.0)
 	return texte
@@ -310,7 +310,7 @@ static func decret_affiche(ville: Ville, couverture: Dictionary = {}) -> Diction
 		"maisons_servies":
 			condition = "%d %% des habitations servies par %d services" % [progression["cible"], definition["services"]]
 		_:
-			condition = "+%d %% d'âmes dans l'année" % progression["cible"]
+			condition = "+%d %% d'habitants dans l'année" % progression["cible"]
 	return {"nom": definition["nom"], "condition": condition, "valeur": progression["valeur"], "cible": progression["cible"],
 			"rempli": progression["rempli"], "mois": DonneesDecrets.MOIS_DU_JUGEMENT,
 			# La part du trésor prise si le décret est raté (5 % avec la couronne du Colosse, 17.4).

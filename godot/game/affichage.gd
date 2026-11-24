@@ -602,7 +602,7 @@ static func sans_couleur(texte: String) -> String:
 
 ## « 1 âme », « 75 âmes » : le pluriel qui convient.
 static func ames(nombre: int) -> String:
-	return "%d âme%s" % [nombre, "" if nombre <= 1 else "s"]
+	return "%d habitant%s" % [nombre, "" if nombre <= 1 else "s"]
 
 
 ## La miniature d'un bâtiment du menu : son sprite, ou pour le chemin et le terrain (posés à plat,

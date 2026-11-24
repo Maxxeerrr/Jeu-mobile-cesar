@@ -229,7 +229,7 @@ func test_le_passeur_maudit_un_seul_batiment_tire_au_sort() -> void:
 	assert_eq(imprevus["fermes_inondees"], [Vector2i(1, 8)] as Array[Vector2i])
 	assert_eq(_case(1, 8).mois_d_inondation, DonneesImprevus.MOIS_D_INONDATION)
 	assert_eq(ReglesImprevus.production_de_la_ferme(ville, 1, 8), 0)
-	assert_eq(ReglesImprevus.production_de_la_ferme(ville, 1, 5), 20, "l'autre jardin n'est pas touché")
+	assert_eq(ReglesImprevus.production_de_la_ferme(ville, 1, 5), 20, "l'autre potager n'est pas touché")
 
 
 func test_le_passeur_vise_d_abord_les_jardins() -> void:
@@ -238,7 +238,7 @@ func test_le_passeur_vise_d_abord_les_jardins() -> void:
 	_construire("ferme", 1, 5)
 	_construire("marche", 2, 7)
 
-	assert_eq(ReglesImprevus.cibles_du_passeur(ville), [Vector2i(1, 5)] as Array[Vector2i], "le jardin seul")
+	assert_eq(ReglesImprevus.cibles_du_passeur(ville), [Vector2i(1, 5)] as Array[Vector2i], "le potager seul")
 	# Même un tirage qui tomberait sur le dernier bâtiment de la liste vise le jardin.
 	var imprevus := _imprevus(Hasard.tirages_fixes([0.99, 0.99, 0.99, 0.0, 0.99]))
 	assert_eq(imprevus["fermes_inondees"], [Vector2i(1, 5)] as Array[Vector2i])
@@ -292,7 +292,7 @@ func test_un_batiment_maudit_est_a_l_arret_et_libere_ses_travailleurs() -> void:
 	assert_true(_case(4, 4).est_a_l_arret())
 	ReglesMainDOeuvre.repartir(ville)
 	assert_eq(_case(4, 4).travailleurs_manquants, 0, "il ne demande personne")
-	assert_eq(ReglesMainDOeuvre.bilan(ville)["batiments_a_l_arret"], 0, "pas compté comme « il manque des âmes »")
+	assert_eq(ReglesMainDOeuvre.bilan(ville)["batiments_a_l_arret"], 0, "pas compté comme « il manque des habitants »")
 	assert_false(ReglesRayons.services_qui_couvrent(ville, 5, 5)["nourriture"], "il ne sert plus personne")
 
 

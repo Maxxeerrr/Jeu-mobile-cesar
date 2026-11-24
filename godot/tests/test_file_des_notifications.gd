@@ -18,7 +18,7 @@ func test_une_info_ne_fait_jamais_de_pastille() -> void:
 
 func test_la_premiere_importante_apparait_tout_de_suite() -> void:
 	var f := _file()
-	assert_eq(f.proposer("destruction", "Éboulement", "danger", F.IMPORTANTE), F.RESULTAT_AFFICHEE)
+	assert_eq(f.proposer("destruction", "Effondrement", "danger", F.IMPORTANTE), F.RESULTAT_AFFICHEE)
 	assert_eq(f.visibles.size(), 1)
 
 
@@ -64,11 +64,11 @@ func test_une_carte_qui_arrive_fait_ceder_une_pastille() -> void:
 
 func test_les_doublons_fusionnent() -> void:
 	var f := _file()
-	f.proposer("disette", "Disette (1 mois)", "danger", F.IMPORTANTE)
-	assert_eq(f.proposer("disette", "Disette (2 mois)", "danger", F.IMPORTANTE), F.RESULTAT_FUSIONNEE)
+	f.proposer("disette", "Famine (1 mois)", "danger", F.IMPORTANTE)
+	assert_eq(f.proposer("disette", "Famine (2 mois)", "danger", F.IMPORTANTE), F.RESULTAT_FUSIONNEE)
 	assert_eq(f.visibles.size(), 1, "une seule pastille")
 	assert_eq(int(f.visibles[0]["nombre"]), 2)
-	assert_eq(F.texte_affiche(f.visibles[0]), "Disette (2 mois) (2 fois)", "le texte le plus récent, et le compte")
+	assert_eq(F.texte_affiche(f.visibles[0]), "Famine (2 mois) (2 fois)", "le texte le plus récent, et le compte")
 
 
 func test_les_doublons_en_attente_fusionnent_aussi() -> void:
@@ -93,9 +93,9 @@ func test_seule_une_critique_interrompt() -> void:
 		f.proposer("sorte_%d" % i, "message %d" % i, "attention", F.IMPORTANTE)
 		f.avancer(F.DELAI_ENTRE_DEUX)
 	assert_eq(f.proposer("autre", "importante", "danger", F.IMPORTANTE), F.RESULTAT_EN_ATTENTE, "une importante attend")
-	assert_eq(f.proposer("troubles", "Troubles des ombres", "danger", F.CRITIQUE), F.RESULTAT_AFFICHEE, "une critique passe tout de suite")
+	assert_eq(f.proposer("troubles", "Révolte", "danger", F.CRITIQUE), F.RESULTAT_AFFICHEE, "une critique passe tout de suite")
 	assert_eq(f.visibles.size(), F.PLAFOND_A_L_ECRAN, "en prenant la place d'une autre")
-	assert_eq(String(f.visibles[-1]["texte"]), "Troubles des ombres")
+	assert_eq(String(f.visibles[-1]["texte"]), "Révolte")
 	assert_eq(String(f.visibles[0]["texte"]), "message %d" % (F.PLAFOND_A_L_ECRAN - 1), "la plus ancienne a cédé")
 
 
@@ -156,20 +156,20 @@ func _journal() -> Journal:
 func test_ce_que_dit_une_alerte_ne_fait_pas_de_pastille() -> void:
 	var j := _journal()
 	j.alertes_en_cours = ["disette"] as Array[String]
-	j.ajouter("Disette d'offrandes (3 mois).", Journal.GRAVITE_DANGER, "An 3, mois 4", true, "disette")
+	j.ajouter("Famine (3 mois).", Journal.GRAVITE_DANGER, "An 3, mois 4", true, "disette")
 	assert_eq(j._pastilles.size(), 0, "le bandeau des alertes le dit déjà")
 	assert_eq(j.messages.size(), 1, "le journal le garde")
 	j.alertes_en_cours = [] as Array[String]
-	j.ajouter("Disette d'offrandes (4 mois).", Journal.GRAVITE_DANGER, "An 3, mois 5", true, "disette")
+	j.ajouter("Famine (4 mois).", Journal.GRAVITE_DANGER, "An 3, mois 5", true, "disette")
 	assert_eq(j._pastilles.size(), 1, "sans alerte, la pastille revient")
 
 
 func test_le_journal_fusionne_les_destructions() -> void:
 	var j := _journal()
-	j.ajouter("La flamme errante a détruit : Autel.", Journal.GRAVITE_DANGER, "An 3, mois 4", true, "destruction")
-	j.ajouter("La flamme errante a détruit : Bains.", Journal.GRAVITE_DANGER, "An 3, mois 5", true, "destruction")
+	j.ajouter("L'incendie a détruit : Autel.", Journal.GRAVITE_DANGER, "An 3, mois 4", true, "destruction")
+	j.ajouter("L'incendie a détruit : Bains.", Journal.GRAVITE_DANGER, "An 3, mois 5", true, "destruction")
 	assert_eq(j._pastilles.size(), 1)
-	assert_eq(j.textes_proposes(), ["La flamme errante a détruit : Bains. (2 fois)"] as Array[String])
+	assert_eq(j.textes_proposes(), ["L'incendie a détruit : Bains. (2 fois)"] as Array[String])
 	assert_eq(j.messages.size(), 2, "les deux restent au journal")
 
 
@@ -184,7 +184,7 @@ func test_les_infos_vont_au_journal_seul() -> void:
 func test_les_non_lus_se_comptent_et_s_effacent_a_l_ouverture() -> void:
 	var j := _journal()
 	watch_signals(j)
-	j.ajouter("Éboulement : Autel.", Journal.GRAVITE_DANGER, "An 3, mois 4", true, "eboulement")
+	j.ajouter("Effondrement : Autel.", Journal.GRAVITE_DANGER, "An 3, mois 4", true, "eboulement")
 	j.ajouter("Bilan de l'an 3…", Journal.GRAVITE_INFO, "An 3, mois 12", true, "bilan")
 	j.ajouter("3 habitations montent en rang.", Journal.GRAVITE_BON, "An 3, mois 12", false)
 	assert_eq(j.non_lus, 2, "les montées de rang (sans pastille) ne comptent pas")
@@ -211,11 +211,11 @@ func test_le_plafond_tient_avec_la_carte_d_annonce_et_une_critique() -> void:
 	var j := _journal()
 	j.reserver_des_places(1)
 	for i in 10:
-		j.ajouter("Éboulement %d" % i, Journal.GRAVITE_DANGER, "An 3, mois 4", true, "s%d" % i)
-	j.ajouter("Troubles des ombres", Journal.GRAVITE_DANGER, "An 3, mois 4", true, "troubles")
+		j.ajouter("Effondrement %d" % i, Journal.GRAVITE_DANGER, "An 3, mois 4", true, "s%d" % i)
+	j.ajouter("Révolte", Journal.GRAVITE_DANGER, "An 3, mois 4", true, "troubles")
 	assert_true(j._pastilles.size() + 1 <= F.PLAFOND_A_L_ECRAN, "pastilles + carte ≤ plafond")
-	assert_true(j.textes_proposes().has("Troubles des ombres"))
-	assert_eq(j.file.visibles[-1]["texte"], "Troubles des ombres", "la critique est à l'écran tout de suite")
+	assert_true(j.textes_proposes().has("Révolte"))
+	assert_eq(j.file.visibles[-1]["texte"], "Révolte", "la critique est à l'écran tout de suite")
 
 
 func test_les_priorites_des_sortes() -> void:

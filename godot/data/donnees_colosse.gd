@@ -24,9 +24,9 @@ const PENALITE_AVEC_LA_COURONNE: float = 0.05
 ## Ce que dit chaque bonus au joueur (même ordre que les étages).
 const BONUS_EXPLIQUES: Array[String] = [
 	"20 % d'incendies en moins",
-	"+2 offrandes par potager chaque mois",
-	"sacrifice 10 % moins cher",
-	"le mécontentement baisse de 1 de plus chaque mois",
+	"+2 de nourriture par potager chaque mois",
+	"taxe du Roi 10 % moins chère",
+	"la colère baisse de 1 de plus chaque mois",
 	"impôt +5 %",
 	"un décret raté ne coûte plus que 5 % du trésor",
 ]

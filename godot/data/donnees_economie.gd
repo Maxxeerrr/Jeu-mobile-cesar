@@ -56,8 +56,8 @@ const DECLARATIONS: Array[String] = ["honnete", "arrangee", "truquee"]
 const DECLARATION_DE_DEPART: String = "honnete"
 const DECLARATION: Dictionary = {
 	"honnete": {"nom": "Honnête", "part": 100, "controle": 0.0},
-	"arrangee": {"nom": "Arrangée", "part": 75, "controle": 0.25},
-	"truquee": {"nom": "Truquée", "part": 50, "controle": 0.5},
+	"arrangee": {"nom": "Un peu fausse", "part": 75, "controle": 0.25},
+	"truquee": {"nom": "Très fausse", "part": 50, "controle": 0.5},
 }
 ## En cas de contrôle : l'amende vaut ce nombre de fois la somme cachée.
 const AMENDE_PAR_OBOLE_CACHEE: int = 2

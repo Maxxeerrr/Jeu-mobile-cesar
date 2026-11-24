@@ -212,7 +212,7 @@ func test_la_penalite_ne_fait_pas_passer_sous_zero_a_elle_seule() -> void:
 	var verdict := ReglesDecrets.juger(ville, 50000)
 	assert_eq(verdict["penalite"], 300, "plafonnée à ce qui reste")
 	assert_eq(ville.tresor, 0)
-	assert_eq(ville.mecontentement, 5, "le mécontentement reste dû")
+	assert_eq(ville.mecontentement, 5, "la colère reste dû")
 	_decret("gardiens")
 	ville.tresor = -200
 	verdict = ReglesDecrets.juger(ville, 1000)
@@ -230,7 +230,7 @@ func test_la_penalite_n_est_jamais_negative_meme_si_le_tresor_d_avant_est_negati
 	var verdict := ReglesDecrets.juger(ville, -1000)
 	assert_eq(verdict["penalite"], 0, "en dette avant le prélèvement : rien de plus à payer")
 	assert_eq(ville.tresor, -200, "le trésor ne monte pas")
-	assert_eq(ville.mecontentement, 5, "le mécontentement reste dû")
+	assert_eq(ville.mecontentement, 5, "la colère reste dû")
 
 
 func test_le_mecontentement_reste_borne_a_cent() -> void:
@@ -248,7 +248,7 @@ func test_la_penalite_mesure_le_tresor_avant_le_sacrifice_dans_un_vrai_mois() ->
 	var avant := ville.tresor
 	var rapport := ReglesTemps.passer_un_mois(ville, Hasard.jamais())
 	var voulu := int(float(avant + int(rapport["impots"]) - int(rapport["entretien"])) * 0.1)
-	assert_gt(int(rapport["tribut"]), 0, "le sacrifice est bien prélevé ce mois-là")
+	assert_gt(int(rapport["tribut"]), 0, "la taxe du Roi est bien prélevé ce mois-là")
 	assert_false(rapport["decret"]["respecte"])
 	assert_eq(rapport["decret"]["penalite"], voulu)
 	assert_eq(ville.tresor, avant + int(rapport["impots"]) - int(rapport["entretien"]) - int(rapport["tribut"]) - voulu)

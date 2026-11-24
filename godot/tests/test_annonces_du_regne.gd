@@ -92,9 +92,9 @@ func test_un_decret_rate_brise_le_sceau_et_dit_ce_qu_il_coute() -> void:
 	assert_eq(carte["action"], "", "rien à bâtir")
 	var texte := AnnoncesDuRegne.texte_entier(carte)
 	assert_string_contains(texte, "« Gardiens » raté")
-	assert_string_contains(texte, "%s oboles" % Aide._milliers(int(rapport["decret"]["penalite"])))
-	assert_string_contains(texte, "+%d de mécontentement" % DonneesDecrets.MECONTENTEMENT_D_UN_ECHEC)
-	assert_string_contains(texte, "Sacrifice payé : %s" % Aide._milliers(int(rapport["tribut"])))
+	assert_string_contains(texte, "%s or" % Aide._milliers(int(rapport["decret"]["penalite"])))
+	assert_string_contains(texte, "+%d de colère" % DonneesDecrets.MECONTENTEMENT_D_UN_ECHEC)
+	assert_string_contains(texte, "Taxe du Roi payée : %s" % Aide._milliers(int(rapport["tribut"])))
 
 
 func test_un_palier_atteint_a_sa_carte() -> void:
@@ -392,12 +392,12 @@ func test_un_decret_qui_interdit_se_lit_sans_1_sur_0() -> void:
 func test_l_onde_du_palier_allume_les_habitations_puis_s_arrete() -> void:
 	_maison(8, 8)
 	_maison(10, 10)
-	assert_true(ReglesVille.construire(ville, "parcelle", 14, 14).ok, "une parcelle vide, sans âme")
+	assert_true(ReglesVille.construire(ville, "parcelle", 14, 14).ok, "une parcelle vide, sans habitant")
 	var onde := OndeDuPalier.new()
 	add_child_autofree(onde)
 	onde.lancer(ville, Affichage.centre_sol(9, 9))
 	assert_true(onde.en_cours())
-	assert_eq(onde.nombre_d_habitations(), 2, "seules les habitations où vivent des âmes s'allument")
+	assert_eq(onde.nombre_d_habitations(), 2, "seules les habitations où vivent des habitants s'allument")
 	await wait_seconds(OndeDuPalier.DUREE + 0.2)
 	assert_false(onde.en_cours())
 
@@ -476,7 +476,7 @@ func test_le_premier_sacrifice_explique_la_declaration() -> void:
 	_carte_bien_remplie(carte)
 	var texte := AnnoncesDuRegne.texte_entier(carte)
 	assert_string_contains(texte, "Dans %d mois" % ReglesDepenses.mois_avant_le_tribut(ville.date))
-	assert_string_contains(texte, "%s oboles" % Aide._milliers(ReglesDepenses.tribut_declare(ville, ville.declaration)))
+	assert_string_contains(texte, "%s or" % Aide._milliers(ReglesDepenses.tribut_declare(ville, ville.declaration)))
 	for cle in ["arrangee", "truquee"]:
 		assert_string_contains(texte, "« %s »" % DonneesEconomie.DECLARATION[cle]["nom"])
 	assert_string_contains(texte, "amende de %d fois" % DonneesEconomie.AMENDE_PAR_OBOLE_CACHEE)
@@ -486,7 +486,7 @@ func test_le_bilan_de_l_an_dit_le_verdict_du_controle() -> void:
 	ville.date = DateJeu.new(3, 1)
 	var controle := AnnoncesDuRegne.bilan_de_l_an({"tribut": 100, "amende": 60, "controle": true, "declaration": "truquee"}, ville, 0)
 	assert_eq(controle.size(), 2)
-	assert_string_contains(String(controle[1]["texte"]), "amende de 60 oboles")
+	assert_string_contains(String(controle[1]["texte"]), "amende de 60 or")
 	var passee := AnnoncesDuRegne.bilan_de_l_an({"tribut": 100, "controle": false, "declaration": "arrangee"}, ville, 0)
 	assert_string_contains(String(passee[1]["texte"]), "« %s » est passée" % DonneesEconomie.DECLARATION["arrangee"]["nom"])
 	var honnete := AnnoncesDuRegne.bilan_de_l_an({"tribut": 100, "controle": false, "declaration": "honnete"}, ville, 0)
@@ -578,7 +578,7 @@ func test_le_bouton_du_colosse_pulse_quand_l_etage_est_batissable() -> void:
 	assert_true((panneau.find_child("EtageDuColosse", true, false) as Bouton).est_surligne())
 	ville.tresor = 10
 	panneau.mettre_a_jour(TableauDeBord.objectifs(ville))
-	assert_false((panneau.find_child("EtageDuColosse", true, false) as Bouton).est_surligne(), "pas assez d'oboles : pas d'appel")
+	assert_false((panneau.find_child("EtageDuColosse", true, false) as Bouton).est_surligne(), "pas assez d'or : pas d'appel")
 
 
 ## Sur l'écran de fin, la pastille du dernier décret jugé luit (il n'a pas eu de carte : le règne finissait).
@@ -644,8 +644,8 @@ func test_la_carte_de_la_dette_dit_le_temps_qui_reste_et_comment_remonter() -> v
 	_carte_bien_remplie(carte)
 	var texte := AnnoncesDuRegne.texte_entier(carte)
 	assert_string_contains(texte, "Le Roi vous laisse %d mois" % (DonneesEconomie.MOIS_DE_DETTE_AVANT_DEFAITE - 1))
-	assert_string_contains(texte, "Trésor : -120 oboles")
-	assert_string_contains(texte, "%d %% de son entretien" % roundi(DonneesBatiments.PART_DE_L_ENTRETIEN_AU_REPOS * 100.0))
+	assert_string_contains(texte, "Trésor : -120 or")
+	assert_string_contains(texte, "%d %% de ses frais" % roundi(DonneesBatiments.PART_DE_L_ENTRETIEN_AU_REPOS * 100.0))
 	assert_eq(carte["couleur"], Affichage.ETAT_DANGER)
 	var p := _proclamation()
 	p.annoncer(carte)
@@ -665,7 +665,7 @@ func test_la_ville_qui_se_vide_est_annoncee() -> void:
 	_carte_bien_remplie(carte)
 	var texte := AnnoncesDuRegne.texte_entier(carte)
 	assert_string_contains(texte, "Le Roi vous laisse %d mois" % (DonneesScenario.MOIS_DE_VILLE_VIDE_AVANT_DEFAITE - 1))
-	assert_string_contains(texte, "Moins de %d âmes" % DonneesScenario.SEUIL_DE_VILLE_VIDE)
+	assert_string_contains(texte, "Moins de %d habitants" % DonneesScenario.SEUIL_DE_VILLE_VIDE)
 	ville.mois_de_ville_videe = 0
 	for a in TableauDeBord.alertes(ville):
 		assert_ne(String(a["cle"]), "ville_videe", "plus de danger : plus d'alerte")
@@ -676,8 +676,8 @@ func test_les_grands_nombres_des_cartes_sont_lisibles() -> void:
 	ville.date = DateJeu.new(9, 1)
 	ville.tresor = 617388
 	var lignes := AnnoncesDuRegne.bilan_de_l_an({"tribut": 12345}, ville, 0)
-	assert_string_contains(String(lignes[0]["texte"]), "Sacrifice payé : 12 345")
-	assert_string_contains(String(lignes[0]["texte"]), "Trésor : 617 388 oboles")
+	assert_string_contains(String(lignes[0]["texte"]), "Taxe du Roi payée : 12 345")
+	assert_string_contains(String(lignes[0]["texte"]), "Trésor : 617 388 or")
 
 
 ## À l'annonce, un décret qui compte l'existant dit où en est la ville ; les autres non.
@@ -730,7 +730,7 @@ func test_l_exemple_de_jugement_du_tutoriel() -> void:
 	_carte_bien_remplie(carte)
 	assert_eq(carte["sceau"], AnnoncesDuRegne.SCEAU_TENU)
 	assert_true(carte["exemple"])
-	assert_string_contains(AnnoncesDuRegne.texte_entier(carte), "« %s », %s oboles" % [DonneesColosse.NOMS_DES_ETAGES[0], Aide._milliers(DonneesColosse.COUTS_DES_ETAGES[0])])
+	assert_string_contains(AnnoncesDuRegne.texte_entier(carte), "« %s », %s or" % [DonneesColosse.NOMS_DES_ETAGES[0], Aide._milliers(DonneesColosse.COUTS_DES_ETAGES[0])])
 
 
 ## Un décret tenu et un étage qui se paie sans risque : la carte du jugement le bâtit d'un clic ; sinon, « Voir ».
@@ -741,11 +741,11 @@ func test_la_carte_du_jugement_batit_l_etage_quand_c_est_sans_risque() -> void:
 	var jugement := {"decret": "silence", "respecte": true, "penalite": 0}
 	var carte := AnnoncesDuRegne.jugement_du_decret(jugement, ville)
 	assert_eq(carte["action"], AnnoncesDuRegne.ACTION_BATIR_L_ETAGE)
-	assert_eq(carte["texte_de_l_action"], "Bâtir : %s oboles" % Aide._milliers(DonneesColosse.COUTS_DES_ETAGES[0]))
+	assert_eq(carte["texte_de_l_action"], "Bâtir : %s or" % Aide._milliers(DonneesColosse.COUTS_DES_ETAGES[0]))
 	assert_string_contains(AnnoncesDuRegne.texte_entier(carte), "bouton ci-dessous")
 	ville.tresor = DonneesColosse.COUTS_DES_ETAGES[0] - 1
 	carte = AnnoncesDuRegne.jugement_du_decret(jugement, ville)
-	assert_eq(carte["action"], AnnoncesDuRegne.ACTION_VOIR_LE_COLOSSE, "pas assez d'oboles : seulement voir")
+	assert_eq(carte["action"], AnnoncesDuRegne.ACTION_VOIR_LE_COLOSSE, "pas assez d'or : seulement voir")
 	assert_eq(carte["texte_de_l_action"], "Voir l'îlot du Colosse")
 
 
@@ -775,7 +775,7 @@ func test_l_ecran_de_fin_trace_la_courbe_du_regne() -> void:
 	fin.montrer(ville, Vector2(1920, 1080) / Affichage.ECHELLE_INTERFACE)
 	var courbe := fin.find_child("CourbeDuRegne", true, false) as CourbeDuRegne
 	assert_true(courbe.visible)
-	assert_eq((fin.find_child("TexteDeLaCourbe", true, false) as Label).text, "Âmes, an 1 → an 10 : 12 → 5 994")
+	assert_eq((fin.find_child("TexteDeLaCourbe", true, false) as Label).text, "Habitants, an 1 → an 10 : 12 → 5 994")
 	# Le point le plus haut est en haut du dessin, le plus bas en bas.
 	assert_lt(courbe.point_de(9).y, courbe.point_de(0).y)
 	ville.ames_par_an.assign([40])
@@ -808,7 +808,7 @@ func test_le_nom_du_decret_n_est_pas_coupe_dans_le_panneau() -> void:
 ## Une partie reprise d'une ancienne sauvegarde (an 5) : la courbe ne commence pas à l'an 1, la légende le dit.
 func test_la_legende_de_la_courbe_suit_les_vraies_annees() -> void:
 	var ames: Array[int] = [800, 1200, 2000]
-	assert_eq(FinDePartie.texte_de_la_courbe(ames, 10), "Âmes, an 8 → an 10 : 800 → 2 000")
+	assert_eq(FinDePartie.texte_de_la_courbe(ames, 10), "Habitants, an 8 → an 10 : 800 → 2 000")
 	assert_eq(FinDePartie.texte_de_la_courbe([5] as Array[int], 10), "", "une seule année : rien")
 
 

@@ -46,7 +46,7 @@ func test_le_reveil_et_retour() -> void:
 	var tresor := ville.tresor
 	ReglesVille.basculer_le_repos(ville, 10, 10)
 	assert_eq(ville.tresor, tresor, "gratuit")
-	assert_true(ReglesVille.annuler_la_derniere_action(ville), "Retour défait la mise au repos")
+	assert_true(ReglesVille.annuler_la_derniere_action(ville), "Retour défait la mise en pause")
 	assert_false(c.au_repos)
 	assert_eq(c.batiment, "marche", "le bâtiment est toujours là")
 	ReglesVille.basculer_le_repos(ville, 10, 10)

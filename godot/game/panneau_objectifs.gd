@@ -123,7 +123,7 @@ func mettre_a_jour(d: Dictionary) -> void:
 		_ligne("Partie libre", Affichage.ames(ames), Affichage.ETAT_BON)
 	else:
 		var etat := Affichage.ETAT_BON if ames >= objectif else (Affichage.ETAT_DANGER if d.get("objectif_en_alerte", false) else Affichage.ETAT_ATTENTION)
-		_ligne("Âmes", "%d / %d" % [ames, objectif], etat)
+		_ligne("Habitants", "%d / %d" % [ames, objectif], etat)
 		var barre := Jauge.new()
 		barre.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - RETRAIT - 2.0, 4.0)
 		barre.rapport = clampf(float(ames) / float(maxi(objectif, 1)), 0.0, 1.0)
@@ -141,7 +141,7 @@ func mettre_a_jour(d: Dictionary) -> void:
 		_ligne("Score", "%d" % d["score"], Affichage.ETAT_BON)
 		# Tant que la ville est petite, on rappelle de quoi le score est fait (le but du jeu).
 		if ames < DonneesScenario.PALIERS_D_AMES[0] and not d["partie_libre"]:
-			_note("= âmes + paliers + étages du Colosse")
+			_note("= habitants + paliers + étages du Colosse")
 
 	# Le décret du Roi de l'année (section 15) : nom, condition, avancée, mois du jugement.
 	var decret: Dictionary = d.get("decret", {})
@@ -173,30 +173,30 @@ func mettre_a_jour(d: Dictionary) -> void:
 			_en_retrait(frise)
 		if d.get("colosse_en_attente", false):
 			# Mission 2 : « Bâtir l'étage : 12000 oboles » était coupé dans le bouton ; le prix est écrit en milliers.
-			var bouton_etage := _petit_bouton("Bâtir : %s oboles" % Aide._milliers(int(d["colosse_cout"])), func() -> void: etage_du_colosse_demande.emit())
+			var bouton_etage := _petit_bouton("Bâtir : %s or" % Aide._milliers(int(d["colosse_cout"])), func() -> void: etage_du_colosse_demande.emit())
 			bouton_etage.name = "EtageDuColosse"
 			bouton_etage.disabled = not d.get("colosse_possible", false)
 			# Mission 2 : un sceau attend son étage et le trésor suffit : le bouton pulse (comme les guides du tutoriel),
 			# pour qu'un débutant ne laisse pas dormir son sceau.
 			if d.get("colosse_possible", false) and bouton_etage.is_inside_tree():
 				bouton_etage.surligner(true)
-			bouton_etage.tooltip_text = "%s du Colosse, %d oboles. Bonus : %s." % [d["colosse_nom"], d["colosse_cout"], d["colosse_bonus"]]
+			bouton_etage.tooltip_text = "%s du Colosse, %d or. Bonus : %s." % [d["colosse_nom"], d["colosse_cout"], d["colosse_bonus"]]
 			_note("bonus : %s" % d["colosse_bonus"])
 			if d.get("colosse_risque", false):
-				_note("attention : il ne resterait pas de quoi payer le sacrifice", Affichage.ETAT_ATTENTION)
+				_note("attention : il ne resterait pas de quoi payer la taxe du Roi", Affichage.ETAT_ATTENTION)
 
 	var mois: int = d["sacrifice_mois"]
-	_ligne("Sacrifice", "ce mois-ci" if mois == 0 else "dans %d mois" % mois, Affichage.ETAT_ATTENTION if mois <= 2 else Affichage.ETAT_BON)
+	_ligne("Taxe du Roi", "ce mois-ci" if mois == 0 else "dans %d mois" % mois, Affichage.ETAT_ATTENTION if mois <= 2 else Affichage.ETAT_BON)
 	# 2026-11-22 : « 0 oboles » seul ne disait pas ce que c'est ; on dit comment le sacrifice se calcule.
 	# Mission 2 : le détail suit la déclaration et le bonus du Colosse (TableauDeBord.detail_du_sacrifice).
-	_note("%d oboles" % d["sacrifice_montant"])
+	_note("%d or" % d["sacrifice_montant"])
 	if String(d.get("sacrifice_detail", "")) != "":
 		_note(String(d["sacrifice_detail"]))
 	# L'audit : pendant les mois d'avertissement, un clic change la déclaration.
 	if d.get("declaration_possible", false):
 		var bouton := _petit_bouton(String(d["declaration_nom"]), func() -> void: declaration_suivante_demandee.emit())
 		bouton.name = "Declaration"
-		bouton.tooltip_text = "Votre déclaration d'âmes au Roi Sans-Tête. Clic : changer."
+		bouton.tooltip_text = "Votre déclaration d'habitants au Roi Sans-Tête. Clic : changer."
 		var controle: int = d["declaration_controle"]
 		_note("aucun contrôle" if controle == 0 else "contrôle : %d %% · amende : %d" % [controle, d["declaration_amende"]])
 

@@ -250,7 +250,7 @@ static func texte_de_la_raison(ville: Ville) -> String:
 				DonneesScenario.RAISON_DETTE:
 					return "Le trésor est resté négatif %d mois d'affilée : le Roi Sans-Tête vous retire la ville." % DonneesEconomie.MOIS_DE_DETTE_AVANT_DEFAITE
 				DonneesScenario.RAISON_VILLE_VIDEE:
-					return "La ville est vide : moins de %d âmes depuis %d mois." % [
+					return "La ville est vide : moins de %d habitants depuis %d mois." % [
 						DonneesScenario.SEUIL_DE_VILLE_VIDE, DonneesScenario.MOIS_DE_VILLE_VIDE_AVANT_DEFAITE]
 	return ""
 
@@ -262,9 +262,9 @@ static func texte_du_conseil(ville: Ville) -> String:
 		return ""
 	match ville.raison_de_la_fin:
 		DonneesScenario.RAISON_DETTE:
-			return "Conseil : avant de bâtir, gardez de quoi payer l'entretien de plusieurs mois et le sacrifice du mois %d." % DonneesEconomie.MOIS_DU_TRIBUT
+			return "Conseil : avant de bâtir, gardez de quoi payer les frais de plusieurs mois et la taxe du Roi du mois %d." % DonneesEconomie.MOIS_DU_TRIBUT
 		DonneesScenario.RAISON_VILLE_VIDEE:
-			return "Conseil : la famine et la maladie vident les habitations. Prévoyez assez de potagers, un grenier, et la purification dans les quartiers serrés."
+			return "Conseil : la famine et la maladie vident les habitations. Prévoyez assez de potagers, un grenier, et l'hygiène dans les quartiers serrés."
 	return ""
 
 
@@ -291,8 +291,8 @@ static func texte_des_chiffres(ville: Ville) -> String:
 		"Score : %d   Palier : %s   Colosse : %d / %d   Sceaux : %d" % [ReglesScenario.score(ville),
 				"aucun" if ville.palier == 0 else ReglesScenario.nom_du_palier(ville.palier),
 				ville.etages_du_colosse, ReglesColosse.nombre_d_etages(), ville.sceaux],
-		"%s   Fin : an %d, mois %d   Trésor : %d oboles" % [Stockage.nom_de_la_carte(ville.numero_de_carte), ville.fin_an, ville.fin_mois, ville.tresor],
-		"Âmes : %d  (record : %d)   Bâtiments : %d" % [ReglesMaisons.population(ville), ville.population_max, batiments],
+		"%s   Fin : an %d, mois %d   Trésor : %d or" % [Stockage.nom_de_la_carte(ville.numero_de_carte), ville.fin_an, ville.fin_mois, ville.tresor],
+		"Habitants : %d  (record : %d)   Bâtiments : %d" % [ReglesMaisons.population(ville), ville.population_max, batiments],
 		ligne_des_habitations,
 	])
 
@@ -302,7 +302,7 @@ static func texte_des_chiffres(ville: Ville) -> String:
 static func texte_de_la_courbe(ames_par_an: Array[int], dernier_an: int) -> String:
 	if ames_par_an.size() < 2:
 		return ""
-	return "Âmes, an %d → an %d : %s → %s" % [dernier_an - ames_par_an.size() + 1, dernier_an,
+	return "Habitants, an %d → an %d : %s → %s" % [dernier_an - ames_par_an.size() + 1, dernier_an,
 			Aide._milliers(ames_par_an[0]), Aide._milliers(ames_par_an[-1])]
 
 

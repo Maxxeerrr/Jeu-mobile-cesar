@@ -248,7 +248,7 @@ func test_les_lucioles_se_rassemblent_sur_les_quartiers_eclaires() -> void:
 		ReglesVille.construire(ville, "odeon", x, 18)
 		ReglesVille.construire(ville, "ecole", x + 1, 18)
 	dessin.rafraichir()
-	assert_gt(dessin._lucioles.amount, avant, "une ville éclairée attire plus d'âmes")
+	assert_gt(dessin._lucioles.amount, avant, "une ville éclairée attire plus d'habitants")
 	assert_gt(dessin._lucioles.emission_points.size(), points_avant)
 	assert_lte(dessin._lucioles.amount, DessinDeLaCarte.LUCIOLES_AU_PLUS)
 

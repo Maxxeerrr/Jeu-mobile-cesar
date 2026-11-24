@@ -23,8 +23,8 @@ func test_les_valeurs_sont_celles_de_regles() -> void:
 	assert_eq(DonneesEconomie.DECLARATION_DE_DEPART, "honnete")
 	assert_eq_deep(DonneesEconomie.DECLARATION, {
 		"honnete": {"nom": "Honnête", "part": 100, "controle": 0.0},
-		"arrangee": {"nom": "Arrangée", "part": 75, "controle": 0.25},
-		"truquee": {"nom": "Truquée", "part": 50, "controle": 0.5},
+		"arrangee": {"nom": "Un peu fausse", "part": 75, "controle": 0.25},
+		"truquee": {"nom": "Très fausse", "part": 50, "controle": 0.5},
 	})
 	assert_eq(DonneesEconomie.AMENDE_PAR_OBOLE_CACHEE, 2)
 	assert_eq(DonneesEconomie.MECONTENTEMENT_DU_CONTROLE, 10)

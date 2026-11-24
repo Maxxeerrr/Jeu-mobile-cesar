@@ -17,12 +17,12 @@ const SERVICES: Array[String] = [
 
 ## Le nom à montrer au joueur.
 const NOM_DU_SERVICE: Dictionary = {
-	"eau": "oubli",
-	"nourriture": "offrandes",
-	"religion": "souvenir",
-	"divertissement": "veillées",
-	"hygiene": "purification",
-	"education": "registres",
+	"eau": "eau",
+	"nourriture": "nourriture",
+	"religion": "religion",
+	"divertissement": "loisirs",
+	"hygiene": "hygiène",
+	"education": "éducation",
 }
 
 ## Le service que le grenier alimente : un marché ne nourrit personne si le

@@ -34,7 +34,7 @@ const LARGEUR_CARTE: float = 112.0
 const COTE_MINIATURE: float = 32.0
 const LARGEUR_FLECHE: float = 15.0
 
-var TEXTE_DEMOLIR: String = "Démolir\nUn clic sur un bâtiment le rase.\nUn clic sur un rocher le déblaie (%d oboles) : on peut bâtir dessus.\n« Retour » (Ctrl+Z) le remet." % DonneesCarte.COUT_DU_DEBLAIEMENT
+var TEXTE_DEMOLIR: String = "Démolir\nUn clic sur un bâtiment le rase.\nUn clic sur un rocher le déblaie (%d or) : on peut bâtir dessus.\n« Retour » (Ctrl+Z) le remet." % DonneesCarte.COUT_DU_DEBLAIEMENT
 
 var _plateau: Panel
 var _boutons_categorie: Dictionary = {}
@@ -96,7 +96,7 @@ func _init() -> void:
 			carte.add_child(nom)
 			_noms[batiment] = nom
 			var cout := ThemeHud.texte(Affichage.TEXTE_HUD_MIN, Affichage.HUD_OR)
-			cout.text = "%d oboles" % definition["cout"]
+			cout.text = "%d or" % definition["cout"]
 			cout.position = Vector2(COTE_MINIATURE + 4.0, HAUTEUR_PLATEAU - 6.0 - 15.0)
 			cout.size = Vector2(LARGEUR_CARTE - COTE_MINIATURE - 7.0, 13.0)
 			carte.add_child(cout)
@@ -127,15 +127,15 @@ func _init() -> void:
 ## entretien, service et rayon, travailleurs.
 static func description(id: String) -> String:
 	var definition: Dictionary = DonneesBatiments.BATIMENTS[id]
-	var lignes: Array[String] = ["%s · %d oboles" % [definition["nom"], definition["cout"]]]
+	var lignes: Array[String] = ["%s · %d or" % [definition["nom"], definition["cout"]]]
 	if definition["entretien"] > 0:
-		lignes.append("Entretien : %d oboles par mois" % definition["entretien"])
+		lignes.append("Frais : %d or par mois" % definition["entretien"])
 	if definition["service"] != null and definition["rayon"] != null:
 		lignes.append("Apporte : %s, à %d cases" % [DonneesServices.NOM_DU_SERVICE[definition["service"]], definition["rayon"]])
 	if id == DonneesBatiments.BATIMENT_FERME:
-		lignes.append("Produit %d offrandes par mois (s'il y a un grenier)" % DonneesEconomie.PRODUCTION_DUNE_FERME)
+		lignes.append("Produit %d de nourriture par mois (s'il y a un grenier)" % DonneesEconomie.PRODUCTION_DUNE_FERME)
 	elif id == DonneesBatiments.BATIMENT_GRENIER:
-		lignes.append("Stocke jusqu'à %d offrandes" % DonneesEconomie.CAPACITE_DUN_GRENIER)
+		lignes.append("Stocke jusqu'à %d de nourriture" % DonneesEconomie.CAPACITE_DUN_GRENIER)
 	if definition["travailleurs"] > 0:
 		lignes.append("Travailleurs : %d" % definition["travailleurs"])
 	if ReglesTrace.est_en_serie(id):
@@ -366,7 +366,7 @@ func rafraichir_les_cadenas(ville: Ville) -> void:
 			cout.add_theme_color_override("font_color", Affichage.HUD_TEXTE_DISCRET)
 			_infobulles[carte] = "%s\n%s" % [comment_l_ouvrir(id), description(id)]
 		else:
-			cout.text = "%d oboles" % DonneesBatiments.BATIMENTS[id]["cout"]
+			cout.text = "%d or" % DonneesBatiments.BATIMENTS[id]["cout"]
 			_infobulles.erase(carte)
 	for categorie: String in _boutons_categorie:
 		var tout_ferme := true
@@ -392,7 +392,7 @@ static func comment_l_ouvrir(batiment: String) -> String:
 	if ouverture <= 1:
 		return "Fermé : s'ouvre dès que vous avez posé une habitation."
 	var niveau: String = DonneesOuverture.OUVERTURES[ouverture]["niveau"]
-	return "Fermé : s'ouvre quand une de vos habitations devient « %s » (%d âmes).\n%s" % [
+	return "Fermé : s'ouvre quand une de vos habitations devient « %s » (%d habitants).\n%s" % [
 			DonneesMaisons.NOM_DU_NIVEAU[niveau], DonneesMaisons.HABITANTS_PAR_NIVEAU[niveau], ce_qu_il_faut_pour(niveau)]
 
 

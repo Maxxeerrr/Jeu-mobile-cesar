@@ -86,7 +86,7 @@ func test_le_bonus_du_sacrifice_joue_sur_le_sacrifice_paye() -> void:
 	ville.etages_du_colosse = 3
 	assert_eq(ReglesDepenses.tribut_declare(ville, "honnete"), floori(honnete * 0.9))
 	assert_eq(ReglesDepenses.tribut_declare(ville, "arrangee"), floori(arrangee * 0.9))
-	assert_eq(ReglesDepenses.tribut_declare(ville, "honnete"), ReglesDepenses.tribut_prevu(ville), "honnête = sacrifice complet")
+	assert_eq(ReglesDepenses.tribut_declare(ville, "honnete"), ReglesDepenses.tribut_prevu(ville), "honnête = taxe du Roi complet")
 
 
 func test_la_couronne_divise_la_penalite_par_deux() -> void:

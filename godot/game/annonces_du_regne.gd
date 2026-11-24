@@ -36,7 +36,7 @@ const GENRE_DETTE: String = "dette"
 ## La ville tombe sous le seuil des âmes (premier mois) : l'autre défaite (REGLES.md, 13).
 const GENRE_VILLE_VIDEE: String = "ville_videe"
 ## Le conseil pour repeupler, le même que celui de l'écran de fin après cette défaite (FinDePartie.texte_du_conseil).
-const CONSEIL_POUR_REPEUPLER: String = "La famine et la maladie vident les habitations. Prévoyez assez de potagers, un grenier, et la purification dans les quartiers serrés."
+const CONSEIL_POUR_REPEUPLER: String = "La famine et la maladie vident les habitations. Prévoyez assez de potagers, un grenier, et l'hygiène dans les quartiers serrés."
 
 ## Ce qu'il faut annoncer quand le décret change d'état en cours d'année (suivre_le_decret).
 const DECRET_REMPLI: String = "rempli"
@@ -65,9 +65,9 @@ static func debut_de_regne() -> Dictionary:
 	var an_du_roi := mini(DonneesDecrets.PREMIER_AN, DonneesEconomie.PREMIER_AN_DU_TRIBUT)
 	return _carte(GENRE_DEBUT, "AN 1 SUR %d · LE ROI VOUS CONFIE SA VILLE" % sc.AN_LIMITE,
 			"Votre règne commence", [
-				_ligne("%d ans pour faire grandir la ville des morts : visez le plus gros score (âmes, paliers, étages du Colosse)." \
+				_ligne("%d ans pour faire grandir la ville des morts : visez le plus gros score (habitants, paliers, étages du Colosse)." \
 						% sc.AN_LIMITE, Journal.GRAVITE_INFO),
-				_ligne("Dès l'an %d, chaque année : un décret (tenu, il donne un étage du Colosse) et un sacrifice d'oboles au mois %d." % [
+				_ligne("Dès l'an %d, chaque année : un décret (tenu, il donne un étage du Colosse) et une taxe en or au mois %d." % [
 						an_du_roi, DonneesEconomie.MOIS_DU_TRIBUT], Journal.GRAVITE_ATTENTION),
 				_ligne("Le temps est arrêté : ▶ en haut, ou Espace, pour commencer.", Journal.GRAVITE_INFO),
 			], EMBLEME_DU_ROI)
@@ -109,10 +109,10 @@ static func bilan_de_l_an(rapport: Dictionary, ville: Ville, ames_au_debut_de_l_
 	var tribut: int = int(rapport.get("tribut", 0)) + int(rapport.get("amende", 0))
 	if tribut > 0:
 		var impaye: bool = rapport.get("tribut_impaye", false)
-		texte += ". Sacrifice %s : %s" % ["impayé" if impaye else "payé", Aide._milliers(tribut)]
+		texte += ". Taxe du Roi %s : %s" % ["impayée" if impaye else "payée", Aide._milliers(tribut)]
 		if impaye:
 			gravite = Journal.GRAVITE_DANGER
-	texte += ". Trésor : %s oboles." % Aide._milliers(ville.tresor)
+	texte += ". Trésor : %s or." % Aide._milliers(ville.tresor)
 	if ville.tresor < 0:
 		gravite = Journal.GRAVITE_DANGER
 	var lignes: Array[Dictionary] = [_ligne(texte, gravite)]
@@ -125,7 +125,7 @@ static func bilan_de_l_an(rapport: Dictionary, ville: Ville, ames_au_debut_de_l_
 	# L'audit (14) : avec une déclaration arrangée ou truquée, le verdict du contrôle.
 	var declaration := String(rapport.get("declaration", DonneesEconomie.DECLARATION_DE_DEPART))
 	if rapport.get("controle", false):
-		lignes.append(_ligne("Contrôle du Roi : déclaration fausse, amende de %s oboles." % Aide._milliers(int(rapport.get("amende", 0))), Journal.GRAVITE_DANGER))
+		lignes.append(_ligne("Contrôle du Roi : déclaration fausse, amende de %s or." % Aide._milliers(int(rapport.get("amende", 0))), Journal.GRAVITE_DANGER))
 	elif tribut > 0 and declaration != DonneesEconomie.DECLARATION_DE_DEPART:
 		lignes.append(_ligne("Pas de contrôle : votre déclaration « %s » est passée." % DonneesEconomie.DECLARATION[declaration]["nom"],
 				Journal.GRAVITE_BON))
@@ -141,7 +141,7 @@ static func jugement_du_decret(jugement: Dictionary, ville: Ville, bilan: Array[
 	if jugement["respecte"]:
 		lignes.append(_ligne("Le Roi appose son sceau.", Journal.GRAVITE_BON))
 		if ReglesColosse.a_un_sceau_en_attente(ville):
-			lignes.append(_ligne("Vous pouvez bâtir un étage de son Colosse (« %s », %s oboles) : %s." % [
+			lignes.append(_ligne("Vous pouvez bâtir un étage de son Colosse (« %s », %s or) : %s." % [
 					String(DonneesColosse.NOMS_DES_ETAGES[ville.etages_du_colosse]),
 					Aide._milliers(ReglesColosse.cout_du_prochain_etage(ville)),
 					"bouton ci-dessous, ou dans le panneau des objectifs" if etage_batissable_sans_risque(ville) \
@@ -154,13 +154,13 @@ static func jugement_du_decret(jugement: Dictionary, ville: Ville, bilan: Array[
 			# L'étage se paie, et il resterait de quoi payer le prochain sacrifice : on le bâtit d'ici.
 			if etage_batissable_sans_risque(ville):
 				carte["action"] = ACTION_BATIR_L_ETAGE
-				carte["texte_de_l_action"] = "Bâtir : %s oboles" % Aide._milliers(ReglesColosse.cout_du_prochain_etage(ville))
+				carte["texte_de_l_action"] = "Bâtir : %s or" % Aide._milliers(ReglesColosse.cout_du_prochain_etage(ville))
 			# Aucun étage encore : on ne verra que l'îlot (le bouton le dit, pour ne pas chercher une statue absente).
 			elif ville.etages_du_colosse == 0:
 				carte["texte_de_l_action"] = "Voir l'îlot du Colosse"
 	else:
-		lignes.append(_ligne("Le Roi brise son sceau et prend %s oboles du trésor." % Aide._milliers(int(jugement["penalite"])), Journal.GRAVITE_DANGER))
-		lignes.append(_ligne("La ville grogne : +%d de mécontentement." % DonneesDecrets.MECONTENTEMENT_D_UN_ECHEC, Journal.GRAVITE_DANGER))
+		lignes.append(_ligne("Le Roi brise son sceau et prend %s or du trésor." % Aide._milliers(int(jugement["penalite"])), Journal.GRAVITE_DANGER))
+		lignes.append(_ligne("La ville grogne : +%d de colère." % DonneesDecrets.MECONTENTEMENT_D_UN_ECHEC, Journal.GRAVITE_DANGER))
 		# De combien le décret a été manqué : c'est ce qui aide à faire mieux l'an prochain.
 		if jugement.has("valeur") and jugement.has("cible"):
 			lignes.append(_ligne("Au jugement : %s." % avancee_lisible({"valeur": jugement["valeur"], "cible": jugement["cible"]},
@@ -193,7 +193,7 @@ static func nouveau_decret(decret: String, ville: Ville, bilan: Array[Dictionary
 	lignes.append(_ligne("%s, d'ici le mois %d.%s" % [String(affiche.get("condition", "")), DonneesDecrets.MOIS_DU_JUGEMENT,
 			ou_en_est_la_ville(definition, affiche)], Journal.GRAVITE_ATTENTION))
 	lignes.append(_ligne("Tenu : un sceau, donc un étage du Colosse à bâtir.", Journal.GRAVITE_BON))
-	lignes.append(_ligne("Raté : −%d %% du trésor et +%d de mécontentement." % [
+	lignes.append(_ligne("Raté : −%d %% du trésor et +%d de colère." % [
 			roundi(ReglesColosse.part_de_la_penalite(ville) * 100.0), DonneesDecrets.MECONTENTEMENT_D_UN_ECHEC], Journal.GRAVITE_DANGER))
 	var sur_titre := "AN %d SUR %d · %s" % [ville.date.an, DonneesScenario.AN_LIMITE,
 			"PREMIER DÉCRET DU ROI" if premier else "DÉCRET DU ROI"]
@@ -214,7 +214,7 @@ static func exemple_de_decret() -> Dictionary:
 		_ligne("Bâtir %d « %s » de plus, d'ici le mois %d." % [int(definition["cibles"][0]), nom_du_batiment, DonneesDecrets.MOIS_DU_JUGEMENT],
 				Journal.GRAVITE_ATTENTION),
 		_ligne("Tenu : un sceau, donc un étage du Colosse à bâtir.", Journal.GRAVITE_BON),
-		_ligne("Raté : −%d %% du trésor et +%d de mécontentement." % [
+		_ligne("Raté : −%d %% du trésor et +%d de colère." % [
 				roundi(DonneesDecrets.PENALITE_PART_DU_TRESOR * 100.0), DonneesDecrets.MECONTENTEMENT_D_UN_ECHEC], Journal.GRAVITE_DANGER),
 	]
 	var carte := _carte(GENRE_DECRET, "EXEMPLE · CE QUI VOUS ATTEND DÈS L'AN %d" % DonneesDecrets.PREMIER_AN,
@@ -245,7 +245,7 @@ static func exemple_de_jugement() -> Dictionary:
 	var definition: Dictionary = DonneesDecrets.DEFINITIONS["veillees"]
 	var carte := _carte(GENRE_JUGEMENT, "EXEMPLE · À LA FIN DE L'ANNÉE, LE ROI JUGE", "Décret « %s » tenu !" % definition["nom"], [
 		_ligne("Le Roi appose son sceau.", Journal.GRAVITE_BON),
-		_ligne("Vous pouvez bâtir un étage de son Colosse (« %s », %s oboles) : bouton dans le panneau des objectifs." % [
+		_ligne("Vous pouvez bâtir un étage de son Colosse (« %s », %s or) : bouton dans le panneau des objectifs." % [
 				DonneesColosse.NOMS_DES_ETAGES[0], Aide._milliers(DonneesColosse.COUTS_DES_ETAGES[0])], Journal.GRAVITE_BON),
 		_ligne("Chaque étage rapporte %s au score et un petit bonus." % Aide._milliers(DonneesScenario.POINTS_PAR_ETAGE_DU_COLOSSE), Journal.GRAVITE_INFO),
 	], EMBLEME_DU_ROI)
@@ -259,9 +259,9 @@ static func palier_atteint(palier: int, ville: Ville) -> Dictionary:
 	var lignes: Array[Dictionary] = [_ligne("+%s au score, acquis pour de bon." % Aide._milliers(DonneesScenario.POINTS_PAR_PALIER), Journal.GRAVITE_BON)]
 	var suivant := ReglesScenario.ames_du_palier_suivant(ville)
 	if suivant > 0:
-		lignes.append(_ligne("Prochain palier : « %s », à %s âmes." % [ReglesScenario.nom_du_palier(palier + 1), Aide._milliers(suivant)], Journal.GRAVITE_INFO))
+		lignes.append(_ligne("Prochain palier : « %s », à %s habitants." % [ReglesScenario.nom_du_palier(palier + 1), Aide._milliers(suivant)], Journal.GRAVITE_INFO))
 	else:
-		lignes.append(_ligne("C'est le dernier palier : chaque âme de plus compte encore au score.", Journal.GRAVITE_INFO))
+		lignes.append(_ligne("C'est le dernier palier : chaque habitant de plus compte encore au score.", Journal.GRAVITE_INFO))
 	return _carte(GENRE_PALIER, "PALIER ATTEINT · %s" % Affichage.ames(ReglesMaisons.population(ville)).to_upper(),
 			"Votre ville devient « %s »" % ReglesScenario.nom_du_palier(palier), lignes, "ames")
 
@@ -341,15 +341,15 @@ static func sacrifice_en_approche(ville: Ville) -> Dictionary:
 	var mois := ReglesDepenses.mois_avant_le_tribut(ville.date)
 	var arrangee: Dictionary = eco.DECLARATION["arrangee"]
 	var truquee: Dictionary = eco.DECLARATION["truquee"]
-	return _carte(GENRE_SACRIFICE, "AN %d · LE SACRIFICE APPROCHE" % ville.date.an,
-			"Dans %d mois, le Roi prend son sacrifice" % mois, [
-				_ligne("%s oboles (%s), à la fin du mois %d." % [
+	return _carte(GENRE_SACRIFICE, "AN %d · LA TAXE DU ROI APPROCHE" % ville.date.an,
+			"Dans %d mois, le Roi prend sa taxe" % mois, [
+				_ligne("%s or (%s), à la fin du mois %d." % [
 						Aide._milliers(ReglesDepenses.tribut_declare(ville, ville.declaration)), TableauDeBord.detail_du_sacrifice(ville), eco.MOIS_DU_TRIBUT],
 						Journal.GRAVITE_ATTENTION),
-				_ligne("Vous déclarez vos âmes : « %s », vous payez pour %d %% d'entre elles (%d %% de contrôle) ; « %s », %d %% (%d %%)." % [
+				_ligne("Vous déclarez vos habitants : « %s », vous payez pour %d %% d'entre eux (%d %% de contrôle) ; « %s », %d %% (%d %%)." % [
 						arrangee["nom"], arrangee["part"], roundi(float(arrangee["controle"]) * 100.0),
 						truquee["nom"], truquee["part"], roundi(float(truquee["controle"]) * 100.0)], Journal.GRAVITE_INFO),
-				_ligne("Contrôlé : tout le sacrifice, plus une amende de %d fois la somme cachée." % eco.AMENDE_PAR_OBOLE_CACHEE, Journal.GRAVITE_DANGER),
+				_ligne("Contrôlé : toute la taxe, plus une amende de %d fois la somme cachée." % eco.AMENDE_PAR_OBOLE_CACHEE, Journal.GRAVITE_DANGER),
 			], EMBLEME_DU_ROI)
 
 
@@ -360,10 +360,10 @@ static func entree_en_dette(ville: Ville) -> Dictionary:
 	var reste := maxi(eco.MOIS_DE_DETTE_AVANT_DEFAITE - ville.mois_de_dette, 0)
 	var carte := _carte(GENRE_DETTE, "AN %d · MOIS %d · LE TRÉSOR EST EN DETTE" % [ville.date.an, ville.date.mois],
 			"Le Roi vous laisse %d mois" % reste, [
-				_ligne("Trésor : %s oboles. Négatif %d mois d'affilée, et le Roi vous retire la ville." % [
+				_ligne("Trésor : %s or. Négatif %d mois d'affilée, et le Roi vous retire la ville." % [
 						Aide._milliers(ville.tresor), eco.MOIS_DE_DETTE_AVANT_DEFAITE], Journal.GRAVITE_DANGER),
-				_ligne("Entretien de la ville : %s oboles par mois." % Aide._milliers(ReglesDepenses.entretien_du_mois(ville)), Journal.GRAVITE_ATTENTION),
-				_ligne("Pour remonter : l'impôt plus haut (la balance, en haut ; la ville grogne) ; un bâtiment au repos (sa fiche) ne coûte que %d %% de son entretien ; ou démolissez ce qui ne sert pas." \
+				_ligne("Frais de la ville : %s or par mois." % Aide._milliers(ReglesDepenses.entretien_du_mois(ville)), Journal.GRAVITE_ATTENTION),
+				_ligne("Pour remonter : l'impôt plus haut (la balance, en haut ; la ville grogne) ; un bâtiment en pause (sa fiche) ne coûte que %d %% de ses frais ; ou démolissez ce qui ne sert pas." \
 						% roundi(DonneesBatiments.PART_DE_L_ENTRETIEN_AU_REPOS * 100.0), Journal.GRAVITE_INFO),
 			], "oboles")
 	carte["couleur"] = Affichage.ETAT_DANGER
@@ -376,7 +376,7 @@ static func ville_qui_se_vide(ville: Ville) -> Dictionary:
 	var reste := maxi(sc.MOIS_DE_VILLE_VIDE_AVANT_DEFAITE - ville.mois_de_ville_videe, 0)
 	var carte := _carte(GENRE_VILLE_VIDEE, "AN %d · MOIS %d · LA VILLE SE VIDE" % [ville.date.an, ville.date.mois],
 			"Le Roi vous laisse %d mois" % reste, [
-				_ligne("La ville compte %s. Moins de %d âmes %d mois d'affilée, et le Roi vous retire la ville." % [
+				_ligne("La ville compte %s. Moins de %d habitants %d mois d'affilée, et le Roi vous retire la ville." % [
 						Affichage.ames(ReglesMaisons.population(ville)), sc.SEUIL_DE_VILLE_VIDE, sc.MOIS_DE_VILLE_VIDE_AVANT_DEFAITE],
 						Journal.GRAVITE_DANGER),
 				_ligne(CONSEIL_POUR_REPEUPLER, Journal.GRAVITE_INFO),

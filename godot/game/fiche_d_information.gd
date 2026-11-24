@@ -110,7 +110,7 @@ func rafraichir() -> void:
 			if Affichage.IMAGES_DE_BATIMENTS.has(nom_image) else null
 	_miniature.texture = dessin if dessin != null else Affichage.miniature_du_menu(nom_image)
 	_bouton_repos.visible = ReglesVille.peut_mettre_au_repos(_ville, case_choisie.x, case_choisie.y)
-	_bouton_repos.text = "Réveiller" if c.au_repos else "Mettre au repos"
+	_bouton_repos.text = "Relancer" if c.au_repos else "Mettre en pause"
 	visible = true
 	_dimensionner()
 
@@ -145,7 +145,7 @@ func _dimensionner() -> void:
 
 func _decrire_une_habitation(d: Dictionary) -> String:
 	var habitants: int = d["habitants"]
-	var lignes: Array[String] = ["%s · %d âme%s" % [DonneesMaisons.NOM_DU_NIVEAU[d["niveau"]], habitants, "" if habitants <= 1 else "s"]]
+	var lignes: Array[String] = ["%s · %d habitant%s" % [DonneesMaisons.NOM_DU_NIVEAU[d["niveau"]], habitants, "" if habitants <= 1 else "s"]]
 
 	if d["niveau_suivant"] == "":
 		lignes.append("Niveau maximum atteint.")
@@ -220,7 +220,7 @@ func _decrire_un_batiment(c: Case) -> String:
 
 	var travailleurs := ReglesMainDOeuvre.travailleurs_de(c.batiment)
 	if c.au_repos:
-		lignes.append("AU REPOS : il ne sert plus personne, son entretien est réduit de moitié et ses %d travailleur%s sont libres." % [
+		lignes.append("EN PAUSE : il ne sert plus personne, ses frais sont réduits de moitié et ses %d travailleur%s sont libres." % [
 			travailleurs, "s" if travailleurs > 1 else ""])
 	elif c.est_a_l_arret():
 		lignes.append("À L'ARRÊT : il manque %d travailleur%s (sur %d)." % [
@@ -229,7 +229,7 @@ func _decrire_un_batiment(c: Case) -> String:
 		lignes.append("Travailleurs : %d" % travailleurs)
 
 	if c.batiment == DonneesBatiments.BATIMENT_GRENIER:
-		lignes.append("Offrandes de la ville : %d / %d" % [_ville.ble, ReglesVille.capacite_de_stockage(_ville)])
+		lignes.append("Nourriture de la ville : %d / %d" % [_ville.ble, ReglesVille.capacite_de_stockage(_ville)])
 
 	return "\n".join(lignes)
 

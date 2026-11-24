@@ -94,8 +94,8 @@ class JaugeDuMecontentement:
 	var details: String = ""
 	## Le mot entier, et sa forme abrégée quand la jauge est trop étroite pour lui (petite fenêtre : à 1280 × 720
 	## il restait « Mécontenteme »). Le survol donne de toute façon le détail.
-	const NOM_COMPLET: String = "Mécontentement"
-	const NOM_ABREGE: String = "Mécont."
+	const NOM_COMPLET: String = "Colère"
+	const NOM_ABREGE: String = "Colère"
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
@@ -239,7 +239,7 @@ func _init() -> void:
 	icone_impot.position = Vector2(3, 1.5)
 	_bouton_impot.add_child(icone_impot)
 	_bouton_impot.serre()
-	_brancher_la_bulle(_bouton_impot, "Impôt des âmes : un clic change le taux (bas, normal, haut).\nPlus haut rapporte plus, mais mécontente.")
+	_brancher_la_bulle(_bouton_impot, "Impôt : un clic change le taux (bas, normal, haut).\nPlus haut rapporte plus, mais met les habitants en colère.")
 	add_child(_bouton_impot)
 
 	_mecontentement = JaugeDuMecontentement.new()

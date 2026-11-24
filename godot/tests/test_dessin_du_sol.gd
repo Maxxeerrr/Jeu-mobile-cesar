@@ -102,9 +102,9 @@ func test_la_fumee_d_un_bassin_monte_moins_haut_que_celle_d_un_sanctuaire() -> v
 
 
 func test_le_pluriel_des_ames() -> void:
-	assert_eq(Affichage.ames(0), "0 âme")
-	assert_eq(Affichage.ames(1), "1 âme")
-	assert_eq(Affichage.ames(75), "75 âmes")
+	assert_eq(Affichage.ames(0), "0 habitant")
+	assert_eq(Affichage.ames(1), "1 habitant")
+	assert_eq(Affichage.ames(75), "75 habitants")
 
 
 # ─── Le sol « cuit » dans des carreaux de texture (refaits seulement là où la carte change) ───
@@ -203,9 +203,9 @@ func test_les_carreaux_couvrent_le_monde_au_facteur_voulu() -> void:
 # ─── Les ressources en couleur dans la barre du haut ───
 
 func test_le_texte_colore_perd_ses_balises_en_alerte() -> void:
-	var texte := "An 1 · %s · %s" % [Affichage.coloree("100 oboles", Affichage.COULEUR_OBOLES), Affichage.coloree("5 âmes", Affichage.COULEUR_AMES)]
+	var texte := "An 1 · %s · %s" % [Affichage.coloree("100 or", Affichage.COULEUR_OBOLES), Affichage.coloree("5 habitants", Affichage.COULEUR_AMES)]
 	assert_true(texte.contains("[color=#"))
-	assert_eq(Affichage.sans_couleur(texte), "An 1 · 100 oboles · 5 âmes")
+	assert_eq(Affichage.sans_couleur(texte), "An 1 · 100 or · 5 habitants")
 	assert_eq(Affichage.sans_couleur("rien à retirer"), "rien à retirer")
 
 

@@ -123,7 +123,7 @@ const CHEMIN_DES_BILANS: String = "user://bilan_des_parties.txt"
 
 
 static func ligne_du_bilan(ville: Ville, minutes_jouees: int) -> String:
-	return "%s | %s | fin : %s %s, an %d mois %d | score %d | palier %d | Colosse %d/%d | sceaux %d | âmes %d (record %d) | trésor %d | %d min de jeu" % [
+	return "%s | %s | fin : %s %s, an %d mois %d | score %d | palier %d | Colosse %d/%d | sceaux %d | habitants %d (record %d) | trésor %d | %d min de jeu" % [
 		Time.get_datetime_string_from_system(false, true), nom_de_la_carte(ville.numero_de_carte), ville.fin, ville.raison_de_la_fin, ville.fin_an, ville.fin_mois,
 		ReglesScenario.score(ville), ville.palier, ville.etages_du_colosse, ReglesColosse.nombre_d_etages(), ville.sceaux,
 		ReglesMaisons.population(ville), ville.population_max, ville.tresor, minutes_jouees]

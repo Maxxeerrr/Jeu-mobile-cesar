@@ -27,7 +27,7 @@ func test_jamais_plus_de_trois_ames_perdues() -> void:
 		ames._process(1.0)
 		assert_lte(ames.nombre_d_ames(), AmesDuFleuve.MAXIMUM)
 		vues = maxi(vues, ames.nombre_d_ames())
-	assert_gt(vues, 0, "en une minute, au moins une âme est remontée")
+	assert_gt(vues, 0, "en une minute, au moins une habitant est remontée")
 	assert_eq(AmesDuFleuve.MAXIMUM, 3)
 
 

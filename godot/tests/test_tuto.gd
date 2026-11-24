@@ -58,7 +58,7 @@ func test_chaque_etape_a_un_titre_et_un_texte_complet() -> void:
 func test_les_textes_donnent_les_vrais_chiffres_du_jeu() -> void:
 	assert_true(Tutoriel.texte_de_l_etape("accueil").contains(str(DonneesBatiments.TRESOR_DE_DEPART)), "le trésor de départ")
 	assert_true(Tutoriel.texte_de_l_etape("patience").contains("9 travailleurs"), "ferme 6 + grenier 3")
-	assert_true(Tutoriel.texte_de_l_etape("patience").contains("18 âmes"), "la moitié travaille")
+	assert_true(Tutoriel.texte_de_l_etape("patience").contains("18 habitants"), "la moitié travaille")
 	assert_true(Tutoriel.texte_de_l_etape("accueil").contains("10 ans"), "la durée du règne")
 	assert_true(Tutoriel.texte_de_l_etape("conseils").contains("score"), "le but")
 	assert_true(Tutoriel.texte_de_l_etape("roi").contains("Colosse"), "le Colosse")

@@ -68,7 +68,7 @@ func test_un_terrain_nu_sans_ame_n_eclaire_pas() -> void:
 	_route(13, 26, Y)
 	ReglesVille.construire(ville, "parcelle", 18, Y + 1)
 	assert_eq(ReglesCarte.lire_case(ville.carte, 18, Y + 1).maison.niveau, "parcelle")
-	assert_eq(_lampes().size(), 0, "D6 : « habité » veut dire que des âmes y vivent")
+	assert_eq(_lampes().size(), 0, "D6 : « habité » veut dire que des habitants y vivent")
 
 
 func test_la_lampe_disparait_avec_la_maison() -> void:

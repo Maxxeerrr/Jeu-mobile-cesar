@@ -48,9 +48,9 @@ func _verifier_l_equivalence(etape: String) -> void:
 			etape + " : sans eau")
 	var causes := {"famine": ville.mois_de_famine > 0, "tribut_impaye": false}
 	assert_eq(ReglesMecontentement.variation_du_mecontentement(ville, causes, couverture),
-			ReglesMecontentement.variation_du_mecontentement(ville, causes), etape + " : variation du mécontentement")
+			ReglesMecontentement.variation_du_mecontentement(ville, causes), etape + " : variation du colère")
 	assert_eq(ReglesImprevus.habitations_exposees_a_la_contagion(ville, couverture),
-			ReglesImprevus.habitations_exposees_a_la_contagion(ville), etape + " : exposées à la contagion")
+			ReglesImprevus.habitations_exposees_a_la_contagion(ville), etape + " : exposées à la maladie")
 	for services in [1, DonneesMaisons.SERVICES_POUR_UNE_MAISON_SERVIE, 3, DonneesMaisons.SERVICES_POUR_UNE_MAISON_ALLUMEE]:
 		assert_eq(ReglesDecrets.maisons_servies(ville, services, couverture), ReglesDecrets.maisons_servies(ville, services),
 				etape + " : maisons servies par %d services" % services)
@@ -62,12 +62,12 @@ func _verifier_l_equivalence(etape: String) -> void:
 func _verifier_la_photo(etape: String) -> void:
 	var photo := TableauDeBord.photo(ville)
 	assert_eq(photo["couverture"], ReglesRayons.couverture_de_la_ville(ville), etape + " : couverture de la photo")
-	assert_eq(photo["population"], ReglesMaisons.population(ville), etape + " : âmes")
+	assert_eq(photo["population"], ReglesMaisons.population(ville), etape + " : habitants")
 	assert_eq(photo["score"], ReglesScenario.score(ville), etape + " : score")
 	assert_eq(photo["sans_eau"], ReglesMecontentement.habitations_sans_eau(ville), etape + " : sans eau")
 	assert_eq(photo["variation_mecontentement"], ReglesMecontentement.variation_du_mecontentement(ville,
 			{"famine": ville.mois_de_famine > 0, "tribut_impaye": false}), etape + " : variation")
-	assert_eq(photo["exposees"], ReglesImprevus.habitations_exposees_a_la_contagion(ville), etape + " : contagion")
+	assert_eq(photo["exposees"], ReglesImprevus.habitations_exposees_a_la_contagion(ville), etape + " : maladie")
 	assert_eq(photo["decret"], TableauDeBord.decret_affiche(ville), etape + " : décret affiché")
 	# Les écrans construits avec la photo disent la même chose qu'avec une photo neuve prise par eux-mêmes.
 	assert_eq(TableauDeBord.alertes(ville, photo), TableauDeBord.alertes(ville), etape + " : alertes")
@@ -133,18 +133,18 @@ func test_la_photo_suit_la_ville_a_chaque_changement() -> void:
 	ReglesVille.annuler_la_derniere_action(ville)
 	_verifier("retour (le puits revient)")
 	ReglesVille.basculer_le_repos(ville, 9, C + 2)
-	_verifier("bains mis au repos")
+	_verifier("bains mis en pause")
 	ReglesVille.basculer_le_repos(ville, 9, C + 2)
 	_verifier("bains réveillés")
 	ville.ble = 0
-	_verifier("entrepôts vides (marché sans offrandes)")
+	_verifier("greniers vides (marché sans nourriture)")
 	ville.ble = 500
 	for mois in 18:
 		ReglesTemps.passer_un_mois(ville, _hasard())
 		_verifier("mois %d (imprévus tirés au hasard)" % (mois + 1))
 	for mois in 3:
 		ReglesTemps.passer_un_mois(ville, Hasard.toujours())
-		_verifier("mois où tout arrive %d (feux, effondrements, contagion)" % (mois + 1))
+		_verifier("mois où tout arrive %d (feux, effondrements, maladie)" % (mois + 1))
 
 
 func test_une_photo_prise_avant_un_changement_n_est_plus_juste() -> void:

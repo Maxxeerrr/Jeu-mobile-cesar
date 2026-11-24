@@ -125,7 +125,7 @@ func test_le_premier_sacrifice_a_sa_carte_une_seule_fois() -> void:
 	ville.date = DateJeu.new(3, 8)
 	scene.passer_un_mois()
 	await wait_process_frames(2)
-	assert_ne(scene.proclamation.genre_affiche(), AnnoncesDuRegne.GENRE_SACRIFICE, "l'an 3 : pas de nouvelle carte du sacrifice")
+	assert_ne(scene.proclamation.genre_affiche(), AnnoncesDuRegne.GENRE_SACRIFICE, "l'an 3 : pas de nouvelle carte du taxe du Roi")
 
 
 ## Dans la partie d'apprentissage, l'étape « Le Roi Sans-Tête » montre la carte d'exemple.
@@ -165,13 +165,13 @@ func test_pas_de_bulle_du_journal_en_double_avec_la_carte() -> void:
 	var tout := " | ".join(scene.journal.textes_proposes())
 	assert_false(tout.contains("Décret « Silence » tenu"), "le jugement est sur la carte")
 	assert_false(tout.contains("Le Roi ordonne"), "le décret est sur la carte")
-	assert_false(tout.contains("Sacrifice au Roi Sans-Tête payé"), "le sacrifice est dans le bilan de la carte")
+	assert_false(tout.contains("Taxe du Roi payée"), "la taxe du Roi est dans le bilan de la carte")
 	assert_false(tout.contains("Bilan de l'an"), "le bilan est sur la carte")
 	var gardes: Array[String] = []
 	for m: Dictionary in scene.journal.messages:
 		gardes.append(String(m["texte"]))
 	assert_true(" | ".join(gardes).contains("Décret « Silence » tenu"), "le journal garde le jugement")
-	assert_true(" | ".join(gardes).contains("Sacrifice au Roi Sans-Tête payé"), "le sacrifice a bien eu lieu (et le journal le garde)")
+	assert_true(" | ".join(gardes).contains("Taxe du Roi payée"), "la taxe du Roi a bien eu lieu (et le journal le garde)")
 
 
 ## Une habitation habitée, pour que le sacrifice de l'an 2 ne soit pas nul.

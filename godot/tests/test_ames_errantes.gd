@@ -93,7 +93,7 @@ func test_la_trainee_suit_l_ame() -> void:
 		ames._process(0.05)
 	var ame: Dictionary = ames._ames[0]
 	var trainee: PackedVector2Array = ame["trainee"]
-	assert_ne(trainee[trainee.size() - 1], trainee[trainee.size() - 2], "l'âme avance, sa traînée aussi")
+	assert_ne(trainee[trainee.size() - 1], trainee[trainee.size() - 2], "l'habitant avance, sa traînée aussi")
 
 
 func test_nuit3_le_plus_court_chemin_suit_les_chemins() -> void:

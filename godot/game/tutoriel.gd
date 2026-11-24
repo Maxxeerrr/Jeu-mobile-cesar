@@ -225,8 +225,8 @@ static func titre_de_l_etape(id: String) -> String:
 		"route": return "Le chemin"
 		"maisons": return "Les habitations"
 		"arrivee": return "Le temps qui passe"
-		"eau": return "L'oubli"
-		"ble": return "Les offrandes"
+		"eau": return "L'eau"
+		"ble": return "La nourriture"
 		"patience": return "Des bras pour travailler"
 		"marche": return "Le marché"
 		"fiche": return "Ce qui manque"
@@ -260,27 +260,27 @@ static func action_de_l_etape(id: String) -> String:
 		"maisons":
 			return "Menu « Base » → %s. Posez %d habitations à %d cases ou moins du chemin (glissez pour en poser un rectangle)." % [b["parcelle"]["nom"], etapes["maisons"]["nombre"], DonneesMaisons.DISTANCE_MAX_AU_CHEMIN]
 		"arrivee":
-			return "Lancez le temps : bouton ▶ en haut à droite (ou touche 1 ; 2 pour aller plus vite, Espace pour la pause). Attendez que des âmes s'installent."
+			return "Lancez le temps : bouton ▶ en haut à droite (ou touche 1 ; 2 pour aller plus vite, Espace pour la pause). Attendez que des habitants s'installent."
 		"eau":
 			return "Menu « Santé » → %s. Posez-en un à %d cases ou moins des habitations." % [b["puits"]["nom"], b["puits"]["rayon"]]
 		"ble":
 			return "Menu « Vivres » : posez un %s et un %s, à %d cases au moins des habitations." % [b["ferme"]["nom"], b["grenier"]["nom"], int(DonneesBatiments.NUISANCES["ferme"]["rayon"]) + 1]
 		"patience":
 			var travailleurs := _travailleurs_du_ble()
-			return "Attendez que le potager et le grenier tournent (ils ne sont plus grisés). Il leur faut %d travailleurs, soit %d âmes. Le temps passe en ×2." % [travailleurs, _ames_pour(travailleurs)]
+			return "Attendez que le potager et le grenier tournent (ils ne sont plus grisés). Il leur faut %d travailleurs, soit %d habitants. Le temps passe en ×2." % [travailleurs, _ames_pour(travailleurs)]
 		"marche":
 			return "Menu « Vivres » → %s. Posez-le à %d cases ou moins des habitations, mais pas collé à elles." % [b["marche"]["nom"], b["marche"]["rayon"]]
 		"fiche":
 			return "Sans rien en main, cliquez une habitation : sa fiche dit son niveau et ce qui lui manque pour monter. Puis « Suivant »."
 		"evoluer":
-			return "Attendez qu'une habitation devienne une « %s » (%d âmes). Si rien ne bouge, regardez sa fiche." % [DonneesMaisons.NOM_DU_NIVEAU["maison"], DonneesMaisons.HABITANTS_PAR_NIVEAU["maison"]]
+			return "Attendez qu'une habitation devienne une « %s » (%d habitants). Si rien ne bouge, regardez sa fiche." % [DonneesMaisons.NOM_DU_NIVEAU["maison"], DonneesMaisons.HABITANTS_PAR_NIVEAU["maison"]]
 		"vigiles":
 			return "Menu « Sécurité » → %s. Posez-le au milieu de la ville : il éteint les feux à %d cases ou moins." % [b["vigiles"]["nom"], b["vigiles"]["rayon"]]
 		"quartiers":
 			return "Quand une habitation a %d habitations occupées ou plus autour d'elle (à %d cases ou moins), posez près d'elles des %s (menu « Santé »)." % [
 				DonneesImprevus.VOISINES_POUR_UN_QUARTIER_DENSE, DonneesImprevus.DISTANCE_DU_QUARTIER, b["thermes"]["nom"]]
 		"roi":
-			return "Au mois %d de chaque année, dès l'an %d, le Roi prend un sacrifice d'oboles : gardez-en de côté. Dès l'an %d, il impose aussi un décret par an : une carte l'annonce en haut de l'écran, le panneau de droite suit votre avancée." % [
+			return "Au mois %d de chaque année, dès l'an %d, le Roi prend une taxe en or : gardez-en de côté. Dès l'an %d, il impose aussi un décret par an : une carte l'annonce en haut de l'écran, le panneau de droite suit votre avancée." % [
 				DonneesEconomie.MOIS_DU_TRIBUT, DonneesEconomie.PREMIER_AN_DU_TRIBUT, DonneesDecrets.PREMIER_AN]
 		"conseils":
 			return "Le tutoriel est fini. Grandissez par petits morceaux : habitations et services ensemble. Le livre (en haut à droite) explique tout. « Terminer » vous ramène au menu : lancez une vraie partie avec « Jouer ». Elle s'arrête à la fin de l'an %d : faites le plus gros score !" % DonneesScenario.AN_LIMITE
@@ -293,30 +293,30 @@ static func pourquoi_de_l_etape(id: String) -> String:
 	var nuisances := DonneesBatiments.NUISANCES
 	match id:
 		"accueil":
-			return "Le score compte vos âmes, les paliers de la ville et les étages du Colosse du Roi. Vous partez avec %d oboles : chaque bâtiment coûte, et certains coûtent chaque mois." % DonneesBatiments.TRESOR_DE_DEPART
+			return "Le score compte vos habitants, les paliers de la ville et les étages du Colosse du Roi. Vous partez avec %d or : chaque bâtiment coûte, et certains coûtent chaque mois." % DonneesBatiments.TRESOR_DE_DEPART
 		"route":
 			return "Une habitation ne grandit que si un chemin passe à %d cases ou moins d'elle (diagonales comprises)." % DonneesMaisons.DISTANCE_MAX_AU_CHEMIN
 		"maisons":
-			return "C'est là que vivent les âmes. Deux mois plus tard, chaque habitation devient un « %s » de %d âmes." % [DonneesMaisons.NOM_DU_NIVEAU["tente"], DonneesMaisons.HABITANTS_PAR_NIVEAU["tente"]]
+			return "C'est là que vivent les habitants. Deux mois plus tard, chaque habitation devient un « %s » de %d habitants." % [DonneesMaisons.NOM_DU_NIVEAU["tente"], DonneesMaisons.HABITANTS_PAR_NIVEAU["tente"]]
 		"arrivee":
 			return "Rien ne bouge tant que le temps est arrêté. Un mois dure %d secondes en vitesse normale." % roundi(DonneesTemps.DUREE_DUN_MOIS_MS / 1000.0)
 		"eau":
-			return "Sans oubli, une habitation reste un « %s » et la ville finit par s'énerver." % DonneesMaisons.NOM_DU_NIVEAU["tente"]
+			return "Sans eau, une habitation reste un « %s » et la ville finit par s'énerver." % DonneesMaisons.NOM_DU_NIVEAU["tente"]
 		"ble":
-			return "Le potager fait pousser les offrandes, le grenier les garde (sans lui, la récolte est perdue). Trop près, ils empêchent les habitations de dépasser « %s ». Au bord du fleuve, un potager produit %d offrandes au lieu de %d." % [
+			return "Le potager fait pousser la nourriture, le grenier la garde (sans lui, la récolte est perdue). Trop près, ils empêchent les habitations de dépasser « %s ». Au bord du fleuve, un potager produit %d de nourriture au lieu de %d." % [
 				DonneesMaisons.NOM_DU_NIVEAU[nuisances["ferme"]["niveau_max"]], DonneesImprevus.PRODUCTION_DUNE_FERME_AU_BORD_DE_L_EAU, DonneesEconomie.PRODUCTION_DUNE_FERME]
 		"patience":
-			return "Les âmes sont aussi vos travailleurs : sans assez d'âmes, un bâtiment reste à l'arrêt. Survolez le nombre d'âmes, en haut à gauche, pour voir les travailleurs."
+			return "Les habitants sont aussi vos travailleurs : sans assez d'habitants, un bâtiment reste à l'arrêt. Survolez le nombre d'habitants, en haut à gauche, pour voir les travailleurs."
 		"marche":
-			return "Le marché porte les offrandes de le grenier jusqu'aux habitations. Collé à elles, il les bloque au niveau « %s »." % DonneesMaisons.NOM_DU_NIVEAU[nuisances["marche"]["niveau_max"]]
+			return "Le marché porte la nourriture du grenier jusqu'aux habitations. Collé à elles, il les bloque au niveau « %s »." % DonneesMaisons.NOM_DU_NIVEAU[nuisances["marche"]["niveau_max"]]
 		"fiche":
-			return "Chaque niveau demande un service de plus (oubli, offrandes, souvenir…). La fiche est le meilleur moyen de savoir quoi construire ensuite."
+			return "Chaque niveau demande un service de plus (eau, nourriture, religion…). La fiche est le meilleur moyen de savoir quoi construire ensuite."
 		"evoluer":
-			return "Une habitation qui monte loge plus d'âmes : plus d'impôts, plus de travailleurs, plus de score."
+			return "Une habitation qui monte loge plus d'habitants : plus d'impôts, plus de travailleurs, plus de score."
 		"vigiles":
 			return "Dès l'an %d, un bâtiment peut prendre feu, et la flamme gagne ses voisins. Le poste demande %d travailleurs." % [DonneesImprevus.DERNIERE_ANNEE_SANS_INCENDIE + 1, b["vigiles"]["travailleurs"]]
 		"quartiers":
-			return "Dans un quartier serré sans purification, la maladie peut vider d'un coup plusieurs habitations (une chance sur %d par mois et par habitation) : elles redeviennent des habitations vides. Un bandeau orange, en haut, prévient : cliquez-le pour les voir." % roundi(1.0 / DonneesImprevus.CHANCE_D_EPIDEMIE)
+			return "Dans un quartier serré sans hygiène, la maladie peut vider d'un coup plusieurs habitations (une chance sur %d par mois et par habitation) : elles redeviennent des habitations vides. Un bandeau orange, en haut, prévient : cliquez-le pour les voir." % roundi(1.0 / DonneesImprevus.CHANCE_D_EPIDEMIE)
 		"roi":
 			return "Tenez le décret jusqu'au mois %d : le Roi appose un sceau. Chaque sceau permet de bâtir un étage de son Colosse, et chaque étage rapporte du score et un petit bonus." % DonneesDecrets.MOIS_DU_JUGEMENT
 	return ""

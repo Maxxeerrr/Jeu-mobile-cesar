@@ -327,20 +327,20 @@ static func rappel_de_la_declaration(ville: Ville) -> Dictionary:
 	if not ReglesDepenses.peut_declarer(ville) \
 			or ReglesDepenses.mois_avant_le_tribut(ville.date) != DonneesEconomie.MOIS_D_AVERTISSEMENT_DU_TRIBUT:
 		return {}
-	return {"texte": "Le sacrifice approche : choisissez votre déclaration dans le panneau des objectifs.", "gravite": GRAVITE_INFO, "sorte": "rappel_sacrifice"}
+	return {"texte": "La taxe du Roi approche : choisissez votre déclaration dans le panneau des objectifs.", "gravite": GRAVITE_INFO, "sorte": "rappel_sacrifice"}
 
 
 ## Le bilan d'une année qui se termine : les âmes gagnées ou perdues, et le trésor.
 ## `score` et `score_au_debut` (mission 2, facultatifs) : le score et ce que l'année lui a rapporté, comme sur la carte.
 static func bilan_de_l_an(an: int, ames: int, ames_au_debut: int, tresor: int, score: int = -1, score_au_debut: int = -1) -> Dictionary:
 	var ecart := ames - ames_au_debut
-	var mouvement := "autant d'âmes qu'au début"
+	var mouvement := "autant d'habitants qu'au début"
 	if ecart > 0:
-		mouvement = "+%d âmes" % ecart
+		mouvement = "+%d habitants" % ecart
 	elif ecart < 0:
-		mouvement = "−%d âmes" % -ecart
+		mouvement = "−%d habitants" % -ecart
 	return {
-		"texte": "Bilan de l'an %d : %s (%s), trésor de %d oboles%s." % [an, Affichage.ames(ames), mouvement, tresor,
+		"texte": "Bilan de l'an %d : %s (%s), trésor de %d or%s." % [an, Affichage.ames(ames), mouvement, tresor,
 				(", score %s (%s%s)" % [Aide._milliers(score), "+" if score >= score_au_debut else "−",
 						Aide._milliers(absi(score - score_au_debut))]) if score >= 0 and score_au_debut >= 0 else ""],
 		"gravite": GRAVITE_ATTENTION if ecart < 0 or tresor < 0 else GRAVITE_INFO,
@@ -399,7 +399,7 @@ static func messages_du_mois(rapport: Dictionary, ville: Ville) -> Array[Diction
 		liste.append({"texte": "Mauvaise récolte : les potagers produiront moins cette année.", "gravite": GRAVITE_ATTENTION, "sorte": "recolte"})
 	if rapport["famine"]:
 		var abandons: int = rapport["habitations_abandonnees"]
-		liste.append({"texte": "Famine (%d mois)%s." % [ville.mois_de_famine, " : %s, faute d'offrandes" % accorde(abandons, "habitation abandonnée", "habitations abandonnées") if abandons > 0 else ""], "gravite": GRAVITE_DANGER, "sorte": "disette"})
+		liste.append({"texte": "Famine (%d mois)%s." % [ville.mois_de_famine, " : %s, faute de nourriture" % accorde(abandons, "habitation abandonnée", "habitations abandonnées") if abandons > 0 else ""], "gravite": GRAVITE_DANGER, "sorte": "disette"})
 	# Les décrets du Roi (section 15), les paliers (17.2).
 	var jugement: Dictionary = rapport.get("decret", {})
 	if not jugement.is_empty():
@@ -409,7 +409,7 @@ static func messages_du_mois(rapport: Dictionary, ville: Ville) -> Array[Diction
 			liste.append({"texte": "Décret « %s » tenu !%s" % [nom_du_decret,
 					" Vous pouvez bâtir un étage du Colosse (panneau des objectifs)." if en_attente else ""], "gravite": GRAVITE_BON, "temps_fort": true, "sorte": "jugement"})
 		else:
-			liste.append({"texte": "Décret « %s » raté : le Roi prend %d oboles, la ville grogne." % [nom_du_decret, jugement["penalite"]], "gravite": GRAVITE_DANGER, "temps_fort": true, "sorte": "jugement"})
+			liste.append({"texte": "Décret « %s » raté : le Roi prend %d or, la ville grogne." % [nom_du_decret, jugement["penalite"]], "gravite": GRAVITE_DANGER, "temps_fort": true, "sorte": "jugement"})
 	var annonce: String = rapport.get("decret_annonce", DonneesDecrets.AUCUN)
 	if annonce != DonneesDecrets.AUCUN:
 		var carte := TableauDeBord.decret_affiche(ville)
@@ -420,14 +420,14 @@ static func messages_du_mois(rapport: Dictionary, ville: Ville) -> Array[Diction
 	if palier > 0:
 		liste.append({"texte": "Palier atteint : votre ville devient « %s » (+%d au score)." % [ReglesScenario.nom_du_palier(palier), DonneesScenario.POINTS_PAR_PALIER], "gravite": GRAVITE_BON, "temps_fort": true, "sorte": "palier"})
 	if rapport.get("controle", false):
-		liste.append({"texte": "Contrôle du Roi Sans-Tête : déclaration fausse, amende de %d oboles." % rapport["amende"], "gravite": GRAVITE_DANGER, "temps_fort": true, "sorte": "controle"})
+		liste.append({"texte": "Contrôle du Roi Sans-Tête : déclaration fausse, amende de %d or." % rapport["amende"], "gravite": GRAVITE_DANGER, "temps_fort": true, "sorte": "controle"})
 	elif rapport["tribut"] > 0 and rapport.get("declaration", DonneesEconomie.DECLARATION_DE_DEPART) != DonneesEconomie.DECLARATION_DE_DEPART:
 		liste.append({"texte": "Pas de contrôle : la déclaration est passée.", "gravite": GRAVITE_BON, "temps_fort": true, "sorte": "controle_passe"})
 	if rapport["tribut"] > 0:
 		if rapport["tribut_impaye"]:
-			liste.append({"texte": "Sacrifice au Roi Sans-Tête impayé : %d oboles manquent !" % (int(rapport["tribut"]) + int(rapport.get("amende", 0))), "gravite": GRAVITE_DANGER, "temps_fort": true, "sorte": "sacrifice_impaye"})
+			liste.append({"texte": "Taxe du Roi impayée : %d or manque !" % (int(rapport["tribut"]) + int(rapport.get("amende", 0))), "gravite": GRAVITE_DANGER, "temps_fort": true, "sorte": "sacrifice_impaye"})
 		else:
-			liste.append({"texte": "Sacrifice au Roi Sans-Tête payé : %d oboles." % rapport["tribut"], "gravite": GRAVITE_INFO, "temps_fort": true, "sorte": "sacrifice"})
+			liste.append({"texte": "Taxe du Roi payée : %d or." % rapport["tribut"], "gravite": GRAVITE_INFO, "temps_fort": true, "sorte": "sacrifice"})
 	if not imprevus["feux_eteints"].is_empty():
 		liste.append({"texte": "Les pompiers ont éteint %s." % accorde(imprevus["feux_eteints"].size(), "feu", "feux"), "gravite": GRAVITE_BON, "sorte": "feux_eteints"})
 	return liste
@@ -449,5 +449,5 @@ static func message_des_batiments_a_l_arret(ville: Ville) -> Dictionary:
 		return {}
 	var nom := String(DonneesBatiments.BATIMENTS[premier]["nom"])
 	var autres := "" if nombre == 1 else " (et %s)" % accorde(nombre - 1, "autre bâtiment", "autres bâtiments")
-	return {"texte": "%s à l'arrêt%s : il manque %s. Bâtissez des habitations, ou mettez au repos un bâtiment moins utile (dans sa fiche) pour libérer ses travailleurs." % [
+	return {"texte": "%s à l'arrêt%s : il manque %s. Bâtissez des habitations, ou mettez en pause un bâtiment moins utile (dans sa fiche) pour libérer ses travailleurs." % [
 			nom, autres, accorde(manquants, "travailleur", "travailleurs")], "gravite": GRAVITE_ATTENTION, "sorte": "arret"}

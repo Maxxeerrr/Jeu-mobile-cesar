@@ -76,7 +76,7 @@ func test_quand_la_malediction_tombe_il_reparait_face_aux_jardins() -> void:
 	for i in roundi(Passeur.DELAI_AVANT_LA_FRAPPE / 0.05) + 5:
 		passeur._process(0.05)
 	assert_true(passeur.en_route(), "il a reparu")
-	assert_lt(passeur.lanterne().distance_to(Affichage.centre_sol(jardin.x, jardin.y)), Affichage.TAILLE_CASE * 4.0, "face au jardin")
+	assert_lt(passeur.lanterne().distance_to(Affichage.centre_sol(jardin.x, jardin.y)), Affichage.TAILLE_CASE * 4.0, "face au potager")
 	assert_gt(passeur._lieu_maudit, -1.0)
 	passeur.lever_la_malediction()
 	assert_eq(passeur._lieu_maudit, -1.0)

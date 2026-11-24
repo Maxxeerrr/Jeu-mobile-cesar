@@ -137,7 +137,7 @@ func test_menu_principal_avec_et_sans_partie() -> void:
 	add_child_autofree(menu)
 	menu.montrer(false, Vector2(853, 480))
 	assert_eq(menu.boutons_visibles(), ["Jouer", "Tutoriel", "Comment jouer", "Options", "Crédits", "Quitter"] as Array[String])
-	menu.montrer(true, Vector2(853, 480), "An 2, mois 3 · 40 âmes")
+	menu.montrer(true, Vector2(853, 480), "An 2, mois 3 · 40 habitants")
 	assert_eq(menu.boutons_visibles(), ["Continuer", "Nouvelle partie", "Tutoriel", "Comment jouer", "Options", "Crédits", "Quitter"] as Array[String])
 	assert_true(menu.a_une_partie())
 
@@ -147,7 +147,7 @@ func test_au_tout_premier_lancement_le_tutoriel_est_conseille() -> void:
 	add_child_autofree(menu)
 	menu.montrer(false, Vector2(853, 480), "", true)
 	assert_eq(menu.boutons_visibles(), ["Jouer", "Tutoriel (conseillé)", "Comment jouer", "Options", "Crédits", "Quitter"] as Array[String])
-	menu.montrer(true, Vector2(853, 480), "An 2, mois 3 · 40 âmes", true)
+	menu.montrer(true, Vector2(853, 480), "An 2, mois 3 · 40 habitants", true)
 	assert_true(menu.boutons_visibles().has("Tutoriel"), "avec une partie en cours, « Continuer » reste le bouton principal")
 
 
@@ -161,7 +161,7 @@ func test_le_bouton_tutoriel_previent_la_scene() -> void:
 func test_menu_principal_tient_a_l_ecran() -> void:
 	var menu := EcranTitre.new()
 	add_child_autofree(menu)
-	menu.montrer(true, Vector2(853, 480), "An 1, mois 1 · 0 âme")
+	menu.montrer(true, Vector2(853, 480), "An 1, mois 1 · 0 habitant")
 	var ecran := Rect2(0, 0, 853, 480)
 	for b in [menu._bouton_continuer, menu._bouton_nouvelle_partie, menu._bouton_quitter]:
 		assert_true(ecran.encloses(Rect2((b as Control).position, (b as Control).size)), (b as Bouton).text)
@@ -173,7 +173,7 @@ func _rects_du_hud(ecran: Vector2) -> Array[Rect2]:
 	var haut := BarreDuHaut.new()
 	add_child_autofree(haut)
 	haut.mettre_a_jour({"oboles": 18567, "ames": 1240, "offrandes": 228, "date": "An 10, mois 12",
-			"sacrifice": "Sacrifice dans 12 mois", "impot": "Normal", "avec_variations": true, "oboles_var": -1234, "ames_var": 25, "offrandes_var": -8})
+			"sacrifice": "Taxe du Roi dans 12 mois", "impot": "Normal", "avec_variations": true, "oboles_var": -1234, "ames_var": 25, "offrandes_var": -8})
 	haut.placer(ecran.x)
 	var bas := BarreDeConstruction.new()
 	add_child_autofree(bas)
@@ -373,9 +373,9 @@ func test_seuls_vivres_culture_et_bains_fument() -> void:
 	for s in Fumees.sources_de(ville):
 		sortes.append(String(s["sorte"]))
 	assert_true(sortes.has("culture"), "le sanctuaire fume (encens)")
-	assert_true(sortes.has("vivres"), "le jardin fume")
+	assert_true(sortes.has("vivres"), "le potager fume")
 	assert_true(sortes.has("sante"), "les bains fument (vapeur)")
-	assert_eq(sortes.size(), 3, "ni le puits ni les gardiens")
+	assert_eq(sortes.size(), 3, "ni le puits ni les pompiers")
 
 
 func test_les_chiffres_flottants_s_effacent() -> void:
@@ -409,7 +409,7 @@ func test_la_jauge_de_mecontentement_est_dans_la_barre_du_haut() -> void:
 	assert_true(haut._mecontentement.visible, "la jauge a sa place")
 	assert_eq(haut._mecontentement.chiffre.text, "85")
 	assert_eq(haut._mecontentement.couleur_de_l_etat(), Affichage.ETAT_DANGER, "au-delà du seuil du refus de l'impôt : rouge")
-	assert_eq(haut._mecontentement.nom.get_line_count(), 1, "« Mécontentement » sur une ligne")
+	assert_eq(haut._mecontentement.nom.get_line_count(), 1, "« Colère » sur une ligne")
 	assert_true(haut._mecontentement.details.contains("85 / 100"), "la bulle donne le chiffre")
 	assert_true(haut.zones_occupees().has(haut._mecontentement.get_global_rect()), "elle arrête la souris")
 
@@ -606,7 +606,7 @@ func test_le_journal_accorde_ses_pluriels() -> void:
 func test_le_compte_a_rebours_pulse_le_mois_du_sacrifice() -> void:
 	var haut := BarreDuHaut.new()
 	add_child_autofree(haut)
-	var d := {"oboles": 10, "ames": 5, "offrandes": 0, "date": "An 2, mois 12", "sacrifice": "Sacrifice : 90, ce mois-ci",
+	var d := {"oboles": 10, "ames": 5, "offrandes": 0, "date": "An 2, mois 12", "sacrifice": "Taxe du Roi : 90, ce mois-ci",
 			"impot": "Normal", "sacrifice_proche": true, "sacrifice_ce_mois": true}
 	haut.mettre_a_jour(d)
 	assert_true(haut.is_processing(), "il pulse ce mois-là")
@@ -619,7 +619,7 @@ func test_le_compte_a_rebours_pulse_le_mois_du_sacrifice() -> void:
 func test_le_menu_principal_se_parcourt_au_clavier() -> void:
 	var menu := EcranTitre.new()
 	add_child_autofree(menu)
-	menu.montrer(true, Vector2(853, 480), "An 1, mois 1 · 0 âme")
+	menu.montrer(true, Vector2(853, 480), "An 1, mois 1 · 0 habitant")
 	await wait_frames(2)
 	assert_eq(get_viewport().gui_get_focus_owner(), menu._bouton_continuer, "Continuer a le focus d'emblée")
 	for b in [menu._bouton_continuer, menu._bouton_nouvelle_partie, menu._bouton_options, menu._bouton_quitter]:
@@ -667,7 +667,7 @@ func test_le_panneau_des_objectifs_propose_la_declaration_pendant_l_avertissemen
 	panneau.mettre_a_jour(d)
 	var bouton := panneau.find_child("Declaration", true, false) as Bouton
 	assert_not_null(bouton, "le bouton de déclaration")
-	assert_eq(bouton.text, "Arrangée")
+	assert_eq(bouton.text, "Un peu fausse")
 	assert_eq(d["declaration_controle"], 25)
 	watch_signals(panneau)
 	bouton.pressed.emit()
@@ -681,7 +681,7 @@ func test_le_journal_annonce_le_controle_et_l_amende() -> void:
 	rapport["amende"] = 42
 	rapport["declaration"] = "arrangee"
 	var textes: Array = Journal.messages_du_mois(rapport, AidesDeTest.ville_d_essai()).map(func(m: Dictionary) -> String: return m["texte"])
-	assert_true(textes.any(func(t: String) -> bool: return t.contains("amende de 42 oboles")), str(textes))
+	assert_true(textes.any(func(t: String) -> bool: return t.contains("amende de 42 or")), str(textes))
 
 
 func test_la_vue_des_besoins_montre_sa_legende() -> void:
@@ -703,11 +703,11 @@ func test_la_fiche_marque_les_besoins_par_des_images() -> void:
 func test_le_journal_fait_le_bilan_de_l_annee() -> void:
 	var bon := Journal.bilan_de_l_an(3, 1200, 800, 950)
 	assert_true(String(bon["texte"]).contains("Bilan de l'an 3"), bon["texte"])
-	assert_true(String(bon["texte"]).contains("+400 âmes"), bon["texte"])
-	assert_true(String(bon["texte"]).contains("950 oboles"), bon["texte"])
+	assert_true(String(bon["texte"]).contains("+400 habitants"), bon["texte"])
+	assert_true(String(bon["texte"]).contains("950 or"), bon["texte"])
 	assert_eq(bon["gravite"], Journal.GRAVITE_INFO)
 	var mauvais := Journal.bilan_de_l_an(4, 700, 1200, -50)
-	assert_true(String(mauvais["texte"]).contains("−500 âmes"), mauvais["texte"])
+	assert_true(String(mauvais["texte"]).contains("−500 habitants"), mauvais["texte"])
 	assert_eq(mauvais["gravite"], Journal.GRAVITE_ATTENTION)
 
 
@@ -746,10 +746,10 @@ func test_la_fiche_nomme_ce_qui_manque_a_une_habitation_qui_va_redescendre() -> 
 	ReglesVille.construire(ville, "parcelle", c, c)
 	ReglesCarte.lire_case(ville.carte, c, c).maison.niveau = "maison"
 	# Ni chemin, ni oubli, ni offrandes : tout ce que la tombe-maison exige manque.
-	assert_eq(FicheDInformation.ce_qui_manque_au_niveau_actuel(ville, c, c, "maison"), ["chemin", "oubli", "offrandes"])
+	assert_eq(FicheDInformation.ce_qui_manque_au_niveau_actuel(ville, c, c, "maison"), ["chemin", "eau", "nourriture"])
 	ReglesVille.construire(ville, "route", c + 1, c)
 	ReglesVille.construire(ville, "puits", c, c + 1)
-	assert_eq(FicheDInformation.ce_qui_manque_au_niveau_actuel(ville, c, c, "maison"), ["offrandes"])
+	assert_eq(FicheDInformation.ce_qui_manque_au_niveau_actuel(ville, c, c, "maison"), ["nourriture"])
 
 
 # ─── le but du jeu, le décret et le Colosse à l'écran (REGLES.md, 15 et 17) ───
@@ -757,8 +757,8 @@ func test_la_fiche_nomme_ce_qui_manque_a_une_habitation_qui_va_redescendre() -> 
 func test_l_aide_explique_le_but_du_jeu() -> void:
 	var texte := Aide.texte_du_but_du_jeu()
 	assert_true(texte.contains("10 ANS"))
-	assert_true(texte.contains("Capitale des morts (20 000 âmes)"))
-	assert_true(texte.contains("6. Couronne, 50 000 oboles"))
+	assert_true(texte.contains("Capitale des morts (20 000 habitants)"))
+	assert_true(texte.contains("6. Couronne, 50 000 or"))
 	assert_true(Aide.texte_de_l_aide().begins_with("LE BUT DU JEU"))
 	assert_eq(Aide.chapitres()[0]["titre"], "Le but du jeu", "le premier chapitre ouvert")
 
@@ -779,7 +779,7 @@ func test_le_panneau_propose_l_etage_du_colosse_quand_un_sceau_attend() -> void:
 	ville.tresor = 400
 	var d := TableauDeBord.objectifs(ville)
 	assert_true(d["colosse_en_attente"])
-	assert_false(d["colosse_possible"], "pas assez d'oboles")
+	assert_false(d["colosse_possible"], "pas assez d'or")
 	assert_eq(d["colosse_cout"], 500)
 	var panneau := PanneauObjectifs.new()
 	add_child_autofree(panneau)
@@ -810,7 +810,7 @@ func test_le_journal_explique_un_batiment_a_l_arret() -> void:
 	ReglesCarte.lire_case(ville.carte, 3, 3).travailleurs_manquants = 6
 	var message := Journal.message_des_batiments_a_l_arret(ville)
 	assert_true(String(message["texte"]).contains("à l'arrêt : il manque 6 travailleurs"))
-	assert_true(String(message["texte"]).contains("mettez au repos"))
+	assert_true(String(message["texte"]).contains("mettez en pause"))
 
 
 func test_le_bilan_des_parties_ajoute_une_ligne_par_partie() -> void:
@@ -837,7 +837,7 @@ func test_le_panneau_previent_si_l_etage_empeche_de_payer_le_sacrifice() -> void
 	ReglesCarte.lire_case(ville.carte, 5, 5).maison.niveau = "palais"
 	ville.sceaux = 1
 	ville.tresor = 520
-	assert_true(TableauDeBord.objectifs(ville)["colosse_risque"], "il resterait 20 oboles pour un sacrifice de 180")
+	assert_true(TableauDeBord.objectifs(ville)["colosse_risque"], "il resterait 20 or pour une taxe de 180")
 	ville.tresor = 5000
 	assert_false(TableauDeBord.objectifs(ville)["colosse_risque"])
 
@@ -852,16 +852,16 @@ func test_la_barre_grise_les_batiments_sous_cadenas() -> void:
 	assert_false((barre._cadenas["route"] as CadenasDessine).visible, "un bâtiment ouvert n'en a pas")
 	assert_eq((barre._couts["puits"] as Label).text, "1re habitation")
 	assert_eq((barre._couts["ecole"] as Label).text, "Grande maison")
-	assert_eq((barre._couts["route"] as Label).text, "%d oboles" % DonneesBatiments.BATIMENTS["route"]["cout"])
+	assert_eq((barre._couts["route"] as Label).text, "%d or" % DonneesBatiments.BATIMENTS["route"]["cout"])
 	assert_true(BarreDeConstruction.comment_l_ouvrir("puits").contains("posé une habitation"))
 	assert_true(BarreDeConstruction.comment_l_ouvrir("ecole").contains("Grande maison"))
-	assert_true(BarreDeConstruction.comment_l_ouvrir("ecole").contains("%d âmes" % DonneesMaisons.HABITANTS_PAR_NIVEAU["domus"]))
+	assert_true(BarreDeConstruction.comment_l_ouvrir("ecole").contains("%d habitants" % DonneesMaisons.HABITANTS_PAR_NIVEAU["domus"]))
 	# Il dit aussi ce que l'habitation demande pour y arriver (retour du testeur, 2026-11-21).
 	assert_true(BarreDeConstruction.comment_l_ouvrir("ecole").contains("il lui faut"))
 	assert_true(BarreDeConstruction.ce_qu_il_faut_pour("maison").contains(DonneesServices.NOM_DU_SERVICE["eau"]))
 	assert_true(ReglesVille.construire(ville, "parcelle", 20, 20).ok or ReglesVille.construire(ville, "parcelle", 25, 25).ok)
 	barre.rafraichir_les_cadenas(ville)
-	assert_eq((barre._couts["puits"] as Label).text, "%d oboles" % DonneesBatiments.BATIMENTS["puits"]["cout"])
+	assert_eq((barre._couts["puits"] as Label).text, "%d or" % DonneesBatiments.BATIMENTS["puits"]["cout"])
 	assert_false((barre._cadenas["puits"] as CadenasDessine).visible, "le cadenas disparaît à l'ouverture")
 
 
@@ -876,9 +876,9 @@ func test_le_panneau_des_objectifs_ne_montre_pas_de_lignes_vides_au_debut() -> v
 	var tout := " | ".join(textes)
 	assert_true(tout.contains("Prochain palier"), "le palier, pas un « objectif »")
 	assert_true(tout.contains("Fin du règne"))
-	assert_true(tout.contains("âmes + paliers + étages du Colosse"), "de quoi le score est fait")
-	assert_true(tout.contains("oboles par âme"), "le sacrifice dit comment il se calcule")
-	assert_false(tout.contains("déclarée"), "déclaration honnête : on paie pour toutes les âmes")
+	assert_true(tout.contains("habitants + paliers + étages du Colosse"), "de quoi le score est fait")
+	assert_true(tout.contains("or par habitant"), "la taxe du Roi dit comment il se calcule")
+	assert_false(tout.contains("déclarée"), "déclaration honnête : on paie pour toutes les habitants")
 	assert_false(tout.contains("Travailleurs"), "rien à dire tant que rien n'est bâti")
 	assert_false(tout.contains("Entretien"))
 
@@ -904,7 +904,7 @@ func test_l_aide_a_un_chapitre_des_mots_du_royaume() -> void:
 		titres.append(chapitre["titre"])
 	assert_true(titres.has("Les mots du royaume"))
 	var mots := Aide.texte_des_mots()
-	for terme in ["Obole", "Âme", "Offrandes", "Sacrifice", "Décret", "Sceau", "Colosse", "Palier", "Incendie", "Maladie"]:
+	for terme in ["Or", "Habitant", "Nourriture", "Taxe du Roi", "Décret", "Sceau", "Colosse", "Palier", "Incendie", "Maladie"]:
 		assert_true(mots.contains(terme), terme)
 	for service: String in DonneesServices.NOM_DU_SERVICE:
 		assert_true(mots.contains(DonneesServices.NOM_DU_SERVICE[service]), service)
@@ -934,9 +934,9 @@ func test_les_textes_ne_promettent_pas_de_decret_en_l_an_1() -> void:
 ## Mission 2 : le détail du sacrifice suit la déclaration et le bonus du Colosse.
 func test_le_detail_du_sacrifice_suit_la_declaration_et_le_colosse() -> void:
 	var ville := AidesDeTest.ville_d_essai()
-	assert_eq(TableauDeBord.detail_du_sacrifice(ville), "%d oboles par âme" % DonneesEconomie.TRIBUT_PAR_HABITANT)
+	assert_eq(TableauDeBord.detail_du_sacrifice(ville), "%d or par habitant" % DonneesEconomie.TRIBUT_PAR_HABITANT)
 	ville.declaration = "arrangee"
-	assert_string_contains(TableauDeBord.detail_du_sacrifice(ville), "par âme déclarée (%d %% des âmes)" % DonneesEconomie.DECLARATION["arrangee"]["part"])
+	assert_string_contains(TableauDeBord.detail_du_sacrifice(ville), "par habitant déclaré (%d %% des habitants)" % DonneesEconomie.DECLARATION["arrangee"]["part"])
 	ville.etages_du_colosse = DonneesColosse.ETAGE_SACRIFICE
 	assert_string_contains(TableauDeBord.detail_du_sacrifice(ville), "−%d %% (Colosse)" % roundi(DonneesColosse.PART_DU_SACRIFICE_EN_MOINS * 100.0))
 	ville.declaration = "honnete"

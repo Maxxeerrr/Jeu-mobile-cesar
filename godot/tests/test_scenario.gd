@@ -63,7 +63,7 @@ func test_5000_ames_ne_terminent_plus_la_partie() -> void:
 	_verifier(3, 7)
 
 	assert_eq(ville.fin, DonneesScenario.FIN_AUCUNE)
-	assert_eq(ville.palier, 2, "Bourg des âmes")
+	assert_eq(ville.palier, 2, "Bourg des habitants")
 
 
 func test_les_paliers_suivent_les_ames() -> void:

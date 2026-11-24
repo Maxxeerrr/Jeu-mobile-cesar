@@ -8,7 +8,7 @@ const AN_LIMITE: int = 10
 
 ## Les paliers de la ville (17.2) : le plus haut jamais atteint compte dans le score.
 const PALIERS_D_AMES: Array[int] = [1500, 5000, 10000, 15000, 20000]
-const NOMS_DES_PALIERS: Array[String] = ["Hameau des ombres", "Bourg des âmes", "Cité des brumes", "Grande nécropole", "Capitale des morts"]
+const NOMS_DES_PALIERS: Array[String] = ["Hameau des ombres", "Bourg des habitants", "Cité des brumes", "Grande nécropole", "Capitale des morts"]
 
 ## Le score (17.5) : âmes + des points par palier atteint et par étage du Colosse bâti.
 const POINTS_PAR_PALIER: int = 1000
