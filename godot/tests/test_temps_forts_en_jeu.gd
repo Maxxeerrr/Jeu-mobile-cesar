@@ -60,12 +60,9 @@ func test_journal_seul_coupe_les_cartes() -> void:
 	Reglages.actuels.annonces = false
 	await _finir_l_an_2()
 	assert_false(scene.proclamation.est_ouverte(), "aucune carte : le journal raconte seul")
-	# Et il ne perd rien : le jugement et le nouveau décret sont en bulles, comme avant la mission 2.
-	var bulles: Array[String] = []
-	for p: Dictionary in scene.journal._pastilles:
-		for etiquette in (p["noeud"] as Node).find_children("*", "Label", true, false):
-			bulles.append((etiquette as Label).text)
-	var tout := " | ".join(bulles)
+	# Et il ne perd rien : le jugement et le nouveau décret sont en bulles (affichées ou en attente de leur tour
+	# dans la file des notifications, refonte du HUD), comme avant la mission 2.
+	var tout := " | ".join(scene.journal.textes_proposes())
 	assert_true(tout.contains("Décret « Silence » tenu"), "le jugement en bulle : %s" % tout)
 	assert_true(tout.contains("Le Roi ordonne"), "le nouveau décret en bulle")
 	Reglages.actuels.annonces = true
@@ -164,11 +161,8 @@ func test_l_exemple_s_en_va_avec_l_etape_du_roi() -> void:
 func test_pas_de_bulle_du_journal_en_double_avec_la_carte() -> void:
 	_maison_habitee()
 	await _finir_l_an_2()
-	var bulles: Array[String] = []
-	for p: Dictionary in scene.journal._pastilles:
-		for etiquette in (p["noeud"] as Node).find_children("*", "Label", true, false):
-			bulles.append((etiquette as Label).text)
-	var tout := " | ".join(bulles)
+	# Ni affichées, ni en attente de leur tour (refonte du HUD : la file des notifications).
+	var tout := " | ".join(scene.journal.textes_proposes())
 	assert_false(tout.contains("Décret « Silence » tenu"), "le jugement est sur la carte")
 	assert_false(tout.contains("Le Roi ordonne"), "le décret est sur la carte")
 	assert_false(tout.contains("Sacrifice au Roi Sans-Tête payé"), "le sacrifice est dans le bilan de la carte")

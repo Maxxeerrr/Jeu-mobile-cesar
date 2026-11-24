@@ -142,7 +142,8 @@ func _pastilles_visibles() -> int:
 		var noeud := p["noeud"] as Control
 		if is_instance_valid(noeud) and noeud.visible and noeud.modulate.a > 0.01:
 			n += 1
-			var id := noeud.get_instance_id()
+			# Une pastille regroupée (« ×2 ») garde son id dans la file : on ne la compte qu'une fois.
+			var id: int = int(p["id"]) if p.has("id") else noeud.get_instance_id()
 			if not _deja_vues.has(id):
 				_deja_vues[id] = true
 				var an := _scene.ville.date.an

@@ -16,6 +16,9 @@ signal action_demandee(action: String)
 ## La souris passe sur une pastille de la frise de la carte (texte de sa bulle, et où) ; la scène montre la bulle.
 signal survol_commence(texte: String, rect: Rect2)
 signal survol_fini
+## Une carte vient d'apparaître, ou plus aucune n'est affichée (la carte prend une place du plafond des
+## pastilles du journal, docs/HUD.md).
+signal affichage_change
 
 ## La largeur d'une carte, en points d'interface (environ 810 pixels en 1920 × 1080).
 const LARGEUR: float = 360.0
@@ -123,6 +126,7 @@ func tout_effacer() -> void:
 	_medaillon = null
 	_carte = {}
 	_en_sortie = false
+	affichage_change.emit()
 
 
 ## La place disponible : sous `haut`, à gauche de `droite`.
@@ -176,6 +180,8 @@ func _suivante(ancien: PanelContainer) -> void:
 	_en_sortie = false
 	if not _attente.is_empty():
 		_montrer(_attente.pop_front())
+	else:
+		affichage_change.emit()
 
 
 func _process(delta: float) -> void:
@@ -211,6 +217,7 @@ func _montrer(carte: Dictionary) -> void:
 	_reste = _lecture
 	_panneau = _fabriquer(carte)
 	add_child(_panneau)
+	affichage_change.emit()
 	_mettre_a_jour_l_indication()
 	_apparition = 0.0
 	_ranger()

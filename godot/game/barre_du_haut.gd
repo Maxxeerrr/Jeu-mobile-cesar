@@ -209,6 +209,9 @@ var _largeur_ecran: float = 853.0
 var _details_date: String = ""
 ## Le mois du sacrifice : son compte à rebours pulse (on ne le rate pas).
 var _sacrifice_ce_mois := false
+## Refonte du HUD : le nombre de nouvelles non lues du journal, sur une pastille au coin de son bouton.
+var _compteur_du_journal: Label
+var _non_lus: int = 0
 
 
 func _init() -> void:
@@ -277,8 +280,18 @@ func _init() -> void:
 	_brancher_la_bulle(_bouton_objectifs, "Objectifs et menaces")
 	add_child(_bouton_objectifs)
 	_bouton_journal = Bouton.new("", func() -> void: journal_demande.emit()).en_rond(ThemeHud.icone("journal"))
-	_brancher_la_bulle(_bouton_journal, "Journal des événements")
+	# La bulle dit combien de nouvelles attendent (refonte du HUD) : elle est lue au moment du survol.
+	_bouton_journal.mouse_entered.connect(func() -> void: survol_commence.emit(_bulle_du_journal(), _bouton_journal.get_global_rect()))
+	_bouton_journal.mouse_exited.connect(func() -> void: survol_fini.emit())
+	_bouton_journal.pressed.connect(func() -> void: survol_fini.emit())
 	add_child(_bouton_journal)
+	_compteur_du_journal = ThemeHud.texte(Affichage.TEXTE_HUD_MIN, Affichage.HUD_ENCRE_PROFONDE)
+	_compteur_du_journal.name = "NonLus"
+	_compteur_du_journal.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_compteur_du_journal.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_compteur_du_journal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_compteur_du_journal.visible = false
+	add_child(_compteur_du_journal)
 	_bouton_aide = Bouton.new("", func() -> void: aide_demandee.emit()).en_rond(ThemeHud.icone("aide"))
 	_brancher_la_bulle(_bouton_aide, "Aide : les règles du royaume")
 	add_child(_bouton_aide)
@@ -322,6 +335,8 @@ func placer(largeur_ecran: float) -> void:
 	droite -= COTE_ROND
 	_bouton_defaire.deplacer(droite, yr, COTE_ROND, COTE_ROND)
 	droite -= ECART * 3.0
+	if _compteur_du_journal.visible:
+		_placer_le_compteur()
 
 	# Les trois vitesses tiennent dans leur plaque (un point de marge tout autour).
 	var cote_vitesse := HAUTEUR_PASTILLE - 2.0
@@ -438,6 +453,46 @@ func objectifs_appelles() -> bool:
 
 func rendre_les_objectifs_disponibles(disponible: bool) -> void:
 	_bouton_objectifs.rendre_disponible(disponible)
+
+
+## Le compteur des nouvelles non lues du journal (0 : caché), coloré par la plus grave.
+func marquer_les_non_lus(nombre: int, gravite: String) -> void:
+	_non_lus = nombre
+	_compteur_du_journal.visible = nombre > 0
+	if nombre <= 0:
+		return
+	_compteur_du_journal.text = str(nombre) if nombre < 100 else "99+"
+	var style := StyleBoxFlat.new()
+	style.bg_color = Journal.couleur_de(gravite).lightened(0.15)
+	style.border_color = Affichage.HUD_ENCRE_PROFONDE
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(8)
+	style.content_margin_left = 3
+	style.content_margin_right = 3
+	style.content_margin_top = 0
+	style.content_margin_bottom = 0
+	_compteur_du_journal.add_theme_stylebox_override("normal", style)
+	_placer_le_compteur()
+
+
+func non_lus_affiches() -> int:
+	return _non_lus if _compteur_du_journal.visible else 0
+
+
+func _bulle_du_journal() -> String:
+	if _non_lus <= 0:
+		return "Journal des événements"
+	return "Journal des événements : %d nouvelle%s" % [_non_lus, "s" if _non_lus > 1 else ""]
+
+
+## Au coin haut droit du bouton du journal, débordant un peu.
+func _placer_le_compteur() -> void:
+	_compteur_du_journal.size = Vector2.ZERO
+	var taille := _compteur_du_journal.get_combined_minimum_size()
+	taille.x = maxf(taille.x, taille.y)
+	_compteur_du_journal.size = taille
+	var coin := _bouton_journal.position + Vector2(COTE_ROND, 0)
+	_compteur_du_journal.position = Vector2(roundf(coin.x - taille.x * 0.6), roundf(coin.y - taille.y * 0.35))
 
 
 ## Allume le bouton des objectifs ou du journal quand son panneau est ouvert.

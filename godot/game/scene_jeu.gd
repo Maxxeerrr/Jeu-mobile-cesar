@@ -233,6 +233,10 @@ func _ready() -> void:
 			# La même chose que le bouton « Bâtir » du panneau ; la carte de l'étage suit, avec « Voir le Colosse ».
 			batir_l_etage_du_colosse())
 	interface.add_child(proclamation)
+	# Refonte du HUD : la carte d'annonce affichée prend une place du plafond des pastilles (docs/HUD.md).
+	proclamation.affichage_change.connect(func() -> void:
+		journal.reserver_des_places(1 if proclamation.est_ouverte() else 0))
+	journal.non_lus_change.connect(barre_haut.marquer_les_non_lus)
 
 	aide = Aide.new()
 	aide.fermee.connect(_a_la_fermeture_de_l_aide)
@@ -265,7 +269,7 @@ func _ready() -> void:
 	interface.add_child(infobulle)
 	barre.batiment_ferme_touche.connect(func(batiment: String) -> void:
 		journal.ajouter("%s : %s" % [DonneesBatiments.BATIMENTS[batiment]["nom"], BarreDeConstruction.comment_l_ouvrir(batiment).trim_prefix("Fermé : ")],
-				Journal.GRAVITE_INFO, "An %d, mois %d" % [ville.date.an, ville.date.mois]))
+				Journal.GRAVITE_INFO, "An %d, mois %d" % [ville.date.an, ville.date.mois], true, "ferme"))
 	barre.survol_commence.connect(func(texte: String, rect: Rect2) -> void:
 		_case_de_l_infobulle = Vector2i(-1, -1)
 		# La souris a quitté la carte : la zone d'un service survolé doit s'effacer aussi.
@@ -355,13 +359,13 @@ func _ready() -> void:
 		var carte := _temps_forts_actifs()
 		if carte:
 			proclamation.annoncer(AnnoncesDuRegne.debut_de_regne())
-		journal.ajouter(message_du_debut_de_regne(), Journal.GRAVITE_INFO, "An %d, mois %d" % [ville.date.an, ville.date.mois], not carte)
+		journal.ajouter(message_du_debut_de_regne(), Journal.GRAVITE_INFO, "An %d, mois %d" % [ville.date.an, ville.date.mois], not carte, "debut")
 
 	_ames_au_debut_de_l_an = ReglesMaisons.population(ville)
 	_score_au_debut_de_l_an = ReglesScenario.score(ville)
 	if sauvegarde_illisible:
 		journal.ajouter(MESSAGE_DE_SAUVEGARDE_ILLISIBLE, Journal.GRAVITE_ATTENTION,
-				"An %d, mois %d" % [ville.date.an, ville.date.mois])
+				"An %d, mois %d" % [ville.date.an, ville.date.mois], true, "sauvegarde")
 
 	# Au lancement de l'appli : l'écran titre, le temps arrêté.
 	if sauvegarde_active and not titre_deja_montre:
@@ -1526,7 +1530,7 @@ func batir_l_etage_du_colosse() -> void:
 		if carte:
 			proclamation.annoncer(AnnoncesDuRegne.etage_bati(etage))
 		journal.ajouter("%s du Colosse bâti. Bonus : %s." % [DonneesColosse.NOMS_DES_ETAGES[etage], DonneesColosse.BONUS_EXPLIQUES[etage]],
-				Journal.GRAVITE_BON, "An %d, mois %d" % [ville.date.an, ville.date.mois], not carte)
+				Journal.GRAVITE_BON, "An %d, mois %d" % [ville.date.an, ville.date.mois], not carte, "colosse")
 		dessin.colosse.changer(ville.etages_du_colosse)
 		sons.jouer_un_motif("colosse")
 		sauvegarder()
@@ -1542,7 +1546,12 @@ func _ecrire_les_finances() -> void:
 	_appeler_vers_les_objectifs()
 	# Le décret affiché, gardé pour le suivi du décret (pas calculé deux fois : mesuré à 0,5 à 4 ms sur une grande ville).
 	_decret_affiche = donnees_des_objectifs.get("decret", {})
-	alertes.mettre_a_jour(TableauDeBord.alertes(ville, photo))
+	var les_alertes := TableauDeBord.alertes(ville, photo)
+	alertes.mettre_a_jour(les_alertes)
+	# Ce que le bandeau dit déjà ne refait pas de pastille au journal (docs/HUD.md).
+	journal.alertes_en_cours.clear()
+	for a in les_alertes:
+		journal.alertes_en_cours.append(String(a["cle"]))
 	# Les alertes ont pu changer de nombre : la carte d'annonce se pose sous elles.
 	_placer_la_proclamation()
 
@@ -1570,7 +1579,7 @@ func _annoncer_les_ouvertures() -> void:
 		return
 	var texte := texte_des_ouvertures(_ouverture_annoncee + 1, ville.cadenas_ouverts)
 	_ouverture_annoncee = ville.cadenas_ouverts
-	journal.ajouter(texte, Journal.GRAVITE_BON, "An %d, mois %d" % [ville.date.an, ville.date.mois])
+	journal.ajouter(texte, Journal.GRAVITE_BON, "An %d, mois %d" % [ville.date.an, ville.date.mois], true, "ouverture")
 	sons.jouer("evolution")
 
 
@@ -1612,10 +1621,10 @@ func _noter_les_defaites_qui_approchent() -> void:
 	var bulle := not _temps_forts_actifs()
 	if ville.mois_de_dette == 1:
 		journal.ajouter("Le trésor est en dette : le Roi vous laisse %d mois pour remonter." % (DonneesEconomie.MOIS_DE_DETTE_AVANT_DEFAITE - 1),
-				Journal.GRAVITE_DANGER, date, bulle)
+				Journal.GRAVITE_DANGER, date, bulle, "dette")
 	if ville.mois_de_ville_videe == 1:
 		journal.ajouter("La ville se vide : moins de %d âmes ; le Roi vous laisse %d mois pour la repeupler." % [
-				DonneesScenario.SEUIL_DE_VILLE_VIDE, DonneesScenario.MOIS_DE_VILLE_VIDE_AVANT_DEFAITE - 1], Journal.GRAVITE_DANGER, date, bulle)
+				DonneesScenario.SEUIL_DE_VILLE_VIDE, DonneesScenario.MOIS_DE_VILLE_VIDE_AVANT_DEFAITE - 1], Journal.GRAVITE_DANGER, date, bulle, "ville_videe")
 
 
 ## Mission 2 : la mémoire du suivi du décret de l'année (AnnoncesDuRegne.suivre_le_decret), et le décret tel que le
@@ -1635,7 +1644,7 @@ func _suivre_le_decret() -> void:
 	if carte:
 		proclamation.annoncer(AnnoncesDuRegne.avancee_du_decret(ville, rempli))
 	var ligne := AnnoncesDuRegne.avancee_pour_le_journal(ville, rempli)
-	journal.ajouter(ligne["texte"], ligne["gravite"], "An %d, mois %d" % [ville.date.an, ville.date.mois], not carte)
+	journal.ajouter(ligne["texte"], ligne["gravite"], "An %d, mois %d" % [ville.date.an, ville.date.mois], not carte, "avancee_decret")
 
 
 ## Un palier atteint : l'onde de lumière traverse la ville, et son nouveau nom monte au-dessus (affichage seul).
@@ -1663,13 +1672,13 @@ func _temps_forts_actifs() -> bool:
 func _ecrire_le_journal_du_mois(temps_forts: bool = false) -> void:
 	var date := "An %d, mois %d" % [ville.date.an, ville.date.mois]
 	for m in Journal.messages_du_mois(_dernier_rapport, ville):
-		journal.ajouter(m["texte"], m["gravite"], date, not (temps_forts and m.get("temps_fort", false)))
+		journal.ajouter(m["texte"], m["gravite"], date, not (temps_forts and m.get("temps_fort", false)), String(m.get("sorte", "")))
 	# Plus de bâtiments à l'arrêt que le mois dernier : on le dit, avec la façon d'en sortir.
 	var arret := ReglesMainDOeuvre.bilan(ville)["batiments_a_l_arret"] as int
 	if arret > _batiments_a_l_arret_avant:
 		var message := Journal.message_des_batiments_a_l_arret(ville)
 		if not message.is_empty():
-			journal.ajouter(message["texte"], message["gravite"], date)
+			journal.ajouter(message["texte"], message["gravite"], date, true, String(message.get("sorte", "")))
 	_batiments_a_l_arret_avant = arret
 	var rappel := Journal.rappel_de_la_declaration(ville)
 	if not rappel.is_empty():
@@ -1677,13 +1686,13 @@ func _ecrire_le_journal_du_mois(temps_forts: bool = false) -> void:
 		var premiere_fois := ville.date.an == DonneesEconomie.PREMIER_AN_DU_TRIBUT and _temps_forts_actifs()
 		if premiere_fois:
 			proclamation.annoncer(AnnoncesDuRegne.sacrifice_en_approche(ville))
-		journal.ajouter(rappel["texte"], rappel["gravite"], date, not premiere_fois)
+		journal.ajouter(rappel["texte"], rappel["gravite"], date, not premiere_fois, String(rappel.get("sorte", "")))
 	# Le mois 12 vient de passer : le bilan de l'année, à la date de son dernier mois.
 	var ames := ReglesMaisons.population(ville)
 	if ville.date.mois == 1 and ville.date.an > 1:
 		var bilan := Journal.bilan_de_l_an(ville.date.an - 1, ames, _ames_au_debut_de_l_an, ville.tresor,
 				ReglesScenario.score(ville), _score_au_debut_de_l_an)
-		journal.ajouter(bilan["texte"], bilan["gravite"], "An %d, mois %d" % [ville.date.an - 1, DonneesTemps.MOIS_PAR_AN], not temps_forts)
+		journal.ajouter(bilan["texte"], bilan["gravite"], "An %d, mois %d" % [ville.date.an - 1, DonneesTemps.MOIS_PAR_AN], not temps_forts, String(bilan.get("sorte", "")))
 		_ames_au_debut_de_l_an = ames
 		_score_au_debut_de_l_an = ReglesScenario.score(ville)
 	var montees: int = dessin.effets.montees
