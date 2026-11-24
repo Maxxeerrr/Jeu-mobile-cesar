@@ -77,7 +77,24 @@ Les cartes d'annonce gardent leur fonctionnement (une à la fois, file de 4, tem
 - Bandeau des alertes : n'est refait que si une alerte change (la bulle ne disparaît plus sous la souris) ; une alerte nouvelle s'éclaire une fois.
 - Panneau des objectifs : une ligne par sujet ; les explications passent dans la bulle de la ligne (et un bouton les déplie toutes).
 
-## 6. Réglages faciles (en tête de `godot/game/file_des_notifications.gd`)
+## 6. Résultat mesuré (après)
+
+Même outil, même règne de 10 ans, puis une rafale artificielle (30 messages et 5 cartes dans la même image) :
+
+| | Avant | Après |
+|---|---|---|
+| Éléments qui poppent en même temps (au plus) | 4 | **2** (rafale comprise) |
+| Pastilles apparues par an (pic) | 36 | **15** |
+| Doublons disette / feux avec le bandeau | 95 pastilles | **0** |
+| Panneau des objectifs | ~24 lignes | **9 lignes** (détails au survol) |
+
+Limite constatée : dans une ville en crise (troubles et feux chaque mois), une pastille regroupée reste affichée
+tant que sa sorte revient, d'où 2 éléments à l'écran 67 % du temps. Ce sont alors de vraies pertes.
+
+Textes vérifiés par `outils/capture_hud.gd` à 1280×720, 1366×768 et 2560 de large : aucun sous 10 points, aucun
+coupé. Performance (`outils/mesure_perf.gd`, 1280×720) : médiane 2,71 → 2,91 ms par image, dans le bruit de la mesure.
+
+## 7. Réglages faciles (en tête de `godot/game/file_des_notifications.gd`)
 
 - `PLAFOND_A_L_ECRAN` : combien d'éléments peuvent popper ensemble.
 - `DELAI_ENTRE_DEUX` : secondes entre deux pastilles.
