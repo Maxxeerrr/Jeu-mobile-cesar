@@ -21,9 +21,8 @@ const TIEDE: String = "tiede"
 const ALLUMEE: String = "allumee"
 const ETATS: Array[String] = [ETEINTE, FROIDE, TIEDE, ALLUMEE]
 
-## Le nombre de services à partir duquel une habitation est tiède, puis allumée (§4).
-const SERVICES_POUR_TIEDE: int = 2
-const SERVICES_POUR_ALLUMEE: int = 4
+## Le nombre de services à partir duquel une habitation est tiède, puis allumée : lus dans data/
+## (DonneesMaisons.SERVICES_POUR_UNE_MAISON_SERVIE et SERVICES_POUR_UNE_MAISON_ALLUMEE, audit A1).
 
 ## La lumière qu'apporte chaque état, et les autres cases (0 = nuit, 1 = pleine lumière).
 const LUMIERE_DE_L_ETAT: Dictionary = {ETEINTE: 0.0, FROIDE: 0.1, TIEDE: 0.55, ALLUMEE: 1.0}
@@ -52,9 +51,9 @@ static func etat_de(c: Case, services: int) -> String:
 		return ""
 	if int(DonneesMaisons.HABITANTS_PAR_NIVEAU.get(c.maison.niveau, 0)) <= 0:
 		return ETEINTE
-	if services >= SERVICES_POUR_ALLUMEE:
+	if services >= DonneesMaisons.SERVICES_POUR_UNE_MAISON_ALLUMEE:
 		return ALLUMEE
-	if services >= SERVICES_POUR_TIEDE:
+	if services >= DonneesMaisons.SERVICES_POUR_UNE_MAISON_SERVIE:
 		return TIEDE
 	return FROIDE
 
@@ -64,7 +63,8 @@ static func est_habitee(c: Case) -> bool:
 	return c.maison != null and int(DonneesMaisons.HABITANTS_PAR_NIVEAU.get(c.maison.niveau, 0)) > 0
 
 
-static func calculer(ville: Ville) -> CarteDeLumiere:
+## `couverture` : celle de la ville si on l'a déjà (ReglesRayons.couverture_ou_calcul), sinon {}.
+static func calculer(ville: Ville, couverture: Dictionary = {}) -> CarteDeLumiere:
 	var carte := CarteDeLumiere.new()
 	carte.largeur = ville.carte.largeur
 	carte.hauteur = ville.carte.hauteur
@@ -73,10 +73,8 @@ static func calculer(ville: Ville) -> CarteDeLumiere:
 	brute.resize(n)
 	var bati_brut := PackedFloat32Array()
 	bati_brut.resize(n)
-	var couverture := ReglesRayons.couverture_de_la_ville(ville)
-	var par_service: Array[PackedByteArray] = []
-	for service in DonneesServices.SERVICES:
-		par_service.append(couverture[service])
+	# Le nombre de services de chaque case : compté par la simulation, comme pour le décret « Ville vivante » (A1).
+	var services_par_case := ReglesRayons.services_par_case(ReglesRayons.couverture_ou_calcul(ville, couverture))
 	carte._etat_par_case.resize(n)
 	var cases := ville.carte.cases
 	# Où sont les chemins et les maisons (lus une fois : la boucle des chemins les consulte souvent).
@@ -93,10 +91,7 @@ static func calculer(ville: Ville) -> CarteDeLumiere:
 		var p := Vector2i(index % carte.largeur, index / carte.largeur)
 		bati_brut[index] = 1.0
 		if c.maison != null:
-			var services := 0
-			for tableau in par_service:
-				services += tableau[index]
-			var etat := etat_de(c, services)
+			var etat := etat_de(c, services_par_case[index])
 			carte.etats[p] = etat
 			carte._etat_par_case[index] = 1 + ETATS.find(etat)
 			brute[index] = LUMIERE_DE_L_ETAT[etat]

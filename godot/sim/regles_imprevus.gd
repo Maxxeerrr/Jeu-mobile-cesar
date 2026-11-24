@@ -323,9 +323,10 @@ static func _propager_les_epidemies(ville: Ville, hasard: Callable) -> Array[Vec
 
 ## Les habitations exposées à la contagion d'oubli (REGLES.md, 11.4) : occupées, dans un quartier dense
 ## et sans hygiène. Ne change rien (sert à prévenir le joueur avant qu'elle frappe).
-static func habitations_exposees_a_la_contagion(ville: Ville) -> Array[Vector2i]:
+## `couverture` : celle de la ville si on l'a déjà (voir ReglesRayons.couverture_ou_calcul), sinon {}.
+static func habitations_exposees_a_la_contagion(ville: Ville, couverture: Dictionary = {}) -> Array[Vector2i]:
 	var exposees: Array[Vector2i] = []
-	var hygiene: PackedByteArray = ReglesRayons.couverture_de_la_ville(ville)["hygiene"]
+	var hygiene: PackedByteArray = ReglesRayons.couverture_ou_calcul(ville, couverture)["hygiene"]
 	for maison in ReglesMecontentement.habitations_occupees(ville):
 		if _sans_hygiene(ville, hygiene, maison) and est_dans_un_quartier_dense(ville, maison["x"], maison["y"]):
 			exposees.append(Vector2i(maison["x"], maison["y"]))

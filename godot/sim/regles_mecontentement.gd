@@ -57,10 +57,11 @@ static func compter_la_famine(ville: Ville, famine: bool) -> int:
 
 
 ## Les habitations occupées qu'aucun bâtiment n'approvisionne en eau.
-static func habitations_sans_eau(ville: Ville) -> int:
+## `couverture` : celle de la ville si on l'a déjà (voir ReglesRayons.couverture_ou_calcul), sinon {}.
+static func habitations_sans_eau(ville: Ville, couverture: Dictionary = {}) -> int:
 	var nombre := 0
 	# Les points d'eau de toute la ville, calculés une seule fois.
-	var eau: PackedByteArray = ReglesRayons.couverture_de_la_ville(ville)["eau"]
+	var eau: PackedByteArray = ReglesRayons.couverture_ou_calcul(ville, couverture)["eau"]
 	for m in habitations_occupees(ville):
 		if eau[int(m["y"]) * ville.carte.largeur + int(m["x"])] == 0:
 			nombre += 1
@@ -74,7 +75,8 @@ static func _borner(valeur: int) -> int:
 
 ## De combien la jauge bouge ce mois-ci : on additionne toutes les causes.
 ## Si aucune cause ne l'a fait monter, la ville se calme un peu.
-static func variation_du_mecontentement(ville: Ville, causes: Dictionary) -> int:
+## `couverture` : celle de la ville si on l'a déjà (voir ReglesRayons.couverture_ou_calcul), sinon {}.
+static func variation_du_mecontentement(ville: Ville, causes: Dictionary, couverture: Dictionary = {}) -> int:
 	var du_taux: int = DonneesEconomie.MECONTENTEMENT_DU_TAUX[ville.taux_d_impot]
 	var hausses: Array[int] = [
 		DonneesEconomie.MECONTENTEMENT_FAMINE if causes["famine"] else 0,
@@ -82,7 +84,7 @@ static func variation_du_mecontentement(ville: Ville, causes: Dictionary) -> int
 		DonneesEconomie.MECONTENTEMENT_TRESOR_NEGATIF if ville.tresor < 0 else 0,
 		mini(
 			DonneesEconomie.MECONTENTEMENT_SANS_EAU_AU_PLUS,
-			habitations_sans_eau(ville) * DonneesEconomie.MECONTENTEMENT_PAR_HABITATION_SANS_EAU,
+			habitations_sans_eau(ville, couverture) * DonneesEconomie.MECONTENTEMENT_PAR_HABITATION_SANS_EAU,
 		),
 		DonneesEconomie.MECONTENTEMENT_TRIBUT_IMPAYE if causes["tribut_impaye"] else 0,
 		DonneesEconomie.MECONTENTEMENT_DU_CONTROLE if causes.get("controle", false) else 0,

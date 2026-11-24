@@ -32,6 +32,13 @@ const NOM_DU_NIVEAU: Dictionary = {
 	"palais": "Palais d'ossements",
 }
 
+## Une habitation « servie » : au moins ce nombre de services la couvrent (REGLES.md, section 15, décret
+## « Ville vivante »). L'affichage lit le même seuil : c'est l'état « tiède » de la carte de lumière.
+## Une seule source (audit A1, 2026-11-24 : le chiffre était écrit deux fois, dans data/ et dans game/).
+const SERVICES_POUR_UNE_MAISON_SERVIE: int = 2
+## Pour l'affichage seul : à partir de ce nombre de services, la carte de lumière montre l'habitation « allumée ».
+const SERVICES_POUR_UNE_MAISON_ALLUMEE: int = 4
+
 ## Il faut tenir les conditions ce nombre de mois avant de monter d'un niveau.
 const MOIS_POUR_MONTER_DUN_NIVEAU: int = 2
 ## Une habitation qui ne remplit plus ses conditions descend d'au plus ce nombre de niveaux par mois

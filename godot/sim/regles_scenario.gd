@@ -57,8 +57,10 @@ static func ames_du_palier_suivant(ville: Ville) -> int:
 
 
 ## Le score (17.5) : âmes actuelles + points par palier atteint + points par étage du Colosse bâti.
-static func score(ville: Ville) -> int:
-	return ReglesMaisons.population(ville) + ville.palier * DonneesScenario.POINTS_PAR_PALIER 			+ ville.etages_du_colosse * DonneesScenario.POINTS_PAR_ETAGE_DU_COLOSSE
+## `population` : les âmes si on les a déjà comptées sur l'état actuel (-1 : on les compte ici).
+static func score(ville: Ville, population: int = -1) -> int:
+	var ames := population if population >= 0 else ReglesMaisons.population(ville)
+	return ames + ville.palier * DonneesScenario.POINTS_PAR_PALIER 			+ ville.etages_du_colosse * DonneesScenario.POINTS_PAR_ETAGE_DU_COLOSSE
 
 
 static func _terminer(ville: Ville, fin: String, raison: String, date_du_mois: DateJeu) -> void:

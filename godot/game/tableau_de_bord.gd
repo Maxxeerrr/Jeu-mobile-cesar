@@ -11,14 +11,28 @@ extends RefCounted
 ## Les chiffres lourds à calculer (ils parcourent toute la ville), pris une seule fois par mise à jour de
 ## l'écran et partagés entre la barre du haut, le panneau des objectifs et les alertes (2026-11-21 : ils
 ## étaient recalculés jusqu'à six fois, ce qui faisait sauter des images à chaque mois).
+## Plan des à-coups (2026-11-24, P3 et option B) : la photo prend aussi la couverture des services (calculée UNE fois,
+## puis passée à la simulation), la variation du mécontentement, les habitations exposées à la contagion et le
+## décret affiché. Une photo ne vaut que pour l'état où elle a été prise : on en reprend une à chaque rafraîchissement.
 static func photo(ville: Ville) -> Dictionary:
+	var couverture := ReglesRayons.couverture_de_la_ville(ville)
+	var population := ReglesMaisons.population(ville)
 	return {
-		"population": ReglesMaisons.population(ville),
+		"couverture": couverture,
+		"population": population,
 		"travail": ReglesMainDOeuvre.bilan(ville),
-		"score": ReglesScenario.score(ville),
+		"score": ReglesScenario.score(ville, population),
 		"entretien": ReglesDepenses.entretien_du_mois(ville),
-		"sans_eau": ReglesMecontentement.habitations_sans_eau(ville),
+		"sans_eau": ReglesMecontentement.habitations_sans_eau(ville, couverture),
+		"variation_mecontentement": ReglesMecontentement.variation_du_mecontentement(ville, _causes_du_mois_en_cours(ville), couverture),
+		"exposees": ReglesImprevus.habitations_exposees_a_la_contagion(ville, couverture),
+		"decret": decret_affiche(ville, couverture),
 	}
+
+
+## Les causes de mécontentement connues avant la fin du mois (pour la prévision « le mois prochain »).
+static func _causes_du_mois_en_cours(ville: Ville) -> Dictionary:
+	return {"famine": ville.mois_de_famine > 0, "tribut_impaye": false}
 
 
 static func _ou_photo(ville: Ville, deja: Dictionary) -> Dictionary:
@@ -113,12 +127,13 @@ static func details_du_mecontentement(ville: Ville, deja: Dictionary = {}) -> St
 		causes.append("impôt %s (%+d)" % [String(eco.NOM_DU_TAUX[ville.taux_d_impot]).to_lower(), du_taux])
 	if ville.tresor < 0:
 		causes.append("trésor négatif (+%d)" % eco.MECONTENTEMENT_TRESOR_NEGATIF)
-	var sans_eau: int = deja["sans_eau"] if deja.has("sans_eau") else ReglesMecontentement.habitations_sans_eau(ville)
+	var couverture: Dictionary = deja.get("couverture", {})
+	var sans_eau: int = deja["sans_eau"] if deja.has("sans_eau") else ReglesMecontentement.habitations_sans_eau(ville, couverture)
 	if sans_eau > 0:
 		causes.append("%s sans eau (+%d)" % [Journal.accorde(sans_eau, "habitation", "habitations"),
 				mini(eco.MECONTENTEMENT_SANS_EAU_AU_PLUS, sans_eau * eco.MECONTENTEMENT_PAR_HABITATION_SANS_EAU)])
 	lignes.append("Ce qui le fait monter : %s" % (", ".join(causes) if not causes.is_empty() else "rien, la ville se calme"))
-	var variation := ReglesMecontentement.variation_du_mecontentement(ville, {"famine": ville.mois_de_famine > 0, "tribut_impaye": false})
+	var variation: int = deja["variation_mecontentement"] if deja.has("variation_mecontentement") 			else ReglesMecontentement.variation_du_mecontentement(ville, _causes_du_mois_en_cours(ville), couverture)
 	lignes.append("Le mois prochain : %+d (si rien ne change)" % variation)
 	lignes.append("À %d : les âmes refusent l'impôt. À %d : troubles des ombres (%d bâtiments détruits)." % [
 			eco.SEUIL_DE_REFUS_DE_L_IMPOT, eco.SEUIL_D_EMEUTE, eco.BATIMENTS_DETRUITS_PAR_EMEUTE])
@@ -189,7 +204,11 @@ static func alertes(ville: Ville, deja: Dictionary = {}) -> Array[Dictionary]:
 				"details": details_du_mecontentement(ville, deja)})
 
 	# Contagion d'oubli (11.4) : les quartiers denses sans hygiène.
-	var exposees := ReglesImprevus.habitations_exposees_a_la_contagion(ville)
+	var exposees: Array[Vector2i] = []
+	if deja.has("exposees"):
+		exposees.assign(deja["exposees"])
+	else:
+		exposees = ReglesImprevus.habitations_exposees_a_la_contagion(ville, deja.get("couverture", {}))
 	if not exposees.is_empty():
 		liste.append({"cle": "contagion", "gravite": ALERTE_ATTENTION, "cases": exposees,
 				"texte": "%s à la contagion d'oubli" % Journal.accorde(exposees.size(), "habitation exposée", "habitations exposées"),
@@ -222,7 +241,7 @@ static func objectifs(ville: Ville, deja: Dictionary = {}) -> Dictionary:
 		"palier_suivant_nom": ReglesScenario.nom_du_palier(ville.palier + 1) if suivant > 0 else "",
 		"score": p["score"],
 		"carte": Stockage.nom_de_la_carte(ville.numero_de_carte),
-		"decret": decret_affiche(ville),
+		"decret": p["decret"] if p.has("decret") else decret_affiche(ville, p.get("couverture", {})),
 		"colosse_etages": ville.etages_du_colosse, "colosse_total": ReglesColosse.nombre_d_etages(),
 		"colosse_en_attente": ReglesColosse.a_un_sceau_en_attente(ville),
 		"colosse_cout": cout_de_l_etage,
@@ -260,11 +279,12 @@ static func detail_du_sacrifice(ville: Ville) -> String:
 
 ## Le décret en cours, prêt à afficher : { nom, condition, valeur, cible, rempli, mois } ; {} sans décret (an 1).
 ## Les mots viennent de data/ (noms des bâtiments, des caprices) ; la règle, de ReglesDecrets.
-static func decret_affiche(ville: Ville) -> Dictionary:
+## `couverture` : celle de la ville si on l'a déjà (voir photo), sinon {}.
+static func decret_affiche(ville: Ville, couverture: Dictionary = {}) -> Dictionary:
 	if ville.decret == DonneesDecrets.AUCUN:
 		return {}
 	var definition: Dictionary = DonneesDecrets.DEFINITIONS[ville.decret]
-	var progression := ReglesDecrets.progression(ville)
+	var progression := ReglesDecrets.progression(ville, couverture)
 	var nom_du_batiment := String(DonneesBatiments.BATIMENTS[definition["batiment"]]["nom"]) if definition.has("batiment") else ""
 	var condition := ""
 	match definition["genre"]:

@@ -73,10 +73,11 @@ static func nombre_de(ville: Ville, batiment: String) -> int:
 
 
 ## Les habitations occupées (au moins un habitant possible) et celles servies par `services` services ou plus :
-## Vector2i(servies, occupees). Même règle que l'état « tiède » de l'affichage (2 services), mais calculée ici,
-## dans la simulation.
-static func maisons_servies(ville: Ville, services: int) -> Vector2i:
-	var couverture := ReglesRayons.couverture_de_la_ville(ville)
+## Vector2i(servies, occupees). Le seuil du décret est DonneesMaisons.SERVICES_POUR_UNE_MAISON_SERVIE, le même que
+## l'état « tiède » de l'affichage ; le comptage est ReglesRayons.services_par_case, partagé avec lui (audit A1).
+## `couverture` : celle de la ville si on l'a déjà (voir ReglesRayons.couverture_ou_calcul), sinon {}.
+static func maisons_servies(ville: Ville, services: int, couverture: Dictionary = {}) -> Vector2i:
+	var nombres := ReglesRayons.services_par_case(ReglesRayons.couverture_ou_calcul(ville, couverture))
 	var occupees := 0
 	var servies := 0
 	for index in ville.carte.cases.size():
@@ -84,17 +85,15 @@ static func maisons_servies(ville: Ville, services: int) -> Vector2i:
 		if c.maison == null or int(DonneesMaisons.HABITANTS_PAR_NIVEAU.get(c.maison.niveau, 0)) <= 0:
 			continue
 		occupees += 1
-		var nombre := 0
-		for service in DonneesServices.SERVICES:
-			nombre += (couverture[service] as PackedByteArray)[index]
-		if nombre >= services:
+		if nombres[index] >= services:
 			servies += 1
 	return Vector2i(servies, occupees)
 
 
 ## Où en est le décret en cours : { "valeur", "cible", "rempli" } ; {} s'il n'y en a pas. La valeur sert à la jauge
 ## (« 1 / 2 ») ; pour « Silence », c'est le nombre de Bassins posés en plus (la cible est de 0).
-static func progression(ville: Ville) -> Dictionary:
+## `couverture` : celle de la ville si on l'a déjà (voir ReglesRayons.couverture_ou_calcul), sinon {}.
+static func progression(ville: Ville, couverture: Dictionary = {}) -> Dictionary:
 	if ville.decret == DonneesDecrets.AUCUN:
 		return {}
 	var definition: Dictionary = DonneesDecrets.DEFINITIONS[ville.decret]
@@ -118,7 +117,7 @@ static func progression(ville: Ville) -> Dictionary:
 			var present := nombre_de(ville, definition["batiment"])
 			return {"valeur": present, "cible": cible, "rempli": present >= cible}
 		"maisons_servies":
-			var m := maisons_servies(ville, int(definition["services"]))
+			var m := maisons_servies(ville, int(definition["services"]), couverture)
 			var pourcent := 0 if m.y == 0 else m.x * 100 / m.y
 			return {"valeur": pourcent, "cible": cible, "rempli": m.y > 0 and m.x * 100 >= cible * m.y}
 		_:

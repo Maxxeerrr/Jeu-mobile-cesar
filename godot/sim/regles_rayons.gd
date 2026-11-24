@@ -143,6 +143,27 @@ static func couverture_de_la_ville(ville: Ville, approvisionnement: Variant = nu
 	return couverture
 
 
+## La couverture donnée, ou celle de la ville calculée maintenant si aucune n'est donnée (`{}`).
+## Plan des à-coups (2026-11-24, option B) : l'affichage calcule la couverture une fois par rafraîchissement et la
+## passe aux fonctions qui en ont besoin ; sans elle, chaque fonction la calcule elle-même, comme avant. Rien
+## n'est gardé en mémoire : la couverture passée doit avoir été calculée sur l'état actuel de la ville.
+static func couverture_ou_calcul(ville: Ville, couverture: Dictionary) -> Dictionary:
+	return couverture if not couverture.is_empty() else couverture_de_la_ville(ville)
+
+
+## Pour chaque case (dans l'ordre de `carte.cases`), le nombre de services qui la couvrent.
+## Une seule façon de compter, pour le décret « Ville vivante » et pour la carte de lumière de l'affichage (audit A1).
+static func services_par_case(couverture: Dictionary) -> PackedByteArray:
+	var total := PackedByteArray()
+	for service in DonneesServices.SERVICES:
+		var cases: PackedByteArray = couverture[service]
+		if total.is_empty():
+			total.resize(cases.size())
+		for index in cases.size():
+			total[index] += cases[index]
+	return total
+
+
 ## Les services d'une seule case, tirés de `couverture_de_la_ville` : { service: bool }.
 static func couverture_de_la_case(couverture_de_la_ville_: Dictionary, index: int) -> Dictionary:
 	var couverture := {}
