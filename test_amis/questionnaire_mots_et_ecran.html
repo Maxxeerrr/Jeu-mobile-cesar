@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retours Asphodèle</title>
+<style>
+/* Même registre que le premier questionnaire : une colonne étroite, l'or pour les titres et le bouton principal. */
+:root {
+  --fond: #eef1ef; --carte: #ffffff; --texte: #1f2a28; --discret: #5b6b67; --ligne: #cfd8d5;
+  --ame: #1d8f86; --or: #9a7420; --choisi: #dff3f0; --erreur: #b3402f;
+  --titre: Georgia, "Times New Roman", serif; --corps: "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --fond: #121a19; --carte: #1a2423; --texte: #e3ebe8; --discret: #93a4a0; --ligne: #2c3a38;
+  --ame: #5fd1c4; --or: #d8b25a; --choisi: #1f3a37; --erreur: #ff8a74; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --fond: #121a19; --carte: #1a2423; --texte: #e3ebe8; --discret: #93a4a0; --ligne: #2c3a38;
+  --ame: #5fd1c4; --or: #d8b25a; --choisi: #1f3a37; --erreur: #ff8a74; color-scheme: dark }
+body { background: var(--fond); color: var(--texte); font-family: var(--corps); font-size: 16px; line-height: 1.5; margin: 0; }
+main { max-width: 700px; margin: 0 auto; padding: 28px 16px 64px; display: flex; flex-direction: column; gap: 22px; }
+h1 { font-family: var(--titre); color: var(--or); font-size: 1.9rem; margin: 0; }
+.intro { color: var(--discret); margin: 6px 0 0; }
+form { display: flex; flex-direction: column; gap: 22px; }
+fieldset { border: 1px solid var(--ligne); background: var(--carte); border-radius: 10px; padding: 18px; margin: 0;
+  display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+legend { font-family: var(--titre); font-weight: 700; font-size: .95rem; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--ame); padding: 0 6px; }
+.q { display: flex; flex-direction: column; gap: 8px; }
+.q > label, .q > .etiquette { font-weight: 600; }
+.aide { color: var(--discret); font-size: .9rem; margin: -4px 0 0; }
+.choix { display: flex; flex-wrap: wrap; gap: 8px; }
+.choix label { border: 1px solid var(--ligne); border-radius: 999px; padding: 6px 14px; cursor: pointer; user-select: none; position: relative; }
+.choix input { position: absolute; opacity: 0; pointer-events: none; }
+.choix label:has(input:checked) { background: var(--choisi); border-color: var(--ame); }
+.choix label:has(input:focus-visible) { outline: 2px solid var(--ame); outline-offset: 2px; }
+.echelle label { min-width: 2.6em; text-align: center; padding: 6px 0; font-variant-numeric: tabular-nums; }
+/* La grille des mots : un mot par ligne, trois choix serrés. */
+.mots { display: flex; flex-direction: column; gap: 6px; }
+.mot { display: grid; grid-template-columns: minmax(130px, 1fr) auto; gap: 10px; align-items: center;
+  border-bottom: 1px solid var(--ligne); padding-bottom: 6px; }
+.mot:last-child { border-bottom: 0; }
+.mot .nom { font-weight: 600; }
+.mot .nom small { display: block; font-weight: 400; color: var(--discret); font-size: .85rem; }
+.mot .choix label { padding: 4px 10px; font-size: .9rem; }
+@media (max-width: 520px) { .mot { grid-template-columns: 1fr; } }
+input[type=text], input[type=number], textarea { font: inherit; color: var(--texte); background: var(--fond);
+  border: 1px solid var(--ligne); border-radius: 8px; padding: 9px 11px; width: 100%; box-sizing: border-box; }
+textarea { min-height: 70px; resize: vertical; }
+input:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--ame); outline-offset: 2px; }
+.ligne2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+button { font: inherit; font-weight: 600; border-radius: 8px; padding: 11px 20px; cursor: pointer; border: 1px solid var(--or); }
+.principal { background: var(--or); color: var(--carte); }
+.second { background: transparent; color: var(--texte); border-color: var(--ligne); }
+#etat { color: var(--discret); font-size: .95rem; }
+#etat.ok { color: var(--ame); }
+#copie { display: none; min-height: 160px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Retours sur Asphodèle</h1>
+    <p class="intro">Cette version change deux choses : <strong>les mots du jeu</strong> (plus simples) et <strong>l'écran</strong> (moins de messages qui apparaissent en même temps). Réponds juste après ta partie, sans relire l'aide : on veut savoir ce que tu as compris tout seul. Environ 5 minutes.</p>
+  </header>
+
+  <form id="formulaire" novalidate>
+
+    <fieldset>
+      <legend>Ta partie</legend>
+      <div class="q"><label for="pseudo">Ton prénom ou ton pseudo</label>
+        <input type="text" id="pseudo" name="pseudo" autocomplete="nickname"></div>
+      <div class="ligne2">
+        <div class="q"><label for="minutes">Minutes jouées</label><input type="number" id="minutes" name="minutes" min="0" inputmode="numeric"></div>
+        <div class="q"><label for="score">Meilleur score</label><input type="number" id="score" name="score" min="0" inputmode="numeric"></div>
+      </div>
+      <div class="q"><span class="etiquette">As-tu joué à la version d'avant ?</span>
+        <div class="choix">
+          <label><input type="radio" name="deja_joue" value="Oui">Oui</label>
+          <label><input type="radio" name="deja_joue" value="Non">Non, c'est la première fois</label>
+        </div></div>
+      <div class="q"><span class="etiquette">As-tu fait le tutoriel ?</span>
+        <div class="choix">
+          <label><input type="radio" name="tutoriel" value="En entier">En entier</label>
+          <label><input type="radio" name="tutoriel" value="En partie">En partie</label>
+          <label><input type="radio" name="tutoriel" value="Non">Non</label>
+        </div></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Les mots du jeu</legend>
+      <p class="aide">Pour chaque mot : l'as-tu compris tout de suite, as-tu hésité, ou ne l'as-tu pas compris ? « Pas vu » si tu ne l'as pas croisé.</p>
+      <div class="mots" id="mots"></div>
+      <div class="q"><span class="etiquette">Sans regarder l'aide : la « taxe du Roi », c'est…</span>
+        <div class="choix">
+          <label><input type="radio" name="quiz_taxe" value="Bon : or pris par le Roi chaque année">De l'or que le Roi prend chaque année</label>
+          <label><input type="radio" name="quiz_taxe" value="Faux : ce que la ville gagne">Ce que ma ville gagne chaque mois</label>
+          <label><input type="radio" name="quiz_taxe" value="Faux : un bâtiment">Un bâtiment à construire</label>
+          <label><input type="radio" name="quiz_taxe" value="Ne sait pas">Je ne sais pas</label>
+        </div></div>
+      <div class="q"><span class="etiquette">Une « médaille » sert à…</span>
+        <div class="choix">
+          <label><input type="radio" name="quiz_medaille" value="Bon : bâtir un étage du Colosse">Bâtir un étage du Colosse</label>
+          <label><input type="radio" name="quiz_medaille" value="Faux : gagner de l'or">Gagner de l'or</label>
+          <label><input type="radio" name="quiz_medaille" value="Faux : rien">À rien, c'est décoratif</label>
+          <label><input type="radio" name="quiz_medaille" value="Ne sait pas">Je ne sais pas</label>
+        </div></div>
+      <div class="q"><span class="etiquette">La « colère » monte quand… (plusieurs choix possibles)</span>
+        <div class="choix">
+          <label><input type="checkbox" name="quiz_colere" value="famine">Il y a une famine</label>
+          <label><input type="checkbox" name="quiz_colere" value="impôt haut">L'impôt est haut</label>
+          <label><input type="checkbox" name="quiz_colere" value="dette">Le trésor est négatif</label>
+          <label><input type="checkbox" name="quiz_colere" value="manque d'eau">Des habitations n'ont pas d'eau</label>
+          <label><input type="checkbox" name="quiz_colere" value="trop de bâtiments (faux)">On construit trop</label>
+          <label><input type="checkbox" name="quiz_colere" value="ne sait pas">Je ne sais pas</label>
+        </div></div>
+      <div class="q"><span class="etiquette">Par rapport à la version d'avant, les mots sont…</span>
+        <div class="choix">
+          <label><input type="radio" name="comparaison_mots" value="Beaucoup plus clairs">Beaucoup plus clairs</label>
+          <label><input type="radio" name="comparaison_mots" value="Un peu plus clairs">Un peu plus clairs</label>
+          <label><input type="radio" name="comparaison_mots" value="Pareil">Pareil</label>
+          <label><input type="radio" name="comparaison_mots" value="Moins bien">Moins bien</label>
+          <label><input type="radio" name="comparaison_mots" value="Pas joué avant">Je n'ai pas joué avant</label>
+        </div></div>
+      <div class="q"><span class="etiquette">L'ambiance « royaume des morts » se sent encore ? (1 = plus du tout, 5 = tout à fait)</span>
+        <div class="choix echelle">
+          <label><input type="radio" name="ambiance" value="1">1</label><label><input type="radio" name="ambiance" value="2">2</label>
+          <label><input type="radio" name="ambiance" value="3">3</label><label><input type="radio" name="ambiance" value="4">4</label>
+          <label><input type="radio" name="ambiance" value="5">5</label>
+        </div></div>
+      <div class="q"><label for="mot_difficile">Un mot ou une phrase qui t'a encore fait réfléchir ? (et ce que tu as cru qu'il voulait dire)</label>
+        <textarea id="mot_difficile" name="mot_difficile"></textarea></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>L'écran et les messages</legend>
+      <div class="q"><span class="etiquette">Des choses apparaissaient trop souvent ou trop en même temps ?</span>
+        <div class="choix">
+          <label><input type="radio" name="trop_de_messages" value="Jamais">Jamais</label>
+          <label><input type="radio" name="trop_de_messages" value="Parfois">Parfois</label>
+          <label><input type="radio" name="trop_de_messages" value="Souvent">Souvent</label>
+        </div></div>
+      <div class="q"><span class="etiquette">Les petits messages en bas à droite (incendie, révolte, effondrement…)</span>
+        <div class="choix">
+          <label><input type="radio" name="messages_bas" value="Utiles">Utiles</label>
+          <label><input type="radio" name="messages_bas" value="Trop nombreux">Trop nombreux</label>
+          <label><input type="radio" name="messages_bas" value="Pas assez">J'en voudrais plus</label>
+          <label><input type="radio" name="messages_bas" value="Pas remarqués">Pas remarqués</label>
+        </div></div>
+      <div class="q"><span class="etiquette">Le bandeau des alertes en haut au centre (famine, incendie, colère…)</span>
+        <p class="aide">Il reste affiché tant que le danger dure ; un clic montre l'endroit sur la carte.</p>
+        <div class="choix">
+          <label><input type="radio" name="bandeau" value="Clair et utile">Clair et utile</label>
+          <label><input type="radio" name="bandeau" value="Utile mais encombrant">Utile mais encombrant</label>
+          <label><input type="radio" name="bandeau" value="Pas compris">Pas compris</label>
+          <label><input type="radio" name="bandeau" value="Pas remarqué">Pas remarqué</label>
+        </div></div>
+      <div class="q"><span class="etiquette">La pastille rouge « ! » sur le bouton du journal (en haut à droite)</span>
+        <div class="choix">
+          <label><input type="radio" name="pastille_journal" value="Vue, journal ouvert">Vue, et j'ai ouvert le journal</label>
+          <label><input type="radio" name="pastille_journal" value="Vue, pas ouvert">Vue, mais pas ouvert</label>
+          <label><input type="radio" name="pastille_journal" value="Pas vue">Pas vue</label>
+        </div></div>
+      <div class="q"><span class="etiquette">Le panneau des objectifs (à droite) : lisible d'un coup d'œil ? (1 = pas du tout, 5 = très)</span>
+        <div class="choix echelle">
+          <label><input type="radio" name="objectifs_lisible" value="1">1</label><label><input type="radio" name="objectifs_lisible" value="2">2</label>
+          <label><input type="radio" name="objectifs_lisible" value="3">3</label><label><input type="radio" name="objectifs_lisible" value="4">4</label>
+          <label><input type="radio" name="objectifs_lisible" value="5">5</label>
+        </div></div>
+      <div class="q"><span class="etiquette">As-tu trouvé le détail des objectifs ? (plusieurs choix possibles)</span>
+        <div class="choix">
+          <label><input type="checkbox" name="objectifs_detail" value="survol des lignes">En survolant une ligne</label>
+          <label><input type="checkbox" name="objectifs_detail" value="bouton +">Avec le bouton « + »</label>
+          <label><input type="checkbox" name="objectifs_detail" value="pas trouvé">Non, je ne l'ai pas trouvé</label>
+          <label><input type="checkbox" name="objectifs_detail" value="pas cherché">Je n'en ai pas eu besoin</label>
+        </div></div>
+      <div class="q"><span class="etiquette">Les grandes annonces du Roi (au centre : ordre de l'année, jugement, nouveau rang)</span>
+        <div class="choix">
+          <label><input type="radio" name="annonces" value="Bien">Bien</label>
+          <label><input type="radio" name="annonces" value="Trop longues à lire">Trop longues à lire</label>
+          <label><input type="radio" name="annonces" value="Gênantes">Gênantes, elles cachent la ville</label>
+          <label><input type="radio" name="annonces" value="Pas remarquées">Pas remarquées</label>
+        </div></div>
+      <div class="q"><label for="info_manquante">Une info qui t'a manqué à l'écran (que tu as dû chercher) ?</label>
+        <textarea id="info_manquante" name="info_manquante"></textarea></div>
+      <div class="q"><label for="info_inutile">Un message ou un élément qui apparaît pour rien ?</label>
+        <textarea id="info_inutile" name="info_inutile"></textarea></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Le menu d'accueil</legend>
+      <div class="q"><span class="etiquette">En bougeant la souris sur le menu d'accueil, quelque chose clignote, tremble ou saute ?</span>
+        <div class="choix">
+          <label><input type="radio" name="menu_glitch" value="Non, tout est fluide">Non, tout est fluide</label>
+          <label><input type="radio" name="menu_glitch" value="Oui">Oui</label>
+          <label><input type="radio" name="menu_glitch" value="Pas fait attention">Pas fait attention</label>
+        </div></div>
+      <div class="q"><label for="menu_detail">Si oui : quoi, et où ?</label><textarea id="menu_detail" name="menu_detail"></textarea></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Ton avis</legend>
+      <div class="q"><span class="etiquette">Envie de rejouer pour battre ton score (0 à 10)</span>
+        <div class="choix echelle" id="rejouer"></div></div>
+      <div class="q"><label for="changer">Une chose à changer en priorité</label><textarea id="changer" name="changer"></textarea></div>
+      <div class="q"><label for="bugs">Des bugs ? (ce que tu faisais, ce qui s'est passé)</label><textarea id="bugs" name="bugs"></textarea></div>
+    </fieldset>
+
+    <div class="actions">
+      <button type="button" class="principal" id="copier">Copier mes réponses</button>
+      <button type="button" class="second" id="telecharger">Télécharger en fichier texte</button>
+      <span id="etat" role="status"></span>
+    </div>
+    <textarea id="copie" aria-label="Tes réponses, à copier" readonly></textarea>
+  </form>
+</main>
+
+<script>
+(function () {
+  // Les mots à juger : le nouveau mot affiché dans le jeu, et une précision pour le reconnaître.
+  const MOTS = [
+    ["or", "Or", "l'argent du jeu"],
+    ["habitants", "Habitants", "la population"],
+    ["nourriture", "Nourriture", "potager, grenier, marché"],
+    ["taxe", "Taxe du Roi", "en haut, à côté de la date"],
+    ["colere", "Colère", "la jauge en haut"],
+    ["frais", "Frais", "ce que coûtent les bâtiments chaque mois"],
+    ["ordre", "Ordre du Roi", "dans les objectifs"],
+    ["medaille", "Médaille", "quand un ordre est tenu"],
+    ["rang", "Rang de la ville", "Hameau, Village, Ville…"],
+    ["niveaux", "Niveaux des habitations", "Cabane, Petite maison, Maison…"],
+    ["famine", "Famine", ""],
+    ["maladie", "Maladie", ""],
+    ["revolte", "Révolte", ""],
+    ["pause", "Mettre en pause un bâtiment", "dans sa fiche"],
+    ["pompiers", "Poste de pompiers", "menu Sécurité"],
+  ];
+  const conteneur = document.getElementById("mots");
+  for (const [cle, nom, precision] of MOTS) {
+    const ligne = document.createElement("div");
+    ligne.className = "mot";
+    const n = document.createElement("div");
+    n.className = "nom";
+    n.textContent = nom;
+    if (precision) { const s = document.createElement("small"); s.textContent = precision; n.appendChild(s); }
+    const choix = document.createElement("div");
+    choix.className = "choix";
+    for (const valeur of ["Compris", "Hésité", "Pas compris", "Pas vu"]) {
+      const l = document.createElement("label");
+      const i = document.createElement("input");
+      i.type = "radio"; i.name = "mot_" + cle; i.value = valeur;
+      l.appendChild(i); l.appendChild(document.createTextNode(valeur));
+      choix.appendChild(l);
+    }
+    ligne.appendChild(n); ligne.appendChild(choix);
+    conteneur.appendChild(ligne);
+  }
+  const rejouer = document.getElementById("rejouer");
+  for (let k = 0; k <= 10; k++) {
+    const l = document.createElement("label");
+    const i = document.createElement("input");
+    i.type = "radio"; i.name = "rejouer"; i.value = String(k);
+    l.appendChild(i); l.appendChild(document.createTextNode(String(k)));
+    rejouer.appendChild(l);
+  }
+
+  const form = document.getElementById("formulaire");
+  const etat = document.getElementById("etat");
+  const copie = document.getElementById("copie");
+
+  // Le texte des réponses : chaque question, dans l'ordre de la page, avec sa réponse.
+  function enTexte() {
+    const lignes = ["Retours Asphodèle — mots et écran", ""];
+    const vus = new Set();
+    for (const el of form.querySelectorAll("input, textarea")) {
+      if (!el.name || vus.has(el.name) || el.id === "copie") continue;
+      vus.add(el.name);
+      let valeur;
+      if (el.type === "radio") { const c = form.querySelector('input[name="' + el.name + '"]:checked'); valeur = c ? c.value : ""; }
+      else if (el.type === "checkbox") { valeur = Array.from(form.querySelectorAll('input[name="' + el.name + '"]:checked')).map(c => c.value).join(", "); }
+      else valeur = el.value.trim();
+      if (valeur === "") continue;
+      lignes.push(libelle(el) + " : " + valeur);
+    }
+    return lignes.join("\n");
+  }
+  function libelle(el) {
+    if (el.name.startsWith("mot_")) return "Mot « " + el.closest(".mot").querySelector(".nom").firstChild.textContent + " »";
+    const q = el.closest(".q");
+    const t = q && (q.querySelector(":scope > label") || q.querySelector(":scope > .etiquette"));
+    return t ? t.textContent.trim() : el.name;
+  }
+  function dire(texte, classe) { etat.textContent = texte; etat.className = classe || ""; }
+
+  document.getElementById("copier").addEventListener("click", async () => {
+    const texte = enTexte();
+    copie.value = texte;
+    try { await navigator.clipboard.writeText(texte); dire("Réponses copiées : colle-les dans un message à Max. Merci !", "ok"); }
+    catch (e) { copie.style.display = "block"; copie.select(); dire("Sélectionne le texte ci-dessous et copie-le (Ctrl+C).", ""); }
+  });
+  document.getElementById("telecharger").addEventListener("click", () => {
+    const pseudo = (form.elements["pseudo"].value || "anonyme").replace(/[^\p{L}\p{N}_-]+/gu, "_");
+    const lien = document.createElement("a");
+    lien.href = URL.createObjectURL(new Blob([enTexte()], { type: "text/plain;charset=utf-8" }));
+    lien.download = "retours_asphodele_" + pseudo + ".txt";
+    document.body.appendChild(lien); lien.click(); lien.remove();
+    dire("Fichier téléchargé : envoie-le à Max. Merci !", "ok");
+  });
+})();
+</script>
+</body>
+</html>

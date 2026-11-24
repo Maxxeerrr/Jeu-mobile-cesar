@@ -1,32 +1,35 @@
-ASPHODÈLE — version de test
-===========================
+ASPHODÈLE — version de test (24 novembre 2026)
+=============================================
 
 Merci d'essayer le jeu ! Il est encore en construction : tout retour aide.
+
+Ce qui change dans cette version :
+  - les mots du jeu sont plus simples (or, habitants, nourriture, taxe du Roi, colère…) ;
+  - l'écran affiche moins de messages en même temps ; le journal montre une pastille rouge « ! »
+    quand il y a du nouveau à lire.
 
 1. Lancer
    Double-cliquez sur jeu.exe (Windows). Si Windows affiche « Windows a protégé votre ordinateur »,
    cliquez sur « Informations complémentaires » puis « Exécuter quand même » (le jeu n'est pas signé).
 
 2. Le but
-   Vous bâtissez une cité du royaume des morts pendant 10 ans de jeu. La partie s'arrête à la fin
-   de l'an 10 sur un SCORE : vos âmes, les paliers de la ville et les étages du Colosse du Roi.
+   Vous bâtissez une ville du royaume des morts pendant 10 ans de jeu. La partie s'arrête à la fin
+   de l'an 10 sur un SCORE : vos habitants, le rang de la ville et les étages du Colosse du Roi.
    Commencez par le bouton « Tutoriel » du menu (une petite partie à part, relançable) ;
-   le livre « Comment jouer » (en haut à droite) explique le reste, chapitre par chapitre.
+   le livre (en haut à droite) explique le reste, chapitre par chapitre.
 
 3. Jouez comme vous voulez. Une partie commence le temps arrêté. Les 10 ans défilent en 30 minutes
-   si on ne met jamais pause : mettez
-   pause (barre d'espace) pour construire tranquillement. Vous pouvez arrêter et reprendre : la
-   partie est sauvegardée toute seule.
-
-3 bis. Le son : jouez avec le son si possible (au casque, c'est l'idéal). Le volume de la musique,
-   des bruitages et de l'ambiance se règle dans les Options.
+   si on ne met jamais pause : mettez pause (barre d'espace) pour construire tranquillement. Vous
+   pouvez arrêter et reprendre : la partie est sauvegardée toute seule.
 
 4. La carte : au lancement, choisissez « Carte classique » pour votre première partie, comme tout
-   le monde : on pourra comparer les scores. Ensuite, essayez « Carte au hasard » si vous voulez.
+   le monde : on pourra comparer les scores.
 
 5. Après avoir joué
-   - Répondez aux questions du fichier QUESTIONS.txt (5 minutes).
+   - Ouvrez questionnaire.html (il s'ouvre dans votre navigateur, sans internet), répondez
+     (5 minutes), puis « Copier mes réponses » ou « Télécharger en fichier texte », et envoyez-les à Max.
+     Important : répondez SANS relire l'aide, on veut savoir ce que vous avez compris tout seul.
    - Envoyez aussi, si vous voulez bien, le fichier du bilan de vos parties. Il se trouve ici :
        %APPDATA%\Godot\app_userdata\Royaume des morts\bilan_des_parties.txt
      (copiez cette ligne dans la barre d'adresse de l'explorateur de fichiers).
-     Il contient seulement les chiffres de vos parties (score, durée, âmes) : rien de personnel.
+     Il contient seulement les chiffres de vos parties (score, durée, habitants) : rien de personnel.
