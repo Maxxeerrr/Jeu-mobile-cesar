@@ -435,6 +435,23 @@ func test_compte_les_mois_restants_une_fois_les_conditions_reunies() -> void:
 	assert_eq(_diagnostic()["mois_avant_montee"], MOIS - 1)
 
 
+## Audit (T2) : une habitation prête à monter, dont la patience a déjà atteint (ou dépassé) le délai, annonce « 1 mois »
+## (la montée se fait au prochain passage), jamais « 0 » ni un nombre négatif. Sans le « maxi(1, …) » du diagnostic,
+## la fiche afficherait « 0 mois » pour une maison qui n'a pas encore monté.
+func test_les_mois_restants_ne_tombent_jamais_sous_un_pour_une_maison_prete() -> void:
+	_construire("parcelle", C, C)
+	_construire("route", C, C - 1)
+	var maison := ReglesCarte.lire_case(ville.carte, C, C).maison
+
+	for patience in [MOIS, MOIS + 3]:
+		maison.mois_de_patience = patience
+
+		var diagnostic: Dictionary = _diagnostic()
+
+		assert_true(diagnostic["prete_pour_monter"], "patience %d : toujours prête" % patience)
+		assert_eq(diagnostic["mois_avant_montee"], 1, "patience %d : un mois, pas zéro ni moins" % patience)
+
+
 func test_liste_les_services_du_niveau_suivant_presents_ou_manquants() -> void:
 	_construire("parcelle", C, C)
 	_construire("route", C, C - 1)
