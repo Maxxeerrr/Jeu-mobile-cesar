@@ -256,13 +256,13 @@ Grandissez par petits morceaux : habitations et services ensemble. Gardez toujou
 			b["puits"]["nom"], b["puits"]["rayon"], b["ferme"]["nom"], b["grenier"]["nom"], b["marche"]["nom"],
 			b["vigiles"]["nom"], DonneesImprevus.DERNIERE_ANNEE_SANS_INCENDIE + 1]},
 
-		{"titre": "Les mots du royaume", "texte": texte_des_mots()},
+		{"titre": "Les mots du jeu", "texte": texte_des_mots()},
 
 		{"titre": "Les habitations", "texte": texte_des_habitations()},
 
 		{"titre": "Les travailleurs", "texte": """La moitié des habitants travaille (%d %%). Chaque bâtiment a besoin d'un nombre fixe de travailleurs (la fiche d'info le dit) ; sans eux, il est À L'ARRÊT et grisé : le potager ne produit plus, le service ne sert plus personne, les pompiers n'éteignent plus rien. Les frais restent dus.
 
-Les travailleurs vont d'abord aux vivres (potagers, greniers, marchés), puis à l'eau, aux pompiers, à l'hygiène, et enfin à la culture. Ils sont répartis au début de chaque mois.
+Les travailleurs vont d'abord à la nourriture (potagers, greniers, marchés), puis à l'eau, aux pompiers, à l'hygiène, et enfin à la culture. Ils sont répartis au début de chaque mois.
 
 Pour en avoir plus : faites grandir la ville avant de construire de grands bâtiments (arène, grande école…). Le panneau des objectifs (à droite) affiche « Travailleurs utilisés / disponibles ».
 

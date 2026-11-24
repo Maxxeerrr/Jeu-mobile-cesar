@@ -264,12 +264,12 @@ static func action_de_l_etape(id: String) -> String:
 		"eau":
 			return "Menu « Santé » → %s. Posez-en un à %d cases ou moins des habitations." % [b["puits"]["nom"], b["puits"]["rayon"]]
 		"ble":
-			return "Menu « Vivres » : posez un %s et un %s, à %d cases au moins des habitations." % [b["ferme"]["nom"], b["grenier"]["nom"], int(DonneesBatiments.NUISANCES["ferme"]["rayon"]) + 1]
+			return "Menu « Nourriture » : posez un %s et un %s, à %d cases au moins des habitations." % [b["ferme"]["nom"], b["grenier"]["nom"], int(DonneesBatiments.NUISANCES["ferme"]["rayon"]) + 1]
 		"patience":
 			var travailleurs := _travailleurs_du_ble()
 			return "Attendez que le potager et le grenier tournent (ils ne sont plus grisés). Il leur faut %d travailleurs, soit %d habitants. Le temps passe en ×2." % [travailleurs, _ames_pour(travailleurs)]
 		"marche":
-			return "Menu « Vivres » → %s. Posez-le à %d cases ou moins des habitations, mais pas collé à elles." % [b["marche"]["nom"], b["marche"]["rayon"]]
+			return "Menu « Nourriture » → %s. Posez-le à %d cases ou moins des habitations, mais pas collé à elles." % [b["marche"]["nom"], b["marche"]["rayon"]]
 		"fiche":
 			return "Sans rien en main, cliquez une habitation : sa fiche dit son niveau et ce qui lui manque pour monter. Puis « Suivant »."
 		"evoluer":
@@ -297,11 +297,11 @@ static func pourquoi_de_l_etape(id: String) -> String:
 		"route":
 			return "Une habitation ne grandit que si un chemin passe à %d cases ou moins d'elle (diagonales comprises)." % DonneesMaisons.DISTANCE_MAX_AU_CHEMIN
 		"maisons":
-			return "C'est là que vivent les habitants. Deux mois plus tard, chaque habitation devient un « %s » de %d habitants." % [DonneesMaisons.NOM_DU_NIVEAU["tente"], DonneesMaisons.HABITANTS_PAR_NIVEAU["tente"]]
+			return "C'est là que vivent les habitants. Deux mois plus tard, chaque habitation passe au niveau « %s » (%d habitants)." % [DonneesMaisons.NOM_DU_NIVEAU["tente"], DonneesMaisons.HABITANTS_PAR_NIVEAU["tente"]]
 		"arrivee":
 			return "Rien ne bouge tant que le temps est arrêté. Un mois dure %d secondes en vitesse normale." % roundi(DonneesTemps.DUREE_DUN_MOIS_MS / 1000.0)
 		"eau":
-			return "Sans eau, une habitation reste un « %s » et la ville finit par s'énerver." % DonneesMaisons.NOM_DU_NIVEAU["tente"]
+			return "Sans eau, une habitation reste au niveau « %s » et la ville finit par s'énerver." % DonneesMaisons.NOM_DU_NIVEAU["tente"]
 		"ble":
 			return "Le potager fait pousser la nourriture, le grenier la garde (sans lui, la récolte est perdue). Trop près, ils empêchent les habitations de dépasser « %s ». Au bord du fleuve, un potager produit %d de nourriture au lieu de %d." % [
 				DonneesMaisons.NOM_DU_NIVEAU[nuisances["ferme"]["niveau_max"]], DonneesImprevus.PRODUCTION_DUNE_FERME_AU_BORD_DE_L_EAU, DonneesEconomie.PRODUCTION_DUNE_FERME]

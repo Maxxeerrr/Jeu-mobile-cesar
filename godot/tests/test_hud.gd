@@ -902,7 +902,7 @@ func test_l_aide_a_un_chapitre_des_mots_du_royaume() -> void:
 	var titres: Array[String] = []
 	for chapitre in Aide.chapitres():
 		titres.append(chapitre["titre"])
-	assert_true(titres.has("Les mots du royaume"))
+	assert_true(titres.has("Les mots du jeu"))
 	var mots := Aide.texte_des_mots()
 	for terme in ["Or", "Habitant", "Nourriture", "Taxe du Roi", "Ordre du Roi", "Médaille", "Colosse", "Rang de la ville", "Incendie", "Maladie"]:
 		assert_true(mots.contains(terme), terme)
