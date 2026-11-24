@@ -24,6 +24,11 @@ var _affichees: Array[Dictionary] = []
 var _prochaine_case: Dictionary = {}
 var _ecran := Vector2(853.33, 480)
 var _haut: float = 29.0
+## Ce qui est affiché (pour ne rien refaire si rien ne change), et si la souris est sur une alerte.
+var _signature_affichee: String = ""
+var _survolee := false
+## Le temps qu'une alerte nouvelle met à s'apaiser (secondes).
+const DUREE_DE_L_ECLAT: float = 1.2
 
 
 func _init() -> void:
@@ -31,10 +36,22 @@ func _init() -> void:
 
 
 ## `alertes` : [{ cle, texte, gravite, details, cases }], les plus graves d'abord.
+## Refonte du HUD (2026-11-24) : rien n'est refait si rien n'a changé (avant, le bandeau était refait à chaque
+## pose : il clignotait et la bulle restait orpheline) ; une alerte qui n'était pas là s'éclaire une fois.
 func mettre_a_jour(alertes: Array[Dictionary]) -> void:
+	var signature := _signature(alertes)
+	if signature == _signature_affichee:
+		return
+	_signature_affichee = signature
+	var cles_d_avant: Array[String] = []
 	for a in _affichees:
+		cles_d_avant.append(String(a["cle"]))
 		(a["noeud"] as Node).queue_free()
 	_affichees.clear()
+	# La bulle d'une alerte refaite s'efface (sinon elle resterait sans alerte dessous).
+	if _survolee:
+		_survolee = false
+		survol_fini.emit()
 	var montrees := alertes.slice(0, ALERTES_MAX)
 	for i in montrees.size():
 		var a: Dictionary = montrees[i]
@@ -46,8 +63,24 @@ func mettre_a_jour(alertes: Array[Dictionary]) -> void:
 				autres.append("• " + String(b["texte"]))
 			details += "\n\nAussi :\n" + "\n".join(autres)
 		var noeud := _fabriquer(String(a["texte"]), String(a["gravite"]), details, a["cle"], a["cases"])
-		_affichees.append({"cle": a["cle"], "noeud": noeud, "cases": a["cases"], "gravite": a["gravite"]})
+		var eclat := 0.0 if cles_d_avant.has(String(a["cle"])) else 1.0
+		_affichees.append({"cle": a["cle"], "noeud": noeud, "cases": a["cases"], "gravite": a["gravite"], "eclat": eclat})
 	_ranger()
+
+
+func _signature(alertes: Array[Dictionary]) -> String:
+	var morceaux: Array[String] = []
+	for a in alertes:
+		morceaux.append("%s|%s|%s|%s|%s" % [a["cle"], a["texte"], a["gravite"], a["details"], a["cases"]])
+	return "\n".join(morceaux)
+
+
+## Une alerte vient-elle d'apparaître (elle s'éclaire encore) ? Pour les tests.
+func s_eclaire(cle: String) -> bool:
+	for a in _affichees:
+		if a["cle"] == cle:
+			return float(a.get("eclat", 0.0)) > 0.0
+	return false
 
 
 func _fabriquer(texte: String, gravite: String, details: String, cle: String, cases: Array) -> PanelContainer:
@@ -71,8 +104,12 @@ func _fabriquer(texte: String, gravite: String, details: String, cle: String, ca
 	p.draw.connect(func() -> void:
 		p.draw_rect(Rect2(3, 3, 3, p.size.y - 6), couleur)
 		p.draw_rect(Rect2(3, 3, 3, p.size.y - 6), Color(couleur, 0.35), false, 1.0))
-	p.mouse_entered.connect(func() -> void: survol_commence.emit(details, p.get_global_rect()))
-	p.mouse_exited.connect(func() -> void: survol_fini.emit())
+	p.mouse_entered.connect(func() -> void:
+		_survolee = true
+		survol_commence.emit(details, p.get_global_rect()))
+	p.mouse_exited.connect(func() -> void:
+		_survolee = false
+		survol_fini.emit())
 	p.gui_input.connect(func(evenement: InputEvent) -> void:
 		var clic := evenement as InputEventMouseButton
 		if clic != null and clic.pressed and clic.button_index == MOUSE_BUTTON_LEFT and not cases.is_empty():
@@ -85,12 +122,19 @@ func _fabriquer(texte: String, gravite: String, details: String, cle: String, ca
 	return p
 
 
-func _process(_delta: float) -> void:
-	# Les dangers respirent doucement : on les voit sans qu'ils clignotent.
+func _process(delta: float) -> void:
+	# Les dangers respirent doucement : on les voit sans qu'ils clignotent. Une alerte nouvelle s'éclaire
+	# une fois, puis reprend son allure.
 	var t := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * 3.0)
 	for a in _affichees:
+		var couleur := Color(1, 1, 1)
 		if a["gravite"] == TableauDeBord.ALERTE_DANGER:
-			(a["noeud"] as Control).modulate = Color(1, 1, 1).lerp(Color(1.25, 1.1, 1.05), t)
+			couleur = couleur.lerp(Color(1.25, 1.1, 1.05), t)
+		var eclat := float(a.get("eclat", 0.0))
+		if eclat > 0.0:
+			a["eclat"] = maxf(eclat - delta / DUREE_DE_L_ECLAT, 0.0)
+			couleur = couleur.lerp(Color(1.9, 1.8, 1.6), eclat)
+		(a["noeud"] as Control).modulate = couleur
 	# La taille d'une alerte n'est connue qu'une fois son texte mis en page.
 	_ranger()
 

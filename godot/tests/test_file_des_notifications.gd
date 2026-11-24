@@ -223,6 +223,33 @@ func test_chaque_message_du_mois_a_une_sorte() -> void:
 		assert_ne(String(m.get("sorte", "")), "", String(m["texte"]))
 
 
+# ─── Le bandeau des alertes (game/bandeau_des_alertes.gd) ───
+
+func _alerte(cle: String, texte: String) -> Dictionary:
+	return {"cle": cle, "texte": texte, "gravite": TableauDeBord.ALERTE_DANGER, "details": "…", "cases": []}
+
+
+func test_le_bandeau_n_est_pas_refait_si_rien_ne_change() -> void:
+	var b: BandeauDesAlertes = autofree(BandeauDesAlertes.new())
+	add_child(b)
+	b.mettre_a_jour([_alerte("feu", "2 bâtiments en feu")] as Array[Dictionary])
+	var avant: Node = b._affichees[0]["noeud"]
+	b.mettre_a_jour([_alerte("feu", "2 bâtiments en feu")] as Array[Dictionary])
+	assert_same(b._affichees[0]["noeud"], avant, "même alerte : le même nœud")
+
+
+func test_une_alerte_nouvelle_s_eclaire_une_fois() -> void:
+	var b: BandeauDesAlertes = autofree(BandeauDesAlertes.new())
+	add_child(b)
+	b.mettre_a_jour([_alerte("feu", "2 bâtiments en feu")] as Array[Dictionary])
+	assert_true(b.s_eclaire("feu"))
+	b._process(BandeauDesAlertes.DUREE_DE_L_ECLAT + 0.1)
+	assert_false(b.s_eclaire("feu"), "puis elle s'apaise")
+	b.mettre_a_jour([_alerte("feu", "3 bâtiments en feu"), _alerte("dette", "Trésor négatif")] as Array[Dictionary])
+	assert_false(b.s_eclaire("feu"), "déjà là : pas d'éclat")
+	assert_true(b.s_eclaire("dette"), "la nouvelle s'éclaire")
+
+
 func test_fermer_une_pastille() -> void:
 	var f := _file()
 	f.proposer("a", "A", "danger", F.IMPORTANTE)
