@@ -298,7 +298,7 @@ func test_la_partie_de_tuto_est_neuve_et_commence_a_l_accueil() -> void:
 
 
 func test_la_partie_de_tuto_se_relance_a_neuf() -> void:
-	var premiere := ReglesTuto.creer_partie_de_tuto()
+	var premiere := _tuto_a("route")
 	assert_true(ReglesVille.construire(premiere, "route", 14, 15).ok)
 	var seconde := ReglesTuto.creer_partie_de_tuto()
 	assert_eq(ReglesVille.compter_batiments(seconde, "route"), 0, "chaque relance repart d'une ville vide")
@@ -315,6 +315,133 @@ func test_chaque_etape_a_une_action_et_les_etapes_a_faire_un_pourquoi() -> void:
 		if not e.get("manuelle", false):
 			assert_ne(Tutoriel.pourquoi_de_l_etape(e["id"]), "", "pourquoi de " + e["id"])
 		assert_lt(Tutoriel.texte_de_l_etape(e["id"]).length(), 480, "texte court pour " + e["id"])
+
+
+# ─── le plan imposé de la partie d'apprentissage (retour de testeur du 2026-11-24) ───
+
+func _tuto_a(id: String) -> Ville:
+	var tuto := ReglesTuto.creer_partie_de_tuto()
+	while ReglesTuto.etape_actuelle(tuto)["id"] != id:
+		ReglesTuto.suivant(tuto)
+	return tuto
+
+
+func test_hors_du_tuto_rien_n_est_impose() -> void:
+	assert_false(ReglesTuto.plan_impose(ville), "une ville qui n'est pas la partie d'apprentissage")
+	assert_true(ReglesTuto.pose_permise(ville, "route", 3, 3))
+	assert_eq(ReglesTuto.cases_a_poser(ville), [] as Array[Dictionary])
+
+
+func test_dans_le_tuto_on_ne_pose_rien_pendant_une_etape_de_lecture() -> void:
+	var tuto := ReglesTuto.creer_partie_de_tuto()
+	assert_eq(ReglesTuto.etape_actuelle(tuto)["id"], "accueil")
+	var verdict := ReglesVille.peut_construire(tuto, "route", 14, 15)
+	assert_false(verdict.ok)
+	assert_eq(verdict.raison, Resultat.HORS_DU_TUTO)
+
+
+func test_dans_le_tuto_on_pose_exactement_les_6_chemins_prevus() -> void:
+	var tuto := _tuto_a("route")
+	assert_eq(ReglesTuto.cases_a_poser(tuto).size(), 6)
+	assert_false(ReglesVille.construire(tuto, "route", 14, 16).ok, "à côté du tracé : refusé")
+	assert_false(ReglesVille.construire(tuto, "parcelle", 14, 14).ok, "pas encore les habitations")
+	# Un long tracé ne pose que les cases prévues.
+	var trace: Array[Vector2i] = []
+	for x in range(10, 24):
+		trace.append(Vector2i(x, 15))
+	assert_eq(ReglesVille.construire_en_serie(tuto, "route", trace), 6, "6 chemins, pas un de plus")
+	assert_eq(ReglesVille.compter_batiments(tuto, "route"), 6)
+	assert_true(ReglesTuto.mettre_a_jour(tuto))
+	assert_eq(ReglesTuto.etape_actuelle(tuto)["id"], "maisons")
+	assert_false(ReglesVille.construire(tuto, "route", 20, 15).ok, "l'étape des chemins est finie")
+
+
+func test_dans_le_tuto_on_ne_demolit_ni_ne_defait() -> void:
+	var tuto := _tuto_a("route")
+	assert_true(ReglesVille.construire(tuto, "route", 14, 15).ok)
+	assert_eq(ReglesVille.peut_demolir(tuto, 14, 15).raison, Resultat.DEMOLITION_DU_TUTO)
+	assert_false(ReglesVille.peut_annuler(tuto))
+	assert_false(ReglesVille.annuler_la_derniere_action(tuto))
+	assert_eq(ReglesVille.compter_batiments(tuto, "route"), 1)
+
+
+func test_apres_le_tuto_tout_redevient_libre() -> void:
+	var tuto := _tuto_a("conseils")
+	ReglesTuto.suivant(tuto)
+	assert_false(ReglesTuto.plan_impose(tuto))
+	assert_true(ReglesVille.peut_construire(tuto, "route", 14, 16).ok)
+
+
+func test_la_bulle_dit_ce_qui_bloque_pendant_l_attente() -> void:
+	var tuto := _tuto_a("route")
+	_suivre_le_tuto_jusqu_a(tuto, "patience")
+	var lignes := Tutoriel.ce_qui_manque(tuto, "patience")
+	assert_true(lignes[0].begins_with("Travailleurs : "), "les travailleurs, en chiffres")
+	assert_true(lignes[1].begins_with(String(DonneesBatiments.BATIMENTS["ferme"]["nom"])), "l'état du potager")
+	_suivre_le_tuto_jusqu_a(tuto, "evoluer")
+	var texte := "\n".join(Tutoriel.ce_qui_manque(tuto, "evoluer"))
+	assert_true(texte.contains("Nourriture :"), "la nourriture, besoin de la petite maison : " + texte)
+	assert_true(texte.contains("Eau :"), "l'eau aussi")
+	assert_eq(Tutoriel.ce_qui_manque(tuto, "route"), [] as Array[String], "rien à dire pendant une pose")
+
+
+func _suivre_le_tuto_jusqu_a(tuto: Ville, id: String) -> void:
+	var garde := 0
+	while ReglesTuto.etape_actuelle(tuto).get("id", "") != id and garde < 80:
+		garde += 1
+		var etape := ReglesTuto.etape_actuelle(tuto)
+		var a_poser := ReglesTuto.cases_a_poser(tuto)
+		if etape.get("manuelle", false):
+			ReglesTuto.suivant(tuto)
+		elif not a_poser.is_empty():
+			for c in a_poser:
+				ReglesVille.construire(tuto, c["batiment"], c["case"].x, c["case"].y)
+		else:
+			ReglesTemps.passer_un_mois(tuto, Hasard.jamais())
+		ReglesTuto.mettre_a_jour(tuto)
+	assert_eq(ReglesTuto.etape_actuelle(tuto).get("id", ""), id)
+
+
+## Joue la partie d'apprentissage comme un joueur qui suit la bulle : il pose les cases qui brillent, lance le
+## temps quand il faut attendre, et touche « Suivant » sur les étapes de lecture. Rend le nombre de mois joués.
+func _suivre_le_tuto(tuto: Ville, hasard: Callable) -> int:
+	var mois := 0
+	while ReglesTuto.est_actif(tuto) and mois < 48:
+		var etape := ReglesTuto.etape_actuelle(tuto)
+		var a_poser := ReglesTuto.cases_a_poser(tuto)
+		if etape.get("manuelle", false):
+			ReglesTuto.suivant(tuto)
+		elif not a_poser.is_empty():
+			for c in a_poser:
+				assert_true(ReglesVille.construire(tuto, c["batiment"], c["case"].x, c["case"].y).ok,
+						"%s en %s (étape %s)" % [c["batiment"], c["case"], etape["id"]])
+		else:
+			ReglesTemps.passer_un_mois(tuto, hasard)
+			mois += 1
+		ReglesTuto.mettre_a_jour(tuto)
+	return mois
+
+
+func test_en_suivant_les_cases_qui_brillent_on_finit_le_tuto() -> void:
+	var tuto := ReglesTuto.creer_partie_de_tuto()
+	var mois := _suivre_le_tuto(tuto, Hasard.jamais())
+	assert_false(ReglesTuto.est_actif(tuto), "le tuto va au bout")
+	assert_lt(mois, 24, "en moins de deux ans de jeu")
+	assert_eq(tuto.fin, DonneesScenario.FIN_AUCUNE)
+	assert_eq(ReglesVille.compter_batiments(tuto, "route"), 6)
+	assert_eq(ReglesVille.compter_batiments(tuto, DonneesMaisons.BATIMENT_HABITATION), 6)
+
+
+func test_le_tuto_guide_va_au_bout_avec_le_vrai_hasard() -> void:
+	var finis := 0
+	for graine in 10:
+		seed(graine)
+		var tuto := ReglesTuto.creer_partie_de_tuto()
+		_suivre_le_tuto(tuto, Hasard.du_jeu())
+		if not ReglesTuto.est_actif(tuto) and tuto.fin == DonneesScenario.FIN_AUCUNE:
+			finis += 1
+	gut.p("  → %d tutoriels guidés sur 10 vont au bout avec les imprévus" % finis)
+	assert_gte(finis, 9)
 
 
 # ─── la sauvegarde et le fichier « déjà vu » ───

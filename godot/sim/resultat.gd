@@ -10,14 +10,20 @@ const CASE_OCCUPEE: String = "case-occupee"
 const FONDS_INSUFFISANTS: String = "fonds-insuffisants"
 const CASE_VIDE: String = "case-vide"
 const BATIMENT_FERME: String = "batiment-ferme"
+## Partie d'apprentissage (retour de testeur du 2026-11-24) : on ne pose que ce que l'étape demande, là où elle le montre.
+const HORS_DU_TUTO: String = "hors-du-tuto"
+## Partie d'apprentissage : on ne démolit pas (le tutoriel suit un plan qui marche).
+const DEMOLITION_DU_TUTO: String = "demolition-du-tuto"
 
 const MESSAGES: Dictionary = {
 	HORS_CARTE: "Cette case est en dehors de la carte.",
 	TERRAIN_INTERDIT: "On ne peut construire que sur la terre des morts.",
 	CASE_OCCUPEE: "Il y a déjà un bâtiment sur cette case.",
-	FONDS_INSUFFISANTS: "Pas assez d’oboles.",
+	FONDS_INSUFFISANTS: "Pas assez d’or.",
 	CASE_VIDE: "Il n’y a rien à démolir sur cette case.",
 	BATIMENT_FERME: "Ce bâtiment n’est pas encore ouvert.",
+	HORS_DU_TUTO: "Tutoriel : posez seulement sur les cases qui brillent.",
+	DEMOLITION_DU_TUTO: "Tutoriel : on ne démolit pas pendant l’apprentissage.",
 }
 
 var ok: bool

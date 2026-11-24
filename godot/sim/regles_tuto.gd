@@ -35,6 +35,35 @@ static func progression(ville: Ville) -> Vector2i:
 	return Vector2i(ville.tuto_etape + 1, DonneesTuto.ETAPES.size())
 
 
+## Le plan du tutoriel est-il imposé ? (Retour de testeur du 2026-11-24 : « je veux ne pouvoir construire que
+## 6 chemins, à un endroit prévu ».) Oui pendant la partie d'apprentissage : on ne pose que ce que l'étape
+## demande, sur ses cases (DonneesTuto, « cases »), et on ne démolit ni ne défait rien.
+static func plan_impose(ville: Ville) -> bool:
+	return ville.est_un_tutoriel and est_actif(ville)
+
+
+## Peut-on poser ce bâtiment sur cette case ? Toujours, hors de la partie d'apprentissage.
+static func pose_permise(ville: Ville, batiment: String, x: int, y: int) -> bool:
+	if not plan_impose(ville):
+		return true
+	var cases: Dictionary = etape_actuelle(ville).get("cases", {})
+	return cases.has(batiment) and (cases[batiment] as Array).has(Vector2i(x, y))
+
+
+## Les cases que l'étape demande et qui ne sont pas encore posées : [{ "batiment", "case" }]
+## (vide hors de la partie d'apprentissage, ou quand l'étape ne fait rien poser).
+static func cases_a_poser(ville: Ville) -> Array[Dictionary]:
+	var restantes: Array[Dictionary] = []
+	if not plan_impose(ville):
+		return restantes
+	var cases: Dictionary = etape_actuelle(ville).get("cases", {})
+	for batiment: String in cases:
+		for p: Vector2i in cases[batiment]:
+			if ReglesCarte.lire_case(ville.carte, p.x, p.y).batiment != batiment:
+				restantes.append({"batiment": batiment, "case": p})
+	return restantes
+
+
 ## Combien de bâtiments d'un type la ville a-t-elle ?
 static func _compter(ville: Ville, batiment: String) -> int:
 	return ReglesVille.compter_batiments(ville, batiment)

@@ -9,23 +9,35 @@ extends RefCounted
 ## Chaque étape :
 ## - id : ce qu'on demande (voir regles_tuto.gd pour comment on sait que c'est fait) ;
 ## - nombre : le seuil, pour les étapes qui comptent quelque chose ;
-## - manuelle : true = on passe à la suivante en touchant « Suivant » (pas de test).
+## - manuelle : true = on passe à la suivante en touchant « Suivant » (pas de test) ;
+## - cases : (retour de testeur du 2026-11-24 : « que je ne puisse construire que 6 chemins, à un endroit
+##   prévu ») dans la partie d'apprentissage, ce qu'on peut poser pendant cette étape, et où. Ailleurs, et
+##   pendant les étapes sans « cases », rien ne se pose. Ce sont les cases de l'ouverture vérifiée.
+
+## L'ouverture enseignée, sur la carte du tutoriel (la carte classique).
+const CHEMINS: Array[Vector2i] = [Vector2i(14, 15), Vector2i(15, 15), Vector2i(16, 15), Vector2i(17, 15), Vector2i(18, 15), Vector2i(19, 15)]
+const HABITATIONS: Array[Vector2i] = [Vector2i(14, 14), Vector2i(15, 14), Vector2i(16, 14), Vector2i(17, 14), Vector2i(18, 14), Vector2i(19, 14)]
+const PUITS: Vector2i = Vector2i(16, 12)
+const POTAGER: Vector2i = Vector2i(11, 11)
+const GRENIER: Vector2i = Vector2i(11, 9)
+const MARCHE: Vector2i = Vector2i(18, 12)
+const POMPIERS: Vector2i = Vector2i(14, 11)
 
 const ETAPES: Array = [
 	{"id": "accueil", "manuelle": true},
 	# 2026-11-21 (retour du premier testeur : trop de lecture d'un coup, pas assez expliqué en jeu) : des étapes
 	# plus courtes (une action + un « pourquoi »), et de nouvelles étapes pour la vue, le temps, la fiche et le Roi.
 	{"id": "camera", "manuelle": true},
-	{"id": "route", "nombre": 6},
-	{"id": "maisons", "nombre": 6},
+	{"id": "route", "nombre": 6, "cases": {"route": CHEMINS}},
+	{"id": "maisons", "nombre": 6, "cases": {"parcelle": HABITATIONS}},
 	{"id": "arrivee"},
-	{"id": "eau"},
-	{"id": "ble"},
+	{"id": "eau", "cases": {"puits": [PUITS]}},
+	{"id": "ble", "cases": {"ferme": [POTAGER], "grenier": [GRENIER]}},
 	{"id": "patience"},
-	{"id": "marche"},
+	{"id": "marche", "cases": {"marche": [MARCHE]}},
 	{"id": "fiche", "manuelle": true},
 	{"id": "evoluer", "niveau": "maison"},
-	{"id": "vigiles"},
+	{"id": "vigiles", "cases": {"vigiles": [POMPIERS]}},
 	# 2026-11-18 (retour du test de Max) : la contagion d'oubli vidait des quartiers entiers sans prévenir.
 	{"id": "quartiers", "manuelle": true},
 	{"id": "roi", "manuelle": true},

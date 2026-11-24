@@ -28,6 +28,10 @@ static func peut_construire(ville: Ville, batiment: String, x: int, y: int) -> R
 	if not verdict.ok:
 		return verdict
 
+	# Partie d'apprentissage : seulement ce que l'étape demande, sur ses cases (ReglesTuto.pose_permise).
+	if not ReglesTuto.pose_permise(ville, batiment, x, y):
+		return Resultat.refus(Resultat.HORS_DU_TUTO)
+
 	# Un bâtiment sous cadenas (REGLES.md, section 18) ne se pose pas.
 	if not ReglesOuverture.est_ouvert(ville, batiment):
 		return Resultat.refus(Resultat.BATIMENT_FERME)
@@ -70,7 +74,7 @@ static func cases_constructibles(ville: Ville, batiment: String, cases: Array[Ve
 		return posables
 
 	for p in cases:
-		if posables.has(p) or not _peut_poser(ville, p.x, p.y).ok:
+		if posables.has(p) or not _peut_poser(ville, p.x, p.y).ok or not ReglesTuto.pose_permise(ville, batiment, p.x, p.y):
 			continue
 		if reste < cout:
 			break
@@ -127,6 +131,9 @@ static func _construire(ville: Ville, batiment: String, x: int, y: int, lot: int
 static func peut_demolir(ville: Ville, x: int, y: int) -> Resultat:
 	if not ReglesCarte.est_dans_la_carte(ville.carte, x, y):
 		return Resultat.refus(Resultat.HORS_CARTE)
+
+	if ReglesTuto.plan_impose(ville):
+		return Resultat.refus(Resultat.DEMOLITION_DU_TUTO)
 
 	if est_un_rocher_a_deblayer(ville, x, y):
 		if ville.tresor < DonneesCarte.COUT_DU_DEBLAIEMENT:
@@ -256,7 +263,9 @@ static func _retenir(ville: Ville, avant: Dictionary, lot: int) -> void:
 
 ## Y a-t-il quelque chose à défaire ?
 static func peut_annuler(ville: Ville) -> bool:
-	return not ville.historique.is_empty()
+	# Partie d'apprentissage : chaque pose est sur sa case prévue, il n'y a rien à rattraper (et défaire une étape
+	# déjà validée casserait le plan).
+	return not ville.historique.is_empty() and not ReglesTuto.plan_impose(ville)
 
 
 ## Défait la dernière construction ou démolition.
@@ -268,7 +277,7 @@ static func peut_annuler(ville: Ville) -> bool:
 ##
 ## Renvoie false s'il n'y avait rien à défaire.
 static func annuler_la_derniere_action(ville: Ville) -> bool:
-	if ville.historique.is_empty():
+	if not peut_annuler(ville):
 		return false
 
 	var action: ActionAnnulable = ville.historique.pop_back()

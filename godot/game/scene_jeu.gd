@@ -1200,6 +1200,27 @@ func _rafraichir_le_tuto() -> void:
 	if objectifs != null:
 		_ranger_le_cote_droit()
 	_surligner_le_menu_du_tuto()
+	_montrer_les_cases_du_tuto()
+
+
+## Partie d'apprentissage (retour de testeur du 2026-11-24) : les cases où poser brillent sur la carte, et la vue
+## glisse jusqu'à elles quand une étape en fait poser de nouvelles. Affichage seul : les cases viennent de ReglesTuto.
+func _montrer_les_cases_du_tuto() -> void:
+	if dessin == null:
+		return
+	var cases: Array[Vector2i] = []
+	for c in ReglesTuto.cases_a_poser(ville):
+		cases.append(c["case"])
+	if cases == dessin.cases_du_tuto:
+		return
+	var nouvelles := not cases.is_empty() and not cases.any(func(p: Vector2i) -> bool: return dessin.cases_du_tuto.has(p))
+	dessin.cases_du_tuto = cases
+	dessin.rafraichir_les_marques()
+	if nouvelles and commandes != null and not (ecran_titre != null and ecran_titre.visible):
+		var centre := Vector2.ZERO
+		for p in cases:
+			centre += Affichage.centre_sol(p.x, p.y)
+		_glisser_la_vue(centre / cases.size(), commandes.zoom())
 
 
 ## Pendant le tutoriel, le bouton à cliquer pulse en turquoise.
@@ -1444,6 +1465,17 @@ func _glisser_vers_le_colosse(rejouer_la_montee: bool = false) -> void:
 		0.0, 1.0, DUREE_DU_VOL_VERS_LE_COLOSSE).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	if rejouer_la_montee:
 		_vol_de_la_vue.tween_callback(dessin.colosse.celebrer)
+
+
+## La vue glisse jusqu'à un point du monde (le tutoriel montre où poser). Affichage seul.
+func _glisser_la_vue(arrivee: Vector2, zoom_d_arrivee: float) -> void:
+	var depart := commandes.centre_de_la_vue()
+	var zoom_de_depart := commandes.zoom()
+	_arreter_le_vol_de_la_vue()
+	_vol_de_la_vue = create_tween()
+	_vol_de_la_vue.tween_method(func(t: float) -> void:
+		commandes.regarder(depart.lerp(arrivee, t), lerpf(zoom_de_depart, zoom_d_arrivee, t)),
+		0.0, 1.0, DUREE_DU_VOL_VERS_LE_COLOSSE).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 
 
 ## Le joueur reprend la caméra (glissé, molette) : le vol vers le Colosse s'arrête là où il en est.

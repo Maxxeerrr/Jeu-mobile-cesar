@@ -733,6 +733,23 @@ func rafraichir_fin() -> void:
 		(calque as Node2D).queue_redraw()
 
 
+## Partie d'apprentissage (retour de testeur du 2026-11-24) : les cases où poser ce que l'étape demande. Elles
+## brillent en turquoise et pulsent ; le reste de la carte refuse la pose (ReglesTuto.pose_permise).
+var cases_du_tuto: Array[Vector2i] = []
+
+
+func _dessiner_les_cases_du_tuto(calque: Node2D) -> void:
+	# Un retour au joueur : il pulse même en pause (horloge réelle).
+	var pouls := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * 4.0)
+	var halo := Affichage.disque_flou(64)
+	var t := Affichage.TAILLE_CASE
+	for p in cases_du_tuto:
+		var centre := Affichage.centre_sol(p.x, p.y)
+		calque.draw_texture_rect(halo, Rect2(centre - Vector2(t * 0.8, t * 0.4), Vector2(t * 1.6, t * 0.8)), false,
+				Color(Affichage.HUD_ACTIF, 0.25 + 0.25 * pouls))
+		_losange(calque, p, Color(Affichage.HUD_ACTIF, 0.18 + 0.17 * pouls), Color(Affichage.HUD_ACTIF, 0.6 + 0.4 * pouls), 2.0, 1.0)
+
+
 ## Entoure ces cases jusqu'au prochain appel (les imprévus du mois).
 func montrer_les_cases(cases: Array[Vector2i]) -> void:
 	_cases_a_montrer = cases
@@ -826,7 +843,7 @@ func _process(_delta: float) -> void:
 	if effets.a_des_traces() or not _cases_a_montrer.is_empty():
 		_traces.queue_redraw()
 	# La sélection pulse : on redessine les marques tant qu'il y en a une.
-	if case_choisie.x >= 0 or not _zones_recentes.is_empty():
+	if case_choisie.x >= 0 or not _zones_recentes.is_empty() or not cases_du_tuto.is_empty():
 		_marques.queue_redraw()
 	# Les runes, les volutes et la flamme de la malédiction bougent sans cesse.
 	if _il_y_a_une_malediction:
@@ -1174,6 +1191,8 @@ func _dessiner_les_zones_recentes(calque: Node2D) -> void:
 
 
 func _dessiner_les_marques(calque: Node2D) -> void:
+	if not cases_du_tuto.is_empty():
+		_dessiner_les_cases_du_tuto(calque)
 	if not _zones_recentes.is_empty():
 		_dessiner_les_zones_recentes(calque)
 	if vue_des_besoins:
