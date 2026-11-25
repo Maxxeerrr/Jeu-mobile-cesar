@@ -28,7 +28,7 @@ func _initialize() -> void:
 		func() -> void: _capturer("titre_premier_lancement"),
 		func() -> void: _scene.ecran_titre.cacher(),
 	]
-	for id in ["accueil", "camera", "route", "maisons", "arrivee", "ble", "patience", "fiche", "quartiers", "roi", "conseils"]:
+	for id in ["accueil", "barre", "camera", "route", "maisons", "arrivee", "ble", "patience", "fiche", "quartiers", "roi", "conseils"]:
 		_etapes.append(_etape_du_tuto.bind(id))
 		_etapes.append(_capturer.bind("tuto_" + id))
 	_etapes.append(func() -> void: quit())
@@ -50,7 +50,7 @@ func _etape_du_tuto(id: String) -> void:
 	for i in DonneesTuto.ETAPES.size():
 		if DonneesTuto.ETAPES[i]["id"] == id:
 			_scene.ville.tuto_etape = i
-	_scene.tutoriel.rafraichir(_scene.ville)
+	_scene._rafraichir_le_tuto()
 
 
 func _capturer(nom: String) -> void:

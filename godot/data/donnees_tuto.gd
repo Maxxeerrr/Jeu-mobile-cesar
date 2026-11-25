@@ -27,6 +27,9 @@ const ETAPES: Array = [
 	{"id": "accueil", "manuelle": true},
 	# 2026-11-21 (retour du premier testeur : trop de lecture d'un coup, pas assez expliqué en jeu) : des étapes
 	# plus courtes (une action + un « pourquoi »), et de nouvelles étapes pour la vue, le temps, la fiche et le Roi.
+	# 2026-11-25 (audit) : la barre du haut n'était jamais présentée.
+	{"id": "barre", "manuelle": true},
+	# « camera » et « fiche » passent aussi toutes seules quand le joueur fait le geste (ReglesTuto.signaler).
 	{"id": "camera", "manuelle": true},
 	{"id": "route", "nombre": 6, "cases": {"route": CHEMINS}},
 	{"id": "maisons", "nombre": 6, "cases": {"parcelle": HABITATIONS}},

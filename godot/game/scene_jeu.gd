@@ -114,6 +114,8 @@ var _position_souris := Vector2.ZERO
 var _vitesse_avant_la_pause: String = "x1"
 ## Le hasard de la partie. (Les outils de contrôle peuvent le remplacer.)
 var hasard: Callable = Hasard.du_jeu()
+## Le joueur a cliqué « Quitter le tutoriel » (il ne l'a pas fini).
+var _tuto_abandonne := false
 
 
 func _ready() -> void:
@@ -137,6 +139,9 @@ func _ready() -> void:
 	if lancer_le_tuto:
 		ville = ReglesTuto.creer_partie_de_tuto()
 		partie_neuve = true
+		# Audit du 2026-11-25 : dans la partie d'apprentissage, on ne peut ni démolir ni reconstruire. Pas
+		# d'imprévus (feu, crue, maladie…) : ils pouvaient ruiner la ville sans recours. On les apprend en vraie partie.
+		hasard = Hasard.jamais()
 	elif sauvegarde_active:
 		ville = Stockage.lire()
 		if ville == null:
@@ -406,6 +411,7 @@ func _unhandled_input(evenement: InputEvent) -> void:
 				_arreter_le_vol_de_la_vue()
 				commandes.a_la_molette(clic.button_index == MOUSE_BUTTON_WHEEL_UP, clic.position)
 				_survoler(clic.position)
+				_la_vue_a_bouge()
 
 
 func _input(evenement: InputEvent) -> void:
@@ -423,6 +429,8 @@ func _input(evenement: InputEvent) -> void:
 			var simple_clic := commandes.finir_le_glisse()
 			if simple_clic and clic.button_index == MOUSE_BUTTON_RIGHT:
 				annuler(clic.position)
+			elif not simple_clic:
+				_la_vue_a_bouge()
 
 
 ## Les flèches (ou ZQSD) déplacent la carte tant qu'on les tient.
@@ -457,6 +465,7 @@ func _process(delta: float) -> void:
 		# On tire la carte dans l'autre sens : la vue part vers la flèche.
 		commandes.deplacer_de(-direction * Affichage.VITESSE_CLAVIER * delta)
 		_survoler(_position_souris)
+		_la_vue_a_bouge()
 
 
 ## Un écran plein (titre, aide, fin de partie) est-il ouvert par-dessus le jeu ?
@@ -505,6 +514,11 @@ func _touche_du_clavier(touche: InputEventKey) -> void:
 		return
 	if _un_ecran_couvre_le_jeu():
 		return
+
+	# Entrée : « Suivant » dans la bulle du tutoriel (audit du 2026-11-25).
+	if touche.pressed and not touche.echo and touche.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+		if tutoriel.suivant_au_clavier():
+			return
 
 	if touche.is_action_pressed(Raccourcis.PAUSE):
 		_basculer_la_pause()
@@ -715,6 +729,9 @@ func cliquer_la_carte(position_ecran: Vector2) -> void:
 			sons.jouer("selection_service" if a_un_service else "selection")
 		fiche.montrer(x, y)
 		_rafraichir_la_selection()
+		# Étape « La fiche » du tutoriel : ouvrir celle d'une habitation la valide.
+		if ReglesCarte.est_dans_la_carte(ville.carte, x, y) 				and ReglesCarte.lire_case(ville.carte, x, y).batiment == DonneesMaisons.BATIMENT_HABITATION 				and ReglesTuto.signaler(ville, "fiche"):
+			_apres_un_changement_du_tuto()
 		return
 
 	if not ReglesCarte.est_dans_la_carte(ville.carte, x, y):
@@ -1134,10 +1151,17 @@ func _tuto_suivant() -> void:
 	_apres_un_changement_du_tuto()
 
 
-## « Quitter le tutoriel ».
+## « Quitter le tutoriel » (cliqué deux fois). Abandonné, il n'est pas « vu » : le menu le conseille encore.
 func _tuto_quitter() -> void:
+	_tuto_abandonne = true
 	ReglesTuto.quitter(ville)
 	_apres_un_changement_du_tuto()
+
+
+## Étape « La vue » : bouger la vue (clic droit glissé, flèches, molette) la valide.
+func _la_vue_a_bouge() -> void:
+	if ReglesTuto.signaler(ville, "camera"):
+		_apres_un_changement_du_tuto()
 
 
 ## Depuis l'Aide : « Revoir le tutoriel » relance la partie d'apprentissage, depuis le début.
@@ -1156,9 +1180,8 @@ func _lancer_la_partie_de_tuto() -> void:
 
 
 ## Fin de la partie d'apprentissage (terminée ou quittée) : retour au menu principal, sur la vraie partie.
+## (Le tutoriel n'est noté « vu » que s'il est terminé : voir _apres_un_changement_du_tuto.)
 func _quitter_la_partie_de_tuto() -> void:
-	if sauvegarde_active:
-		Stockage.marquer_tuto_vu()
 	lancer_le_tuto = false
 	titre_deja_montre = false
 	get_tree().reload_current_scene()
@@ -1173,20 +1196,23 @@ func _apres_un_changement_du_tuto() -> void:
 		proclamation.tout_effacer()
 
 	if not ReglesTuto.est_actif(ville):
-		# Terminé ou quitté : le menu principal ne le conseille plus.
-		if sauvegarde_active:
+		# Terminé : le menu principal ne le conseille plus. Quitté en route : il le conseille encore.
+		if sauvegarde_active and not _tuto_abandonne:
 			Stockage.marquer_tuto_vu()
 		# La partie d'apprentissage finie, on revient au menu principal.
 		if ville.est_un_tutoriel:
 			_quitter_la_partie_de_tuto()
 			return
-	elif ReglesTuto.etape_actuelle(ville)["id"] == "patience" and _vitesse == "pause":
-		# On attend que les habitants arrivent : le temps repart (×2).
+	elif ReglesTuto.etape_actuelle(ville)["id"] in ["patience", "evoluer"] and _vitesse == "pause":
+		# On attend (les habitants, puis la première habitation qui grandit) : le temps repart (×2).
 		changer_la_vitesse("x2")
 	elif ReglesTuto.etape_actuelle(ville)["id"] == "roi" and proclamation != null and not proclamation.est_ouverte():
 		# Mission 2 : l'étape du Roi montre une carte d'exemple, celle du premier vrai décret, puis celle de son jugement.
 		proclamation.annoncer(AnnoncesDuRegne.exemple_de_decret())
 		proclamation.annoncer(AnnoncesDuRegne.exemple_de_jugement())
+	# Audit du 2026-11-25 : une étape à lire arrête le temps, pour la lire tranquillement.
+	if ReglesTuto.est_actif(ville) and ReglesTuto.etape_actuelle(ville).get("manuelle", false) and _vitesse != "pause":
+		changer_la_vitesse("pause")
 
 	sauvegarder()
 	_rafraichir_le_tuto()
@@ -1227,6 +1253,9 @@ func _montrer_les_cases_du_tuto() -> void:
 func _surligner_le_menu_du_tuto() -> void:
 	if barre == null:
 		return
+	var id_de_l_etape: String = ReglesTuto.etape_actuelle(ville).get("id", "")
+	if barre_haut != null:
+		barre_haut.montrer_pour_le_tuto(Tutoriel.montre_la_barre_du_haut(id_de_l_etape))
 	var menu := {} if not ReglesTuto.est_actif(ville) else Tutoriel.menu_a_montrer(ReglesTuto.etape_actuelle(ville)["id"])
 	var batiments: Array[String] = []
 	batiments.assign(menu.get("batiments", []))

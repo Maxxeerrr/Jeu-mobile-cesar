@@ -685,3 +685,13 @@ Le testeur avait joué la version d'avant A-D (tuto, Comment jouer, Habitations 
   « Bâtir » sur la carte du jugement, courbe du règne sur l'écran de fin. Corrigés en route : un ancien plantage du journal
   (bâtiment maudit disparu) et les écritures du record et du bilan quand la sauvegarde est coupée.
   Bilan : `BILAN_MISSION_2.md`, captures `captures/mission_2/`. **À essayer par Max**, puis par un nouveau joueur.
+
+## Audit du tutoriel (2026-11-25, demandé par Max)
+- [x] **Corrections de l'audit** : « Quitter le tutoriel » demande un second clic (« Vraiment quitter ? ») et, quitté
+  en route, le tuto reste conseillé dans le menu ; partie d'apprentissage sans imprévus (feu, crue, maladie… : on ne
+  peut rien y reconstruire) ; le temps s'arrête aux étapes à lire et repart seul aux étapes d'attente ; « La vue » passe
+  dès qu'on bouge la vue et « La fiche » dès qu'on ouvre celle d'une habitation ; nouvelle étape « La barre du haut »
+  (or, habitants, nourriture, colère, balance de l'impôt) ; accueil et Roi raccourcis ; « Posées : 0 / 6 » ; Entrée =
+  « Suivant » ; glissé au doigt retiré de la bulle. Second audit : « Quitter » caché à la dernière étape, la barre du
+  haut brille à son étape (or, habitants, nourriture, impôt, colère), texte de la balance clarifié, tests de la bulle
+  (`tests/test_bulle_du_tuto.gd`). **À essayer par Max.**

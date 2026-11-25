@@ -30,13 +30,20 @@ func _id() -> String:
 	return ReglesTuto.etape_actuelle(ville).get("id", "")
 
 
+func _rang_de(id: String) -> int:
+	for i in DonneesTuto.ETAPES.size():
+		if DonneesTuto.ETAPES[i]["id"] == id:
+			return i
+	return -1
+
+
 func _aller_a(id: String) -> void:
 	for i in DonneesTuto.ETAPES.size():
 		if DonneesTuto.ETAPES[i]["id"] == id:
 			ville.tuto_etape = i
 			# Sauter les étapes « route » et « maisons » : on ouvre les cadenas (REGLES.md, 18) comme l'aurait fait
 			# le premier terrain posé dans une vraie partie.
-			if i > 3:
+			if i > _rang_de("maisons"):
 				ville.cadenas_ouverts = maxi(ville.cadenas_ouverts, 1)
 			return
 	fail_test("étape inconnue : " + id)
@@ -49,7 +56,7 @@ func test_les_etapes_sont_dans_le_bon_ordre() -> void:
 	for e in DonneesTuto.ETAPES:
 		ids.append(e["id"])
 
-	assert_eq(ids, ["accueil", "camera", "route", "maisons", "arrivee", "eau", "ble", "patience", "marche", "fiche", "evoluer", "vigiles", "quartiers", "roi", "conseils"])
+	assert_eq(ids, ["accueil", "barre", "camera", "route", "maisons", "arrivee", "eau", "ble", "patience", "marche", "fiche", "evoluer", "vigiles", "quartiers", "roi", "conseils"])
 
 
 func test_chaque_etape_a_un_titre_et_un_texte_complet() -> void:
@@ -61,7 +68,7 @@ func test_chaque_etape_a_un_titre_et_un_texte_complet() -> void:
 
 
 func test_les_textes_donnent_les_vrais_chiffres_du_jeu() -> void:
-	assert_true(_texte("accueil").contains(str(DonneesBatiments.TRESOR_DE_DEPART)), "le trésor de départ")
+	assert_true(_texte("barre").contains(str(DonneesBatiments.TRESOR_DE_DEPART)), "le trésor de départ")
 	assert_true(_texte("patience").contains("9 travailleurs"), "ferme 6 + grenier 3")
 	assert_true(_texte("patience").contains("18 habitants"), "la moitié travaille")
 	assert_true(_texte("accueil").contains("10 ans"), "la durée du règne")
@@ -85,7 +92,7 @@ func test_la_progression_donne_l_etape_sur_le_total() -> void:
 	assert_eq(ReglesTuto.progression(ville), Vector2i(1, DonneesTuto.ETAPES.size()))
 
 	_aller_a("marche")
-	assert_eq(ReglesTuto.progression(ville), Vector2i(9, DonneesTuto.ETAPES.size()))
+	assert_eq(ReglesTuto.progression(ville), Vector2i(_rang_de("marche") + 1, DonneesTuto.ETAPES.size()))
 
 
 # ─── ce qui fait avancer ───
@@ -96,6 +103,9 @@ func test_l_accueil_attend_qu_on_touche_suivant() -> void:
 
 	ReglesTuto.suivant(ville)
 
+	assert_eq(_id(), "barre")
+	assert_false(ReglesTuto.mettre_a_jour(ville), "la barre du haut attend « Suivant »")
+	ReglesTuto.suivant(ville)
 	assert_eq(_id(), "camera")
 	assert_false(ReglesTuto.mettre_a_jour(ville), "la vue attend « Suivant »")
 	ReglesTuto.suivant(ville)
@@ -283,6 +293,9 @@ func test_relancer_repart_du_debut_et_saute_ce_qui_est_fait() -> void:
 	ReglesTuto.relancer(ville)
 
 	assert_eq(_id(), "accueil", "l'accueil attend toujours le joueur")
+	ReglesTuto.suivant(ville)
+	ReglesTuto.mettre_a_jour(ville)
+	assert_eq(_id(), "barre", "la barre du haut attend « Suivant »")
 	ReglesTuto.suivant(ville)
 	ReglesTuto.mettre_a_jour(ville)
 	assert_eq(_id(), "camera", "la vue attend « Suivant »")
@@ -543,3 +556,26 @@ func test_l_ouverture_du_tutoriel_tient_dans_la_plupart_des_parties_avec_le_vrai
 
 	gut.p("  → %d parties sur 20 tiennent 3 ans en suivant le tutoriel" % viables)
 	assert_gte(viables, 14, "au moins 70 %% des parties")
+
+
+# ─── audit du 2026-11-25 ───
+
+func test_signaler_un_geste_ne_passe_que_l_etape_qui_le_demande() -> void:
+	_aller_a("camera")
+	assert_false(ReglesTuto.signaler(ville, "fiche"), "pas l'étape de la fiche")
+	assert_eq(_id(), "camera")
+
+	assert_true(ReglesTuto.signaler(ville, "camera"), "bouger la vue valide « La vue »")
+	assert_eq(_id(), "route")
+	assert_false(ReglesTuto.signaler(ville, "camera"), "une seule fois")
+
+	_aller_a("fiche")
+	assert_true(ReglesTuto.signaler(ville, "fiche"), "ouvrir une fiche valide « La fiche »")
+	assert_eq(_id(), "evoluer")
+
+
+func test_sans_tutoriel_signaler_ne_fait_rien() -> void:
+	ville.tuto_etape = DonneesTuto.ETAPE_AUCUNE
+	assert_false(ReglesTuto.signaler(ville, "camera"))
+	assert_false(ReglesTuto.est_actif(ville))
+

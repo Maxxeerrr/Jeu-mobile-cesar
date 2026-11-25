@@ -6,18 +6,17 @@ extends Panel
 ## l'écrit. Les chiffres des textes sont lus dans data/, pour qu'ils restent
 ## justes si une valeur change dans REGLES.md.
 ##
-## Deux choses la rendent utilisable sur un petit écran :
 ## - elle ne dépasse jamais la barre du bas (même quand un menu est ouvert) : le
-##   texte défile quand il ne tient pas ;
+##   texte défile (molette) quand il ne tient pas ;
 ## - « Réduire » la replie sur son titre, pour voir toute la carte pendant qu'on
 ##   construit. Elle se rouvre toute seule à chaque nouvelle étape.
 ##
 ## Depuis le 2026-11-21, le tutoriel se joue dans une partie à part (bouton « Tutoriel » du menu principal).
 
-## Touché : « Suivant » (étapes de lecture seulement). Retour de testeur du 2026-11-24 : les étapes d'action n'ont
+## Cliqué (ou Entrée) : « Suivant » (étapes de lecture seulement). Retour de testeur du 2026-11-24 : les étapes d'action n'ont
 ## plus de bouton « Passer l'étape » ; elles se valident seules quand c'est fait.
 signal suivant_demande
-## Touché : « Quitter le tutoriel ».
+## « Quitter le tutoriel », cliqué deux fois (audit du 2026-11-25 : un seul clic raté faisait tout perdre).
 signal quitter_demande
 
 const LARGEUR: float = 320.0
@@ -45,6 +44,14 @@ var _rang := Vector2i.ZERO
 var _a_lire := true
 ## L'étape en cours se passe avec « Suivant » (étape de lecture) ; sinon, pas de bouton : elle se valide seule.
 var _avec_suivant := true
+## Premier clic sur « Quitter le tutoriel » : le bouton demande de confirmer, le second clic quitte.
+var _quitter_arme := false
+## Dernière étape : « Terminer » suffit, « Quitter » est caché (sinon le tuto fini compterait comme abandonné).
+var _derniere_etape_du_tuto := false
+
+const TEXTE_QUITTER: String = "Quitter le tutoriel"
+const TEXTE_QUITTER_CONFIRMER: String = "Vraiment quitter ?"
+const LARGEUR_BOUTON_SUIVANT: float = 130.0
 
 
 func _init() -> void:
@@ -59,7 +66,7 @@ func _init() -> void:
 	_titre.clip_text = true
 	add_child(_titre)
 
-	# Le défilement au doigt est géré ici (voir _gui_input), comme dans l'Aide.
+	# Le défilement à la molette est géré ici (voir _gui_input).
 	_defilement = ScrollContainer.new()
 	_defilement.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_defilement.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -77,7 +84,7 @@ func _init() -> void:
 
 	_bouton_suivant = Bouton.new("", func() -> void: suivant_demande.emit())
 	add_child(_bouton_suivant)
-	_bouton_quitter = Bouton.new("Quitter le tutoriel", func() -> void: quitter_demande.emit())
+	_bouton_quitter = Bouton.new(TEXTE_QUITTER, _clic_sur_quitter)
 	add_child(_bouton_quitter)
 	_bouton_replier = Bouton.new("Réduire", _basculer_le_repli)
 	add_child(_bouton_replier)
@@ -108,6 +115,7 @@ func rafraichir(ville: Ville) -> void:
 		_defilement.scroll_vertical = 0
 		_a_lire = true
 		_replie = false
+		_desarmer_quitter()
 
 	var rang := ReglesTuto.progression(ville)
 	_rang = rang
@@ -117,12 +125,13 @@ func rafraichir(ville: Ville) -> void:
 	var fait := ReglesTuto.avancement(ville, etape)
 	var lignes: Array[String] = []
 	if fait.y > 0:
-		lignes.append("Posés : %d / %d" % [fait.x, fait.y])
+		lignes.append("Posées : %d / %d" % [fait.x, fait.y])
 	lignes.append_array(ce_qui_manque(ville, etape["id"]))
 	_avancement.text = insecable("\n".join(lignes))
 
 	_avec_suivant = etape.get("manuelle", false)
-	_bouton_suivant.text = "Terminer" if ville.tuto_etape == DonneesTuto.ETAPES.size() - 1 else "Suivant"
+	_derniere_etape_du_tuto = ville.tuto_etape == DonneesTuto.ETAPES.size() - 1
+	_bouton_suivant.text = ("Terminer" if _derniere_etape_du_tuto else "Suivant") + " (Entrée)"
 
 	visible = true
 	_dimensionner()
@@ -136,7 +145,41 @@ func _process(_delta: float) -> void:
 		modulate.a = 1.0
 
 
+## Entrée : comme un clic sur « Suivant », quand la bulle en montre un. Renvoie true si la touche a servi.
+func suivant_au_clavier() -> bool:
+	if not visible or _replie or not _avec_suivant:
+		return false
+	suivant_demande.emit()
+	return true
+
+
+## Premier clic : le bouton demande confirmation ; second clic : on quitte.
+func _clic_sur_quitter() -> void:
+	if _quitter_arme:
+		_desarmer_quitter()
+		quitter_demande.emit()
+		return
+	_quitter_arme = true
+	_bouton_quitter.text = TEXTE_QUITTER_CONFIRMER
+
+
+func _desarmer_quitter() -> void:
+	_quitter_arme = false
+	_bouton_quitter.text = TEXTE_QUITTER
+
+
+## « Quitter » est-il proposé ? (Pour les tests.)
+func propose_quitter() -> bool:
+	return _bouton_quitter.visible
+
+
+## « Quitter » attend-il le clic de confirmation ? (Pour les tests.)
+func quitter_attend_confirmation() -> bool:
+	return _quitter_arme
+
+
 func _basculer_le_repli() -> void:
+	_desarmer_quitter()
 	_replie = not _replie
 	if not _replie:
 		_a_lire = false
@@ -145,7 +188,7 @@ func _basculer_le_repli() -> void:
 	_dimensionner()
 
 
-## Réduite : « Tuto 3/10 · touchez » ; ouverte : le titre de l'étape.
+## Réduite : « Tuto 3/10 · cliquez » ; ouverte : le titre de l'étape.
 func _ecrire_le_titre(id: String) -> void:
 	if _replie:
 		_titre.text = "Tuto %d/%d · cliquez" % [_rang.x, _rang.y]
@@ -166,7 +209,7 @@ func _dimensionner() -> void:
 	_defilement.visible = not _replie
 	_avancement.visible = not _replie
 	_bouton_suivant.visible = not _replie and _avec_suivant
-	_bouton_quitter.visible = not _replie
+	_bouton_quitter.visible = not _replie and not _derniere_etape_du_tuto
 	if _replie:
 		size = Vector2(largeur, HAUTEUR_TITRE + 2.0)
 		return
@@ -194,28 +237,30 @@ func _dimensionner() -> void:
 	var y_avancement := HAUTEUR_TITRE + hauteur_zone + 2.0
 	_avancement.position = Vector2(MARGE_INTERNE, y_avancement)
 	var y_boutons := y_avancement + hauteur_avancement + 4.0
-	_bouton_suivant.deplacer(MARGE_INTERNE, y_boutons, 100, HAUTEUR_BOUTON)
+	_bouton_suivant.deplacer(MARGE_INTERNE, y_boutons, LARGEUR_BOUTON_SUIVANT, HAUTEUR_BOUTON)
 	_bouton_quitter.deplacer(LARGEUR - MARGE_INTERNE - 124, y_boutons, 124, HAUTEUR_BOUTON)
 	size = Vector2(LARGEUR, y_boutons + HAUTEUR_BOUTON + MARGE_INTERNE)
 
 
-## Glisser le doigt (ou la souris, bouton appuyé) fait défiler le texte ; la molette aussi.
+## La molette fait défiler le texte. (Le glissé au doigt de la version téléphone est retiré : audit du 2026-11-25.)
 func _gui_input(evenement: InputEvent) -> void:
-	# Réduite, toute la languette est un bouton : un toucher l'ouvre.
+	# Réduite, toute la languette est un bouton : un clic l'ouvre.
 	if _replie and evenement is InputEventMouseButton:
 		var clic := evenement as InputEventMouseButton
 		if clic.button_index == MOUSE_BUTTON_LEFT and not clic.pressed:
 			_basculer_le_repli()
 		accept_event()
 		return
-	if evenement is InputEventMouseMotion and (evenement as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT:
-		_defilement.scroll_vertical -= int((evenement as InputEventMouseMotion).relative.y)
-		accept_event()
-	elif evenement is InputEventMouseButton and (evenement as InputEventMouseButton).pressed:
+	if evenement is InputEventMouseButton and (evenement as InputEventMouseButton).pressed:
 		var bouton := (evenement as InputEventMouseButton).button_index
 		if bouton == MOUSE_BUTTON_WHEEL_UP or bouton == MOUSE_BUTTON_WHEEL_DOWN:
 			_defilement.scroll_vertical += -30 if bouton == MOUSE_BUTTON_WHEEL_UP else 30
 			accept_event()
+
+
+## L'étape « La barre du haut » fait briller ce dont elle parle (or, habitants, nourriture, impôt, colère).
+static func montre_la_barre_du_haut(id: String) -> bool:
+	return id == "barre"
 
 
 ## Où cliquer dans le menu pour cette étape : la catégorie et les bâtiments, ou {} s'il n'y a rien à
@@ -237,6 +282,7 @@ static func menu_a_montrer(id: String) -> Dictionary:
 static func titre_de_l_etape(id: String) -> String:
 	match id:
 		"accueil": return "Bienvenue"
+		"barre": return "La barre du haut"
 		"camera": return "La vue"
 		"route": return "Le chemin"
 		"maisons": return "Les habitations"
@@ -285,6 +331,8 @@ static func action_de_l_etape(id: String) -> String:
 	match id:
 		"accueil":
 			return "Vous avez %d ans pour bâtir une ville et y faire vivre le plus d'habitants possible." % DonneesScenario.AN_LIMITE
+		"barre":
+			return "En haut à gauche : votre or (%d pour commencer), vos habitants et votre nourriture. Au milieu : la jauge de colère." % DonneesBatiments.TRESOR_DE_DEPART
 		"camera":
 			return "Bougez la vue : clic droit maintenu, ou flèches / ZQSD. Zoomez avec la molette."
 		"route":
@@ -292,7 +340,7 @@ static func action_de_l_etape(id: String) -> String:
 		"maisons":
 			return "Menu « Base » → %s. Posez les %d cases qui brillent." % [b["parcelle"]["nom"], etapes["maisons"]["nombre"]]
 		"arrivee":
-			return "Lancez le temps avec ▶, en haut à droite. Attendez les premiers habitants."
+			return "Lancez le temps avec ▶, en haut à droite (le bouton d'à côté va deux fois plus vite). Attendez les premiers habitants."
 		"eau":
 			return "Menu « Santé » → %s. Posez-le sur la case qui brille." % b["puits"]["nom"]
 		"ble":
@@ -323,7 +371,9 @@ static func action_de_l_etape(id: String) -> String:
 static func pourquoi_de_l_etape(id: String) -> String:
 	match id:
 		"accueil":
-			return "Tout se paie en or. Vous en avez %d, en haut à gauche." % DonneesBatiments.TRESOR_DE_DEPART
+			return "Votre score, c'est d'abord le nombre d'habitants de votre ville."
+		"barre":
+			return "Tout se paie en or. Si la colère monte trop, la ville se révolte. Le bouton de la balance (« Normal ») règle l'impôt."
 		"route":
 			return "Personne ne vient vivre loin d'un chemin."
 		"maisons":
@@ -347,7 +397,7 @@ static func pourquoi_de_l_etape(id: String) -> String:
 		"quartiers":
 			return "Sinon, une maladie peut les vider. Un bandeau orange, en haut, vous prévient."
 		"roi":
-			return "Un ordre tenu donne une médaille. Une médaille permet de bâtir un étage du Colosse, sa grande statue : des points en plus."
+			return "Un ordre tenu donne une médaille : elle bâtit un étage du Colosse, sa statue. Chaque étage donne des points."
 		"conseils":
 			return "Votre score : vos habitants, plus des points pour le rang de la ville et le Colosse."
 	return ""

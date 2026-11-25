@@ -150,6 +150,16 @@ static func suivant(ville: Ville) -> void:
 		ville.tuto_etape = DonneesTuto.ETAPE_AUCUNE
 
 
+## Le joueur vient de faire un geste que l'affichage seul peut voir (bouger la vue, ouvrir la fiche d'une
+## habitation) : si c'est ce que demande l'étape en cours, on passe à la suivante, comme avec « Suivant ».
+## Renvoie true si l'étape a changé. (Audit du 2026-11-25 : on apprend en faisant, pas en lisant.)
+static func signaler(ville: Ville, id: String) -> bool:
+	if etape_actuelle(ville).get("id", "") != id:
+		return false
+	suivant(ville)
+	return true
+
+
 ## Le joueur quitte le tutoriel.
 static func quitter(ville: Ville) -> void:
 	ville.tuto_etape = DonneesTuto.ETAPE_AUCUNE

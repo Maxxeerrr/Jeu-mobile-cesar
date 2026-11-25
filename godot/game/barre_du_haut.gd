@@ -209,6 +209,8 @@ var _largeur_ecran: float = 853.0
 var _details_date: String = ""
 ## Le mois du sacrifice : son compte à rebours pulse (on ne le rate pas).
 var _sacrifice_ce_mois := false
+## L'étape « La barre du haut » du tutoriel est en cours : ce dont elle parle brille.
+var _montree_par_le_tuto := false
 ## Refonte du HUD : une pastille rouge « ! » au coin du bouton du journal quand il y a du nouveau à lire.
 var _compteur_du_journal: Label
 var _non_lus: int = 0
@@ -374,8 +376,35 @@ func placer(largeur_ecran: float) -> void:
 
 
 func _process(_delta: float) -> void:
-	var t := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * 4.0)
-	_texte_sacrifice.modulate = Color(1, 1, 1).lerp(Color(1.6, 1.3, 1.0), t)
+	if _sacrifice_ce_mois:
+		var t := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * 4.0)
+		_texte_sacrifice.modulate = Color(1, 1, 1).lerp(Color(1.6, 1.3, 1.0), t)
+	if _montree_par_le_tuto:
+		# Même turquoise que les boutons que le tutoriel fait pulser (Bouton.surligner).
+		var lueur := Color.WHITE.lerp(Color(0.6, 1.5, 1.4), 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * PI / 0.55))
+		for c: Control in _ce_que_montre_le_tuto():
+			c.modulate = lueur
+
+
+## Audit du 2026-11-25 : l'étape « La barre du haut » du tutoriel fait briller l'or, les habitants, la nourriture,
+## le bouton de l'impôt et la jauge de colère (affichage seul).
+func montrer_pour_le_tuto(oui: bool) -> void:
+	if oui == _montree_par_le_tuto:
+		return
+	_montree_par_le_tuto = oui
+	set_process(_sacrifice_ce_mois or _montree_par_le_tuto)
+	_bouton_impot.surligner(oui)
+	if not oui:
+		for c: Control in _ce_que_montre_le_tuto():
+			c.modulate = Color.WHITE
+
+
+func est_montree_par_le_tuto() -> bool:
+	return _montree_par_le_tuto
+
+
+func _ce_que_montre_le_tuto() -> Array[Control]:
+	return [_oboles, _ames, _offrandes, _mecontentement]
 
 
 ## Hauteur occupée en haut de l'écran.
@@ -411,7 +440,7 @@ func mettre_a_jour(d: Dictionary) -> void:
 	_texte_sacrifice.add_theme_color_override("font_color", Affichage.ETAT_ATTENTION if d.get("sacrifice_proche", false) else Affichage.HUD_TEXTE_DISCRET)
 	_details_date = d.get("details_date", "")
 	_sacrifice_ce_mois = d.get("sacrifice_ce_mois", false)
-	set_process(_sacrifice_ce_mois)
+	set_process(_sacrifice_ce_mois or _montree_par_le_tuto)
 	if not _sacrifice_ce_mois:
 		_texte_sacrifice.modulate = Color.WHITE
 	_bouton_impot.text = d["impot"]
