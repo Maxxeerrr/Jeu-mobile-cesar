@@ -115,3 +115,16 @@ func test_un_pas_coche_sans_action_ne_se_rattache_a_rien() -> void:
 	ReglesJalons.verifier(ville)
 	assert_true(ReglesVille.annuler_la_derniere_action(ville))
 	assert_true(ville.jalons.has("habitations"), "« Retour » ne décoche pas un pas qu'il n'a pas fait cocher")
+
+
+func test_une_partie_vide_va_au_bout_des_dix_ans_avec_les_nouvelles_regles() -> void:
+	for difficulte in DonneesDifficulte.DIFFICULTES:
+		var ville := ReglesVille.creer_ville(DonneesGeneration.NUMERO_CLASSIQUE, difficulte)
+		var hasard := Hasard.du_jeu()
+		seed(3)
+		for mois in 120:
+			ReglesTemps.passer_un_mois(ville, hasard)
+		assert_eq(ville.fin, DonneesScenario.FIN_VICTOIRE, "%s : le règne va au bout" % difficulte)
+		assert_eq(ville.quartiers_illumines, 0)
+		assert_true(ville.jalons.is_empty(), "rien de bâti : aucun premier pas")
+		assert_false(ville.jugements.any(func(j: Dictionary) -> bool: return j["decret"] == "deuil"), "pas de deuil sans temple")

@@ -203,3 +203,4 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
   « Retour » et premiers pas, teinte d'une image, lucioles) + un chiffre en dur.
 - **Clavier** : dans « Nouvelle partie », Entrée lance de nouveau la carte classique (le bouton de difficulté, ajouté
   en tête, prenait le focus). **Sons** : `verifier_audio.gd` avec fenêtre, 15 contrôles sur 15.
+- Tentation de conclure à T+3 h 35 : refusée (ronde n° 10 : robustesse).
