@@ -1,14 +1,46 @@
 # Journal de la session « jouable »
 
-## Synthèse (à remplir à la fin)
-- Début / fin / durée : début jeudi 26/11/2026 à 13 h 35 (heure du PC) ; fin : … ; durée : …
-- Phases terminées : …   Bloquées : …
-- Grille de jouabilité : tableau G1..G13, départ → arrivée (voir plus bas)
-- Crédits Scenario : solde au départ / dépensés / solde final
-- Skills / agents utilisés et pourquoi :
-- Tests : N passent (départ : 923) ; perf ; endurance ; sauvegarde
-- Branche : jouable (commits ...), tags jouable-J0 à J4
-- Ce qui reste décevant à mon avis (honnête) :
+## Synthèse (mise à jour à 16 h 40 ; la session continue jusqu'à 20 h 05)
+- **Début** jeudi 26/11 à 13 h 35. Arrêt forcé par la limite d'utilisation de 14 h 33 à 15 h 21 (rien n'a tourné).
+- **Phases** : J0, J1, J2, J3 faites ; J4 en partie (fluidité améliorée sans atteindre la cible, aucune image Scenario) ;
+  J5 en cours (revue de code faite et corrigée, audits faits, documentation à jour).
+- **Crédits Scenario** : aucun dépensé (aucune génération, voir J4).
+- **Outils** : Godot (tests, joueurs automatiques, captures, mesures), un agent de relecture pour la revue de code (J5).
+- **Tests** : 979 passent (départ : 923, +56). Endurance : aucune erreur. Sauvegarde : identique après relance.
+  Export Windows : `builds/jeu.exe` démarre sans erreur.
+- **Branche** `jouable`, tags `jouable-J0`, `jouable-J1`, `jouable-J2` ; chaque règle changée a son commit.
+
+### Grille de jouabilité (mesure finale : 10 parties par profil, Normal, `docs/mesures/final_*.txt`)
+| # | Critère | Départ | Arrivée | Cible | |
+|---|---|---|---|---|---|
+| G1 | Expert : 5 000 habitants | an 4 m9 (médiane) | an 4 m9 | an 6 ou plus | **non** (freiner l'expert par l'or affame le lent) |
+| G2 | Expert : trésor an 5 / an 10 | 62 279 / 987 096 | 28 367 / 288 028 | < 25 000 / 20 000-150 000 | **en partie** (÷ 3,4 à l'an 10) |
+| G3 | Expert : jamais de dette, an 10 atteint | 6 sur 6 | 10 sur 10 | ≥ 5 sur 6 | oui |
+| G4 | Lent : effondrements ; dette médiane an 10 | 2 sur 6 ; (médiane +148 843) | **0 sur 10** ; médiane +47 265 | ≤ 1 sur 6 ; > −2 000 | oui (1 partie sur 10 finit en dette) |
+| G5 | Écart de score expert / lent | +0,4 % | **+29,5 %** (45 480 / 35 110) | ≥ 20 % | oui |
+| G6 | Quartiers illuminés an 8 : expert / lent | — | 22 / 15 | ≥ 3 / ≥ 1 | oui |
+| G7 | Médailles joue / ignore ; caprice gratuit | 9 / 6 ; 2 gratuits | 9 / 4 ; « Garder de l'or » 18/18 et « Plus d'habitants » 11/12 encore gratuits pour l'expert | écart ≥ 2 ; aucun > 90 % | **en partie** |
+| G8 | Début : vie, quoi faire, objectif proche, ≤ 3 lignes | non | 3 oui sur 4 (la lande reste calme avant la première pose) | 4 sur 4 | **en partie** |
+| G9 | Tests | 923 | 979 | tous verts, ≥ +25 | oui |
+| G10 | Image médiane ; figeage par pose (carte pleine) | ~3,4 ms ; 93 ms | 4,08 ms ; 46 ms | ≤ 4 ms ; ≤ 30 ms | **non** (moitié du chemin) |
+| G11 | Ancienne sauvegarde, `verifier_sauvegarde.gd` | oui | oui | oui | oui |
+| G12 | Une bulle simple par terme du haut et du panneau | non | oui (`docs/VOCABULAIRE.md`) | oui | oui |
+| G13 | « Est-ce le même jeu ? » | — | voir plus bas | verdict | — |
+
+**G13, verdict honnête** (captures `docs/jouable/avant/` et `apres/`, décrites comme un inconnu) : à l'œil, c'est le même
+jeu, même ville, même interface. On voit en plus des colonnes de lumière au-dessus des quartiers réussis (la ville pleine
+n'est plus un tapis uniforme), une ligne « Premiers pas » qui dit quoi faire, une carte de début courte, et la difficulté
+sur l'écran de fin. La vraie différence est dans la partie : l'or sert jusqu'au bout (Colosse cher, taxe qui grossit),
+les ordres coûtent, le joueur lent ne s'effondre plus, et il y a un but d'espace (finir ses quartiers).
+
+### Ce qui reste décevant (honnête)
+- L'expert remplit encore la carte vers l'an 4-5 : le milieu de partie a maintenant des buts (quartiers, Colosse cher,
+  ordres), mais la ville ne grandit plus après.
+- Le joueur automatique sert parfaitement ses quartiers : à l'an 8 il en a 22 sur 22 possibles. Un humain en aura moins,
+  mais la mesure ne le prouve pas.
+- « Garder de l'or » et « Plus d'habitants » ne coûtent rien à un joueur riche ou rapide.
+- Une pose fige encore ~46 ms sur une carte pleine.
+- Aucun nouveau dessin : la cohérence des bâtiments (7/10 du testeur) et les sons « trop IA » ne sont pas traités.
 
 ## Décisions prises sans Max (à relire) — une ligne par règle changée : avant → après → mesure
 - **Verrou de durée** : le message de lancement est arrivé *avant* que le kit soit en place, donc le verrou n'a pas pu
