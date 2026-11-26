@@ -147,3 +147,21 @@ func test_la_grace_ne_sert_pas_quand_le_tresor_suffit() -> void:
 	var rapport := ReglesTemps.passer_un_mois(ville, Hasard.jamais())
 	assert_eq(rapport["grace_du_roi"], 0)
 	assert_eq(ville.graces_utilisees, 0)
+
+
+func test_une_sauvegarde_aux_nouvelles_cles_abimees_se_charge_quand_meme() -> void:
+	var donnees := Sauvegarde.vers_dictionnaire(ReglesVille.creer_ville())
+	donnees["difficulte"] = 42
+	donnees["graces_utilisees"] = -3
+	donnees["quartiers_illumines"] = -1
+	donnees["quartiers_record"] = -5
+	donnees["habitants_illumines"] = -10
+	donnees["jalons"] = "pas une liste"
+	var relue := Sauvegarde.depuis_dictionnaire(donnees)
+	assert_not_null(relue)
+	assert_eq(relue.difficulte, DonneesDifficulte.NORMAL)
+	assert_eq(relue.graces_utilisees, 0)
+	assert_eq(relue.quartiers_illumines, 0)
+	assert_eq(relue.habitants_illumines, 0)
+	assert_eq(relue.quartiers_record, 0)
+	assert_eq(relue.jalons, ReglesJalons.deja_remplis(relue), "pas une liste : comme une ancienne sauvegarde")
