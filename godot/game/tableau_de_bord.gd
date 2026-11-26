@@ -265,6 +265,9 @@ static func objectifs(ville: Ville, deja: Dictionary = {}) -> Dictionary:
 		"a_l_arret": travail["batiments_a_l_arret"], "entretien": p["entretien"],
 		# Les quartiers illuminés (21.5) : combien en ce moment, et le conseil pour le plus proche de l'être.
 		"quartiers_illumines": _compter_les_illumines(p),
+		# Les premiers pas du règne (21.7) : le prochain à faire ("" quand tout est fait) et combien sont faits.
+		"premier_pas": String(ReglesJalons.prochain(ville).get("texte", "")),
+		"premiers_pas_faits": ville.jalons.size(), "premiers_pas_total": DonneesJalons.JALONS.size(),
 		"quartier_conseil": conseil_du_quartier(_quartier_presque(p)),
 		"quartier_presque": (_quartier_presque(p).get("quartier", Vector2i(-1, -1))),
 	}

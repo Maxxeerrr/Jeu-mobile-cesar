@@ -30,7 +30,8 @@ func test_le_debut_du_regne_dit_le_but_le_decret_le_sacrifice_et_le_temps_arrete
 	var texte := AnnoncesDuRegne.texte_entier(carte)
 	assert_string_contains(texte, "AN 1 SUR %d" % DonneesScenario.AN_LIMITE)
 	assert_string_contains(texte, "Dès l'an %d, chaque année : un ordre" % DonneesDecrets.PREMIER_AN)
-	assert_string_contains(texte, "au mois %d" % DonneesEconomie.MOIS_DU_TRIBUT)
+	assert_string_contains(texte, "taxe")
+	assert_string_contains(texte, "chemin", "session « jouable » : la carte dit par quoi commencer")
 	assert_string_contains(texte, "Espace")
 	assert_eq(carte["sceau"], "", "pas de médaille au début")
 

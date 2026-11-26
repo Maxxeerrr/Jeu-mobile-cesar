@@ -136,6 +136,8 @@ static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
 	# Les quartiers illuminés de fin de mois (21.5).
 	var quartiers_avant := ville.quartiers_record
 	ReglesQuartiers.compter(ville)
+	# Les premiers pas du règne (21.7) : ceux que le mois a remplis (l'affichage les coche aussi dès une pose).
+	var jalons := ReglesJalons.verifier(ville)
 	ReglesImprevus.vieillir_la_ville(ville)
 	avancer_la_date(ville)
 	# « Retour » ne défait que ce qui a été posé ou démoli pendant le mois (REGLES.md, section 3, session J1).
@@ -183,6 +185,8 @@ static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
 		"quartiers_illumines": ville.quartiers_illumines,
 		"bonus_des_quartiers": bonus_des_quartiers,
 		"nouveau_record_de_quartiers": ville.quartiers_record > quartiers_avant,
+		# Les premiers pas remplis ce mois-ci (21.7).
+		"jalons": jalons,
 		# Le palier atteint ce mois-ci (17.2) ; 0 si aucun.
 		"palier_atteint": ville.palier if ville.palier > palier_avant else 0,
 	}

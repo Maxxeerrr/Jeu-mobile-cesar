@@ -120,6 +120,8 @@ static func vers_dictionnaire(ville: Ville) -> Dictionary:
 		"quartiers_illumines": ville.quartiers_illumines,
 		"habitants_illumines": ville.habitants_illumines,
 		"quartiers_record": ville.quartiers_record,
+		# Les premiers pas du règne (21.7), facultatifs : voir la lecture.
+		"jalons": ville.jalons,
 	}
 
 
@@ -192,6 +194,14 @@ static func depuis_dictionnaire(donnees: Dictionary) -> Ville:
 
 	# Une ancienne sauvegarde (sans cadenas) ouvre ce que ses habitations méritent (section 18).
 	ReglesOuverture.mettre_a_jour(ville)
+	# Les premiers pas (21.7) : une ancienne sauvegarde coche sans or ce que sa ville remplit déjà.
+	var jalons: Variant = donnees.get("jalons", null)
+	if jalons is Array:
+		for id in jalons:
+			if id is String:
+				ville.jalons.append(id)
+	else:
+		ville.jalons = ReglesJalons.deja_remplis(ville)
 	return ville
 
 

@@ -33,6 +33,9 @@ static func ville_d_essai(cote: int = COTE_ESSAI, avec_main_d_oeuvre: bool = fal
 	# La grâce du Roi (REGLES.md, 21.3, session « jouable ») ne gêne pas les tests qui portent sur autre chose :
 	# une taxe impayée y reste impayée. test_difficulte.gd la remet.
 	ville.reglages_d_essai = {"graces_du_roi": 0}
+	# Les premiers pas (21.7) versent de l'or : dans la ville d'essai, ils sont déjà faits. test_jalons.gd les remet.
+	for jalon in DonneesJalons.JALONS:
+		ville.jalons.append(jalon["id"])
 	return ville
 
 

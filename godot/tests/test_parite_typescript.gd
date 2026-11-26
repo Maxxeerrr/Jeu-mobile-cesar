@@ -68,6 +68,9 @@ func test_24_mois_identiques_a_la_version_typescript() -> void:
 	ville.tresor = 3000
 	# Parité avec la V1 (TypeScript) : sans les décrets de la section 15, qui n'existaient pas.
 	ville.decrets_ignores = true
+	# … ni les premiers pas du règne (REGLES.md 21.7, session « jouable ») : déjà faits, ils ne versent pas d'or.
+	for jalon in DonneesJalons.JALONS:
+		ville.jalons.append(jalon["id"])
 
 	for x in range(14, 23):
 		ReglesVille.construire(ville, "route", x, 15)

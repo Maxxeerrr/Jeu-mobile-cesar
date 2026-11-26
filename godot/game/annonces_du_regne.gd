@@ -65,11 +65,10 @@ static func debut_de_regne() -> Dictionary:
 	var an_du_roi := mini(DonneesDecrets.PREMIER_AN, DonneesEconomie.PREMIER_AN_DU_TRIBUT)
 	return _carte(GENRE_DEBUT, "AN 1 SUR %d · LE ROI VOUS CONFIE SA VILLE" % sc.AN_LIMITE,
 			"Votre règne commence", [
-				_ligne("%d ans pour faire grandir la ville des morts : visez le plus gros score (habitants, rangs, étages du Colosse)." \
-						% sc.AN_LIMITE, Journal.GRAVITE_INFO),
-				_ligne("Dès l'an %d, chaque année : un ordre (tenu, il donne un étage du Colosse) et une taxe en or au mois %d." % [
-						an_du_roi, DonneesEconomie.MOIS_DU_TRIBUT], Journal.GRAVITE_ATTENTION),
-				_ligne("Le temps est arrêté : ▶ en haut, ou Espace, pour commencer.", Journal.GRAVITE_INFO),
+				# Session « jouable » (G8) : trois lignes courtes, une idée chacune ; le détail est dans l'Aide.
+				_ligne("%d ans pour bâtir la ville des morts et faire le plus gros score." % sc.AN_LIMITE, Journal.GRAVITE_INFO),
+				_ligne("Dès l'an %d, chaque année : un ordre du Roi et sa taxe." % an_du_roi, Journal.GRAVITE_ATTENTION),
+				_ligne("Commencez par un chemin. Espace ou ▶ lance le temps.", Journal.GRAVITE_INFO),
 			], EMBLEME_DU_ROI)
 
 

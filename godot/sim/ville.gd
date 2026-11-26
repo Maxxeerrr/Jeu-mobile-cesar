@@ -84,6 +84,8 @@ var graces_utilisees: int = 0
 var quartiers_illumines: int = 0
 var habitants_illumines: int = 0
 var quartiers_record: int = 0
+## Les premiers pas du règne déjà faits (21.7) : leurs identifiants (DonneesJalons.JALONS).
+var jalons: Array[String] = []
 
 
 func _init(carte_de_la_ville: Carte, tresor_de_depart: int) -> void:

@@ -428,6 +428,9 @@ static func messages_du_mois(rapport: Dictionary, ville: Ville) -> Array[Diction
 			liste.append({"texte": "Taxe du Roi impayée : %d or manque !" % (int(rapport["tribut"]) + int(rapport.get("amende", 0))), "gravite": GRAVITE_DANGER, "temps_fort": true, "sorte": "sacrifice_impaye"})
 		else:
 			liste.append({"texte": "Taxe du Roi payée : %d or." % rapport["tribut"], "gravite": GRAVITE_INFO, "temps_fort": true, "sorte": "sacrifice"})
+	# Session « jouable » : les premiers pas du règne remplis pendant le mois (21.7).
+	for jalon: Dictionary in rapport.get("jalons", []):
+		liste.append({"texte": texte_d_un_premier_pas(jalon, ville), "gravite": GRAVITE_BON, "sorte": "premier_pas"})
 	# Session « jouable » : la grâce du Roi (REGLES.md, 21.3).
 	if int(rapport.get("grace_du_roi", 0)) > 0:
 		var restantes := maxi(0, int(ReglesDifficulte.valeur(ville, "graces_du_roi")) - ville.graces_utilisees)
@@ -475,3 +478,12 @@ static func message_des_batiments_a_l_arret(ville: Ville) -> Dictionary:
 	return {"texte": "%s à l'arrêt%s : il manque %s. Bâtissez des habitations, ou %s." % [
 			nom, autres, accorde(manquants, "travailleur", "travailleurs"), conseil], "gravite": GRAVITE_ATTENTION, "sorte": "arret",
 			"case": a_reposer}
+
+
+
+## « Premier pas réussi : Tracer un chemin (+50 or). Ensuite : Poser 6 habitations près du chemin. » (REGLES.md 21.7)
+static func texte_d_un_premier_pas(jalon: Dictionary, ville: Ville) -> String:
+	var gain := " (+%d or)" % int(jalon["or"]) if int(jalon["or"]) > 0 else ""
+	var suivant := ReglesJalons.prochain(ville)
+	var ensuite := " Ensuite : %s." % String(suivant["texte"]) if not suivant.is_empty() else " Tous les premiers pas sont faits !"
+	return "Premier pas réussi : %s%s.%s" % [String(jalon["texte"]), gain, ensuite]

@@ -117,6 +117,13 @@ func mettre_a_jour(d: Dictionary) -> void:
 		_boite.remove_child(enfant)
 		enfant.queue_free()
 
+	# Session « jouable » (REGLES.md 21.7) : le prochain petit objectif, en tête et toujours visible, tant qu'il en reste.
+	var premier_pas := String(d.get("premier_pas", ""))
+	if premier_pas != "":
+		_ligne("Premiers pas", "%d / %d" % [d.get("premiers_pas_faits", 0), d.get("premiers_pas_total", 0)], Affichage.ETAT_ATTENTION)
+		_note("→ %s" % premier_pas, Affichage.HUD_ACTIF)
+		_note("Chaque premier pas rapporte un peu d'or. Ensuite : grandir jusqu'au rang « Hameau ».")
+
 	var ames: int = d["ames"]
 	var objectif: int = d["objectif"]
 	if d["partie_libre"]:

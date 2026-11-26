@@ -846,6 +846,7 @@ func valider() -> void:
 				var fin: Vector2i = _serie[_serie.size() - 1]
 				dessin.chiffres.ajouter("−%d" % (posees * ReglesVille.cout_de(barre.outil)), Affichage.HUD_OR,
 						Affichage.centre_sol(fin.x, fin.y) + Vector2(0, -10), 0.25)
+		_cocher_les_premiers_pas()
 		sauvegarder()
 		abandonner_l_apercu()
 		dessin.rafraichir()
@@ -877,8 +878,21 @@ func valider() -> void:
 	else:
 		viser(cible.x, cible.y)
 
+	_cocher_les_premiers_pas()
 	dessin.rafraichir()
 	rafraichir_l_interface()
+
+
+## Session « jouable » (REGLES.md 21.7) : les premiers pas que la pose vient de remplir sont cochés tout de suite (le
+## joueur voit sa récompense au moment où il agit, pas un mois plus tard).
+func _cocher_les_premiers_pas() -> void:
+	var nouveaux := ReglesJalons.verifier(ville)
+	if nouveaux.is_empty():
+		return
+	var date := "An %d, mois %d" % [ville.date.an, ville.date.mois]
+	for jalon in nouveaux:
+		journal.ajouter(Journal.texte_d_un_premier_pas(jalon, ville), Journal.GRAVITE_BON, date, true, "premier_pas")
+	sons.jouer("palier")
 
 
 ## REGLES.md, section 20 (nuit 4) : le bouton « Mettre au repos » / « Réveiller » de la fiche.
