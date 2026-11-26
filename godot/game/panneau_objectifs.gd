@@ -148,7 +148,8 @@ func mettre_a_jour(d: Dictionary) -> void:
 	var conseil := String(d.get("quartier_conseil", ""))
 	if illumines > 0 or conseil != "":
 		_ligne("Quartiers illuminés", "%d" % illumines, Affichage.ETAT_BON if illumines > 0 else Affichage.ETAT_ATTENTION)
-		_note("Un carré de %d × %d cases où presque toutes les maisons sont allumées (4 services ou plus)." % [DonneesQuartiers.COTE, DonneesQuartiers.COTE])
+		_note("Un carré de %d × %d cases dont toutes les maisons (%d au moins) sont allumées : 4 services ou plus." % [
+				DonneesQuartiers.COTE, DonneesQuartiers.COTE, DonneesQuartiers.HABITATIONS_MINIMUM])
 		_note("Chacun : +%d %% d'impôt sur ses habitants, +%d points au score." % [roundi(DonneesQuartiers.BONUS_D_IMPOT * 100.0), DonneesQuartiers.POINTS_PAR_QUARTIER])
 		if conseil != "":
 			_note(conseil, Affichage.HUD_OR)

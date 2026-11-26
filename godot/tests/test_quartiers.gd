@@ -82,10 +82,11 @@ func test_trop_peu_d_habitations_ne_font_pas_un_quartier() -> void:
 
 
 func test_la_part_allumee_minimum() -> void:
-	# 10 habitations : il en faut 8 allumées à 80 %.
-	assert_false(ReglesQuartiers.est_illumine(10, 7, 0))
-	assert_true(ReglesQuartiers.est_illumine(10, 8, 0))
-	var presque := {"habitations": 10, "allumees": 6, "illumine": false, "sans_nourriture": 0, "manques": {}}
+	# 10 habitations : il en faut PART_ALLUMEE_MINIMUM % allumées.
+	var il_faut := ceili(10 * DonneesQuartiers.PART_ALLUMEE_MINIMUM / 100.0)
+	assert_false(ReglesQuartiers.est_illumine(10, il_faut - 1, 0))
+	assert_true(ReglesQuartiers.est_illumine(10, il_faut, 0))
+	var presque := {"habitations": 10, "allumees": il_faut - 2, "illumine": false, "sans_nourriture": 0, "manques": {}}
 	assert_eq(ReglesQuartiers.maisons_a_allumer(presque), 2)
 	assert_true(ReglesQuartiers.est_presque_illumine(presque))
 
