@@ -125,12 +125,13 @@ func _init() -> void:
 
 
 ## Ce qu'on sait d'un bâtiment avant de le poser, tiré de data/ : prix,
-## entretien, service et rayon, travailleurs.
-static func description(id: String) -> String:
+## entretien, service et rayon, travailleurs. `ville` (facultatif) : les frais suivent sa difficulté (REGLES.md 21.1).
+static func description(id: String, ville: Ville = null) -> String:
 	var definition: Dictionary = DonneesBatiments.BATIMENTS[id]
 	var lignes: Array[String] = ["%s · %d or" % [definition["nom"], definition["cout"]]]
 	if definition["entretien"] > 0:
-		lignes.append("Frais : %d or par mois" % definition["entretien"])
+		var frais: int = definition["entretien"] if ville == null else ReglesDifficulte.frais(ville, int(definition["entretien"]))
+		lignes.append("Frais : %d or par mois" % frais)
 	if definition["service"] != null and definition["rayon"] != null:
 		lignes.append("Apporte : %s, à %d cases" % [DonneesServices.NOM_DU_SERVICE[definition["service"]], definition["rayon"]])
 	if id == DonneesBatiments.BATIMENT_FERME:
@@ -365,10 +366,10 @@ func rafraichir_les_cadenas(ville: Ville) -> void:
 		if ferme:
 			cout.text = etiquette_du_cadenas(id)
 			cout.add_theme_color_override("font_color", Affichage.HUD_TEXTE_DISCRET)
-			_infobulles[carte] = "%s\n%s" % [comment_l_ouvrir(id), description(id)]
+			_infobulles[carte] = "%s\n%s" % [comment_l_ouvrir(id), description(id, ville)]
 		else:
 			cout.text = "%d or" % DonneesBatiments.BATIMENTS[id]["cout"]
-			_infobulles.erase(carte)
+			_infobulles[carte] = description(id, ville)
 	for categorie: String in _boutons_categorie:
 		var tout_ferme := true
 		for id in DonneesBatiments.batiments_de_la_categorie(categorie):

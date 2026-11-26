@@ -78,3 +78,11 @@ func test_chaque_pas_a_un_texte_court_et_un_genre_connu() -> void:
 	for jalon in DonneesJalons.JALONS:
 		assert_true(String(jalon["texte"]).length() <= 45, jalon["texte"])
 		assert_true(jalon["genre"] in ["batiments", "tous", "habitants", "niveau", "allumee"], jalon["id"])
+
+
+
+func test_une_sauvegarde_abimee_ne_garde_que_les_pas_connus_une_fois() -> void:
+	var ville := AidesDeTest.ville_d_essai()
+	var donnees := Sauvegarde.vers_dictionnaire(ville)
+	donnees["jalons"] = ["chemin", "chemin", "inconnu", 12]
+	assert_eq(Sauvegarde.depuis_dictionnaire(donnees).jalons, ["chemin"] as Array[String])

@@ -197,8 +197,12 @@ static func depuis_dictionnaire(donnees: Dictionary) -> Ville:
 	# Les premiers pas (21.7) : une ancienne sauvegarde coche sans or ce que sa ville remplit déjà.
 	var jalons: Variant = donnees.get("jalons", null)
 	if jalons is Array:
+		var connus: Array[String] = []
+		for jalon in DonneesJalons.JALONS:
+			connus.append(jalon["id"])
+		# Un premier pas inconnu ou en double (sauvegarde modifiée à la main) est ignoré.
 		for id in jalons:
-			if id is String:
+			if id is String and connus.has(id) and not ville.jalons.has(id):
 				ville.jalons.append(id)
 	else:
 		ville.jalons = ReglesJalons.deja_remplis(ville)

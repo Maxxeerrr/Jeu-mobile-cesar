@@ -212,7 +212,7 @@ static func texte_du_but_du_jeu() -> String:
 EN BREF : posez des habitations et des services pour que des habitants s'y installent et montent de niveau. Dès l'an %d, le Roi donne chaque année un ordre : le tenir vous donne le droit de bâtir un étage de son Colosse. À la fin du règne, plus la ville est grande et plus le Colosse est haut, meilleur est votre score.
 
 Il n'y a pas de victoire à un nombre d'habitants : la partie s'arrête à la fin de l'an %d, et vous cherchez le plus gros score.
-Score = vos habitants à la fin + %s par rang atteint + %s par étage du Colosse bâti.
+Score = vos habitants à la fin + %s par rang atteint + %s par étage du Colosse bâti + %s par quartier illuminé.
 
 LES RANGS DE LA VILLE
 %s.
@@ -224,7 +224,7 @@ Tenu : le Roi vous donne une médaille (elle vaut un étage du Colosse). Raté :
 
 LE COLOSSE DU ROI
 Chaque médaille permet de bâtir l'étage suivant de son Colosse, en payant en or quand vous le décidez (bouton dans le panneau des objectifs). Chaque étage donne un petit bonus pour toute la partie :
-%s""" % [sc.AN_LIMITE, DonneesDecrets.PREMIER_AN, sc.AN_LIMITE, _milliers(sc.POINTS_PAR_PALIER), _milliers(sc.POINTS_PAR_ETAGE_DU_COLOSSE),
+%s""" % [sc.AN_LIMITE, DonneesDecrets.PREMIER_AN, sc.AN_LIMITE, _milliers(sc.POINTS_PAR_PALIER), _milliers(sc.POINTS_PAR_ETAGE_DU_COLOSSE), _milliers(DonneesQuartiers.POINTS_PAR_QUARTIER),
 		" ; ".join(paliers), DonneesDecrets.PREMIER_AN, DonneesDecrets.DERNIER_AN, DonneesDecrets.MOIS_D_ANNONCE,
 		DonneesDecrets.MOIS_DU_JUGEMENT, roundi(DonneesDecrets.PENALITE_PART_DU_TRESOR * 100.0), DonneesDecrets.MECONTENTEMENT_D_UN_ECHEC,
 		"

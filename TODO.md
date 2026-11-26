@@ -429,3 +429,17 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
     +3 dB ; tuto à plan imposé (cases qui brillent, rien d'autre ne se pose, plus de « Passer l'étape », liste « ce qui
     manque » en direct, chemin expliqué) ; anciens mots retirés de l'aide et du message « Pas assez d'or ». Reste à
     faire tester ; le dosage du son n'a pas été écouté.
+
+## Session « jouable » (2026-11-26) — relevé par la revue de code, non corrigé
+40. **« Retour » garde l'or des premiers pas** (`REGLES.md` 21.7) : poser potager, grenier et marché (+100 or), puis
+    « Retour » : la pose est remboursée, l'or du premier pas reste (200 or au plus, une fois par partie). Piste : compter
+    l'or du premier pas dans l'action à défaire.
+41. **La grâce du Roi peut se provoquer exprès** (21.3) : vider le trésor en décembre (un étage du Colosse) juste avant la
+    taxe la fait effacer en entier. À décider par Max ; piste : ne gracier que ce qui dépasse le trésor du mois précédent.
+42. **Mémoire de la couverture** (`ReglesRayons`, G10) : la copie rendue partage ses tableaux de cases avec la mémoire.
+    Aucun appel ne les modifie aujourd'hui ; ne jamais modifier en place un tableau rendu par `couverture_de_la_ville`.
+43. **L'Aide montre les chiffres de « Normal »** (taxe, prix du Colosse) quelle que soit la difficulté de la partie.
+44. **Fluidité (G10)** : une pose fige encore ~50 ms sur carte pleine (cible 30). Pistes : la « photo » du panneau
+    (contagion 6 ms, colère 4 ms, bilan des quartiers 4 ms, main-d'œuvre 3 ms) et `batiments.preparer` (19 ms).
+45. **« Garder de l'or » et « Plus d'habitants » restent tenus sans effort par l'expert riche** (G7) : à revoir avec les
+    retours humains.
