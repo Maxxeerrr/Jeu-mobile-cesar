@@ -66,9 +66,9 @@ static func debut_de_regne() -> Dictionary:
 	return _carte(GENRE_DEBUT, "AN 1 SUR %d · LE ROI VOUS CONFIE SA VILLE" % sc.AN_LIMITE,
 			"Votre règne commence", [
 				# Session « jouable » (G8) : trois lignes courtes, une idée chacune ; le détail est dans l'Aide.
-				_ligne("%d ans pour bâtir la ville des morts et faire le plus gros score." % sc.AN_LIMITE, Journal.GRAVITE_INFO),
+				_ligne("%d ans pour bâtir la ville des morts : visez le score." % sc.AN_LIMITE, Journal.GRAVITE_INFO),
 				_ligne("Dès l'an %d, chaque année : un ordre du Roi et sa taxe." % an_du_roi, Journal.GRAVITE_ATTENTION),
-				_ligne("Commencez par un chemin. Espace ou ▶ lance le temps.", Journal.GRAVITE_INFO),
+				_ligne("Posez un chemin. Espace ou ▶ lance le temps.", Journal.GRAVITE_INFO),
 			], EMBLEME_DU_ROI)
 
 

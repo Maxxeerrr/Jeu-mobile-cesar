@@ -109,3 +109,36 @@ Ce fichier remplace la partie « Vocabulaire » de `THEME_MORTS.md` pour tout ce
 - **médaille** plutôt que « jeton » ou « sceau ».
 - **potager** plutôt que « ferme » : on garde le mot masculin des anciens textes (« un jardin » → « un potager »).
 - **frais** plutôt que « entretien » ou « dépenses ».
+
+## Session « jouable » (2026-11-26) : termes ajoutés et bulles d'explication (G12)
+
+### Termes ajoutés (à relire par Max)
+| Terme affiché | Ce que ça veut dire | Où |
+|---|---|---|
+| **Premiers pas** | 8 petits objectifs des premières minutes (tracer un chemin, poser 6 habitations…), un peu d'or chacun | panneau des objectifs, journal |
+| **Quartier illuminé** | un carré de 5 × 5 cases dont toutes les maisons (8 au moins) sont allumées : +5 % d'impôt, +300 points | panneau, carte (rayon de lumière), mini-carte, écran de fin |
+| **Presque illuminé** | il manque une ou deux maisons allumées ; le panneau dit quel service manque | panneau, carte (pointillé turquoise) |
+| **Grâce du Roi** | le Roi efface une taxe qu'on ne peut pas payer (1 fois en Normal, 3 en Doux, 0 en Exigeant) | journal, menu « Nouvelle partie » |
+| **Difficulté : Doux / Normal / Exigeant** | les réglages d'une partie, choisis au départ | « Nouvelle partie », écran de fin |
+| ordre **« Garder de l'or »** | avoir au moins N or au mois 12, avant la taxe | panneau, journal |
+| ordre **« Deuil »** | démolir un temple, un autel ou un théâtre, sans le remplacer | panneau, journal |
+
+Mots écartés : « Dîme d'ombre » (trop compliqué pour un débutant, l'ordre s'appelle « Garder de l'or »), « phare de
+quartier » (pas affiché : le rayon de lumière se comprend sans nom).
+
+### Une phrase pour chaque terme du haut de l'écran et du panneau
+| Terme | Bulle (survol) |
+|---|---|
+| Or, Habitants, Nourriture | détail des chiffres du mois (déjà là avant la session) |
+| Impôt (Bas / Normal / Haut) | « un clic change le taux ; plus haut rapporte plus, mais met les habitants en colère » |
+| Colère | ce qui la fait monter, la prévision du mois prochain, les seuils (déjà là) |
+| Date, Taxe du Roi dans N mois | la fin du règne et la taxe (déjà là) |
+| Premiers pas | « Chaque premier pas rapporte un peu d'or. Ensuite : grandir jusqu'au rang « Hameau ». » |
+| Habitants (panneau) | le prochain rang et la fin du règne (déjà là) |
+| **Score** | « Compté à la fin de l'an 10 : habitants + 1 000 par rang + 2 000 par étage du Colosse + 300 par quartier illuminé. » (ajouté) |
+| Quartiers illuminés | ce qu'est un quartier illuminé et ce qu'il rapporte (ajouté) |
+| Ordre du Roi | la condition, ce qu'on gagne et ce qu'on risque (déjà là) |
+| **Colosse** | « La statue du Roi : chaque ordre tenu permet d'en bâtir un étage, payé en or. Un étage : un petit bonus et 2 000 points. » (ajouté) |
+| Taxe du Roi | le montant et comment il se calcule (déjà là ; dit maintenant le prix selon l'année) |
+| **Travailleurs** | « La moitié des habitants travaille. Un bâtiment sans assez de travailleurs s'arrête. » (ajouté) |
+| **Frais** | « Ce que coûtent vos bâtiments chaque mois (la moitié pour un bâtiment en pause). » (ajouté) |

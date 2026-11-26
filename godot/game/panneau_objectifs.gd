@@ -146,9 +146,10 @@ func mettre_a_jour(d: Dictionary) -> void:
 		_note("Fin du règne : an %d" % d["an_limite"])
 	if d.has("score"):
 		_ligne("Score", "%d" % d["score"], Affichage.ETAT_BON)
-		# Tant que la ville est petite, on rappelle de quoi le score est fait (le but du jeu).
-		if ames < DonneesScenario.PALIERS_D_AMES[0] and not d["partie_libre"]:
-			_note("= habitants + rangs + étages du Colosse + quartiers illuminés")
+		# Session « jouable » (G12) : chaque ligne a sa phrase d'explication (bulle au survol, ou panneau déplié).
+		_note("Compté à la fin de l'an %d : habitants + %d par rang + %d par étage du Colosse + %d par quartier illuminé." % [
+				DonneesScenario.AN_LIMITE, DonneesScenario.POINTS_PAR_PALIER, DonneesScenario.POINTS_PAR_ETAGE_DU_COLOSSE,
+				DonneesQuartiers.POINTS_PAR_QUARTIER])
 
 	# Session « jouable » : les quartiers illuminés (REGLES.md, 21.5), dès qu'il y en a un ou presque.
 	var illumines: int = d.get("quartiers_illumines", 0)
@@ -180,6 +181,7 @@ func mettre_a_jour(d: Dictionary) -> void:
 	# Le Colosse (17.3) : étages bâtis, et le bouton quand un sceau attend son étage.
 	if d.has("colosse_etages"):
 		_ligne("Colosse", "%d / %d" % [d["colosse_etages"], d["colosse_total"]], Affichage.ETAT_BON)
+		_note("La statue du Roi : chaque ordre tenu permet d'en bâtir un étage, payé en or. Un étage : un petit bonus et %d points." % DonneesScenario.POINTS_PAR_ETAGE_DU_COLOSSE)
 		if decret.is_empty() and d["colosse_etages"] == 0:
 			_note("un étage à chaque ordre du Roi tenu (dès l'an %d)" % DonneesDecrets.PREMIER_AN)
 		# Mission 2 : la frise des sceaux du règne, dès le premier décret.
@@ -227,9 +229,11 @@ func mettre_a_jour(d: Dictionary) -> void:
 		_dimensionner()
 		return
 	_ligne("Travailleurs", "%d / %d" % [d["travailleurs_utilises"], d["travailleurs_disponibles"]], Affichage.ETAT_DANGER if arret > 0 else Affichage.ETAT_BON)
+	_note("La moitié des habitants travaille. Un bâtiment sans assez de travailleurs s'arrête.")
 	if arret > 0:
 		_note("%d bâtiment%s à l'arrêt" % [arret, "s" if arret > 1 else ""], Affichage.ETAT_DANGER.lightened(0.3))
 	_ligne("Frais", "%d / mois" % d["entretien"], Affichage.HUD_TEXTE_DISCRET)
+	_note("Ce que coûtent vos bâtiments chaque mois (la moitié pour un bâtiment en pause).")
 	_dimensionner()
 
 

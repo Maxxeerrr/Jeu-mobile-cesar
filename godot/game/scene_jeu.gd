@@ -892,6 +892,7 @@ func _cocher_les_premiers_pas() -> void:
 	var date := "An %d, mois %d" % [ville.date.an, ville.date.mois]
 	for jalon in nouveaux:
 		journal.ajouter(Journal.texte_d_un_premier_pas(jalon, ville), Journal.GRAVITE_BON, date, true, "premier_pas")
+	_surligner_le_menu_du_tuto()
 	sons.jouer("palier")
 
 
@@ -1273,6 +1274,11 @@ func _surligner_le_menu_du_tuto() -> void:
 	if barre_haut != null:
 		barre_haut.montrer_pour_le_tuto(Tutoriel.montre_la_barre_du_haut(id_de_l_etape))
 	var menu := {} if not ReglesTuto.est_actif(ville) else Tutoriel.menu_a_montrer(ReglesTuto.etape_actuelle(ville)["id"])
+	# Session « jouable » (REGLES.md 21.7) : en vraie partie, le menu du prochain premier pas brille.
+	if menu.is_empty() and not ReglesTuto.est_actif(ville):
+		var pas := ReglesJalons.prochain(ville)
+		if pas.has("menu"):
+			menu = {"categorie": pas["menu"], "batiments": pas.get("batiments", [])}
 	var batiments: Array[String] = []
 	batiments.assign(menu.get("batiments", []))
 	barre.surligner(String(menu.get("categorie", "")), batiments)
