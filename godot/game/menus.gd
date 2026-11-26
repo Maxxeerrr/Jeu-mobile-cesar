@@ -215,8 +215,25 @@ static func pommeau_d_os(vif: bool) -> Texture2D:
 ## Le choix de la carte d'une nouvelle partie (REGLES.md, 19.5) : la carte classique, une carte au hasard, ou un numéro.
 ## `lancer` reçoit le numéro choisi (0 = classique). Le champ n'accepte que des chiffres ; un numéro hors bornes est refusé.
 static func choix_de_la_carte(lancer: Callable, fermer: Callable) -> Fenetre:
-	var f := Fenetre.new("Quelle carte ?", 250.0)
-	f.ajouter_un_texte("Même numéro, même carte : donnez-le à un ami pour comparer vos scores.", Affichage.TEXTE_HUD_MIN, Affichage.HUD_TEXTE_DISCRET)
+	var f := Fenetre.new("Nouvelle partie", 250.0)
+	# Session « jouable » : la difficulté (REGLES.md, 21.1). Un clic passe à la suivante ; la phrase dit ce qu'elle change.
+	# (Un dictionnaire : une fonction anonyme garde une copie des variables simples, pas des dictionnaires.)
+	var elements := {}
+	var montrer := func() -> void:
+		var d := ReglesDifficulte.difficulte_connue(SceneJeu.difficulte_voulue)
+		(elements["bouton"] as Bouton).text = "Difficulté : %s" % ReglesDifficulte.nom(d)
+		(elements["explication"] as Label).text = String(DonneesDifficulte.EXPLICATIONS[d])
+	var bouton_difficulte := f.ajouter_un_bouton("", func() -> void:
+		var liste := DonneesDifficulte.DIFFICULTES
+		SceneJeu.difficulte_voulue = liste[(liste.find(ReglesDifficulte.difficulte_connue(SceneJeu.difficulte_voulue)) + 1) % liste.size()]
+		montrer.call())
+	bouton_difficulte.name = "Difficulte"
+	bouton_difficulte.tooltip_text = "Clic : changer de difficulté"
+	elements["bouton"] = bouton_difficulte
+	elements["explication"] = f.ajouter_un_texte("", Affichage.TEXTE_HUD_MIN, Affichage.HUD_TEXTE_DISCRET)
+	montrer.call()
+	f.ajouter_un_espace(3.0)
+	f.ajouter_un_texte("Quelle carte ? Même numéro, même carte : donnez-le à un ami pour comparer vos scores.", Affichage.TEXTE_HUD_MIN, Affichage.HUD_TEXTE_DISCRET)
 	f.ajouter_un_espace(3.0)
 	f.ajouter_un_bouton("Carte classique", func() -> void: lancer.call(DonneesGeneration.NUMERO_CLASSIQUE), true)
 	f.ajouter_un_bouton("Carte au hasard", func() -> void:

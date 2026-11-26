@@ -775,7 +775,7 @@ func test_l_aide_explique_le_but_du_jeu() -> void:
 	var texte := Aide.texte_du_but_du_jeu()
 	assert_true(texte.contains("10 ANS"))
 	assert_true(texte.contains("Capitale des morts (20 000 habitants)"))
-	assert_true(texte.contains("6. Couronne, 50 000 or"))
+	assert_true(texte.contains("6. Couronne, %s or" % Aide._milliers(DonneesColosse.COUTS_DES_ETAGES[5])))
 	assert_true(Aide.texte_de_l_aide().begins_with("LE BUT DU JEU"))
 	assert_eq(Aide.chapitres()[0]["titre"], "Le but du jeu", "le premier chapitre ouvert")
 
@@ -793,11 +793,11 @@ func test_la_carte_du_decret_dit_la_condition_et_l_avancee() -> void:
 func test_le_panneau_propose_l_etage_du_colosse_quand_un_sceau_attend() -> void:
 	var ville := AidesDeTest.ville_d_essai()
 	ville.sceaux = 1
-	ville.tresor = 400
+	ville.tresor = DonneesColosse.COUTS_DES_ETAGES[0] - 100
 	var d := TableauDeBord.objectifs(ville)
 	assert_true(d["colosse_en_attente"])
 	assert_false(d["colosse_possible"], "pas assez d'or")
-	assert_eq(d["colosse_cout"], 500)
+	assert_eq(d["colosse_cout"], DonneesColosse.COUTS_DES_ETAGES[0])
 	var panneau := PanneauObjectifs.new()
 	add_child_autofree(panneau)
 	panneau.mettre_a_jour(d)
@@ -853,9 +853,9 @@ func test_le_panneau_previent_si_l_etage_empeche_de_payer_le_sacrifice() -> void
 	assert_true(ReglesVille.construire(ville, "parcelle", 5, 5).ok)
 	ReglesCarte.lire_case(ville.carte, 5, 5).maison.niveau = "palais"
 	ville.sceaux = 1
-	ville.tresor = 520
+	ville.tresor = DonneesColosse.COUTS_DES_ETAGES[0] + 20
 	assert_true(TableauDeBord.objectifs(ville)["colosse_risque"], "il resterait 20 or pour une taxe de 180")
-	ville.tresor = 5000
+	ville.tresor = DonneesColosse.COUTS_DES_ETAGES[0] + 5000
 	assert_false(TableauDeBord.objectifs(ville)["colosse_risque"])
 
 
@@ -995,6 +995,10 @@ func test_le_choix_de_la_carte_lance_le_bon_numero() -> void:
 	assert_eq(Stockage.nom_de_la_carte(4213), "Carte n° 4213")
 	assert_eq(Stockage.chemin_du_meilleur_score(0), Stockage.CHEMIN_MEILLEUR_SCORE)
 	assert_ne(Stockage.chemin_du_meilleur_score(4213), Stockage.CHEMIN_MEILLEUR_SCORE)
+	# Session « jouable » : un record par difficulté ; « Normal » garde l'ancien fichier.
+	assert_eq(Stockage.chemin_du_meilleur_score(0, DonneesDifficulte.NORMAL), Stockage.CHEMIN_MEILLEUR_SCORE)
+	assert_ne(Stockage.chemin_du_meilleur_score(0, DonneesDifficulte.DOUX), Stockage.CHEMIN_MEILLEUR_SCORE)
+	assert_ne(Stockage.chemin_du_meilleur_score(0, DonneesDifficulte.DOUX), Stockage.chemin_du_meilleur_score(0, DonneesDifficulte.EXIGEANT))
 
 
 # ─── « Comment jouer » en chapitres (2026-11-21) ───

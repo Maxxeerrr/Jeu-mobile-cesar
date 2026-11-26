@@ -1070,3 +1070,69 @@ carte classique : un peu moins de jardins au bord de l'eau (20 offrandes au lieu
 - « Retour » défait une mise au repos ou un réveil, comme une construction (section 3).
 - Démolir, raser ou rebâtir la case efface l'état « au repos ».
 - Valeur dans `godot/data/donnees_batiments.gd` : `PART_DE_L_ENTRETIEN_AU_REPOS = 0.5`.
+
+## 21. Session « jouable » (2026-11-26) — proposée, mesurée et codée par Claude en autonomie, **à relire par Max**
+
+> Exception décrite dans `SESSION_JOUABLE.md` (règle 14 de `CLAUDE.md`). Chaque changement est un commit séparé,
+> annulable. Mesures : joueur automatique `outils/simuler_partie_prudente.gd`, carte classique, 6 parties par ligne ;
+> profils **expert** (agit chaque mois), **moyen** (`--rythme 2 --gaspillage 15`), **lent** (`--rythme 3 --gaspillage 30`).
+> Fichiers bruts : `docs/mesures/`. Journal détaillé : `JOURNAL_JOUABLE.md`.
+
+### 21.1 Trois difficultés : Doux, Normal, Exigeant
+- Choisie dans « Nouvelle partie » (un bouton qui passe de l'une à l'autre, une phrase dit ce qu'elle change).
+  Gardée dans la sauvegarde (une ancienne sauvegarde est en *Normal*). Affichée sur l'écran de fin.
+- Le meilleur score est gardé **par carte et par difficulté** (*Normal* garde les anciens fichiers de records).
+- Une difficulté ne change que des chiffres de règles qui existent déjà (`data/donnees_difficulte.gd`) :
+
+| Réglage | Doux | Normal | Exigeant |
+|---|---|---|---|
+| Or au départ (section 2) | 4 000 | 2 500 | 2 000 |
+| Taxe du Roi par habitant, ans 2-4 / 5-7 / 8-10 (10.3) | 2 / 3 / 3 | **3 / 4 / 5** | 3 / 5 / 7 |
+| Frais des bâtiments (10.1) | ×1 | ×1 | ×1,25 |
+| Prix des étages du Colosse (17.3) | 1 000 / 4 000 / 15 000 / 50 000 / 120 000 / 250 000 | voir 21.4 | comme Normal |
+| Chance des imprévus (11 : incendie, malédiction, mauvaise récolte, maladie) | ×0,7 | ×1 | ×1,3 |
+| Grâces du Roi par règne (21.3) | 3 | 1 | 0 |
+
+### 21.2 La colère de l'eau suit la part des habitations sans eau
+- **Avant** (10.6) : +1 de colère par habitation sans eau, au plus +10 par mois.
+- **Après** : la même chose, mais jamais plus que **+1 par tranche commencée de 2 % des habitations occupées**.
+  Une petite ville ne change pas (4 maisons sans eau sur 4 : +4) ; une grande ville ne s'enrage plus au maximum pour
+  une poignée de maisons (13 sans eau sur 900 : +1 au lieu de +10).
+- **Pourquoi (mesuré)** : les 2 effondrements du joueur lent sur 6 venaient tous les deux d'une spirale : une mauvaise
+  récolte → famine → colère → impôt bas → la taxe de décembre met en dette → plus rien ne se bâtit. Une fois la famine
+  finie, 13 maisons sans eau sur 900 gardaient la colère à +10 par mois, plus que ce que l'impôt bas fait baisser (−5) :
+  la ville ne se calmait **jamais**.
+- Mesure (lent, 6 parties ; le joueur automatique nourrit aussi sa ville avant d'épargner pour la taxe, voir le journal) :
+  effondrements **2 sur 6 → 0 sur 6**.
+
+### 21.3 La grâce du Roi
+- Quand la taxe du Roi (et l'amende d'un contrôle) dépasse le trésor, le Roi prend ce qui reste et **efface le
+  reste** : pas de dette, pas de colère de « taxe impayée ». Le journal le dit, avec le nombre de grâces restantes.
+- Nombre de grâces par règne : selon la difficulté (21.1). Sauvegardé.
+
+### 21.4 L'or ne déborde plus en fin de partie
+- **Taxe du Roi qui grossit avec l'humeur du Roi** (mêmes tranches que les ordres, 17.6) : 3 or par habitant les
+  ans 2 à 4, **4** les ans 5 à 7, **5** les ans 8 à 10 (avant : 3 toute la partie). Le bonus du 3ᵉ étage (−10 %) et la
+  déclaration (14) s'appliquent toujours.
+- **Le Colosse coûte beaucoup plus** : c'est la grande dépense choisie de la fin de partie (voir le tableau de mesure
+  ci-dessous pour les prix retenus ; avant : 500 / 2 000 / 5 000 / 12 000 / 25 000 / 50 000 = 94 500 en tout).
+- Prix des bâtiments : **inchangés**. Essai mesuré : à ×1,4, l'expert atteint 5 000 habitants à l'an 6 (cible G1) mais
+  le joueur lent s'effondre (2 défaites par la dette sur 6, aucune ville au-dessus de 6 300 habitants) ; à ×1,15,
+  l'expert n'est presque pas ralenti. Ralentir l'expert par l'argent affame le joueur lent : refusé.
+
+### 21.5 Les quartiers illuminés
+- La carte est découpée en **carrés fixes de 5 × 5 cases** (sans recouvrement, à partir du coin nord-ouest ; les bords
+  de moins de 5 cases n'en font pas partie : 81 quartiers sur la carte classique).
+- Un quartier est **illuminé** quand il compte **au moins 8 habitations habitées**, que **toutes** sont allumées (au moins
+  4 services, `SERVICES_POUR_UNE_MAISON_ALLUMEE`) et qu'aucune ne manque de nourriture.
+- Compté à la fin de chaque mois. Récompense : **+5 % d'impôt** sur les habitants des quartiers illuminés (payé le mois
+  suivant, arrondi vers le bas pour la ville entière) et **+300 points** au score par quartier illuminé à la fin
+  (nouvelle formule du score, 17.5 : habitants + 1 000 par rang + 2 000 par étage + **300 par quartier illuminé**).
+- L'état « allumée » d'une habitation est maintenant décidé par la simulation (`sim/regles_quartiers.gd`) ; l'affichage
+  le lit.
+- Mesure du premier réglage (80 % des maisons allumées, 6 habitations, +10 %, 500 points) : le joueur lent en avait 28 à
+  l'an 10 (14 000 points, plus d'un tiers du score) : trop facile et trop payé. Réglage retenu : « toutes ses maisons
+  allumées », 8 habitations, +5 %, 300 points.
+- À l'écran : voile et liseré dorés au sol, un phare de lumière au centre, liseré doré sur la mini-carte, ligne
+  « Quartiers illuminés » dans le panneau des objectifs avec le conseil du quartier le plus proche
+  (« Presque illuminé : il manque l'eau à 2 habitations »), message du journal au premier et à quelques records.

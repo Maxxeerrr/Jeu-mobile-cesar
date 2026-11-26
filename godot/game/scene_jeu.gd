@@ -40,6 +40,8 @@ static func texte_des_ouvertures(de: int, a: int) -> String:
 static var titre_deja_montre: bool = false
 ## Le numéro de carte choisi pour la prochaine partie neuve (REGLES.md, 19.5) ; garde sa valeur pendant le rechargement.
 static var numero_de_carte_voulu: int = DonneesGeneration.NUMERO_CLASSIQUE
+## La difficulté choisie pour la prochaine partie neuve (REGLES.md, 21.1) ; garde sa valeur pendant le rechargement.
+static var difficulte_voulue: String = DonneesDifficulte.DIFFICULTE_DE_DEPART
 ## Le prochain chargement de la scène lance la partie d'apprentissage (bouton « Tutoriel ») au lieu de la vraie
 ## partie (2026-11-21). Elle n'est jamais sauvegardée : la vraie partie reste intacte.
 static var lancer_le_tuto: bool = false
@@ -148,7 +150,7 @@ func _ready() -> void:
 			sauvegarde_illisible = Stockage.mettre_de_cote_si_illisible()
 	# Une vraie partie ne lance plus le tutoriel toute seule : il a son bouton dans le menu principal.
 	if ville == null:
-		ville = ReglesVille.creer_ville(numero_de_carte_voulu)
+		ville = ReglesVille.creer_ville(numero_de_carte_voulu, difficulte_voulue)
 		partie_neuve = true
 
 	dessin = DessinDeLaCarte.new(ville)
@@ -952,7 +954,7 @@ func _montrer_la_fin() -> void:
 	# Mission 2 : sauvegarde coupée (outils de contrôle, tests) : ni meilleur score ni bilan des parties, comme pour la
 	# sauvegarde (deux règnes de vérification avaient ainsi écrit dans les vrais fichiers du joueur).
 	var compte := sauvegarde_active and not ville.est_un_tutoriel
-	var meilleur_avant := Stockage.retenir_le_score(ReglesScenario.score(ville), Stockage.chemin_du_meilleur_score(ville.numero_de_carte)) \
+	var meilleur_avant := Stockage.retenir_le_score(ReglesScenario.score(ville), Stockage.chemin_du_meilleur_score(ville.numero_de_carte, ville.difficulte)) \
 			if ville.fin == DonneesScenario.FIN_VICTOIRE and compte else -1
 	# Le bilan de la partie, une seule fois (pas au relancement sur l'écran de fin déjà vu).
 	if not _bilan_ecrit and compte:
@@ -1116,7 +1118,7 @@ func _choisir_la_carte() -> void:
 func _lancer_la_carte(numero: int) -> void:
 	numero_de_carte_voulu = numero
 	choix_de_la_carte.fermer()
-	if ecran_titre.visible and not ecran_titre.a_une_partie() and ville.numero_de_carte == numero:
+	if ecran_titre.visible and not ecran_titre.a_une_partie() and ville.numero_de_carte == numero 			and ville.difficulte == ReglesDifficulte.difficulte_connue(difficulte_voulue):
 		_fermer_l_ecran_titre()
 		return
 	nouvelle_partie()

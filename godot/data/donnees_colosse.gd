@@ -4,7 +4,10 @@ extends RefCounted
 ## Chaque sceau (section 15) donne le droit de bâtir l'étage suivant, payé en oboles quand le joueur le décide.
 
 ## Le prix de chaque étage, du socle (étage 1) à la couronne (étage 6).
-const COUTS_DES_ETAGES: Array[int] = [500, 2000, 5000, 12000, 25000, 50000]
+## Session « jouable » (REGLES.md 21.4, à relire) : le Colosse devient la grande dépense de fin de partie, pour que l'or
+## ne déborde plus (avant : 500 / 2 000 / 5 000 / 12 000 / 25 000 / 50 000, soit 94 500 en tout). Ce sont les prix en
+## « Normal » ; chaque difficulté a les siens (donnees_difficulte.gd).
+const COUTS_DES_ETAGES: Array[int] = [2000, 8000, 30000, 100000, 250000, 500000]
 const NOMS_DES_ETAGES: Array[String] = ["Socle", "Deuxième étage", "Troisième étage", "Quatrième étage", "Cinquième étage", "Couronne"]
 
 ## Les petits bonus, permanents et cumulés : chacun s'obtient en bâtissant l'étage indiqué (17.4).

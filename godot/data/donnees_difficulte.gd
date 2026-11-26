@@ -20,9 +20,9 @@ const NOMS: Dictionary = {
 }
 ## Une phrase pour le menu (ce que la difficulté change, en mots simples).
 const EXPLICATIONS: Dictionary = {
-	DOUX: "Plus d'or au départ, taxe du Roi plus légère, moins d'incendies.",
-	NORMAL: "La partie prévue.",
-	EXIGEANT: "Moins d'or au départ, taxe du Roi plus lourde, plus d'incendies.",
+	DOUX: "Plus d'or au départ, taxe du Roi plus légère, Colosse moins cher, moins d'imprévus. Pour apprendre.",
+	NORMAL: "La partie prévue. Le Roi efface une fois une taxe que vous ne pouvez pas payer.",
+	EXIGEANT: "Moins d'or au départ, taxe du Roi plus lourde, frais plus chers, plus d'imprévus, aucune grâce du Roi.",
 }
 
 ## Les clés des réglages :
@@ -36,27 +36,27 @@ const EXPLICATIONS: Dictionary = {
 ##   graces_du_roi           : combien de fois par règne le Roi efface une taxe qu'on ne peut pas payer (21.3).
 const REGLAGES: Dictionary = {
 	DOUX: {
-		"tresor_de_depart": 2500,
-		"taxe_par_habitant": [3.0, 3.0, 3.0],
+		"tresor_de_depart": 4000,
+		"taxe_par_habitant": [2.0, 3.0, 3.0],
 		"facteur_des_frais": 1.0,
-		"couts_des_etages": [500, 2000, 5000, 12000, 25000, 50000],
-		"facteur_des_imprevus": 1.0,
-		"graces_du_roi": 0,
+		"couts_des_etages": [1000, 4000, 15000, 50000, 120000, 250000],
+		"facteur_des_imprevus": 0.7,
+		"graces_du_roi": 3,
 	},
 	NORMAL: {
-		"tresor_de_depart": 2500,
-		"taxe_par_habitant": [3.0, 3.0, 3.0],
+		"tresor_de_depart": DonneesBatiments.TRESOR_DE_DEPART,
+		"taxe_par_habitant": [3.0, 4.0, 5.0],
 		"facteur_des_frais": 1.0,
-		"couts_des_etages": [500, 2000, 5000, 12000, 25000, 50000],
+		"couts_des_etages": DonneesColosse.COUTS_DES_ETAGES,
 		"facteur_des_imprevus": 1.0,
-		"graces_du_roi": 0,
+		"graces_du_roi": 1,
 	},
 	EXIGEANT: {
-		"tresor_de_depart": 2500,
-		"taxe_par_habitant": [3.0, 3.0, 3.0],
-		"facteur_des_frais": 1.0,
-		"couts_des_etages": [500, 2000, 5000, 12000, 25000, 50000],
-		"facteur_des_imprevus": 1.0,
+		"tresor_de_depart": 2000,
+		"taxe_par_habitant": [3.0, 5.0, 7.0],
+		"facteur_des_frais": 1.25,
+		"couts_des_etages": DonneesColosse.COUTS_DES_ETAGES,
+		"facteur_des_imprevus": 1.3,
 		"graces_du_roi": 0,
 	},
 }

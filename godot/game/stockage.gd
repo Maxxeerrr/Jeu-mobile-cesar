@@ -103,8 +103,13 @@ static func meilleur_score(chemin: String = CHEMIN_MEILLEUR_SCORE) -> int:
 
 ## Retient ce score s'il bat le meilleur. Renvoie le meilleur score d'AVANT (pour dire « nouveau record »).
 ## Le fichier du meilleur score d'une carte (REGLES.md, 19.5) : la carte classique garde l'ancien fichier.
-static func chemin_du_meilleur_score(numero_de_carte: int) -> String:
-	return CHEMIN_MEILLEUR_SCORE if numero_de_carte == DonneesGeneration.NUMERO_CLASSIQUE else "%s_carte_%d" % [CHEMIN_MEILLEUR_SCORE, numero_de_carte]
+## Session « jouable » : un meilleur score par carte **et** par difficulté (REGLES.md, 21.1). « Normal » garde
+## les anciens fichiers : les records d'avant restent lisibles.
+static func chemin_du_meilleur_score(numero_de_carte: int, difficulte: String = DonneesDifficulte.NORMAL) -> String:
+	var chemin := CHEMIN_MEILLEUR_SCORE if numero_de_carte == DonneesGeneration.NUMERO_CLASSIQUE else "%s_carte_%d" % [CHEMIN_MEILLEUR_SCORE, numero_de_carte]
+	if ReglesDifficulte.difficulte_connue(difficulte) != DonneesDifficulte.NORMAL:
+		chemin += "_" + ReglesDifficulte.difficulte_connue(difficulte)
+	return chemin
 
 
 static func retenir_le_score(score: int, chemin: String = CHEMIN_MEILLEUR_SCORE) -> int:

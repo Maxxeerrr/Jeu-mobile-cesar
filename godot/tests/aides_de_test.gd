@@ -30,6 +30,9 @@ static func ville_d_essai(cote: int = COTE_ESSAI, avec_main_d_oeuvre: bool = fal
 	ville.main_d_oeuvre_ignoree = not avec_main_d_oeuvre
 	# Les cadenas (REGLES.md, 18) ne gênent pas les tests qui portent sur autre chose ; test_ouverture.gd les remet.
 	ville.cadenas_ignores = true
+	# La grâce du Roi (REGLES.md, 21.3, session « jouable ») ne gêne pas les tests qui portent sur autre chose :
+	# une taxe impayée y reste impayée. test_difficulte.gd la remet.
+	ville.reglages_d_essai = {"graces_du_roi": 0}
 	return ville
 
 

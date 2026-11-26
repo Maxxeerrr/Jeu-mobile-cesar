@@ -278,7 +278,7 @@ Un rocher gêne ? Prenez « Démolir » et cliquez-le : il est déblayé pour " 
 
 Sans rien en main, passez la souris sur une case pour voir ce qu'il y a dessus, et cliquez (gauche ou droit) pour ouvrir sa fiche."},
 
-		{"titre": "La taxe du Roi et la dette", "texte": """À partir de l'an %d, le Roi Sans-Tête prend chaque mois %d une taxe de %d or par habitant déclaré (%d %% de moins une fois le %s du Colosse bâti). En haut à droite, sous la date, le compte à rebours passe en ambre %d mois avant.
+		{"titre": "La taxe du Roi et la dette", "texte": """À partir de l'an %d, le Roi Sans-Tête prend chaque année, au mois %d, une taxe par habitant déclaré qui grossit avec les années (%s ; %d %% de moins une fois le %s du Colosse bâti). En haut à droite, sous la date, le compte à rebours passe en ambre %d mois avant.
 
 Chaque bâtiment coûte aussi des frais tous les mois. Le trésor peut passer sous zéro, mais après %d mois d'affilée en dette, la partie est perdue.
 
@@ -286,7 +286,7 @@ Pour tenir : mettez de côté avant le mois %d, et n'empilez pas les bâtiments 
 
 La déclaration : le Roi ne voit rien, c'est vous qui déclarez vos habitants. Pendant le compte à rebours en ambre, cliquez votre déclaration dans le panneau des objectifs. « %s » : vous payez tout, aucun contrôle. « %s » : vous payez pour %d %% des habitants, %d %% de chance de contrôle. « %s » : %d %% des habitants, %d %% de chance de contrôle.
 En cas de contrôle : vous payez la taxe complète, plus une amende de %d fois la somme cachée, et la colère monte de %d.""" % [
-			eco.PREMIER_AN_DU_TRIBUT, eco.MOIS_DU_TRIBUT, eco.TRIBUT_PAR_HABITANT,
+			eco.PREMIER_AN_DU_TRIBUT, eco.MOIS_DU_TRIBUT, taxe_selon_les_annees(),
 			roundi(DonneesColosse.PART_DU_SACRIFICE_EN_MOINS * 100.0), DonneesColosse.NOMS_DES_ETAGES[DonneesColosse.ETAGE_SACRIFICE - 1].to_lower(),
 			eco.MOIS_D_AVERTISSEMENT_DU_TRIBUT,
 			eco.MOIS_DE_DETTE_AVANT_DEFAITE, eco.MOIS_DU_TRIBUT,
@@ -415,7 +415,7 @@ LES NIVEAUX D'UNE HABITATION
 %s.
 
 LE ROI SANS-TÊTE
-• Taxe du Roi : l'or que le Roi prend chaque année dès l'an %d (%d or par habitant déclaré).
+• Taxe du Roi : l'or que le Roi prend chaque année dès l'an %d (par habitant déclaré : %s).
 • Ordre du Roi : ce que le Roi demande chaque année dès l'an %d (bâtir tant de choses, ne pas en bâtir d'autres…). Tenu, il donne une médaille ; raté, il coûte une part du trésor.
 • Médaille : gagnée pour un ordre tenu. Une médaille permet de bâtir un étage du Colosse.
 • Colosse : la grande statue du Roi, en %d étages. Chaque étage rapporte des points et un petit bonus.
@@ -428,7 +428,7 @@ LES MALHEURS
 • Malédiction du Passeur : un bâtiment près du fleuve s'arrête quelques mois.
 • Effondrement : un bâtiment trop vieux (ou en dette) s'écroule.
 • Révolte : quand la jauge de colère est pleine, des bâtiments sont détruits.""" % [
-			"\n".join(besoins), " → ".join(niveaux), DonneesEconomie.PREMIER_AN_DU_TRIBUT, DonneesEconomie.TRIBUT_PAR_HABITANT,
+			"\n".join(besoins), " → ".join(niveaux), DonneesEconomie.PREMIER_AN_DU_TRIBUT, taxe_selon_les_annees(),
 			DonneesDecrets.PREMIER_AN, DonneesColosse.COUTS_DES_ETAGES.size()]
 
 
@@ -505,3 +505,17 @@ static func _milliers(n: int) -> String:
 		resultat = " " + texte.substr(texte.length() - 3) + resultat
 		texte = texte.substr(0, texte.length() - 3)
 	return ("-" if n < 0 else "") + texte + resultat
+
+
+## La taxe du Roi selon les années (REGLES.md, 21.4) : « 3 or les ans 2 à 4, 4 or les ans 5 à 7, 5 or les ans 8 à 10
+## en Normal ». Lu dans data/.
+static func taxe_selon_les_annees(difficulte: String = DonneesDifficulte.NORMAL) -> String:
+	var taxes: Array = DonneesDifficulte.REGLAGES[difficulte]["taxe_par_habitant"]
+	var bornes: Array[int] = [DonneesEconomie.PREMIER_AN_DU_TRIBUT]
+	for dernier in DonneesDecrets.DERNIER_AN_DES_NIVEAUX:
+		bornes.append(dernier + 1)
+	bornes.append(DonneesScenario.AN_LIMITE + 1)
+	var morceaux: Array[String] = []
+	for i in taxes.size():
+		morceaux.append("%s or les ans %d à %d" % [TableauDeBord._chiffre(float(taxes[i])), bornes[i], bornes[i + 1] - 1])
+	return ", ".join(morceaux) + " en %s" % ReglesDifficulte.nom(difficulte)
