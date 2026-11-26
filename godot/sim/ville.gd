@@ -84,6 +84,10 @@ var graces_utilisees: int = 0
 var quartiers_illumines: int = 0
 var habitants_illumines: int = 0
 var quartiers_record: int = 0
+## Session « jouable » (G10) : la couverture des services gardée en mémoire et sa clé (ReglesRayons). Jamais
+## sauvegardées : ce n'est qu'un raccourci de calcul.
+var cle_de_la_couverture: PackedInt32Array = PackedInt32Array()
+var couverture_en_memoire: Dictionary = {}
 ## Les premiers pas du règne déjà faits (21.7) : leurs identifiants (DonneesJalons.JALONS).
 var jalons: Array[String] = []
 

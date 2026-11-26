@@ -8,7 +8,7 @@ extends "res://outils/mesure_perf.gd"
 ##   Godot_v4.7.1-stable_win64_console.exe --resolution 1920x1080 -s outils/mesure_a_coups.gd
 
 const ESSAIS: int = 6
-var _cas: Array[String] = ["rien", "sauvegarde", "rafraichir_sans_changement", "montee_de_niveau", "deblaiement", "pose_d_un_puits", "mois_d_un_coup", "mois_etale"]
+var _cas: Array[String] = ["rien", "sauvegarde", "rafraichir_sans_changement", "montee_de_niveau", "deblaiement", "pose_d_un_puits", "pose_comme_le_joueur", "mois_d_un_coup", "mois_etale"]
 var _rapport_des_cas: Dictionary = {}
 var _file: Array = []
 var _apres: Array[float] = []
@@ -113,11 +113,25 @@ func _provoquer(cas: String) -> void:
 						_scene.dessin.rafraichir()
 						return
 		"pose_d_un_puits":
+			# Comme pour la pose du joueur : un puits démoli puis reposé (la carte peut être pleine).
 			for y in ville.carte.hauteur:
 				for x in ville.carte.largeur:
-					if ReglesVille.construire(ville, "puits", x, y).ok:
-						_scene.dessin.rafraichir()
-						return
+					if ReglesCarte.lire_case(ville.carte, x, y).batiment == "puits":
+						ReglesVille.demolir(ville, x, y)
+						if ReglesVille.construire(ville, "puits", x, y).ok:
+							_scene.dessin.rafraichir()
+							_scene.rafraichir_l_interface()
+							return
+		# Session « jouable » (G10) : la pose telle que le joueur la fait (le rafraîchissement étalé sur 3 images).
+		"pose_comme_le_joueur":
+			# La carte est pleine : on démolit un puits et on le repose (la pose rafraîchit comme celle du joueur).
+			for y in ville.carte.hauteur:
+				for x in ville.carte.largeur:
+					if ReglesCarte.lire_case(ville.carte, x, y).batiment == "puits":
+						ReglesVille.demolir(ville, x, y)
+						if ReglesVille.construire(ville, "puits", x, y).ok:
+							_scene._rafraichir_en_trois_images()
+							return
 		"mois_d_un_coup":
 			_scene.passer_un_mois()
 		"mois_etale":

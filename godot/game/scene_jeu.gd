@@ -849,8 +849,7 @@ func valider() -> void:
 		_cocher_les_premiers_pas()
 		sauvegarder()
 		abandonner_l_apercu()
-		dessin.rafraichir()
-		rafraichir_l_interface()
+		_rafraichir_en_trois_images()
 		return
 
 	var cible := dessin.case_visee
@@ -879,7 +878,24 @@ func valider() -> void:
 		viser(cible.x, cible.y)
 
 	_cocher_les_premiers_pas()
-	dessin.rafraichir()
+	_rafraichir_en_trois_images()
+
+
+## Session « jouable » (G10, TODO.md 38) : après une pose, le dessin de la carte (en deux moitiés) puis l'interface,
+## chacun sur sa propre image, au lieu de tout dans la même (une pose figeait l'image ~60 ms sur une carte pleine).
+## Si une autre pose arrive entre-temps, l'ancien rafraîchissement s'arrête : le nouveau refait tout.
+var _numero_du_rafraichissement: int = 0
+
+
+func _rafraichir_en_trois_images() -> void:
+	_numero_du_rafraichissement += 1
+	var numero := _numero_du_rafraichissement
+	dessin.rafraichir_debut()
+	if not await _image_suivante() or numero != _numero_du_rafraichissement:
+		return
+	dessin.rafraichir_fin()
+	if not await _image_suivante() or numero != _numero_du_rafraichissement:
+		return
 	rafraichir_l_interface()
 
 

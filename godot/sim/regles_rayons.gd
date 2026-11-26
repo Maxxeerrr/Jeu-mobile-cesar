@@ -105,8 +105,52 @@ static func services_qui_couvrent(ville: Ville, x: int, y: int, approvisionnemen
 ## Le résultat est le même que `services_qui_couvrent` demandé case par case, mais on part des
 ## bâtiments (peu nombreux) au lieu de fouiller autour de chaque case : c'est bien plus rapide
 ## quand il faut beaucoup de cases d'un coup (un mois de jeu sur une grande ville).
-## Rien n'est gardé en mémoire : à recalculer dès que la ville a changé.
+## Session « jouable » (G10, TODO.md 38) : le résultat est gardé dans la ville avec une « clé » qui résume tout ce
+## dont il dépend (chaque bâtiment, s'il tourne, et si les marchés sont approvisionnés). Tant que la clé ne change
+## pas, on rend une copie du résultat gardé, au lieu de le recalculer (il l'était jusqu'à 7 fois par action). Le
+## résultat est exactement le même : seule la vitesse change (test_couverture_en_memoire.gd).
 static func couverture_de_la_ville(ville: Ville, approvisionnement: Variant = null) -> Dictionary:
+	if not memoire_active:
+		return _calculer_la_couverture(ville, approvisionnement)
+	var cle := _cle_de_la_couverture(ville, _approvisionnement(ville, approvisionnement))
+	if cle == ville.cle_de_la_couverture:
+		return ville.couverture_en_memoire.duplicate()
+	var couverture := _calculer_la_couverture(ville, approvisionnement)
+	ville.cle_de_la_couverture = cle
+	ville.couverture_en_memoire = couverture
+	return couverture.duplicate()
+
+
+## Réservé aux outils (jamais changé par le jeu) : false pour tout recalculer, comme avant (preuve « identique »).
+static var memoire_active: bool = true
+
+
+## Les codes des bâtiments, pour la clé (calculés une fois).
+static var _codes_des_batiments: Dictionary = {}
+
+
+## Tout ce dont dépend la couverture, en une liste de nombres : pour chaque case, son bâtiment et s'il tourne ;
+## à la fin, l'approvisionnement des marchés et la taille de la carte.
+static func _cle_de_la_couverture(ville: Ville, marches_approvisionnes: bool) -> PackedInt32Array:
+	if _codes_des_batiments.is_empty():
+		for i in DonneesBatiments.IDENTIFIANTS_BATIMENTS.size():
+			_codes_des_batiments[DonneesBatiments.IDENTIFIANTS_BATIMENTS[i]] = i + 1
+	var cases := ville.carte.cases
+	var cle := PackedInt32Array()
+	cle.resize(cases.size() + 3)
+	for index in cases.size():
+		var c := cases[index]
+		if c.batiment == Case.AUCUN_BATIMENT:
+			continue
+		cle[index] = int(_codes_des_batiments.get(c.batiment, 99)) * 2 + (1 if c.est_a_l_arret() else 0)
+	cle[cases.size()] = 1 if marches_approvisionnes else 0
+	cle[cases.size() + 1] = ville.carte.largeur
+	cle[cases.size() + 2] = ville.carte.hauteur
+	return cle
+
+
+## Le calcul lui-même (sans mémoire).
+static func _calculer_la_couverture(ville: Ville, approvisionnement: Variant = null) -> Dictionary:
 	var carte := ville.carte
 	var largeur := carte.largeur
 	var hauteur := carte.hauteur

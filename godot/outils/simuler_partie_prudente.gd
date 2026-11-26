@@ -131,6 +131,8 @@ func _initialize() -> void:
 		if arguments[i] == "--regle" and arguments[i + 1].contains("="):
 			var morceaux: PackedStringArray = arguments[i + 1].split("=", true, 1)
 			_reglages_d_essai[morceaux[0]] = JSON.parse_string(morceaux[1])
+	if arguments.has("--sans-memoire"):
+		ReglesRayons.memoire_active = false
 	place = arguments.find("--prix")
 	if place >= 0 and place + 1 < arguments.size():
 		ReglesVille.facteur_des_prix_d_essai = float(arguments[place + 1])
