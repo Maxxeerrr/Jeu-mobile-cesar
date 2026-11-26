@@ -53,12 +53,20 @@ les ordres coûtent, le joueur lent ne s'effondre plus, et il y a un but d'espac
 ## Termes ajoutés au vocabulaire (à relire)
 
 ## Checklist du matin pour Max
-1. `git fetch` ; `git switch jouable` ; `git pull` ; ouvrir `godot/project.godot` et jouer 10 minutes en *Normal*,
-   puis 10 minutes en *Doux*.
-2. Regarder `docs/jouable/` (avant / après) et la grille de jouabilité ci-dessus.
-3. Dire ce qui plaît / déplaît : on garde la phase (tag `jouable-J1`…) ou on revient en arrière.
-4. Les valeurs de règles « à relire » : `REGLES.md` §21 (chaque ligne est un commit annulable).
-5. Si tu aimes : fusionner `jouable` dans `main` (Max seulement), puis renommer le dépôt.
+1. `git fetch` ; `git switch jouable` ; `git pull` ; ouvrir `godot/project.godot` et lancer (F5). Menu principal →
+   « Nouvelle partie » : le bouton du haut choisit la difficulté. Jouer 10 minutes en *Normal*, puis 10 en *Doux*.
+2. À regarder pendant la partie :
+   - au début : les âmes qui attendent, la ligne « Premiers pas » du panneau, le menu qui brille, l'or gagné à chaque pas ;
+   - vers l'an 3-4 : un quartier qui s'illumine (« Quartier illuminé ! », rayon de lumière), le conseil « Presque
+     illuminé » et son bouton « Voir le quartier » ;
+   - les ordres « Garder de l'or » et « Deuil » (avec « Voir ce lieu ») ;
+   - le Colosse : 2 000 / 10 000 / 40 000 / 150 000 / 300 000 / 300 000 or ;
+   - une pose sur une grande ville : elle ne doit plus faire « sauter » l'image.
+3. Regarder `docs/jouable/` (avant / après, planche) et la grille de jouabilité ci-dessus.
+4. Les valeurs de règles « à relire » : `REGLES.md` §21 (chaque règle est un commit annulable). À décider : TODO 41
+   (la grâce du Roi peut se provoquer exprès), TODO 45 (deux ordres encore gratuits pour un joueur riche).
+5. Dire ce qui plaît / déplaît : on garde une phase (tags `jouable-J0` à `jouable-J4`) ou on revient en arrière.
+6. Si tu aimes : fusionner `jouable` dans `main` (Max seulement), puis renommer le dépôt.
 
 ## Phases
 
