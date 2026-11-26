@@ -1085,3 +1085,18 @@ func test_le_bilan_de_l_annee_du_journal_dit_le_score() -> void:
 	assert_string_contains(String(bilan["texte"]), "score 4 200 (+2 400)")
 	assert_false(String(Journal.bilan_de_l_an(3, 1200, 800, 950)["texte"]).contains("score"), "sans score : comme avant")
 	assert_string_contains(String(Journal.bilan_de_l_an(4, 700, 1200, 50, 2700, 3200)["texte"]), "score 2 700 (−500)", "une année qui recule le dit")
+
+
+func test_le_panneau_propose_de_voir_le_quartier_presque_illumine() -> void:
+	var ville := AidesDeTest.ville_d_essai()
+	var d := TableauDeBord.objectifs(ville)
+	d["quartier_conseil"] = "Presque illuminé : il manque l'eau à 2 habitations"
+	d["quartier_presque"] = Vector2i(2, 3)
+	var panneau := PanneauObjectifs.new()
+	add_child_autofree(panneau)
+	panneau.mettre_a_jour(d)
+	var bouton := panneau.find_child("VoirLeQuartier", true, false) as Button
+	assert_not_null(bouton, "session « jouable » : un clic mène au quartier")
+	watch_signals(panneau)
+	bouton.pressed.emit()
+	assert_signal_emitted_with_parameters(panneau, "quartier_demande", [Vector2i(2, 3) * DonneesQuartiers.COTE + Vector2i.ONE * (DonneesQuartiers.COTE / 2)])

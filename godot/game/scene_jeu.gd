@@ -187,6 +187,9 @@ func _ready() -> void:
 	objectifs.fermeture_demandee.connect(basculer_les_objectifs)
 	objectifs.declaration_suivante_demandee.connect(passer_a_la_declaration_suivante)
 	objectifs.etage_du_colosse_demande.connect(batir_l_etage_du_colosse)
+	# Session « jouable » : « Voir le quartier » centre la vue sur le quartier presque illuminé.
+	objectifs.quartier_demande.connect(func(case_: Vector2i) -> void:
+		commandes.centrer_sur(Affichage.centre_sol(case_.x, case_.y)))
 	interface.add_child(objectifs)
 	journal = Journal.new()
 	journal.fermeture_demandee.connect(basculer_le_journal)

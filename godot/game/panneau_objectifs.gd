@@ -16,6 +16,8 @@ signal fermeture_demandee
 signal declaration_suivante_demandee
 ## Le joueur veut bâtir l'étage suivant du Colosse (REGLES.md, 17.3).
 signal etage_du_colosse_demande
+## Session « jouable » : le joueur veut voir le quartier presque illuminé (case du milieu du quartier).
+signal quartier_demande(case_: Vector2i)
 ## Mission 2 : la souris passe sur une pastille de la frise des sceaux (texte de la bulle, et où).
 signal survol_commence(texte: String, rect: Rect2)
 signal survol_fini
@@ -161,6 +163,11 @@ func mettre_a_jour(d: Dictionary) -> void:
 		_note("Chacun : +%d %% d'impôt sur ses habitants, +%d points au score." % [roundi(DonneesQuartiers.BONUS_D_IMPOT * 100.0), DonneesQuartiers.POINTS_PAR_QUARTIER])
 		if conseil != "":
 			_note(conseil, Affichage.HUD_OR)
+			var quartier: Vector2i = d.get("quartier_presque", Vector2i(-1, -1))
+			if quartier.x >= 0:
+				var milieu := quartier * DonneesQuartiers.COTE + Vector2i.ONE * (DonneesQuartiers.COTE / 2)
+				var voir := _petit_bouton("Voir le quartier", func() -> void: quartier_demande.emit(milieu))
+				voir.name = "VoirLeQuartier"
 
 	# Le décret du Roi de l'année (section 15) : nom, condition, avancée, mois du jugement.
 	var decret: Dictionary = d.get("decret", {})
