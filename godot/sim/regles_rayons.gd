@@ -109,6 +109,8 @@ static func services_qui_couvrent(ville: Ville, x: int, y: int, approvisionnemen
 ## dont il dépend (chaque bâtiment, s'il tourne, et si les marchés sont approvisionnés). Tant que la clé ne change
 ## pas, on rend une copie du résultat gardé, au lieu de le recalculer (il l'était jusqu'à 7 fois par action). Le
 ## résultat est exactement le même : seule la vitesse change (test_couverture_en_memoire.gd).
+## ⚠ La copie rendue partage ses tableaux de cases avec la mémoire : ne jamais modifier en place un tableau rendu
+## (le lire, ou en faire une copie avec duplicate() avant de l'écrire).
 static func couverture_de_la_ville(ville: Ville, approvisionnement: Variant = null) -> Dictionary:
 	if not memoire_active:
 		return _calculer_la_couverture(ville, approvisionnement)
