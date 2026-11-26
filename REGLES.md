@@ -1114,8 +1114,24 @@ carte classique : un peu moins de jardins au bord de l'eau (20 offrandes au lieu
 - **Taxe du Roi qui grossit avec l'humeur du Roi** (mêmes tranches que les ordres, 17.6) : 3 or par habitant les
   ans 2 à 4, **4** les ans 5 à 7, **5** les ans 8 à 10 (avant : 3 toute la partie). Le bonus du 3ᵉ étage (−10 %) et la
   déclaration (14) s'appliquent toujours.
-- **Le Colosse coûte beaucoup plus** : c'est la grande dépense choisie de la fin de partie (voir le tableau de mesure
-  ci-dessous pour les prix retenus ; avant : 500 / 2 000 / 5 000 / 12 000 / 25 000 / 50 000 = 94 500 en tout).
+- **Le Colosse coûte beaucoup plus** : c'est la grande dépense choisie de la fin de partie. En Normal :
+  **2 000 / 10 000 / 40 000 / 150 000 / 300 000 / 300 000** (802 000 en tout ; avant : 500 / 2 000 / 5 000 / 12 000 /
+  25 000 / 50 000 = 94 500).
+
+Mesure finale de cette partie (Normal, 6 parties par ligne, `docs/mesures/r2_*` et `r3_*`) :
+
+| Profil | 5 000 habitants (médiane) | Trésor an 5 / an 10 (médiane) | Étages | Score médian | Effondrements |
+|---|---|---|---|---|---|
+| Expert (départ) | an 4 m9 | 62 279 / 987 096 | 6 | 40 910 | 0 |
+| Expert | an 4 m9 | 28 367 / 288 028 | 5 à 6 | 45 480 | 0 |
+| Moyen | an 5 m2 | 15 384 / 276 525 | 4 à 5 | 43 660 | 0 |
+| Lent (départ) | an 6 m12 | 3 996 / 148 843 | 6 | 40 745 | **2 sur 6** |
+| Lent | an 6 m9 | 5 738 / 81 541 | 0 à 3 | 35 380 | **0 sur 6** (aucune dette à l'an 10) |
+
+Lecture : l'or ne déborde plus comme avant (÷ 3,4 à l'an 10), le bon joueur garde l'écart de score (+29 % sur le lent),
+le joueur lent ne s'effondre plus. L'expert finit encore avec ~290 000 or (cible du plan : 20 000 à 150 000) : il remplit
+la carte vers l'an 5 et gagne ensuite ~175 000 or par an ; tout ce qui le freine davantage par l'argent affame d'abord
+le joueur lent (essais refusés : taxe 6 or les ans 8 à 10, prix des bâtiments ×1,4).
 - Prix des bâtiments : **inchangés**. Essai mesuré : à ×1,4, l'expert atteint 5 000 habitants à l'an 6 (cible G1) mais
   le joueur lent s'effondre (2 défaites par la dette sur 6, aucune ville au-dessus de 6 300 habitants) ; à ×1,15,
   l'expert n'est presque pas ralenti. Ralentir l'expert par l'argent affame le joueur lent : refusé.
@@ -1136,3 +1152,24 @@ carte classique : un peu moins de jardins au bord de l'eau (20 offrandes au lieu
 - À l'écran : voile et liseré dorés au sol, un phare de lumière au centre, liseré doré sur la mini-carte, ligne
   « Quartiers illuminés » dans le panneau des objectifs avec le conseil du quartier le plus proche
   (« Presque illuminé : il manque l'eau à 2 habitations »), message du journal au premier et à quelques records.
+
+### 21.6 Des ordres du Roi qui coûtent
+- **Ne sont plus tirés** : « Maisons bien servies » (ville_vivante) et « Pas de fontaine » (silence) : l'expert qui
+  ignore les ordres les tenait 17 fois sur 17 et 10 fois sur 10. Leurs définitions restent (anciennes sauvegardes).
+- **Nouveaux** :
+  - **« Garder de l'or »** : au mois 12, avant la taxe, avoir au moins **2 / 3 / 4 or par habitant** du mois 1 (selon
+    l'humeur du Roi) **et** au moins **la moitié du trésor de janvier**. On renonce à bâtir (ou à un étage du Colosse).
+  - **« Deuil »** : au mois 12, avoir **un temple, un autel ou un théâtre de moins** qu'au mois 1 (tous les bâtiments de
+    religion et de loisirs comptent, en marche ou non). On démolit un lieu aimé, et on n'en bâtit pas d'autre de l'année.
+- **« Plus d'habitants »** devient jouable pour un joueur lent : **+60 % / +40 %** (avant +80 % / +50 %).
+- Mesure (Normal, 6 parties) : en jouant les ordres, 9 médailles sur 9 (expert, lent) ; en les ignorant, 4 (1 à 5).
+  « Deuil » : 3 tenus sur 14 en l'ignorant. **« Garder de l'or » reste tenu sans effort par l'expert riche** (10 sur
+  10 en l'ignorant, avant même la règle de la moitié de janvier) ; « Plus d'habitants » aussi (5 sur 5) : à revoir.
+
+### 21.7 Les premiers pas du règne
+- 8 petits objectifs pour les premières minutes, cochés dès qu'ils sont remplis (à la pose, sans attendre la fin du
+  mois), une seule fois chacun, avec un peu d'or : tracer un chemin (0), poser 6 habitations (50), 30 habitants (50), un
+  puits (50), potager + grenier + marché (100), une « Petite maison » (100), 200 habitants (150), une maison allumée
+  (200). Total : 700 or (moins d'un tiers de l'or de départ).
+- Le prochain s'affiche en tête du panneau des objectifs ; le menu où le bâtir brille (comme dans le tutoriel).
+- Pas dans la partie d'apprentissage. Une ancienne sauvegarde coche sans or ce que sa ville remplit déjà.
