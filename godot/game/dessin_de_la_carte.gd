@@ -107,6 +107,11 @@ var meteo: Meteo
 var passeur: Passeur
 var arrivee_des_ames: ArriveeDesAmes
 var _marques: Node2D
+## Session « jouable » : les quartiers illuminés de l'état affiché (ReglesQuartiers.bilan), leur calque au sol et
+## leurs phares.
+var quartiers: Array[Dictionary] = []
+var _quartiers: Node2D
+var _phares: Node2D
 ## Nuit 3 : les chiffres qui montent de la carte (coût d'une pose, « + rang »…).
 var chiffres: ChiffresFlottants
 ## Mission 2 : l'onde de lumière qui traverse la ville quand elle atteint un palier.
@@ -225,6 +230,8 @@ func _init(ville: Ville) -> void:
 	# Les traces des imprévus (brûlure, gravats, terre mouillée) et le halo des cases touchées :
 	# au sol, sous les bâtiments.
 	_traces = _calque(_dessiner_les_traces)
+	# Session « jouable » : les quartiers illuminés (REGLES.md, 21.5) brillent au sol, sous les bâtiments.
+	_quartiers = _calque(_dessiner_les_quartiers)
 	# Les âmes errantes flottent au ras des chemins : dessinées avant les bâtiments, elles sont
 	# cachées par ceux qui se tiennent devant elles.
 	ames = AmesErrantes.new(ville)
@@ -243,6 +250,9 @@ func _init(ville: Ville) -> void:
 	# Étape 2 : les fenêtres des maisons prennent la couleur de leur état (CarteDeLumiere.CODE_DES_FENETRES).
 	_batiments.material = CarteDeLumiere.materiau_des_fenetres()
 	_lampes = _calque(_dessiner_les_lampes)
+	# Et le « phare » de chaque quartier illuminé, une colonne de lumière dorée au-dessus de son centre.
+	_phares = _calque(_dessiner_les_phares)
+	_phares.material = Affichage.materiau_additif()
 	_lampes.material = Affichage.materiau_additif()
 	_lampes.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	fumees = Fumees.new(ville)
@@ -729,7 +739,7 @@ func rafraichir_fin() -> void:
 	# Le fleuve ne déborde plus, mais il se trouble tant que la malédiction dure.
 	ames_du_fleuve.agite = _il_y_a_une_malediction
 	(_eau.material as ShaderMaterial).set_shader_parameter("agitation", 1.0 if _il_y_a_une_malediction else 0.0)
-	for calque in [_eau, _lueurs, _traces, _batiments, _malediction, _marques, _lampes]:
+	for calque in [_eau, _lueurs, _traces, _quartiers, _batiments, _malediction, _marques, _lampes, _phares]:
 		(calque as Node2D).queue_redraw()
 
 
@@ -805,6 +815,8 @@ func _process(_delta: float) -> void:
 	if _attente_des_lampes <= 0.0:
 		_attente_des_lampes = 0.05
 		_lampes.queue_redraw()
+		# Les phares des quartiers illuminés respirent au même rythme.
+		_phares.queue_redraw()
 	# Fin de l'étape 3 : de loin, les bâtiments sont dessinés avec les images lointaines (les pages
 	# réduites de l'atlas) ; on ne redessine que lorsque la page change.
 	var page := AtlasDesImages.niveau_pour(COTE_DES_IMAGES_DE_BATIMENTS, Affichage.COTE_DU_SPRITE * echelle_a_l_ecran())
@@ -856,7 +868,10 @@ func _process(_delta: float) -> void:
 
 ## Étape 2 : relit les états des habitations et refait la petite image de lumière (un pixel par case).
 func _calculer_la_lumiere() -> bool:
-	lumiere = CarteDeLumiere.calculer(_ville)
+	# La couverture des services, calculée une fois pour la lumière et pour les quartiers illuminés.
+	var couverture := ReglesRayons.couverture_de_la_ville(_ville)
+	lumiere = CarteDeLumiere.calculer(_ville, couverture)
+	quartiers = ReglesQuartiers.bilan(_ville, couverture)
 	var image := lumiere.image()
 	if _texture_de_lumiere == null:
 		_texture_de_lumiere = ImageTexture.create_from_image(image)
@@ -1296,3 +1311,50 @@ func _dessiner_le_fantome(calque: Node2D) -> void:
 ## L'image d'une case : le niveau pour une habitation, sinon le bâtiment.
 func _nom_de_l_image(c: Case) -> String:
 	return c.maison.niveau if c.maison != null else c.batiment
+
+
+# ─── Session « jouable » : les quartiers illuminés (REGLES.md, 21.5), lus dans la simulation ───
+
+## Les quatre coins (haut, droite, bas, gauche) du grand losange d'un quartier.
+func _coins_du_quartier(q: Vector2i) -> PackedVector2Array:
+	var cote := DonneesQuartiers.COTE
+	var x0 := q.x * cote
+	var y0 := q.y * cote
+	return PackedVector2Array([
+		Affichage.losange(x0, y0)[0], Affichage.losange(x0 + cote - 1, y0)[1],
+		Affichage.losange(x0 + cote - 1, y0 + cote - 1)[2], Affichage.losange(x0, y0 + cote - 1)[3],
+	])
+
+
+## Au sol : un voile doré et un liseré pour chaque quartier illuminé ; un liseré pointillé, discret, pour un quartier
+## presque illuminé (il lui manque peu de maisons allumées).
+func _dessiner_les_quartiers(calque: Node2D) -> void:
+	for q: Dictionary in quartiers:
+		var coins := _coins_du_quartier(q["quartier"])
+		var ferme := coins.duplicate()
+		ferme.append(coins[0])
+		if q["illumine"]:
+			calque.draw_colored_polygon(coins, Color(Affichage.HUD_OR, 0.10))
+			calque.draw_polyline(ferme, Color(Affichage.HUD_OR, 0.75), 2.5, true)
+		elif ReglesQuartiers.est_presque_illumine(q):
+			for i in 4:
+				calque.draw_dashed_line(ferme[i], ferme[i + 1], Color(Affichage.HUD_OR, 0.45), 1.5, 8.0, true)
+
+
+## Le phare d'un quartier illuminé : une colonne de lumière douce au-dessus de son centre, qui respire lentement
+## (repère dans la ville pleine, sans règle : pur décor).
+func _dessiner_les_phares(calque: Node2D) -> void:
+	var halo := Affichage.disque_flou(64)
+	var t := Affichage.TAILLE_CASE
+	var souffle := 0.8 + 0.2 * sin(HorlogeDuDecor.secondes * 1.3)
+	for q: Dictionary in quartiers:
+		if not q["illumine"]:
+			continue
+		var p: Vector2i = q["quartier"]
+		var milieu := DonneesQuartiers.COTE / 2
+		var pied := Affichage.centre_sol(p.x * DonneesQuartiers.COTE + milieu, p.y * DonneesQuartiers.COTE + milieu)
+		# La colonne (étroite et haute), puis le cœur au pied, plus vif.
+		calque.draw_texture_rect(halo, Rect2(pied - Vector2(t * 0.35, t * 3.2), Vector2(t * 0.7, t * 3.4)), false,
+				Color(Affichage.HUD_OR, 0.22 * souffle))
+		calque.draw_texture_rect(halo, Rect2(pied - Vector2(t * 0.9, t * 0.45), Vector2(t * 1.8, t * 0.9)), false,
+				Color(Affichage.HUD_OR, 0.30 * souffle))

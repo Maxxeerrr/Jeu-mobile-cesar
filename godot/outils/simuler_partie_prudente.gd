@@ -334,6 +334,8 @@ func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 			tresors[mois / 12] = ville.tresor
 		if mois == 96:
 			_quartiers_an_8.append(ville.quartiers_illumines)
+			if OS.get_cmdline_user_args().has("--analyse-quartiers"):
+				_analyser_les_quartiers(ville, graine)
 		if mois_de_victoire == 0 and population >= DonneesScenario.PALIERS_D_AMES[1]:
 			mois_de_victoire = mois
 		if detail and (mois % 12 == 0 or (mois_en_detail and mois > 60 and mois <= 84)):
@@ -899,3 +901,34 @@ func _afficher_le_colosse_et_le_score(parties: int) -> void:
 		ans.sort()
 		if not ans.is_empty():
 			print("  étage %d : bâti dans %d parties, an médian %d" % [etage, ans.size(), ans[ans.size() / 2]])
+
+
+## --analyse-quartiers : à l'an 8, une ligne par quartier qui a des habitations (pour choisir les seuils de 21.5
+## sans relancer de parties) : QRT|partie|qx|qy|habitations|avec 4 services|avec 5|avec 6|sans nourriture|grandes maisons et palais.
+func _analyser_les_quartiers(ville: Ville, graine: int) -> void:
+	var cou := ReglesRayons.couverture_de_la_ville(ville)
+	var services := ReglesRayons.services_par_case(cou)
+	var nourriture: PackedByteArray = cou["nourriture"]
+	var cote := DonneesQuartiers.COTE
+	for qy in ville.carte.hauteur / cote:
+		for qx in ville.carte.largeur / cote:
+			var h := 0
+			var s4 := 0
+			var s5 := 0
+			var s6 := 0
+			var sn := 0
+			var hauts := 0
+			for y in range(qy * cote, (qy + 1) * cote):
+				for x in range(qx * cote, (qx + 1) * cote):
+					var i := y * ville.carte.largeur + x
+					var c := ville.carte.cases[i]
+					if not ReglesQuartiers.est_habitee(c):
+						continue
+					h += 1
+					s4 += 1 if services[i] >= 4 else 0
+					s5 += 1 if services[i] >= 5 else 0
+					s6 += 1 if services[i] >= 6 else 0
+					sn += 1 if nourriture[i] == 0 else 0
+					hauts += 1 if ReglesMaisons.rang_de(c.maison.niveau) >= 4 else 0
+			if h > 0:
+				print("QRT|%d|%d|%d|%d|%d|%d|%d|%d|%d" % [graine, qx, qy, h, s4, s5, s6, sn, hauts])

@@ -1578,6 +1578,7 @@ func rafraichir_l_interface() -> void:
 	fiche.rafraichir()
 	_rafraichir_la_selection()
 	mini_carte.lumiere = dessin.lumiere
+	mini_carte.quartiers = dessin.quartiers
 	mini_carte.rafraichir()
 	barre.rafraichir_les_cadenas(ville)
 	barre.marquer_les_prix(ville.tresor)
@@ -1751,6 +1752,11 @@ func _ecrire_le_journal_du_mois(temps_forts: bool = false) -> void:
 		var message := Journal.message_des_batiments_a_l_arret(ville)
 		if not message.is_empty():
 			journal.ajouter(message["texte"], message["gravite"], date, true, String(message.get("sorte", "")))
+			# Session « jouable » : le bâtiment conseillé est cerclé sur la carte.
+			var a_reposer: Vector2i = message.get("case", Vector2i(-1, -1))
+			if a_reposer.x >= 0:
+				var a_montrer: Array[Vector2i] = [a_reposer]
+				dessin.montrer_les_cases(a_montrer)
 	_batiments_a_l_arret_avant = arret
 	var rappel := Journal.rappel_de_la_declaration(ville)
 	if not rappel.is_empty():

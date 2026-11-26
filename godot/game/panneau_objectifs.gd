@@ -141,7 +141,17 @@ func mettre_a_jour(d: Dictionary) -> void:
 		_ligne("Score", "%d" % d["score"], Affichage.ETAT_BON)
 		# Tant que la ville est petite, on rappelle de quoi le score est fait (le but du jeu).
 		if ames < DonneesScenario.PALIERS_D_AMES[0] and not d["partie_libre"]:
-			_note("= habitants + rangs + étages du Colosse")
+			_note("= habitants + rangs + étages du Colosse + quartiers illuminés")
+
+	# Session « jouable » : les quartiers illuminés (REGLES.md, 21.5), dès qu'il y en a un ou presque.
+	var illumines: int = d.get("quartiers_illumines", 0)
+	var conseil := String(d.get("quartier_conseil", ""))
+	if illumines > 0 or conseil != "":
+		_ligne("Quartiers illuminés", "%d" % illumines, Affichage.ETAT_BON if illumines > 0 else Affichage.ETAT_ATTENTION)
+		_note("Un carré de %d × %d cases où presque toutes les maisons sont allumées (4 services ou plus)." % [DonneesQuartiers.COTE, DonneesQuartiers.COTE])
+		_note("Chacun : +%d %% d'impôt sur ses habitants, +%d points au score." % [roundi(DonneesQuartiers.BONUS_D_IMPOT * 100.0), DonneesQuartiers.POINTS_PAR_QUARTIER])
+		if conseil != "":
+			_note(conseil, Affichage.HUD_OR)
 
 	# Le décret du Roi de l'année (section 15) : nom, condition, avancée, mois du jugement.
 	var decret: Dictionary = d.get("decret", {})

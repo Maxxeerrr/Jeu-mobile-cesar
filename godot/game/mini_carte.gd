@@ -172,6 +172,8 @@ static func mini_vers_monde(point: Vector2, monde: Vector2, rect: Rect2) -> Vect
 ## Étape 2 : la carte de lumière du dessin (donnée par la scène) : sur la mini-carte aussi, une maison
 ## froide est bleue et un terrain nu sombre ; les quartiers servis gardent leur or. Null : sans effet.
 var lumiere: CarteDeLumiere = null
+## Session « jouable » : les quartiers (ReglesQuartiers.bilan, donnés par la scène) ; les illuminés sont cernés d'or.
+var quartiers: Array[Dictionary] = []
 ## Une maison froide vire à ce bleu ; une éteinte (terrain nu, sans âme) s'assombrit.
 const BLEU_D_UNE_MAISON_FROIDE := Color(0.42, 0.53, 0.66)
 
@@ -240,6 +242,17 @@ func _dessiner_la_carte() -> void:
 	var rect := _rect_de_la_carte()
 	_cadre.draw_texture_rect(_texture, rect, false)
 	var monde := _commandes.taille_du_monde()
+	for q: Dictionary in quartiers:
+		if not q["illumine"]:
+			continue
+		var p: Vector2i = q["quartier"]
+		var cote := DonneesQuartiers.COTE
+		var coins := PackedVector2Array()
+		for coin: Vector2 in [Affichage.losange(p.x * cote, p.y * cote)[0], Affichage.losange(p.x * cote + cote - 1, p.y * cote)[1],
+				Affichage.losange(p.x * cote + cote - 1, p.y * cote + cote - 1)[2], Affichage.losange(p.x * cote, p.y * cote + cote - 1)[3]]:
+			coins.append(monde_vers_mini(coin, monde, rect))
+		coins.append(coins[0])
+		_cadre.draw_polyline(coins, Affichage.HUD_OR, 1.0, true)
 	var vue := _commandes.vue_du_monde()
 	var a := monde_vers_mini(vue.position, monde, rect)
 	var b := monde_vers_mini(vue.end, monde, rect)

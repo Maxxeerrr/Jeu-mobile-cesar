@@ -266,3 +266,27 @@ func test_demolir_puis_defaire_ne_garde_pas_un_vieil_arret() -> void:
 
 	ReglesVille.demolir(ville, C, C)
 	assert_false(_case(C, C).est_a_l_arret(), "une case vide n'est pas à l'arrêt")
+
+
+# ─── Session « jouable » (TODO.md, point 12) : quel bâtiment mettre en pause ? ───
+
+func test_un_bâtiment_en_double_est_conseille_pour_la_pause() -> void:
+	var ville := AidesDeTest.ville_d_essai()
+	var c := AidesDeTest.CENTRE_ESSAI
+	ReglesVille.construire(ville, "route", c, c)
+	ReglesVille.construire(ville, "parcelle", c, c + 1)
+	ReglesCarte.lire_case(ville.carte, c, c + 1).maison.niveau = "tente"
+	# Deux fontaines couvrent la même habitation : l'une des deux suffit.
+	ReglesVille.construire(ville, "fontaine", c + 2, c + 1)
+	ReglesVille.construire(ville, "fontaine", c - 2, c + 1)
+	assert_eq(ReglesMainDOeuvre.batiment_a_mettre_en_pause(ville), Vector2i(c - 2, c + 1), "la première dans l'ordre de lecture")
+
+
+func test_un_bâtiment_seul_a_servir_n_est_pas_conseille() -> void:
+	var ville := AidesDeTest.ville_d_essai()
+	var c := AidesDeTest.CENTRE_ESSAI
+	ReglesVille.construire(ville, "route", c, c)
+	ReglesVille.construire(ville, "parcelle", c, c + 1)
+	ReglesCarte.lire_case(ville.carte, c, c + 1).maison.niveau = "tente"
+	ReglesVille.construire(ville, "fontaine", c + 2, c + 1)
+	assert_eq(ReglesMainDOeuvre.batiment_a_mettre_en_pause(ville), Vector2i(-1, -1))

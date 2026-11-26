@@ -27,6 +27,8 @@ static func photo(ville: Ville) -> Dictionary:
 		"variation_mecontentement": ReglesMecontentement.variation_du_mecontentement(ville, _causes_du_mois_en_cours(ville), couverture),
 		"exposees": ReglesImprevus.habitations_exposees_a_la_contagion(ville, couverture),
 		"decret": decret_affiche(ville, couverture),
+		# Session « jouable » : les quartiers illuminés de l'état actuel (REGLES.md, 21.5).
+		"quartiers": ReglesQuartiers.bilan(ville, couverture),
 	}
 
 
@@ -261,7 +263,59 @@ static func objectifs(ville: Ville, deja: Dictionary = {}) -> Dictionary:
 		"declaration_amende": ReglesDepenses.amende_du_controle(ville, ville.declaration),
 		"travailleurs_utilises": travail["utilises"], "travailleurs_disponibles": travail["disponibles"],
 		"a_l_arret": travail["batiments_a_l_arret"], "entretien": p["entretien"],
+		# Les quartiers illuminés (21.5) : combien en ce moment, et le conseil pour le plus proche de l'être.
+		"quartiers_illumines": _compter_les_illumines(p),
+		"quartier_conseil": conseil_du_quartier(_quartier_presque(p)),
+		"quartier_presque": (_quartier_presque(p).get("quartier", Vector2i(-1, -1))),
 	}
+
+
+static func _quartiers_de(p: Dictionary) -> Array:
+	return p.get("quartiers", [])
+
+
+static func _compter_les_illumines(p: Dictionary) -> int:
+	var n := 0
+	for q: Dictionary in _quartiers_de(p):
+		if q["illumine"]:
+			n += 1
+	return n
+
+
+## Le quartier presque illuminé auquel il manque le moins de maisons allumées ({} s'il n'y en a pas). À égalité, le
+## premier dans l'ordre de lecture de la carte.
+static func _quartier_presque(p: Dictionary) -> Dictionary:
+	var meilleur := {}
+	for q: Dictionary in _quartiers_de(p):
+		if not ReglesQuartiers.est_presque_illumine(q):
+			continue
+		if meilleur.is_empty() or ReglesQuartiers.maisons_a_allumer(q) < ReglesQuartiers.maisons_a_allumer(meilleur):
+			meilleur = q
+	return meilleur
+
+
+## Ce qu'il manque à un quartier presque illuminé, en une phrase simple ("" s'il n'y en a pas).
+## Exemple : « Presque illuminé : il manque l'eau à 2 habitations ».
+static func conseil_du_quartier(q: Dictionary) -> String:
+	if q.is_empty():
+		return ""
+	var service := ReglesQuartiers.service_le_plus_manquant(q)
+	if service == "":
+		return "Presque illuminé : encore un peu de patience"
+	var combien: int = int(q["sans_nourriture"]) if service == DonneesServices.SERVICE_NOURRITURE 			else int((q["manques"] as Dictionary).get(service, 0))
+	return "Presque illuminé : il manque %s à %s" % [_article(service), Journal.accorde(combien, "habitation", "habitations")]
+
+
+## « l'eau », « la nourriture », « les loisirs »… (le nom simple du service, avec son article).
+static func _article(service: String) -> String:
+	var nom := String(DonneesServices.NOM_DU_SERVICE[service])
+	match service:
+		"eau", "hygiene", "education":
+			return "l'" + nom
+		"divertissement":
+			return "les " + nom
+		_:
+			return "la " + nom
 
 
 ## Comment se calcule le sacrifice affiché, avec la déclaration et le bonus du Colosse du moment
@@ -269,7 +323,7 @@ static func objectifs(ville: Ville, deja: Dictionary = {}) -> Dictionary:
 ## Exemples : « 3 oboles par âme », « 3 oboles par âme déclarée (75 % des âmes) · −10 % (Colosse) ».
 static func detail_du_sacrifice(ville: Ville) -> String:
 	var part: int = DonneesEconomie.DECLARATION[ville.declaration]["part"]
-	var texte := "%d or par habitant" % DonneesEconomie.TRIBUT_PAR_HABITANT
+	var texte := "%s or par habitant" % _chiffre(ReglesDifficulte.taxe_par_habitant(ville))
 	if part < 100:
 		texte += " déclaré (%d %% des habitants)" % part
 	if ReglesColosse.facteur_du_sacrifice(ville) < 1.0:
@@ -315,3 +369,10 @@ static func decret_affiche(ville: Ville, couverture: Dictionary = {}) -> Diction
 			"rempli": progression["rempli"], "mois": DonneesDecrets.MOIS_DU_JUGEMENT,
 			# La part du trésor prise si le décret est raté (5 % avec la couronne du Colosse, 17.4).
 			"penalite": roundi(ReglesColosse.part_de_la_penalite(ville) * 100.0)}
+
+
+## Un nombre à virgule écrit simplement : « 3 », « 4,5 ».
+static func _chiffre(valeur: float) -> String:
+	if is_equal_approx(valeur, roundf(valeur)):
+		return "%d" % roundi(valeur)
+	return ("%.1f" % valeur).replace(".", ",")

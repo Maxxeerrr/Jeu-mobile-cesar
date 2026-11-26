@@ -428,9 +428,26 @@ static func messages_du_mois(rapport: Dictionary, ville: Ville) -> Array[Diction
 			liste.append({"texte": "Taxe du Roi impayée : %d or manque !" % (int(rapport["tribut"]) + int(rapport.get("amende", 0))), "gravite": GRAVITE_DANGER, "temps_fort": true, "sorte": "sacrifice_impaye"})
 		else:
 			liste.append({"texte": "Taxe du Roi payée : %d or." % rapport["tribut"], "gravite": GRAVITE_INFO, "temps_fort": true, "sorte": "sacrifice"})
+	# Session « jouable » : la grâce du Roi (REGLES.md, 21.3).
+	if int(rapport.get("grace_du_roi", 0)) > 0:
+		var restantes := maxi(0, int(ReglesDifficulte.valeur(ville, "graces_du_roi")) - ville.graces_utilisees)
+		liste.append({"texte": "Grâce du Roi : votre trésor ne suffisait pas, il efface les %d or qui manquaient. %s" % [
+				int(rapport["grace_du_roi"]), "Plus de grâce pour ce règne : gardez de quoi payer !" if restantes == 0 else
+				"Il le fera encore %s." % accorde(restantes, "fois", "fois")], "gravite": GRAVITE_ATTENTION, "temps_fort": true, "sorte": "grace"})
+	# Les quartiers illuminés (21.5) : le premier, puis quelques records marquants.
+	if rapport.get("nouveau_record_de_quartiers", false) and ville.quartiers_record in RECORDS_DE_QUARTIERS_ANNONCES:
+		if ville.quartiers_record == 1:
+			liste.append({"texte": "Premier quartier illuminé ! Ses habitants paient %d %% d'impôt en plus, et il vaut %d points au score tant qu'il brille." % [
+					roundi(DonneesQuartiers.BONUS_D_IMPOT * 100.0), DonneesQuartiers.POINTS_PAR_QUARTIER], "gravite": GRAVITE_BON, "sorte": "quartier"})
+		else:
+			liste.append({"texte": "%d quartiers illuminés : votre plus belle ville jusqu'ici." % ville.quartiers_record, "gravite": GRAVITE_BON, "sorte": "quartier"})
 	if not imprevus["feux_eteints"].is_empty():
 		liste.append({"texte": "Les pompiers ont éteint %s." % accorde(imprevus["feux_eteints"].size(), "feu", "feux"), "gravite": GRAVITE_BON, "sorte": "feux_eteints"})
 	return liste
+
+
+## Les records de quartiers illuminés que le journal annonce (pas tous : la ville pleine en battrait un par mois).
+const RECORDS_DE_QUARTIERS_ANNONCES: Array[int] = [1, 3, 5, 10, 15, 20, 30, 40, 50]
 
 
 ## Des bâtiments à l'arrêt faute de travailleurs (`TODO.md`, point 12) : le message dit lequel, ce qu'il manque,
@@ -449,5 +466,12 @@ static func message_des_batiments_a_l_arret(ville: Ville) -> Dictionary:
 		return {}
 	var nom := String(DonneesBatiments.BATIMENTS[premier]["nom"])
 	var autres := "" if nombre == 1 else " (et %s)" % accorde(nombre - 1, "autre bâtiment", "autres bâtiments")
-	return {"texte": "%s à l'arrêt%s : il manque %s. Bâtissez des habitations, ou mettez en pause un bâtiment moins utile (dans sa fiche) pour libérer ses travailleurs." % [
-			nom, autres, accorde(manquants, "travailleur", "travailleurs")], "gravite": GRAVITE_ATTENTION, "sorte": "arret"}
+	# Session « jouable » (TODO.md, point 12) : on nomme un bâtiment qu'on peut mettre en pause sans priver personne.
+	var a_reposer := ReglesMainDOeuvre.batiment_a_mettre_en_pause(ville)
+	var conseil := "mettez en pause un bâtiment moins utile (dans sa fiche) pour libérer ses travailleurs"
+	if a_reposer.x >= 0:
+		var lequel := ReglesCarte.lire_case(ville.carte, a_reposer.x, a_reposer.y).batiment
+		conseil = "mettez en pause le « %s » cerclé sur la carte (personne n'y perd son service) : clic dessus, puis « Mettre en pause »" % 				String(DonneesBatiments.BATIMENTS[lequel]["nom"])
+	return {"texte": "%s à l'arrêt%s : il manque %s. Bâtissez des habitations, ou %s." % [
+			nom, autres, accorde(manquants, "travailleur", "travailleurs"), conseil], "gravite": GRAVITE_ATTENTION, "sorte": "arret",
+			"case": a_reposer}

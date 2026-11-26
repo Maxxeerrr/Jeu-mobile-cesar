@@ -78,3 +78,55 @@ static func bilan(ville: Ville) -> Dictionary:
 		"utilises": utilises,
 		"batiments_a_l_arret": a_l_arret,
 	}
+
+
+## Session « jouable » (TODO.md, point 12) : un bâtiment qu'on peut mettre en pause sans que personne perde son service,
+## pour libérer des travailleurs. C'est un bâtiment de service qui tourne, qui emploie des travailleurs, et dont
+## chaque habitation à portée reçoit aussi ce service d'un autre bâtiment qui tourne. On prend celui qui libère le plus
+## de travailleurs (le premier dans l'ordre de lecture à égalité). Vector2i(-1, -1) s'il n'y en a pas.
+## Un constat sur la ville, pas une règle : le joueur décide.
+static func batiment_a_mettre_en_pause(ville: Ville) -> Vector2i:
+	var largeur := ville.carte.largeur
+	var hauteur := ville.carte.hauteur
+	# Combien de bâtiments qui tournent couvrent chaque case, service par service.
+	var compte := {}
+	for service in DonneesServices.SERVICES:
+		var cases := PackedByteArray()
+		cases.resize(ville.carte.cases.size())
+		compte[service] = cases
+	for index in ville.carte.cases.size():
+		var c := ville.carte.cases[index]
+		var definition: Dictionary = DonneesBatiments.BATIMENTS.get(c.batiment, {})
+		if definition.is_empty() or definition["service"] == null or definition["rayon"] == null or c.est_a_l_arret():
+			continue
+		var rayon: int = definition["rayon"]
+		var cases: PackedByteArray = compte[definition["service"]]
+		for y in range(maxi(0, index / largeur - rayon), mini(hauteur, index / largeur + rayon + 1)):
+			for x in range(maxi(0, index % largeur - rayon), mini(largeur, index % largeur + rayon + 1)):
+				cases[y * largeur + x] = mini(255, cases[y * largeur + x] + 1)
+		compte[definition["service"]] = cases
+	var meilleur := Vector2i(-1, -1)
+	var plus_de_bras := 0
+	for index in ville.carte.cases.size():
+		var c := ville.carte.cases[index]
+		var definition: Dictionary = DonneesBatiments.BATIMENTS.get(c.batiment, {})
+		if definition.is_empty() or definition["service"] == null or definition["rayon"] == null or c.est_a_l_arret():
+			continue
+		var bras := travailleurs_de(c.batiment)
+		if bras <= plus_de_bras:
+			continue
+		var rayon: int = definition["rayon"]
+		var cases: PackedByteArray = compte[definition["service"]]
+		var inutile := true
+		for y in range(maxi(0, index / largeur - rayon), mini(hauteur, index / largeur + rayon + 1)):
+			for x in range(maxi(0, index % largeur - rayon), mini(largeur, index % largeur + rayon + 1)):
+				var voisine := ville.carte.cases[y * largeur + x]
+				if ReglesQuartiers.est_habitee(voisine) and cases[y * largeur + x] < 2:
+					inutile = false
+					break
+			if not inutile:
+				break
+		if inutile:
+			meilleur = Vector2i(index % largeur, index / largeur)
+			plus_de_bras = bras
+	return meilleur
