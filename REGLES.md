@@ -1087,11 +1087,19 @@ carte classique : un peu moins de jardins au bord de l'eau (20 offrandes au lieu
 | Réglage | Doux | Normal | Exigeant |
 |---|---|---|---|
 | Or au départ (section 2) | 4 000 | 2 500 | 2 000 |
-| Taxe du Roi par habitant, ans 2-4 / 5-7 / 8-10 (10.3) | 2 / 3 / 3 | **3 / 4 / 5** | 3 / 5 / 7 |
+| Taxe du Roi par habitant, ans 2-4 / 5-7 / 8-10 (10.3) | 2 / 3 / 3 | **3 / 4 / 5** | 3 / 6 / 10 |
 | Frais des bâtiments (10.1) | ×1 | ×1 | ×1,25 |
 | Prix des étages du Colosse (17.3) | 1 000 / 4 000 / 15 000 / 50 000 / 120 000 / 250 000 | voir 21.4 | comme Normal |
-| Chance des imprévus (11 : incendie, malédiction, mauvaise récolte, maladie) | ×0,7 | ×1 | ×1,3 |
+| Chance des imprévus (11 : incendie, malédiction, mauvaise récolte, maladie) | ×0,7 | ×1 | ×1,5 |
 | Grâces du Roi par règne (21.3) | 3 | 1 | 0 |
+
+Mesures (6 parties, `docs/mesures/d_*`, `e*_exigeant`) :
+- **Doux, joueur lent** : 6 parties sur 6 vont au bout, carte remplie, 5 ou 6 étages, trésor an 10 de 67 000 à 307 000
+  (cible : gagner 5 fois sur 6). Généreux, voulu pour apprendre.
+- **Exigeant, expert** : jamais de défaite, mais **5 parties sur 6 finissent une année avec moins d'un cinquième d'une
+  taxe en réserve** (11 à 18 % ; en Normal : 26 à 66 %) ; 4 étages au lieu de 5 ou 6 ; trésor an 10 de 26 000 à
+  164 000. Essais refusés : or de départ 1 500 et frais ×2 ou ×3 (l'expert reste bloqué à 200 habitants et perd par la
+  dette 4 à 6 fois sur 6 : trop dur dès le début) ; taxe 3/5/7 et imprévus ×1,3 (trop facile).
 
 ### 21.2 La colère de l'eau suit la part des habitations sans eau
 - **Avant** (10.6) : +1 de colère par habitation sans eau, au plus +10 par mois.

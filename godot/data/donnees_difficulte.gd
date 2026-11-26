@@ -22,7 +22,7 @@ const NOMS: Dictionary = {
 const EXPLICATIONS: Dictionary = {
 	DOUX: "Plus d'or au départ, taxe du Roi plus légère, Colosse moins cher, moins d'imprévus. Pour apprendre.",
 	NORMAL: "La partie prévue. Le Roi efface une fois une taxe que vous ne pouvez pas payer.",
-	EXIGEANT: "Moins d'or au départ, taxe du Roi plus lourde, frais plus chers, plus d'imprévus, aucune grâce du Roi.",
+	EXIGEANT: "Moins d'or au départ, taxe du Roi bien plus lourde en fin de règne, plus d'imprévus, aucune grâce du Roi.",
 }
 
 ## Les clés des réglages :
@@ -53,10 +53,10 @@ const REGLAGES: Dictionary = {
 	},
 	EXIGEANT: {
 		"tresor_de_depart": 2000,
-		"taxe_par_habitant": [3.0, 5.0, 7.0],
+		"taxe_par_habitant": [3.0, 6.0, 10.0],
 		"facteur_des_frais": 1.25,
 		"couts_des_etages": DonneesColosse.COUTS_DES_ETAGES,
-		"facteur_des_imprevus": 1.3,
+		"facteur_des_imprevus": 1.5,
 		"graces_du_roi": 0,
 	},
 }
