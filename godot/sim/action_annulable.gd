@@ -19,6 +19,9 @@ var ble_detruit: int
 ## Les actions d'une pose en série portent le même numéro (non nul) : « Retour »
 ## les défait toutes d'un coup. 0 = une action seule.
 var lot: int = 0
+## Session « jouable » (REGLES.md 21.7) : les premiers pas que cette action a fait cocher. « Retour » les décoche (et
+## reprend leur or, compté dans `ecart_tresor`).
+var jalons: Array[String] = []
 
 
 func _init(ax: int, ay: int, copie_de_la_case: Case, ecart: int, ble: int) -> void:

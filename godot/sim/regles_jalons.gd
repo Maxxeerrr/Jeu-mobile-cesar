@@ -49,6 +49,11 @@ static func verifier(ville: Ville) -> Array[Dictionary]:
 			continue
 		ville.jalons.append(jalon["id"])
 		ville.tresor += int(jalon["or"])
+		# La dernière action le reprend si elle est défaite (« Retour »).
+		if not ville.historique.is_empty():
+			var action: ActionAnnulable = ville.historique.back()
+			action.ecart_tresor += int(jalon["or"])
+			action.jalons.append(jalon["id"])
 		nouveaux.append(jalon)
 	return nouveaux
 

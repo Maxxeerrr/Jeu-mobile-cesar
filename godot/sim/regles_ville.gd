@@ -318,6 +318,8 @@ static func _defaire(ville: Ville, action: ActionAnnulable) -> void:
 	case_visee.au_repos = action.case_avant.au_repos
 	ville.tresor -= action.ecart_tresor
 	ville.ble = mini(ville.ble + action.ble_detruit, capacite_de_stockage(ville))
+	for id in action.jalons:
+		ville.jalons.erase(id)
 
 
 ## Compte les bâtiments d'un type donné.

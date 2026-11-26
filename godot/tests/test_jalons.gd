@@ -86,3 +86,21 @@ func test_une_sauvegarde_abimee_ne_garde_que_les_pas_connus_une_fois() -> void:
 	var donnees := Sauvegarde.vers_dictionnaire(ville)
 	donnees["jalons"] = ["chemin", "chemin", "inconnu", 12]
 	assert_eq(Sauvegarde.depuis_dictionnaire(donnees).jalons, ["chemin"] as Array[String])
+
+
+
+func test_retour_reprend_l_or_et_decoche_le_premier_pas() -> void:
+	var ville := AidesDeTest.ville_d_essai()
+	ville.jalons.clear()
+	for x in 6:
+		ReglesVille.construire(ville, "parcelle", C + x, C + 1)
+	ReglesJalons.verifier(ville)
+	assert_true(ville.jalons.has("habitations"))
+	var apres := ville.tresor
+	assert_true(ReglesVille.annuler_la_derniere_action(ville))
+	assert_false(ville.jalons.has("habitations"), "décoché")
+	var or_du_pas := 0
+	for j in DonneesJalons.JALONS:
+		if j["id"] == "habitations":
+			or_du_pas = int(j["or"])
+	assert_eq(ville.tresor, apres + ReglesVille.cout_de("parcelle") - or_du_pas, "la pose remboursée, l'or du pas repris")

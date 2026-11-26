@@ -431,7 +431,7 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
     faire tester ; le dosage du son n'a pas été écouté.
 
 ## Session « jouable » (2026-11-26) — relevé par la revue de code, non corrigé
-40. **« Retour » garde l'or des premiers pas** (`REGLES.md` 21.7) : poser potager, grenier et marché (+100 or), puis
+40. ~~**« Retour » garde l'or des premiers pas**~~ (corrigé le jour même : « Retour » décoche le pas et reprend son or) (`REGLES.md` 21.7) : poser potager, grenier et marché (+100 or), puis
     « Retour » : la pose est remboursée, l'or du premier pas reste (200 or au plus, une fois par partie). Piste : compter
     l'or du premier pas dans l'action à défaire.
 41. **La grâce du Roi peut se provoquer exprès** (21.3) : vider le trésor en décembre (un étage du Colosse) juste avant la
