@@ -84,3 +84,6 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
   bâtit pas de temple pendant le deuil). La dernière mesure complète (série m) date d'avant ces corrections : le joueur
   lent s'y effondrait 2 fois sur 6. **À remesurer en premier** (expert, lent, moyen, sans décrets, 6 parties chacun).
 - **Pas fait** : Doux / Exigeant non mesurés ; J2.3 (vue des services) ; J3 ; J4 ; J5 ; synthèse finale.
+
+- Tentation de conclure à T+0 h 57 : refusée par le verrou, mais la limite d'utilisation du compte est atteinte : je ne peux plus travailler. Je lance la remesure de *Normal* (ronde n° 1) ; ses résultats arrivent dans `docs/mesures/r1_*.txt` sans que je puisse les analyser.
+- Tentation de conclure à T+0 h 58 : refusée par le verrou ; arrêt forcé par la limite d'utilisation du compte (aucun travail possible). Max : crée .claude/jouable_stop.txt pour ouvrir le verrou.

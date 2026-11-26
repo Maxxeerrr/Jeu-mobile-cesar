@@ -441,3 +441,11 @@ func test_le_deuil_est_sauvegarde() -> void:
 	var relue := Sauvegarde.depuis_dictionnaire(Sauvegarde.vers_dictionnaire(ville))
 	assert_eq(relue.decret, "deuil")
 	assert_eq(relue.decret_depart[ReglesDecrets.CLE_DU_DEUIL], 1)
+
+
+
+func test_garder_de_l_or_demande_aussi_la_moitie_du_tresor_de_janvier() -> void:
+	ville.date = DateJeu.new(3, 6)
+	_decret("garder_l_or", {"ames": 100, ReglesDecrets.CLE_DU_TRESOR: 100000})
+	var part: float = DonneesDecrets.DEFINITIONS["garder_l_or"]["part_de_janvier"]
+	assert_eq(ReglesDecrets.progression(ville)["cible"], int(100000 * part), "un joueur riche doit garder la moitié de son or")

@@ -37,7 +37,8 @@ const DERNIER_AN_DE_GRANDE_VILLE: int = 6
 ## sont plus tirés (leurs définitions restent : une ancienne sauvegarde peut en avoir un en cours) ; « Garder de
 ## l'or » et « Deuil » les remplacent.
 ##   or_garde            : au mois 12, le trésor (avant la taxe du Roi) vaut au moins `or_par_habitant[niveau]` or par
-##                         habitant compté au mois 1 ;
+##                         habitant compté au mois 1, et au moins `part_de_janvier` du trésor du mois 1 (un joueur
+##                         riche doit renoncer à une grosse dépense, comme un étage du Colosse) ;
 ##   perte_de_batiments  : au mois 12, au moins `cible` bâtiment(s) de `services` de moins qu'au mois 1 (bâtiments
 ##                         existants, en marche ou non).
 const CAPRICES: Array[String] = ["veillees", "gardiens", "garder_l_or", "deuil", "grande_ville"]
@@ -47,6 +48,6 @@ const DEFINITIONS: Dictionary = {
 	"gardiens": {"nom": "Assez de pompiers", "genre": "batiments_par_habitations", "batiment": "vigiles", "cible": 3, "habitations_par_batiment": [6, 5, 4]},
 	"ville_vivante": {"nom": "Maisons bien servies", "genre": "maisons_servies", "services": DonneesMaisons.SERVICES_POUR_UNE_MAISON_SERVIE, "cible": 40, "cibles": [70, 85, 95]},
 	"grande_ville": {"nom": "Plus d'habitants", "genre": "gain_d_ames", "cible": 20, "cibles": [60, 40, 40]},
-	"garder_l_or": {"nom": "Garder de l'or", "genre": "or_garde", "cible": 0, "or_par_habitant": [2, 3, 4]},
+	"garder_l_or": {"nom": "Garder de l'or", "genre": "or_garde", "cible": 0, "or_par_habitant": [2, 3, 4], "part_de_janvier": 0.5},
 	"deuil": {"nom": "Deuil", "genre": "perte_de_batiments", "cible": 1, "services": ["religion", "divertissement"]},
 }

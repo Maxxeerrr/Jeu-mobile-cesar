@@ -36,7 +36,7 @@ static func annoncer(ville: Ville, hasard: Callable) -> String:
 
 
 static func photo_de_depart(ville: Ville) -> Dictionary:
-	var photo := {"ames": ReglesMaisons.population(ville)}
+	var photo := {"ames": ReglesMaisons.population(ville), CLE_DU_TRESOR: ville.tresor}
 	for batiment in BATIMENTS_PHOTOGRAPHIES:
 		photo[batiment] = nombre_de(ville, batiment)
 	# « Deuil » (21.6) : les lieux de culte et de loisirs existants.
@@ -44,6 +44,8 @@ static func photo_de_depart(ville: Ville) -> Dictionary:
 	return photo
 
 
+## La clé de la photo du mois 1 pour « Garder de l'or » : le trésor de janvier.
+const CLE_DU_TRESOR: String = "tresor"
 ## La clé de la photo du mois 1 pour « Deuil ».
 const CLE_DU_DEUIL: String = "lieux_du_deuil"
 
@@ -137,7 +139,8 @@ static func progression(ville: Ville, couverture: Dictionary = {}, tresor_du_jug
 		"or_garde":
 			# Au mois 12, le trésor d'avant la taxe ; en cours d'année, le trésor du moment (pour la jauge).
 			var par: Array = definition["or_par_habitant"]
-			var exige := int(par[mini(niveau_du_roi(ville.date.an), par.size() - 1)]) * int(ville.decret_depart.get("ames", 0))
+			var exige := maxi(int(par[mini(niveau_du_roi(ville.date.an), par.size() - 1)]) * int(ville.decret_depart.get("ames", 0)),
+					int(float(definition.get("part_de_janvier", 0.0)) * maxi(0, int(ville.decret_depart.get(CLE_DU_TRESOR, 0)))))
 			var tresor := ville.tresor if tresor_du_jugement < -999999998 else tresor_du_jugement
 			return {"valeur": maxi(0, tresor), "cible": exige, "rempli": tresor >= exige}
 		"perte_de_batiments":
