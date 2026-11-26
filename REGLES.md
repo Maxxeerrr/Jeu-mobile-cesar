@@ -1172,7 +1172,9 @@ le joueur lent (essais refusés : taxe 6 or les ans 8 à 10, prix des bâtiments
 - **« Plus d'habitants »** devient jouable pour un joueur lent : **+60 % / +40 %** (avant +80 % / +50 %).
 - Mesure (Normal, 6 parties) : en jouant les ordres, 9 médailles sur 9 (expert, lent) ; en les ignorant, 4 (1 à 5).
   « Deuil » : 3 tenus sur 14 en l'ignorant. **« Garder de l'or » reste tenu sans effort par l'expert riche** (10 sur
-  10 en l'ignorant, avant même la règle de la moitié de janvier) ; « Plus d'habitants » aussi (5 sur 5) : à revoir.
+  10 en l'ignorant, avant même la règle de la moitié de janvier ; essai à **tout** l'or de janvier : encore 9 sur 9, car
+  le trésor d'un joueur riche grossit chaque année de lui-même) ; « Plus d'habitants » aussi (5 sur 5) : à revoir. Ces
+  deux ordres coûtent au joueur qui grandit ou qui n'a pas de réserve, pas au joueur riche.
 
 ### 21.7 Les premiers pas du règne
 - 8 petits objectifs pour les premières minutes, cochés dès qu'ils sont remplis (à la pose, sans attendre la fin du

@@ -195,3 +195,11 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
   d'empirer. Décision prudente, à reprendre avec ton oreille (TODO 30).
 - Tentation de conclure à T+3 h 27 : refusée (ronde n° 7 : mouvements et perf).
 - Tentation de conclure à T+3 h 32 : refusée (ronde n° 8 : menus et clavier).
+- Tentation de conclure à T+3 h 33 : refusée (ronde n° 9 : sons).
+- **Essai « Garder de l'or » à 100 % du trésor de janvier** (`docs/mesures/g7_*`) : l'expert qui ignore les ordres le
+  tient toujours 9 fois sur 9 (son trésor grossit seul) ; le joueur lent tient bien (aucun effondrement). Sans effet sur
+  G7 : la règle reste à 50 %.
+- **Revue n° 2** (agent de relecture, sur l'étalement et les derniers ajouts) : 4 défauts corrigés (photo périmée,
+  « Retour » et premiers pas, teinte d'une image, lucioles) + un chiffre en dur.
+- **Clavier** : dans « Nouvelle partie », Entrée lance de nouveau la carte classique (le bouton de difficulté, ajouté
+  en tête, prenait le focus). **Sons** : `verifier_audio.gd` avec fenêtre, 15 contrôles sur 15.
