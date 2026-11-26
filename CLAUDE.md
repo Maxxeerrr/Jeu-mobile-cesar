@@ -65,6 +65,10 @@ godot/
     documentation ; **jamais** `godot/sim/`, `REGLES.md` ni un chiffre de jeu. Branche `pc-refonte`.
     Les bâtiments à plusieurs cases (qui touchent `sim/`) demanderont une règle à part, à l'étape 4.
 
+14. *Session « jouable » (2026-11-26) : exception décrite dans `SESSION_JOUABLE.md`. Elle peut changer des chiffres et
+    ajouter les mécaniques listées au §4 de ce fichier, dans `sim/`, `data/`, `game/`, `REGLES.md` (section 21) ; tout
+    changement de règle est mesuré, testé et noté « à relire ». Jamais les grands bâtiments 2×2, jamais `main`.*
+
 ## Fin de session — checklist obligatoire
 1. Lancer les tests GUT et vérifier que le projet s'ouvre sans erreur : tout doit passer.
 2. M'expliquer en 3 à 5 étapes comment vérifier moi-même que ça marche.

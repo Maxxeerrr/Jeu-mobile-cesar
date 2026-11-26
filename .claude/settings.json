@@ -35,7 +35,19 @@
       "Bash(git push origin pc-refonte)",
       "Bash(git pull origin pc-gravure)",
       "Bash(git merge-base *)",
-      "Bash(git revert *)"
+      "Bash(git revert *)",
+      "Bash(git switch -c jouable)",
+      "Bash(git switch jouable)",
+      "Bash(git push -u origin jouable)",
+      "Bash(git push origin jouable)",
+      "Bash(git pull origin jouable)",
+      "Bash(git pull origin termes-simples)",
+      "Bash(git switch termes-simples)",
+      "Bash(git rev-parse *)",
+      "Bash(*Godot_v4.7.1-stable_win64_console.exe*)",
+      "Bash(python .claude/hooks/*)",
+      "Bash(mkdir *)",
+      "Bash(git show *)"
     ],
     "deny": [
       "Bash(git push origin main*)",
@@ -67,7 +79,12 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python .claude/hooks/nuit.py debut",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/nuit.py\" debut",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/session_jouable.py\" debut",
             "timeout": 10
           }
         ]
@@ -78,7 +95,12 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python .claude/hooks/nuit.py fin",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/nuit.py\" fin",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/session_jouable.py\" fin",
             "timeout": 20
           }
         ]
