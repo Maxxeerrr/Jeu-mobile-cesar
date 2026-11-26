@@ -206,3 +206,5 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
 - Tentation de conclure à T+3 h 35 : refusée (ronde n° 10 : robustesse).
 - Tentation de conclure à T+3 h 35 (bis) : refusée (ronde n° 11 : revue de code).
 - Tentation de conclure à T+3 h 36 : refusée (ronde n° 12 : documentation).
+- Tentation de conclure à T+3 h 36 (bis) : refusée (ronde n° 13 : mesure, en cours avec l'essai c250).
+- Tentation de conclure à T+3 h 37 : refusée (ronde n° 14 : premières minutes).

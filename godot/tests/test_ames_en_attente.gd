@@ -20,3 +20,9 @@ func test_elles_attendent_sur_une_case_de_terre() -> void:
 	var attente: AmesEnAttente = autofree(AmesEnAttente.new(ville))
 	var p := attente._case_de_terre_au_milieu()
 	assert_true(ReglesVille._peut_poser(ville, p.x, p.y).ok)
+
+
+func test_elles_attendent_sur_un_terrain_degage() -> void:
+	var ville := ReglesVille.creer_ville()
+	var attente: AmesEnAttente = autofree(AmesEnAttente.new(ville))
+	assert_true(attente._degagee(attente._case_de_terre_au_milieu()), "un carré de 5 × 5 libre autour d'elles")

@@ -42,17 +42,38 @@ func _init(ville: Ville) -> void:
 	visible = _presence > 0.0
 
 
-## La case de terre libre la plus proche du milieu de la carte (là où la vue se pose au départ).
+## La case la plus proche du milieu de la carte (là où la vue se pose au départ) entourée de terre libre (un carré de
+## 5 × 5) : les âmes attendent là où on peut commencer à bâtir. À défaut, la case libre la plus proche du milieu.
 func _case_de_terre_au_milieu() -> Vector2i:
 	var carte := _ville.carte
 	var milieu := Vector2i(carte.largeur / 2, carte.hauteur / 2)
+	var libre_au_plus_pres := Vector2i(-1, -1)
 	for rayon in maxi(carte.largeur, carte.hauteur):
 		for dy in range(-rayon, rayon + 1):
 			for dx in range(-rayon, rayon + 1):
+				if maxi(absi(dx), absi(dy)) != rayon:
+					continue
 				var p := milieu + Vector2i(dx, dy)
-				if ReglesCarte.est_dans_la_carte(carte, p.x, p.y) and ReglesVille._peut_poser(_ville, p.x, p.y).ok:
+				if not _libre(p):
+					continue
+				if libre_au_plus_pres.x < 0:
+					libre_au_plus_pres = p
+				if _degagee(p):
 					return p
-	return milieu
+	return libre_au_plus_pres if libre_au_plus_pres.x >= 0 else milieu
+
+
+func _libre(p: Vector2i) -> bool:
+	return ReglesCarte.est_dans_la_carte(_ville.carte, p.x, p.y) and ReglesVille._peut_poser(_ville, p.x, p.y).ok
+
+
+## Toutes les cases à 2 cases ou moins sont libres.
+func _degagee(p: Vector2i) -> bool:
+	for dy in range(-2, 3):
+		for dx in range(-2, 3):
+			if not _libre(p + Vector2i(dx, dy)):
+				return false
+	return true
 
 
 func _process(delta: float) -> void:
