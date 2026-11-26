@@ -374,7 +374,13 @@ static func decret_affiche(ville: Ville, couverture: Dictionary = {}) -> Diction
 			condition = "Démolir %d temple, autel ou théâtre, sans le remplacer" % progression["cible"]
 		_:
 			condition = "+%d %% d'habitants dans l'année" % progression["cible"]
-	return {"nom": definition["nom"], "genre": definition["genre"], "condition": condition, "valeur": progression["valeur"], "cible": progression["cible"],
+	# Session « jouable » : pour « Deuil », le lieu dont la démolition prive le moins de maisons (un conseil).
+	var conseil := Vector2i(-1, -1)
+	if definition["genre"] == "perte_de_batiments" and not progression["rempli"]:
+		conseil = ReglesDecrets.lieu_conseille_pour_le_deuil(ville)
+	var nom_du_conseil := "" if conseil.x < 0 else String(DonneesBatiments.BATIMENTS[ReglesCarte.lire_case(ville.carte, conseil.x, conseil.y).batiment]["nom"])
+	return {"nom": definition["nom"], "genre": definition["genre"], "conseil": conseil, "nom_du_conseil": nom_du_conseil,
+			"condition": condition, "valeur": progression["valeur"], "cible": progression["cible"],
 			"rempli": progression["rempli"], "mois": DonneesDecrets.MOIS_DU_JUGEMENT,
 			# La part du trésor prise si le décret est raté (5 % avec la couronne du Colosse, 17.4).
 			"penalite": roundi(ReglesColosse.part_de_la_penalite(ville) * 100.0)}

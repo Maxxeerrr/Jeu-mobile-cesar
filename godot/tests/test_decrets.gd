@@ -456,3 +456,16 @@ func test_le_deuil_n_est_pas_tire_sans_lieu_a_demolir() -> void:
 	ville.date = DateJeu.new(2, 1)
 	for i in 60:
 		assert_ne(ReglesDecrets.annoncer(ville, Hasard.du_jeu()), "deuil", "aucun temple, autel ou théâtre")
+
+
+func test_le_conseil_du_deuil_choisit_le_lieu_en_double() -> void:
+	_maison(10, 10, "villa")
+	_poser("temple", 12, 10)
+	_poser("temple", 8, 10)
+	_poser("theatre", 10, 12)
+	# Les deux temples couvrent la maison : l'un des deux peut partir sans priver personne ; le théâtre est seul.
+	assert_eq(ReglesDecrets.lieu_conseille_pour_le_deuil(ville), Vector2i(8, 10), "le premier temple dans l'ordre de lecture")
+
+
+func test_pas_de_conseil_du_deuil_sans_lieu() -> void:
+	assert_eq(ReglesDecrets.lieu_conseille_pour_le_deuil(ville), Vector2i(-1, -1))

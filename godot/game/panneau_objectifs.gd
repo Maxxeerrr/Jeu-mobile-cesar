@@ -184,6 +184,12 @@ func mettre_a_jour(d: Dictionary) -> void:
 		# 2026-11-22 : la condition, puis ce qu'on gagne et ce qu'on risque, sans le mot « sceau » (expliqué dans l'Aide).
 		_note("%s, d'ici le mois %d" % [String(decret["condition"]), decret["mois"]])
 		_note("Tenu : un étage du Colosse à bâtir · raté : −%d %% du trésor" % int(decret.get("penalite", roundi(DonneesDecrets.PENALITE_PART_DU_TRESOR * 100.0))))
+		# Session « jouable » : « Deuil » dit quel lieu démolir pour faire le moins de mal, et montre où il est.
+		var lieu: Vector2i = decret.get("conseil", Vector2i(-1, -1))
+		if lieu.x >= 0:
+			_note("Conseil : ce « %s » prive le moins de maisons" % String(decret.get("nom_du_conseil", "")), Affichage.HUD_OR)
+			var voir := _petit_bouton("Voir ce lieu", func() -> void: quartier_demande.emit(lieu))
+			voir.name = "VoirLeLieuDuDeuil"
 
 	# Le Colosse (17.3) : étages bâtis, et le bouton quand un sceau attend son étage.
 	if d.has("colosse_etages"):

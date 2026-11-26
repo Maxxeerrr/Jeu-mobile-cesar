@@ -190,3 +190,52 @@ static func juger(ville: Ville, tresor_avant_le_prelevement: int) -> Dictionary:
 	ville.jugements.append({"an": ville.date.an, "decret": decret, "respecte": respecte})
 	# « valeur » et « cible » : où en était la ville au jugement (mission 2 : la carte d'un décret raté dit de combien).
 	return {"decret": decret, "respecte": respecte, "penalite": penalite, "valeur": avancee["valeur"], "cible": avancee["cible"]}
+
+
+## « Deuil » (21.6) : le lieu de culte ou de loisirs dont la démolition prive le moins d'habitations de leur service
+## (celles à sa portée que rien d'autre ne couvre). À égalité, le premier dans l'ordre de lecture. Vector2i(-1, -1)
+## s'il n'y en a pas. Un conseil au joueur, pas une règle.
+static func lieu_conseille_pour_le_deuil(ville: Ville) -> Vector2i:
+	var services: Array = DonneesDecrets.DEFINITIONS["deuil"]["services"]
+	var largeur := ville.carte.largeur
+	var hauteur := ville.carte.hauteur
+	# Combien de bâtiments qui tournent couvrent chaque case, pour chaque service du deuil.
+	var compte := {}
+	for service in services:
+		var cases := PackedByteArray()
+		cases.resize(ville.carte.cases.size())
+		compte[service] = cases
+	for index in ville.carte.cases.size():
+		var c := ville.carte.cases[index]
+		if c.batiment == Case.AUCUN_BATIMENT or c.est_a_l_arret():
+			continue
+		var d: Dictionary = DonneesBatiments.BATIMENTS[c.batiment]
+		if not d["service"] in services or d["rayon"] == null:
+			continue
+		var rayon: int = d["rayon"]
+		var cases: PackedByteArray = compte[d["service"]]
+		for y in range(maxi(0, index / largeur - rayon), mini(hauteur, index / largeur + rayon + 1)):
+			for x in range(maxi(0, index % largeur - rayon), mini(largeur, index % largeur + rayon + 1)):
+				cases[y * largeur + x] = mini(255, cases[y * largeur + x] + 1)
+		compte[d["service"]] = cases
+	var meilleur := Vector2i(-1, -1)
+	var moins := 999999
+	for index in ville.carte.cases.size():
+		var c := ville.carte.cases[index]
+		if c.batiment == Case.AUCUN_BATIMENT:
+			continue
+		var d: Dictionary = DonneesBatiments.BATIMENTS[c.batiment]
+		if not d["service"] in services or d["rayon"] == null:
+			continue
+		var perdantes := 0
+		if not c.est_a_l_arret():
+			var rayon: int = d["rayon"]
+			var cases: PackedByteArray = compte[d["service"]]
+			for y in range(maxi(0, index / largeur - rayon), mini(hauteur, index / largeur + rayon + 1)):
+				for x in range(maxi(0, index % largeur - rayon), mini(largeur, index % largeur + rayon + 1)):
+					if cases[y * largeur + x] < 2 and ReglesQuartiers.est_habitee(ville.carte.cases[y * largeur + x]):
+						perdantes += 1
+		if perdantes < moins:
+			moins = perdantes
+			meilleur = Vector2i(index % largeur, index / largeur)
+	return meilleur

@@ -1109,3 +1109,20 @@ func test_l_aide_explique_les_quartiers_les_ordres_et_la_difficulte() -> void:
 	for mot in ["QUARTIERS ILLUMINÉS", "Garder de l'or", "Deuil", "GRÂCE DU ROI", "Doux", "Exigeant"]:
 		assert_true(texte.contains(mot), mot)
 	assert_false(texte.contains("%s") or texte.contains("%d"), "tous les trous du texte sont remplis")
+
+
+func test_le_deuil_conseille_un_lieu_et_le_montre() -> void:
+	var ville := AidesDeTest.ville_d_essai()
+	ReglesVille.construire(ville, "parcelle", 10, 10)
+	ReglesCarte.lire_case(ville.carte, 10, 10).maison.niveau = "villa"
+	ReglesVille.construire(ville, "temple", 12, 10)
+	ville.date = DateJeu.new(3, 2)
+	ville.decret = "deuil"
+	ville.decret_depart = ReglesDecrets.photo_de_depart(ville)
+	var carte := TableauDeBord.decret_affiche(ville)
+	assert_eq(carte["conseil"], Vector2i(12, 10))
+	assert_eq(carte["nom_du_conseil"], DonneesBatiments.BATIMENTS["temple"]["nom"])
+	var panneau := PanneauObjectifs.new()
+	add_child_autofree(panneau)
+	panneau.mettre_a_jour(TableauDeBord.objectifs(ville))
+	assert_not_null(panneau.find_child("VoirLeLieuDuDeuil", true, false))
