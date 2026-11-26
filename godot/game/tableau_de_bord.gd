@@ -14,7 +14,8 @@ extends RefCounted
 ## Plan des à-coups (2026-11-24, P3 et option B) : la photo prend aussi la couverture des services (calculée UNE fois,
 ## puis passée à la simulation), la variation du mécontentement, les habitations exposées à la contagion et le
 ## décret affiché. Une photo ne vaut que pour l'état où elle a été prise : on en reprend une à chaque rafraîchissement.
-static func photo(ville: Ville) -> Dictionary:
+## `quartiers` : le bilan des quartiers s'il vient d'être fait sur l'état actuel (le dessin), sinon [] (calculé ici).
+static func photo(ville: Ville, quartiers: Array[Dictionary] = []) -> Dictionary:
 	var couverture := ReglesRayons.couverture_de_la_ville(ville)
 	var population := ReglesMaisons.population(ville)
 	return {
@@ -28,7 +29,7 @@ static func photo(ville: Ville) -> Dictionary:
 		"exposees": ReglesImprevus.habitations_exposees_a_la_contagion(ville, couverture),
 		"decret": decret_affiche(ville, couverture),
 		# Session « jouable » : les quartiers illuminés de l'état actuel (REGLES.md, 21.5).
-		"quartiers": ReglesQuartiers.bilan(ville, couverture),
+		"quartiers": quartiers if not quartiers.is_empty() else ReglesQuartiers.bilan(ville, couverture),
 	}
 
 

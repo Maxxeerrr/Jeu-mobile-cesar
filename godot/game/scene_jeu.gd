@@ -899,7 +899,8 @@ func _rafraichir_en_trois_images() -> void:
 	dessin.rafraichir_fin()
 	if not await _image_suivante() or numero != _numero_du_rafraichissement:
 		return
-	_ecrire_les_finances()
+	# Le dessin vient de faire le bilan des quartiers sur cet état : le panneau le reprend.
+	_ecrire_les_finances(dessin.quartiers)
 	if not await _image_suivante() or numero != _numero_du_rafraichissement:
 		return
 	rafraichir_l_interface(false)
@@ -1658,8 +1659,9 @@ func batir_l_etage_du_colosse() -> void:
 
 
 ## La barre du haut et le panneau des objectifs (voir TableauDeBord).
-func _ecrire_les_finances() -> void:
-	var photo := TableauDeBord.photo(ville)
+## `quartiers` : le bilan des quartiers que le dessin vient de calculer sur l'état actuel (pose étalée), sinon [].
+func _ecrire_les_finances(quartiers: Array[Dictionary] = []) -> void:
+	var photo := TableauDeBord.photo(ville, quartiers)
 	barre_haut.mettre_a_jour(TableauDeBord.barre_du_haut(ville, _dernier_rapport, _variations, photo))
 	var donnees_des_objectifs := TableauDeBord.objectifs(ville, photo)
 	objectifs.mettre_a_jour(donnees_des_objectifs)
