@@ -163,3 +163,19 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
 - `mesure_perf.gd` marchait déjà et les exclusions d'export étaient déjà là : points du TODO 38 périmés.
 - **Scenario : aucune génération** (décision prudente : intégrer de nouveaux dessins prend du temps et J4 passe après le
   gameplay ; les phares sont dessinés par le code). 0 crédit dépensé.
+
+### Suite de la session (16 h 40 → …)
+- **Fluidité (G10)** : la pose étale son rafraîchissement sur sept images ; pire image **28 ms** (mesuré deux fois,
+  `mesure_a_coups.gd`, cas « pose_comme_le_joueur », image par image : 21, 28, 17, 20, 22, 23, 11 ms). Endurance sans
+  erreur. Le passage d'un mois reste à ~55-65 ms (simulation seule : 44 ms, coût éparpillé ; gain du compte rapide des
+  quartiers : 0,8 ms). Noté en TODO 44.
+- **G8** : âmes qui attendent une maison au début (décor). **Lisibilité** : « Quartier illuminé ! » au-dessus d'un
+  quartier qui s'allume ; « Voir le quartier » et, pendant « Deuil », « Voir ce lieu » (le lieu qui prive le moins de
+  maisons) ; chapitre d'aide « Quartiers, ordres, difficulté ».
+- **Revue de code** (agent de relecture) : 7 points ; corrigés : « Deuil » impossible, frais affichés selon la
+  difficulté, quartiers comptés après le repas, premiers pas d'une sauvegarde abîmée, « Retour » qui gardait l'or des
+  premiers pas ; notés : TODO 41 (grâce provoquée exprès, à décider), 42, 43.
+- **Planche des bâtiments** (`docs/jouable/planche/`) : style commun (pierre gravée, toits sombres, touches turquoise) ;
+  seule la tour brune du grenier tranche un peu. Pas d'écart assez net pour régénérer : **0 crédit Scenario**.
+- **Audits** : sauvegarde identique après relance ; endurance sans erreur ; export Windows de debug qui démarre ;
+  textes sans coupure en 1280×720, 1366×768, 1920×1080 et 2560×1440 ; fenêtre « Nouvelle partie » vérifiée.
