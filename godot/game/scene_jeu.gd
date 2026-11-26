@@ -1441,17 +1441,31 @@ func passer_un_mois(etale: bool = false) -> void:
 
 	if etale:
 		_mois_en_cours = true
+		# Session « jouable » (G10) : comme une pose, le dessin et l'interface en plusieurs images.
 		if not await _image_suivante():
 			return
-		dessin.rafraichir_debut()
+		dessin.rafraichir_debut_lumiere()
 		if not await _image_suivante():
 			return
-		dessin.rafraichir_fin()
+		dessin.rafraichir_debut_batiments()
+		if not await _image_suivante():
+			return
+		dessin.rafraichir_fin_sol_et_effets()
+		if not await _image_suivante():
+			return
+		dessin.rafraichir_fin_ames_et_calques(false)
+		if not await _image_suivante():
+			return
+		var photo := TableauDeBord.photo(ville, dessin.quartiers)
+		if not await _image_suivante():
+			return
+		_ecrire_les_finances(photo)
+		if not await _image_suivante():
+			return
+		rafraichir_l_interface(false)
 	else:
 		dessin.rafraichir()
-	if etale and not await _image_suivante():
-		return
-	rafraichir_l_interface()
+		rafraichir_l_interface()
 	if etale and not await _image_suivante():
 		return
 	_jouer_les_sons_du_mois(detruites)
