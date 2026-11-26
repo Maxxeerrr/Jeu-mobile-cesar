@@ -235,7 +235,9 @@ static func choix_de_la_carte(lancer: Callable, fermer: Callable) -> Fenetre:
 	f.ajouter_un_espace(3.0)
 	f.ajouter_un_texte("Quelle carte ? Même numéro, même carte : donnez-le à un ami pour comparer vos scores.", Affichage.TEXTE_HUD_MIN, Affichage.HUD_TEXTE_DISCRET)
 	f.ajouter_un_espace(3.0)
-	f.ajouter_un_bouton("Carte classique", func() -> void: lancer.call(DonneesGeneration.NUMERO_CLASSIQUE), true)
+	# Session « jouable » : Entrée lance toujours la carte classique (le bouton de difficulté, en tête, ne prend pas le
+	# focus : sinon Entrée changerait la difficulté au lieu de lancer la partie).
+	f.bouton_du_focus = f.ajouter_un_bouton("Carte classique", func() -> void: lancer.call(DonneesGeneration.NUMERO_CLASSIQUE), true)
 	f.ajouter_un_bouton("Carte au hasard", func() -> void:
 		var hasard := RandomNumberGenerator.new()
 		hasard.randomize()

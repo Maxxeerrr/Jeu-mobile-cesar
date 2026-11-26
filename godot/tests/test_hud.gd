@@ -1126,3 +1126,13 @@ func test_le_deuil_conseille_un_lieu_et_le_montre() -> void:
 	add_child_autofree(panneau)
 	panneau.mettre_a_jour(TableauDeBord.objectifs(ville))
 	assert_not_null(panneau.find_child("VoirLeLieuDuDeuil", true, false))
+
+
+func test_entree_dans_nouvelle_partie_lance_la_carte_classique() -> void:
+	var lancee := [-1]
+	var f := Menus.choix_de_la_carte(func(numero: int) -> void: lancee[0] = numero, func() -> void: pass)
+	add_child_autofree(f)
+	f.donner_le_focus()
+	var focus := get_viewport().gui_get_focus_owner() as Button
+	assert_not_null(focus)
+	assert_eq(focus.text, "Carte classique", "session « jouable » : pas le bouton de difficulté")

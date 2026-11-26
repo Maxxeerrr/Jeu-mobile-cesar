@@ -194,3 +194,4 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
 - **Sons** (« trop IA », J4) : non traités. Je ne peux pas écouter le résultat ; changer des sons à l'aveugle risquait
   d'empirer. Décision prudente, à reprendre avec ton oreille (TODO 30).
 - Tentation de conclure à T+3 h 27 : refusée (ronde n° 7 : mouvements et perf).
+- Tentation de conclure à T+3 h 32 : refusée (ronde n° 8 : menus et clavier).

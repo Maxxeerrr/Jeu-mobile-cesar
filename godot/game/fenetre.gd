@@ -106,7 +106,14 @@ func ouvrir(ecran: Vector2) -> void:
 
 
 ## Le premier bouton reçoit le focus du clavier (Entrée le valide).
+## Le bouton qui reçoit le focus à l'ouverture (Entrée l'active) ; null : le premier bouton visible.
+var bouton_du_focus: Bouton = null
+
+
 func donner_le_focus() -> void:
+	if bouton_du_focus != null and bouton_du_focus.visible:
+		bouton_du_focus.grab_focus()
+		return
 	for enfant in contenu.get_children():
 		if enfant is Bouton and (enfant as Bouton).visible:
 			(enfant as Bouton).grab_focus()
