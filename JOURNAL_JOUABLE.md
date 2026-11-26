@@ -51,6 +51,10 @@ les ordres coûtent, le joueur lent ne s'effondre plus, et il y a un but d'espac
   correction, non commitée : elle évite que le verrou échoue quand le dossier courant change). Rien d'autre.
 
 ## Termes ajoutés au vocabulaire (à relire)
+Détail et bulles : `docs/VOCABULAIRE.md` (section « Session jouable »).
+- **Premiers pas** (les 8 petits objectifs du début) ; **Quartier illuminé**, **Presque illuminé** ; **Grâce du Roi** ;
+  **Difficulté : Doux / Normal / Exigeant** ; ordres **« Garder de l'or »** et **« Deuil »**.
+- Écartés : « Dîme d'ombre » (trop compliqué), « phare de quartier » (non affiché).
 
 ## Checklist du matin pour Max
 1. `git fetch` ; `git switch jouable` ; `git pull` ; ouvrir `godot/project.godot` et lancer (F5). Menu principal →
