@@ -205,3 +205,4 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
   en tête, prenait le focus). **Sons** : `verifier_audio.gd` avec fenêtre, 15 contrôles sur 15.
 - Tentation de conclure à T+3 h 35 : refusée (ronde n° 10 : robustesse).
 - Tentation de conclure à T+3 h 35 (bis) : refusée (ronde n° 11 : revue de code).
+- Tentation de conclure à T+3 h 36 : refusée (ronde n° 12 : documentation).

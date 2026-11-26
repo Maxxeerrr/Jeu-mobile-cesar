@@ -439,7 +439,9 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
 42. **Mémoire de la couverture** (`ReglesRayons`, G10) : la copie rendue partage ses tableaux de cases avec la mémoire.
     Aucun appel ne les modifie aujourd'hui ; ne jamais modifier en place un tableau rendu par `couverture_de_la_ville`.
 43. **L'Aide montre les chiffres de « Normal »** (taxe, prix du Colosse) quelle que soit la difficulté de la partie.
-44. **Fluidité (G10)** : une pose fige encore ~50 ms sur carte pleine (cible 30). Pistes : la « photo » du panneau
-    (contagion 6 ms, colère 4 ms, bilan des quartiers 4 ms, main-d'œuvre 3 ms) et `batiments.preparer` (19 ms).
+44. **Fluidité (G10)** : la pose est réglée (28 ms, étalée sur sept images). Reste **le passage d'un mois** : ~47 ms
+    sur carte pleine, presque tout dans la simulation (`mesure_sim.gd` : imprévus 13 ms dont maladie 6, évolution des
+    maisons 7,5, colère, quartiers…). Toute optimisation doit garder des parties identiques (comparer avec
+    `--sans-memoire` ou deux runs du joueur automatique).
 45. **« Garder de l'or » et « Plus d'habitants » restent tenus sans effort par l'expert riche** (G7) : à revoir avec les
     retours humains.
