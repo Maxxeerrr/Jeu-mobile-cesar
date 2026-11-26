@@ -87,3 +87,47 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
 
 - Tentation de conclure à T+0 h 57 : refusée par le verrou, mais la limite d'utilisation du compte est atteinte : je ne peux plus travailler. Je lance la remesure de *Normal* (ronde n° 1) ; ses résultats arrivent dans `docs/mesures/r1_*.txt` sans que je puisse les analyser.
 - Tentation de conclure à T+0 h 58 : refusée par le verrou ; arrêt forcé par la limite d'utilisation du compte (aucun travail possible). Max : crée .claude/jouable_stop.txt pour ouvrir le verrou.
+
+### Reprise à 15 h 21 (la limite d'utilisation est levée)
+- Remesure r1 (lancée avant l'arrêt) : Normal avec les nouveaux ordres, taxe 3/4/5, Colosse 1 302 000 :
+  lent **0 effondrement**, trésor jamais négatif ; expert ~290 000 à l'an 10 mais **jamais le 6e étage** (700 000) ;
+  « Garder de l'or » tenu 10 fois sur 10 sans effort par l'expert.
+- Corrections, une par commit : 6e étage à 450 000 puis étages 5 et 6 à 300 000 (r2, r3) ; « Garder de l'or » demande
+  aussi la moitié du trésor de janvier. Mesure finale de J1 : `REGLES.md` 21.4 (tableau).
+- **Porte J1** : G3 oui (expert jamais en dette) ; G4 oui (lent 0 effondrement sur 6, pas de dette) ; G5 oui (+29 %) ;
+  G1 non (expert : 5 000 habitants à l'an 4 m9, refusé de l'affamer) ; G2 en partie (an 5 : 28 367 au lieu de < 25 000 ;
+  an 10 : 288 028 au lieu de ≤ 150 000, contre 987 096 au départ). Tag `jouable-J1`.
+- Doux mesuré : le joueur lent va au bout 6 fois sur 6 (carte remplie, 5 ou 6 étages) : généreux, c'est le but.
+- Exigeant : premier réglage trop facile pour l'expert (154 000 à 413 000 or) ; essais plus durs en cours.
+
+### J2 — milieu de partie (fait en même temps que J1)
+- Quartiers illuminés : simulation, affichage (rayon de lumière pâle au-dessus de chaque quartier, liseré doré au sol,
+  pointillé turquoise pour « presque », mini-carte, panneau, journal). Captures : `docs/jouable/j2/`.
+- G6 : expert 22 quartiers à l'an 8, lent 14 (cible ≥ 3 / ≥ 1) : atteint, largement (le joueur automatique sert ses
+  quartiers parfaitement ; un humain en aura moins).
+- Ordres : « Garder de l'or » et « Deuil » remplacent « Maisons bien servies » et « Pas de fontaine ». G7 : écart de
+  médailles 9 contre 4 (cible ≥ 2) ; mais « Garder de l'or » et « Plus d'habitants » restent tenus sans effort par
+  l'expert riche (cible « aucun > 90 % » non atteinte pour ces deux-là).
+- Le joueur automatique a appris : épargner petit à petit pour « Garder de l'or », démolir le lieu le moins utile et ne
+  plus bâtir de temple pendant « Deuil ». Sans ça, le joueur lent s'effondrait (série m : 2 sur 6).
+- 2.3 (vue des services) : non faite ; la « vue des besoins » de la mini-carte existe déjà.
+
+### J3 — premières minutes (15 h 25 → 15 h 40)
+- Premiers pas du règne (8 jalons, `REGLES.md` 21.7) : le prochain en tête du panneau, son menu brille, cochés dès la
+  pose avec un peu d'or.
+- Carte de début : trois lignes courtes (avant : six lignes à l'écran), dont « Posez un chemin ».
+- G8 (capture `docs/jouable/j3/01_debut_de_partie.png`) : on sait quoi faire (oui : « → Tracer un chemin », menu Base
+  qui brille) ; un objectif à portée (oui : premier pas en quelques secondes) ; ≤ 3 lignes (oui) ; de la vie à l'écran :
+  en partie (âmes errantes, lueurs, mais la lande reste vide tant qu'on n'a rien posé).
+- G12 : chaque ligne du panneau a sa phrase (Score, Colosse, Travailleurs, Frais ajoutés) ; `docs/VOCABULAIRE.md`.
+- Textes vérifiés en 1280×720 et 1920×1080 (`capture_hud.gd`) : aucun coupé, aucun sous 10 points.
+
+### J4 — fluidité (15 h 40 → 15 h 55)
+- Couverture des services gardée en mémoire (`ReglesRayons`) : 2 parties identiques au chiffre près avec et sans
+  (`--sans-memoire`), test `test_couverture_en_memoire.gd`.
+- Une pose rafraîchit la carte puis l'interface sur trois images : pire image **93 ms → 50 ms** (carte pleine,
+  `mesure_a_coups.gd`, cas « pose_comme_le_joueur »). Image médiane 4,08 ms (`mesure_perf.gd`). **G10 non atteint**
+  (cible 30 ms) : l'interface seule prend ~40 ms (photo de la ville pour le panneau, préparation du dessin).
+- `mesure_perf.gd` marchait déjà et les exclusions d'export étaient déjà là : points du TODO 38 périmés.
+- **Scenario : aucune génération** (décision prudente : intégrer de nouveaux dessins prend du temps et J4 passe après le
+  gameplay ; les phares sont dessinés par le code). 0 crédit dépensé.
