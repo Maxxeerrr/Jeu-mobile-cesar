@@ -39,7 +39,9 @@ static func quartier_de(ville: Ville, x: int, y: int) -> Vector2i:
 ## [{ "quartier": Vector2i, "habitations": n, "allumees": n, "sans_nourriture": n, "illumine": bool,
 ##    "manques": { service: nombre d'habitations non allumées à qui il manque ce service } }].
 ## `couverture` : celle de la ville si on l'a déjà (ReglesRayons.couverture_ou_calcul), sinon {}.
-static func bilan(ville: Ville, couverture: Dictionary = {}) -> Array[Dictionary]:
+## `avec_les_manques` : false pour ne pas compter les services manquants (le compte du mois n'en a pas besoin : plus
+## rapide, même résultat pour « illumine »).
+static func bilan(ville: Ville, couverture: Dictionary = {}, avec_les_manques: bool = true) -> Array[Dictionary]:
 	var cou := ReglesRayons.couverture_ou_calcul(ville, couverture)
 	var services := ReglesRayons.services_par_case(cou)
 	var nourriture: PackedByteArray = cou[DonneesServices.SERVICE_NOURRITURE]
@@ -62,7 +64,7 @@ static func bilan(ville: Ville, couverture: Dictionary = {}) -> Array[Dictionary
 						sans_nourriture += 1
 					if est_allumee(c, services[index]):
 						allumees += 1
-					else:
+					elif avec_les_manques:
 						for service in DonneesServices.SERVICES:
 							if (cou[service] as PackedByteArray)[index] == 0:
 								manques[service] = int(manques.get(service, 0)) + 1
@@ -144,7 +146,7 @@ static func bonus_d_impot(ville: Ville, quartiers: Array[Dictionary]) -> int:
 
 ## Compte les quartiers illuminés de la ville et les range dans la ville (fin de mois, 21.5).
 static func compter(ville: Ville, couverture: Dictionary = {}) -> void:
-	var quartiers := bilan(ville, couverture)
+	var quartiers := bilan(ville, couverture, false)
 	var n := 0
 	for q in quartiers:
 		if q["illumine"]:
