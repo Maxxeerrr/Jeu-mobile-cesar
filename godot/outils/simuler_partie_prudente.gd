@@ -22,6 +22,9 @@ extends SceneTree
 ##   … -- --detail       (une ligne par an pour chaque partie)
 ##   … -- --declaration arrangee   (ou truquee : ce qu'il déclare à l'audit chaque année)
 ##   … -- --sans-decrets   (il ignore les décrets du Roi, REGLES.md section 15 ; par défaut il les joue)
+##   … -- --difficulte doux   (ou normal, exigeant : REGLES.md section 21 ; normal par défaut)
+##   … -- --regle cle=valeur   (essai : remplace un réglage de la difficulté, valeur en JSON, par exemple
+##                              --regle taxe_par_habitant=[3,4,5] ; plusieurs --regle permis)
 
 const PlanDuJoueur := preload("res://outils/plan_du_joueur.gd")
 
@@ -82,6 +85,9 @@ var _renfort: bool = false
 var _an_des_grandeurs: int = 0
 var _quartier_du_sud: Dictionary = {}
 const SURCOUT_D_UN_TERRAIN: int = 40
+## La difficulté jouée et les réglages d'essai (REGLES.md, section 21).
+var _difficulte: String = DonneesDifficulte.DIFFICULTE_DE_DEPART
+var _reglages_d_essai: Dictionary = {}
 
 
 func _initialize() -> void:
@@ -109,6 +115,14 @@ func _initialize() -> void:
 	if place >= 0 and place + 1 < arguments.size():
 		_gaspillage = clampi(int(arguments[place + 1]), 0, 90)
 	print("Profil : le joueur agit 1 mois sur %d et gaspille %d %% de ses impôts" % [_rythme, _gaspillage])
+	place = arguments.find("--difficulte")
+	if place >= 0 and place + 1 < arguments.size():
+		_difficulte = ReglesDifficulte.difficulte_connue(arguments[place + 1])
+	for i in arguments.size() - 1:
+		if arguments[i] == "--regle" and arguments[i + 1].contains("="):
+			var morceaux: PackedStringArray = arguments[i + 1].split("=", true, 1)
+			_reglages_d_essai[morceaux[0]] = JSON.parse_string(morceaux[1])
+	print("Difficulté : %s ; réglages d'essai : %s" % [_difficulte, JSON.stringify(_reglages_d_essai)])
 	var mesures_par_an: Dictionary = {}
 	place = arguments.find("--declaration")
 	if place >= 0 and place + 1 < arguments.size() and DonneesEconomie.DECLARATIONS.has(arguments[place + 1]):
@@ -190,7 +204,7 @@ static func _date(mois: int) -> String:
 ## Joue 10 ans et rend { "mois_de_victoire" (0 si jamais), "pic" }.
 func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 	seed(graine)
-	var ville := ReglesVille.creer_ville()
+	var ville := ReglesVille.creer_ville(DonneesGeneration.NUMERO_CLASSIQUE, _difficulte, _reglages_d_essai)
 	var hasard := Hasard.du_jeu()
 	var plan: Array = _plan_etendu()
 	_terres_a_jardins = _terres_de_l_ouest(ville, plan)

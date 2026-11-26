@@ -112,6 +112,10 @@ static func vers_dictionnaire(ville: Ville) -> Dictionary:
 		"cadenas_ouverts": ville.cadenas_ouverts,
 		# Le numéro de la carte (section 19), facultatif : une ancienne sauvegarde est sur la carte classique.
 		"numero_de_carte": ville.numero_de_carte,
+		# La difficulté et les grâces du Roi (section 21, session « jouable »), facultatives : une ancienne sauvegarde
+		# est en « Normal », sans grâce utilisée.
+		"difficulte": ville.difficulte,
+		"graces_utilisees": ville.graces_utilisees,
 	}
 
 
@@ -152,6 +156,9 @@ static func depuis_dictionnaire(donnees: Dictionary) -> Ville:
 	ville.palier = clampi(int(donnees.get("palier", 0)), 0, DonneesScenario.PALIERS_D_AMES.size())
 	ville.numero_de_carte = clampi(int(donnees.get("numero_de_carte", 0)), 0, DonneesGeneration.NUMERO_MAXIMUM)
 	ville.cadenas_ouverts = clampi(int(donnees.get("cadenas_ouverts", 0)), 0, DonneesOuverture.OUVERTURES.size() - 1)
+	var difficulte: Variant = donnees.get("difficulte", DonneesDifficulte.DIFFICULTE_DE_DEPART)
+	ville.difficulte = ReglesDifficulte.difficulte_connue(difficulte if difficulte is String else "")
+	ville.graces_utilisees = maxi(0, int(donnees.get("graces_utilisees", 0)))
 	ville.mecontentement = int(donnees["mecontentement"])
 	ville.mois_de_famine = int(donnees["mois_de_famine"])
 	ville.mois_de_dette = int(donnees["mois_de_dette"])

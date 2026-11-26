@@ -9,9 +9,15 @@ const ACTIONS_ANNULABLES_GARDEES: int = 50
 
 ## Crée une ville neuve : la carte de ce numéro (REGLES.md, section 19 ; 0 = la carte classique), le trésor de
 ## départ, an 1 mois 1.
-static func creer_ville(numero_de_carte: int = DonneesGeneration.NUMERO_CLASSIQUE) -> Ville:
+## `difficulte` : DonneesDifficulte.DOUX, NORMAL ou EXIGEANT (section 21) ; elle fixe le trésor de départ.
+## `reglages_d_essai` : réservé aux outils d'équilibrage (voir Ville.reglages_d_essai).
+static func creer_ville(numero_de_carte: int = DonneesGeneration.NUMERO_CLASSIQUE,
+		difficulte: String = DonneesDifficulte.DIFFICULTE_DE_DEPART, reglages_d_essai: Dictionary = {}) -> Ville:
 	var ville := Ville.new(ReglesGeneration.carte_du_numero(numero_de_carte), DonneesBatiments.TRESOR_DE_DEPART)
 	ville.numero_de_carte = numero_de_carte
+	ville.difficulte = ReglesDifficulte.difficulte_connue(difficulte)
+	ville.reglages_d_essai = reglages_d_essai
+	ville.tresor = int(ReglesDifficulte.valeur(ville, "tresor_de_depart"))
 	return ville
 
 

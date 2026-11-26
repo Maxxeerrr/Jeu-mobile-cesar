@@ -15,7 +15,7 @@ static func entretien_du_mois(ville: Ville) -> int:
 	var total := 0
 	for c in ville.carte.cases:
 		if c.batiment != Case.AUCUN_BATIMENT:
-			var entretien := int(DonneesBatiments.BATIMENTS[c.batiment]["entretien"])
+			var entretien := ReglesDifficulte.frais(ville, int(DonneesBatiments.BATIMENTS[c.batiment]["entretien"]))
 			# REGLES.md, section 20 : au repos, la moitié (arrondie au-dessus).
 			total += ceili(entretien * DonneesBatiments.PART_DE_L_ENTRETIEN_AU_REPOS) if c.au_repos else entretien
 	return total
@@ -34,7 +34,7 @@ static func est_le_mois_du_tribut(date: DateJeu) -> bool:
 ## Le tribut que Rome prendrait si l'échéance tombait maintenant.
 static func tribut_prevu(ville: Ville) -> int:
 	# Troisième étage du Colosse (17.4) : sacrifice moins cher.
-	return floori(ReglesMaisons.population(ville) * DonneesEconomie.TRIBUT_PAR_HABITANT * ReglesColosse.facteur_du_sacrifice(ville))
+	return floori(ReglesMaisons.population(ville) * ReglesDifficulte.taxe_par_habitant(ville) * ReglesColosse.facteur_du_sacrifice(ville))
 
 
 ## Le joueur peut-il choisir sa déclaration maintenant ? Seulement pendant les
@@ -57,7 +57,7 @@ static func changer_la_declaration(ville: Ville, declaration: String) -> bool:
 ## (17.4, sacrifice moins cher) s'applique aussi : avant le 2026-11-22 (mission 2), il ne jouait que
 ## sur le sacrifice d'un contrôle, jamais sur celui qu'on paie vraiment.
 static func tribut_declare(ville: Ville, declaration: String) -> int:
-	return floori(ames_declarees(ville, declaration) * DonneesEconomie.TRIBUT_PAR_HABITANT * ReglesColosse.facteur_du_sacrifice(ville))
+	return floori(ames_declarees(ville, declaration) * ReglesDifficulte.taxe_par_habitant(ville) * ReglesColosse.facteur_du_sacrifice(ville))
 
 
 ## Les âmes que compte le Roi avec cette déclaration (arrondies vers le bas).

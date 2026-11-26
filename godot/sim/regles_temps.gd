@@ -108,7 +108,15 @@ static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
 		ville.declaration = DonneesEconomie.DECLARATION_DE_DEPART
 	var tribut_impaye := tribut + amende > 0 and ville.tresor < tribut + amende
 
-	ville.tresor -= tribut + amende
+	# La grâce du Roi (REGLES.md, 21.3) : quand la taxe (et l'amende) dépasse le trésor, le Roi prend ce qui reste
+	# et efface le reste, un nombre limité de fois par règne. La taxe n'est alors pas « impayée » (pas de colère).
+	var grace := 0
+	if tribut_impaye and ville.graces_utilisees < int(ReglesDifficulte.valeur(ville, "graces_du_roi")):
+		ville.graces_utilisees += 1
+		grace = tribut + amende - maxi(ville.tresor, 0)
+		tribut_impaye = false
+
+	ville.tresor -= tribut + amende - grace
 
 	# Les décrets du Roi (section 15) : jugés au mois 12, juste après le sacrifice et l'amende.
 	var decret := {}
@@ -148,6 +156,8 @@ static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
 		"entretien": entretien,
 		"tribut": tribut,
 		"tribut_impaye": tribut_impaye,
+		# La part de la taxe effacée par la grâce du Roi (21.3) ; 0 s'il n'y a pas eu de grâce.
+		"grace_du_roi": grace,
 		"amende": amende,
 		"controle": controle,
 		"declaration": declaration,

@@ -53,7 +53,7 @@ static func protege_par_l_eau(ville: Ville, x: int, y: int) -> bool:
 
 ## La chance que ce bâtiment prenne feu ce mois-ci.
 static func chance_de_feu(ville: Ville, x: int, y: int) -> float:
-	return _chance_de_feu_selon(protege_par_l_eau(ville, x, y)) * ReglesColosse.facteur_des_flammes(ville)
+	return _chance_de_feu_selon(protege_par_l_eau(ville, x, y)) * ReglesColosse.facteur_des_flammes(ville) 			* ReglesDifficulte.facteur_des_imprevus(ville)
 
 
 static func _chance_de_feu_selon(protege: bool) -> float:
@@ -128,7 +128,7 @@ static func _allumer_de_nouveaux_feux(ville: Ville, hasard: Callable, nouveaux_f
 	# Les points d'eau de toute la ville, calculés une seule fois (un feu qui démarre n'y change rien).
 	var eau: PackedByteArray = ReglesRayons.couverture_de_la_ville(ville)["eau"]
 	# Socle du Colosse (17.4) : moins de flammes errantes.
-	var facteur_des_flammes := ReglesColosse.facteur_des_flammes(ville)
+	var facteur_des_flammes := ReglesColosse.facteur_des_flammes(ville) * ReglesDifficulte.facteur_des_imprevus(ville)
 
 	for index in ville.carte.cases.size():
 		var c := ville.carte.cases[index]
@@ -224,7 +224,7 @@ static func _peut_etre_la_crue(ville: Ville, hasard: Callable) -> Variant:
 	if ville.date.an <= DonneesImprevus.DERNIERE_ANNEE_SANS_MALEDICTION:
 		return null
 	var cibles := cibles_du_passeur(ville)
-	if cibles.is_empty() or not Hasard.arrive(hasard, DonneesImprevus.CHANCE_DE_MALEDICTION):
+	if cibles.is_empty() or not Hasard.arrive(hasard, DonneesImprevus.CHANCE_DE_MALEDICTION * ReglesDifficulte.facteur_des_imprevus(ville)):
 		return null
 	var cible: Vector2i = cibles[mini(floori(float(hasard.call()) * cibles.size()), cibles.size() - 1)]
 	ReglesCarte.lire_case(ville.carte, cible.x, cible.y).mois_d_inondation = DonneesImprevus.MOIS_D_INONDATION
@@ -238,7 +238,7 @@ static func _tirer_la_recolte_de_l_annee(ville: Ville, hasard: Callable) -> bool
 	if ville.date.mois != DonneesImprevus.MOIS_DE_LA_MAUVAISE_RECOLTE:
 		return false
 
-	ville.mauvaise_recolte = Hasard.arrive(hasard, DonneesImprevus.CHANCE_DE_MAUVAISE_RECOLTE)
+	ville.mauvaise_recolte = Hasard.arrive(hasard, DonneesImprevus.CHANCE_DE_MAUVAISE_RECOLTE * ReglesDifficulte.facteur_des_imprevus(ville))
 
 	return ville.mauvaise_recolte
 
@@ -304,7 +304,7 @@ static func _propager_les_epidemies(ville: Ville, hasard: Callable) -> Array[Vec
 
 		if not _sans_hygiene(ville, hygiene, maison) \
 				or not est_dans_un_quartier_dense(ville, maison["x"], maison["y"]) \
-				or not Hasard.arrive(hasard, DonneesImprevus.CHANCE_D_EPIDEMIE):
+				or not Hasard.arrive(hasard, DonneesImprevus.CHANCE_D_EPIDEMIE * ReglesDifficulte.facteur_des_imprevus(ville)):
 			continue
 
 		var touchees: Array[Dictionary] = [maison]

@@ -5,14 +5,14 @@ extends RefCounted
 
 
 static func nombre_d_etages() -> int:
-	return DonneesColosse.COUTS_DES_ETAGES.size()
+	return DonneesColosse.NOMS_DES_ETAGES.size()
 
 
 ## Le prix du prochain étage ; -1 si le Colosse est terminé.
 static func cout_du_prochain_etage(ville: Ville) -> int:
 	if ville.etages_du_colosse >= nombre_d_etages():
 		return -1
-	return DonneesColosse.COUTS_DES_ETAGES[ville.etages_du_colosse]
+	return int(ReglesDifficulte.couts_des_etages(ville)[ville.etages_du_colosse])
 
 
 ## Un sceau attend-il son étage ? (Le joueur a gagné plus de sceaux qu'il n'a bâti d'étages.)

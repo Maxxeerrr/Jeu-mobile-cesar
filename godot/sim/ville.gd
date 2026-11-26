@@ -72,6 +72,13 @@ var cadenas_ouverts: int = 0
 var numero_de_carte: int = 0
 ## Réservé aux tests et aux outils (jamais utilisé par le jeu) : tous les bâtiments sont ouverts.
 var cadenas_ignores: bool = false
+## La difficulté de la partie (REGLES.md, section 21) : DonneesDifficulte.DOUX, NORMAL ou EXIGEANT.
+var difficulte: String = DonneesDifficulte.DIFFICULTE_DE_DEPART
+## Réservé aux outils d'équilibrage (jamais utilisé par le jeu, jamais sauvegardé) : { clé: valeur } qui remplace
+## un réglage de la difficulté (voir ReglesDifficulte.valeur).
+var reglages_d_essai: Dictionary = {}
+## Combien de fois le Roi a déjà effacé une taxe impayable pendant ce règne (21.3).
+var graces_utilisees: int = 0
 
 
 func _init(carte_de_la_ville: Carte, tresor_de_depart: int) -> void:
