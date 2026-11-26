@@ -1,0 +1,1654 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+---  GUT  ---
+[1m[INFO]:  [0musing [C:/Users/blooo/AppData/Roaming/Godot/app_userdata/Royaume des morts] for temporary output.
+Godot version:  4.7.1
+GUT version:  9.7.1
+[4m
+
+res://tests/test_ames_du_fleuve.gd
+[0m* test_les_ames_perdues_ne_remontent_que_dans_l_eau
+* test_jamais_plus_de_trois_ames_perdues
+* test_sans_eau_aucune_ame_perdue
+[1m3/3 passed.
+[0m[4m
+
+res://tests/test_ames_errantes.gd
+[0m* test_sans_chemin_il_n_y_a_aucune_ame
+* test_sans_population_il_n_y_a_aucune_ame
+* test_le_nombre_suit_la_population_et_a_un_plafond
+* test_les_ames_restent_sur_les_chemins
+* test_quand_les_chemins_disparaissent_les_ames_aussi
+* test_une_ame_laisse_une_trainee_qui_ne_s_allonge_pas_sans_fin
+* test_la_trainee_suit_l_ame
+* test_nuit3_le_plus_court_chemin_suit_les_chemins
+[1m8/8 passed.
+[0m[4m
+
+res://tests/test_annonces_du_regne.gd
+[0m* test_le_debut_du_regne_dit_le_but_le_decret_le_sacrifice_et_le_temps_arrete
+* test_un_mois_ordinaire_n_a_pas_de_carte
+* test_le_premier_decret_a_sa_carte_avec_le_bilan_de_l_an_1
+* test_un_decret_tenu_donne_une_carte_de_jugement_avec_le_sceau_puis_le_nouveau_decret
+* test_un_decret_rate_brise_le_sceau_et_dit_ce_qu_il_coute
+* test_un_palier_atteint_a_sa_carte
+* test_le_rapport_d_un_palier_donne_sa_carte
+* test_chaque_etage_du_colosse_a_sa_carte
+* test_une_partie_finie_n_a_plus_de_carte
+* test_une_seule_carte_a_la_fois_les_autres_attendent
+* test_la_carte_attend_tant_que_le_temps_est_arrete_puis_s_efface_seule
+* test_un_clic_ferme_la_carte_et_montre_la_suivante
+* test_le_bouton_voir_le_colosse_demande_l_action
+* test_la_carte_tient_dans_l_ecran_a_gauche_du_panneau_aux_deux_tailles
+* test_le_temps_de_lecture_suit_la_longueur_du_texte
+* test_le_sceau_tombe_avec_le_son_du_jugement
+* test_la_statue_monte_quand_un_etage_est_bati
+[33m    --- Awaiting 2.6 seconds  ---
+[0m* test_la_frise_lit_les_verdicts_l_annee_et_le_decret_en_cours
+* test_la_carte_du_jugement_porte_la_frise
+* test_le_panneau_des_objectifs_montre_la_frise_des_l_an_2
+[33m    30 Orphans[0m
+[33m        * [@HBoxContainer@166:<HBoxContainer#924625934328>] + 3
+        * [@MarginContainer@168:<MarginContainer#924793706500>] + 1
+        * [@MarginContainer@170:<MarginContainer#924860815368>] + 1
+        * [@MarginContainer@172:<MarginContainer#924927924236>] + 1
+        * [@HBoxContainer@176:<HBoxContainer#924961478670>] + 3
+        * [@MarginContainer@178:<MarginContainer#925129250840>] + 1
+        * [@HBoxContainer@182:<HBoxContainer#925162805274>] + 3
+        * [@MarginContainer@184:<MarginContainer#925330577444>] + 1
+        * [@HBoxContainer@188:<HBoxContainer#925364131878>] + 3
+        * [@MarginContainer@190:<MarginContainer#925531904048>] + 1
+        * [@MarginContainer@192:<MarginContainer#925599012916>] + 1[0m
+* test_avec_la_couronne_le_panneau_annonce_une_penalite_de_5_pour_cent
+* test_l_ecran_de_fin_montre_la_frise_des_decrets
+* test_le_batiment_d_un_decret_qui_interdit_est_barre
+* test_le_suivi_du_decret_annonce_un_changement_une_fois_par_sorte
+* test_la_carte_d_avancee_dit_rempli_ou_ce_qui_manque
+* test_un_decret_qui_interdit_se_lit_sans_1_sur_0
+* test_l_onde_du_palier_allume_les_habitations_puis_s_arrete
+[33m    --- Awaiting 3.0 seconds  ---
+[0m* test_la_frise_du_panneau_dit_chaque_annee_au_survol
+* test_le_panneau_relaie_les_bulles_de_la_frise
+* test_l_ecran_de_fin_explique_chaque_pastille_au_survol
+* test_la_carte_dit_combien_d_annonces_attendent
+* test_le_premier_sacrifice_explique_la_declaration
+* test_le_bilan_de_l_an_dit_le_verdict_du_controle
+* test_l_exemple_du_tutoriel_montre_un_decret_sans_en_lancer
+* test_le_bouton_du_colosse_n_est_jamais_coupe
+[33m    172 Orphans[0m
+[33m        * [@MarginContainer@429:<MarginContainer#1054666131049>] + 1
+        * [@HBoxContainer@433:<HBoxContainer#1054699685483>] + 3
+        * [@HBoxContainer@417:<HBoxContainer#1054162814586>] + 3
+        * [@MarginContainer@438:<MarginContainer#1055186227191>] + 1
+        * [@MarginContainer@440:<MarginContainer#1055303667715>] + 1
+        * [@MarginContainer@580:<MarginContainer#1061142140872>] + 1
+        * [@MarginContainer@578:<MarginContainer#1061075032012>] + 1
+        * [@MarginContainer@458:<MarginContainer#1055924426706>] + 1
+        * [@HBoxContainer@427:<HBoxContainer#1054498363527>] + 3
+        * [@MarginContainer@423:<MarginContainer#1054464809097>] + 1
+        * [@MarginContainer@421:<MarginContainer#1054397700239>] + 1
+        * [@MarginContainer@419:<MarginContainer#1054330591379>] + 1
+        * [@MarginContainer@435:<MarginContainer#1054867462316>] + 1
+        * [@MarginContainer@436:<MarginContainer#1054934571181>] + 1
+        * [@MarginContainer@456:<MarginContainer#1055857318083>] + 1
+        * [@MarginContainer@454:<MarginContainer#1055790209223>] + 1
+        * [@MarginContainer@471:<MarginContainer#1056578740656>] + 1
+        * [@MarginContainer@473:<MarginContainer#1056696181175>] + 1
+        * [@HBoxContainer@477:<HBoxContainer#1056729735609>] + 3
+        * [@MarginContainer@479:<MarginContainer#1056897507779>] + 1
+        * [@MarginContainer@481:<MarginContainer#1056964616647>] + 1
+        * [@HBoxContainer@485:<HBoxContainer#1057014948298>] + 3
+        * [@MarginContainer@487:<MarginContainer#1057182720468>] + 1
+        * [@MarginContainer@489:<MarginContainer#1057249829336>] + 1
+        * [@MarginContainer@491:<MarginContainer#1057316938204>] + 1
+        * [@HBoxContainer@495:<HBoxContainer#1057350492638>] + 3
+        * [@MarginContainer@497:<MarginContainer#1057518264808>] + 1
+        * [@HBoxContainer@501:<HBoxContainer#1057551819242>] + 3
+        * [@MarginContainer@502:<MarginContainer#1057719591412>] + 1
+        * [@MarginContainer@504:<MarginContainer#1057971249661>] + 1
+        * [@MarginContainer@506:<MarginContainer#1058088690181>] + 1
+        * [@HBoxContainer@510:<HBoxContainer#1058122244615>] + 3
+        * [@MarginContainer@512:<MarginContainer#1058290016785>] + 1
+        * [@MarginContainer@514:<MarginContainer#1058357125653>] + 1
+        * [@HBoxContainer@518:<HBoxContainer#1058407457304>] + 3
+        * [@MarginContainer@520:<MarginContainer#1058575229474>] + 1
+        * [@MarginContainer@522:<MarginContainer#1058642338342>] + 1
+        * [@MarginContainer@524:<MarginContainer#1058709447210>] + 1
+        * [@HBoxContainer@528:<HBoxContainer#1058743001644>] + 3
+        * [@MarginContainer@530:<MarginContainer#1058910773814>] + 1
+        * [@HBoxContainer@534:<HBoxContainer#1058944328248>] + 3
+        * [@MarginContainer@535:<MarginContainer#1059112100418>] + 1
+        * [@MarginContainer@537:<MarginContainer#1059363758667>] + 1
+        * [@MarginContainer@539:<MarginContainer#1059481199186>] + 1
+        * [@HBoxContainer@543:<HBoxContainer#1059514753621>] + 3
+        * [@MarginContainer@553:<MarginContainer#1059967738460>] + 1
+        * [@MarginContainer@555:<MarginContainer#1060034847330>] + 1
+        * [@MarginContainer@557:<MarginContainer#1060101956198>] + 1
+        * [@HBoxContainer@561:<HBoxContainer#1060135510634>] + 3
+        * [@MarginContainer@563:<MarginContainer#1060303282802>] + 1
+        * [@HBoxContainer@567:<HBoxContainer#1060336837236>] + 3
+        * [@MarginContainer@568:<MarginContainer#1060504609406>] + 1
+        * [@MarginContainer@570:<MarginContainer#1060756267657>] + 1
+        * [@MarginContainer@572:<MarginContainer#1060873708183>] + 1
+        * [@HBoxContainer@576:<HBoxContainer#1060907262617>] + 3
+        * [@MarginContainer@547:<MarginContainer#1059749634741>] + 1
+        * [@HBoxContainer@551:<HBoxContainer#1059799966396>] + 3
+        * [@MarginContainer@545:<MarginContainer#1059682525886>] + 1
+        * [@HBoxContainer@444:<HBoxContainer#1055337227038>] + 3
+        * [@MarginContainer@469:<MarginContainer#1056327082792>] + 1
+        * [@HBoxContainer@468:<HBoxContainer#1056159310642>] + 3
+        * [@MarginContainer@464:<MarginContainer#1056125756212>] + 1
+        * [@HBoxContainer@462:<HBoxContainer#1055957984063>] + 3
+        * [@MarginContainer@446:<MarginContainer#1055505001039>] + 1
+        * [@MarginContainer@448:<MarginContainer#1055572109906>] + 1
+        * [@HBoxContainer@452:<HBoxContainer#1055622441560>] + 3[0m
+* test_la_date_montre_les_dix_ans_du_regne
+* test_le_bilan_de_l_an_dit_le_gain_de_score
+* test_la_carte_du_jugement_la_plus_chargee_tient_a_l_ecran
+* test_le_bouton_du_colosse_pulse_quand_l_etage_est_batissable
+[33m    36 Orphans[0m
+[33m        * [@HBoxContainer@638:<HBoxContainer#1096021973107>] + 3
+        * [@MarginContainer@669:<MarginContainer#1097431261755>] + 1
+        * [@MarginContainer@667:<MarginContainer#1097364152897>] + 1
+        * [@MarginContainer@661:<MarginContainer#1097162826314>] + 1
+        * [@HBoxContainer@665:<HBoxContainer#1097196380748>] + 3
+        * [@MarginContainer@650:<MarginContainer#1096525292124>] + 1
+        * [@HBoxContainer@654:<HBoxContainer#1096558846558>] + 3
+        * [@MarginContainer@642:<MarginContainer#1096256856682>] + 1
+        * [@HBoxContainer@648:<HBoxContainer#1096357519980>] + 3
+        * [@MarginContainer@644:<MarginContainer#1096323965550>] + 1
+        * [@MarginContainer@640:<MarginContainer#1096189747826>] + 1
+        * [@MarginContainer@659:<MarginContainer#1097045385883>] + 1
+        * [@MarginContainer@656:<MarginContainer#1096726618805>] + 1
+        * [@MarginContainer@657:<MarginContainer#1096793727678>] + 1[0m
+* test_l_ecran_de_fin_met_en_valeur_le_dernier_verdict
+* test_avant_le_premier_etage_on_va_voir_l_ilot
+* test_la_condition_de_gardiens_dit_pourquoi_la_cible_monte
+* test_la_frise_de_la_carte_a_ses_bulles
+* test_la_carte_de_la_dette_dit_le_temps_qui_reste_et_comment_remonter
+* test_la_ville_qui_se_vide_est_annoncee
+* test_les_grands_nombres_des_cartes_sont_lisibles
+* test_l_annonce_dit_ou_en_est_la_ville
+* test_jamais_deux_cartes_l_une_sur_l_autre
+* test_l_onde_dort_tant_qu_aucun_palier_n_est_atteint
+* test_l_exemple_de_jugement_du_tutoriel
+* test_la_carte_du_jugement_batit_l_etage_quand_c_est_sans_risque
+* test_un_decret_rate_dit_de_combien
+* test_l_ecran_de_fin_trace_la_courbe_du_regne
+* test_le_nom_du_decret_n_est_pas_coupe_dans_le_panneau
+* test_la_legende_de_la_courbe_suit_les_vraies_annees
+* test_la_condition_de_silence_se_lit_bien
+[1m56/56 passed.
+[0m[4m
+
+res://tests/test_architecture.gd
+[0m* test_le_detecteur_fonctionne
+* test_sim_et_data_sans_affichage
+* test_le_detecteur_d_ecriture_dans_la_ville_fonctionne
+* test_game_ne_modifie_jamais_l_etat_de_la_ville
+* test_game_ne_compte_pas_les_services_d_une_case
+[1m5/5 passed.
+[0m[4m
+
+res://tests/test_atlas_des_images.gd
+[0m* test_chaque_image_garde_sa_taille_et_ses_couleurs
+* test_les_images_ne_se_chevauchent_pas
+* test_une_image_absente_est_ignoree
+* test_trois_pages_de_la_meme_disposition
+* test_la_page_suit_la_taille_a_l_ecran
+[1m5/5 passed.
+[0m[4m
+
+res://tests/test_audit.gd
+[0m* test_les_valeurs_sont_celles_de_regles
+* test_une_ville_neuve_declare_honnetement
+* test_on_ne_declare_que_pendant_l_avertissement_d_une_annee_de_sacrifice
+* test_une_declaration_inconnue_est_refusee
+* test_le_sacrifice_declare_compte_les_ames_declarees
+* test_l_amende_vaut_deux_fois_la_somme_cachee
+* test_sans_controle_on_ne_paie_que_la_part_declaree
+* test_un_controle_fait_payer_tout_plus_l_amende_et_fache_la_ville
+* test_une_declaration_honnete_n_est_jamais_controlee
+* test_une_amende_trop_lourde_compte_comme_un_sacrifice_impaye
+* test_la_declaration_repart_a_honnete_apres_le_sacrifice
+* test_la_declaration_est_sauvegardee
+* test_une_partie_enregistree_avant_l_audit_se_relit_en_honnete
+[1m13/13 passed.
+[0m[4m
+
+res://tests/test_bulle_du_tuto.gd
+[0m* test_quitter_demande_un_second_clic
+* test_une_nouvelle_etape_desarme_quitter
+* test_quitter_est_cache_a_la_derniere_etape
+* test_entree_fait_suivant_seulement_aux_etapes_de_lecture
+* test_entree_ne_fait_rien_quand_la_bulle_est_reduite
+* test_seule_l_etape_de_la_barre_montre_la_barre_du_haut
+* test_la_barre_du_haut_brille_puis_s_eteint
+* test_une_etape_a_lire_arrete_le_temps_et_une_attente_le_relance
+* test_bouger_la_vue_valide_l_etape_de_la_vue
+* test_l_etape_de_la_barre_fait_briller_la_barre_du_haut
+* test_la_lueur_de_la_barre_du_haut_bouge_vraiment
+[1m11/11 passed.
+[0m[4m
+
+res://tests/test_carte.gd
+[0m* test_fait_48_x_48_cases_comme_dans_regles
+* test_contient_une_case_par_position_soit_1024
+* test_lit_le_bon_terrain_a_chaque_position
+* test_ne_confond_pas_x_et_y
+ERROR: La case (0, 2) est en dehors de la carte.
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] lire_case (res://sim/regles_carte.gd:32)
+       [1] test_ne_confond_pas_x_et_y (res://tests/test_carte.gd:51)
+       [2] _run_test (res://addons/gut/gut.gd:622)
+       [3] _test_the_scripts (res://addons/gut/gut.gd:835)
+[34m[ExpectedError][0mExpected push_error error containing 'en dehors de la carte'.  
+* test_rend_une_case_sans_batiment_au_depart
+* test_accepte_les_quatre_coins
+* test_refuse_une_case_juste_en_dehors_de_chaque_bord
+* test_lire_case_signale_une_erreur_claire_en_dehors_de_la_carte
+ERROR: La case (48, 0) est en dehors de la carte.
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] lire_case (res://sim/regles_carte.gd:32)
+       [1] test_lire_case_signale_une_erreur_claire_en_dehors_de_la_carte (res://tests/test_carte.gd:85)
+       [2] _run_test (res://addons/gut/gut.gd:622)
+       [3] _test_the_scripts (res://addons/gut/gut.gd:835)
+[34m[ExpectedError][0mExpected push_error error containing 'La case (48, 0) est en dehors de la carte.'.  
+ERROR: La case (-1, 5) est en dehors de la carte.
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] lire_case (res://sim/regles_carte.gd:32)
+       [1] test_lire_case_signale_une_erreur_claire_en_dehors_de_la_carte (res://tests/test_carte.gd:87)
+       [2] _run_test (res://addons/gut/gut.gd:622)
+       [3] _test_the_scripts (res://addons/gut/gut.gd:835)
+[34m[ExpectedError][0mExpected push_error error containing 'La case (-1, 5) est en dehors de la carte.'.  
+* test_est_toujours_la_meme_elle_est_fixe
+* test_donne_deux_cartes_independantes
+* test_contient_les_trois_terrains_dont_une_riviere_de_haut_en_bas
+* test_laisse_de_la_place_a_batir_des_deux_cotes_de_la_riviere
+* test_refuse_un_dessin_vide
+ERROR: Le dessin de la carte est vide.
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] creer_carte_depuis_dessin (res://sim/regles_carte.gd:51)
+       [1] test_refuse_un_dessin_vide (res://tests/test_carte.gd:149)
+       [2] _run_test (res://addons/gut/gut.gd:622)
+       [3] _test_the_scripts (res://addons/gut/gut.gd:835)
+[34m[ExpectedError][0mExpected push_error error containing 'vide'.  
+* test_refuse_des_lignes_de_longueurs_differentes
+ERROR: Ligne 1 du dessin : 2 cases au lieu de 3. Toutes les lignes doivent avoir la même longueur.
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] creer_carte_depuis_dessin (res://sim/regles_carte.gd:61)
+       [1] test_refuse_des_lignes_de_longueurs_differentes (res://tests/test_carte.gd:154)
+       [2] _run_test (res://addons/gut/gut.gd:622)
+       [3] _test_the_scripts (res://addons/gut/gut.gd:835)
+[34m[ExpectedError][0mExpected push_error error containing 'même longueur'.  
+* test_refuse_un_symbole_inconnu
+ERROR: Symbole inconnu « X » dans le dessin de la carte, ligne 0.
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] creer_carte_depuis_dessin (res://sim/regles_carte.gd:66)
+       [1] test_refuse_un_symbole_inconnu (res://tests/test_carte.gd:159)
+       [2] _run_test (res://addons/gut/gut.gd:622)
+       [3] _test_the_scripts (res://addons/gut/gut.gd:835)
+[34m[ExpectedError][0mExpected push_error error containing 'Symbole inconnu'.  
+* test_seule_l_herbe_est_constructible
+[1m16/16 passed.
+[0m[4m
+
+res://tests/test_carte_de_lumiere.gd
+[0m* test_les_quatre_etats_suivent_le_nombre_de_services
+* test_une_case_sans_habitation_n_a_pas_d_etat
+* test_un_quartier_servi_est_plus_lumineux_qu_un_quartier_oublie
+* test_la_lumiere_reste_entre_0_et_1_et_la_lande_vide_est_noire
+* test_un_chemin_qui_ne_dessert_personne_reste_dans_le_noir
+* test_les_transitions_sont_douces
+* test_l_image_a_un_pixel_par_case
+* test_chaque_etat_a_sa_teinte_sa_lampe_et_sa_flaque
+* test_le_dessin_allume_un_quartier_en_fondu_puis_le_fige
+* test_une_maison_froide_est_teintee_de_froid_dans_le_dessin
+* test_la_mini_carte_montre_les_maisons_froides_en_bleu
+* test_le_decor_autour_d_une_maison_oubliee_n_a_aucune_lumiere
+* test_dans_un_quartier_froid_le_decor_reste_eteint
+* test_seules_les_maisons_allumees_ont_un_foyer_qui_fume
+* test_dans_un_quartier_froid_les_lampes_ne_sont_que_des_braises
+* test_une_maison_allumee_seule_n_est_pas_traitee_comme_un_quartier_froid
+* test_les_lucioles_se_rassemblent_sur_les_quartiers_eclaires
+* test_la_teinte_suffit_a_reconnaitre_les_fenetres_a_rallumer_ou_eteindre
+* test_une_maison_qui_devient_servie_passe_du_froid_au_chaud_en_fondu
+* test_le_decor_d_un_quartier_oublie_prend_le_froid
+* test_les_pelerins_partent_des_maisons_qui_vivent
+[1m21/21 passed.
+[0m[4m
+
+res://tests/test_colosse.gd
+[0m* test_les_valeurs_sont_celles_de_regles_md
+* test_sans_sceau_on_ne_batit_rien_meme_riche
+* test_un_sceau_et_ses_oboles_batissent_le_socle
+* test_un_sceau_sans_assez_d_oboles_attend
+* test_le_colosse_s_arrete_a_la_couronne
+* test_les_bonus_s_ajoutent_etage_par_etage
+* test_le_bonus_du_jardin_et_du_sacrifice_touchent_les_regles
+* test_le_bonus_du_sacrifice_joue_sur_le_sacrifice_paye
+* test_la_couronne_divise_la_penalite_par_deux
+* test_etages_et_palier_sont_sauvegardes
+* test_une_ancienne_sauvegarde_n_a_ni_etage_ni_palier
+[1m11/11 passed.
+[0m[4m
+
+res://tests/test_commandes_de_camera.gd
+[0m* test_le_zoom_garde_sous_le_curseur_le_meme_point_de_la_carte
+* test_un_cran_avant_puis_arriere_revient_au_meme_zoom
+* test_le_zoom_reste_entre_ses_limites
+* test_la_vue_ne_sort_jamais_de_la_carte
+* test_glisser_deplace_la_carte_avec_la_souris
+* test_un_tout_petit_mouvement_reste_un_clic
+* test_les_raccourcis_existent_et_zqsd_marche_en_azerty
+* test_regarder_un_point_le_met_au_milieu_au_zoom_voulu
+* test_le_point_a_atteindre_peut_etre_centre_mais_pas_depasse
+[1m9/9 passed.
+[0m[4m
+
+res://tests/test_couverture_de_la_ville.gd
+[0m* test_la_couverture_de_la_ville_vaut_celle_de_chaque_case
+* test_la_ville_d_essai_a_bien_des_services_et_des_trous
+* test_les_rangs_permis_valent_la_nuisance_la_plus_forte_de_chaque_case
+* test_l_evolution_des_maisons_suit_le_niveau_atteignable_de_chaque_case
+[1m4/4 passed.
+[0m[4m
+
+res://tests/test_couverture_partagee.gd
+[0m* test_les_services_par_case_sont_la_somme_des_services
+* test_le_decret_ville_vivante_et_la_lumiere_lisent_le_meme_seuil
+* test_avec_ou_sans_couverture_donnee_le_resultat_est_le_meme
+* test_la_photo_suit_la_ville_a_chaque_changement
+* test_une_photo_prise_avant_un_changement_n_est_plus_juste
+[1m5/5 passed.
+[0m[4m
+
+res://tests/test_curseur.gd
+[0m* test_l_image_du_curseur_a_la_bonne_taille
+* test_la_fleche_est_opaque_au_milieu_et_transparente_au_coin_oppose
+* test_la_pointe_est_sur_la_fleche
+[1m3/3 passed.
+[0m[4m
+
+res://tests/test_decrets.gd
+[0m* test_les_valeurs_sont_celles_de_regles_md
+* test_un_decret_de_l_an_2_a_l_an_10_seulement
+* test_le_decret_est_annonce_en_entrant_au_mois_1_de_l_an_2
+* test_aucun_decret_pendant_l_an_1
+* test_le_tirage_suit_le_hasard_et_ne_repete_jamais_le_caprice_de_l_an_dernier
+* test_veillees_deux_autels_de_plus_qu_au_mois_1
+* test_silence_aucun_bassin_de_plus
+* test_gardiens_trois_postes_en_marche
+* test_ville_vivante_part_des_maisons_servies_par_deux_services
+* test_ville_vivante_se_mesure_sur_toutes_les_maisons_occupees
+* test_grande_ville_vingt_pour_cent_d_ames_de_plus
+* test_sans_decret_pas_de_progression
+* test_un_decret_respecte_donne_un_sceau_et_rien_d_autre
+* test_un_decret_rate_coute_dix_pour_cent_du_tresor_et_cinq_de_mecontentement
+* test_la_penalite_ne_fait_pas_passer_sous_zero_a_elle_seule
+* test_la_penalite_n_est_jamais_negative_meme_si_le_tresor_d_avant_est_negatif
+* test_le_mecontentement_reste_borne_a_cent
+* test_la_penalite_mesure_le_tresor_avant_le_sacrifice_dans_un_vrai_mois
+* test_un_decret_respecte_dans_un_vrai_mois_donne_un_sceau
+* test_neuf_decrets_de_l_an_2_a_l_an_10
+* test_la_sauvegarde_garde_le_decret_ses_compteurs_et_les_sceaux
+* test_une_ancienne_sauvegarde_sans_decret_reste_lisible
+* test_un_decret_inconnu_dans_une_sauvegarde_est_ignore
+* test_l_humeur_du_roi_monte_avec_les_annees
+* test_grande_ville_n_est_plus_tiree_apres_l_an_6
+* test_silence_interdit_aussi_les_fontaines_mais_pas_les_puits
+* test_gardiens_un_poste_pour_quelques_habitations
+* test_chaque_jugement_est_note_dans_l_ordre
+* test_chaque_fin_d_annee_note_les_ames
+[1m29/29 passed.
+[0m[4m
+
+res://tests/test_depenses.gd
+[0m* test_reprend_la_table_de_regles
+* test_additionne_l_entretien_de_tous_les_batiments
+* test_est_preleve_chaque_mois_meme_sous_zero
+* test_part_du_taux_normal
+* test_bas_un_demi_denier_arrondi_vers_le_bas
+* test_normal_1_denier_haut_2_deniers
+* test_le_changement_de_taux_compte_des_le_mois_suivant
+* test_tombe_au_mois_12_a_partir_de_l_an_2_seulement
+* test_vaut_3_deniers_par_habitant
+* test_compte_les_mois_restants_avant_l_echeance
+* test_previent_3_mois_avant_pas_plus_tot
+* test_est_preleve_a_l_echeance_sans_penalite_si_le_tresor_suffit
+* test_n_est_pas_preleve_en_an_1
+* test_tresor_insuffisant_preleve_quand_meme_et_plus_20_de_mecontentement
+[1m14/14 passed.
+[0m[4m
+
+res://tests/test_dessin_du_sol.gd
+[0m* test_le_terrain_rocher_est_bien_un_terrain_du_jeu
+* test_chaque_sorte_de_sol_a_sa_classe
+* test_une_route_et_un_terrain_nu_sont_des_classes_a_part
+* test_un_batiment_debout_laisse_la_classe_du_terrain
+* test_un_jardin_maudit_reste_sur_la_terre_et_porte_la_malediction
+* test_hors_de_la_carte_la_classe_est_dehors
+* test_les_sprites_ont_tous_la_largeur_visee_sauf_les_tours_limitees_par_la_hauteur
+* test_la_hauteur_visible_est_mesuree_et_mise_en_cache
+* test_la_fumee_d_un_bassin_monte_moins_haut_que_celle_d_un_sanctuaire
+* test_le_pluriel_des_ames
+* test_la_cuisson_est_refaite_quand_la_carte_change
+* test_seuls_les_carreaux_autour_du_changement_sont_recuits
+* test_le_carreau_recuit_est_celui_de_la_case
+* test_la_cuisson_n_est_pas_refaite_si_rien_n_a_change
+* test_une_montee_de_niveau_recuit_son_carreau
+* test_poser_un_batiment_sur_de_l_herbe_refait_la_cuisson_pour_cacher_la_vegetation
+* test_les_carreaux_couvrent_le_monde_au_facteur_voulu
+* test_le_texte_colore_perd_ses_balises_en_alerte
+* test_le_sol_se_recuit_quand_un_abri_devient_une_tombe_maison
+* test_il_n_y_a_plus_de_joint_entre_les_cases
+* test_le_contour_suit_le_bord_exterieur_de_la_carte
+* test_pas_de_quadrillage_sans_outil
+* test_le_quadrillage_entoure_la_case_visee_et_s_estompe
+* test_le_quadrillage_s_arrete_au_bord_de_la_carte
+* test_la_tache_d_ancrage_reste_autour_du_pied
+* test_le_sol_se_recuit_quand_une_maison_grandit_pour_agrandir_sa_tache_de_terre
+* test_le_quadrillage_reste_pendant_le_trace_d_une_serie
+* test_les_ames_errantes_passent_derriere_les_batiments
+* test_le_fleuve_se_trouble_pendant_la_malediction_du_passeur
+[1m29/29 passed.
+[0m[4m
+
+res://tests/test_echelle_des_sprites.gd
+[0m* test_un_batiment_typique_a_la_largeur_du_losange_fois_le_facteur
+* test_le_sprite_debout_est_un_carre_de_la_bonne_taille
+* test_la_cible_d_emprise_est_au_milieu_de_55_a_75_pour_cent
+* test_les_batiments_des_quatre_coins_tiennent_dans_le_monde
+* test_le_clic_exact_est_inchange_avec_les_marges
+* test_les_couleurs_du_sol_sont_des_aplats_opaques
+* test_les_maisons_pauvres_sont_plus_petites_que_les_riches
+* test_un_service_garde_sa_taille
+* test_a_l_echelle_1_le_rect_est_celui_d_avant
+* test_une_petite_maison_est_centree_et_son_pied_rentre_dans_la_case
+* test_l_echelle_d_une_case_suit_le_niveau_de_sa_maison
+* test_les_flammes_d_une_petite_maison_partent_de_son_toit
+* test_le_fleuve_est_laiteux_et_plus_bleu
+[1m13/13 passed.
+[0m[4m
+
+res://tests/test_effets_des_aleas.gd
+[0m* test_le_temps_de_jeu_suit_les_mois_et_l_horloge_pas_la_montre
+    [DEPRECATED]:  wait_frames has been replaced with wait_physics_frames which is counted in _physics_process.  wait_process_frames has also been added which is counted in _process.
+* test_une_trace_s_efface_en_un_mois_de_jeu
+* test_reconstruire_efface_la_trace
+* test_on_se_souvient_du_dessin_d_une_case_detruite
+* test_une_destruction_laisse_une_trace_selon_sa_cause
+* test_le_feu_grandit_avec_le_mois
+* test_a_vitesse_double_un_feu_ne_au_second_mois_grandit_pendant_le_top_suivant
+* test_a_vitesse_double_une_trace_du_premier_mois_reste_visible
+* test_un_feu_charge_d_une_sauvegarde_s_affiche
+* test_le_batiment_noircit
+* test_un_feu_detruit_s_effondre_et_laisse_une_brulure
+* test_un_eboulement_tremble_avant_de_tomber
+* test_l_effondrement_se_termine
+* test_la_poussiere_part_quand_le_batiment_tombe
+[33m    --- Awaiting 0.65 seconds  ---
+[0m* test_un_jardin_qui_seche_laisse_une_terre_mouillee
+* test_les_ames_perdues_remontent_plus_souvent_pendant_un_debordement
+* test_les_jardins_fletrissent_pendant_une_annee_gatee
+* test_les_spores_s_arretent_avec_l_annee
+* test_une_maison_contaminee_s_efface
+* test_la_brume_part_du_centre_du_groupe
+* test_un_dessin_n_est_plus_memorise_quand_la_case_est_videe
+* test_les_volutes_d_un_abri_partent_de_son_toit
+[1m22/22 passed.
+[0m[4m
+
+res://tests/test_exemple.gd
+[0m* test_addition
+[1m1/1 passed.
+[0m[4m
+
+res://tests/test_familles_de_quartier.gd
+[0m* test_chaque_image_des_familles_existe_et_est_preparee
+* test_chaque_rang_existe_dans_chaque_famille
+* test_une_habitation_prend_un_dessin_de_famille_et_un_service_garde_le_sien
+* test_le_choix_est_stable_et_un_quartier_a_une_famille_dominante
+* test_chaque_famille_a_son_palais_signature_plus_large
+* test_un_seul_palais_par_quartier_devient_le_monument
+* test_sans_palais_aucun_monument_et_les_autres_dessins_ne_changent_pas
+[1m7/7 passed.
+[0m[4m
+
+res://tests/test_file_des_notifications.gd
+[0m* test_une_info_ne_fait_jamais_de_pastille
+* test_la_premiere_importante_apparait_tout_de_suite
+* test_le_delai_entre_deux_apparitions
+* test_le_plafond_n_est_jamais_depasse
+* test_la_carte_d_annonce_prend_une_place_du_plafond
+* test_une_carte_qui_arrive_fait_ceder_une_pastille
+* test_les_doublons_fusionnent
+* test_les_doublons_en_attente_fusionnent_aussi
+* test_une_sorte_vide_ne_fusionne_jamais
+* test_seule_une_critique_interrompt
+* test_une_critique_ignore_le_delai
+* test_l_attente_passe_la_plus_grave_d_abord
+* test_une_pastille_part_apres_sa_duree
+* test_ce_qui_attend_trop_longtemps_est_oublie
+* test_l_attente_est_bornee
+* test_ce_que_dit_une_alerte_ne_fait_pas_de_pastille
+* test_le_journal_fusionne_les_destructions
+* test_les_infos_vont_au_journal_seul
+* test_les_non_lus_se_comptent_et_s_effacent_a_l_ouverture
+* test_le_bouton_du_journal_montre_un_point_d_exclamation_sans_nombre
+* test_le_plafond_tient_avec_la_carte_d_annonce_et_une_critique
+* test_les_priorites_des_sortes
+* test_chaque_message_du_mois_a_une_sorte
+* test_le_bandeau_n_est_pas_refait_si_rien_ne_change
+* test_une_alerte_nouvelle_s_eclaire_une_fois
+* test_le_panneau_compact_garde_les_explications_dans_la_bulle
+[33m    38 Orphans[0m
+[33m        * [@HBoxContainer@12901:<HBoxContainer#10289953116283>] + 3
+        * [@MarginContainer@12893:<MarginContainer#10289785344127>] + 1
+        * [@MarginContainer@12883:<MarginContainer#10289449799937>] + 1
+        * [@MarginContainer@12889:<MarginContainer#10289651126544>] + 1
+        * [@HBoxContainer@12897:<HBoxContainer#10289818899197>] + 3
+        * [@HBoxContainer@12881:<HBoxContainer#10289282029347>] + 3
+        * [@MarginContainer@12877:<MarginContainer#10289248474923>] + 1
+        * [@HBoxContainer@12871:<HBoxContainer#10288946485950>] + 3
+        * [@HBoxContainer@12887:<HBoxContainer#10289483360029>] + 3
+        * [@MarginContainer@12891:<MarginContainer#10289718241270>] + 1
+        * [@MarginContainer@12875:<MarginContainer#10289181370530>] + 1
+        * [@MarginContainer@12873:<MarginContainer#10289114261720>] + 1
+        * [@MarginContainer@12903:<MarginContainer#10290120894921>] + 1
+        * [@MarginContainer@12905:<MarginContainer#10290188003787>] + 1[0m
+* test_fermer_une_pastille
+[33m38 orphans[0m
+[1m27/27 passed.
+[0m[4m
+
+res://tests/test_generation.gd
+[0m* test_le_numero_0_est_la_carte_classique
+* test_le_meme_numero_donne_toujours_la_meme_carte
+* test_une_carte_a_la_bonne_taille_et_tient_les_garanties
+* test_cinquante_cartes_tiennent_toutes_les_garanties
+* test_aucun_rocher_ne_touche_l_eau
+* test_le_fleuve_traverse_la_carte
+* test_une_ville_sur_une_carte_numerotee
+* test_un_numero_au_hasard_est_dans_les_bornes
+[1m8/8 passed.
+[0m[4m
+
+res://tests/test_hasard.gd
+[0m* test_un_tirage_sous_la_chance_fait_arriver_l_evenement
+* test_une_chance_nulle_n_arrive_jamais_meme_avec_un_tirage_a_0
+* test_jamais_et_toujours_font_ce_qu_ils_disent
+* test_les_tirages_fixes_sont_rejoues_dans_l_ordre_puis_plus_rien_n_arrive
+* test_le_vrai_hasard_reste_entre_0_et_1
+[1m5/5 passed.
+[0m[4m
+
+res://tests/test_horizon.gd
+[0m* test_la_cascade_tombe_la_ou_l_eau_touche_un_bord_visible
+* test_la_carte_de_depart_a_une_cascade
+* test_sans_eau_au_bord_il_n_y_a_pas_de_cascade
+* test_l_horizon_est_derriere_la_carte
+* test_les_cases_voisines_forment_une_seule_chute
+[1m5/5 passed.
+[0m[4m
+
+res://tests/test_horloge_du_decor.gd
+[0m* test_le_decor_avance_quand_le_jeu_tourne
+* test_le_decor_s_arrete_en_pause
+* test_il_repart_d_ou_il_s_etait_arrete
+[1m3/3 passed.
+[0m[4m
+
+res://tests/test_hud.gd
+[0m* test_reglages_absents_donnent_les_valeurs_par_defaut
+* test_reglages_ecrits_puis_relus
+* test_reglages_abimes_ou_hors_limites
+* test_retablir_et_decibels
+* test_les_reglages_ne_sont_pas_dans_la_sauvegarde
+* test_mini_carte_aller_retour
+* test_mini_carte_couleurs_par_categorie
+* test_chaque_categorie_a_sa_couleur
+* test_journal_mois_calme
+* test_journal_les_dangers_en_rouge_et_d_abord
+* test_journal_garde_un_nombre_limite_de_messages
+* test_menu_principal_avec_et_sans_partie
+* test_au_tout_premier_lancement_le_tutoriel_est_conseille
+* test_le_bouton_tutoriel_previent_la_scene
+[33m    17 Orphans[0m
+[33m        * [<Control#11111248173737>(ecran_titre.gd)] + 16[0m
+* test_menu_principal_tient_a_l_ecran
+* test_le_hud_tient_dans_l_ecran_sans_chevauchement
+* test_le_hud_occupe_au_plus_20_pourcent_de_la_hauteur
+* test_le_plateau_defile_quand_tout_ne_tient_pas
+* test_les_prix_trop_chers_passent_en_rouge
+* test_le_bouton_a_cinq_etats
+* test_le_panneau_lateral_ne_depasse_pas_18_pourcent_ni_le_bas
+* test_le_decor_est_deterministe_et_jamais_sur_un_batiment
+* test_loin_de_la_ville_le_decor_est_clairseme
+* test_la_lande_a_des_lieux_reconnaissables
+* test_au_moins_un_decor_pour_trois_batiments
+* test_chaque_element_de_decor_a_son_image
+* test_l_etalonnage_glisse_et_change_de_teinte_selon_la_saison
+* test_seuls_vivres_culture_et_bains_fument
+* test_les_chiffres_flottants_s_effacent
+[33m    --- Awaiting 2.0 seconds  ---
+[0m* test_un_vol_de_chauves_souris_passe_puis_s_en_va
+    [DEPRECATED]:  wait_frames has been replaced with wait_physics_frames which is counted in _physics_process.  wait_process_frames has also been added which is counted in _process.
+* test_un_vol_de_chauves_souris_s_arrete_en_pause
+    [DEPRECATED]:  wait_frames has been replaced with wait_physics_frames which is counted in _physics_process.  wait_process_frames has also been added which is counted in _process.
+* test_la_jauge_de_mecontentement_est_dans_la_barre_du_haut
+    [DEPRECATED]:  wait_frames has been replaced with wait_physics_frames which is counted in _physics_process.  wait_process_frames has also been added which is counted in _process.
+* test_les_alertes_previennent_de_la_disette_avant_les_abandons
+* test_les_alertes_montrent_les_quartiers_exposes_a_la_contagion
+* test_les_dangers_passent_avant_les_avertissements_et_le_bandeau_en_montre_trois
+    [DEPRECATED]:  wait_frames has been replaced with wait_physics_frames which is counted in _physics_process.  wait_process_frames has also been added which is counted in _process.
+* test_le_journal_nomme_le_batiment_maudit_par_le_passeur
+* test_les_montees_de_rang_ne_font_pas_de_pastille
+* test_le_curseur_change_de_lueur_selon_l_outil
+* test_jardins_devant_les_maisons_modestes_seulement
+* test_vue_des_besoins_choisit_la_couleur_du_diagnostic
+* test_vue_des_besoins_lit_toutes_les_maisons
+* test_une_fenetre_rouverte_pendant_son_fondu_est_ouverte
+* test_espace_ne_valide_jamais_un_bouton
+* test_la_mini_carte_colore_chaque_case_a_sa_place
+[33m    1 Orphans[0m
+[33m        * [<Node2D#11672278276090>][0m
+* test_la_zone_d_un_service_pose_s_allume_puis_s_efface
+[33m    --- Awaiting 1.7 seconds  ---
+[0m* test_le_journal_accorde_ses_pluriels
+* test_le_compte_a_rebours_pulse_le_mois_du_sacrifice
+* test_le_menu_principal_se_parcourt_au_clavier
+    [DEPRECATED]:  wait_frames has been replaced with wait_physics_frames which is counted in _physics_process.  wait_process_frames has also been added which is counted in _process.
+* test_sur_la_mini_carte_les_maisons_riches_sont_plus_vives
+* test_chaque_batiment_debout_a_une_couleur_de_lampe
+* test_le_panneau_des_objectifs_propose_la_declaration_pendant_l_avertissement
+[33m    32 Orphans[0m
+[33m        * [@MarginContainer@14121:<MarginContainer#11854193627680>] + 1
+        * [@HBoxContainer@14125:<HBoxContainer#11854227182684>] + 3
+        * [@MarginContainer@14142:<MarginContainer#11854931825800>] + 1
+        * [@MarginContainer@14140:<MarginContainer#11854864718865>] + 1
+        * [@MarginContainer@14134:<MarginContainer#11854663392292>] + 1
+        * [@MarginContainer@14117:<MarginContainer#11854059412631>] + 1
+        * [@MarginContainer@14119:<MarginContainer#11854126521516>] + 1
+        * [@MarginContainer@14127:<MarginContainer#11854394956977>] + 1
+        * [@MarginContainer@14133:<MarginContainer#11854596284227>] + 1
+        * [@HBoxContainer@14138:<HBoxContainer#11854696947528>] + 3
+        * [@HBoxContainer@14115:<HBoxContainer#11853891644710>] + 3
+        * [@HBoxContainer@14131:<HBoxContainer#11854428515778>] + 3[0m
+* test_le_journal_annonce_le_controle_et_l_amende
+* test_la_vue_des_besoins_montre_sa_legende
+* test_la_fiche_marque_les_besoins_par_des_images
+* test_le_journal_fait_le_bilan_de_l_annee
+* test_une_defaite_donne_un_conseil_pas_une_victoire
+* test_le_journal_rappelle_la_declaration_au_premier_mois_d_avertissement
+* test_la_fiche_nomme_ce_qui_manque_a_une_habitation_qui_va_redescendre
+* test_l_aide_explique_le_but_du_jeu
+* test_la_carte_du_decret_dit_la_condition_et_l_avancee
+* test_le_panneau_propose_l_etage_du_colosse_quand_un_sceau_attend
+* test_le_meilleur_score_est_garde_a_part
+* test_le_journal_explique_un_batiment_a_l_arret
+* test_le_bilan_des_parties_ajoute_une_ligne_par_partie
+* test_le_panneau_previent_si_l_etage_empeche_de_payer_le_sacrifice
+* test_la_barre_grise_les_batiments_sous_cadenas
+* test_le_panneau_des_objectifs_ne_montre_pas_de_lignes_vides_au_debut
+* test_le_panneau_des_objectifs_dit_ce_que_rapporte_un_decret
+* test_l_aide_a_un_chapitre_des_mots_du_royaume
+* test_le_message_du_debut_dit_le_but_et_le_decret
+* test_les_textes_ne_promettent_pas_de_decret_en_l_an_1
+* test_le_detail_du_sacrifice_suit_la_declaration_et_le_colosse
+* test_l_annonce_des_nouveaux_batiments_reste_courte
+* test_le_choix_de_la_carte_lance_le_bon_numero
+* test_l_aide_est_rangee_en_chapitres_courts
+* test_le_chapitre_des_habitations_explique_les_niveaux
+* test_un_clic_dans_le_sommaire_ouvre_le_chapitre
+* test_le_reglage_des_annonces_est_garde_et_retabli
+* test_les_options_choisissent_cartes_ou_journal_seul
+* test_le_journal_ne_plante_pas_si_le_batiment_maudit_a_disparu
+* test_le_bilan_de_l_annee_du_journal_dit_le_score
+[33m18 orphans[0m
+[1m81/81 passed.
+[0m[4m
+
+res://tests/test_images.gd
+[0m* test_chaque_batiment_a_son_image
+* test_chaque_niveau_d_habitation_a_son_image
+* test_les_sprites_de_batiments_sont_de_vraies_images_carrees_et_transparentes
+* test_chaque_sprite_de_batiment_est_liste_et_les_autres_non
+* test_le_pied_de_chaque_sprite_touche_le_bas_de_l_image
+[1m5/5 passed.
+[0m[4m
+
+res://tests/test_imprevus.gd
+[0m* test_tout_batiment_et_toute_habitation_occupee_mais_ni_route_ni_parcelle_vide
+* test_1_pourcent_par_mois_loin_de_toute_eau
+* test_divise_par_2_dans_le_rayon_d_un_puits
+* test_divise_par_2_a_2_cases_de_la_riviere_pas_a_3
+* test_le_puits_et_la_riviere_ne_se_cumulent_pas
+* test_un_tirage_reussi_met_le_feu_au_batiment
+* test_aucun_feu_ne_demarre_la_premiere_annee
+* test_les_feux_reprennent_des_l_an_2
+* test_sans_tirage_reussi_rien_ne_brule
+* test_un_feu_sans_vigiles_detruit_le_batiment_le_mois_suivant
+* test_un_poste_de_vigiles_a_portee_eteint_le_feu
+* test_des_vigiles_trop_loin_5_cases_ne_sauvent_rien
+* test_le_feu_peut_gagner_les_4_voisins_du_batiment_brule
+* test_en_jeu_on_a_un_mois_pour_poser_des_vigiles
+* test_retour_apres_une_demolition_rend_aussi_le_feu
+* test_une_ferme_qui_touche_l_eau_produit_20_les_autres_15
+* test_seuls_les_batiments_a_2_cases_de_l_eau_sont_maudissables
+* test_le_passeur_maudit_un_seul_batiment_tire_au_sort
+* test_le_passeur_vise_d_abord_les_jardins
+* test_sans_jardin_pres_du_fleuve_il_vise_les_autres_batiments
+* test_20_pourcent_par_mois_pas_plus
+* test_pas_de_malediction_la_premiere_annee
+* test_sans_rien_pres_du_fleuve_le_passeur_ne_frappe_pas
+* test_un_batiment_maudit_est_a_l_arret_et_libere_ses_travailleurs
+* test_une_ferme_inondee_ne_produit_rien_pendant_3_mois_puis_repart
+* test_se_tire_au_mois_1_avec_15_pourcent_de_chance
+* test_une_bonne_annee_efface_la_mauvaise_recolte_de_l_annee_d_avant
+* test_dure_toute_l_annee_pas_de_nouveau_tirage_les_autres_mois
+* test_divise_la_production_par_2_arrondi_vers_le_bas
+* test_un_quartier_est_dense_a_partir_de_8_voisines
+* test_une_epidemie_vide_l_habitation_et_ses_voisines_sans_hygiene
+* test_l_hygiene_protege_pas_d_epidemie_pres_de_thermes
+* test_les_habitations_exposees_a_la_contagion_sont_denses_et_sans_hygiene
+* test_des_thermes_a_portee_retirent_le_quartier_des_exposees
+* test_un_batiment_est_vieux_au_dela_de_60_mois
+* test_jeune_et_sans_dette_aucun_risque_vieux_2_pourcent
+* test_en_dette_2_pourcent_pour_un_jeune_4_pourcent_pour_un_vieux
+* test_les_routes_et_les_habitations_ne_s_effondrent_jamais
+* test_un_effondrement_detruit_le_batiment
+* test_chaque_mois_les_batiments_prennent_1_mois_et_les_inondations_reculent
+* test_un_batiment_neuf_a_0_mois_et_vieillit_avec_le_temps
+* test_reconstruire_remet_l_age_a_0
+[1m42/42 passed.
+[0m[4m
+
+res://tests/test_infobulles.gd
+[0m* test_le_temple_dit_son_prix_son_entretien_son_service_et_ses_travailleurs
+* test_la_ferme_et_le_grenier_disent_ce_qu_ils_font_du_ble
+* test_la_route_n_a_ni_entretien_ni_travailleurs_et_se_trace
+* test_chaque_batiment_a_une_infobulle
+* test_la_bulle_d_un_batiment_ferme_tient_dans_l_ecran_au_bord_gauche_et_au_bord_droit
+* test_une_longue_ligne_passe_a_la_ligne_et_ne_depasse_pas_la_largeur_permise
+* test_une_bulle_courte_garde_la_taille_de_son_texte
+* test_la_bulle_pres_du_curseur_ne_sort_pas_dans_le_coin_bas_droit
+[1m8/8 passed.
+[0m[4m
+
+res://tests/test_isometrie.gd
+[0m* test_chaque_case_fait_l_aller_retour
+* test_un_point_juste_a_l_interieur_de_chaque_pointe_reste_sur_la_case
+* test_un_point_juste_derriere_un_bord_tombe_sur_la_case_voisine
+* test_le_losange_est_deux_fois_plus_large_que_haut
+* test_toute_la_carte_tient_dans_le_monde
+* test_un_batiment_debout_pose_son_pied_sur_la_pointe_du_bas
+* test_l_ordre_de_dessin_passe_par_chaque_case_une_fois
+* test_une_case_est_dessinee_apres_celles_qui_sont_derriere_elle
+* test_l_ordre_marche_aussi_sur_une_carte_pas_carree
+[1m9/9 passed.
+[0m[4m
+
+res://tests/test_lampes_des_chemins.gd
+[0m* test_un_chemin_sans_habitation_n_a_aucune_lampe
+* test_un_chemin_avec_une_maison_a_une_lampe_toutes_les_trois_cases
+* test_plusieurs_maisons_eclairent_plus_de_chemin
+* test_une_maison_loin_du_chemin_n_eclaire_rien
+* test_un_terrain_nu_sans_ame_n_eclaire_pas
+* test_la_lampe_disparait_avec_la_maison
+* test_les_lanternes_au_hasard_ont_quitte_les_chemins_vides
+* test_les_lampes_sont_les_memes_a_chaque_calcul
+[1m8/8 passed.
+[0m[4m
+
+res://tests/test_lumiere_du_royaume.gd
+[0m* test_la_nuit_des_ames_est_plus_sombre_que_la_brume_claire_mais_reste_lisible
+* test_la_lumiere_glisse_sans_saut_d_une_annee_a_l_autre
+* test_les_lueurs_ressortent_dans_la_nuit
+* test_le_mois_de_l_annee_suit_la_date_et_l_horloge
+* test_la_carte_prend_la_lumiere_mais_pas_l_interface
+* test_a_vitesse_double_la_lumiere_avance_de_deux_mois_par_tour_sans_sauter
+[1m6/6 passed.
+[0m[4m
+
+res://tests/test_main_d_oeuvre.gd
+[0m* test_la_moitie_des_habitants_travaille_arrondi_vers_le_bas
+* test_les_besoins_sont_ceux_de_regles
+* test_part_des_habitants_qui_travaillent
+* test_sans_habitants_tout_ce_qui_demande_des_travailleurs_est_a_l_arret
+* test_avec_assez_de_travailleurs_rien_n_est_a_l_arret
+* test_les_vivres_passent_avant_la_culture_meme_plus_loin_sur_la_carte
+* test_l_ordre_eau_securite_hygiene_culture
+* test_a_priorite_egale_l_ordre_de_lecture_de_la_carte
+* test_un_petit_batiment_plus_loin_peut_encore_tourner
+* test_une_ferme_a_l_arret_ne_produit_rien
+* test_une_ferme_avec_ses_travailleurs_produit
+* test_un_grenier_a_l_arret_ne_recoit_pas_la_recolte_mais_garde_son_ble
+* test_la_recolte_est_perdue_si_aucun_grenier_ne_tourne
+* test_un_service_a_l_arret_ne_couvre_personne
+* test_des_vigiles_a_l_arret_n_eteignent_pas_les_feux
+* test_l_entretien_reste_du_a_l_arret
+* test_le_rapport_du_mois_donne_le_bilan_du_travail
+* test_la_fiche_d_une_habitation_dit_qu_un_service_manque_de_travailleurs
+* test_demolir_puis_defaire_ne_garde_pas_un_vieil_arret
+[1m19/19 passed.
+[0m[4m
+
+res://tests/test_maisons.gd
+[0m* test_compte_les_quatre_cotes
+* test_compte_une_route_posee_en_diagonale
+* test_compte_une_route_a_trois_cases
+* test_ne_compte_pas_une_route_a_quatre_cases
+* test_une_habitation_au_bord_de_la_carte_ne_plante_pas
+* test_ne_confond_pas_la_route_avec_un_autre_batiment
+* test_reste_une_parcelle_sans_route
+* test_atteint_la_tente_avec_une_route_seule
+* test_atteint_la_maison_avec_route_eau_nourriture
+* test_atteint_la_villa_avec_les_quatre_services
+* test_retombe_a_la_tente_si_la_nourriture_manque
+* test_retombe_a_la_parcelle_sans_route_meme_avec_tous_les_services
+* test_commence_en_parcelle_sans_habitant
+* test_met_le_delai_a_devenir_une_tente
+* test_ne_monte_que_d_un_seul_niveau_a_la_fois
+* test_ne_monte_plus_une_fois_au_sommet
+* test_remet_le_compteur_a_zero_si_les_conditions_sont_perdues_en_route
+* test_part_bien_d_une_villa
+* test_descend_des_le_mois_suivant_sans_sursis
+* test_descend_d_un_niveau_par_mois_si_tout_disparait
+* test_retombe_en_parcelle_si_la_route_disparait
+* test_peut_remonter_ensuite_apres_le_delai
+* test_vaut_zero_sur_une_ville_vide
+* test_suit_les_habitants_de_chaque_niveau
+* test_additionne_toutes_les_habitations
+* test_compte_une_villa_pour_25
+* test_retombe_quand_une_habitation_est_demolie
+* test_ne_compte_pas_les_batiments_qui_ne_sont_pas_des_habitations
+* test_donne_le_nombre_du_niveau
+* test_donne_les_bonnes_coordonnees_sans_confondre_x_et_y
+* test_s_arrete_a_la_villa_sans_thermes
+* test_atteint_la_domus_avec_les_thermes
+* test_atteint_le_palais_avec_l_ecole_en_plus
+* test_monte_un_niveau_a_la_fois_jusqu_en_haut
+* test_un_palais_prive_de_thermes_retombe_en_villa_pas_en_domus
+* test_une_fontaine_remplace_le_puits_pour_tenir_le_palais
+* test_diagnostic_ne_repond_rien_sur_une_case_sans_habitation
+* test_diagnostic_ne_repond_rien_hors_de_la_carte
+* test_une_parcelle_sans_route_a_besoin_d_une_route_pour_devenir_tente
+* test_compte_les_mois_restants_une_fois_les_conditions_reunies
+* test_les_mois_restants_ne_tombent_jamais_sous_un_pour_une_maison_prete
+* test_liste_les_services_du_niveau_suivant_presents_ou_manquants
+* test_distingue_pas_de_marche_de_marche_arrete_par_un_grenier_vide
+* test_annonce_qu_une_habitation_va_redescendre_quand_un_service_disparait
+* test_ne_propose_plus_de_niveau_suivant_au_niveau_maximum
+* test_donne_les_habitants_du_niveau_actuel
+[1m46/46 passed.
+[0m[4m
+
+res://tests/test_masque_du_sol.gd
+[0m* test_le_masque_a_un_pixel_par_case
+* test_chemin_eau_et_terre_retournee_ont_chacun_leur_canal
+* test_la_terre_retournee_disparait_quand_la_maison_depasse_l_abri
+* test_une_case_maudite_reste_de_la_terre_dans_le_masque
+* test_le_bruit_est_pret_tout_de_suite
+* test_deux_chemins_en_diagonale_ne_forment_pas_de_pont
+* test_deux_chemins_cote_a_cote_restent_relies
+[1m7/7 passed.
+[0m[4m
+
+res://tests/test_mecontentement.gd
+[0m* test_les_3_premiers_mois_de_famine_n_abandonnent_rien
+* test_au_4e_mois_10_pourcent_des_habitations_sont_abandonnees_arrondi_vers_le_haut
+* test_au_moins_une_habitation_meme_dans_une_toute_petite_ville
+* test_chaque_mois_de_famine_suivant_continue_d_abandonner
+* test_un_mois_sans_manque_remet_le_compteur_a_zero
+* test_en_jeu_4_mois_sans_ble_font_abandonner_une_habitation
+* test_part_de_0
+* test_se_calme_de_3_par_mois_sans_cause_sans_descendre_sous_0
+* test_famine_plus_10
+* test_taux_haut_plus_5_taux_bas_moins_5_en_plus_du_calme
+* test_tresor_negatif_plus_5
+* test_tribut_impaye_plus_20
+* test_habitations_sans_eau_plus_1_chacune_au_plus_10
+* test_une_parcelle_vide_ne_compte_pas_une_habitation_pres_d_un_puits_non_plus
+* test_les_causes_s_additionnent
+* test_ne_depasse_jamais_100
+* test_a_partir_de_80_l_impot_est_refuse_mais_l_entretien_reste_du
+* test_a_79_l_impot_rentre_encore
+* test_l_emeute_vise_les_2_batiments_les_plus_chers_hors_routes_et_habitations
+* test_a_prix_egal_le_premier_dans_l_ordre_de_lecture
+* test_a_100_les_batiments_sont_rases_et_la_jauge_retombe_a_60
+* test_sous_100_aucune_emeute
+* test_un_batiment_rase_ne_peut_pas_etre_defait_pour_recuperer_son_prix
+* test_raser_un_grenier_detruit_le_ble_qu_il_gardait
+* test_en_jeu_la_jauge_monte_jusqu_a_l_emeute
+* test_6_mois_d_affilee_sous_zero_defaite
+* test_le_compteur_repart_a_zero_des_que_le_tresor_redevient_positif_ou_nul
+[1m27/27 passed.
+[0m[4m
+
+res://tests/test_meteo.gd
+[0m* test_la_meteo_est_toujours_la_meme_pour_une_date
+* test_jamais_de_meteo_quand_un_imprevu_est_montre
+* test_la_meteo_est_rare_et_variee
+* test_changer_de_meteo_allume_et_eteint_les_effets
+* test_la_pluie_suit_la_carte
+* test_un_feu_ou_une_inondation_en_cours_compte_comme_un_imprevu_visible
+[1m6/6 passed.
+[0m[4m
+
+res://tests/test_nuisances.gd
+[0m* test_sans_nuisance_l_habitation_monte_jusqu_au_palais
+* test_une_ferme_a_2_cases_bloque_au_niveau_maison
+* test_une_ferme_a_3_cases_ne_gene_pas
+* test_la_distance_se_mesure_en_carre_la_diagonale_compte
+* test_un_grenier_a_2_cases_bloque_au_niveau_maison
+* test_un_marche_colle_bloque_au_niveau_villa
+* test_un_marche_a_2_cases_ne_gene_pas
+* test_la_nuisance_la_plus_severe_l_emporte
+* test_une_habitation_trop_haute_redescend_d_un_niveau_par_mois
+* test_quand_la_nuisance_disparait_elle_peut_remonter
+* test_la_fiche_dit_quel_batiment_bloque
+* test_la_fiche_ne_parle_pas_d_une_nuisance_qui_ne_gene_pas_encore
+* test_les_valeurs_sont_celles_de_regles
+[1m13/13 passed.
+[0m[4m
+
+res://tests/test_ouverture.gd
+[0m* test_chaque_batiment_est_dans_une_seule_ouverture
+* test_les_ouvertures_sont_celles_de_regles
+* test_au_depart_seuls_chemin_et_terrain_sont_ouverts
+* test_construire_un_batiment_ferme_est_refuse
+* test_poser_un_terrain_ouvre_la_premiere_ouverture
+* test_plusieurs_ouvertures_d_un_coup
+* test_ne_se_referme_ni_apres_demolition_ni_apres_retour
+* test_un_mois_qui_passe_ouvre_ce_que_les_habitations_meritent
+* test_cadenas_ignores_ouvre_tout
+* test_la_sauvegarde_garde_les_cadenas_et_une_ancienne_les_recalcule
+* test_les_batiments_du_tutoriel_sont_ouverts_a_temps
+[1m11/11 passed.
+[0m[4m
+
+res://tests/test_palette_etape_1.gd
+[0m* test_la_culture_n_est_plus_violette
+* test_sante_et_culture_se_separent_par_la_clarte
+* test_chaque_canal_des_saisons_reste_entre_90_et_100_pour_cent
+* test_la_route_pavee_reste_plus_claire_que_la_lande_et_ses_joints_plus_sombres
+* test_le_socle_est_neutre_et_seuls_les_services_ont_un_lisere
+* test_l_encens_de_la_culture_suit_la_couleur_de_la_culture_et_n_est_pas_violet
+* test_la_lande_est_plus_sombre_que_la_route_pavee
+[1m7/7 passed.
+[0m[4m
+
+res://tests/test_parite_typescript.gd
+[0m* test_24_mois_identiques_a_la_version_typescript
+[1m1/1 passed.
+[0m[4m
+
+res://tests/test_pose_animee.gd
+[0m* test_un_batiment_pose_surgit_petit_et_transparent
+* test_apres_la_pose_il_est_a_sa_taille_normale
+* test_une_case_sans_pose_n_est_pas_animee
+* test_demolir_ne_lance_pas_de_pose
+* test_le_dernier_anneau_de_pose_est_efface
+* test_il_s_etire_en_montant_puis_s_ecrase_a_l_impact
+* test_pas_d_anneau_ni_de_poussiere_avant_l_impact
+* test_une_pose_en_serie_est_decalee_case_par_case
+[1m8/8 passed.
+[0m[4m
+
+res://tests/test_rapidite.gd
+[0m* test_un_mois_coute_largement_moins_qu_un_battement_d_horloge
+      → 200 bâtiments, 675 habitants : 17.9 ms par mois
+[1m1/1 passed.
+[0m[4m
+
+res://tests/test_rayons.gd
+[0m* test_compte_1_pour_une_case_en_diagonale
+* test_compte_le_plus_grand_des_deux_ecarts_pas_leur_somme
+* test_vaut_0_sur_place_et_ne_depend_pas_du_sens
+* test_chaque_fournisseur_respecte_son_rayon<parameterized>
+    - params[0](["marche", "nourriture", 5])
+    - params[1](["puits", "eau", 3])
+    - params[2](["fontaine", "eau", 5])
+    - params[3](["thermes", "hygiene", 4])
+    - params[4](["temple", "religion", 5])
+    - params[5](["grandTemple", "religion", 8])
+    - params[6](["ecole", "education", 4])
+    - params[7](["theatre", "divertissement", 6])
+    - params[8](["arene", "divertissement", 8])
+    - params[9](["petitAutel", "religion", 3])
+    - params[10](["bassin", "eau", 2])
+    - params[11](["bains", "hygiene", 7])
+    - params[12](["forum", "education", 10])
+    - params[13](["odeon", "divertissement", 3])
+* test_la_fontaine_porte_plus_loin_que_le_puits
+* test_chaque_batiment_est_juge_sur_son_rayon_pas_sur_celui_du_service
+* test_l_arene_porte_plus_loin_que_le_theatre_le_grand_temple_que_le_temple
+* test_un_seul_des_deux_suffit
+* test_une_case_non_couverte_le_devient_des_qu_on_batit_le_puits
+* test_elle_retombe_des_qu_on_demolit_le_puits
+* test_un_deuxieme_puits_garde_la_case_couverte_quand_le_premier_tombe
+* test_un_batiment_refuse_ne_couvre_rien
+* test_additionne_les_services_des_batiments_poses
+* test_dit_ce_qui_manque
+* test_ne_manque_plus_rien_quand_tous_les_services_sont_fournis
+* test_une_case_hors_de_la_carte_ne_recoit_aucun_service
+* test_les_rayons_sont_bien_ceux_de_regles
+* test_un_marche_ne_nourrit_personne_si_le_grenier_est_vide
+* test_le_grenier_vide_ne_coupe_que_la_nourriture
+* test_une_ville_sans_aucun_batiment_ne_couvre_rien
+[1m20/20 passed.
+[0m[4m
+
+res://tests/test_repos.gd
+[0m* test_seul_un_batiment_qui_emploie_des_travailleurs_peut_dormir
+* test_au_repos_il_s_arrete_et_ne_prend_aucun_travailleur
+* test_son_entretien_est_divise_par_deux_arrondi_au_dessus
+* test_le_reveil_et_retour
+* test_demolir_efface_le_repos
+* test_la_sauvegarde_garde_le_repos_et_lit_les_anciennes
+[1m6/6 passed.
+[0m[4m
+
+res://tests/test_sauvegarde.gd
+[0m* test_aller_retour_donne_exactement_la_meme_ville
+* test_la_partie_reprise_continue_exactement_comme_l_originale
+* test_les_etats_particuliers_sont_gardes
+* test_le_travail_manquant_est_garde
+* test_la_carte_de_depart_garde_son_terrain
+* test_une_ville_neuve_fait_une_petite_sauvegarde
+* test_le_bouton_retour_n_est_pas_garde
+* test_refuse_un_texte_qui_n_est_pas_du_json
+ERROR: Sauvegarde illisible : ce n'est pas du JSON valide.
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] depuis_texte (res://sim/sauvegarde.gd:29)
+       [1] test_refuse_un_texte_qui_n_est_pas_du_json (res://tests/test_sauvegarde.gd:142)
+       [2] _run_test (res://addons/gut/gut.gd:622)
+       [3] _test_the_scripts (res://addons/gut/gut.gd:835)
+[34m[ExpectedError][0mExpected push_error error containing 'illisible'.  
+* test_refuse_un_json_qui_n_est_pas_un_dictionnaire
+ERROR: Sauvegarde illisible : ce n'est pas du JSON valide.
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] depuis_texte (res://sim/sauvegarde.gd:29)
+       [1] test_refuse_un_json_qui_n_est_pas_un_dictionnaire (res://tests/test_sauvegarde.gd:147)
+       [2] _run_test (res://addons/gut/gut.gd:622)
+       [3] _test_the_scripts (res://addons/gut/gut.gd:835)
+[34m[ExpectedError][0mExpected push_error error containing 'illisible'.  
+* test_refuse_un_fichier_vide
+ERROR: Sauvegarde illisible : ce n'est pas du JSON valide.
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] depuis_texte (res://sim/sauvegarde.gd:29)
+       [1] test_refuse_un_fichier_vide (res://tests/test_sauvegarde.gd:152)
+       [2] _run_test (res://addons/gut/gut.gd:622)
+       [3] _test_the_scripts (res://addons/gut/gut.gd:835)
+[34m[ExpectedError][0mExpected push_error error containing 'illisible'.  
+* test_refuse_quand_il_manque_une_information
+ERROR: Sauvegarde refusée : il manque « tresor »
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] depuis_dictionnaire (res://sim/sauvegarde.gd:123)
+       [1] _refusee (res://tests/test_sauvegarde.gd:136)
+       [2] test_refuse_quand_il_manque_une_information (res://tests/test_sauvegarde.gd:157)
+       [3] _run_test (res://addons/gut/gut.gd:622)
+       [4] _test_the_scripts (res://addons/gut/gut.gd:835)
+[34m[ExpectedError][0mune seule erreur expliquée
+* test_refuse_une_version_inconnue
+ERROR: Sauvegarde refusée : version 999 inconnue (attendue : 2)
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] depuis_dictionnaire (res://sim/sauvegarde.gd:123)
+       [1] _refusee (res://tests/test_sauvegarde.gd:136)
+       [2] test_refuse_une_version_inconnue (res://tests/test_sauvegarde.gd:161)
+       [3] _run_test (res://addons/gut/gut.gd:622)
+       [4] _test_the_scripts (res://addons/gut/gut.gd:835)
+[34m[ExpectedError][0mune seule erreur expliquée
+* test_refuse_un_tresor_qui_n_est_pas_un_nombre
+ERROR: Sauvegarde refusée : « tresor » n'est pas un nombre
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] depuis_dictionnaire (res://sim/sauvegarde.gd:123)
+       [1] _refusee (res://tests/test_sauvegarde.gd:136)
+       [2] test_refuse_un_tresor_qui_n_est_pas_un_nombre (res://tests/test_sauvegarde.gd:165)
+       [3] _run_test (res://addons/gut/gut.gd:622)
+       [4] _test_the_scripts (res://addons/gut/gut.gd:835)
+[34m[ExpectedError][0mune seule erreur expliquée
+* test_refuse_un_taux_d_impot_inconnu
+ERROR: Sauvegarde refusée : taux d'impôt inconnu
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] depuis_dictionnaire (res://sim/sauvegarde.gd:123)
+       [1] _refusee (res://tests/test_sauvegarde.gd:136)
+       [2] test_refuse_un_taux_d_impot_inconnu (res://tests/test_sauvegarde.gd:169)
+       [3] _run_test (res://addons/gut/gut.gd:622)
+       [4] _test_the_scripts (res://addons/gut/gut.gd:835)
+[34m[ExpectedError][0mune seule erreur expliquée
+* test_refuse_une_date_impossible
+ERROR: Sauvegarde refusée : date impossible
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] depuis_dictionnaire (res://sim/sauvegarde.gd:123)
+       [1] _refusee (res://tests/test_sauvegarde.gd:136)
+       [2] test_refuse_une_date_impossible (res://tests/test_sauvegarde.gd:173)
+       [3] _run_test (res://addons/gut/gut.gd:622)
+       [4] _test_the_scripts (res://addons/gut/gut.gd:835)
+[34m[ExpectedError][0mune seule erreur expliquée
+* test_refuse_un_terrain_inconnu
+ERROR: Sauvegarde refusée : terrain inconnu « X »
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] depuis_dictionnaire (res://sim/sauvegarde.gd:123)
+       [1] _refusee (res://tests/test_sauvegarde.gd:136)
+       [2] test_refuse_un_terrain_inconnu (res://tests/test_sauvegarde.gd:177)
+       [3] _run_test (res://addons/gut/gut.gd:622)
+       [4] _test_the_scripts (res://addons/gut/gut.gd:835)
+[34m[ExpectedError][0mune seule erreur expliquée
+* test_refuse_des_rangees_de_longueurs_differentes
+ERROR: Sauvegarde refusée : les rangées de la carte n'ont pas la même longueur
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] depuis_dictionnaire (res://sim/sauvegarde.gd:123)
+       [1] _refusee (res://tests/test_sauvegarde.gd:136)
+       [2] test_refuse_des_rangees_de_longueurs_differentes (res://tests/test_sauvegarde.gd:181)
+       [3] _run_test (res://addons/gut/gut.gd:622)
+       [4] _test_the_scripts (res://addons/gut/gut.gd:835)
+[34m[ExpectedError][0mune seule erreur expliquée
+* test_refuse_un_batiment_inconnu
+ERROR: Sauvegarde refusée : bâtiment inconnu en (8, 7)
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] depuis_dictionnaire (res://sim/sauvegarde.gd:123)
+       [1] _refusee (res://tests/test_sauvegarde.gd:136)
+       [2] test_refuse_un_batiment_inconnu (res://tests/test_sauvegarde.gd:185)
+       [3] _run_test (res://addons/gut/gut.gd:622)
+       [4] _test_the_scripts (res://addons/gut/gut.gd:835)
+[34m[ExpectedError][0mune seule erreur expliquée
+* test_refuse_un_batiment_hors_de_la_carte
+ERROR: Sauvegarde refusée : case (999, 7) hors de la carte
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] depuis_dictionnaire (res://sim/sauvegarde.gd:123)
+       [1] _refusee (res://tests/test_sauvegarde.gd:136)
+       [2] test_refuse_un_batiment_hors_de_la_carte (res://tests/test_sauvegarde.gd:189)
+       [3] _run_test (res://addons/gut/gut.gd:622)
+       [4] _test_the_scripts (res://addons/gut/gut.gd:835)
+[34m[ExpectedError][0mune seule erreur expliquée
+* test_refuse_deux_batiments_sur_la_meme_case
+ERROR: Sauvegarde refusée : case (8, 7) en double
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] depuis_dictionnaire (res://sim/sauvegarde.gd:123)
+       [1] _refusee (res://tests/test_sauvegarde.gd:136)
+       [2] test_refuse_deux_batiments_sur_la_meme_case (res://tests/test_sauvegarde.gd:193)
+       [3] _run_test (res://addons/gut/gut.gd:622)
+       [4] _test_the_scripts (res://addons/gut/gut.gd:835)
+[34m[ExpectedError][0mune seule erreur expliquée
+* test_refuse_un_batiment_sur_l_eau
+ERROR: Sauvegarde refusée : bâtiment sur un terrain interdit en (6, 0)
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] depuis_dictionnaire (res://sim/sauvegarde.gd:123)
+       [1] test_refuse_un_batiment_sur_l_eau (res://tests/test_sauvegarde.gd:202)
+       [2] _run_test (res://addons/gut/gut.gd:622)
+       [3] _test_the_scripts (res://addons/gut/gut.gd:835)
+[34m[ExpectedError][0m
+* test_refuse_une_parcelle_sans_habitation
+ERROR: Sauvegarde refusée : parcelle sans habitation en (6, 9)
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] depuis_dictionnaire (res://sim/sauvegarde.gd:123)
+       [1] _refusee (res://tests/test_sauvegarde.gd:136)
+       [2] test_refuse_une_parcelle_sans_habitation (res://tests/test_sauvegarde.gd:207)
+       [3] _run_test (res://addons/gut/gut.gd:622)
+       [4] _test_the_scripts (res://addons/gut/gut.gd:835)
+[34m[ExpectedError][0mune seule erreur expliquée
+* test_refuse_un_niveau_d_habitation_inconnu
+ERROR: Sauvegarde refusée : niveau d'habitation illisible en (6, 9)
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] depuis_dictionnaire (res://sim/sauvegarde.gd:123)
+       [1] _refusee (res://tests/test_sauvegarde.gd:136)
+       [2] test_refuse_un_niveau_d_habitation_inconnu (res://tests/test_sauvegarde.gd:216)
+       [3] _run_test (res://addons/gut/gut.gd:622)
+       [4] _test_the_scripts (res://addons/gut/gut.gd:835)
+[34m[ExpectedError][0mune seule erreur expliquée
+* test_ecrire_puis_lire_redonne_la_ville
+* test_lire_sans_fichier_donne_null_sans_erreur
+* test_une_nouvelle_ecriture_remplace_l_ancienne
+* test_un_fichier_abime_donne_null
+ERROR: Sauvegarde illisible : ce n'est pas du JSON valide.
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] depuis_texte (res://sim/sauvegarde.gd:29)
+       [1] lire (res://game/stockage.gd:43)
+       [2] test_un_fichier_abime_donne_null (res://tests/test_sauvegarde.gd:256)
+       [3] _run_test (res://addons/gut/gut.gd:622)
+       [4] _test_the_scripts (res://addons/gut/gut.gd:835)
+[34m[ExpectedError][0mExpected push_error error containing 'illisible'.  
+* test_effacer_supprime_la_sauvegarde
+* test_une_sauvegarde_illisible_est_mise_de_cote
+ERROR: Sauvegarde illisible : ce n'est pas du JSON valide.
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] depuis_texte (res://sim/sauvegarde.gd:29)
+       [1] mettre_de_cote_si_illisible (res://game/stockage.gd:56)
+       [2] test_une_sauvegarde_illisible_est_mise_de_cote (res://tests/test_sauvegarde.gd:275)
+       [3] _run_test (res://addons/gut/gut.gd:622)
+       [4] _test_the_scripts (res://addons/gut/gut.gd:835)
+[34m[ExpectedError][0mExpected push_error error containing 'illisible'.  
+* test_une_bonne_sauvegarde_ou_aucune_n_est_pas_mise_de_cote
+* test_les_verdicts_des_decrets_sont_gardes
+* test_une_ancienne_sauvegarde_sans_verdicts_se_lit
+* test_un_verdict_abime_est_ecarte_sans_refuser_la_sauvegarde
+* test_la_courbe_du_regne_est_gardee_et_une_ancienne_sauvegarde_se_lit
+[1m34/34 passed.
+[0m[4m
+
+res://tests/test_sauvegarde_differee.gd
+[0m* test_rien_n_est_ecrit_pendant_l_image_de_l_action
+* test_au_plus_une_ecriture_toutes_les_deux_secondes
+* test_rien_n_est_ecrit_sans_demande
+* test_forcer_ecrit_tout_de_suite_ce_qui_attend
+* test_le_mois_ecrit_toujours
+* test_oublier_empeche_de_reecrire_une_partie_effacee
+* test_une_fermeture_normale_ne_perd_aucune_action
+[1m7/7 passed.
+[0m[4m
+
+res://tests/test_scenario.gd
+[0m* test_les_valeurs_sont_celles_de_regles
+* test_une_ville_neuve_n_est_ni_finie_ni_perdue
+* test_5000_ames_ne_terminent_plus_la_partie
+* test_les_paliers_suivent_les_ames
+* test_un_palier_reste_acquis_quand_la_ville_perd_des_ames
+* test_le_score_additionne_ames_paliers_et_etages
+* test_le_rapport_du_mois_annonce_le_palier_atteint
+* test_la_ville_retient_le_plus_gros_nombre_d_habitants
+* test_la_dette_pendant_6_mois_fait_perdre
+* test_5_mois_de_dette_ne_font_pas_encore_perdre
+* test_defaite_par_la_dette_apres_6_vrais_mois
+* test_l_an_10_termine_acheve_le_regne
+* test_le_mois_11_de_l_an_10_on_joue_encore
+* test_dette_et_fin_du_regne_le_meme_mois_c_est_la_dette
+* test_ville_videe_apres_6_mois_sous_10_habitants
+* test_une_ville_qui_n_a_jamais_depasse_100_habitants_n_est_pas_videe
+* test_un_depart_de_partie_a_zero_habitant_n_est_pas_une_ville_videe
+* test_le_compteur_repart_a_zero_quand_la_ville_se_repeuple
+* test_exactement_10_habitants_ne_comptent_pas_comme_vide
+* test_continuer_n_est_possible_qu_apres_une_victoire
+* test_continuer_rend_la_partie_libre
+* test_en_partie_libre_plus_de_victoire_ni_de_limite_de_temps
+* test_en_partie_libre_la_dette_fait_encore_perdre
+* test_en_partie_libre_la_ville_videe_fait_encore_perdre
+* test_mois_restants_avant_la_limite
+* test_l_objectif_est_en_alerte_pendant_les_12_derniers_mois
+* test_la_fin_de_partie_survit_a_la_sauvegarde
+* test_la_partie_libre_survit_a_la_sauvegarde
+* test_une_sauvegarde_d_avant_s12_se_relit
+* test_refuse_une_fin_de_partie_inconnue
+ERROR: Sauvegarde refusée : fin de partie inconnue
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] depuis_dictionnaire (res://sim/sauvegarde.gd:123)
+       [1] test_refuse_une_fin_de_partie_inconnue (res://tests/test_scenario.gd:362)
+       [2] _run_test (res://addons/gut/gut.gd:622)
+       [3] _test_the_scripts (res://addons/gut/gut.gd:835)
+[34m[ExpectedError][0m
+[1m30/30 passed.
+[0m[4m
+
+res://tests/test_sons.gd
+[0m* test_sans_ecran_ni_musique_ni_ambiance
+* test_les_bruitages_restent
+* test_les_aleas_ont_leurs_bruitages
+* test_chaque_alea_a_son_bruitage_dans_le_mois
+* test_la_fin_de_partie_couvre_tout
+* test_chaque_bruitage_a_son_fichier
+* test_chaque_musique_et_ambiance_a_son_fichier
+* test_les_bus_sont_crees_une_seule_fois
+* test_les_curseurs_reglent_les_bus
+* test_un_bruitage_ne_part_pas_deux_fois_d_affilee
+* test_les_nouvelles_du_roi_sonnent_dans_l_ordre
+* test_un_rapport_sans_les_nouvelles_cles_reste_lu
+* test_le_roi_chante_quand_il_annonce_un_decret
+* test_la_musique_suit_l_humeur_de_la_ville
+* test_chaque_moment_a_son_morceau
+* test_le_volume_de_la_musique_est_retenu
+[1m16/16 passed.
+[0m[4m
+
+res://tests/test_surbrillance_tuto.gd
+[0m* test_chaque_etape_qui_demande_de_construire_montre_un_menu
+* test_les_autres_etapes_ne_montrent_rien
+* test_la_barre_fait_pulser_la_categorie_puis_le_batiment
+* test_surligner_rien_arrete_tout
+* test_un_bouton_deja_choisi_ne_pulse_pas
+* test_le_chemin_et_le_terrain_ont_une_miniature_dessinee
+* test_un_batiment_sans_miniature_n_en_invente_pas
+[1m7/7 passed.
+[0m[4m
+
+res://tests/test_temps.gd
+[0m* test_ne_produit_rien_sans_ferme
+* test_produit_15_unites_par_ferme
+* test_sans_grenier_tout_le_ble_produit_est_perdu
+* test_un_grenier_stocke_400_unites
+* test_jette_le_surplus_quand_le_grenier_est_plein
+* test_ne_mange_rien_sans_habitant
+* test_arrondit_au_superieur_25_habitants_mangent_3_unites
+* test_mange_1_unite_pour_10_habitants
+* test_vide_le_grenier_sans_descendre_sous_zero_et_signale_ce_qui_manque
+* test_rapportent_1_denier_par_habitant_au_taux_normal
+* test_ne_rapportent_rien_sans_habitant
+* test_commence_en_an_1_mois_1
+* test_avance_d_un_mois_a_chaque_tick
+* test_change_d_annee_apres_le_douzieme_mois
+* test_compte_les_mois_ecoules_depuis_le_depart
+* test_une_maison_retombe_en_tente_quand_le_ble_s_epuise
+* test_a_bien_paye_ses_six_batiments_au_depart
+* test_monte_en_tente_au_2e_mois_puis_en_maison_au_4e
+* test_arrive_a_l_an_2_mois_1_avec_les_bons_compteurs
+* test_ne_perd_rien_le_grenier_n_est_jamais_plein_en_12_mois
+* test_compte_ce_qui_est_pose_et_rien_d_autre
+* test_l_impot_et_la_consommation_comptent_les_memes_habitants
+* test_consommation_pour_arrondit_toujours_au_superieur
+* test_le_ble_perdu_plus_le_ble_stocke_font_le_ble_produit
+* test_la_recolte_du_mois_suffit_a_nourrir_meme_si_le_grenier_etait_vide
+* test_le_mois_ou_l_on_mange_la_derniere_unite_la_maison_tient_encore
+* test_grenier_vide_des_la_recolte_pas_de_distribution_la_maison_redescend
+[1m27/27 passed.
+[0m[4m
+
+res://tests/test_temps_forts_en_jeu.gd
+[0m* test_une_fin_d_annee_montre_le_jugement_puis_le_decret
+* test_echap_ferme_la_carte_et_montre_la_suivante
+* test_journal_seul_coupe_les_cartes
+* test_un_etage_bati_a_sa_carte_et_la_statue_monte
+[33m    30 Orphans[0m
+[33m        * [@MarginContainer@20283:<MarginContainer#18369910673704>] + 1
+        * [@HBoxContainer@20273:<HBoxContainer#18369474466339>] + 3
+        * [@MarginContainer@20259:<MarginContainer#18369105368688>] + 1
+        * [@MarginContainer@20263:<MarginContainer#18369239586672>] + 1
+        * [@HBoxContainer@20267:<HBoxContainer#18369273141270>] + 3
+        * [@HBoxContainer@20257:<HBoxContainer#18368937598922>] + 3
+        * [@HBoxContainer@20279:<HBoxContainer#18369675796433>] + 3
+        * [@MarginContainer@20269:<MarginContainer#18369440916171>] + 1
+        * [@MarginContainer@20281:<MarginContainer#18369843569387>] + 1
+        * [@MarginContainer@20261:<MarginContainer#18369172480749>] + 1
+        * [@MarginContainer@20275:<MarginContainer#18369642244374>] + 1[0m
+* test_le_decret_rompu_en_cours_d_annee_s_annonce
+[33m    70 Orphans[0m
+[33m        * [@MarginContainer@21008:<MarginContainer#18556993411885>] + 1
+        * [@HBoxContainer@20942:<HBoxContainer#18544460831580>] + 3
+        * [@HBoxContainer@20958:<HBoxContainer#18544997702853>] + 3
+        * [@MarginContainer@20993:<MarginContainer#18556456542132>] + 1
+        * [@MarginContainer@20991:<MarginContainer#18556389433285>] + 1
+        * [@HBoxContainer@21004:<HBoxContainer#18556758533490>] + 3
+        * [@MarginContainer@21000:<MarginContainer#18556724979963>] + 1
+        * [@HBoxContainer@20973:<HBoxContainer#18555684792973>] + 3
+        * [@MarginContainer@20966:<MarginContainer#18545366805478>] + 1
+        * [@MarginContainer@20968:<MarginContainer#18545433914353>] + 1
+        * [@MarginContainer@21006:<MarginContainer#18556926307884>] + 1
+        * [@MarginContainer@20995:<MarginContainer#18556523654959>] + 1
+        * [@MarginContainer@20979:<MarginContainer#18555986784066>] + 1
+        * [@MarginContainer@20985:<MarginContainer#18556188110661>] + 1
+        * [@HBoxContainer@20989:<HBoxContainer#18556221665095>] + 3
+        * [@HBoxContainer@20983:<HBoxContainer#18556020338505>] + 3
+        * [@MarginContainer@20977:<MarginContainer#18555919675215>] + 1
+        * [@MarginContainer@20975:<MarginContainer#18555852566353>] + 1
+        * [@MarginContainer@20960:<MarginContainer#18545165479908>] + 1
+        * [@HBoxContainer@20964:<HBoxContainer#18545199034341>] + 3
+        * [@MarginContainer@20954:<MarginContainer#18544964153333>] + 1
+        * [@MarginContainer@20948:<MarginContainer#18544762826751>] + 1
+        * [@MarginContainer@20946:<MarginContainer#18544695717891>] + 1
+        * [@HBoxContainer@20952:<HBoxContainer#18544796381188>] + 3
+        * [@MarginContainer@20944:<MarginContainer#18544628609036>] + 1
+        * [@HBoxContainer@20999:<HBoxContainer#18556557209791>] + 3[0m
+* test_le_mois_etale_de_l_horloge_montre_aussi_les_cartes
+* test_la_partie_d_apprentissage_n_a_pas_de_carte
+* test_le_premier_sacrifice_a_sa_carte_une_seule_fois
+* test_l_etape_du_roi_du_tutoriel_montre_l_exemple
+* test_l_exemple_s_en_va_avec_l_etape_du_roi
+* test_pas_de_bulle_du_journal_en_double_avec_la_carte
+* test_une_fin_de_regne_sans_sauvegarde_ne_touche_aucun_vrai_fichier
+* test_le_premier_mois_de_dette_a_sa_carte
+* test_la_ville_qui_se_vide_a_sa_carte
+* test_l_etape_du_roi_montre_le_decret_puis_le_jugement
+* test_la_carte_du_decret_rouvre_le_panneau_ferme
+* test_le_bouton_des_objectifs_appelle_quand_un_etage_attend
+[33m    30 Orphans[0m
+[33m        * [@MarginContainer@29305:<MarginContainer#20769908199448>] + 1
+        * [@MarginContainer@29319:<MarginContainer#20770377961660>] + 1
+        * [@HBoxContainer@29323:<HBoxContainer#20770411516900>] + 3
+        * [@MarginContainer@29325:<MarginContainer#20770579289078>] + 1
+        * [@MarginContainer@29313:<MarginContainer#20770176637416>] + 1
+        * [@HBoxContainer@29311:<HBoxContainer#20770008865336>] + 3
+        * [@HBoxContainer@29301:<HBoxContainer#20769673322111>] + 3
+        * [@MarginContainer@29303:<MarginContainer#20769841094677>] + 1
+        * [@MarginContainer@29307:<MarginContainer#20769975312424>] + 1
+        * [@MarginContainer@29327:<MarginContainer#20770646401295>] + 1
+        * [@HBoxContainer@29317:<HBoxContainer#20770210195084>] + 3[0m
+* test_le_bouton_batir_de_la_carte_batit_l_etage
+* test_une_fleche_du_clavier_arrete_le_vol_vers_le_colosse
+* test_la_dette_entre_au_journal
+[1m20/20 passed.
+[0m[4m
+
+res://tests/test_trace.gd
+[0m* test_une_route_trace_une_ligne_horizontale
+* test_une_route_trace_une_ligne_verticale_vers_le_haut
+* test_une_route_tracee_vers_la_gauche_part_du_depart
+* test_les_parcelles_tracent_un_rectangle_plein
+* test_le_rectangle_marche_dans_tous_les_sens
+* test_un_seul_toucher_donne_une_seule_case
+* test_seules_les_routes_et_les_parcelles_se_posent_en_serie
+* test_une_serie_pose_chaque_case_au_prix_normal
+* test_une_serie_saute_les_cases_occupees
+* test_une_serie_s_arrete_quand_l_argent_manque
+* test_cases_constructibles_ne_change_rien
+* test_une_serie_sans_aucune_case_posable_ne_pose_rien
+* test_une_case_donnee_deux_fois_n_est_payee_qu_une_fois
+* test_retour_defait_toute_la_serie_d_un_coup_et_rend_l_argent
+* test_retour_ne_defait_pas_ce_qui_a_ete_pose_avant_la_serie
+* test_deux_series_se_defont_une_par_une
+* test_une_tres_grande_serie_reste_defaisable_en_entier
+[1m17/17 passed.
+[0m[4m
+
+res://tests/test_tuto.gd
+[0m* test_les_etapes_sont_dans_le_bon_ordre
+* test_chaque_etape_a_un_titre_et_un_texte_complet
+* test_les_textes_donnent_les_vrais_chiffres_du_jeu
+* test_sans_tutoriel_il_n_y_a_pas_d_etape
+* test_une_ville_d_essai_n_a_pas_de_tutoriel
+* test_la_progression_donne_l_etape_sur_le_total
+* test_l_accueil_attend_qu_on_touche_suivant
+* test_la_route_se_valide_a_6_cases_pas_a_5
+* test_les_maisons_se_valident_a_6
+* test_l_arrivee_attend_un_premier_abri_de_brume
+* test_n_importe_quelle_source_d_eau_valide_l_etape_eau
+* test_le_ble_demande_une_ferme_ET_un_grenier
+* test_la_patience_attend_que_ferme_et_grenier_tournent
+* test_la_patience_se_valide_quand_ils_tournent
+* test_marche_vigiles_et_evolution
+* test_l_etape_des_quartiers_donne_les_vrais_chiffres_et_le_remede
+* test_plusieurs_etapes_deja_faites_sont_sautees_d_un_coup
+* test_les_conseils_finissent_le_tutoriel
+* test_passer_l_etape_marche_a_chaque_etape
+* test_quitter_arrete_le_tutoriel
+* test_relancer_repart_du_debut_et_saute_ce_qui_est_fait
+* test_la_partie_de_tuto_est_neuve_et_commence_a_l_accueil
+* test_la_partie_de_tuto_se_relance_a_neuf
+* test_une_vraie_partie_n_est_pas_un_tutoriel
+* test_chaque_etape_a_une_action_et_les_etapes_a_faire_un_pourquoi
+* test_hors_du_tuto_rien_n_est_impose
+* test_dans_le_tuto_on_ne_pose_rien_pendant_une_etape_de_lecture
+* test_dans_le_tuto_on_pose_exactement_les_6_chemins_prevus
+* test_dans_le_tuto_on_ne_demolit_ni_ne_defait
+* test_apres_le_tuto_tout_redevient_libre
+* test_la_bulle_dit_ce_qui_bloque_pendant_l_attente
+* test_en_suivant_les_cases_qui_brillent_on_finit_le_tuto
+* test_le_tuto_guide_va_au_bout_avec_le_vrai_hasard
+      → 10 tutoriels guidés sur 10 vont au bout avec les imprévus
+* test_l_etape_survit_a_la_sauvegarde
+* test_une_sauvegarde_d_avant_le_tutoriel_n_en_lance_pas
+* test_refuse_une_etape_de_tutoriel_illisible
+ERROR: Sauvegarde refusée : « tuto_etape » n'est pas un nombre
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] depuis_dictionnaire (res://sim/sauvegarde.gd:123)
+       [1] test_refuse_une_etape_de_tutoriel_illisible (res://tests/test_tuto.gd:488)
+       [2] _run_test (res://addons/gut/gut.gd:622)
+       [3] _test_the_scripts (res://addons/gut/gut.gd:835)
+[34m[ExpectedError][0m
+* test_le_tutoriel_vu_se_retient
+* test_l_ouverture_du_tutoriel_donne_une_ville_qui_tient_sans_hasard
+* test_l_ouverture_du_tutoriel_tient_dans_la_plupart_des_parties_avec_le_vrai_hasard
+      → 19 parties sur 20 tiennent 3 ans en suivant le tutoriel
+* test_signaler_un_geste_ne_passe_que_l_etape_qui_le_demande
+* test_sans_tutoriel_signaler_ne_fait_rien
+[1m41/41 passed.
+[0m[4m
+
+res://tests/test_variantes.gd
+[0m* test_chaque_variante_annoncee_existe_et_est_une_vraie_image
+* test_les_variantes_ne_concernent_que_des_habitations_ou_des_batiments_connus
+* test_le_choix_est_stable_pour_une_case
+* test_un_quartier_montre_toutes_les_variantes
+* test_un_batiment_sans_variante_garde_son_nom
+* test_le_tableau_du_script_python_est_le_meme
+* test_g3_les_services_souvent_poses_ont_une_variante
+* test_les_dessins_de_la_nuit_4_existent
+[1m8/8 passed.
+[0m[4m
+
+res://tests/test_vie_du_royaume.gd
+[0m* test_le_chemin_du_passeur_ne_quitte_pas_l_eau
+* test_sans_fleuve_pas_de_passeur
+* test_le_passeur_rode_sur_le_fleuve_sans_jamais_en_sortir
+* test_le_trajet_du_passeur_est_lisse_et_reste_sur_l_eau
+* test_quand_la_malediction_tombe_il_reparait_face_aux_jardins
+* test_les_ames_arrivent_quand_la_ville_grandit
+* test_les_ames_descendent_vers_des_maisons_occupees
+* test_sans_fleuve_le_passeur_ne_fait_rien
+[1m8/8 passed.
+[0m[4m
+
+res://tests/test_ville.gd
+[0m* test_commence_avec_2500_oboles_comme_dans_regles
+* test_commence_sans_aucun_batiment
+* test_chaque_batiment_coute_le_prix_de_regles<parameterized>
+    - params[0](["route", 5])
+    - params[1](["parcelle", 10])
+    - params[2](["ferme", 150])
+    - params[3](["grenier", 220])
+    - params[4](["marche", 180])
+    - params[5](["puits", 60])
+    - params[6](["fontaine", 130])
+    - params[7](["thermes", 280])
+    - params[8](["temple", 300])
+    - params[9](["grandTemple", 700])
+    - params[10](["ecole", 250])
+    - params[11](["theatre", 380])
+    - params[12](["arene", 800])
+    - params[13](["petitAutel", 90])
+    - params[14](["bassin", 70])
+    - params[15](["bains", 450])
+    - params[16](["forum", 650])
+    - params[17](["odeon", 140])
+    - params[18](["vigiles", 100])
+* test_couvre_les_dix_neuf_batiments_de_regles
+* test_pose_le_batiment_sur_la_case
+* test_debite_le_tresor_du_cout_exact
+* test_debite_a_chaque_construction
+* test_accepte_quand_le_tresor_vaut_exactement_le_cout
+* test_refuse_en_dehors_de_la_carte_sur_les_quatre_bords
+* test_refuse_sur_l_eau
+* test_refuse_sur_un_rocher
+* test_le_deblaiement_coute_30_oboles_comme_dans_regles
+* test_demolir_un_rocher_le_change_en_terre_contre_son_prix
+* test_sans_assez_d_oboles_le_rocher_reste
+* test_retour_remet_le_rocher_et_rend_l_argent
+* test_l_eau_ne_se_deblaie_pas
+* test_un_rocher_deblaye_est_garde_par_la_sauvegarde
+* test_refuse_sur_une_case_deja_occupee_sans_remplacer
+* test_refuse_s_il_manque_un_seul_denier
+* test_donne_un_message_lisible_avec_chaque_refus
+* test_enleve_le_batiment_de_la_case
+* test_ne_rembourse_rien_0_pourcent
+* test_libere_la_case_on_peut_reconstruire_dessus
+* test_demolir_refuse_sur_une_case_vide
+* test_demolir_refuse_en_dehors_de_la_carte
+* test_peut_construire_laisse_la_ville_intacte
+* test_peut_demolir_laisse_la_ville_intacte
+* test_ne_defait_rien_sur_une_ville_neuve
+* test_defaire_enleve_le_batiment_et_rend_l_argent
+* test_defaire_remet_le_batiment_demoli_et_reprend_l_argent
+* test_remet_une_habitation_demolie_a_son_niveau_pas_a_zero
+* test_defait_plusieurs_actions_de_la_plus_recente_a_la_plus_ancienne
+* test_ne_retient_pas_une_action_refusee
+* test_ne_garde_que_les_50_dernieres_actions
+* test_la_copie_gardee_est_independante
+* test_demolir_le_seul_grenier_detruit_tout_le_ble
+* test_avec_deux_greniers_on_ne_garde_que_ce_que_le_dernier_peut_contenir
+* test_si_le_ble_tient_dans_les_greniers_restants_rien_n_est_perdu
+* test_demolir_autre_chose_qu_un_grenier_ne_touche_pas_au_ble
+* test_retour_rend_le_grenier_et_le_ble_qu_il_gardait
+* test_retour_rend_le_prix_sans_effacer_les_impots_gagnes_depuis
+* test_defaire_une_demolition_ne_reprend_rien
+* test_retour_ne_defait_plus_rien_une_fois_le_mois_passe
+* test_retour_defait_ce_qui_est_pose_apres_le_passage_du_mois
+[1m44/44 passed.
+[0m
+
+
+
+[33m==============================================[0m
+[33m= 18 Orphans[0m
+[33m==============================================[0m
+test_hud.gd
+    - test_le_bouton_tutoriel_previent_la_scene
+[33m        * [<Control#11111248173737>(ecran_titre.gd)] + 16[0m
+    - test_la_mini_carte_colore_chaque_case_a_sa_place
+[33m        * [<Node2D#11672278276090>][0m
+
+
+[33m==============================================
+[0m[33m= Run Summary
+[0m[33m==============================================
+[0m
+Totals
+------
+Deprecated            6
+
+Scripts              58
+Tests               923
+Passing Tests       923
+Asserts           35984
+Orphans              18
+Time              121.455s
+
+
+[32m---- All tests passed! ----
+[0m
+ERROR: 3 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 3 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 1 RID allocations of type 'N13RendererDummy11MeshStorage14DummyMultiMeshE' were leaked at exit.
+ERROR: 1 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 29 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 41 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+WARNING: 18 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 214 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

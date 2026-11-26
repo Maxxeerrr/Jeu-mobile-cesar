@@ -1,0 +1,54 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+Décrets du Roi : ignorés
+Profil : le joueur agit 1 mois sur 1 et gaspille 0 % de ses impôts
+Déclaration à l'audit : Honnête
+partie | victoire  | pic d'âmes | âmes an 10 | trésor | bâtiments | gardiens | fin
+     1 | an 4 m4   |      24060 |      23800 | 847732 |      1098 |       63 | an 10 terminé
+     2 | an 5 m1   |      24060 |      24020 | 795897 |      1276 |       71 | an 10 terminé
+     3 | an 4 m4   |      24060 |      23920 | 924033 |      1261 |       66 | an 10 terminé
+     4 | an 4 m10  |      24060 |      23470 | 845750 |      1278 |       72 | an 10 terminé
+     5 | an 4 m4   |      24060 |      23660 | 824810 |      1267 |       70 | an 10 terminé
+     6 | an 4 m9   |      24060 |      23940 | 789183 |      1106 |       67 | an 10 terminé
+
+Victoires : 6 sur 6
+Victoire la plus rapide : an 4 mois 4 ; médiane : an 4 mois 9 ; la plus lente : an 5 mois 1
+Pic d'âmes : de 24060 à 24060 (médiane 24060)
+
+Décrets (ignorés) : caprice | tenus | ratés
+  Plus d'autels  |     0 |     6
+  Pas de fontaine |    10 |     0
+  Assez de pompiers |     4 |    13
+  Maisons bien servies |    17 |     0
+  Plus d'habitants |     4 |     0
+  total          |    35 |    19
+Pénalités payées par partie : de 74074 à 208332 oboles (médiane 184867) ; sceaux par partie : de 5 à 7 (médiane 6), sur 6 parties
+Colosse : étages bâtis par partie de 4 à 6 (médiane 5) ; score de 36660 à 40920 (médiane 39020), sur 6 parties
+  étage 1 : bâti dans 6 parties, an médian 3
+  étage 2 : bâti dans 6 parties, an médian 4
+  étage 3 : bâti dans 6 parties, an médian 6
+  étage 4 : bâti dans 6 parties, an médian 8
+  étage 5 : bâti dans 5 parties, an médian 9
+  étage 6 : bâti dans 2 parties, an médian 9
+
+palier d'âmes | parties qui l'atteignent | la plus rapide | médiane | la plus lente
+         1500 |                  6 sur 6 |   an 2 mois 12 | an 3 mois 4    | an 3 mois 9
+         2500 |                  6 sur 6 |    an 3 mois 9 | an 3 mois 12   | an 4 mois 5
+         4000 |                  6 sur 6 |    an 4 mois 1 | an 4 mois 5    | an 4 mois 11
+         5000 |                  6 sur 6 |    an 4 mois 4 | an 4 mois 9    | an 5 mois 1
+         7000 |                  6 sur 6 |    an 4 mois 8 | an 5 mois 3    | an 5 mois 6
+        10000 |                  6 sur 6 |   an 4 mois 12 | an 5 mois 6    | an 5 mois 10
+        15000 |                  6 sur 6 |    an 5 mois 6 | an 5 mois 11   | an 6 mois 3
+        20000 |                  6 sur 6 |   an 5 mois 10 | an 6 mois 3    | an 6 mois 8
+
+Trésor médian à la fin de chaque an (après le sacrifice) :
+  an  1 :    666 oboles
+  an  2 :   1296 oboles
+  an  3 :   2498 oboles
+  an  4 :   8635 oboles
+  an  5 :  54939 oboles
+  an  6 : 238442 oboles
+  an  7 : 405164 oboles
+  an  8 : 568129 oboles
+  an  9 : 673361 oboles
+  an 10 : 845750 oboles

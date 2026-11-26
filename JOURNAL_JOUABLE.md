@@ -34,3 +34,22 @@
 - Branche de départ vérifiée : `termes-simples`, commit `38b260f`. Branche `jouable` créée.
 - Kit placé : `SESSION_JOUABLE.md`, `.claude/hooks/session_jouable.py`, `.claude/settings.json`. Règle 14 ajoutée à
   `CLAUDE.md`.
+- **Outils utilisés** : lecture et recherche de fichiers, Godot en ligne de commande (tests GUT, joueur automatique,
+  captures), git. Skills : aucun skill de « brainstorming » ou de « plan » lancé (le plan est `SESSION_JOUABLE.md` et
+  personne ne peut répondre aux questions qu'ils posent) ; la revue de code se fera en J5 avec le skill `code-review`.
+  Pas de sous-agent pour l'instant : les mesures se lancent en parallèle dans des processus Godot séparés.
+- **Remesure de la base** (commit `38b260f`, 6 parties par ligne, fichiers `docs/mesures/base_*.txt`) :
+  - Tests : **923 sur 923** (confirmé).
+  - **Expert** : 5 000 habitants à an 4 m4 – an 5 m1 (médiane an 4 m9) ; trésor médian **an 5 : 62 279 / an 10 :
+    987 096** ; jamais de dette ; 9 médailles sur 9 (médiane), 6 étages ; score médian **40 910**.
+  - **Lent** (`--rythme 3 --gaspillage 30`) : **2 effondrements sur 6** (parties 1 et 5 : 8 685 et 1 833 habitants à
+    l'an 10) ; trésor médian an 10 : +148 843 (les 4 autres villes remplissent la carte) ; les 2 villes effondrées
+    finissent en dette (−12 755 et −10 136) ; score médian **40 745** → écart expert / lent **0,4 %** (cible ≥ 20 %).
+  - **Sans décrets** (expert qui ignore les ordres) : 6 médailles (5 à 7) contre 9 → écart 3 (G7 déjà tenu sur ce
+    point). Mais **« Maisons bien servies » 17 fois sur 17** et **« Pas de fontaine » 10 fois sur 10** tenus sans rien faire.
+  - Le §0.2 est confirmé (chiffres très proches). Correction : le « −12 755 » du lent n'est pas une médiane mais une
+    partie effondrée ; la médiane du lent est positive, ce sont ses effondrements qui sont le problème.
+- **Pourquoi le lent s'effondre** (lu dans le détail des parties 1 et 5) : vers l'an 7, des habitations perdent l'eau
+  (+10 de colère par mois), le joueur passe à l'impôt bas, la taxe du Roi de décembre (30 000 à 43 000 or) le met en
+  dette ; en dette il ne peut plus rien bâtir, les vieux bâtiments s'écroulent deux fois plus, la famine ou la révolte
+  suivent. **Un seul mois de décembre raté lance la spirale.**
