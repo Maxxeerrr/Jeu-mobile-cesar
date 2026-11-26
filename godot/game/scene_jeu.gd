@@ -884,8 +884,8 @@ func valider() -> void:
 	_rafraichir_en_trois_images()
 
 
-## Session « jouable » (G10, TODO.md 38) : après une pose, le dessin de la carte (en deux moitiés) puis l'interface,
-## chacun sur sa propre image, au lieu de tout dans la même (une pose figeait l'image ~60 ms sur une carte pleine).
+## Session « jouable » (G10, TODO.md 38) : après une pose, le dessin de la carte (en deux moitiés), les chiffres, puis
+## le reste de l'interface, chacun sur sa propre image, au lieu de tout dans la même (une pose figeait l'image ~60 ms sur une carte pleine).
 ## Si une autre pose arrive entre-temps, l'ancien rafraîchissement s'arrête : le nouveau refait tout.
 var _numero_du_rafraichissement: int = 0
 
@@ -899,7 +899,10 @@ func _rafraichir_en_trois_images() -> void:
 	dessin.rafraichir_fin()
 	if not await _image_suivante() or numero != _numero_du_rafraichissement:
 		return
-	rafraichir_l_interface()
+	_ecrire_les_finances()
+	if not await _image_suivante() or numero != _numero_du_rafraichissement:
+		return
+	rafraichir_l_interface(false)
 
 
 ## Session « jouable » (REGLES.md 21.7) : les premiers pas que la pose vient de remplir sont cochés tout de suite (le
@@ -1608,12 +1611,15 @@ func _rafraichir_la_selection() -> void:
 	dessin.rafraichir_les_marques()
 
 
-func rafraichir_l_interface() -> void:
+## `avec_finances` : false quand les chiffres (barre du haut, panneau) viennent d'être écrits à l'image d'avant
+## (session « jouable », pose étalée).
+func rafraichir_l_interface(avec_finances: bool = true) -> void:
 	# Le joueur a peut-être fait ce que demandait l'étape du tutoriel.
 	if ReglesTuto.mettre_a_jour(ville):
 		_apres_un_changement_du_tuto()
 	_rafraichir_le_tuto()
-	_ecrire_les_finances()
+	if avec_finances:
+		_ecrire_les_finances()
 	_suivre_le_decret()
 	barre_haut.rendre_le_defaire_disponible(ReglesVille.peut_annuler(ville))
 	fiche.rafraichir()
