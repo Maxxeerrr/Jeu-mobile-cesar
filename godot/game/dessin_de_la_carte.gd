@@ -691,6 +691,13 @@ func rafraichir() -> void:
 
 ## Première moitié : les sortes de sol, la lumière, le décor et les bâtiments.
 func rafraichir_debut() -> void:
+	rafraichir_debut_lumiere()
+	rafraichir_debut_batiments()
+
+
+## Session « jouable » (G10) : la première moitié elle-même en deux temps, pour une pose étalée sur plus d'images :
+## d'abord les sortes de sol, la lumière et le décor…
+func rafraichir_debut_lumiere() -> void:
 	colosse.changer(_ville.etages_du_colosse)
 	var maudites_avant := _cases_maudites.duplicate()
 	_calculer_les_classes()
@@ -711,6 +718,10 @@ func rafraichir_debut() -> void:
 	decor = DecorDeLaVille.calculer(_ville.carte, lumiere.etats)
 	decor.merge(DecorDeLaVille.rochers(_ville.carte))
 	_decor_eclaire = _decor_et_jardins()
+
+
+## … puis la préparation du dessin des bâtiments (à appeler après rafraichir_debut_lumiere).
+func rafraichir_debut_batiments() -> void:
 	# Les teintes d'avant sont lues au point où en est le fondu (preparer), puis le nouveau fondu part
 	# de zéro (_calculer_la_lumiere l'a remis à 0 si la lumière a changé).
 	_dessin_des_batiments.melange = _melange_avant_de_preparer
@@ -723,13 +734,25 @@ func rafraichir_debut() -> void:
 
 
 ## Seconde moitié : les fumées, le sol recuit, les effets et les âmes.
-func rafraichir_fin() -> void:
+## `redessiner_les_batiments` : false quand le calque des bâtiments vient d'être redessiné par
+## rafraichir_debut_batiments (pose étalée, G10) ; une animation en cours le redessine de toute façon à chaque image.
+func rafraichir_fin(redessiner_les_batiments: bool = true) -> void:
+	rafraichir_fin_sol_et_effets()
+	rafraichir_fin_ames_et_calques(redessiner_les_batiments)
+
+
+## Session « jouable » (G10) : la seconde moitié en deux temps (pose étalée) : les fumées, le sol et les effets…
+func rafraichir_fin_sol_et_effets() -> void:
 	fumees.lumiere = lumiere
 	fumees.rafraichir()
 	if vue_des_besoins:
 		_etats_des_maisons = VueDesBesoins.etats(_ville)
 	_recuire_si_besoin()
 	effets.synchroniser()
+
+
+## … puis les âmes et le redessin des calques.
+func rafraichir_fin_ames_et_calques(redessiner_les_batiments: bool = true) -> void:
 	ames.lumiere = lumiere
 	ames.rafraichir()
 	if _la_lumiere_a_change:
@@ -740,6 +763,8 @@ func rafraichir_fin() -> void:
 	ames_du_fleuve.agite = _il_y_a_une_malediction
 	(_eau.material as ShaderMaterial).set_shader_parameter("agitation", 1.0 if _il_y_a_une_malediction else 0.0)
 	for calque in [_eau, _lueurs, _traces, _quartiers, _batiments, _malediction, _marques, _lampes, _phares]:
+		if calque == _batiments and not redessiner_les_batiments:
+			continue
 		(calque as Node2D).queue_redraw()
 
 

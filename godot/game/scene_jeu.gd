@@ -893,14 +893,25 @@ var _numero_du_rafraichissement: int = 0
 func _rafraichir_en_trois_images() -> void:
 	_numero_du_rafraichissement += 1
 	var numero := _numero_du_rafraichissement
-	dessin.rafraichir_debut()
+	dessin.rafraichir_debut_lumiere()
+	if not await _image_suivante() or numero != _numero_du_rafraichissement:
+		# Un rafraîchissement plus récent a commencé : il refera tout, préparation comprise.
+		return
+	dessin.rafraichir_debut_batiments()
 	if not await _image_suivante() or numero != _numero_du_rafraichissement:
 		return
-	dessin.rafraichir_fin()
+	dessin.rafraichir_fin_sol_et_effets()
 	if not await _image_suivante() or numero != _numero_du_rafraichissement:
 		return
-	# Le dessin vient de faire le bilan des quartiers sur cet état : le panneau le reprend.
-	_ecrire_les_finances(dessin.quartiers)
+	dessin.rafraichir_fin_ames_et_calques(false)
+	if not await _image_suivante() or numero != _numero_du_rafraichissement:
+		return
+	# La photo de la ville (le dessin vient de faire le bilan des quartiers sur cet état : elle le reprend)…
+	var photo := TableauDeBord.photo(ville, dessin.quartiers)
+	if not await _image_suivante() or numero != _numero_du_rafraichissement:
+		return
+	# … puis les chiffres qu'on en tire, et enfin le reste de l'interface.
+	_ecrire_les_finances(photo)
 	if not await _image_suivante() or numero != _numero_du_rafraichissement:
 		return
 	rafraichir_l_interface(false)
@@ -1392,6 +1403,8 @@ func passer_un_mois(etale: bool = false) -> void:
 	if ville.fin != DonneesScenario.FIN_AUCUNE:
 		changer_la_vitesse("pause")
 		return
+	# Session « jouable » (G10) : un rafraîchissement étalé encore en cours (pose) s'arrête : le mois refait tout.
+	_numero_du_rafraichissement += 1
 
 	var avant := _chiffres()
 	_dernier_rapport = ReglesTemps.passer_un_mois(ville, hasard)
@@ -1659,9 +1672,10 @@ func batir_l_etage_du_colosse() -> void:
 
 
 ## La barre du haut et le panneau des objectifs (voir TableauDeBord).
-## `quartiers` : le bilan des quartiers que le dessin vient de calculer sur l'état actuel (pose étalée), sinon [].
-func _ecrire_les_finances(quartiers: Array[Dictionary] = []) -> void:
-	var photo := TableauDeBord.photo(ville, quartiers)
+## `photo` : la photo de la ville si elle vient d'être prise sur l'état actuel (pose étalée), sinon {} (prise ici).
+func _ecrire_les_finances(photo: Dictionary = {}) -> void:
+	if photo.is_empty():
+		photo = TableauDeBord.photo(ville)
 	barre_haut.mettre_a_jour(TableauDeBord.barre_du_haut(ville, _dernier_rapport, _variations, photo))
 	var donnees_des_objectifs := TableauDeBord.objectifs(ville, photo)
 	objectifs.mettre_a_jour(donnees_des_objectifs)

@@ -85,7 +85,7 @@ func _process(delta: float) -> bool:
 	_provoquer(_cas_en_cours)
 	_script_ms = (Time.get_ticks_usec() - debut) / 1000.0
 	_apres.clear()
-	_images_restantes = 6
+	_images_restantes = 8
 	_derniere_image = Time.get_ticks_usec()
 	return false
 
@@ -145,16 +145,17 @@ func _ecrire_le_rapport() -> void:
 	for cas in _cas:
 		var r: Dictionary = _rapport_des_cas[cas]
 		print("%-28s %14.1f %22.1f" % [cas, _mediane(r["script"]), _mediane(r["image_max"])])
-	# Le mois étalé, image par image (médiane de chaque rang) : où tombe le travail.
-	var series: Array = _rapport_des_cas["mois_etale"].get("images", [])
-	if not series.is_empty():
-		var rangs: Array[String] = []
-		for k in (series[0] as Array).size():
-			var valeurs := []
-			for serie in series:
-				valeurs.append(serie[k])
-			rangs.append("%.0f" % _mediane(valeurs))
-		print("mois étalé, image par image (ms) : ", ", ".join(rangs))
+	# Le mois étalé et la pose du joueur, image par image (médiane de chaque rang) : où tombe le travail.
+	for cas_etale in ["mois_etale", "pose_comme_le_joueur"]:
+		var series: Array = _rapport_des_cas[cas_etale].get("images", [])
+		if not series.is_empty():
+			var rangs: Array[String] = []
+			for k in (series[0] as Array).size():
+				var valeurs := []
+				for serie in series:
+					valeurs.append(serie[k])
+				rangs.append("%.0f" % _mediane(valeurs))
+			print("%s, image par image (ms) : " % cas_etale, ", ".join(rangs))
 
 
 func _mediane(valeurs: Array) -> float:
