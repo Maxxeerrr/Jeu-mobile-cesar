@@ -22,7 +22,7 @@
 | G7 | Médailles joue / ignore ; caprice gratuit | 9 / 6 ; 2 gratuits | 9 / 4 ; « Garder de l'or » 18/18 et « Plus d'habitants » 11/12 encore gratuits pour l'expert | écart ≥ 2 ; aucun > 90 % | **en partie** |
 | G8 | Début : vie, quoi faire, objectif proche, ≤ 3 lignes | non | 4 oui sur 4 (âmes qui attendent une maison, « → Tracer un chemin » et menu qui brille, premier pas en quelques secondes, carte de 3 lignes) | 4 sur 4 | oui (`docs/jouable/j3b/`) |
 | G9 | Tests | 923 | 979 | tous verts, ≥ +25 | oui |
-| G10 | Image médiane ; figeage par pose (carte pleine) | ~3,4 ms ; 93 ms | 4,08 ms ; **28 ms** | ≤ 4 ms ; ≤ 30 ms | oui pour la pose (le passage d'un mois fige encore ~55-65 ms : simulation 45 ms) |
+| G10 | Image médiane ; figeage par pose (carte pleine) | ~3,4 ms ; 93 ms | 4,08 ms ; **28 ms** | ≤ 4 ms ; ≤ 30 ms | oui pour la pose ; le mois : 65 → 47 ms (la simulation seule, 44 ms, ne se coupe pas) |
 | G11 | Ancienne sauvegarde, `verifier_sauvegarde.gd` | oui | oui | oui | oui |
 | G12 | Une bulle simple par terme du haut et du panneau | non | oui (`docs/VOCABULAIRE.md`) | oui | oui |
 | G13 | « Est-ce le même jeu ? » | — | voir plus bas | verdict | — |
@@ -39,7 +39,7 @@ les ordres coûtent, le joueur lent ne s'effondre plus, et il y a un but d'espac
 - Le joueur automatique sert parfaitement ses quartiers : à l'an 8 il en a 22 sur 22 possibles. Un humain en aura moins,
   mais la mesure ne le prouve pas.
 - « Garder de l'or » et « Plus d'habitants » ne coûtent rien à un joueur riche ou rapide.
-- Le passage d'un mois fige encore ~55-65 ms sur une carte pleine (toutes les 15 secondes en ×1).
+- Le passage d'un mois fige encore ~47 ms sur une carte pleine (toutes les 15 secondes en ×1) : c'est la simulation.
 - Aucun nouveau dessin : la cohérence des bâtiments (7/10 du testeur) et les sons « trop IA » ne sont pas traités.
 
 ## Décisions prises sans Max (à relire) — une ligne par règle changée : avant → après → mesure
