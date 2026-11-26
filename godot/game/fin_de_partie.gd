@@ -268,15 +268,13 @@ static func texte_du_conseil(ville: Ville) -> String:
 	return ""
 
 
-## Les chiffres de la partie : date de la fin, habitants, record, trésor, bâtiments.
+## Les chiffres de la partie : score, rang, Colosse, carte, difficulté, date de la fin, habitants, record, trésor,
+## habitations et quartiers illuminés.
 static func texte_des_chiffres(ville: Ville) -> String:
-	var batiments := 0
 	var habitations := 0
 	var plus_haut_rang := -1
 	var plus_haut_niveau := ""
 	for c in ville.carte.cases:
-		if c.batiment != Case.AUCUN_BATIMENT:
-			batiments += 1
 		if c.maison != null and c.maison.niveau != DonneesMaisons.NIVEAU_LE_PLUS_BAS:
 			habitations += 1
 			var rang := ReglesMaisons.rang_de(c.maison.niveau)
@@ -288,13 +286,14 @@ static func texte_des_chiffres(ville: Ville) -> String:
 		ligne_des_habitations += "  (plus haut rang : %s)" % DonneesMaisons.NOM_DU_NIVEAU[plus_haut_niveau]
 	return "\n".join([
 		# Quatre lignes, cinq avec celle du record : la boîte ne grandit pas (les boutons sont dessous).
-		"Score : %d   Rang : %s   Colosse : %d / %d   Médailles : %d   Quartiers illuminés : %d" % [ReglesScenario.score(ville),
+		# Session « jouable » : quatre lignes qui tiennent dans la boîte (les médailles sont sur la frise, dessous).
+		"Score : %d   Rang : %s   Colosse : %d / %d" % [ReglesScenario.score(ville),
 				"aucun" if ville.palier == 0 else ReglesScenario.nom_du_palier(ville.palier),
-				ville.etages_du_colosse, ReglesColosse.nombre_d_etages(), ville.sceaux, ville.quartiers_illumines],
-		"%s   Difficulté : %s   Fin : an %d, mois %d   Trésor : %d or" % [Stockage.nom_de_la_carte(ville.numero_de_carte),
-				ReglesDifficulte.nom(ville.difficulte), ville.fin_an, ville.fin_mois, ville.tresor],
-		"Habitants : %d  (record : %d)   Bâtiments : %d" % [ReglesMaisons.population(ville), ville.population_max, batiments],
-		ligne_des_habitations,
+				ville.etages_du_colosse, ReglesColosse.nombre_d_etages()],
+		"%s   Difficulté : %s   Fin : an %d, mois %d" % [Stockage.nom_de_la_carte(ville.numero_de_carte),
+				ReglesDifficulte.nom(ville.difficulte), ville.fin_an, ville.fin_mois],
+		"Habitants : %d  (record : %d)   Trésor : %d or" % [ReglesMaisons.population(ville), ville.population_max, ville.tresor],
+		ligne_des_habitations + "   Quartiers illuminés : %d" % ville.quartiers_illumines,
 	])
 
 
