@@ -30,6 +30,10 @@ Tout est en français : le code, les tests et les règles.
 
 ## Avancement
 
+> **2026-11-26** : la branche `jouable` ajoute trois difficultés, les quartiers illuminés, des ordres du Roi qui
+> coûtent, les premiers pas du règne et une économie où l'or compte jusqu'à la fin (`REGLES.md` section 21,
+> `JOURNAL_JOUABLE.md`). La liste ci-dessous date de l'époque mobile ; l'état à jour est dans `REPRISE.md`.
+
 - [x] **S1 à S10.2** — carte, construction, évolution des maisons, temps,
   caméra tactile, interface, dépenses et révolte, imprévus
 - [x] **M0 à M10** — passage de Phaser à Godot, appli Android native

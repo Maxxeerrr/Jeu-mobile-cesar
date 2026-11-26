@@ -4,6 +4,19 @@
 > Dernière mise à jour : 2026-11-07 (nuit 2 terminée : voir `JOURNAL_NUIT_2.md`). Le reste du
 > fichier date de M10 (2026-10-06) ; l'état à jour est dans les deux sections juste en dessous.
 
+## Session « jouable » (2026-11-26, branche `jouable`) — à lire en premier
+
+Session autonome (`SESSION_JOUABLE.md`), bilan en tête de `JOURNAL_JOUABLE.md`. Sur la branche **`jouable`** (partie de
+`termes-simples`, rien sur `main`) :
+- **Trois difficultés** (Doux, Normal, Exigeant), choisies dans « Nouvelle partie » ; record par carte et difficulté.
+- **L'or compte jusqu'au bout** : taxe du Roi qui grossit avec les années, Colosse beaucoup plus cher (802 000 or),
+  grâce du Roi (une taxe impayable effacée une fois) ; colère de l'eau proportionnelle (fin des effondrements du joueur
+  lent).
+- **Quartiers illuminés** (carrés de 5 × 5 dont toutes les maisons sont allumées : impôt +5 %, 300 points, un rayon de
+  lumière dans la ville) ; ordres **« Garder de l'or »** et **« Deuil »** à la place de deux ordres gratuits.
+- **Premiers pas du règne** (8 petits objectifs avec un peu d'or, le prochain en tête du panneau) ; carte de début courte.
+- Chaque règle changée : `REGLES.md` section 21 (mesure, « à relire »), un commit annulable chacune.
+
 ## Pivot PC en cours (branche `pc`)
 
 Depuis le 2026-11-05, le jeu est un **jeu PC Windows** (souris + clavier, 1920×1080, vraie
