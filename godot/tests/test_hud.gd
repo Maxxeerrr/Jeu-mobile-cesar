@@ -1100,3 +1100,12 @@ func test_le_panneau_propose_de_voir_le_quartier_presque_illumine() -> void:
 	watch_signals(panneau)
 	bouton.pressed.emit()
 	assert_signal_emitted_with_parameters(panneau, "quartier_demande", [Vector2i(2, 3) * DonneesQuartiers.COTE + Vector2i.ONE * (DonneesQuartiers.COTE / 2)])
+
+
+func test_l_aide_explique_les_quartiers_les_ordres_et_la_difficulte() -> void:
+	var titres: Array = Aide.chapitres().map(func(c: Dictionary) -> String: return c["titre"])
+	assert_true(titres.has("Quartiers, ordres, difficulté"))
+	var texte := Aide.texte_de_la_session_jouable()
+	for mot in ["QUARTIERS ILLUMINÉS", "Garder de l'or", "Deuil", "GRÂCE DU ROI", "Doux", "Exigeant"]:
+		assert_true(texte.contains(mot), mot)
+	assert_false(texte.contains("%s") or texte.contains("%d"), "tous les trous du texte sont remplis")

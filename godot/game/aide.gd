@@ -389,6 +389,8 @@ Le jeu est en pause pendant que vous lisez.""" % [
 	# Sans le retrait des « \r », un fichier enregistré sous Windows ajouterait des lignes vides.
 	for chapitre in liste:
 		chapitre["texte"] = String(chapitre["texte"]).replace("\r", "")
+	# Session « jouable » (REGLES.md, section 21) : à la fin, pour garder la place des autres chapitres.
+	liste.append({"titre": "Quartiers, ordres, difficulté", "texte": texte_de_la_session_jouable()})
 	return liste
 
 
@@ -519,3 +521,26 @@ static func taxe_selon_les_annees(difficulte: String = DonneesDifficulte.NORMAL)
 	for i in taxes.size():
 		morceaux.append("%s or les ans %d à %d" % [TableauDeBord._chiffre(float(taxes[i])), bornes[i], bornes[i + 1] - 1])
 	return ", ".join(morceaux) + " en %s" % ReglesDifficulte.nom(difficulte)
+
+
+## Session « jouable » (REGLES.md, section 21) : quartiers illuminés, ordres qui coûtent, grâce du Roi, difficultés.
+## Les chiffres viennent de data/.
+static func texte_de_la_session_jouable() -> String:
+	var q := DonneesQuartiers
+	var noms_des_difficultes: Array[String] = []
+	for d in DonneesDifficulte.DIFFICULTES:
+		noms_des_difficultes.append("« %s » : %s" % [DonneesDifficulte.NOMS[d], DonneesDifficulte.EXPLICATIONS[d]])
+	return """QUARTIERS ILLUMINÉS
+La carte est découpée en carrés de %d × %d cases. Quand toutes les maisons d'un carré (%d au moins) sont allumées (4 services ou plus) et mangent à leur faim, le quartier s'illumine : un rayon de lumière monte au-dessus de lui. Ses habitants paient %d %% d'impôt en plus, et il vaut %d points au score tant qu'il brille. Le panneau des objectifs dit ce qui manque au quartier le plus proche de s'illuminer.
+
+ORDRES QUI COÛTENT
+« Garder de l'or » : avoir au mois %d une réserve d'or (selon vos habitants et votre or de janvier), avant la taxe.
+« Deuil » : démolir un temple, un autel ou un théâtre, sans en bâtir d'autre de l'année.
+
+GRÂCE DU ROI
+Si vous ne pouvez pas payer la taxe du Roi, il prend ce que vous avez et efface le reste, sans colère. Une fois par règne en « Normal ».
+
+DIFFICULTÉ (choisie dans « Nouvelle partie »)
+%s""" % [q.COTE, q.COTE, q.HABITATIONS_MINIMUM, roundi(q.BONUS_D_IMPOT * 100.0), q.POINTS_PAR_QUARTIER,
+			DonneesDecrets.MOIS_DU_JUGEMENT, "
+".join(noms_des_difficultes)]
