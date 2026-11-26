@@ -1181,3 +1181,5 @@ le joueur lent (essais refusés : taxe 6 or les ans 8 à 10, prix des bâtiments
   (200). Total : 700 or (moins d'un tiers de l'or de départ).
 - Le prochain s'affiche en tête du panneau des objectifs ; le menu où le bâtir brille (comme dans le tutoriel).
 - Pas dans la partie d'apprentissage. Une ancienne sauvegarde coche sans or ce que sa ville remplit déjà.
+- « Retour » sur la pose qui a fait cocher un premier pas le décoche et reprend son or (il se recochera quand la ville
+  le remplira de nouveau). Un pas coché par le passage d'un mois ne se rattache à aucune action.
