@@ -8,7 +8,15 @@ extends Node2D
 ## Combien d'âmes attendent.
 const NOMBRE: int = 10
 ## Elles partent quand la ville atteint ce nombre d'habitants (le 3e premier pas, REGLES.md 21.7).
-const HABITANTS_POUR_PARTIR: int = 30
+static var HABITANTS_POUR_PARTIR: int = _habitants_du_premier_pas()
+
+
+## Les habitants du premier pas « habitants » (data/donnees_jalons.gd) : quand il est rempli, elles s'en vont.
+static func _habitants_du_premier_pas() -> int:
+	for jalon in DonneesJalons.JALONS:
+		if jalon["genre"] == "habitants":
+			return int(jalon["nombre"])
+	return 30
 ## Le rayon de la grappe, en cases.
 const RAYON_EN_CASES: float = 1.6
 

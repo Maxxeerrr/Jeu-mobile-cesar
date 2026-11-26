@@ -845,11 +845,11 @@ func valider() -> void:
 		if barre.outil != BarreDeConstruction.AUCUN_OUTIL:
 			var posees := ReglesVille.construire_en_serie(ville, barre.outil, _serie)
 			if posees > 0:
+				_cocher_les_premiers_pas(true)
 				sons.jouer("pose")
 				var fin: Vector2i = _serie[_serie.size() - 1]
 				dessin.chiffres.ajouter("−%d" % (posees * ReglesVille.cout_de(barre.outil)), Affichage.HUD_OR,
 						Affichage.centre_sol(fin.x, fin.y) + Vector2(0, -10), 0.25)
-		_cocher_les_premiers_pas()
 		sauvegarder()
 		abandonner_l_apercu()
 		_rafraichir_en_trois_images()
@@ -880,7 +880,8 @@ func valider() -> void:
 	else:
 		viser(cible.x, cible.y)
 
-	_cocher_les_premiers_pas()
+	if resultat.ok:
+		_cocher_les_premiers_pas(true)
 	_rafraichir_en_trois_images()
 
 
@@ -888,6 +889,9 @@ func valider() -> void:
 ## le reste de l'interface, chacun sur sa propre image, au lieu de tout dans la même (une pose figeait l'image ~60 ms sur une carte pleine).
 ## Si une autre pose arrive entre-temps, l'ancien rafraîchissement s'arrête : le nouveau refait tout.
 var _numero_du_rafraichissement: int = 0
+## Combien de fois les chiffres ont été écrits : une photo prise à l'image d'avant n'est pas écrite si une action les a
+## réécrits entre-temps (ses chiffres à elle seraient périmés).
+var _ecritures_des_finances: int = 0
 
 
 func _rafraichir_en_trois_images() -> void:
@@ -908,10 +912,12 @@ func _rafraichir_en_trois_images() -> void:
 		return
 	# La photo de la ville (le dessin vient de faire le bilan des quartiers sur cet état : elle le reprend)…
 	var photo := TableauDeBord.photo(ville, dessin.quartiers)
+	var ecritures := _ecritures_des_finances
 	if not await _image_suivante() or numero != _numero_du_rafraichissement:
 		return
-	# … puis les chiffres qu'on en tire, et enfin le reste de l'interface.
-	_ecrire_les_finances(photo)
+	# … puis les chiffres qu'on en tire (sauf si une action vient de les réécrire), et enfin le reste de l'interface.
+	if ecritures == _ecritures_des_finances:
+		_ecrire_les_finances(photo)
 	if not await _image_suivante() or numero != _numero_du_rafraichissement:
 		return
 	rafraichir_l_interface(false)
@@ -919,8 +925,9 @@ func _rafraichir_en_trois_images() -> void:
 
 ## Session « jouable » (REGLES.md 21.7) : les premiers pas que la pose vient de remplir sont cochés tout de suite (le
 ## joueur voit sa récompense au moment où il agit, pas un mois plus tard).
-func _cocher_les_premiers_pas() -> void:
-	var nouveaux := ReglesJalons.verifier(ville)
+## `apres_une_action` : la pose vient de réussir (le pas se rattache à elle, pour « Retour »).
+func _cocher_les_premiers_pas(apres_une_action: bool = false) -> void:
+	var nouveaux := ReglesJalons.verifier(ville, apres_une_action)
 	if nouveaux.is_empty():
 		return
 	var date := "An %d, mois %d" % [ville.date.an, ville.date.mois]
@@ -934,6 +941,8 @@ func _cocher_les_premiers_pas() -> void:
 func _basculer_le_repos(case_: Vector2i) -> void:
 	if ReglesVille.basculer_le_repos(ville, case_.x, case_.y):
 		sons.jouer("repos" if ReglesCarte.lire_case(ville.carte, case_.x, case_.y).au_repos else "reveil")
+		# Session « jouable » : réveiller un bâtiment peut remplir un premier pas (une maison allumée).
+		_cocher_les_premiers_pas(true)
 		sauvegarder()
 		dessin.rafraichir()
 		rafraichir_l_interface()
@@ -1457,9 +1466,11 @@ func passer_un_mois(etale: bool = false) -> void:
 		if not await _image_suivante():
 			return
 		var photo := TableauDeBord.photo(ville, dessin.quartiers)
+		var ecritures := _ecritures_des_finances
 		if not await _image_suivante():
 			return
-		_ecrire_les_finances(photo)
+		if ecritures == _ecritures_des_finances:
+			_ecrire_les_finances(photo)
 		if not await _image_suivante():
 			return
 		rafraichir_l_interface(false)
@@ -1688,6 +1699,7 @@ func batir_l_etage_du_colosse() -> void:
 ## La barre du haut et le panneau des objectifs (voir TableauDeBord).
 ## `photo` : la photo de la ville si elle vient d'être prise sur l'état actuel (pose étalée), sinon {} (prise ici).
 func _ecrire_les_finances(photo: Dictionary = {}) -> void:
+	_ecritures_des_finances += 1
 	if photo.is_empty():
 		photo = TableauDeBord.photo(ville)
 	barre_haut.mettre_a_jour(TableauDeBord.barre_du_haut(ville, _dernier_rapport, _variations, photo))

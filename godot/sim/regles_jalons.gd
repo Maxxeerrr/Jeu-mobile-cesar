@@ -40,7 +40,9 @@ static func est_rempli(ville: Ville, jalon: Dictionary) -> bool:
 
 
 ## Coche les jalons remplis (une seule fois chacun) et verse leur or. Rend les jalons cochés à l'instant.
-static func verifier(ville: Ville) -> Array[Dictionary]:
+## `apres_une_action` : vrai juste après une action réussie du joueur ; le pas est alors rattaché à cette action
+## (« Retour » le décoche et reprend son or). Sinon (mois, pose refusée…), il ne se rattache à rien.
+static func verifier(ville: Ville, apres_une_action: bool = false) -> Array[Dictionary]:
 	var nouveaux: Array[Dictionary] = []
 	if not actifs(ville):
 		return nouveaux
@@ -50,7 +52,7 @@ static func verifier(ville: Ville) -> Array[Dictionary]:
 		ville.jalons.append(jalon["id"])
 		ville.tresor += int(jalon["or"])
 		# La dernière action le reprend si elle est défaite (« Retour »).
-		if not ville.historique.is_empty():
+		if apres_une_action and not ville.historique.is_empty():
 			var action: ActionAnnulable = ville.historique.back()
 			action.ecart_tresor += int(jalon["or"])
 			action.jalons.append(jalon["id"])

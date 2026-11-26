@@ -94,7 +94,7 @@ func test_retour_reprend_l_or_et_decoche_le_premier_pas() -> void:
 	ville.jalons.clear()
 	for x in 6:
 		ReglesVille.construire(ville, "parcelle", C + x, C + 1)
-	ReglesJalons.verifier(ville)
+	ReglesJalons.verifier(ville, true)
 	assert_true(ville.jalons.has("habitations"))
 	var apres := ville.tresor
 	assert_true(ReglesVille.annuler_la_derniere_action(ville))
@@ -104,3 +104,14 @@ func test_retour_reprend_l_or_et_decoche_le_premier_pas() -> void:
 		if j["id"] == "habitations":
 			or_du_pas = int(j["or"])
 	assert_eq(ville.tresor, apres + ReglesVille.cout_de("parcelle") - or_du_pas, "la pose remboursée, l'or du pas repris")
+
+
+
+func test_un_pas_coche_sans_action_ne_se_rattache_a_rien() -> void:
+	var ville := AidesDeTest.ville_d_essai()
+	ville.jalons.clear()
+	for x in 6:
+		ReglesVille.construire(ville, "parcelle", C + x, C + 1)
+	ReglesJalons.verifier(ville)
+	assert_true(ReglesVille.annuler_la_derniere_action(ville))
+	assert_true(ville.jalons.has("habitations"), "« Retour » ne décoche pas un pas qu'il n'a pas fait cocher")

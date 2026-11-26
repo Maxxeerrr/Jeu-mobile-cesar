@@ -699,7 +699,12 @@ func rafraichir_debut() -> void:
 
 ## Session « jouable » (G10) : la première moitié elle-même en deux temps, pour une pose étalée sur plus d'images :
 ## d'abord les sortes de sol, la lumière et le décor…
+## Vrai entre rafraichir_debut_lumiere et rafraichir_debut_batiments (pose ou mois étalés).
+var _batiments_a_preparer := false
+
+
 func rafraichir_debut_lumiere() -> void:
+	_batiments_a_preparer = true
 	colosse.changer(_ville.etages_du_colosse)
 	var maudites_avant := _cases_maudites.duplicate()
 	_calculer_les_classes()
@@ -716,7 +721,8 @@ func rafraichir_debut_lumiere() -> void:
 	elif not _il_y_a_une_malediction and not maudites_avant.is_empty():
 		passeur.lever_la_malediction()
 	_melange_avant_de_preparer = _melange_de_lumiere
-	_la_lumiere_a_change = _calculer_la_lumiere()
+	# (Une lumière changée par une pose dont l'étalement a été interrompu n'est pas oubliée : voir les lucioles.)
+	_la_lumiere_a_change = _calculer_la_lumiere() or _la_lumiere_a_change
 	decor = DecorDeLaVille.calculer(_ville.carte, lumiere.etats)
 	decor.merge(DecorDeLaVille.rochers(_ville.carte))
 	_decor_eclaire = _decor_et_jardins()
@@ -724,6 +730,7 @@ func rafraichir_debut_lumiere() -> void:
 
 ## … puis la préparation du dessin des bâtiments (à appeler après rafraichir_debut_lumiere).
 func rafraichir_debut_batiments() -> void:
+	_batiments_a_preparer = false
 	# Les teintes d'avant sont lues au point où en est le fondu (preparer), puis le nouveau fondu part
 	# de zéro (_calculer_la_lumiere l'a remis à 0 si la lumière a changé).
 	_dessin_des_batiments.melange = _melange_avant_de_preparer
@@ -759,6 +766,7 @@ func rafraichir_fin_ames_et_calques(redessiner_les_batiments: bool = true) -> vo
 	ames.rafraichir()
 	if _la_lumiere_a_change:
 		_placer_les_lucioles()
+		_la_lumiere_a_change = false
 	ames_du_fleuve.rafraichir()
 	arrivee_des_ames.rafraichir()
 	# Le fleuve ne déborde plus, mais il se trouble tant que la malédiction dure.
@@ -861,9 +869,11 @@ func _process(_delta: float) -> void:
 		_melange_de_lumiere = minf(1.0, _melange_de_lumiere + _delta / CarteDeLumiere.DUREE_DU_FONDU)
 		_appliquer_le_melange()
 		# Les bâtiments aussi passent en fondu : le calque est redessiné pendant le fondu seulement
-		# (mesuré sur une carte pleine : ≈ +2 ms par image, pendant 1,6 s).
-		_dessin_des_batiments.melange = _melange_de_lumiere
-		_batiments.queue_redraw()
+		# (mesuré sur une carte pleine : ≈ +2 ms par image, pendant 1,6 s). Pas entre la lumière et la préparation des
+		# bâtiments (pose étalée) : leurs fiches d'avant donneraient une teinte fausse pendant une image.
+		if not _batiments_a_preparer:
+			_dessin_des_batiments.melange = _melange_de_lumiere
+			_batiments.queue_redraw()
 	# La brume avance doucement ; les lueurs au sol respirent.
 	# La brume épaissit quand la météo l'annonce (transition douce).
 	var brume_voulue := 2.6 if meteo.sorte == "brume" else 1.0
