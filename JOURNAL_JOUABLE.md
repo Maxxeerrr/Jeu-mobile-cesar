@@ -187,3 +187,5 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
   seule la tour brune du grenier tranche un peu. Pas d'écart assez net pour régénérer : **0 crédit Scenario**.
 - **Audits** : sauvegarde identique après relance ; endurance sans erreur ; export Windows de debug qui démarre ;
   textes sans coupure en 1280×720, 1366×768, 1920×1080 et 2560×1440 ; fenêtre « Nouvelle partie » vérifiée.
+- **Sons** (« trop IA », J4) : non traités. Je ne peux pas écouter le résultat ; changer des sons à l'aveugle risquait
+  d'empirer. Décision prudente, à reprendre avec ton oreille (TODO 30).
