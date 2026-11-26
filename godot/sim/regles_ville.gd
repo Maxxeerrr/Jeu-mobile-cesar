@@ -21,9 +21,17 @@ static func creer_ville(numero_de_carte: int = DonneesGeneration.NUMERO_CLASSIQU
 	return ville
 
 
+## Réservé aux outils d'équilibrage (jamais changé par le jeu) : multiplie tous les prix, pour essayer une hausse
+## avant de l'écrire dans data/. Les chemins et les habitations ne changent pas.
+static var facteur_des_prix_d_essai: float = 1.0
+
+
 ## Le coût d'un bâtiment, en deniers.
 static func cout_de(batiment: String) -> int:
-	return DonneesBatiments.BATIMENTS[batiment]["cout"]
+	var cout: int = DonneesBatiments.BATIMENTS[batiment]["cout"]
+	if facteur_des_prix_d_essai == 1.0 or batiment in [DonneesBatiments.BATIMENT_ROUTE, DonneesMaisons.BATIMENT_HABITATION]:
+		return cout
+	return roundi(cout * facteur_des_prix_d_essai)
 
 
 ## Dit si on pourrait construire ici, sans rien changer.

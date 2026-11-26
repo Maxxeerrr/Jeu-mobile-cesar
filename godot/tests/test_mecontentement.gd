@@ -303,3 +303,28 @@ func test_le_compteur_repart_a_zero_des_que_le_tresor_redevient_positif_ou_nul()
 
 	assert_eq(ville.tresor, 10)
 	assert_eq(ville.mois_de_dette, 0)
+
+
+# ─── session « jouable » : la colère de l'eau suit la part des habitations sans eau (REGLES.md, 21.2) ───
+
+func test_dans_une_grande_ville_quelques_maisons_sans_eau_ne_font_pas_le_maximum() -> void:
+	var grande := AidesDeTest.ville_d_essai(48)
+	var occupees := 0
+	# 6 rangées de 16 tentes, avec des puits : 96 habitations, dont 3 sans eau.
+	for y in [2, 3, 10, 11, 18, 19]:
+		for x in 16:
+			ReglesVille.construire(grande, "parcelle", x, y)
+			ReglesCarte.lire_case(grande.carte, x, y).maison.niveau = "tente"
+			occupees += 1
+	var sans_eau := ReglesMecontentement.habitations_sans_eau(grande)
+	assert_eq(sans_eau, occupees, "sans puits, toutes sont sans eau")
+	assert_eq(ReglesMecontentement.colere_du_manque_d_eau(grande), DonneesEconomie.MECONTENTEMENT_SANS_EAU_AU_PLUS)
+	# Le même calcul avec 3 maisons sans eau sur 96 : 3,1 % → 2 tranches de 2 %.
+	assert_eq(ReglesMecontentement.colere_du_manque_d_eau(grande, {}, 3), 2)
+	# Avec 1 maison sans eau : +1 (jamais plus que 1 par maison).
+	assert_eq(ReglesMecontentement.colere_du_manque_d_eau(grande, {}, 1), 1)
+
+
+func test_dans_une_petite_ville_la_regle_d_avant_ne_change_pas() -> void:
+	_poser_des_tentes(4)
+	assert_eq(ReglesMecontentement.colere_du_manque_d_eau(ville), 4)

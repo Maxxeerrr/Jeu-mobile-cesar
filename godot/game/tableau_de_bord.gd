@@ -131,7 +131,7 @@ static func details_du_mecontentement(ville: Ville, deja: Dictionary = {}) -> St
 	var sans_eau: int = deja["sans_eau"] if deja.has("sans_eau") else ReglesMecontentement.habitations_sans_eau(ville, couverture)
 	if sans_eau > 0:
 		causes.append("%s sans eau (+%d)" % [Journal.accorde(sans_eau, "habitation", "habitations"),
-				mini(eco.MECONTENTEMENT_SANS_EAU_AU_PLUS, sans_eau * eco.MECONTENTEMENT_PAR_HABITATION_SANS_EAU)])
+				ReglesMecontentement.colere_du_manque_d_eau(ville, couverture, sans_eau)])
 	lignes.append("Ce qui le fait monter : %s" % (", ".join(causes) if not causes.is_empty() else "rien, la ville se calme"))
 	var variation: int = deja["variation_mecontentement"] if deja.has("variation_mecontentement") 			else ReglesMecontentement.variation_du_mecontentement(ville, _causes_du_mois_en_cours(ville), couverture)
 	lignes.append("Le mois prochain : %+d (si rien ne change)" % variation)

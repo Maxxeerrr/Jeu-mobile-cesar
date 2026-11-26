@@ -295,14 +295,14 @@ En cas de contrôle : vous payez la taxe complète, plus une amende de %d fois l
 			eco.DECLARATION["truquee"]["nom"], eco.DECLARATION["truquee"]["part"], roundi(eco.DECLARATION["truquee"]["controle"] * 100.0),
 			eco.AMENDE_PAR_OBOLE_CACHEE, eco.MECONTENTEMENT_DU_CONTROLE]},
 
-		{"titre": "La colère", "texte": """La jauge monte chaque mois avec : la famine (+%d), l'impôt haut (+%d), un trésor négatif (+%d), chaque habitation sans eau (+%d, au plus +%d), une taxe du Roi impayée (+%d).
+		{"titre": "La colère", "texte": """La jauge monte chaque mois avec : la famine (+%d), l'impôt haut (+%d), un trésor négatif (+%d), chaque habitation sans eau (+%d, au plus +%d ; dans une grande ville, +1 seulement par %d %% des habitations sans eau), une taxe du Roi impayée (+%d).
 Elle baisse de %d par mois s'il n'y a aucune de ces causes, et l'impôt bas la fait baisser de %d de plus.
 
 À %d, les habitants refusent l'impôt. À %d, c'est la révolte : les %d bâtiments les plus chers sont détruits, puis la jauge retombe à %d.
 
 Pour la calmer : passez l'impôt sur « Bas », amenez l'eau partout, apportez de la nourriture à la ville et gardez de quoi payer la taxe du Roi.""" % [
 			eco.MECONTENTEMENT_FAMINE, eco.MECONTENTEMENT_DU_TAUX["haut"], eco.MECONTENTEMENT_TRESOR_NEGATIF,
-			eco.MECONTENTEMENT_PAR_HABITATION_SANS_EAU, eco.MECONTENTEMENT_SANS_EAU_AU_PLUS, eco.MECONTENTEMENT_TRIBUT_IMPAYE,
+			eco.MECONTENTEMENT_PAR_HABITATION_SANS_EAU, eco.MECONTENTEMENT_SANS_EAU_AU_PLUS, eco.POURCENT_SANS_EAU_PAR_POINT, eco.MECONTENTEMENT_TRIBUT_IMPAYE,
 			-eco.MECONTENTEMENT_CALME, -eco.MECONTENTEMENT_DU_TAUX["bas"],
 			eco.SEUIL_DE_REFUS_DE_L_IMPOT, eco.SEUIL_D_EMEUTE, eco.BATIMENTS_DETRUITS_PAR_EMEUTE, eco.MECONTENTEMENT_APRES_EMEUTE]},
 

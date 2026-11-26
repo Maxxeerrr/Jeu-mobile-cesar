@@ -68,6 +68,19 @@ static func habitations_sans_eau(ville: Ville, couverture: Dictionary = {}) -> i
 	return nombre
 
 
+## La colère du mois due aux habitations sans eau (10.6, adoucie en 21.2) : +1 par habitation, au plus +10, et
+## jamais plus que +1 par tranche commencée de 2 % des habitations occupées (une grande ville ne s'enrage plus
+## pour une poignée de maisons). `sans_eau` : le nombre si on l'a déjà (-1 : on le compte ici).
+static func colere_du_manque_d_eau(ville: Ville, couverture: Dictionary = {}, sans_eau: int = -1) -> int:
+	var nombre := sans_eau if sans_eau >= 0 else habitations_sans_eau(ville, couverture)
+	if nombre <= 0:
+		return 0
+	var occupees := maxi(1, habitations_occupees(ville).size())
+	var par_la_part := ceili(nombre * 100.0 / occupees / DonneesEconomie.POURCENT_SANS_EAU_PAR_POINT)
+	return mini(DonneesEconomie.MECONTENTEMENT_SANS_EAU_AU_PLUS,
+			mini(nombre * DonneesEconomie.MECONTENTEMENT_PAR_HABITATION_SANS_EAU, par_la_part))
+
+
 ## Garde la jauge entre 0 et 100.
 static func _borner(valeur: int) -> int:
 	return clampi(valeur, DonneesEconomie.MECONTENTEMENT_MINIMUM, DonneesEconomie.MECONTENTEMENT_MAXIMUM)
@@ -82,10 +95,7 @@ static func variation_du_mecontentement(ville: Ville, causes: Dictionary, couver
 		DonneesEconomie.MECONTENTEMENT_FAMINE if causes["famine"] else 0,
 		maxi(0, du_taux),
 		DonneesEconomie.MECONTENTEMENT_TRESOR_NEGATIF if ville.tresor < 0 else 0,
-		mini(
-			DonneesEconomie.MECONTENTEMENT_SANS_EAU_AU_PLUS,
-			habitations_sans_eau(ville, couverture) * DonneesEconomie.MECONTENTEMENT_PAR_HABITATION_SANS_EAU,
-		),
+		colere_du_manque_d_eau(ville, couverture),
 		DonneesEconomie.MECONTENTEMENT_TRIBUT_IMPAYE if causes["tribut_impaye"] else 0,
 		DonneesEconomie.MECONTENTEMENT_DU_CONTROLE if causes.get("controle", false) else 0,
 	]

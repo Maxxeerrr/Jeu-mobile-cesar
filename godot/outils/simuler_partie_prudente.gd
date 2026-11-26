@@ -12,7 +12,11 @@ extends SceneTree
 ##   - il n'ouvre pas un bâtiment qu'il n'a pas assez de travailleurs pour faire
 ##     tourner ;
 ##   - il met de côté le sacrifice tout au long de l'année ;
-##   - il baisse l'impôt quand la ville gronde.
+##   - il baisse l'impôt quand la ville gronde ;
+##   - (session « jouable », 2026-11-26) il nourrit sa ville avant d'épargner pour la taxe du Roi : quand la
+##     nourriture ne suit plus, ses potagers ne touchent pas à l'or mis de côté pour la taxe ;
+##   - il ne bâtit un étage du Colosse que s'il lui reste ensuite de quoi payer une taxe du Roi entière et les frais
+##     du mois.
 ## Il ne lit que l'état de la ville et n'utilise que les actions du joueur
 ## (construire, changer le taux d'impôt) : aucune règle n'est contournée.
 ##
@@ -22,7 +26,9 @@ extends SceneTree
 ##   … -- --detail       (une ligne par an pour chaque partie)
 ##   … -- --declaration arrangee   (ou truquee : ce qu'il déclare à l'audit chaque année)
 ##   … -- --sans-decrets   (il ignore les décrets du Roi, REGLES.md section 15 ; par défaut il les joue)
+##   … -- --graine 5   (commence à la partie 5 : avec --parties 1, rejoue cette seule partie)
 ##   … -- --difficulte doux   (ou normal, exigeant : REGLES.md section 21 ; normal par défaut)
+##   … -- --prix 1.5   (essai : tous les prix sauf chemins et habitations multipliés)
 ##   … -- --regle cle=valeur   (essai : remplace un réglage de la difficulté, valeur en JSON, par exemple
 ##                              --regle taxe_par_habitant=[3,4,5] ; plusieurs --regle permis)
 
@@ -59,6 +65,9 @@ var _sceaux_par_partie: Array[int] = []
 var _etages_par_partie: Array[int] = []
 var _scores_par_partie: Array[int] = []
 var _etages_bates_le_mois: Dictionary = {}
+## Les quartiers illuminés (REGLES.md, 21.5) : par partie, combien à la fin de l'an 8 et de l'an 10.
+var _quartiers_an_8: Array[int] = []
+var _quartiers_an_10: Array[int] = []
 var _ans_des_etages: Dictionary = {}
 
 const Mesures := preload("res://outils/mesures_des_decrets.gd")
@@ -122,7 +131,10 @@ func _initialize() -> void:
 		if arguments[i] == "--regle" and arguments[i + 1].contains("="):
 			var morceaux: PackedStringArray = arguments[i + 1].split("=", true, 1)
 			_reglages_d_essai[morceaux[0]] = JSON.parse_string(morceaux[1])
-	print("Difficulté : %s ; réglages d'essai : %s" % [_difficulte, JSON.stringify(_reglages_d_essai)])
+	place = arguments.find("--prix")
+	if place >= 0 and place + 1 < arguments.size():
+		ReglesVille.facteur_des_prix_d_essai = float(arguments[place + 1])
+	print("Difficulté : %s ; réglages d'essai : %s ; prix × %.2f" % [_difficulte, JSON.stringify(_reglages_d_essai), ReglesVille.facteur_des_prix_d_essai])
 	var mesures_par_an: Dictionary = {}
 	place = arguments.find("--declaration")
 	if place >= 0 and place + 1 < arguments.size() and DonneesEconomie.DECLARATIONS.has(arguments[place + 1]):
@@ -138,7 +150,12 @@ func _initialize() -> void:
 	var pics: Array[int] = []
 	var mois_des_paliers: Dictionary = {}
 	var tresors_par_an: Dictionary = {}
-	for graine in range(1, parties + 1):
+	# --graine N : commence à la partie N (pour rejouer une seule partie : --parties 1 --graine 5).
+	var premiere := 1
+	place = arguments.find("--graine")
+	if place >= 0 and place + 1 < arguments.size():
+		premiere = maxi(1, int(arguments[place + 1]))
+	for graine in range(premiere, premiere + parties):
 		var bilan := _jouer_une_partie(graine, detail)
 		pics.append(bilan["pic"])
 		for an: int in bilan["mesures"]:
@@ -315,13 +332,16 @@ func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 				paliers[palier] = mois
 		if mois % 12 == 0:
 			tresors[mois / 12] = ville.tresor
+		if mois == 96:
+			_quartiers_an_8.append(ville.quartiers_illumines)
 		if mois_de_victoire == 0 and population >= DonneesScenario.PALIERS_D_AMES[1]:
 			mois_de_victoire = mois
 		if detail and (mois % 12 == 0 or (mois_en_detail and mois > 60 and mois <= 84)):
-			print("    an %2d m%2d : %5d âmes, trésor %6d, mécont. %3d, arrêt %2d, offrandes %4d, sans oubli %3d, disette %d, impôt %s%s, sacrifice %d" % [
+			print("    an %2d m%2d : %5d âmes, trésor %6d, mécont. %3d, arrêt %2d, offrandes %4d, sans oubli %3d, disette %d, impôt %s%s, sacrifice %d, quartiers %d" % [
 				(mois - 1) / 12 + 1, (mois - 1) % 12 + 1, population, ville.tresor, ville.mecontentement,
 				rapport["travail"]["batiments_a_l_arret"], ville.ble, ReglesMecontentement.habitations_sans_eau(ville),
-				ville.mois_de_famine, ville.taux_d_impot, " REFUSÉ" if rapport["impot_refuse"] else "", rapport["tribut"]])
+				ville.mois_de_famine, ville.taux_d_impot, " REFUSÉ" if rapport["impot_refuse"] else "", rapport["tribut"],
+				ville.quartiers_illumines])
 		# La victoire ne termine pas la mesure : on veut voir si la ville tient 10 ans.
 		if rapport["defaite"] and mois_de_victoire == 0:
 			fin = "défaite (%s) %s" % [ville.raison_de_la_fin, _date(mois)]
@@ -339,6 +359,7 @@ func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 	_sceaux_par_partie.append(ville.sceaux)
 	_etages_par_partie.append(ville.etages_du_colosse)
 	_scores_par_partie.append(ReglesScenario.score(ville))
+	_quartiers_an_10.append(ville.quartiers_illumines)
 	for etage: int in _etages_bates_le_mois:
 		if not _ans_des_etages.has(etage):
 			_ans_des_etages[etage] = []
@@ -549,7 +570,7 @@ func _jouer_le_tour(ville: Ville, plan: Array, construit: Array[bool], prochaine
 	if _joue_les_decrets:
 		_jouer_le_decret(ville, reserve)
 	# Le Colosse (REGLES.md, 17.3) : il bâtit l'étage dès qu'un sceau attend et que l'argent dépasse sa réserve.
-	while ReglesColosse.a_un_sceau_en_attente(ville) and ville.tresor - ReglesColosse.cout_du_prochain_etage(ville) >= reserve:
+	while ReglesColosse.a_un_sceau_en_attente(ville) 			and ville.tresor - ReglesColosse.cout_du_prochain_etage(ville) 				>= maxi(reserve, ReglesDepenses.tribut_prevu(ville) + ReglesDepenses.entretien_du_mois(ville)):
 		ReglesColosse.batir_l_etage(ville)
 		_etages_bates_le_mois[ville.etages_du_colosse] = ville.date.an
 
@@ -560,7 +581,7 @@ func _jouer_le_tour(ville: Ville, plan: Array, construit: Array[bool], prochaine
 	# 2 bis. L'oubli : un puits là où une habitation n'en a pas (un rocher a pris la place prévue).
 	_donner_l_oubli(ville, reserve)
 	# 3. Les offrandes : un jardin de plus dès que la récolte ne suit plus.
-	prochaine_ferme = _nourrir(ville, prochaine_ferme, reserve)
+	prochaine_ferme = _nourrir(ville, prochaine_ferme, mini(reserve, ReglesDepenses.entretien_du_mois(ville) + MARGE_DE_TRESOR))
 	# 4. Des gardiens partout, avant que les flammes errantes commencent.
 	if mois >= MOIS_DES_PREMIERS_GARDIENS:
 		_proteger(ville, reserve, false)
@@ -866,6 +887,13 @@ func _afficher_le_colosse_et_le_score(parties: int) -> void:
 	print("Colosse : étages bâtis par partie de %d à %d (médiane %d) ; score de %d à %d (médiane %d), sur %d parties" % [
 		_etages_par_partie[0], _etages_par_partie[-1], _etages_par_partie[_etages_par_partie.size() / 2],
 		_scores_par_partie[0], _scores_par_partie[-1], _scores_par_partie[_scores_par_partie.size() / 2], parties])
+	var q8 := _quartiers_an_8.duplicate()
+	var q10 := _quartiers_an_10.duplicate()
+	q8.sort()
+	q10.sort()
+	if not q8.is_empty():
+		print("Quartiers illuminés : an 8 de %d à %d (médiane %d) ; an 10 de %d à %d (médiane %d)" % [
+			q8[0], q8[-1], q8[q8.size() / 2], q10[0], q10[-1], q10[q10.size() / 2]])
 	for etage in range(1, ReglesColosse.nombre_d_etages() + 1):
 		var ans: Array = _ans_des_etages.get(etage, [])
 		ans.sort()

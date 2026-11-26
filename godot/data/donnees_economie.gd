@@ -81,6 +81,9 @@ const MECONTENTEMENT_FAMINE: int = 10
 const MECONTENTEMENT_TRESOR_NEGATIF: int = 5
 const MECONTENTEMENT_PAR_HABITATION_SANS_EAU: int = 1
 const MECONTENTEMENT_SANS_EAU_AU_PLUS: int = 10
+## Session « jouable » (REGLES.md, 21.2, à relire) : dans une grande ville, la colère de l'eau suit la **part** des
+## habitations sans eau : +1 par tranche commencée de ce pourcentage, jamais plus que +1 par habitation (règle d'avant).
+const POURCENT_SANS_EAU_PAR_POINT: int = 2
 ## Quand aucune cause n'a fait monter la jauge ce mois-ci, la ville se calme.
 const MECONTENTEMENT_CALME: int = -3
 
