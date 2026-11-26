@@ -860,7 +860,8 @@ func _jouer_le_decret(ville: Ville, reserve: int) -> void:
 	var definition: Dictionary = DonneesDecrets.DEFINITIONS[ville.decret]
 	if definition["genre"] == "perte_de_batiments" and _joue_les_decrets:
 		for i in int(progression["cible"]) - int(progression["valeur"]):
-			var lieu := _lieu_a_demolir(ville)
+			# Le lieu qui prive le moins de maisons : le même conseil que le panneau du joueur (ReglesDecrets).
+			var lieu := ReglesDecrets.lieu_conseille_pour_le_deuil(ville)
 			if lieu.x < 0:
 				return
 			ReglesVille.demolir(ville, lieu.x, lieu.y)
@@ -961,53 +962,6 @@ func _analyser_les_quartiers(ville: Ville, graine: int) -> void:
 
 ## « Deuil » (REGLES.md 21.6) : les cases démolies pour le Roi cette année (à ne pas reconstruire).
 var _cases_en_deuil: Dictionary = {}
-
-
-## Le lieu de culte ou de loisirs qui fera le moins de mal : d'abord un bâtiment dont toutes les habitations à portée
-## ont ce service par un autre ; sinon celui qui sert le moins d'habitations. Vector2i(-1, -1) s'il n'y en a pas.
-func _lieu_a_demolir(ville: Ville) -> Vector2i:
-	var services: Array = DonneesDecrets.DEFINITIONS["deuil"]["services"]
-	var couverture := ReglesRayons.couverture_de_la_ville(ville)
-	var largeur := ville.carte.largeur
-	var meilleur := Vector2i(-1, -1)
-	var moins_de_perdants := 999999
-	for index in ville.carte.cases.size():
-		var c := ville.carte.cases[index]
-		if c.batiment == Case.AUCUN_BATIMENT:
-			continue
-		var definition: Dictionary = DonneesBatiments.BATIMENTS[c.batiment]
-		if not definition["service"] in services or definition["rayon"] == null:
-			continue
-		var x := index % largeur
-		var y := index / largeur
-		var rayon: int = definition["rayon"]
-		# Les habitations qui perdraient ce service : celles à portée que rien d'autre ne couvre.
-		var perdants := 0
-		for yy in range(maxi(0, y - rayon), mini(ville.carte.hauteur, y + rayon + 1)):
-			for xx in range(maxi(0, x - rayon), mini(largeur, x + rayon + 1)):
-				var voisine := ville.carte.cases[yy * largeur + xx]
-				if ReglesQuartiers.est_habitee(voisine) and not _couvert_sans(ville, definition["service"], xx, yy, Vector2i(x, y)):
-					perdants += 1
-		if perdants < moins_de_perdants:
-			moins_de_perdants = perdants
-			meilleur = Vector2i(x, y)
-	return meilleur
-
-
-## La case (x, y) reçoit-elle ce service d'un autre bâtiment que celui de `sauf` ?
-func _couvert_sans(ville: Ville, service: String, x: int, y: int, sauf: Vector2i) -> bool:
-	var r := ReglesRayons.plus_grand_rayon()
-	for yy in range(maxi(0, y - r), mini(ville.carte.hauteur, y + r + 1)):
-		for xx in range(maxi(0, x - r), mini(ville.carte.largeur, x + r + 1)):
-			if Vector2i(xx, yy) == sauf:
-				continue
-			var c := ReglesCarte.lire_case(ville.carte, xx, yy)
-			if c.batiment == Case.AUCUN_BATIMENT or c.est_a_l_arret():
-				continue
-			var d: Dictionary = DonneesBatiments.BATIMENTS[c.batiment]
-			if d["service"] == service and d["rayon"] != null and ReglesRayons.est_dans_le_rayon(xx, yy, x, y, d["rayon"]):
-				return true
-	return false
 
 
 ## Pendant « Deuil », le joueur qui joue les ordres ne bâtit aucun lieu de culte ou de loisirs (sinon le compte ne
