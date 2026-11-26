@@ -280,6 +280,8 @@ func _init(ville: Ville) -> void:
 	add_child(chauves_souris)
 	arrivee_des_ames = ArriveeDesAmes.new(ville)
 	add_child(arrivee_des_ames)
+	# Session « jouable » (G8) : les âmes qui attendent une maison, au début de la partie.
+	add_child(AmesEnAttente.new(ville))
 	# Mission 2 : l'onde de lumière d'un palier atteint.
 	onde_du_palier = OndeDuPalier.new()
 	add_child(onde_du_palier)
