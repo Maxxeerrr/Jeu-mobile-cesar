@@ -116,6 +116,10 @@ static func vers_dictionnaire(ville: Ville) -> Dictionary:
 		# est en « Normal », sans grâce utilisée.
 		"difficulte": ville.difficulte,
 		"graces_utilisees": ville.graces_utilisees,
+		# Les quartiers illuminés (21.5), facultatifs : une ancienne sauvegarde les recompte au premier mois.
+		"quartiers_illumines": ville.quartiers_illumines,
+		"habitants_illumines": ville.habitants_illumines,
+		"quartiers_record": ville.quartiers_record,
 	}
 
 
@@ -159,6 +163,9 @@ static func depuis_dictionnaire(donnees: Dictionary) -> Ville:
 	var difficulte: Variant = donnees.get("difficulte", DonneesDifficulte.DIFFICULTE_DE_DEPART)
 	ville.difficulte = ReglesDifficulte.difficulte_connue(difficulte if difficulte is String else "")
 	ville.graces_utilisees = maxi(0, int(donnees.get("graces_utilisees", 0)))
+	ville.quartiers_illumines = maxi(0, int(donnees.get("quartiers_illumines", 0)))
+	ville.habitants_illumines = maxi(0, int(donnees.get("habitants_illumines", 0)))
+	ville.quartiers_record = maxi(ville.quartiers_illumines, int(donnees.get("quartiers_record", 0)))
 	ville.mecontentement = int(donnees["mecontentement"])
 	ville.mois_de_famine = int(donnees["mois_de_famine"])
 	ville.mois_de_dette = int(donnees["mois_de_dette"])

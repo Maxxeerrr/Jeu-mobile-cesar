@@ -79,6 +79,9 @@ static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
 	var impot_refuse := ReglesMecontentement.refus_de_l_impot(ville)
 	# Cinquième étage du Colosse (17.4) : impôt un peu plus fort.
 	var impots := 0 if impot_refuse else floori(ReglesDepenses.impot_pour(habitants, ville.taux_d_impot) * ReglesColosse.facteur_de_l_impot(ville))
+	# Les quartiers illuminés (21.5) : leurs habitants, comptés à la fin du mois dernier, paient un peu plus.
+	var bonus_des_quartiers := 0 if impot_refuse else 			floori(ReglesDepenses.impot_pour(ville.habitants_illumines, ville.taux_d_impot) * DonneesQuartiers.BONUS_D_IMPOT)
+	impots += bonus_des_quartiers
 
 	ville.tresor += impots
 
@@ -130,6 +133,9 @@ static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
 	ReglesMaisons.faire_evoluer_les_maisons(ville, nourriture_distribuee)
 	# Une habitation qui monte peut ouvrir des cadenas (section 18).
 	ReglesOuverture.mettre_a_jour(ville)
+	# Les quartiers illuminés de fin de mois (21.5).
+	var quartiers_avant := ville.quartiers_record
+	ReglesQuartiers.compter(ville)
 	ReglesImprevus.vieillir_la_ville(ville)
 	avancer_la_date(ville)
 	# « Retour » ne défait que ce qui a été posé ou démoli pendant le mois (REGLES.md, section 3, session J1).
@@ -172,6 +178,11 @@ static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
 		"imprevus": imprevus,
 		"travail": travail,
 		"fin": ville.fin,
+		# Les quartiers illuminés (21.5) : combien à la fin du mois, le bonus d'impôt payé ce mois-ci, et si un nouveau
+		# record vient d'être battu (pour l'annoncer).
+		"quartiers_illumines": ville.quartiers_illumines,
+		"bonus_des_quartiers": bonus_des_quartiers,
+		"nouveau_record_de_quartiers": ville.quartiers_record > quartiers_avant,
 		# Le palier atteint ce mois-ci (17.2) ; 0 si aucun.
 		"palier_atteint": ville.palier if ville.palier > palier_avant else 0,
 	}

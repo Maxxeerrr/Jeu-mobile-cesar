@@ -49,9 +49,10 @@ var bati: PackedFloat32Array = PackedFloat32Array()
 static func etat_de(c: Case, services: int) -> String:
 	if c.maison == null:
 		return ""
-	if int(DonneesMaisons.HABITANTS_PAR_NIVEAU.get(c.maison.niveau, 0)) <= 0:
+	if not ReglesQuartiers.est_habitee(c):
 		return ETEINTE
-	if services >= DonneesMaisons.SERVICES_POUR_UNE_MAISON_ALLUMEE:
+	# Session « jouable » : « allumée » est une règle (les quartiers illuminés, REGLES.md 21.5) : la simulation décide.
+	if ReglesQuartiers.est_allumee(c, services):
 		return ALLUMEE
 	if services >= DonneesMaisons.SERVICES_POUR_UNE_MAISON_SERVIE:
 		return TIEDE
@@ -60,7 +61,7 @@ static func etat_de(c: Case, services: int) -> String:
 
 ## Une habitation où vivent des âmes (une parcelle nue, niveau sans habitant, n'en est pas une).
 static func est_habitee(c: Case) -> bool:
-	return c.maison != null and int(DonneesMaisons.HABITANTS_PAR_NIVEAU.get(c.maison.niveau, 0)) > 0
+	return ReglesQuartiers.est_habitee(c)
 
 
 ## `couverture` : celle de la ville si on l'a déjà (ReglesRayons.couverture_ou_calcul), sinon {}.

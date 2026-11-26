@@ -60,7 +60,7 @@ static func ames_du_palier_suivant(ville: Ville) -> int:
 ## `population` : les âmes si on les a déjà comptées sur l'état actuel (-1 : on les compte ici).
 static func score(ville: Ville, population: int = -1) -> int:
 	var ames := population if population >= 0 else ReglesMaisons.population(ville)
-	return ames + ville.palier * DonneesScenario.POINTS_PAR_PALIER 			+ ville.etages_du_colosse * DonneesScenario.POINTS_PAR_ETAGE_DU_COLOSSE
+	return ames + ville.palier * DonneesScenario.POINTS_PAR_PALIER 			+ ville.etages_du_colosse * DonneesScenario.POINTS_PAR_ETAGE_DU_COLOSSE 			+ ville.quartiers_illumines * DonneesQuartiers.POINTS_PAR_QUARTIER
 
 
 static func _terminer(ville: Ville, fin: String, raison: String, date_du_mois: DateJeu) -> void:

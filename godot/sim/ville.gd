@@ -79,6 +79,11 @@ var difficulte: String = DonneesDifficulte.DIFFICULTE_DE_DEPART
 var reglages_d_essai: Dictionary = {}
 ## Combien de fois le Roi a déjà effacé une taxe impayable pendant ce règne (21.3).
 var graces_utilisees: int = 0
+## Les quartiers illuminés (21.5), comptés à la fin de chaque mois : combien, les habitants qui y vivent (leur bonus
+## d'impôt est payé le mois suivant) et le plus grand nombre jamais atteint.
+var quartiers_illumines: int = 0
+var habitants_illumines: int = 0
+var quartiers_record: int = 0
 
 
 func _init(carte_de_la_ville: Carte, tresor_de_depart: int) -> void:
