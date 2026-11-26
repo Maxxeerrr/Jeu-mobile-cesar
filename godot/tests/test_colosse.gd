@@ -9,7 +9,7 @@ func before_each() -> void:
 
 
 func test_les_valeurs_sont_celles_de_regles_md() -> void:
-	assert_eq(DonneesColosse.COUTS_DES_ETAGES, [2000, 8000, 30000, 100000, 250000, 500000] as Array[int])
+	assert_eq(DonneesColosse.COUTS_DES_ETAGES, [2000, 10000, 40000, 150000, 400000, 700000] as Array[int])
 	assert_eq(ReglesColosse.nombre_d_etages(), 6)
 	assert_eq(DonneesColosse.NOMS_DES_ETAGES.size(), 6)
 	assert_eq(DonneesColosse.BONUS_EXPLIQUES.size(), 6)
@@ -42,13 +42,13 @@ func test_un_sceau_sans_assez_d_oboles_attend() -> void:
 
 func test_le_colosse_s_arrete_a_la_couronne() -> void:
 	ville.sceaux = 9
-	ville.tresor = 1000000
+	ville.tresor = 2000000
 	var total := 0
 	for cout in DonneesColosse.COUTS_DES_ETAGES:
 		total += cout
 	for i in 6:
 		assert_true(ReglesColosse.batir_l_etage(ville))
-	assert_eq(ville.tresor, 1000000 - total)
+	assert_eq(ville.tresor, 2000000 - total)
 	assert_false(ReglesColosse.batir_l_etage(ville))
 	assert_eq(ReglesColosse.cout_du_prochain_etage(ville), -1)
 	assert_false(ReglesColosse.a_un_sceau_en_attente(ville))

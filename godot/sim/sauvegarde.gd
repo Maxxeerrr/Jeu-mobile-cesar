@@ -150,7 +150,7 @@ static func depuis_dictionnaire(donnees: Dictionary) -> Ville:
 	var depart: Variant = donnees.get("decret_depart", {})
 	ville.decret_depart = {}
 	if depart is Dictionary and not (depart as Dictionary).is_empty():
-		for cle in ReglesDecrets.BATIMENTS_PHOTOGRAPHIES + ["ames"]:
+		for cle in ReglesDecrets.BATIMENTS_PHOTOGRAPHIES + ["ames", ReglesDecrets.CLE_DU_DEUIL]:
 			if (depart as Dictionary).has(cle):
 				ville.decret_depart[cle] = int((depart as Dictionary)[cle])
 	ville.sceaux = maxi(0, int(donnees.get("sceaux", 0)))

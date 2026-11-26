@@ -159,6 +159,9 @@ func mettre_a_jour(d: Dictionary) -> void:
 	if not decret.is_empty():
 		# Mission 2 : un décret qui interdit (cible 0) est « rompu », pas « 1 / 0 ».
 		var avancee := "%d / %d" % [decret["valeur"], decret["cible"]] if int(decret["cible"]) > 0 else "rompu"
+		# « Garder de l'or » : la jauge est en or (en milliers, sinon le chiffre déborde).
+		if String(decret.get("genre", "")) == "or_garde":
+			avancee = "%s / %s" % [Aide._milliers(int(decret["valeur"])), Aide._milliers(int(decret["cible"]))]
 		# Refonte du HUD : le nom du décret sous la ligne, toujours visible (« Décret : Grande ville » était coupé).
 		_ligne("Ordre du Roi", "tenu" if decret["rempli"] else avancee,
 				Affichage.ETAT_BON if decret["rempli"] else Affichage.ETAT_ATTENTION)

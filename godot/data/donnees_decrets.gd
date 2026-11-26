@@ -32,11 +32,21 @@ const DERNIER_AN_DE_GRANDE_VILLE: int = 6
 ##   maisons_servies            : au moins `cibles[niveau]` % des habitations occupées servies par `services` services ;
 ##   gain_d_ames                : au moins `cibles[niveau]` % d'âmes de plus qu'au mois 1.
 ## `cible` : la valeur de départ de D3 (gardée pour mémoire et comme minimum).
-const CAPRICES: Array[String] = ["veillees", "silence", "gardiens", "ville_vivante", "grande_ville"]
+## Session « jouable » (REGLES.md 21.6, à relire) : « Maisons bien servies » (ville_vivante) et « Pas de fontaine »
+## (silence) étaient tenus sans rien faire (17 fois sur 17 et 10 sur 10 par l'expert qui ignore les ordres). Ils ne
+## sont plus tirés (leurs définitions restent : une ancienne sauvegarde peut en avoir un en cours) ; « Garder de
+## l'or » et « Deuil » les remplacent.
+##   or_garde            : au mois 12, le trésor (avant la taxe du Roi) vaut au moins `or_par_habitant[niveau]` or par
+##                         habitant compté au mois 1 ;
+##   perte_de_batiments  : au mois 12, au moins `cible` bâtiment(s) de `services` de moins qu'au mois 1 (bâtiments
+##                         existants, en marche ou non).
+const CAPRICES: Array[String] = ["veillees", "gardiens", "garder_l_or", "deuil", "grande_ville"]
 const DEFINITIONS: Dictionary = {
 	"veillees": {"nom": "Plus d'autels", "genre": "gain_de_batiments", "batiment": "petitAutel", "cible": 2, "cibles": [3, 5, 8]},
 	"silence": {"nom": "Pas de fontaine", "genre": "pas_plus_de_batiments", "batiment": "bassin", "batiments": ["bassin", "fontaine"], "cible": 0},
 	"gardiens": {"nom": "Assez de pompiers", "genre": "batiments_par_habitations", "batiment": "vigiles", "cible": 3, "habitations_par_batiment": [6, 5, 4]},
 	"ville_vivante": {"nom": "Maisons bien servies", "genre": "maisons_servies", "services": DonneesMaisons.SERVICES_POUR_UNE_MAISON_SERVIE, "cible": 40, "cibles": [70, 85, 95]},
-	"grande_ville": {"nom": "Plus d'habitants", "genre": "gain_d_ames", "cible": 20, "cibles": [80, 50, 50]},
+	"grande_ville": {"nom": "Plus d'habitants", "genre": "gain_d_ames", "cible": 20, "cibles": [60, 40, 40]},
+	"garder_l_or": {"nom": "Garder de l'or", "genre": "or_garde", "cible": 0, "or_par_habitant": [2, 3, 4]},
+	"deuil": {"nom": "Deuil", "genre": "perte_de_batiments", "cible": 1, "services": ["religion", "divertissement"]},
 }

@@ -1,0 +1,110 @@
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+
+Décrets du Roi : joués
+Profil : le joueur agit 1 mois sur 3 et gaspille 30 % de ses impôts
+Difficulté : normal ; réglages d'essai : {} ; prix × 1.00
+Déclaration à l'audit : Honnête
+partie | victoire  | pic d'âmes | âmes an 10 | trésor | bâtiments | gardiens | fin
+    an  1 m12 :   550 âmes, trésor   1231, mécont.   0, arrêt  0, offrandes  199, sans oubli   0, disette 0, impôt normal, sacrifice 0, quartiers 1
+    an  2 m12 :   840 âmes, trésor   1691, mécont.   0, arrêt  0, offrandes  316, sans oubli   0, disette 0, impôt normal, sacrifice 2520, quartiers 1
+    an  3 m12 :  1000 âmes, trésor   1088, mécont.   2, arrêt  0, offrandes  300, sans oubli   0, disette 0, impôt normal, sacrifice 3000, quartiers 2
+    an  4 m12 :  1920 âmes, trésor   3640, mécont.   0, arrêt  0, offrandes  608, sans oubli   0, disette 0, impôt normal, sacrifice 5760, quartiers 3
+    an  5 m12 :  3600 âmes, trésor   3149, mécont.   0, arrêt  0, offrandes  440, sans oubli   0, disette 0, impôt normal, sacrifice 14400, quartiers 3
+    an  6 m12 :  5375 âmes, trésor   6397, mécont.   0, arrêt  0, offrandes 1102, sans oubli   0, disette 0, impôt normal, sacrifice 19888, quartiers 7
+    an  7 m12 :  6780 âmes, trésor  26906, mécont.   0, arrêt  0, offrandes 1322, sans oubli   0, disette 0, impôt normal, sacrifice 27120, quartiers 7
+    an  8 m12 : 12848 âmes, trésor      0, mécont.  43, arrêt  0, offrandes 1115, sans oubli  16, disette 0, impôt normal, sacrifice 77088, quartiers 15
+    an  9 m12 : 12558 âmes, trésor -32237, mécont.  56, arrêt  0, offrandes 1944, sans oubli  16, disette 0, impôt bas, sacrifice 75348, quartiers 14
+    an 10 m12 :  7158 âmes, trésor -44287, mécont.  60, arrêt  0, offrandes 1617, sans oubli  59, disette 0, impôt bas REFUSÉ, sacrifice 46968, quartiers 7
+     1 | an 6 m12  |      12848 |       7158 | -44287 |       559 |       33 | an 10 terminé
+    an  1 m12 :   270 âmes, trésor    504, mécont.   0, arrêt  0, offrandes  275, sans oubli   0, disette 0, impôt normal, sacrifice 0, quartiers 1
+    an  2 m12 :   550 âmes, trésor    990, mécont.   0, arrêt  0, offrandes  345, sans oubli   0, disette 0, impôt normal, sacrifice 1650, quartiers 1
+    an  3 m12 :   920 âmes, trésor    828, mécont.   0, arrêt  0, offrandes  308, sans oubli   0, disette 0, impôt normal, sacrifice 2760, quartiers 1
+    an  4 m12 :  1000 âmes, trésor   1054, mécont.   2, arrêt  0, offrandes  700, sans oubli   0, disette 0, impôt normal, sacrifice 3000, quartiers 2
+    an  5 m12 :  1280 âmes, trésor   5281, mécont.   0, arrêt  0, offrandes  672, sans oubli   0, disette 0, impôt normal, sacrifice 5120, quartiers 2
+    an  6 m12 :  2750 âmes, trésor   3734, mécont.  12, arrêt  0, offrandes  517, sans oubli   7, disette 0, impôt normal, sacrifice 11300, quartiers 3
+    an  7 m12 :  4680 âmes, trésor   5663, mécont.   4, arrêt  0, offrandes  732, sans oubli   6, disette 0, impôt normal, sacrifice 18720, quartiers 6
+    an  8 m12 :  5740 âmes, trésor   8419, mécont.   6, arrêt  0, offrandes 1020, sans oubli   4, disette 0, impôt normal, sacrifice 34800, quartiers 6
+    an  9 m12 :  7900 âmes, trésor   1386, mécont.   2, arrêt  0, offrandes 1210, sans oubli   0, disette 0, impôt normal, sacrifice 47400, quartiers 9
+    an 10 m12 :  7828 âmes, trésor   4152, mécont.  11, arrêt  0, offrandes 1223, sans oubli   8, disette 0, impôt normal, sacrifice 46608, quartiers 12
+     2 | an 8 m1   |       7920 |       7828 |   4152 |       452 |       37 | an 10 terminé
+    an  1 m12 :   550 âmes, trésor   1231, mécont.   0, arrêt  0, offrandes  199, sans oubli   0, disette 0, impôt normal, sacrifice 0, quartiers 1
+    an  2 m12 :   920 âmes, trésor   2695, mécont.   0, arrêt  0, offrandes  308, sans oubli   0, disette 0, impôt normal, sacrifice 2760, quartiers 1
+    an  3 m12 :  1190 âmes, trésor   1441, mécont.   2, arrêt  0, offrandes  288, sans oubli   0, disette 0, impôt normal, sacrifice 3336, quartiers 3
+    an  4 m12 :  1570 âmes, trésor   4393, mécont.   0, arrêt  0, offrandes  243, sans oubli   0, disette 0, impôt normal, sacrifice 4710, quartiers 3
+    an  5 m12 :  2970 âmes, trésor   2044, mécont.   2, arrêt  0, offrandes  903, sans oubli   0, disette 0, impôt normal, sacrifice 11880, quartiers 3
+    an  6 m12 :  4420 âmes, trésor   6237, mécont.   0, arrêt  0, offrandes 1178, sans oubli   0, disette 0, impôt normal, sacrifice 16848, quartiers 6
+    an  7 m12 :  7900 âmes, trésor  10092, mécont.   0, arrêt  0, offrandes  830, sans oubli   0, disette 0, impôt normal, sacrifice 30768, quartiers 10
+    an  8 m12 :  9840 âmes, trésor   4948, mécont.   0, arrêt  0, offrandes 1016, sans oubli   0, disette 0, impôt normal, sacrifice 59040, quartiers 12
+    an  9 m12 :  9670 âmes, trésor  21491, mécont.  12, arrêt  0, offrandes 1833, sans oubli   2, disette 0, impôt normal, sacrifice 58020, quartiers 12
+    an 10 m12 : 13418 âmes, trésor  11204, mécont.   0, arrêt  0, offrandes 3060, sans oubli   0, disette 0, impôt normal, sacrifice 80352, quartiers 14
+     3 | an 7 m3   |      13452 |      13418 |  11204 |       717 |       33 | an 10 terminé
+    an  1 m12 :   400 âmes, trésor    799, mécont.   0, arrêt  0, offrandes  237, sans oubli   0, disette 0, impôt normal, sacrifice 0, quartiers 1
+    an  2 m12 :   920 âmes, trésor   1459, mécont.   0, arrêt  0, offrandes  308, sans oubli   0, disette 0, impôt normal, sacrifice 2760, quartiers 1
+    an  3 m12 :  1000 âmes, trésor   3468, mécont.   0, arrêt  0, offrandes  300, sans oubli   0, disette 0, impôt normal, sacrifice 3000, quartiers 1
+    an  4 m12 :  2240 âmes, trésor   2803, mécont.   2, arrêt  0, offrandes  446, sans oubli   0, disette 0, impôt normal, sacrifice 6252, quartiers 3
+    an  5 m12 :  3410 âmes, trésor   2895, mécont.   2, arrêt  0, offrandes  633, sans oubli   0, disette 0, impôt normal, sacrifice 12704, quartiers 4
+    an  6 m12 :  4810 âmes, trésor  16093, mécont.  12, arrêt  0, offrandes  670, sans oubli   2, disette 0, impôt normal, sacrifice 19240, quartiers 4
+    an  7 m12 : 10965 âmes, trésor   3669, mécont.   2, arrêt  0, offrandes  906, sans oubli   0, disette 0, impôt normal, sacrifice 43740, quartiers 14
+    an  8 m12 : 11625 âmes, trésor  15763, mécont.   0, arrêt  0, offrandes 2037, sans oubli   0, disette 0, impôt normal, sacrifice 69750, quartiers 14
+    an  9 m12 : 11920 âmes, trésor  39252, mécont.   0, arrêt  0, offrandes 2008, sans oubli   0, disette 0, impôt normal, sacrifice 71520, quartiers 14
+    an 10 m12 : 19717 âmes, trésor      0, mécont.  44, arrêt  0, offrandes 1628, sans oubli  29, disette 0, impôt normal, sacrifice 118302, quartiers 21
+     4 | an 7 m2   |      19722 |      19717 |      0 |      1003 |       88 | an 10 terminé
+    an  1 m12 :   550 âmes, trésor   1231, mécont.   0, arrêt  0, offrandes  199, sans oubli   0, disette 0, impôt normal, sacrifice 0, quartiers 1
+    an  2 m12 :   920 âmes, trésor   1727, mécont.   0, arrêt  0, offrandes  308, sans oubli   0, disette 0, impôt normal, sacrifice 2760, quartiers 1
+    an  3 m12 :  1320 âmes, trésor   3734, mécont.   0, arrêt  0, offrandes  288, sans oubli   0, disette 0, impôt normal, sacrifice 3336, quartiers 3
+    an  4 m12 :  2890 âmes, trésor   4070, mécont.   0, arrêt  0, offrandes  511, sans oubli   0, disette 0, impôt normal, sacrifice 8670, quartiers 3
+    an  5 m12 :  4040 âmes, trésor   6321, mécont.   0, arrêt  0, offrandes  980, sans oubli   0, disette 0, impôt normal, sacrifice 16160, quartiers 4
+    an  6 m12 :  7010 âmes, trésor   8113, mécont.   0, arrêt  0, offrandes 1722, sans oubli   0, disette 0, impôt normal, sacrifice 27104, quartiers 10
+    an  7 m12 : 12500 âmes, trésor   8004, mécont.   2, arrêt  0, offrandes 1188, sans oubli   0, disette 0, impôt normal, sacrifice 48448, quartiers 14
+    an  8 m12 : 13449 âmes, trésor    874, mécont.  33, arrêt  0, offrandes 2253, sans oubli   6, disette 0, impôt normal, sacrifice 80772, quartiers 14
+    an  9 m12 : 12999 âmes, trésor      0, mécont.   2, arrêt  0, offrandes 2298, sans oubli   6, disette 0, impôt bas, sacrifice 78078, quartiers 13
+    an 10 m12 : 13187 âmes, trésor  17434, mécont.  14, arrêt  0, offrandes 2684, sans oubli  12, disette 0, impôt normal, sacrifice 78960, quartiers 15
+     5 | an 6 m6   |      13636 |      13187 |  17434 |       792 |       31 | an 10 terminé
+    an  1 m12 :   200 âmes, trésor    566, mécont.   0, arrêt  0, offrandes  265, sans oubli   0, disette 0, impôt normal, sacrifice 0, quartiers 1
+    an  2 m12 :   840 âmes, trésor    626, mécont.   0, arrêt  0, offrandes  316, sans oubli   0, disette 0, impôt normal, sacrifice 2520, quartiers 1
+    an  3 m12 :  1000 âmes, trésor   1600, mécont.   0, arrêt  0, offrandes  300, sans oubli   0, disette 0, impôt normal, sacrifice 3000, quartiers 2
+    an  4 m12 :  1872 âmes, trésor   3028, mécont.   2, arrêt  0, offrandes  211, sans oubli   0, disette 0, impôt normal, sacrifice 5655, quartiers 3
+    an  5 m12 :  2650 âmes, trésor   3036, mécont.   0, arrêt  0, offrandes  535, sans oubli   0, disette 0, impôt normal, sacrifice 10600, quartiers 3
+    an  6 m12 :  3840 âmes, trésor  13172, mécont.   0, arrêt  0, offrandes  416, sans oubli   0, disette 0, impôt normal, sacrifice 15360, quartiers 3
+    an  7 m12 :  8500 âmes, trésor   5838, mécont.   0, arrêt  0, offrandes  750, sans oubli   0, disette 0, impôt normal, sacrifice 34000, quartiers 10
+    an  8 m12 :  8820 âmes, trésor  20035, mécont.   0, arrêt  0, offrandes 1518, sans oubli   0, disette 0, impôt normal, sacrifice 52920, quartiers 10
+    an  9 m12 : 13280 âmes, trésor   4996, mécont.   0, arrêt  0, offrandes 1472, sans oubli   0, disette 0, impôt normal, sacrifice 79680, quartiers 14
+    an 10 m12 : 13625 âmes, trésor   6705, mécont.   6, arrêt  0, offrandes 1837, sans oubli   3, disette 0, impôt normal, sacrifice 81750, quartiers 15
+     6 | an 7 m6   |      13625 |      13625 |   6705 |       720 |       42 | an 10 terminé
+
+Victoires : 6 sur 6
+Victoire la plus rapide : an 6 mois 6 ; médiane : an 7 mois 3 ; la plus lente : an 8 mois 1
+Pic d'âmes : de 7920 à 19722 (médiane 13625)
+
+Décrets (joués) : caprice | tenus | ratés
+  Plus d'autels  |     7 |     1
+  Assez de pompiers |     9 |     5
+  Garder de l'or |    12 |     1
+  Deuil          |     3 |     9
+  Plus d'habitants |     6 |     1
+  total          |    37 |    17
+Pénalités payées par partie : de 454 à 15343 oboles (médiane 11509) ; sceaux par partie : de 5 à 7 (médiane 6), sur 6 parties
+Colosse : étages bâtis par partie de 0 à 0 (médiane 0) ; score de 12258 à 30017 (médiane 20687), sur 6 parties
+Quartiers illuminés : an 8 de 6 à 15 (médiane 14) ; an 10 de 7 à 21 (médiane 15)
+
+palier d'âmes | parties qui l'atteignent | la plus rapide | médiane | la plus lente
+         1500 |                  6 sur 6 |    an 4 mois 2 | an 4 mois 7    | an 6 mois 2
+         2500 |                  6 sur 6 |    an 4 mois 9 | an 5 mois 8    | an 6 mois 8
+         4000 |                  6 sur 6 |   an 5 mois 11 | an 6 mois 8    | an 7 mois 9
+         5000 |                  6 sur 6 |    an 6 mois 6 | an 7 mois 3    | an 8 mois 1
+         7000 |                  6 sur 6 |   an 6 mois 12 | an 7 mois 10   | an 9 mois 8
+        10000 |                  5 sur 6 |    an 7 mois 8 | an 8 mois 8    | an 10 mois 4
+        15000 |                  1 sur 6 |   an 10 mois 6 | an 10 mois 6   | an 10 mois 6
+        20000 |                  0 sur 6 |
+
+Trésor médian à la fin de chaque an (après le sacrifice) :
+  an  1 :   1231 oboles
+  an  2 :   1691 oboles
+  an  3 :   1600 oboles
+  an  4 :   3640 oboles
+  an  5 :   3149 oboles
+  an  6 :   8113 oboles
+  an  7 :   8004 oboles
+  an  8 :   8419 oboles
+  an  9 :   4996 oboles
+  an 10 :   6705 oboles

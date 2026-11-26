@@ -84,7 +84,7 @@ func test_aucun_decret_pendant_l_an_1() -> void:
 func test_le_tirage_suit_le_hasard_et_ne_repete_jamais_le_caprice_de_l_an_dernier() -> void:
 	assert_eq(ReglesDecrets.annoncer(ville, Hasard.toujours()), "veillees", "tirage 0 : le premier")
 	assert_eq(ville.dernier_decret, "veillees")
-	assert_eq(ReglesDecrets.annoncer(ville, Hasard.toujours()), "silence", "le premier est exclu : le suivant")
+	assert_eq(ReglesDecrets.annoncer(ville, Hasard.toujours()), DonneesDecrets.CAPRICES[1], "le premier est exclu : le suivant")
 	assert_eq(ReglesDecrets.annoncer(ville, Hasard.jamais()), "grande_ville", "tirage proche de 1 : le dernier")
 	for i in 40:
 		var avant := ville.dernier_decret
@@ -166,10 +166,11 @@ func test_grande_ville_vingt_pour_cent_d_ames_de_plus() -> void:
 	assert_true(ReglesDecrets.progression(ville)["rempli"], "250 contre 100 au mois 1")
 	ville.decret_depart = {"ames": 250}
 	assert_false(ReglesDecrets.progression(ville)["rempli"], "aucun gain")
-	ville.decret_depart = {"ames": 138}
-	assert_true(ReglesDecrets.progression(ville)["rempli"], "250 contre 138 : plus de 80 % (J5)")
-	ville.decret_depart = {"ames": 139}
-	assert_false(ReglesDecrets.progression(ville)["rempli"], "250 contre 139 : moins de 80 %")
+	# Session « jouable » (21.6) : +60 % les ans 2 à 4 (avant : +80 %).
+	ville.decret_depart = {"ames": 156}
+	assert_true(ReglesDecrets.progression(ville)["rempli"], "250 contre 156 : plus de 60 %")
+	ville.decret_depart = {"ames": 157}
+	assert_false(ReglesDecrets.progression(ville)["rempli"], "250 contre 157 : moins de 60 %")
 
 
 func test_sans_decret_pas_de_progression() -> void:
@@ -384,3 +385,59 @@ func test_chaque_fin_d_annee_note_les_ames() -> void:
 	ReglesTemps.passer_un_mois(ville, Hasard.jamais())
 	assert_eq(ville.ames_par_an.size(), 1, "fin de l'an 1 : une valeur")
 	assert_eq(ville.ames_par_an[0], ReglesMaisons.population(ville))
+
+
+
+# ─── Session « jouable » (REGLES.md 21.6) : les ordres qui coûtent ───
+
+func test_ville_vivante_et_silence_ne_sont_plus_tires() -> void:
+	assert_false(DonneesDecrets.CAPRICES.has("ville_vivante"))
+	assert_false(DonneesDecrets.CAPRICES.has("silence"))
+	assert_true(DonneesDecrets.DEFINITIONS.has("ville_vivante"), "une ancienne sauvegarde peut l'avoir en cours")
+	for i in 60:
+		assert_false(ReglesDecrets.annoncer(ville, Hasard.du_jeu()) in ["ville_vivante", "silence"])
+
+
+func test_garder_de_l_or_selon_les_habitants_du_mois_1() -> void:
+	ville.date = DateJeu.new(3, 6)
+	_decret("garder_l_or", {"ames": 1000})
+	var par: int = DonneesDecrets.DEFINITIONS["garder_l_or"]["or_par_habitant"][0]
+	ville.tresor = 1000 * par - 1
+	var p := ReglesDecrets.progression(ville)
+	assert_eq(p["cible"], 1000 * par)
+	assert_false(p["rempli"])
+	ville.tresor = 1000 * par
+	assert_true(ReglesDecrets.progression(ville)["rempli"])
+	# Au jugement, c'est le trésor d'avant la taxe qui compte.
+	assert_true(ReglesDecrets.progression(ville, {}, 1000 * par)["rempli"])
+	assert_false(ReglesDecrets.progression(ville, {}, 10)["rempli"])
+
+
+func test_garder_de_l_or_demande_plus_avec_les_annees() -> void:
+	_decret("garder_l_or", {"ames": 1000})
+	ville.date = DateJeu.new(3, 6)
+	var an_3: int = ReglesDecrets.progression(ville)["cible"]
+	ville.date = DateJeu.new(9, 6)
+	assert_gt(ReglesDecrets.progression(ville)["cible"], an_3)
+
+
+func test_le_deuil_demande_un_lieu_de_culte_ou_de_loisirs_de_moins() -> void:
+	_poser("temple", 2, 2)
+	_poser("theatre", 6, 2)
+	ville.decret = "deuil"
+	ville.decret_depart = ReglesDecrets.photo_de_depart(ville)
+	assert_eq(ville.decret_depart[ReglesDecrets.CLE_DU_DEUIL], 2)
+	assert_false(ReglesDecrets.progression(ville)["rempli"])
+	ReglesVille.demolir(ville, 2, 2)
+	assert_true(ReglesDecrets.progression(ville)["rempli"], "un temple de moins")
+	_poser("petitAutel", 2, 4)
+	assert_false(ReglesDecrets.progression(ville)["rempli"], "remplacé par un autel : ça ne compte plus")
+
+
+func test_le_deuil_est_sauvegarde() -> void:
+	_poser("temple", 2, 2)
+	ville.decret = "deuil"
+	ville.decret_depart = ReglesDecrets.photo_de_depart(ville)
+	var relue := Sauvegarde.depuis_dictionnaire(Sauvegarde.vers_dictionnaire(ville))
+	assert_eq(relue.decret, "deuil")
+	assert_eq(relue.decret_depart[ReglesDecrets.CLE_DU_DEUIL], 1)

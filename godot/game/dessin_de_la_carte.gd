@@ -1208,6 +1208,7 @@ func _dessiner_les_zones_recentes(calque: Node2D) -> void:
 func _dessiner_les_marques(calque: Node2D) -> void:
 	if not cases_du_tuto.is_empty():
 		_dessiner_les_cases_du_tuto(calque)
+	_dessiner_les_quartiers_presque_illumines(calque)
 	if not _zones_recentes.is_empty():
 		_dessiner_les_zones_recentes(calque)
 	if vue_des_besoins:
@@ -1335,10 +1336,14 @@ func _dessiner_les_quartiers(calque: Node2D) -> void:
 		ferme.append(coins[0])
 		if q["illumine"]:
 			calque.draw_colored_polygon(coins, Color(Affichage.HUD_OR, 0.10))
-			calque.draw_polyline(ferme, Color(Affichage.HUD_OR, 0.75), 2.5, true)
+			calque.draw_polyline(ferme, Color(COULEUR_DU_PHARE, 0.85), 3.0, true)
 		elif ReglesQuartiers.est_presque_illumine(q):
-			for i in 4:
-				calque.draw_dashed_line(ferme[i], ferme[i + 1], Color(Affichage.HUD_OR, 0.45), 1.5, 8.0, true)
+			# Presque : un liseré pointillé turquoise (la couleur de ce qu'on peut faire), au-dessus des toits.
+			pass
+
+
+## La lumière des phares : un or très pâle, presque blanc (plus clair que l'ambre des maisons allumées).
+const COULEUR_DU_PHARE := Color("fff1c8")
 
 
 ## Le phare d'un quartier illuminé : une colonne de lumière douce au-dessus de son centre, qui respire lentement
@@ -1353,8 +1358,25 @@ func _dessiner_les_phares(calque: Node2D) -> void:
 		var p: Vector2i = q["quartier"]
 		var milieu := DonneesQuartiers.COTE / 2
 		var pied := Affichage.centre_sol(p.x * DonneesQuartiers.COTE + milieu, p.y * DonneesQuartiers.COTE + milieu)
-		# La colonne (étroite et haute), puis le cœur au pied, plus vif.
-		calque.draw_texture_rect(halo, Rect2(pied - Vector2(t * 0.35, t * 3.2), Vector2(t * 0.7, t * 3.4)), false,
-				Color(Affichage.HUD_OR, 0.22 * souffle))
-		calque.draw_texture_rect(halo, Rect2(pied - Vector2(t * 0.9, t * 0.45), Vector2(t * 1.8, t * 0.9)), false,
-				Color(Affichage.HUD_OR, 0.30 * souffle))
+		# Un rayon de lumière pâle, plus haut que les toits (une ville pleine est déjà dorée : le phare doit être plus
+		# clair qu'elle), puis une petite flamme au sommet, qui monte et descend doucement.
+		var hauteur := t * 4.2
+		calque.draw_texture_rect(halo, Rect2(pied - Vector2(t * 0.16, hauteur), Vector2(t * 0.32, hauteur + t * 0.2)), false,
+				Color(COULEUR_DU_PHARE, 0.42 * souffle))
+		calque.draw_texture_rect(halo, Rect2(pied - Vector2(t * 0.45, hauteur * 0.9), Vector2(t * 0.9, hauteur)), false,
+				Color(COULEUR_DU_PHARE, 0.18 * souffle))
+		var sommet := pied - Vector2(0, hauteur + t * 0.1 + 3.0 * sin(HorlogeDuDecor.secondes * 1.1 + p.x + p.y))
+		calque.draw_texture_rect(halo, Rect2(sommet - Vector2(t * 0.5, t * 0.5), Vector2(t, t)), false, Color(COULEUR_DU_PHARE, 0.75 * souffle))
+		calque.draw_texture_rect(halo, Rect2(sommet - Vector2(t * 0.18, t * 0.18), Vector2(t * 0.36, t * 0.36)), false, Color(1, 1, 1, 0.9))
+
+
+## Au-dessus des toits : un liseré pointillé turquoise autour des quartiers presque illuminés (il leur manque une ou
+## deux maisons allumées : le joueur peut agir).
+func _dessiner_les_quartiers_presque_illumines(calque: Node2D) -> void:
+	for q: Dictionary in quartiers:
+		if not ReglesQuartiers.est_presque_illumine(q):
+			continue
+		var coins := _coins_du_quartier(q["quartier"])
+		coins.append(coins[0])
+		for i in 4:
+			calque.draw_dashed_line(coins[i], coins[i + 1], Color(Affichage.HUD_ACTIF, 0.55), 1.5, 7.0, true)

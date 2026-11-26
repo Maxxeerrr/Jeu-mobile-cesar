@@ -363,9 +363,14 @@ static func decret_affiche(ville: Ville, couverture: Dictionary = {}) -> Diction
 			condition = "Avoir %d « %s » (1 pour %d habitations occupées)" % [progression["cible"], nom_du_batiment, n]
 		"maisons_servies":
 			condition = "%d %% des habitations servies par %d services" % [progression["cible"], definition["services"]]
+		# Session « jouable » (REGLES.md 21.6).
+		"or_garde":
+			condition = "Avoir au moins %s or au mois %d, avant la taxe" % [Aide._milliers(int(progression["cible"])), DonneesDecrets.MOIS_DU_JUGEMENT]
+		"perte_de_batiments":
+			condition = "Démolir %d temple, autel ou théâtre, sans le remplacer" % progression["cible"]
 		_:
 			condition = "+%d %% d'habitants dans l'année" % progression["cible"]
-	return {"nom": definition["nom"], "condition": condition, "valeur": progression["valeur"], "cible": progression["cible"],
+	return {"nom": definition["nom"], "genre": definition["genre"], "condition": condition, "valeur": progression["valeur"], "cible": progression["cible"],
 			"rempli": progression["rempli"], "mois": DonneesDecrets.MOIS_DU_JUGEMENT,
 			# La part du trésor prise si le décret est raté (5 % avec la couronne du Colosse, 17.4).
 			"penalite": roundi(ReglesColosse.part_de_la_penalite(ville) * 100.0)}

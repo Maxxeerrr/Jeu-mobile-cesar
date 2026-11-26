@@ -569,8 +569,15 @@ func _jouer_le_tour(ville: Ville, plan: Array, construit: Array[bool], prochaine
 	if _declaration != ville.declaration and ReglesDepenses.peut_declarer(ville):
 		ReglesDepenses.changer_la_declaration(ville, _declaration)
 	var reserve := _reserve(ville)
+	if ville.decret != "deuil":
+		_cases_en_deuil.clear()
 	if _joue_les_decrets:
 		_jouer_le_decret(ville, reserve)
+		# « Garder de l'or » (REGLES.md 21.6) : il met l'or demandé de côté petit à petit, comme la taxe du Roi
+		# (rien en janvier, tout en décembre).
+		if ville.decret == "garder_l_or":
+			var part := float(ville.date.mois) / float(DonneesTemps.MOIS_PAR_AN)
+			reserve += int(int(ReglesDecrets.progression(ville)["cible"]) * part)
 	# Le Colosse (REGLES.md, 17.3) : il bâtit l'étage dès qu'un sceau attend et que l'argent dépasse sa réserve.
 	while ReglesColosse.a_un_sceau_en_attente(ville) 			and ville.tresor - ReglesColosse.cout_du_prochain_etage(ville) 				>= maxi(reserve, ReglesDepenses.tribut_prevu(ville) + ReglesDepenses.entretien_du_mois(ville)):
 		ReglesColosse.batir_l_etage(ville)
@@ -619,6 +626,8 @@ func _travailleurs_libres(ville: Ville) -> int:
 func _construire_si_possible(ville: Ville, batiment: String, x: int, y: int, reserve: int) -> bool:
 	if _joue_les_decrets and ville.decret == "silence" and batiment in DonneesDecrets.DEFINITIONS["silence"]["batiments"]:
 		return false
+	if _en_deuil(ville, batiment):
+		return false
 	if ville.tresor - ReglesVille.cout_de(batiment) < reserve:
 		return false
 	if ReglesMainDOeuvre.travailleurs_de(batiment) > _travailleurs_libres(ville):
@@ -631,6 +640,9 @@ func _reconstruire(ville: Ville, plan: Array, construit: Array[bool], reserve: i
 		if not construit[i]:
 			continue
 		var p: Array = plan[i]
+		# « Deuil » : le lieu démoli pour le Roi n'est pas reconstruit avant la fin de l'année.
+		if _cases_en_deuil.has(Vector2i(p[1], p[2])):
+			continue
 		if ReglesCarte.lire_case(ville.carte, p[1], p[2]).batiment == Case.AUCUN_BATIMENT:
 			_construire_si_possible(ville, p[0], p[1], p[2], reserve)
 
@@ -738,6 +750,9 @@ func _avancer_le_plan(ville: Ville, plan: Array, construit: Array[bool], reserve
 		# quand il s'ouvrira.
 		if not ReglesOuverture.est_ouvert(ville, p[0]):
 			continue
+		# « Deuil » (21.6) : pas de nouveau lieu de culte ou de loisirs cette année ; il attend l'an prochain.
+		if _en_deuil(ville, p[0]):
+			continue
 		var res := ReglesVille.construire(ville, p[0], p[1], p[2])
 		# Une case où on ne peut pas bâtir (rocher…) est rayée du plan.
 		construit[i] = true
@@ -841,6 +856,14 @@ func _jouer_le_decret(ville: Ville, reserve: int) -> void:
 	if progression["rempli"]:
 		return
 	var definition: Dictionary = DonneesDecrets.DEFINITIONS[ville.decret]
+	if definition["genre"] == "perte_de_batiments" and _joue_les_decrets:
+		for i in int(progression["cible"]) - int(progression["valeur"]):
+			var lieu := _lieu_a_demolir(ville)
+			if lieu.x < 0:
+				return
+			ReglesVille.demolir(ville, lieu.x, lieu.y)
+			_cases_en_deuil[lieu] = true
+		return
 	if definition["genre"] in ["gain_de_batiments", "batiments_presents", "batiments_par_habitations"]:
 		var manque: int = int(progression["cible"]) - int(progression["valeur"])
 		for i in manque:
@@ -932,3 +955,60 @@ func _analyser_les_quartiers(ville: Ville, graine: int) -> void:
 					hauts += 1 if ReglesMaisons.rang_de(c.maison.niveau) >= 4 else 0
 			if h > 0:
 				print("QRT|%d|%d|%d|%d|%d|%d|%d|%d|%d" % [graine, qx, qy, h, s4, s5, s6, sn, hauts])
+
+
+## « Deuil » (REGLES.md 21.6) : les cases démolies pour le Roi cette année (à ne pas reconstruire).
+var _cases_en_deuil: Dictionary = {}
+
+
+## Le lieu de culte ou de loisirs qui fera le moins de mal : d'abord un bâtiment dont toutes les habitations à portée
+## ont ce service par un autre ; sinon celui qui sert le moins d'habitations. Vector2i(-1, -1) s'il n'y en a pas.
+func _lieu_a_demolir(ville: Ville) -> Vector2i:
+	var services: Array = DonneesDecrets.DEFINITIONS["deuil"]["services"]
+	var couverture := ReglesRayons.couverture_de_la_ville(ville)
+	var largeur := ville.carte.largeur
+	var meilleur := Vector2i(-1, -1)
+	var moins_de_perdants := 999999
+	for index in ville.carte.cases.size():
+		var c := ville.carte.cases[index]
+		if c.batiment == Case.AUCUN_BATIMENT:
+			continue
+		var definition: Dictionary = DonneesBatiments.BATIMENTS[c.batiment]
+		if not definition["service"] in services or definition["rayon"] == null:
+			continue
+		var x := index % largeur
+		var y := index / largeur
+		var rayon: int = definition["rayon"]
+		# Les habitations qui perdraient ce service : celles à portée que rien d'autre ne couvre.
+		var perdants := 0
+		for yy in range(maxi(0, y - rayon), mini(ville.carte.hauteur, y + rayon + 1)):
+			for xx in range(maxi(0, x - rayon), mini(largeur, x + rayon + 1)):
+				var voisine := ville.carte.cases[yy * largeur + xx]
+				if ReglesQuartiers.est_habitee(voisine) and not _couvert_sans(ville, definition["service"], xx, yy, Vector2i(x, y)):
+					perdants += 1
+		if perdants < moins_de_perdants:
+			moins_de_perdants = perdants
+			meilleur = Vector2i(x, y)
+	return meilleur
+
+
+## La case (x, y) reçoit-elle ce service d'un autre bâtiment que celui de `sauf` ?
+func _couvert_sans(ville: Ville, service: String, x: int, y: int, sauf: Vector2i) -> bool:
+	var r := ReglesRayons.plus_grand_rayon()
+	for yy in range(maxi(0, y - r), mini(ville.carte.hauteur, y + r + 1)):
+		for xx in range(maxi(0, x - r), mini(ville.carte.largeur, x + r + 1)):
+			if Vector2i(xx, yy) == sauf:
+				continue
+			var c := ReglesCarte.lire_case(ville.carte, xx, yy)
+			if c.batiment == Case.AUCUN_BATIMENT or c.est_a_l_arret():
+				continue
+			var d: Dictionary = DonneesBatiments.BATIMENTS[c.batiment]
+			if d["service"] == service and d["rayon"] != null and ReglesRayons.est_dans_le_rayon(xx, yy, x, y, d["rayon"]):
+				return true
+	return false
+
+
+## Pendant « Deuil », le joueur qui joue les ordres ne bâtit aucun lieu de culte ou de loisirs (sinon le compte ne
+## baisse pas).
+func _en_deuil(ville: Ville, batiment: String) -> bool:
+	return _joue_les_decrets and ville.decret == "deuil" 			and DonneesBatiments.BATIMENTS[batiment]["service"] in DonneesDecrets.DEFINITIONS["deuil"]["services"]

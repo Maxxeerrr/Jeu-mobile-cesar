@@ -39,7 +39,24 @@ static func photo_de_depart(ville: Ville) -> Dictionary:
 	var photo := {"ames": ReglesMaisons.population(ville)}
 	for batiment in BATIMENTS_PHOTOGRAPHIES:
 		photo[batiment] = nombre_de(ville, batiment)
+	# « Deuil » (21.6) : les lieux de culte et de loisirs existants.
+	photo[CLE_DU_DEUIL] = nombre_de_lieux_du_deuil(ville)
 	return photo
+
+
+## La clé de la photo du mois 1 pour « Deuil ».
+const CLE_DU_DEUIL: String = "lieux_du_deuil"
+
+
+## Les bâtiments qui comptent pour « Deuil » (21.6) : ceux qui fournissent la religion ou les loisirs, qu'ils
+## tournent ou non (un bâtiment à l'arrêt n'est pas démoli).
+static func nombre_de_lieux_du_deuil(ville: Ville) -> int:
+	var services: Array = DonneesDecrets.DEFINITIONS["deuil"]["services"]
+	var total := 0
+	for c in ville.carte.cases:
+		if c.batiment != Case.AUCUN_BATIMENT and DonneesBatiments.BATIMENTS[c.batiment]["service"] in services:
+			total += 1
+	return total
 
 
 ## Les bâtiments comptés au mois 1 (pour les conditions « de plus »).
@@ -93,7 +110,8 @@ static func maisons_servies(ville: Ville, services: int, couverture: Dictionary 
 ## Où en est le décret en cours : { "valeur", "cible", "rempli" } ; {} s'il n'y en a pas. La valeur sert à la jauge
 ## (« 1 / 2 ») ; pour « Silence », c'est le nombre de Bassins posés en plus (la cible est de 0).
 ## `couverture` : celle de la ville si on l'a déjà (voir ReglesRayons.couverture_ou_calcul), sinon {}.
-static func progression(ville: Ville, couverture: Dictionary = {}) -> Dictionary:
+## `tresor_du_jugement` : le trésor d'avant la taxe, au jugement (« Garder de l'or ») ; sinon le trésor du moment.
+static func progression(ville: Ville, couverture: Dictionary = {}, tresor_du_jugement: int = -999999999) -> Dictionary:
 	if ville.decret == DonneesDecrets.AUCUN:
 		return {}
 	var definition: Dictionary = DonneesDecrets.DEFINITIONS[ville.decret]
@@ -116,6 +134,15 @@ static func progression(ville: Ville, couverture: Dictionary = {}) -> Dictionary
 		"batiments_presents":
 			var present := nombre_de(ville, definition["batiment"])
 			return {"valeur": present, "cible": cible, "rempli": present >= cible}
+		"or_garde":
+			# Au mois 12, le trésor d'avant la taxe ; en cours d'année, le trésor du moment (pour la jauge).
+			var par: Array = definition["or_par_habitant"]
+			var exige := int(par[mini(niveau_du_roi(ville.date.an), par.size() - 1)]) * int(ville.decret_depart.get("ames", 0))
+			var tresor := ville.tresor if tresor_du_jugement < -999999998 else tresor_du_jugement
+			return {"valeur": maxi(0, tresor), "cible": exige, "rempli": tresor >= exige}
+		"perte_de_batiments":
+			var perdus := int(ville.decret_depart.get(CLE_DU_DEUIL, 0)) - nombre_de_lieux_du_deuil(ville)
+			return {"valeur": maxi(0, perdus), "cible": cible, "rempli": perdus >= cible}
 		"maisons_servies":
 			var m := maisons_servies(ville, int(definition["services"]), couverture)
 			var pourcent := 0 if m.y == 0 else m.x * 100 / m.y
@@ -141,7 +168,7 @@ static func juger(ville: Ville, tresor_avant_le_prelevement: int) -> Dictionary:
 	if ville.decret == DonneesDecrets.AUCUN:
 		return {}
 	var decret := ville.decret
-	var avancee := progression(ville)
+	var avancee := progression(ville, {}, tresor_avant_le_prelevement)
 	var respecte: bool = avancee["rempli"]
 	var penalite := 0
 	if respecte:
