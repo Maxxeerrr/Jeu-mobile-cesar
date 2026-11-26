@@ -26,6 +26,9 @@ static func annoncer(ville: Ville, hasard: Callable) -> String:
 	for caprice in DonneesDecrets.CAPRICES:
 		if caprice == "grande_ville" and ville.date.an > DonneesDecrets.DERNIER_AN_DE_GRANDE_VILLE:
 			continue
+		# « Deuil » (21.6) : impossible à tenir sans un lieu de culte ou de loisirs à démolir : il n'est pas tiré.
+		if caprice == "deuil" and nombre_de_lieux_du_deuil(ville) < int(DonneesDecrets.DEFINITIONS["deuil"]["cible"]):
+			continue
 		if caprice != ville.dernier_decret:
 			possibles.append(caprice)
 	var rang := clampi(int(float(hasard.call()) * possibles.size()), 0, possibles.size() - 1)

@@ -159,3 +159,15 @@ func test_le_calcul_est_le_meme_a_chaque_fois() -> void:
 	_remplir(ville, 3, 3, "maison")
 	var tout := _couverture(ville, ["eau", "nourriture", "religion", "divertissement"])
 	assert_eq(ReglesQuartiers.bilan(ville, tout), ReglesQuartiers.bilan(ville, tout))
+
+
+
+func test_un_grenier_vide_par_le_repas_n_eteint_pas_les_quartiers() -> void:
+	var ville := _ville()
+	_remplir(ville, 1, 1, "tente")
+	assert_true(ReglesVille.construire(ville, "marche", 4, 7).ok)
+	ville.ble = 0
+	assert_gt((ReglesQuartiers.bilan(ville, ReglesRayons.couverture_de_la_ville(ville, false))[1 * 4 + 1] as Dictionary)["sans_nourriture"], 0,
+			"grenier vide hors du mois : le marché ne sert pas")
+	var bilan := ReglesQuartiers.bilan(ville, ReglesRayons.couverture_de_la_ville(ville, true))
+	assert_eq((bilan[1 * 4 + 1] as Dictionary)["sans_nourriture"], 0, "le repas du mois a eu lieu")

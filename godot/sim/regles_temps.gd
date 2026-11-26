@@ -135,7 +135,9 @@ static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
 	ReglesOuverture.mettre_a_jour(ville)
 	# Les quartiers illuminés de fin de mois (21.5).
 	var quartiers_avant := ville.quartiers_record
-	ReglesQuartiers.compter(ville)
+	# (Avec la nourriture du repas de ce mois, comme les maisons qui viennent d'évoluer : un grenier vidé par le
+	# repas n'éteint pas les quartiers.)
+	ReglesQuartiers.compter(ville, ReglesRayons.couverture_de_la_ville(ville, nourriture_distribuee))
 	# Les premiers pas du règne (21.7) : ceux que le mois a remplis (l'affichage les coche aussi dès une pose).
 	var jalons := ReglesJalons.verifier(ville)
 	ReglesImprevus.vieillir_la_ville(ville)
