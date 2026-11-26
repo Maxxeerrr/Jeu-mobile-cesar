@@ -871,7 +871,18 @@ func _calculer_la_lumiere() -> bool:
 	# La couverture des services, calculée une fois pour la lumière et pour les quartiers illuminés.
 	var couverture := ReglesRayons.couverture_de_la_ville(_ville)
 	lumiere = CarteDeLumiere.calculer(_ville, couverture)
+	var illumines_avant := _quartiers_illumines(quartiers)
+	var premier_calcul := quartiers.is_empty()
 	quartiers = ReglesQuartiers.bilan(_ville, couverture)
+	# Un quartier qui vient de s'illuminer le dit au-dessus de lui (pas au premier calcul : chargement d'une partie).
+	if not premier_calcul and chiffres != null:
+		var annonces := 0
+		for q in _quartiers_illumines(quartiers):
+			# Trois au plus d'un coup (au-delà, un nuage de textes illisible).
+			if not illumines_avant.has(q) and annonces < 3:
+				annonces += 1
+				var milieu := q * DonneesQuartiers.COTE + Vector2i.ONE * (DonneesQuartiers.COTE / 2)
+				chiffres.ajouter("Quartier illuminé !", COULEUR_DU_PHARE, Affichage.centre_sol(milieu.x, milieu.y) + Vector2(0, -Affichage.TAILLE_CASE * 2.0))
 	var image := lumiere.image()
 	if _texture_de_lumiere == null:
 		_texture_de_lumiere = ImageTexture.create_from_image(image)
@@ -1380,3 +1391,13 @@ func _dessiner_les_quartiers_presque_illumines(calque: Node2D) -> void:
 		coins.append(coins[0])
 		for i in 4:
 			calque.draw_dashed_line(coins[i], coins[i + 1], Color(Affichage.HUD_ACTIF, 0.55), 1.5, 7.0, true)
+
+
+
+## Les quartiers illuminés d'un bilan (leurs coordonnées de quartier).
+static func _quartiers_illumines(bilan: Array[Dictionary]) -> Array[Vector2i]:
+	var liste: Array[Vector2i] = []
+	for q in bilan:
+		if q["illumine"]:
+			liste.append(q["quartier"])
+	return liste
