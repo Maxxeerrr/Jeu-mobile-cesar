@@ -705,6 +705,7 @@ var _batiments_a_preparer := false
 
 func rafraichir_debut_lumiere() -> void:
 	_batiments_a_preparer = true
+	_couverture_du_service_montre = PackedByteArray()
 	colosse.changer(_ville.etages_du_colosse)
 	var maudites_avant := _cases_maudites.duplicate()
 	_calculer_les_classes()
@@ -1227,16 +1228,25 @@ var service_montre: String = ""
 
 func montrer_le_service(service: String) -> void:
 	service_montre = service
+	_couverture_du_service_montre = PackedByteArray()
 	if service != "" and not vue_des_besoins:
 		basculer_la_vue_des_besoins()
 		service_montre = service
 	_marques.queue_redraw()
 
 
+## La couverture du service montré, gardée jusqu'au prochain rafraîchissement de la carte (les marques se redessinent
+## souvent : survol, sélection).
+var _couverture_du_service_montre := PackedByteArray()
+
+
 func _dessiner_la_couverture_du_service(calque: Node2D) -> void:
-	var couverture: PackedByteArray = ReglesRayons.couverture_de_la_ville(_ville)[service_montre]
+	if _couverture_du_service_montre.is_empty():
+		_couverture_du_service_montre = ReglesRayons.couverture_de_la_ville(_ville)[service_montre]
+	var couverture := _couverture_du_service_montre
 	var largeur := _ville.carte.largeur
 	for index in couverture.size():
+		@warning_ignore("integer_division")
 		var p := Vector2i(index % largeur, index / largeur)
 		var c := _ville.carte.cases[index]
 		if couverture[index] != 0:

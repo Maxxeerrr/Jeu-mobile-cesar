@@ -536,7 +536,7 @@ func _touche_du_clavier(touche: InputEventKey) -> void:
 	elif touche.is_action_pressed(Raccourcis.RETOUR):
 		if ReglesVille.peut_annuler(ville):
 			defaire()
-	elif touche.pressed and not touche.echo and touche.physical_keycode == KEY_V:
+	elif touche.pressed and not touche.echo and touche.physical_keycode == KEY_V and not touche.ctrl_pressed:
 		# Session « jouable » (J2.3) : le service suivant (puis plus aucun).
 		var liste: Array = DonneesServices.NOM_DU_SERVICE.keys()
 		var i := liste.find(dessin.service_montre)
