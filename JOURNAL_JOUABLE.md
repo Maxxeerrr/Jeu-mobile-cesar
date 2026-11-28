@@ -3,11 +3,13 @@
 ## Synthèse (mise à jour le 28/11, fin de session ; durée comptée en heures de travail)
 - **Début** jeudi 26/11 à 13 h 35 ; reprises le 28/11 (Max : « tu comptes en heures de travail »). Trois coupures par la limite d'utilisation (26/11 14 h 33-15 h 21, 28/11 ~12 h 15-15 h 21, et la nuit) : rien n'a tourné, le décompte du verrou a été recalé pour ne compter que le travail (7 h).
 - **Phases** : J0, J1, J2, J3 faites ; J4 faite sauf les images (pose 93 → 28 ms, image médiane 3,7 ms, mois 35 ms ;
-  aucune image Scenario) ; J5 faite (4 revues de code, audits, documentation, cartes à numéro mesurées).
-- **Crédits Scenario** : aucun dépensé (aucune génération, voir J4).
+  aucune image Scenario) ; J5 faite (5 revues de code, audits, documentation, cartes à numéro mesurées).
+- **Fin** : 28/11 vers 17 h 45, après 7 h de travail comptées par le verrou.
+- **Crédits Scenario** : aucun dépensé (aucune génération, voir J4) : solde inchangé.
 - **Outils** : Godot (tests, joueurs automatiques, captures, mesures), un agent de relecture pour la revue de code (J5).
-- **Tests** : 993 passent (départ : 923, +70). Endurance : aucune erreur. Sauvegarde : identique après relance.
-  Export Windows : `builds/jeu.exe` démarre sans erreur.
+- **Tests** : 994 passent (départ : 923, +71). Endurance : aucune erreur. Sauvegarde : identique après relance.
+  Export Windows : `builds/jeu.exe` démarre sans erreur. 10 parties expert et 10 lent rejouées en fin de session :
+  identiques à la mesure finale.
 - **Branche** `jouable`, tags `jouable-J0` à `jouable-J4` (fin de chaque phase) ; chaque règle changée a son commit.
 
 ### Grille de jouabilité (mesure finale du 28/11 : 10 parties par profil, Normal, `docs/mesures/fin2_*.txt`)
@@ -21,7 +23,7 @@
 | G6 | Quartiers illuminés an 8 : expert / lent | — | 22 / 15 | ≥ 3 / ≥ 1 | oui |
 | G7 | Médailles joue / ignore ; ordre gratuit | 9 / 6 ; 2 gratuits | 9 / 4 ; « Garder de l'or » 18/18 et « Plus d'habitants » 11/12 encore tenus sans effort | écart ≥ 2 ; aucun > 90 % | **en partie** |
 | G8 | Début : vie, quoi faire, objectif proche, ≤ 3 lignes | non | 4 sur 4 (`docs/jouable/apres/01_…`) | 4 sur 4 | oui |
-| G9 | Tests | 923 | **993** | tous verts, ≥ +25 | oui |
+| G9 | Tests | 923 | **994** | tous verts, ≥ +25 | oui |
 | G10 | Image médiane ; figeage par pose ; mois | ~3,4 ms (4,08 mesuré le 26/11) ; 93 ms ; 65 ms | **3,6-3,9 ms** au calme (âmes à 30 i/s ; 95ᵉ centile 8-9 ms) ; **27 ms** ; ~35-39 ms | ≤ 4 ms ; ≤ 30 ms | **oui** pour l'image et la pose (mois = la simulation, 35 ms) |
 | G11 | Ancienne sauvegarde, `verifier_sauvegarde.gd` | oui | oui | oui | oui |
 | G12 | Une bulle simple par terme du haut et du panneau | non | oui (`docs/VOCABULAIRE.md`) | oui | oui |
