@@ -458,3 +458,7 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
     sur 10, jamais en dette (`docs/mesures/carte*_*.txt`). À vérifier en jouant à la main une carte à numéro en Normal :
     si c'est vrai, conseiller la carte classique ou le mode Doux au débutant. En **Doux**, le joueur lent réussit ces
     trois cartes 9 fois sur 9 (carte remplie, 5 ou 6 étages ; `carte*_lent_doux.txt`) : le filet tient.
+48. **Fondu des bâtiments (session « jouable », 28/11)** : après chaque changement de lumière (pose, mois), le calque des
+    bâtiments est redessiné à chaque image pendant 1,6 s (`dessin_de_la_carte.gd`, `_melange_de_lumiere`) : sur une carte
+    pleine, ces images prennent ~20 ms au lieu de 4 (`mesure_perf.gd` sans « calme »). Piste : faire le mélange des deux
+    teintes dans un shader (comme la carte de lumière, qui a déjà `lumiere_avant` et `melange`) au lieu de redessiner.
