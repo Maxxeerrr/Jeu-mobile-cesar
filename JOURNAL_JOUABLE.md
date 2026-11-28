@@ -50,6 +50,11 @@ les ordres coûtent, le joueur lent ne s'effondre plus, et il y a un but d'espac
   appellent `"$CLAUDE_PROJECT_DIR/.claude/hooks/…"` au lieu de `.claude/hooks/…` (ta copie locale avait déjà cette
   correction, non commitée : elle évite que le verrou échoue quand le dossier courant change). Rien d'autre.
 
+- **Taxe du Roi 3/4/6 en Normal (28/11)** : l'expert finit avec moins d'or (environ 170 000 au lieu de 209 000), mais le
+  joueur lent ne bâtit plus d'étage du Colosse en Normal (score médian 30 064 au lieu de 35 110). Choix gardé parce que
+  le plan réserve Doux au joueur lent ; **si tu préfères un Normal plus doux, revenir à 3/4/5 est un seul chiffre**
+  (`godot/data/donnees_difficulte.gd`, commit `e2dbad0`).
+
 ## Termes ajoutés au vocabulaire (à relire)
 Détail et bulles : `docs/VOCABULAIRE.md` (section « Session jouable »).
 - **Premiers pas** (les 8 petits objectifs du début) ; **Quartier illuminé**, **Presque illuminé** ; **Grâce du Roi** ;
