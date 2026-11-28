@@ -955,7 +955,8 @@ func _cocher_les_premiers_pas(apres_une_action: bool = false, ou: Vector2i = Vec
 	for jalon in nouveaux:
 		journal.ajouter(Journal.texte_d_un_premier_pas(jalon, ville), Journal.GRAVITE_BON, date, true, "premier_pas")
 	_surligner_le_menu_du_tuto()
-	sons.jouer("palier")
+	# Un son court (la montée d'un niveau, 1,5 s) : la fanfare du palier (9 s) était trop pour un petit objectif.
+	sons.jouer("evolution")
 
 
 ## REGLES.md, section 20 (nuit 4) : le bouton « Mettre au repos » / « Réveiller » de la fiche.

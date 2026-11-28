@@ -39,7 +39,9 @@ const VOLUMES_PARTICULIERS: Dictionary = {
 	"curseur": -5.0,
 	"selection": -3.0,
 	"selection_service": -3.0,
-	"pose": -2.0,
+	# Session « jouable » (28/11) : −2 → −5 dB. Mesuré : le son le plus fréquent (chaque construction) restait ~25 dB
+	# au-dessus du clic.
+	"pose": -5.0,
 	"evolution": -3.0,
 }
 ## Les bruitages d'un même mois s'enchaînent avec ce décalage, et pas plus de N à la fois.

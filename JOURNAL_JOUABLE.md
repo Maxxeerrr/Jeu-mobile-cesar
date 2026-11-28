@@ -256,3 +256,7 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
   règle d'avant (le plus grand de 2/3/4 par habitant et la moitié de janvier). La taxe 3/4/6 est gardée (elle seule :
   lent 34 100, expert 160 000 or). Nouvelle mesure finale lancée (`fin2_*`).
 - Tentation de conclure à T+3 h 49 : refusée (ronde n° 8 : menus et clavier).
+- Tentation de conclure à T+3 h 49 (bis) : refusée (ronde n° 9 : sons).
+- **Sons (ronde 9)** : niveaux mesurés fichier par fichier (crête et moyenne). Le son de pose (chaque construction) restait
+  ~25 dB au-dessus du clic une fois réglé : −3 dB. Les premiers pas jouaient la fanfare du palier (9 s) : son court de
+  montée de niveau (1,5 s) à la place. Non écouté (à vérifier par Max).
