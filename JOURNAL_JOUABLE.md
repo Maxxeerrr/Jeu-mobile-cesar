@@ -284,3 +284,5 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
 - Tentation de conclure à T+4 h 03 : refusée (ronde 20 : menus déjà testés ; grille finale écrite).
 - Tentation de conclure à T+4 h 02 (bis) : refusée (ronde 19 : fluidité).
   Fluidité : avec / sans les rayons des quartiers, médianes 4,5-5,1 ms dans les deux cas (machine chargée) : coût non mesurable.
+- Tentation de conclure à T+4 h 03 (bis) : refusée (ronde 21 : raccord des boucles).
+  Raccords des boucles : ambiance saut 462 pour un pas ordinaire de 418, musique 0 : pas de clic au bouclage.
