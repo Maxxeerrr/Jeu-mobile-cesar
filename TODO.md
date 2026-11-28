@@ -447,4 +447,6 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
     retours humains.
 46. **Premières minutes (session « jouable », 28/11)** : un chemin tout neuf se voit mal sur la lande sombre, surtout en
     vue large et en 1280 × 720 (traits fins presque noirs ; capture `docs/jouable/premieres_minutes_2/`). Piste :
-    éclaircir le dessin du chemin dans le shader du sol, ou une lueur légère le long d'un chemin desservi.
+    éclaircir le dessin du chemin dans le shader du sol (`shader_du_sol.gd`, couleurs du sable et des joints). Essai
+    du 28/11 : donner de la lumière à un chemin vide (`LUMIERE_D_UN_CHEMIN_VIDE` 0 → 0,6) ne change rien à l'écran ;
+    c'est le pavé lui-même qui est sombre la nuit. Annulé.
