@@ -246,3 +246,7 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
 - Tentation de conclure à T+3 h 43 : refusée (ronde n° 5 : textes).
 - Tentation de conclure à T+3 h 43 (bis) : refusée (ronde n° 6 : résolutions).
   Résolutions (ronde 6, 11 h 25) : `capture_hud.gd` à 1280×720, 1366×768, 1920×1080 et 2560×1440 : aucun texte coupé, sous 10 points ou hors de l'écran.
+- **Alerte de taxe, mesure** (`alerte_lent`, mêmes parties) : la partie 8 tombe à 4 614 habitants au lieu de 909, les
+  autres sont presque identiques (le joueur lent n'est que rarement court au mois 12). Essai d'une 2ᵉ grâce en Normal
+  sur la partie 8 : 5 094 habitants, toujours en déclin. Cause restante : ses vieux puits s'écroulent (après 5 ans) plus
+  vite qu'il ne les rebâtit (il n'agit qu'un mois sur trois). Pas de 2ᵉ grâce : 1 effondrement sur 10, dans la cible.
