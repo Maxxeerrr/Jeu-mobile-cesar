@@ -465,3 +465,6 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
     de 4 (`mesure_perf.gd` sans « calme » : 34 redessins en 240 images). Essai du 28/11 : limiter le fondu de lumière à
     20 dessins par seconde ne change rien (ce n'est pas lui). Piste : dessiner les maisons qui rebondissent dans un
     petit calque à part, au-dessus, et ne redessiner que lui.
+49. **Milliers dans la barre du haut** (session « jouable », 28/11) : partout ailleurs, les gros montants s'écrivent
+    « 35 664 » ; les pastilles du haut (`barre_du_haut.gd`, or, âmes, offrandes) écrivent encore « 35664 ». Pas changé :
+    les pastilles de la refonte du HUD ont une largeur fixe, et un trésor à six chiffres pourrait déborder en 1280 × 720.
