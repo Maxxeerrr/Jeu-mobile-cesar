@@ -1209,7 +1209,7 @@ func _lancer_la_carte(numero: int) -> void:
 
 ## Une ligne qui résume la partie, sous « Continuer ».
 func _resume_de_la_partie() -> String:
-	return "%s · an %d, mois %d\n%s · %d or" % [Stockage.nom_de_la_carte(ville.numero_de_carte), ville.date.an, ville.date.mois, Affichage.ames(ReglesMaisons.population(ville)), ville.tresor]
+	return "%s · an %d, mois %d\n%s · %s or" % [Stockage.nom_de_la_carte(ville.numero_de_carte), ville.date.an, ville.date.mois, Affichage.ames(ReglesMaisons.population(ville)), Aide._milliers(ville.tresor)]
 
 
 ## « Quitter » : la partie est rangée, puis le jeu se ferme.

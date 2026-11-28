@@ -216,7 +216,7 @@ func mettre_a_jour(d: Dictionary) -> void:
 			# pour qu'un débutant ne laisse pas dormir son sceau.
 			if d.get("colosse_possible", false) and bouton_etage.is_inside_tree():
 				bouton_etage.surligner(true)
-			bouton_etage.tooltip_text = "%s du Colosse, %d or. Bonus : %s." % [d["colosse_nom"], d["colosse_cout"], d["colosse_bonus"]]
+			bouton_etage.tooltip_text = "%s du Colosse, %s or. Bonus : %s." % [d["colosse_nom"], Aide._milliers(int(d["colosse_cout"])), d["colosse_bonus"]]
 			_note("bonus : %s" % d["colosse_bonus"])
 			if d.get("colosse_risque", false):
 				_note("attention : il ne resterait pas de quoi payer la taxe du Roi", Affichage.ETAT_ATTENTION)
@@ -225,7 +225,7 @@ func mettre_a_jour(d: Dictionary) -> void:
 	_ligne("Taxe du Roi", "ce mois-ci" if mois == 0 else "dans %d mois" % mois, Affichage.ETAT_ATTENTION if mois <= 2 else Affichage.ETAT_BON)
 	# 2026-11-22 : « 0 oboles » seul ne disait pas ce que c'est ; on dit comment le sacrifice se calcule.
 	# Mission 2 : le détail suit la déclaration et le bonus du Colosse (TableauDeBord.detail_du_sacrifice).
-	_note("%d or" % d["sacrifice_montant"])
+	_note("%s or" % Aide._milliers(int(d["sacrifice_montant"])))
 	if String(d.get("sacrifice_detail", "")) != "":
 		_note(String(d["sacrifice_detail"]))
 	# L'audit : pendant les mois d'avertissement, un clic change la déclaration.

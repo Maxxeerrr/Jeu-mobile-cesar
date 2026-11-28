@@ -51,7 +51,7 @@ static func barre_du_haut(ville: Ville, rapport: Dictionary, variations: Diction
 	var tribut_proche := ReglesDepenses.tribut_en_approche(ville.date)
 	var montant := ReglesDepenses.tribut_declare(ville, ville.declaration)
 
-	var details_oboles: Array[String] = ["Trésor : %d or" % ville.tresor]
+	var details_oboles: Array[String] = ["Trésor : %s or" % Aide._milliers(ville.tresor)]
 	if not rapport.is_empty():
 		details_oboles.append("Impôts du dernier mois : +%d" % rapport["impots"])
 	details_oboles.append("Frais : −%d par mois" % entretien)
@@ -82,8 +82,8 @@ static func barre_du_haut(ville: Ville, rapport: Dictionary, variations: Diction
 		"sacrifice": ("Taxe du Roi : %d, ce mois-ci" % montant if mois == 0 else "Taxe du Roi dans %d mois" % mois),
 		"sacrifice_proche": tribut_proche,
 		"sacrifice_ce_mois": tribut_proche and mois == 0,
-		"details_date": "Un mois passe toutes les %d secondes (à ×1).\nTaxe du Roi %s : %d or.%s" % [
-				int(DonneesTemps.DUREE_DUN_MOIS_MS / 1000.0), "ce mois-ci" if mois == 0 else "dans %d mois" % mois, montant,
+		"details_date": "Un mois passe toutes les %d secondes (à ×1).\nTaxe du Roi %s : %s or.%s" % [
+				int(DonneesTemps.DUREE_DUN_MOIS_MS / 1000.0), "ce mois-ci" if mois == 0 else "dans %d mois" % mois, Aide._milliers(montant),
 				fin_du_regne_en_mots(ville)]
 				# Session « jouable » : la difficulté de la partie, rappelée en jeu.
 				+ "\nDifficulté : %s (%d grâce%s du Roi restante%s)." % _difficulte_en_mots(ville),
