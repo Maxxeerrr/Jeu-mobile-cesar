@@ -326,45 +326,46 @@ static func insecable(texte: String) -> String:
 
 
 ## La partie « que faire » d'une étape.
+## Demande de Max (28/11) : des mots très simples, des phrases courtes, une seule chose par phrase.
 static func action_de_l_etape(id: String) -> String:
 	var b := DonneesBatiments.BATIMENTS
 	var etapes := _etapes_par_id()
 	match id:
 		"accueil":
-			return "Vous avez %d ans pour bâtir une ville et y faire vivre le plus d'habitants possible." % DonneesScenario.AN_LIMITE
+			return "Vous avez %d ans pour bâtir une ville. Le but : y faire vivre le plus d'habitants possible." % DonneesScenario.AN_LIMITE
 		"barre":
-			return "En haut à gauche : votre or (%d pour commencer), vos habitants et votre nourriture. Au milieu : la jauge de colère." % DonneesBatiments.TRESOR_DE_DEPART
+			return "En haut à gauche : votre or (%s au début), vos habitants et votre nourriture. Au milieu : la colère de la ville." % Aide._milliers(DonneesBatiments.TRESOR_DE_DEPART)
 		"camera":
-			return "Bougez la vue : clic droit maintenu, ou flèches / ZQSD. Zoomez avec la molette."
+			return "Pour bouger la vue : gardez le clic droit appuyé, ou utilisez les flèches (ou Z, Q, S, D). Pour zoomer : la molette."
 		"route":
-			return "Menu « Base » → %s. Posez les %d cases qui brillent (glissez avec le clic gauche)." % [b["route"]["nom"], etapes["route"]["nombre"]]
+			return "Ouvrez le menu « Base » et choisissez %s. Posez-le sur les %d cases qui brillent : gardez le clic gauche appuyé et glissez." % [b["route"]["nom"], etapes["route"]["nombre"]]
 		"maisons":
-			return "Menu « Base » → %s. Posez les %d cases qui brillent." % [b["parcelle"]["nom"], etapes["maisons"]["nombre"]]
+			return "Ouvrez le menu « Base » et choisissez %s. Posez-la sur les %d cases qui brillent." % [b["parcelle"]["nom"], etapes["maisons"]["nombre"]]
 		"arrivee":
-			return "Lancez le temps avec ▶, en haut à droite (le bouton d'à côté va deux fois plus vite). Attendez les premiers habitants."
+			return "Lancez le temps avec le bouton ▶, en haut à droite. Le bouton d'à côté va deux fois plus vite. Attendez les premiers habitants."
 		"eau":
-			return "Menu « Santé » → %s. Posez-le sur la case qui brille." % b["puits"]["nom"]
+			return "Ouvrez le menu « Santé » et choisissez %s. Posez-le sur la case qui brille." % b["puits"]["nom"]
 		"ble":
-			return "Menu « Nourriture » → %s, puis %s. Posez les deux sur les cases qui brillent." % [b["ferme"]["nom"], b["grenier"]["nom"]]
+			return "Ouvrez le menu « Nourriture ». Posez un %s, puis un %s, sur les cases qui brillent." % [b["ferme"]["nom"], b["grenier"]["nom"]]
 		"patience":
 			var travailleurs := _travailleurs_du_ble()
 			return "Attendez que le potager et le grenier se mettent en marche. Il leur faut %d travailleurs, donc %d habitants." % [travailleurs, _ames_pour(travailleurs)]
 		"marche":
-			return "Menu « Nourriture » → %s. Posez-le sur la case qui brille." % b["marche"]["nom"]
+			return "Ouvrez le menu « Nourriture » et choisissez %s. Posez-le sur la case qui brille." % b["marche"]["nom"]
 		"fiche":
-			return "Sans rien en main, cliquez une habitation : sa fiche dit ce qui lui manque."
+			return "Sans bâtiment choisi, cliquez sur une habitation. Sa fiche s'ouvre : elle dit ce qui lui manque."
 		"evoluer":
-			return "Attendez qu'une habitation devienne « %s ». Ce qui lui manque s'affiche ici." % DonneesMaisons.NOM_DU_NIVEAU["maison"]
+			return "Attendez qu'une habitation devienne une « %s ». Ce qui lui manque s'affiche ici." % DonneesMaisons.NOM_DU_NIVEAU["maison"]
 		"vigiles":
-			return "Menu « Sécurité » → %s. Posez-le sur la case qui brille." % b["vigiles"]["nom"]
+			return "Ouvrez le menu « Sécurité » et choisissez %s. Posez-le sur la case qui brille." % b["vigiles"]["nom"]
 		"quartiers":
-			return "Plus tard : quand %d habitations ou plus se serrent autour d'une autre, posez des %s à côté (menu « Santé »)." % [
+			return "Plus tard : si %d habitations ou plus sont serrées autour d'une habitation, posez des %s juste à côté (menu « Santé »)." % [
 				DonneesImprevus.VOISINES_POUR_UN_QUARTIER_DENSE, b["thermes"]["nom"]]
 		"roi":
-			return "Dès l'an %d, au mois %d, le Roi prend une taxe en or. Elle grossit avec les années : gardez de l'or de côté. Le Roi donne aussi un ordre chaque année." % [
+			return "Dès l'an %d, au mois %d, le Roi prend de l'or : c'est la taxe. Elle augmente avec les années. Gardez de l'or de côté. Chaque année, le Roi donne aussi un ordre." % [
 				DonneesEconomie.PREMIER_AN_DU_TRIBUT, DonneesEconomie.MOIS_DU_TRIBUT]
 		"illumines":
-			return "Plus tard : une habitation qui a %d services près d'elle (eau, nourriture, %s…) s'allume. Un carré de %d × %d cases avec au moins %d habitations, toutes allumées, devient un quartier illuminé : il brille." % [
+			return "Plus tard : une habitation qui a %d services près d'elle (eau, nourriture, %s…) s'allume. Si un carré de %d × %d cases a au moins %d habitations, toutes allumées, ce carré brille : c'est un quartier illuminé." % [
 				DonneesMaisons.SERVICES_POUR_UNE_MAISON_ALLUMEE, String(b["temple"]["nom"]).to_lower(), DonneesQuartiers.COTE, DonneesQuartiers.COTE,
 				DonneesQuartiers.HABITATIONS_MINIMUM]
 		"conseils":
@@ -376,35 +377,35 @@ static func action_de_l_etape(id: String) -> String:
 static func pourquoi_de_l_etape(id: String) -> String:
 	match id:
 		"accueil":
-			return "Votre score, c'est d'abord le nombre d'habitants de votre ville."
+			return "Plus votre ville a d'habitants, plus votre score monte."
 		"barre":
-			return "Tout se paie en or. Si la colère monte trop, la ville se révolte. Le bouton de la balance (« Normal ») règle l'impôt."
+			return "Tout coûte de l'or. Si la colère est trop forte, la ville se révolte. Le bouton avec la balance (« Normal ») change l'impôt : l'or que paient vos habitants."
 		"route":
-			return "Personne ne vient vivre loin d'un chemin."
+			return "Les habitants ne viennent vivre que près d'un chemin."
 		"maisons":
-			return "Les habitants viendront y vivre."
+			return "C'est là que les habitants vont vivre."
 		"arrivee":
-			return "Rien ne bouge quand le temps est arrêté."
+			return "Quand le temps est arrêté, rien ne bouge."
 		"eau":
-			return "Sans eau, une habitation ne grandit pas."
+			return "Sans eau, une habitation ne peut pas grandir."
 		"ble":
-			return "Le potager fait la nourriture, le grenier la garde."
+			return "Le potager fait pousser la nourriture. Le grenier la garde."
 		"patience":
 			return "Vos habitants sont aussi vos travailleurs."
 		"marche":
-			return "Il apporte la nourriture aux habitations."
+			return "Le marché apporte la nourriture aux habitations."
 		"fiche":
 			return "C'est le meilleur moyen de savoir quoi construire."
 		"evoluer":
-			return "Une habitation plus grande loge plus d'habitants."
+			return "Une habitation plus grande accueille plus d'habitants."
 		"vigiles":
-			return "Dès l'an %d, le feu peut prendre. Les pompiers l'éteignent autour d'eux." % (DonneesImprevus.DERNIERE_ANNEE_SANS_INCENDIE + 1)
+			return "Dès l'an %d, le feu peut prendre. Les pompiers éteignent le feu autour d'eux." % (DonneesImprevus.DERNIERE_ANNEE_SANS_INCENDIE + 1)
 		"quartiers":
-			return "Sinon, une maladie peut les vider. Un bandeau orange, en haut, vous prévient."
+			return "Sinon, une maladie peut vider ces habitations. Un bandeau orange, en haut de l'écran, vous prévient."
 		"roi":
-			return "Un ordre réussi donne une médaille. Une médaille permet de bâtir un étage du Colosse, la statue du Roi. Chaque étage donne des points. En « %s », si vous n'avez pas assez d'or pour la taxe, le Roi l'annule %s." % [DonneesDifficulte.NOMS[DonneesDifficulte.NORMAL], _fois(int(DonneesDifficulte.REGLAGES[DonneesDifficulte.NORMAL]["graces_du_roi"]))]
+			return "Un ordre réussi donne une médaille. Avec une médaille, vous bâtissez un étage du Colosse, la statue du Roi. Chaque étage donne des points. En « %s », si vous n'avez pas assez d'or pour la taxe, le Roi l'annule %s." % [DonneesDifficulte.NOMS[DonneesDifficulte.NORMAL], _fois(int(DonneesDifficulte.REGLAGES[DonneesDifficulte.NORMAL]["graces_du_roi"]))]
 		"illumines":
-			return "Un quartier illuminé rapporte plus d'or et %d points. La touche V montre quel service manque, et où." % [DonneesQuartiers.POINTS_PAR_QUARTIER]
+			return "Un quartier illuminé rapporte plus d'or et %d points. La touche V montre où il manque un service." % [DonneesQuartiers.POINTS_PAR_QUARTIER]
 		"conseils":
 			return "Votre score : vos habitants, plus des points pour le rang de la ville, les étages du Colosse et les quartiers illuminés."
 	return ""
