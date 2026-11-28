@@ -84,7 +84,9 @@ static func barre_du_haut(ville: Ville, rapport: Dictionary, variations: Diction
 		"sacrifice_ce_mois": tribut_proche and mois == 0,
 		"details_date": "Un mois passe toutes les %d secondes (à ×1).\nTaxe du Roi %s : %d or.%s" % [
 				int(DonneesTemps.DUREE_DUN_MOIS_MS / 1000.0), "ce mois-ci" if mois == 0 else "dans %d mois" % mois, montant,
-				fin_du_regne_en_mots(ville)],
+				fin_du_regne_en_mots(ville)] 				# Session « jouable » : la difficulté de la partie, rappelée en jeu.
+				+ "
+Difficulté : %s (%d grâce%s du Roi restante%s)." % _difficulte_en_mots(ville),
 		"impot": String(DonneesEconomie.NOM_DU_TAUX[ville.taux_d_impot]),
 		"mecontentement": ville.mecontentement,
 		"mecontentement_max": DonneesEconomie.MECONTENTEMENT_MAXIMUM,
@@ -391,3 +393,11 @@ static func _chiffre(valeur: float) -> String:
 	if is_equal_approx(valeur, roundf(valeur)):
 		return "%d" % roundi(valeur)
 	return ("%.1f" % valeur).replace(".", ",")
+
+
+
+## La difficulté et les grâces du Roi qui restent, pour la bulle de la date : [nom, nombre, « s », « s »].
+static func _difficulte_en_mots(ville: Ville) -> Array:
+	var restantes := maxi(0, int(ReglesDifficulte.valeur(ville, "graces_du_roi")) - ville.graces_utilisees)
+	var s := "s" if restantes > 1 else ""
+	return [ReglesDifficulte.nom(ville.difficulte), restantes, s, s]

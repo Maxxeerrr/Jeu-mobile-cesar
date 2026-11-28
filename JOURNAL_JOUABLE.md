@@ -232,3 +232,4 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
   (expert 47 400 : +49 %) ; moyen 213 747 ; G7 : « Garder de l'or » toujours tenu par l'expert qui ignore les ordres
   (9/9), expliqué dans `REGLES.md` 21.6. Mois : 45 → 38,6 ms (fleuve calculé une fois, maladie, listes évitées).
 - Tentation de conclure à T+3 h 30 : refusée (ronde n° 2 : premières minutes).
+- Tentation de conclure à T+3 h 38 : refusée (ronde n° 3 : lisibilité).

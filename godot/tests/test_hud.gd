@@ -1151,3 +1151,11 @@ func test_la_vue_des_besoins_propose_un_bouton_par_service() -> void:
 	mini.marquer_le_service("eau")
 	(mini.find_child("Service_eau", true, false) as Button).pressed.emit()
 	assert_signal_emitted_with_parameters(mini, "service_choisi", [""], 1)
+
+
+
+func test_la_bulle_de_la_date_rappelle_la_difficulte() -> void:
+	var ville := ReglesVille.creer_ville(DonneesGeneration.NUMERO_CLASSIQUE, DonneesDifficulte.DOUX)
+	var texte := String(TableauDeBord.barre_du_haut(ville, {}, {})["details_date"])
+	assert_string_contains(texte, "Difficulté : Doux")
+	assert_string_contains(texte, "3 grâces du Roi restantes")
