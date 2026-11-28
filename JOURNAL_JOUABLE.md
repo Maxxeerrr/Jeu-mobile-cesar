@@ -325,3 +325,4 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
   des rebonds des maisons qui montent de niveau ; limiter le fondu de lumière à 20 i/s n'y change rien (annulé).
   TODO 48 corrigé. Les erreurs « RID … leaked at exit » de `mesure_perf.gd` existent aussi avec l'ancien code (l'outil
   quitte en pleine image ; le jeu n'est pas concerné).
+- Audits (ronde 10) : sauvegarde identique après relance ; endurance sans erreur (seule la fuite de texture à la fermeture, déjà connue : TODO 24).

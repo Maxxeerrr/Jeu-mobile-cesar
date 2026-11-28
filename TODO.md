@@ -464,7 +464,3 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
     de 4 (`mesure_perf.gd` sans « calme » : 34 redessins en 240 images). Essai du 28/11 : limiter le fondu de lumière à
     20 dessins par seconde ne change rien (ce n'est pas lui). Piste : dessiner les maisons qui rebondissent dans un
     petit calque à part, au-dessus, et ne redessiner que lui.
-49. **Fuite d'une texture à la fermeture** (vue le 28/11) : en quittant le jeu, Godot écrit « 1 RID allocations of type
-    Texture were leaked at exit » (5 460 octets). Sans gravité (Windows récupère tout), et sans doute plus ancien que la
-    session « jouable » (elle n'ajoute aucune texture gardée en variable `static`). Piste : une `static var` qui garde
-    une texture (`curseur.gd`, `ecran_titre.gd`, `passeur.gd`, `affichage.gd`, `menus.gd`, `decor_de_la_ville.gd`).
