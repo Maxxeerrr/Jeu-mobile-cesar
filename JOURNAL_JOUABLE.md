@@ -286,3 +286,4 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
   Fluidité : avec / sans les rayons des quartiers, médianes 4,5-5,1 ms dans les deux cas (machine chargée) : coût non mesurable.
 - Tentation de conclure à T+4 h 03 (bis) : refusée (ronde 21 : raccord des boucles).
   Raccords des boucles : ambiance saut 462 pour un pas ordinaire de 418, musique 0 : pas de clic au bouclage.
+- Tentation de conclure à T+4 h 04 : refusée (ronde 22 : robustesse déjà faite ; chantier : vitesse du mois).

@@ -60,6 +60,26 @@ static func niveau_atteignable(ville: Ville, x: int, y: int, approvisionnement: 
 
 ## Le plus haut niveau tenable avec ces services ({ service: bool }), ce contact avec un chemin
 ## et ce rang maximal permis par les nuisances.
+## Comme _niveau_d_apres, mais `couverture` est celle de toute la ville (ReglesRayons.couverture_de_la_ville), lue à
+## `index`.
+static func _niveau_d_apres_a_l_index(couverture: Dictionary, index: int, route: bool, rang_permis: int) -> String:
+	var niveaux := DonneesMaisons.NIVEAUX_MAISON
+	for rang in range(niveaux.size() - 1, -1, -1):
+		var niveau := niveaux[rang]
+		if rang > rang_permis:
+			continue
+		if DonneesMaisons.ROUTE_EXIGEE[niveau] and not route:
+			continue
+		var tous := true
+		for service: String in DonneesMaisons.SERVICES_EXIGES[niveau]:
+			if (couverture[service] as PackedByteArray)[index] != 1:
+				tous = false
+				break
+		if tous:
+			return niveau
+	return DonneesMaisons.NIVEAU_LE_PLUS_BAS
+
+
 static func _niveau_d_apres(couverture: Dictionary, route: bool, rang_permis: int) -> String:
 	var niveaux := DonneesMaisons.NIVEAUX_MAISON
 
@@ -146,8 +166,9 @@ static func faire_evoluer_les_maisons(ville: Ville, approvisionnement: Variant =
 		var x: int = placee["x"]
 		var y: int = placee["y"]
 		var index := y * largeur + x
-		var possible := _niveau_d_apres(ReglesRayons.couverture_de_la_case(couverture, index),
-				touche_une_route(ville, x, y), rangs_permis[index])
+		# Session « jouable » (G10) : on lit la couverture de la ville à cet index, sans fabriquer le dictionnaire de la
+		# case (même résultat que _niveau_d_apres(couverture_de_la_case(…)), sans allocation par maison).
+		var possible := _niveau_d_apres_a_l_index(couverture, index, touche_une_route(ville, x, y), rangs_permis[index])
 		var rang_possible := rang_de(possible)
 		var rang_actuel := rang_de(etat.niveau)
 
