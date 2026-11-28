@@ -339,3 +339,4 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
 - **Revue n° 5** (changements depuis la revue 4 : textes, âmes, outils) : rien à corriger.
 - Audit final : 10 parties expert et 10 parties lent rejouées sur le code de fin de session : identiques ligne pour ligne à `fin2_expert.txt` et `fin2_lent.txt` (129 lignes chacune).
 - Textes : « N habitants » sépare aussi les milliers dans les messages (`Affichage.ames`). 994 tests verts ; HUD 1280×720 sans texte coupé.
+- Carte 7, joueur lent en Normal, analysé : croissance plus lente (plan retourné qui perd 17 % de ses cases), puis taxe des ans 5-10 → grâce, dette, colère. Probablement le plan, pas la carte (TODO 47 complété).
