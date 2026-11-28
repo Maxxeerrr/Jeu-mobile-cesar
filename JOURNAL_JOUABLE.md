@@ -250,3 +250,8 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
   autres sont presque identiques (le joueur lent n'est que rarement court au mois 12). Essai d'une 2ᵉ grâce en Normal
   sur la partie 8 : 5 094 habitants, toujours en déclin. Cause restante : ses vieux puits s'écroulent (après 5 ans) plus
   vite qu'il ne les rebâtit (il n'agit qu'un mois sur trois). Pas de 2ᵉ grâce : 1 effondrement sur 10, dans la cible.
+- Tentation de conclure à T+3 h 45 : refusée (ronde n° 7 : fluidité).
+- **Mesure finale (10 parties) puis correction** : avec « Garder de l'or = tout janvier + 1/2/3 », le joueur lent a
+  reculé (score médian 26 529, villes de 16 000 à 20 000 habitants) sans gain pour l'expert. **Annulé** : retour à la
+  règle d'avant (le plus grand de 2/3/4 par habitant et la moitié de janvier). La taxe 3/4/6 est gardée (elle seule :
+  lent 34 100, expert 160 000 or). Nouvelle mesure finale lancée (`fin2_*`).

@@ -142,9 +142,10 @@ static func progression(ville: Ville, couverture: Dictionary = {}, tresor_du_jug
 		"or_garde":
 			# Au mois 12, le trésor d'avant la taxe ; en cours d'année, le trésor du moment (pour la jauge).
 			var par: Array = definition["or_par_habitant"]
-			# Garder sa part de l'or de janvier, **plus** quelques or par habitant de janvier (21.6) : un joueur riche doit
-			# renoncer à une grosse dépense de l'année (un étage du Colosse), un joueur sans réserve à quelques bâtiments.
-			var exige := int(par[mini(niveau_du_roi(ville.date.an), par.size() - 1)]) * int(ville.decret_depart.get("ames", 0)) 					+ int(float(definition.get("part_de_janvier", 0.0)) * maxi(0, int(ville.decret_depart.get(CLE_DU_TRESOR, 0))))
+			# Le plus grand de : quelques or par habitant de janvier, et une part de l'or de janvier (21.6). (Essai du 28/11
+			# « tout janvier, plus » : aucun effet sur l'expert, et le joueur lent y perdait ; annulé.)
+			var exige := maxi(int(par[mini(niveau_du_roi(ville.date.an), par.size() - 1)]) * int(ville.decret_depart.get("ames", 0)),
+					int(float(definition.get("part_de_janvier", 0.0)) * maxi(0, int(ville.decret_depart.get(CLE_DU_TRESOR, 0)))))
 			var tresor := ville.tresor if tresor_du_jugement < -999999998 else tresor_du_jugement
 			return {"valeur": maxi(0, tresor), "cible": exige, "rempli": tresor >= exige}
 		"perte_de_batiments":

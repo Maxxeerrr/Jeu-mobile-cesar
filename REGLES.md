@@ -1167,9 +1167,9 @@ le joueur lent (essais refusés : taxe 6 or les ans 8 à 10, prix des bâtiments
 - **Ne sont plus tirés** : « Maisons bien servies » (ville_vivante) et « Pas de fontaine » (silence) : l'expert qui
   ignore les ordres les tenait 17 fois sur 17 et 10 fois sur 10. Leurs définitions restent (anciennes sauvegardes).
 - **Nouveaux** :
-  - **« Garder de l'or »** : au mois 12, avant la taxe, avoir au moins **tout l'or de janvier, plus 1 / 2 / 3 or par
-    habitant** du mois 1 (selon l'humeur du Roi). On renonce à bâtir, ou à l'étage du Colosse de l'année (28/11 ;
-    avant : le plus grand de « 2 / 3 / 4 par habitant » et « la moitié de janvier »).
+  - **« Garder de l'or »** : au mois 12, avant la taxe, avoir au moins le plus grand de **2 / 3 / 4 or par habitant**
+    du mois 1 (selon l'humeur du Roi) et **la moitié de l'or de janvier**. On renonce à bâtir. (Essai du 28/11 « tout
+    l'or de janvier, plus 1 / 2 / 3 par habitant » : l'expert le tenait toujours, le joueur lent y perdait ; annulé.)
   - **« Deuil »** : au mois 12, avoir **un temple, un autel ou un théâtre de moins** qu'au mois 1 (tous les bâtiments de
     religion et de loisirs comptent, en marche ou non). On démolit un lieu aimé, et on n'en bâtit pas d'autre de l'année.
 - **« Plus d'habitants »** devient jouable pour un joueur lent : **+60 % / +40 %** (avant +80 % / +50 %).
@@ -1179,8 +1179,8 @@ le joueur lent (essais refusés : taxe 6 or les ans 8 à 10, prix des bâtiments
   le trésor d'un joueur riche grossit chaque année de lui-même) ; « Plus d'habitants » aussi (5 sur 5) : à revoir. Ces
   deux ordres coûtent au joueur qui grandit ou qui n'a pas de réserve, pas au joueur riche. Avec la règle du 28/11
   (« tout janvier, plus »), l'expert qui ignore les ordres le tient encore 9 fois sur 9 : sans médailles il n'achète
-  presque pas d'étages, son or s'accumule de lui-même. L'ordre coûte à qui dépense (l'expert qui joue les ordres
-  renonce à un étage cette année-là).
+  presque pas d'étages, son or s'accumule de lui-même. Cette règle plus dure a été annulée : elle ne changeait rien
+  pour l'expert et faisait reculer le joueur lent (score médian 34 100 → 26 529 avec la taxe à 6).
 
 ### 21.7 Les premiers pas du règne
 - 8 petits objectifs pour les premières minutes, cochés dès qu'ils sont remplis (à la pose, sans attendre la fin du
