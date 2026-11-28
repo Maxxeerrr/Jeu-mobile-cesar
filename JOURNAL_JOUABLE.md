@@ -260,3 +260,4 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
 - **Sons (ronde 9)** : niveaux mesurés fichier par fichier (crête et moyenne). Le son de pose (chaque construction) restait
   ~25 dB au-dessus du clic une fois réglé : −3 dB. Les premiers pas jouaient la fanfare du palier (9 s) : son court de
   montée de niveau (1,5 s) à la place. Non écouté (à vérifier par Max).
+- Tentation de conclure à T+3 h 52 : refusée (ronde n° 10 : robustesse).
