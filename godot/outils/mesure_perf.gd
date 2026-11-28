@@ -62,6 +62,7 @@ func _remplir_la_carte() -> void:
 	print("Cases bâties : ", ville.carte.cases.filter(func(c: Case) -> bool: return c.batiment != Case.AUCUN_BATIMENT).size(), " ; âmes errantes : ", _scene.dessin.ames.nombre_d_ames())
 
 
+## « -- calme » : mesure après la fin des animations du remplissage (fondu de lumière, rebonds).
 ## Pour trouver ce qui coûte : « -- lueurs ames rochers brume lucioles marques batiments eau » coupe ces couches.
 func _couper_les_couches_demandees() -> void:
 	var dessin: Node = _scene.dessin
@@ -140,6 +141,14 @@ func _process(delta: float) -> bool:
 		var etape: Callable = _etapes.pop_front()
 		etape.call()
 		_attente = 20
+		return false
+	# « -- calme » : on attend que le fondu de la lumière et les rebonds des maisons du remplissage soient finis
+	# (sans cela la mesure tombe dans l'animation qui suit la pose de toute la carte).
+	if _mesure_en_cours and _temps.is_empty() and OS.get_cmdline_user_args().has("calme") \
+			and (_scene.dessin._melange_de_lumiere < 1.0 or _scene.dessin.effets.a_des_batiments_animes()):
+		_derniere = Time.get_ticks_usec()
+		for nom in _redessins:
+			_redessins[nom] = 0
 		return false
 	if _mesure_en_cours:
 		var maintenant := Time.get_ticks_usec()
