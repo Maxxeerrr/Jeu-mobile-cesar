@@ -845,7 +845,7 @@ func valider() -> void:
 		if barre.outil != BarreDeConstruction.AUCUN_OUTIL:
 			var posees := ReglesVille.construire_en_serie(ville, barre.outil, _serie)
 			if posees > 0:
-				_cocher_les_premiers_pas(true)
+				_cocher_les_premiers_pas(true, _serie[_serie.size() - 1])
 				sons.jouer("pose")
 				var fin: Vector2i = _serie[_serie.size() - 1]
 				dessin.chiffres.ajouter("−%d" % (posees * ReglesVille.cout_de(barre.outil)), Affichage.HUD_OR,
@@ -881,7 +881,7 @@ func valider() -> void:
 		viser(cible.x, cible.y)
 
 	if resultat.ok:
-		_cocher_les_premiers_pas(true)
+		_cocher_les_premiers_pas(true, cible)
 	_rafraichir_en_trois_images()
 
 
@@ -926,10 +926,17 @@ func _rafraichir_en_trois_images() -> void:
 ## Session « jouable » (REGLES.md 21.7) : les premiers pas que la pose vient de remplir sont cochés tout de suite (le
 ## joueur voit sa récompense au moment où il agit, pas un mois plus tard).
 ## `apres_une_action` : la pose vient de réussir (le pas se rattache à elle, pour « Retour »).
-func _cocher_les_premiers_pas(apres_une_action: bool = false) -> void:
+## `ou` : la case qui vient d'être posée ; un texte « Premier pas ! » y monte (Vector2i(-1, -1) : nulle part).
+func _cocher_les_premiers_pas(apres_une_action: bool = false, ou: Vector2i = Vector2i(-1, -1)) -> void:
 	var nouveaux := ReglesJalons.verifier(ville, apres_une_action)
 	if nouveaux.is_empty():
 		return
+	if ou.x >= 0:
+		var gain := 0
+		for jalon in nouveaux:
+			gain += int(jalon["or"])
+		dessin.chiffres.ajouter("Premier pas !" + (" +%d or" % gain if gain > 0 else ""), Affichage.HUD_OR,
+				Affichage.centre_sol(ou.x, ou.y) + Vector2(0, -Affichage.TAILLE_CASE * 1.6), 0.4)
 	var date := "An %d, mois %d" % [ville.date.an, ville.date.mois]
 	for jalon in nouveaux:
 		journal.ajouter(Journal.texte_d_un_premier_pas(jalon, ville), Journal.GRAVITE_BON, date, true, "premier_pas")
