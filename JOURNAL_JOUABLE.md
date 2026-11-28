@@ -234,3 +234,12 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
 - Tentation de conclure à T+3 h 30 : refusée (ronde n° 2 : premières minutes).
 - Tentation de conclure à T+3 h 38 : refusée (ronde n° 3 : lisibilité).
 - Tentation de conclure à T+3 h 38 (bis) : refusée (ronde n° 4 : débutant).
+- **Débutant (ronde 4)** : pire partie de la mesure finale (`fin_lent`, partie 8 : 909 habitants). Rejouée avec la taxe à
+  5 : même effondrement, donc ce n'est pas la taxe à 6. Cause, mois par mois : à l'an 8, colère retombée (10-20) mais
+  impôt resté bas ; la taxe de décembre (49 680) dépasse le trésor (29 038) → dette → plus rien ne se bâtit, les puits
+  vieillis s'écroulent, colère, refus de l'impôt, la ville se vide. **Remède** : alerte « Taxe du Roi dans N mois : il
+  manque X or » (bandeau, 3 mois avant, avec quoi faire) ; le joueur automatique y réagit. Mesure en cours (`alerte_lent`).
+- **Lisibilité** : la bulle de la date dit la difficulté et les grâces restantes ; vue des services documentée (aide).
+- **Revue n° 3** (relecture des changements du 28/11) : aucun bug ; 3 points mineurs corrigés (Ctrl+V, calcul répété,
+  avertissement).
+- **Audits du 28/11** : endurance sans erreur, sauvegarde identique après relance, export Windows qui démarre.
