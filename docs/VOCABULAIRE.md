@@ -142,3 +142,4 @@ quartier » (pas affiché : le rayon de lumière se comprend sans nom).
 | Taxe du Roi | le montant et comment il se calcule (déjà là ; dit maintenant le prix selon l'année) |
 | **Travailleurs** | « La moitié des habitants travaille. Un bâtiment sans assez de travailleurs s'arrête. » (ajouté) |
 | **Frais** | « Ce que coûtent vos bâtiments chaque mois (la moitié pour un bâtiment en pause). » (ajouté) |
+| **Voir un service (V)** | dans la vue des besoins (l'œil), un bouton par service : ses cases en turquoise, les maisons qui ne l'ont pas cerclées de rouge |

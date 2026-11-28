@@ -361,7 +361,7 @@ En haut à droite : la date et le compte à rebours du sacrifice, la vitesse du 
 
 À droite : les objectifs (âmes, décret, Colosse, sacrifice, travailleurs). Sous le Colosse, une pastille par année de décret : or, tenu ; rouge, raté ; anneau turquoise, en cours. En bas à droite : les derniers événements, qui s'effacent ; le bouton du journal les garde tous.
 
-En bas à gauche : la carte entière en petit (un clic y déplace la vue) ; l'œil montre les besoins des maisons (vert : elle va monter, ambre : il lui manque quelque chose, rouge : elle va redescendre).
+En bas à gauche : la carte entière en petit (un clic y déplace la vue) ; l'œil montre les besoins des maisons (vert : monte, ambre : il manque un besoin, rouge : redescend). Œil ouvert, la touche V (ou un bouton) montre un service : couvert en turquoise, manquant en rouge.
 
 En bas : les catégories de bâtiments ; cliquez-en une pour voir ses bâtiments (nom et prix). Passez la souris sur un bâtiment pour lire ce qu'il apporte."},
 
