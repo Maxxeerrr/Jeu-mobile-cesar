@@ -156,10 +156,9 @@ static func _allumer_de_nouveaux_feux(ville: Ville, hasard: Callable, nouveaux_f
 		var c := ville.carte.cases[index]
 		if not peut_bruler(c) or c.en_feu:
 			continue
-		var p := _position(ville, index)
 		if Hasard.arrive(hasard, _chance_de_feu_selon(eau[index] == 1 or riviere[index] == 1) * facteur_des_flammes):
 			c.en_feu = true
-			nouveaux_feux.append(p)
+			nouveaux_feux.append(_position(ville, index))
 
 
 # ─── 11.2 Crue et production des fermes ───

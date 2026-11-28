@@ -13,9 +13,13 @@ static func impot_pour(habitants: int, taux: String) -> int:
 ## Ce que coûte l'entretien de tous les bâtiments de la ville, ce mois-ci.
 static func entretien_du_mois(ville: Ville) -> int:
 	var total := 0
+	# Le multiplicateur de la difficulté, lu une fois (même calcul que ReglesDifficulte.frais, bâtiment par bâtiment).
+	var facteur := float(ReglesDifficulte.valeur(ville, "facteur_des_frais"))
+	var sans_facteur := is_equal_approx(facteur, 1.0)
 	for c in ville.carte.cases:
 		if c.batiment != Case.AUCUN_BATIMENT:
-			var entretien := ReglesDifficulte.frais(ville, int(DonneesBatiments.BATIMENTS[c.batiment]["entretien"]))
+			var de_base := int(DonneesBatiments.BATIMENTS[c.batiment]["entretien"])
+			var entretien := de_base if sans_facteur else ceili(de_base * facteur)
 			# REGLES.md, section 20 : au repos, la moitié (arrondie au-dessus).
 			total += ceili(entretien * DonneesBatiments.PART_DE_L_ENTRETIEN_AU_REPOS) if c.au_repos else entretien
 	return total
