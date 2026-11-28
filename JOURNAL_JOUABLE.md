@@ -265,3 +265,4 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
 - Tentation de conclure à T+3 h 55 : refusée (ronde n° 12 : documentation).
 - Tentation de conclure à T+3 h 55 (bis) : refusée (ronde n° 13 : mesure finale en cours).
 - Tentation de conclure à T+3 h 55 (ter) : refusée. Ronde 14 (premières minutes) : déjà faite deux fois aujourd'hui, rien de neuf depuis ; en attente des mesures fin2 et col_lent.
+- Tentation de conclure à T+3 h 56 : refusée (ronde n° 15 : lisibilité, quartier qui s'éteint).

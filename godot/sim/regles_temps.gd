@@ -135,6 +135,7 @@ static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
 	ReglesOuverture.mettre_a_jour(ville)
 	# Les quartiers illuminés de fin de mois (21.5).
 	var quartiers_avant := ville.quartiers_record
+	var illumines_avant := ville.quartiers_illumines
 	# (Avec la nourriture du repas de ce mois, comme les maisons qui viennent d'évoluer : un grenier vidé par le
 	# repas n'éteint pas les quartiers.)
 	ReglesQuartiers.compter(ville, ReglesRayons.couverture_de_la_ville(ville, nourriture_distribuee))
@@ -187,6 +188,8 @@ static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
 		"quartiers_illumines": ville.quartiers_illumines,
 		"bonus_des_quartiers": bonus_des_quartiers,
 		"nouveau_record_de_quartiers": ville.quartiers_record > quartiers_avant,
+		# Combien de quartiers illuminés se sont éteints ce mois-ci (0 si aucun) : pour le dire au joueur.
+		"quartiers_eteints": maxi(0, illumines_avant - ville.quartiers_illumines),
 		# Les premiers pas remplis ce mois-ci (21.7).
 		"jalons": jalons,
 		# Le palier atteint ce mois-ci (17.2) ; 0 si aucun.

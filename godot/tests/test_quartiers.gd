@@ -163,3 +163,13 @@ func test_un_grenier_vide_par_le_repas_n_eteint_pas_les_quartiers() -> void:
 			"grenier vide hors du mois : le marché ne sert pas")
 	var bilan := ReglesQuartiers.bilan(ville, ReglesRayons.couverture_de_la_ville(ville, true))
 	assert_eq((bilan[1 * 4 + 1] as Dictionary)["sans_nourriture"], 0, "le repas du mois a eu lieu")
+
+
+
+func test_un_quartier_qui_s_eteint_est_compte_dans_le_rapport() -> void:
+	var ville := _ville()
+	ville.quartiers_illumines = 2
+	var rapport := ReglesTemps.passer_un_mois(ville, Hasard.jamais())
+	assert_eq(rapport["quartiers_eteints"], 2, "aucune maison : les deux quartiers se sont éteints")
+	var messages: Array = Journal.messages_du_mois(rapport, ville).map(func(m: Dictionary) -> String: return m["sorte"])
+	assert_true(messages.has("quartier_eteint"))

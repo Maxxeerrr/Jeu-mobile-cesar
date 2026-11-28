@@ -437,6 +437,12 @@ static func messages_du_mois(rapport: Dictionary, ville: Ville) -> Array[Diction
 		liste.append({"texte": "Grâce du Roi : votre trésor ne suffisait pas, il efface les %d or qui manquaient. %s" % [
 				int(rapport["grace_du_roi"]), "Plus de grâce pour ce règne : gardez de quoi payer !" if restantes == 0 else
 				"Il le fera encore %s." % accorde(restantes, "fois", "fois")], "gravite": GRAVITE_ATTENTION, "temps_fort": true, "sorte": "grace"})
+	# Un quartier illuminé qui s'éteint : le bonus et les points s'en vont, on le dit (session « jouable »).
+	var eteints: int = rapport.get("quartiers_eteints", 0)
+	if eteints > 0:
+		liste.append({"texte": "%s : une maison y a perdu un service ou la nourriture. L'œil de la mini-carte (touche V) montre ce qui manque." % (
+				"Un quartier illuminé s'est éteint" if eteints == 1 else "%d quartiers illuminés se sont éteints" % eteints),
+				"gravite": GRAVITE_ATTENTION, "sorte": "quartier_eteint"})
 	# Les quartiers illuminés (21.5) : le premier, puis quelques records marquants.
 	if rapport.get("nouveau_record_de_quartiers", false) and ville.quartiers_record in RECORDS_DE_QUARTIERS_ANNONCES:
 		if ville.quartiers_record == 1:
