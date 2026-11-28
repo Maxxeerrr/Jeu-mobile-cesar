@@ -46,6 +46,25 @@ static func pres_de_la_riviere(ville: Ville, x: int, y: int) -> bool:
 	return false
 
 
+## Pour chaque case (ordre de carte.cases), 1 si elle est près de la rivière (voir pres_de_la_riviere).
+static func cases_pres_de_la_riviere(ville: Ville) -> PackedByteArray:
+	var carte := ville.carte
+	var largeur := carte.largeur
+	var d := DonneesImprevus.DISTANCE_DE_LA_RIVIERE_QUI_PROTEGE
+	var resultat := PackedByteArray()
+	resultat.resize(carte.cases.size())
+	for index in carte.cases.size():
+		if carte.cases[index].terrain != DonneesCarte.TERRAIN_EAU:
+			continue
+		var x := index % largeur
+		@warning_ignore("integer_division")
+		var y: int = index / largeur
+		for vy in range(maxi(0, y - d), mini(carte.hauteur, y + d + 1)):
+			for vx in range(maxi(0, x - d), mini(largeur, x + d + 1)):
+				resultat[vy * largeur + vx] = 1
+	return resultat
+
+
 ## Protégé par l'eau : dans le rayon d'un point d'eau, ou près de la rivière.
 static func protege_par_l_eau(ville: Ville, x: int, y: int) -> bool:
 	return pres_de_la_riviere(ville, x, y) or ReglesRayons.services_qui_couvrent(ville, x, y)["eau"]
@@ -130,12 +149,15 @@ static func _allumer_de_nouveaux_feux(ville: Ville, hasard: Callable, nouveaux_f
 	# Socle du Colosse (17.4) : moins de flammes errantes.
 	var facteur_des_flammes := ReglesColosse.facteur_des_flammes(ville) * ReglesDifficulte.facteur_des_imprevus(ville)
 
+	# Session « jouable » (G10) : les cases près du fleuve, calculées une fois pour le mois en partant de l'eau (bien
+	# moins de cases d'eau que de bâtiments). Même résultat que pres_de_la_riviere case par case.
+	var riviere := cases_pres_de_la_riviere(ville)
 	for index in ville.carte.cases.size():
 		var c := ville.carte.cases[index]
 		if not peut_bruler(c) or c.en_feu:
 			continue
 		var p := _position(ville, index)
-		if Hasard.arrive(hasard, _chance_de_feu_selon(eau[index] == 1 or pres_de_la_riviere(ville, p.x, p.y)) * facteur_des_flammes):
+		if Hasard.arrive(hasard, _chance_de_feu_selon(eau[index] == 1 or riviere[index] == 1) * facteur_des_flammes):
 			c.en_feu = true
 			nouveaux_feux.append(p)
 

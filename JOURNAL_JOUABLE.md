@@ -226,3 +226,4 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
   pleine ; **Exigeant expert** : trésor an 10 de 25 737 à 163 968, 4 étages.
 - **J2.3 vue des services** faite (capture `docs/jouable/vue_des_services/`). **Mois** : 45 → 40,5 ms (population,
   montée des maisons, colère de l'eau sans listes ; parties identiques au chiffre près).
+- Tentation de conclure à T+3 h 22 (compteur recalé) : refusée ; je travaille pendant les essais w (fleuve, mois).

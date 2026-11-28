@@ -494,3 +494,13 @@ func test_reconstruire_remet_l_age_a_0() -> void:
 	_construire("temple", C, C)
 
 	assert_eq(_case(C, C).age, 0)
+
+
+
+func test_la_carte_des_cases_pres_de_la_riviere_suit_la_regle_case_par_case() -> void:
+	var ville := ReglesVille.creer_ville()
+	var carte := ReglesImprevus.cases_pres_de_la_riviere(ville)
+	for index in ville.carte.cases.size():
+		var x := index % ville.carte.largeur
+		var y := index / ville.carte.largeur
+		assert_eq(carte[index] == 1, ReglesImprevus.pres_de_la_riviere(ville, x, y), "case %d, %d" % [x, y])
