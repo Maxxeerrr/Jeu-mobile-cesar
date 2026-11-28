@@ -480,7 +480,8 @@ static func message_des_batiments_a_l_arret(ville: Ville) -> Dictionary:
 	var conseil := "mettez en pause un bâtiment moins utile (dans sa fiche) pour libérer ses travailleurs"
 	if a_reposer.x >= 0:
 		var lequel := ReglesCarte.lire_case(ville.carte, a_reposer.x, a_reposer.y).batiment
-		conseil = "mettez en pause le « %s » cerclé sur la carte (personne n'y perd son service) : clic dessus, puis « Mettre en pause »" % 				String(DonneesBatiments.BATIMENTS[lequel]["nom"])
+		conseil = "mettez en pause le « %s » cerclé sur la carte (personne n'y perd son service) : clic dessus, puis « Mettre en pause »" % \
+				String(DonneesBatiments.BATIMENTS[lequel]["nom"])
 	return {"texte": "%s à l'arrêt%s : il manque %s. Bâtissez des habitations, ou %s." % [
 			nom, autres, accorde(manquants, "travailleur", "travailleurs"), conseil], "gravite": GRAVITE_ATTENTION, "sorte": "arret",
 			"case": a_reposer}

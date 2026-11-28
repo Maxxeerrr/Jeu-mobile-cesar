@@ -749,7 +749,9 @@ func cliquer_la_carte(position_ecran: Vector2) -> void:
 		fiche.montrer(x, y)
 		_rafraichir_la_selection()
 		# Étape « La fiche » du tutoriel : ouvrir celle d'une habitation la valide.
-		if ReglesCarte.est_dans_la_carte(ville.carte, x, y) 				and ReglesCarte.lire_case(ville.carte, x, y).batiment == DonneesMaisons.BATIMENT_HABITATION 				and ReglesTuto.signaler(ville, "fiche"):
+		if ReglesCarte.est_dans_la_carte(ville.carte, x, y) \
+				and ReglesCarte.lire_case(ville.carte, x, y).batiment == DonneesMaisons.BATIMENT_HABITATION \
+				and ReglesTuto.signaler(ville, "fiche"):
 			_apres_un_changement_du_tuto()
 		return
 
@@ -1198,7 +1200,8 @@ func _choisir_la_carte() -> void:
 func _lancer_la_carte(numero: int) -> void:
 	numero_de_carte_voulu = numero
 	choix_de_la_carte.fermer()
-	if ecran_titre.visible and not ecran_titre.a_une_partie() and ville.numero_de_carte == numero 			and ville.difficulte == ReglesDifficulte.difficulte_connue(difficulte_voulue):
+	if ecran_titre.visible and not ecran_titre.a_une_partie() and ville.numero_de_carte == numero \
+			and ville.difficulte == ReglesDifficulte.difficulte_connue(difficulte_voulue):
 		_fermer_l_ecran_titre()
 		return
 	nouvelle_partie()

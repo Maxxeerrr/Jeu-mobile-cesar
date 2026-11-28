@@ -84,9 +84,9 @@ static func barre_du_haut(ville: Ville, rapport: Dictionary, variations: Diction
 		"sacrifice_ce_mois": tribut_proche and mois == 0,
 		"details_date": "Un mois passe toutes les %d secondes (à ×1).\nTaxe du Roi %s : %d or.%s" % [
 				int(DonneesTemps.DUREE_DUN_MOIS_MS / 1000.0), "ce mois-ci" if mois == 0 else "dans %d mois" % mois, montant,
-				fin_du_regne_en_mots(ville)] 				# Session « jouable » : la difficulté de la partie, rappelée en jeu.
-				+ "
-Difficulté : %s (%d grâce%s du Roi restante%s)." % _difficulte_en_mots(ville),
+				fin_du_regne_en_mots(ville)]
+				# Session « jouable » : la difficulté de la partie, rappelée en jeu.
+				+ "\nDifficulté : %s (%d grâce%s du Roi restante%s)." % _difficulte_en_mots(ville),
 		"impot": String(DonneesEconomie.NOM_DU_TAUX[ville.taux_d_impot]),
 		"mecontentement": ville.mecontentement,
 		"mecontentement_max": DonneesEconomie.MECONTENTEMENT_MAXIMUM,
@@ -138,7 +138,8 @@ static func details_du_mecontentement(ville: Ville, deja: Dictionary = {}) -> St
 		causes.append("%s sans eau (+%d)" % [Journal.accorde(sans_eau, "habitation", "habitations"),
 				ReglesMecontentement.colere_du_manque_d_eau(ville, couverture, sans_eau)])
 	lignes.append("Ce qui le fait monter : %s" % (", ".join(causes) if not causes.is_empty() else "rien, la ville se calme"))
-	var variation: int = deja["variation_mecontentement"] if deja.has("variation_mecontentement") 			else ReglesMecontentement.variation_du_mecontentement(ville, _causes_du_mois_en_cours(ville), couverture)
+	var variation: int = deja["variation_mecontentement"] if deja.has("variation_mecontentement") \
+			else ReglesMecontentement.variation_du_mecontentement(ville, _causes_du_mois_en_cours(ville), couverture)
 	lignes.append("Le mois prochain : %+d (si rien ne change)" % variation)
 	lignes.append("À %d : les habitants refusent l'impôt. À %d : révolte (%d bâtiments détruits)." % [
 			eco.SEUIL_DE_REFUS_DE_L_IMPOT, eco.SEUIL_D_EMEUTE, eco.BATIMENTS_DETRUITS_PAR_EMEUTE])
@@ -195,17 +196,16 @@ static func alertes(ville: Ville, deja: Dictionary = {}) -> Array[Dictionary]:
 	# Session « jouable » (filet du débutant) : la taxe du Roi qui approche dépasse le trésor. Mesuré : c'est la taxe
 	# de décembre qui fait tomber en dette un joueur resté à l'impôt bas, et la dette empêche de rien réparer ensuite.
 	var taxe := ReglesDepenses.tribut_declare(ville, ville.declaration)
-	if ville.mois_de_dette == 0 and ReglesDepenses.tribut_en_approche(ville.date) 			and ville.date.an >= eco.PREMIER_AN_DU_TRIBUT and taxe > ville.tresor:
+	if ville.mois_de_dette == 0 and ReglesDepenses.tribut_en_approche(ville.date) \
+			and ville.date.an >= eco.PREMIER_AN_DU_TRIBUT and taxe > ville.tresor:
 		var graces := maxi(0, int(ReglesDifficulte.valeur(ville, "graces_du_roi")) - ville.graces_utilisees)
 		var mois_avant := ReglesDepenses.mois_avant_le_tribut(ville.date)
 		liste.append({"cle": "taxe_trop_lourde", "gravite": ALERTE_ATTENTION, "cases": vide,
 				"texte": "Taxe du Roi %s : il manque %s or" % ["ce mois-ci" if mois_avant == 0 else "dans %d mois" % mois_avant,
 						Aide._milliers(taxe - ville.tresor)],
-				"details": "Le Roi prendra %s or au mois %d ; le trésor n'en a que %s. Sans assez d'or, c'est la dette, et en dette on ne peut plus rien bâtir.
-Remontez l'impôt (balance, en haut), évitez les grosses dépenses, mettez en pause des bâtiments inutiles.%s" % [
+				"details": "Le Roi prendra %s or au mois %d ; le trésor n'en a que %s. Sans assez d'or, c'est la dette, et en dette on ne peut plus rien bâtir.\nRemontez l'impôt (balance, en haut), évitez les grosses dépenses, mettez en pause des bâtiments inutiles.%s" % [
 					Aide._milliers(taxe), eco.MOIS_DU_TRIBUT, Aide._milliers(maxi(ville.tresor, 0)),
-					"" if graces == 0 else "
-(Le Roi peut encore effacer une taxe impayée %s.)" % Journal.accorde(graces, "fois", "fois")]})
+					"" if graces == 0 else "\n(Le Roi peut encore effacer une taxe impayée %s.)" % Journal.accorde(graces, "fois", "fois")]})
 
 	# Flammes errantes (11.1) : un mois pour poser des gardiens.
 	var en_feu: Array[Vector2i] = []
@@ -323,7 +323,8 @@ static func conseil_du_quartier(q: Dictionary) -> String:
 	var service := ReglesQuartiers.service_le_plus_manquant(q)
 	if service == "":
 		return "Presque illuminé : encore un peu de patience"
-	var combien: int = int(q["sans_nourriture"]) if service == DonneesServices.SERVICE_NOURRITURE 			else int((q["manques"] as Dictionary).get(service, 0))
+	var combien: int = int(q["sans_nourriture"]) if service == DonneesServices.SERVICE_NOURRITURE \
+			else int((q["manques"] as Dictionary).get(service, 0))
 	return "Presque illuminé : il manque %s à %s" % [_article(service), Journal.accorde(combien, "habitation", "habitations")]
 
 

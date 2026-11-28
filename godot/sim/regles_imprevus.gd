@@ -72,7 +72,8 @@ static func protege_par_l_eau(ville: Ville, x: int, y: int) -> bool:
 
 ## La chance que ce bâtiment prenne feu ce mois-ci.
 static func chance_de_feu(ville: Ville, x: int, y: int) -> float:
-	return _chance_de_feu_selon(protege_par_l_eau(ville, x, y)) * ReglesColosse.facteur_des_flammes(ville) 			* ReglesDifficulte.facteur_des_imprevus(ville)
+	return _chance_de_feu_selon(protege_par_l_eau(ville, x, y)) * ReglesColosse.facteur_des_flammes(ville) \
+			* ReglesDifficulte.facteur_des_imprevus(ville)
 
 
 static func _chance_de_feu_selon(protege: bool) -> float:
@@ -329,7 +330,8 @@ static func _propager_les_epidemies(ville: Ville, hasard: Callable) -> Array[Vec
 		var x := index % largeur
 		@warning_ignore("integer_division")
 		var y: int = index / largeur
-		if not est_dans_un_quartier_dense(ville, x, y) 				or not Hasard.arrive(hasard, DonneesImprevus.CHANCE_D_EPIDEMIE * ReglesDifficulte.facteur_des_imprevus(ville)):
+		if not est_dans_un_quartier_dense(ville, x, y) \
+				or not Hasard.arrive(hasard, DonneesImprevus.CHANCE_D_EPIDEMIE * ReglesDifficulte.facteur_des_imprevus(ville)):
 			continue
 
 		var maison := {"x": x, "y": y, "etat": etat}

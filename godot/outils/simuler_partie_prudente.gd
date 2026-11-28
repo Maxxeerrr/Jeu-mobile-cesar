@@ -596,7 +596,9 @@ func _jouer_le_tour(ville: Ville, plan: Array, construit: Array[bool], prochaine
 			var part := float(ville.date.mois) / float(DonneesTemps.MOIS_PAR_AN)
 			reserve += int(int(ReglesDecrets.progression(ville)["cible"]) * part)
 	# Le Colosse (REGLES.md, 17.3) : il bâtit l'étage dès qu'un sceau attend et que l'argent dépasse sa réserve.
-	while ReglesColosse.a_un_sceau_en_attente(ville) 			and ville.tresor - ReglesColosse.cout_du_prochain_etage(ville) 				>= maxi(reserve, ReglesDepenses.tribut_prevu(ville) + ReglesDepenses.entretien_du_mois(ville)):
+	while ReglesColosse.a_un_sceau_en_attente(ville) \
+			and ville.tresor - ReglesColosse.cout_du_prochain_etage(ville) \
+				>= maxi(reserve, ReglesDepenses.tribut_prevu(ville) + ReglesDepenses.entretien_du_mois(ville)):
 		ReglesColosse.batir_l_etage(ville)
 		_etages_bates_le_mois[ville.etages_du_colosse] = ville.date.an
 
@@ -619,7 +621,9 @@ func _jouer_le_tour(ville: Ville, plan: Array, construit: Array[bool], prochaine
 func _regler_l_impot(ville: Ville) -> void:
 	# Session « jouable » : comme un joueur qui lit l'alerte « Taxe du Roi : il manque … », il remonte l'impôt quand la
 	# taxe qui approche dépasse son trésor, si la colère reste sous le seuil qui l'inquiète.
-	if ReglesDepenses.tribut_en_approche(ville.date) and ville.date.an >= DonneesEconomie.PREMIER_AN_DU_TRIBUT 			and ReglesDepenses.tribut_declare(ville, ville.declaration) > ville.tresor 			and ville.mecontentement < MECONTENTEMENT_QUI_INQUIETE:
+	if ReglesDepenses.tribut_en_approche(ville.date) and ville.date.an >= DonneesEconomie.PREMIER_AN_DU_TRIBUT \
+			and ReglesDepenses.tribut_declare(ville, ville.declaration) > ville.tresor \
+			and ville.mecontentement < MECONTENTEMENT_QUI_INQUIETE:
 		ReglesDepenses.changer_le_taux_d_impot(ville, "normal")
 		return
 	if ville.mecontentement >= MECONTENTEMENT_QUI_INQUIETE:
@@ -990,4 +994,5 @@ var _cases_en_deuil: Dictionary = {}
 ## Pendant « Deuil », le joueur qui joue les ordres ne bâtit aucun lieu de culte ou de loisirs (sinon le compte ne
 ## baisse pas).
 func _en_deuil(ville: Ville, batiment: String) -> bool:
-	return _joue_les_decrets and ville.decret == "deuil" 			and DonneesBatiments.BATIMENTS[batiment]["service"] in DonneesDecrets.DEFINITIONS["deuil"]["services"]
+	return _joue_les_decrets and ville.decret == "deuil" \
+			and DonneesBatiments.BATIMENTS[batiment]["service"] in DonneesDecrets.DEFINITIONS["deuil"]["services"]

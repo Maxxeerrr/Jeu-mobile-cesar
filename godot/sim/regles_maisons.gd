@@ -58,8 +58,6 @@ static func niveau_atteignable(ville: Ville, x: int, y: int, approvisionnement: 
 	return _niveau_d_apres(couverture, touche_une_route(ville, x, y), rang_permis)
 
 
-## Le plus haut niveau tenable avec ces services ({ service: bool }), ce contact avec un chemin
-## et ce rang maximal permis par les nuisances.
 ## Comme _niveau_d_apres, mais `couverture` est celle de toute la ville (ReglesRayons.couverture_de_la_ville), lue à
 ## `index`.
 static func _niveau_d_apres_a_l_index(couverture: Dictionary, index: int, route: bool, rang_permis: int) -> String:
@@ -80,6 +78,8 @@ static func _niveau_d_apres_a_l_index(couverture: Dictionary, index: int, route:
 	return DonneesMaisons.NIVEAU_LE_PLUS_BAS
 
 
+## Le plus haut niveau tenable avec ces services ({ service: bool }), ce contact avec un chemin
+## et ce rang maximal permis par les nuisances.
 static func _niveau_d_apres(couverture: Dictionary, route: bool, rang_permis: int) -> String:
 	var niveaux := DonneesMaisons.NIVEAUX_MAISON
 

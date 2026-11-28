@@ -79,6 +79,7 @@ func _etat(nom: String) -> void:
 ## liste tant que ce n'est pas le moment.
 func _attendre_la_frappe(avancee: float) -> void:
 	var dessin: DessinDeLaCarte = _scene.dessin
-	if Time.get_ticks_msec() / 1000.0 < dessin._debut_de_la_malediction + avancee * DessinDeLaCarte.DUREE_DE_LA_FRAPPE 			or not dessin.passeur.pret_a_frapper():
+	if Time.get_ticks_msec() / 1000.0 < dessin._debut_de_la_malediction + avancee * DessinDeLaCarte.DUREE_DE_LA_FRAPPE \
+			or not dessin.passeur.pret_a_frapper():
 		_etapes.push_front(func() -> void: _attendre_la_frappe(avancee))
 		_attendre(1)

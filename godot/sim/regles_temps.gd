@@ -80,7 +80,8 @@ static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
 	# Cinquième étage du Colosse (17.4) : impôt un peu plus fort.
 	var impots := 0 if impot_refuse else floori(ReglesDepenses.impot_pour(habitants, ville.taux_d_impot) * ReglesColosse.facteur_de_l_impot(ville))
 	# Les quartiers illuminés (21.5) : leurs habitants, comptés à la fin du mois dernier, paient un peu plus.
-	var bonus_des_quartiers := 0 if impot_refuse else 			floori(ReglesDepenses.impot_pour(ville.habitants_illumines, ville.taux_d_impot) * DonneesQuartiers.BONUS_D_IMPOT)
+	var bonus_des_quartiers := 0 if impot_refuse else \
+			floori(ReglesDepenses.impot_pour(ville.habitants_illumines, ville.taux_d_impot) * DonneesQuartiers.BONUS_D_IMPOT)
 	impots += bonus_des_quartiers
 
 	ville.tresor += impots

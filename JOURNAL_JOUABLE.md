@@ -298,3 +298,8 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
   sur 3 passe 10 000 âmes ; carte 1234, aucune ne passe 4 000 ; carte 42, disette dès l'an 1 et 185 âmes au plus.
   Cause : le plan de ville du joueur automatique est fixe, dessiné pour la carte classique ; ses fermes tombent hors des
   bonnes terres. Cela mesure le plan, pas le jeu : aucune règle changée, noté au TODO (n° 47).
+- **Revue n° 4** (changements depuis la revue 3) : aucun bug de règle. Forme : 22 lignes de code recollées en une seule
+  (un « \ » de fin de ligne perdu dans mes remplacements automatiques, la suite collée avec des tabulations), des
+  retours à la ligne tapés en vrai dans deux textes de l'alerte de taxe et de la bulle de la date, et le commentaire de
+  `_niveau_d_apres` resté au-dessus d'une autre fonction. Remis en ordre ; 992 tests verts, deux parties identiques au
+  chiffre près à `fin2_expert.txt`.

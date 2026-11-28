@@ -52,7 +52,8 @@ static func sources_de(ville: Ville, etats: Dictionary = {}) -> Array[Dictionary
 			if c.batiment == Case.AUCUN_BATIMENT or c.est_a_l_arret() or c.en_feu or c.mois_d_inondation > 0:
 				continue
 			var sorte := DecorDeLaVille.categorie_de_la_case(c)
-			if sorte == "habitation" and etats.get(Vector2i(x, y), "") == CarteDeLumiere.ALLUMEE 					and absi(hash(Vector2i(x, y))) % MAISONS_SUR_UNE_QUI_FUMENT == 0:
+			if sorte == "habitation" and etats.get(Vector2i(x, y), "") == CarteDeLumiere.ALLUMEE \
+					and absi(hash(Vector2i(x, y))) % MAISONS_SUR_UNE_QUI_FUMENT == 0:
 				sorte = "foyer"
 			elif not SORTES.has(sorte) or (sorte == "sante" and not VAPEURS.has(c.batiment)):
 				continue

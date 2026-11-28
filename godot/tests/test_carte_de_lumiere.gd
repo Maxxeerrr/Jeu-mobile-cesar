@@ -173,7 +173,8 @@ func test_dans_un_quartier_froid_le_decor_reste_eteint() -> void:
 			continue  # la lampe du chemin habité (D6) reste : elle brûle bas (force_d_une_lampe_du_decor)
 		var pres_d_une_maison := false
 		for d: Vector2i in DecorDeLaVille.VOISINS:
-			if ReglesCarte.est_dans_la_carte(ville.carte, p.x + d.x, p.y + d.y) 					and ReglesCarte.lire_case(ville.carte, p.x + d.x, p.y + d.y).maison != null:
+			if ReglesCarte.est_dans_la_carte(ville.carte, p.x + d.x, p.y + d.y) \
+					and ReglesCarte.lire_case(ville.carte, p.x + d.x, p.y + d.y).maison != null:
 				pres_d_une_maison = true
 		if not pres_d_une_maison:
 			continue  # un « lieu » de la lande voisin, sans rapport avec le quartier

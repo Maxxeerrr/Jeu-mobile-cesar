@@ -31,7 +31,8 @@ static func verifier_la_fin(ville: Ville, date_du_mois: DateJeu) -> void:
 		_terminer(ville, DonneesScenario.FIN_DEFAITE, DonneesScenario.RAISON_DETTE, date_du_mois)
 	elif ville.mois_de_ville_videe >= DonneesScenario.MOIS_DE_VILLE_VIDE_AVANT_DEFAITE:
 		_terminer(ville, DonneesScenario.FIN_DEFAITE, DonneesScenario.RAISON_VILLE_VIDEE, date_du_mois)
-	elif not ville.partie_libre and date_du_mois.an >= DonneesScenario.AN_LIMITE 			and date_du_mois.mois >= DonneesTemps.MOIS_PAR_AN:
+	elif not ville.partie_libre and date_du_mois.an >= DonneesScenario.AN_LIMITE \
+			and date_du_mois.mois >= DonneesTemps.MOIS_PAR_AN:
 		_terminer(ville, DonneesScenario.FIN_VICTOIRE, DonneesScenario.RAISON_FIN_DU_REGNE, date_du_mois)
 
 
@@ -60,7 +61,9 @@ static func ames_du_palier_suivant(ville: Ville) -> int:
 ## `population` : les âmes si on les a déjà comptées sur l'état actuel (-1 : on les compte ici).
 static func score(ville: Ville, population: int = -1) -> int:
 	var ames := population if population >= 0 else ReglesMaisons.population(ville)
-	return ames + ville.palier * DonneesScenario.POINTS_PAR_PALIER 			+ ville.etages_du_colosse * DonneesScenario.POINTS_PAR_ETAGE_DU_COLOSSE 			+ ville.quartiers_illumines * DonneesQuartiers.POINTS_PAR_QUARTIER
+	return ames + ville.palier * DonneesScenario.POINTS_PAR_PALIER \
+			+ ville.etages_du_colosse * DonneesScenario.POINTS_PAR_ETAGE_DU_COLOSSE \
+			+ ville.quartiers_illumines * DonneesQuartiers.POINTS_PAR_QUARTIER
 
 
 static func _terminer(ville: Ville, fin: String, raison: String, date_du_mois: DateJeu) -> void:
