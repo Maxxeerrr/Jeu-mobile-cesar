@@ -31,8 +31,9 @@ extends SceneTree
 ##   … -- --prix 1.5   (essai : tous les prix sauf chemins et habitations multipliés)
 ##   … -- --regle cle=valeur   (essai : remplace un réglage de la difficulté, valeur en JSON, par exemple
 ##                              --regle taxe_par_habitant=[3,4,5] ; plusieurs --regle permis)
-##   … -- --carte 42   (joue la carte à numéro 42 ; attention : le plan de ville du joueur est dessiné pour la
-##                      carte classique, il s'effondre ailleurs : ne mesure pas le jeu, seulement le plan)
+##   … -- --carte 42   (joue la carte à numéro 42 : le plan de ville, dessiné pour la carte classique, y est
+##                      retourné ou tourné pour que ses jardins tombent près de la rivière ; une mesure grossière)
+##   … -- --symetrie 3 (avec --carte : impose l'une des 8 symétries du plan, de 0 à 7)
 
 const PlanDuJoueur := preload("res://outils/plan_du_joueur.gd")
 
@@ -135,6 +136,10 @@ func _initialize() -> void:
 	if place >= 0 and place + 1 < arguments.size():
 		_numero_de_carte = clampi(int(arguments[place + 1]), 0, DonneesGeneration.NUMERO_MAXIMUM)
 		print("Carte n° %d" % _numero_de_carte)
+	place = arguments.find("--symetrie")
+	if place >= 0 and place + 1 < arguments.size():
+		_symetrie_forcee = clampi(int(arguments[place + 1]), 0, 7)
+		print("Symétrie du plan imposée : %d" % _symetrie_forcee)
 	place = arguments.find("--difficulte")
 	if place >= 0 and place + 1 < arguments.size():
 		_difficulte = ReglesDifficulte.difficulte_connue(arguments[place + 1])
@@ -236,6 +241,7 @@ func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 	seed(graine)
 	var ville := ReglesVille.creer_ville(_numero_de_carte, _difficulte, _reglages_d_essai)
 	var hasard := Hasard.du_jeu()
+	_choisir_la_symetrie(ville)
 	var plan: Array = _plan_etendu()
 	_terres_a_jardins = _terres_de_l_ouest(ville, plan)
 	# Pour chaque ligne du plan : a-t-elle déjà été construite une fois ?
@@ -473,18 +479,20 @@ const SERVICES_DU_SUD: Array[String] = ["thermes", "puits", "ecole", "temple", "
 
 func _ouvrir_le_quartier_du_sud(plan: Array, construit: Array[bool]) -> void:
 	var colonnes := range(13, 48)
+	var ajout: Array = []
 	for x: int in colonnes:
-		plan.append(["route", x, 45])
+		ajout.append(["route", x, 45])
 	for x: int in colonnes:
 		if SERVICES_DU_SUD[(x - 13) % SERVICES_DU_SUD.size()] in ["puits", "thermes"]:
-			plan.append([SERVICES_DU_SUD[(x - 13) % SERVICES_DU_SUD.size()], x, 47])
+			ajout.append([SERVICES_DU_SUD[(x - 13) % SERVICES_DU_SUD.size()], x, 47])
 	for y: int in [44, 46]:
 		for x: int in colonnes:
-			plan.append(["parcelle", x, y])
-			_quartier_du_sud[Vector2i(x, y)] = true
+			ajout.append(["parcelle", x, y])
+			_quartier_du_sud[_t(x, y)] = true
 	for x: int in colonnes:
 		if not SERVICES_DU_SUD[(x - 13) % SERVICES_DU_SUD.size()] in ["puits", "thermes"]:
-			plan.append([SERVICES_DU_SUD[(x - 13) % SERVICES_DU_SUD.size()], x, 47])
+			ajout.append([SERVICES_DU_SUD[(x - 13) % SERVICES_DU_SUD.size()], x, 47])
+	plan.append_array(_plan_tourne(ajout))
 	var debut := construit.size()
 	construit.resize(plan.size())
 	for i in range(debut, plan.size()):
@@ -532,7 +540,8 @@ func _cout_du_quartier(ville: Ville) -> int:
 	var cout := 0
 	for y: int in [44, 45, 46, 47]:
 		for x in range(13, 48):
-			var c := ReglesCarte.lire_case(ville.carte, x, y)
+			var q := _t(x, y)
+			var c := ReglesCarte.lire_case(ville.carte, q.x, q.y)
 			if c.batiment == Case.AUCUN_BATIMENT:
 				continue
 			cout += ReglesVille.cout_de(c.batiment)
@@ -714,13 +723,14 @@ func _terres_de_l_ouest(ville: Ville, plan: Array) -> Array:
 	var prises := {}
 	for p in plan:
 		prises[Vector2i(p[1], p[2])] = true
-	var terres: Array = PlanDuJoueur.FERMES.duplicate()
+	var terres: Array = _fermes()
 	for f in terres:
 		prises[Vector2i(f[0], f[1])] = true
 	for y in ville.carte.hauteur:
 		for x in range(0, BANDE_OUEST + 1):
-			if not prises.has(Vector2i(x, y)) and ReglesVille._peut_poser(ville, x, y).ok:
-				terres.append([x, y])
+			var q := _t(x, y)
+			if not prises.has(q) and ReglesVille._peut_poser(ville, q.x, q.y).ok:
+				terres.append([q.x, q.y])
 	return terres
 
 
@@ -731,12 +741,84 @@ const ORDRE_DES_SERVICES: Array[String] = ["puits", "marche", "thermes", "temple
 
 
 func _plan_etendu() -> Array:
+	return _plan_tourne(_plan_d_origine())
+
+
+## Le plan tel qu'il est dessiné pour la carte classique (avant la symétrie).
+func _plan_d_origine() -> Array:
 	var plan: Array = PlanDuJoueur.plan()
 	for y0: int in [30, 36]:
 		_ajouter_un_quartier(plan, [[13, 20], [21, 29]], y0)
 	for y0: int in [0, 6, 12, 18, 24, 30, 36]:
 		_ajouter_un_quartier(plan, [[31, 38], [39, 47]], y0)
 	return plan
+
+
+# ─── Une carte à numéro (--carte N) : le plan retourné ou tourné pour suivre la rivière ───
+
+## Laquelle des 8 symétries du carré on applique au plan (0 : aucune). Bit 4 : on échange x et y ; bit 1 : miroir
+## gauche-droite ; bit 2 : miroir haut-bas.
+var _symetrie: int = 0
+## --symetrie N (0 à 7) : impose la symétrie au lieu de la deviner (la deviner d'après la carte se trompe parfois).
+var _symetrie_forcee: int = -1
+
+
+## La case de la carte où va la case (x, y) du plan.
+func _t(x: int, y: int) -> Vector2i:
+	var cote := DonneesCarte.LARGEUR_CARTE
+	var p := Vector2i(y, x) if _symetrie & 4 else Vector2i(x, y)
+	if _symetrie & 1:
+		p.x = cote - 1 - p.x
+	if _symetrie & 2:
+		p.y = DonneesCarte.HAUTEUR_CARTE - 1 - p.y
+	return p
+
+
+func _plan_tourne(plan: Array) -> Array:
+	var tourne: Array = []
+	for e: Array in plan:
+		var q := _t(e[1], e[2])
+		tourne.append([e[0], q.x, q.y])
+	return tourne
+
+
+## Les jardins du plan d'origine, une fois la symétrie appliquée.
+func _fermes() -> Array:
+	var fermes: Array = []
+	for f: Array in PlanDuJoueur.FERMES:
+		var q := _t(f[0], f[1])
+		fermes.append([q.x, q.y])
+	return fermes
+
+
+## Garde la symétrie où le plus de cases du plan sont constructibles (un jardin près de la rivière compte triple).
+## La carte classique garde le plan tel quel (les mesures d'avant restent identiques).
+func _choisir_la_symetrie(ville: Ville) -> void:
+	_symetrie = 0
+	_cases_du_plan.clear()
+	if _symetrie_forcee >= 0:
+		_symetrie = _symetrie_forcee
+		return
+	if _numero_de_carte == DonneesGeneration.NUMERO_CLASSIQUE:
+		return
+	var origine := _plan_d_origine()
+	var meilleure := -1
+	var choisie := 0
+	for sym in 8:
+		_symetrie = sym
+		var note := 0
+		for e: Array in origine:
+			var q := _t(e[1], e[2])
+			if ReglesVille._peut_poser(ville, q.x, q.y).ok:
+				note += 1
+		for f: Array in PlanDuJoueur.FERMES:
+			var q := _t(f[0], f[1])
+			if ReglesVille._peut_poser(ville, q.x, q.y).ok and ReglesImprevus.pres_de_la_riviere(ville, q.x, q.y):
+				note += 3
+		if note > meilleure:
+			meilleure = note
+			choisie = sym
+	_symetrie = choisie
 
 
 ## Un quartier : une rue (y0 + 3), deux rangées de maisons (y0 + 2 et y0 + 4), une rangée de
@@ -864,7 +946,7 @@ func _est_reservee(x: int, y: int) -> bool:
 			_cases_du_plan[Vector2i(p[1], p[2])] = true
 		# Seuls les jardins du plan d'origine sont réservés : dans la bande ouest, les
 		# gardiens passent d'abord (les jardins prennent la terre libre suivante).
-		for f in PlanDuJoueur.FERMES:
+		for f in _fermes():
 			_cases_du_plan[Vector2i(f[0], f[1])] = true
 	return _cases_du_plan.has(Vector2i(x, y))
 

@@ -450,8 +450,10 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
     éclaircir le dessin du chemin dans le shader du sol (`shader_du_sol.gd`, couleurs du sable et des joints). Essai
     du 28/11 : donner de la lumière à un chemin vide (`LUMIERE_D_UN_CHEMIN_VIDE` 0 → 0,6) ne change rien à l'écran ;
     c'est le pavé lui-même qui est sombre la nuit. Annulé.
-47. **Cartes à numéro non mesurées (session « jouable », 28/11)** : le joueur automatique suit un plan de ville fixe
-    (`outils/plan_du_joueur.gd`) dessiné pour la carte classique. Sur les cartes 7, 42 et 1234 (`--carte N`), le joueur
-    lent s'effondre (carte 42 : disette dès l'an 1, 185 âmes au plus ; `docs/mesures/carte*_lent.txt`) parce que ses
-    fermes et maisons tombent hors des bonnes terres. On ne sait donc pas si ces cartes sont aussi jouables que la
-    classique : il faudrait un joueur qui lit la carte (rivière, terres fertiles) avant de bâtir, ou y jouer à la main.
+47. **Cartes à numéro : le joueur lent y souffre plus (session « jouable », 28/11)**. Le joueur automatique suit un plan
+    de ville dessiné pour la carte classique ; `--carte N --symetrie S` le retourne ou le tourne (8 façons) pour suivre
+    la rivière (deviner la bonne d'après la carte se trompe : il faut l'essayer). Avec la bonne symétrie, l'expert joue
+    les cartes 7, 42 et 1234 comme la classique (5 000 habitants vers l'an 4, 5 à 6 étages). Le joueur lent, lui, reste
+    sous 10 000 habitants 7 fois sur 9 et finit en dette sur la carte 7 (−29 000 à −37 000) ; sur la classique : 1 fois
+    sur 10, jamais en dette (`docs/mesures/carte*_*.txt`). À vérifier en jouant à la main une carte à numéro en Normal :
+    si c'est vrai, conseiller la carte classique ou le mode Doux au débutant.

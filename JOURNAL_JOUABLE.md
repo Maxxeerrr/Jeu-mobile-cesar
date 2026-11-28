@@ -303,3 +303,10 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
   retours à la ligne tapés en vrai dans deux textes de l'alerte de taxe et de la bulle de la date, et le commentaire de
   `_niveau_d_apres` resté au-dessus d'une autre fonction. Remis en ordre ; 992 tests verts, deux parties identiques au
   chiffre près à `fin2_expert.txt`.
+- Coupure par la limite d'utilisation de ~12 h 15 à 15 h 21 (rien n'a tourné) : début recalé pour compter en heures de travail (T+4 h 36 à la reprise).
+- **Cartes à numéro (suite)** : le joueur automatique peut retourner ou tourner son plan (`--symetrie 0-7`). Les 8
+  symétries essayées sur les cartes 7, 42 et 1234 (une partie chacune) : au moins deux par carte où l'expert fait comme
+  sur la classique ; les autres s'effondrent parce que le plan tombe sur l'eau ou la roche. Deviner la bonne d'après la
+  carte (cases constructibles, jardins près de l'eau) se trompe sur la carte 7 : on l'impose. Avec la bonne : expert
+  5 000 habitants vers l'an 4 et 5-6 étages (8 parties sur 9) ; joueur lent sous 10 000 habitants 7 fois sur 9, en
+  dette sur la carte 7. Aucune règle changée (le plan retourné reste grossier) ; TODO 47 mis à jour.
