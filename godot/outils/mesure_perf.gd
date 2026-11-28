@@ -67,6 +67,10 @@ func _couper_les_couches_demandees() -> void:
 	var dessin: Node = _scene.dessin
 	for nom in OS.get_cmdline_user_args():
 		match nom:
+			# Session « jouable » : les rayons et le sol des quartiers illuminés.
+			"quartiers":
+				dessin._phares.visible = false
+				dessin._quartiers.visible = false
 			"lueurs":
 				dessin._lueurs.visible = false
 				dessin._cases_a_lueur.clear()

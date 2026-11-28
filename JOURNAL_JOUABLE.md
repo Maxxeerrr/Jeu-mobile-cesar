@@ -278,3 +278,6 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
   pour lui, le mode Doux (5 ou 6 étages).
 - Tentation de conclure à T+3 h 59 : refusée (ronde 17 : textes ; fréquence du message « quartier éteint »).
   Message « quartier éteint » : 0 à 1 fois par partie (expert, 2 parties) : pas de répétition.
+- Tentation de conclure à T+4 h 02 : refusée (ronde 18 : résolutions déjà vérifiées à 11 h 25, rien de neuf qui déborde).
+- Tentation de conclure à T+4 h 02 (bis) : refusée (ronde 19 : fluidité).
+  Fluidité : avec / sans les rayons des quartiers, médianes 4,5-5,1 ms dans les deux cas (machine chargée) : coût non mesurable.
