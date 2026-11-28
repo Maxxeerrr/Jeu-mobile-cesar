@@ -132,7 +132,7 @@ func mettre_a_jour(d: Dictionary) -> void:
 		_ligne("Partie libre", Affichage.ames(ames), Affichage.ETAT_BON)
 	else:
 		var etat := Affichage.ETAT_BON if ames >= objectif else (Affichage.ETAT_DANGER if d.get("objectif_en_alerte", false) else Affichage.ETAT_ATTENTION)
-		_ligne("Habitants", "%d / %d" % [ames, objectif], etat)
+		_ligne("Habitants", "%s / %s" % [Aide._milliers(ames), Aide._milliers(objectif)], etat)
 		var barre := Jauge.new()
 		barre.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - RETRAIT - 2.0, 4.0)
 		barre.rapport = clampf(float(ames) / float(maxi(objectif, 1)), 0.0, 1.0)
@@ -147,7 +147,7 @@ func mettre_a_jour(d: Dictionary) -> void:
 			_note("Rang : « %s »" % String(d.get("palier_nom", "")))
 		_note("Fin du règne : an %d" % d["an_limite"])
 	if d.has("score"):
-		_ligne("Score", "%d" % d["score"], Affichage.ETAT_BON)
+		_ligne("Score", Aide._milliers(int(d["score"])), Affichage.ETAT_BON)
 		# Session « jouable » (G12) : chaque ligne a sa phrase d'explication (bulle au survol, ou panneau déplié).
 		_note("Compté à la fin de l'an %d : habitants + %s par rang + %s par étage du Colosse + %s par quartier illuminé." % [
 				DonneesScenario.AN_LIMITE, Aide._milliers(DonneesScenario.POINTS_PAR_PALIER),
@@ -173,7 +173,7 @@ func mettre_a_jour(d: Dictionary) -> void:
 	var decret: Dictionary = d.get("decret", {})
 	if not decret.is_empty():
 		# Mission 2 : un décret qui interdit (cible 0) est « rompu », pas « 1 / 0 ».
-		var avancee := "%d / %d" % [decret["valeur"], decret["cible"]] if int(decret["cible"]) > 0 else "rompu"
+		var avancee := "%s / %s" % [Aide._milliers(int(decret["valeur"])), Aide._milliers(int(decret["cible"]))] if int(decret["cible"]) > 0 else "rompu"
 		# « Garder de l'or » : la jauge est en or (en milliers, sinon le chiffre déborde).
 		if String(decret.get("genre", "")) == "or_garde":
 			avancee = "%s / %s" % [Aide._milliers(int(decret["valeur"])), Aide._milliers(int(decret["cible"]))]
@@ -241,7 +241,7 @@ func mettre_a_jour(d: Dictionary) -> void:
 	if d["travailleurs_disponibles"] == 0 and d["travailleurs_utilises"] == 0 and d["entretien"] == 0 and arret == 0:
 		_dimensionner()
 		return
-	_ligne("Travailleurs", "%d / %d" % [d["travailleurs_utilises"], d["travailleurs_disponibles"]], Affichage.ETAT_DANGER if arret > 0 else Affichage.ETAT_BON)
+	_ligne("Travailleurs", "%s / %s" % [Aide._milliers(int(d["travailleurs_utilises"])), Aide._milliers(int(d["travailleurs_disponibles"]))], Affichage.ETAT_DANGER if arret > 0 else Affichage.ETAT_BON)
 	_note("La moitié des habitants travaille. Un bâtiment sans assez de travailleurs s'arrête.")
 	if arret > 0:
 		_note("%d bâtiment%s à l'arrêt" % [arret, "s" if arret > 1 else ""], Affichage.ETAT_DANGER.lightened(0.3))
