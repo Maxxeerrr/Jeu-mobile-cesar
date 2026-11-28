@@ -445,3 +445,6 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
     `--sans-memoire` ou deux runs du joueur automatique).
 45. **« Garder de l'or » et « Plus d'habitants » restent tenus sans effort par l'expert riche** (G7) : à revoir avec les
     retours humains.
+46. **Premières minutes (session « jouable », 28/11)** : un chemin tout neuf se voit mal sur la lande sombre, surtout en
+    vue large et en 1280 × 720 (traits fins presque noirs ; capture `docs/jouable/premieres_minutes_2/`). Piste :
+    éclaircir le dessin du chemin dans le shader du sol, ou une lueur légère le long d'un chemin desservi.
