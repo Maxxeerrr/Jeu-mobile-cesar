@@ -243,3 +243,4 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
 - **Revue n° 3** (relecture des changements du 28/11) : aucun bug ; 3 points mineurs corrigés (Ctrl+V, calcul répété,
   avertissement).
 - **Audits du 28/11** : endurance sans erreur, sauvegarde identique après relance, export Windows qui démarre.
+- Tentation de conclure à T+3 h 43 : refusée (ronde n° 5 : textes).

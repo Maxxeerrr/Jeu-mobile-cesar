@@ -894,7 +894,7 @@ func test_le_panneau_des_objectifs_ne_montre_pas_de_lignes_vides_au_debut() -> v
 	var tout := " | ".join(textes)
 	assert_true(tout.contains("Prochain rang"), "le rang, pas un « objectif »")
 	assert_true(tout.contains("Fin du règne"))
-	assert_true(tout.contains("habitants + %d par rang" % DonneesScenario.POINTS_PAR_PALIER), "de quoi le score est fait")
+	assert_true(tout.contains("habitants + %s par rang" % Aide._milliers(DonneesScenario.POINTS_PAR_PALIER)), "de quoi le score est fait")
 	assert_true(tout.contains("Tracer un chemin"), "session « jouable » : le premier pas à faire")
 	assert_true(tout.contains("or par habitant"), "la taxe du Roi dit comment il se calcule")
 	assert_false(tout.contains("déclarée"), "déclaration honnête : on paie pour toutes les habitants")

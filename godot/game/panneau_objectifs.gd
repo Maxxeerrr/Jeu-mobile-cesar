@@ -149,9 +149,9 @@ func mettre_a_jour(d: Dictionary) -> void:
 	if d.has("score"):
 		_ligne("Score", "%d" % d["score"], Affichage.ETAT_BON)
 		# Session « jouable » (G12) : chaque ligne a sa phrase d'explication (bulle au survol, ou panneau déplié).
-		_note("Compté à la fin de l'an %d : habitants + %d par rang + %d par étage du Colosse + %d par quartier illuminé." % [
-				DonneesScenario.AN_LIMITE, DonneesScenario.POINTS_PAR_PALIER, DonneesScenario.POINTS_PAR_ETAGE_DU_COLOSSE,
-				DonneesQuartiers.POINTS_PAR_QUARTIER])
+		_note("Compté à la fin de l'an %d : habitants + %s par rang + %s par étage du Colosse + %s par quartier illuminé." % [
+				DonneesScenario.AN_LIMITE, Aide._milliers(DonneesScenario.POINTS_PAR_PALIER),
+				Aide._milliers(DonneesScenario.POINTS_PAR_ETAGE_DU_COLOSSE), Aide._milliers(DonneesQuartiers.POINTS_PAR_QUARTIER)])
 
 	# Session « jouable » : les quartiers illuminés (REGLES.md, 21.5), dès qu'il y en a un ou presque.
 	var illumines: int = d.get("quartiers_illumines", 0)
@@ -194,7 +194,7 @@ func mettre_a_jour(d: Dictionary) -> void:
 	# Le Colosse (17.3) : étages bâtis, et le bouton quand un sceau attend son étage.
 	if d.has("colosse_etages"):
 		_ligne("Colosse", "%d / %d" % [d["colosse_etages"], d["colosse_total"]], Affichage.ETAT_BON)
-		_note("La statue du Roi : chaque ordre tenu permet d'en bâtir un étage, payé en or. Un étage : un petit bonus et %d points." % DonneesScenario.POINTS_PAR_ETAGE_DU_COLOSSE)
+		_note("La statue du Roi : chaque ordre tenu permet d'en bâtir un étage, payé en or. Un étage : un petit bonus et %s points." % Aide._milliers(DonneesScenario.POINTS_PAR_ETAGE_DU_COLOSSE))
 		if decret.is_empty() and d["colosse_etages"] == 0:
 			_note("un étage à chaque ordre du Roi tenu (dès l'an %d)" % DonneesDecrets.PREMIER_AN)
 		# Mission 2 : la frise des sceaux du règne, dès le premier décret.
