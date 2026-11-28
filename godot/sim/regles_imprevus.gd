@@ -354,9 +354,18 @@ static func _propager_les_epidemies(ville: Ville, hasard: Callable) -> Array[Vec
 static func habitations_exposees_a_la_contagion(ville: Ville, couverture: Dictionary = {}) -> Array[Vector2i]:
 	var exposees: Array[Vector2i] = []
 	var hygiene: PackedByteArray = ReglesRayons.couverture_ou_calcul(ville, couverture)["hygiene"]
-	for maison in ReglesMecontentement.habitations_occupees(ville):
-		if _sans_hygiene(ville, hygiene, maison) and est_dans_un_quartier_dense(ville, maison["x"], maison["y"]):
-			exposees.append(Vector2i(maison["x"], maison["y"]))
+	# (Les cases lues dans l'ordre de lecture, l'hygiène vérifiée d'abord : même liste, sans fiche par maison.)
+	var largeur := ville.carte.largeur
+	var cases := ville.carte.cases
+	for index in cases.size():
+		var etat := cases[index].maison
+		if etat == null or etat.niveau == DonneesMaisons.NIVEAU_LE_PLUS_BAS or hygiene[index] != 0:
+			continue
+		var x := index % largeur
+		@warning_ignore("integer_division")
+		var y: int = index / largeur
+		if est_dans_un_quartier_dense(ville, x, y):
+			exposees.append(Vector2i(x, y))
 	return exposees
 
 
