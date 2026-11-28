@@ -704,5 +704,5 @@ Le testeur avait joué la version d'avant A-D (tuto, Comment jouer, Habitations 
 - [x] **J3** premiers pas du règne, carte de début courte, une phrase par terme du panneau (`docs/VOCABULAIRE.md`)
 - [x] **J4** fluidité (pose 93 → 28 ms, mois 45 → 35 ms, image médiane 3,7 ms) ; aucune image Scenario ; phares des quartiers par le code ;
   chemin peu visible au début noté en TODO 46
-- [x] **J5** revues de code (corrigées ou notées en `TODO.md` 40-48), audits, documentation ; cartes à numéro mesurées
+- [x] **J5** revues de code (corrigées ou notées en `TODO.md` 40-49), audits, documentation ; cartes à numéro mesurées
 - [ ] 🔸 **Max joue** une partie en *Normal* et une en *Doux* sur `jouable`, puis décide de la fusion. Décision : ____
