@@ -27,14 +27,6 @@ static func quartiers_en_hauteur(ville: Ville) -> int:
 	return ville.carte.hauteur / DonneesQuartiers.COTE
 
 
-## Le quartier (colonne, rangée) qui contient la case ; (-1, -1) si la case est sur un bord sans quartier.
-static func quartier_de(ville: Ville, x: int, y: int) -> Vector2i:
-	var q := Vector2i(x / DonneesQuartiers.COTE, y / DonneesQuartiers.COTE)
-	if x < 0 or y < 0 or q.x >= quartiers_en_largeur(ville) or q.y >= quartiers_en_hauteur(ville):
-		return Vector2i(-1, -1)
-	return q
-
-
 ## Le bilan de chaque quartier, dans l'ordre de lecture :
 ## [{ "quartier": Vector2i, "habitations": n, "allumees": n, "sans_nourriture": n, "illumine": bool,
 ##    "manques": { service: nombre d'habitations non allumées à qui il manque ce service } }].
@@ -114,15 +106,6 @@ static func service_le_plus_manquant(quartier: Dictionary) -> String:
 	return meilleur
 
 
-## Le nombre de quartiers illuminés.
-static func nombre_illumines(ville: Ville, couverture: Dictionary = {}) -> int:
-	var n := 0
-	for q in bilan(ville, couverture):
-		if q["illumine"]:
-			n += 1
-	return n
-
-
 ## Les habitants qui vivent dans un quartier illuminé (pour le bonus d'impôt).
 static func habitants_illumines(ville: Ville, quartiers: Array[Dictionary]) -> int:
 	var total := 0
@@ -136,12 +119,6 @@ static func habitants_illumines(ville: Ville, quartiers: Array[Dictionary]) -> i
 				if c.maison != null:
 					total += int(DonneesMaisons.HABITANTS_PAR_NIVEAU.get(c.maison.niveau, 0))
 	return total
-
-
-## Le bonus d'impôt du mois (21.5), au taux choisi : une part de l'impôt des habitants des quartiers illuminés.
-static func bonus_d_impot(ville: Ville, quartiers: Array[Dictionary]) -> int:
-	var habitants := habitants_illumines(ville, quartiers)
-	return floori(ReglesDepenses.impot_pour(habitants, ville.taux_d_impot) * DonneesQuartiers.BONUS_D_IMPOT)
 
 
 ## Compte les quartiers illuminés de la ville et les range dans la ville (fin de mois, 21.5).

@@ -39,8 +39,7 @@ func test_la_carte_est_decoupee_en_carres_sans_les_bords() -> void:
 	var ville := AidesDeTest.ville_d_essai(48)
 	assert_eq(ReglesQuartiers.quartiers_en_largeur(ville), 9)
 	assert_eq(ReglesQuartiers.bilan(ville).size(), 81)
-	assert_eq(ReglesQuartiers.quartier_de(ville, 7, 12), Vector2i(1, 2))
-	assert_eq(ReglesQuartiers.quartier_de(ville, 46, 0), Vector2i(-1, -1), "le bord de 3 cases n'est pas un quartier")
+	assert_eq((ReglesQuartiers.bilan(ville)[2 * 9 + 1] as Dictionary)["quartier"], Vector2i(1, 2), "ordre de lecture")
 
 
 func test_un_quartier_de_maisons_allumees_est_illumine() -> void:
@@ -52,7 +51,8 @@ func test_un_quartier_de_maisons_allumees_est_illumine() -> void:
 	assert_eq(q["habitations"], 20)
 	assert_eq(q["allumees"], 20)
 	assert_true(q["illumine"])
-	assert_eq(ReglesQuartiers.nombre_illumines(ville, tout), 1)
+	ReglesQuartiers.compter(ville, tout)
+	assert_eq(ville.quartiers_illumines, 1)
 
 
 func test_sans_assez_de_services_le_quartier_reste_eteint() -> void:
@@ -110,14 +110,6 @@ func test_compter_range_le_nombre_le_record_et_les_habitants() -> void:
 	ReglesQuartiers.compter(ville, _couverture(ville, []))
 	assert_eq(ville.quartiers_illumines, 0)
 	assert_eq(ville.quartiers_record, 2, "le record reste")
-
-
-func test_le_bonus_d_impot_porte_sur_les_habitants_des_quartiers_illumines() -> void:
-	var ville := _ville()
-	_remplir(ville, 1, 1, "palais")
-	var bilan := ReglesQuartiers.bilan(ville, _couverture(ville, DonneesServices.SERVICES))
-	var habitants := 20 * int(DonneesMaisons.HABITANTS_PAR_NIVEAU["palais"])
-	assert_eq(ReglesQuartiers.bonus_d_impot(ville, bilan), floori(habitants * DonneesQuartiers.BONUS_D_IMPOT))
 
 
 func test_le_mois_paie_le_bonus_des_quartiers_du_mois_dernier() -> void:
