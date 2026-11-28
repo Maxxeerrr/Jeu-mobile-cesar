@@ -10,22 +10,24 @@
   Export Windows : `builds/jeu.exe` démarre sans erreur.
 - **Branche** `jouable`, tags `jouable-J0`, `jouable-J1`, `jouable-J2` ; chaque règle changée a son commit.
 
-### Grille de jouabilité (mesure finale : 10 parties par profil, Normal, `docs/mesures/final_*.txt`)
+### Grille de jouabilité (mesure finale du 28/11 : 10 parties par profil, Normal, `docs/mesures/fin2_*.txt`)
 | # | Critère | Départ | Arrivée | Cible | |
 |---|---|---|---|---|---|
-| G1 | Expert : 5 000 habitants | an 4 m9 (médiane) | an 4 m9 | an 6 ou plus | **non** (freiner l'expert par l'or affame le lent) |
-| G2 | Expert : trésor an 5 / an 10 | 62 279 / 987 096 | 28 367 / 209 314 (étages 5 et 6 à 250 000) | < 25 000 / 20 000-150 000 | **en partie** (÷ 4,7 à l'an 10) |
+| G1 | Expert : 5 000 habitants | an 4 m9 (médiane) | an 4 m9 | an 6 ou plus | **non** (le freiner par l'or affame le lent) |
+| G2 | Expert : trésor an 5 / an 10 | 62 279 / 987 096 | **28 367 / 160 061** | < 25 000 / 20 000-150 000 | **presque** (÷ 6 à l'an 10) |
 | G3 | Expert : jamais de dette, an 10 atteint | 6 sur 6 | 10 sur 10 | ≥ 5 sur 6 | oui |
-| G4 | Lent : effondrements ; dette médiane an 10 | 2 sur 6 ; (médiane +148 843) | **0 sur 10** ; médiane +47 265 | ≤ 1 sur 6 ; > −2 000 | oui (1 partie sur 10 finit en dette) |
-| G5 | Écart de score expert / lent | +0,4 % | **+29,5 %** (45 480 / 35 110) | ≥ 20 % | oui |
+| G4 | Lent : moins de 10 000 hab. à l'an 10 ; dette à l'an 10 | 2 sur 6 ; 2 villes en dette | **1 sur 10 ; aucune en dette** | ≤ 1 sur 6 ; > −2 000 | oui |
+| G5 | Écart de score expert / lent | +0,4 % | **+57 %** (47 360 / 30 064) | ≥ 20 % | oui |
 | G6 | Quartiers illuminés an 8 : expert / lent | — | 22 / 15 | ≥ 3 / ≥ 1 | oui |
-| G7 | Médailles joue / ignore ; caprice gratuit | 9 / 6 ; 2 gratuits | 9 / 4 ; « Garder de l'or » 18/18 et « Plus d'habitants » 11/12 encore gratuits pour l'expert | écart ≥ 2 ; aucun > 90 % | **en partie** |
-| G8 | Début : vie, quoi faire, objectif proche, ≤ 3 lignes | non | 4 oui sur 4 (âmes qui attendent une maison, « → Tracer un chemin » et menu qui brille, premier pas en quelques secondes, carte de 3 lignes) | 4 sur 4 | oui (`docs/jouable/j3b/`) |
-| G9 | Tests | 923 | 979 | tous verts, ≥ +25 | oui |
-| G10 | Image médiane ; figeage par pose (carte pleine) | ~3,4 ms ; 93 ms | 4,08 ms ; **28 ms** | ≤ 4 ms ; ≤ 30 ms | oui pour la pose ; le mois : 65 → 47 ms (la simulation seule, 44 ms, ne se coupe pas) |
+| G7 | Médailles joue / ignore ; ordre gratuit | 9 / 6 ; 2 gratuits | 9 / 4 ; « Garder de l'or » 18/18 et « Plus d'habitants » 11/12 encore tenus sans effort | écart ≥ 2 ; aucun > 90 % | **en partie** |
+| G8 | Début : vie, quoi faire, objectif proche, ≤ 3 lignes | non | 4 sur 4 (`docs/jouable/apres/01_…`) | 4 sur 4 | oui |
+| G9 | Tests | 923 | **992** | tous verts, ≥ +25 | oui |
+| G10 | Image médiane ; figeage par pose ; mois | ~3,4 ms ; 93 ms ; 65 ms | ~4,1 ms au calme ; **28 ms** ; ~40 ms | ≤ 4 ms ; ≤ 30 ms | **presque** (pose oui ; mois = la simulation) |
 | G11 | Ancienne sauvegarde, `verifier_sauvegarde.gd` | oui | oui | oui | oui |
 | G12 | Une bulle simple par terme du haut et du panneau | non | oui (`docs/VOCABULAIRE.md`) | oui | oui |
 | G13 | « Est-ce le même jeu ? » | — | voir plus bas | verdict | — |
+
+Joueur moyen : trésor an 10 213 747, score 43 660, Colosse 4. Sans ordres : 4 médailles (2 à 5), score 41 600.
 
 **G13, verdict honnête** (captures `docs/jouable/avant/` et `apres/`, décrites comme un inconnu) : à l'œil, c'est le même
 jeu, même ville, même interface. On voit en plus des colonnes de lumière au-dessus des quartiers réussis (la ville pleine
@@ -279,5 +281,6 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
 - Tentation de conclure à T+3 h 59 : refusée (ronde 17 : textes ; fréquence du message « quartier éteint »).
   Message « quartier éteint » : 0 à 1 fois par partie (expert, 2 parties) : pas de répétition.
 - Tentation de conclure à T+4 h 02 : refusée (ronde 18 : résolutions déjà vérifiées à 11 h 25, rien de neuf qui déborde).
+- Tentation de conclure à T+4 h 03 : refusée (ronde 20 : menus déjà testés ; grille finale écrite).
 - Tentation de conclure à T+4 h 02 (bis) : refusée (ronde 19 : fluidité).
   Fluidité : avec / sans les rayons des quartiers, médianes 4,5-5,1 ms dans les deux cas (machine chargée) : coût non mesurable.
