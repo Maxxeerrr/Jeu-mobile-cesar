@@ -244,3 +244,5 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
   avertissement).
 - **Audits du 28/11** : endurance sans erreur, sauvegarde identique après relance, export Windows qui démarre.
 - Tentation de conclure à T+3 h 43 : refusée (ronde n° 5 : textes).
+- Tentation de conclure à T+3 h 43 (bis) : refusée (ronde n° 6 : résolutions).
+  Résolutions (ronde 6, 11 h 25) : `capture_hud.gd` à 1280×720, 1366×768, 1920×1080 et 2560×1440 : aucun texte coupé, sous 10 points ou hors de l'écran.
