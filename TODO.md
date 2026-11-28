@@ -456,4 +456,5 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
     les cartes 7, 42 et 1234 comme la classique (5 000 habitants vers l'an 4, 5 à 6 étages). Le joueur lent, lui, reste
     sous 10 000 habitants 7 fois sur 9 et finit en dette sur la carte 7 (−29 000 à −37 000) ; sur la classique : 1 fois
     sur 10, jamais en dette (`docs/mesures/carte*_*.txt`). À vérifier en jouant à la main une carte à numéro en Normal :
-    si c'est vrai, conseiller la carte classique ou le mode Doux au débutant.
+    si c'est vrai, conseiller la carte classique ou le mode Doux au débutant. En **Doux**, le joueur lent réussit ces
+    trois cartes 9 fois sur 9 (carte remplie, 5 ou 6 étages ; `carte*_lent_doux.txt`) : le filet tient.

@@ -310,3 +310,4 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
   carte (cases constructibles, jardins près de l'eau) se trompe sur la carte 7 : on l'impose. Avec la bonne : expert
   5 000 habitants vers l'an 4 et 5-6 étages (8 parties sur 9) ; joueur lent sous 10 000 habitants 7 fois sur 9, en
   dette sur la carte 7. Aucune règle changée (le plan retourné reste grossier) ; TODO 47 mis à jour.
+- En **Doux**, joueur lent sur les cartes 7, 42 et 1234 : 9 parties sur 9 au bout, carte remplie, 5 ou 6 étages. Le mode Doux sert bien de filet sur toutes les cartes.
