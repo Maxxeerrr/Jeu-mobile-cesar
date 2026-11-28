@@ -22,7 +22,7 @@
 | G7 | Médailles joue / ignore ; ordre gratuit | 9 / 6 ; 2 gratuits | 9 / 4 ; « Garder de l'or » 18/18 et « Plus d'habitants » 11/12 encore tenus sans effort | écart ≥ 2 ; aucun > 90 % | **en partie** |
 | G8 | Début : vie, quoi faire, objectif proche, ≤ 3 lignes | non | 4 sur 4 (`docs/jouable/apres/01_…`) | 4 sur 4 | oui |
 | G9 | Tests | 923 | **992** | tous verts, ≥ +25 | oui |
-| G10 | Image médiane ; figeage par pose ; mois | ~3,4 ms ; 93 ms ; 65 ms | ~4,1 ms au calme ; **28 ms** ; ~40 ms | ≤ 4 ms ; ≤ 30 ms | **presque** (pose oui ; mois = la simulation) |
+| G10 | Image médiane ; figeage par pose ; mois | ~3,4 ms (4,08 mesuré le 26/11) ; 93 ms ; 65 ms | **4,1-4,2 ms** au calme, avec ou sans quartiers ; **27 ms** ; ~35-39 ms | ≤ 4 ms ; ≤ 30 ms | **presque** (pose oui ; médiane comme au départ ; mois = la simulation, 35 ms) |
 | G11 | Ancienne sauvegarde, `verifier_sauvegarde.gd` | oui | oui | oui | oui |
 | G12 | Une bulle simple par terme du haut et du panneau | non | oui (`docs/VOCABULAIRE.md`) | oui | oui |
 | G13 | « Est-ce le même jeu ? » | — | voir plus bas | verdict | — |
