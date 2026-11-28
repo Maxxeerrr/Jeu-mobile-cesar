@@ -15,6 +15,9 @@ Session autonome (`SESSION_JOUABLE.md`), bilan en tête de `JOURNAL_JOUABLE.md`.
 - **Quartiers illuminés** (carrés de 5 × 5 dont toutes les maisons sont allumées : impôt +5 %, 300 points, un rayon de
   lumière dans la ville) ; ordres **« Garder de l'or »** et **« Deuil »** à la place de deux ordres gratuits.
 - **Premiers pas du règne** (8 petits objectifs avec un peu d'or, le prochain en tête du panneau) ; carte de début courte.
+- **Vue des services** (l'œil de la mini-carte, puis un bouton par service ou la touche V) ; alerte « Taxe du Roi : il
+  manque N or » 3 mois avant ; difficulté rappelée dans la bulle de la date.
+- **Fluidité** : une pose sur carte pleine fige 28 ms (avant 93), un mois 38 ms (avant 45), parties identiques.
 - Chaque règle changée : `REGLES.md` section 21 (mesure, « à relire »), un commit annulable chacune.
 
 ## Pivot PC en cours (branche `pc`)
