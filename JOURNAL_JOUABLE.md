@@ -320,3 +320,8 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
   ignore les ordres le tient encore 6 fois sur 7 (avant 11 sur 12) : pas de vraie différence sur si peu de tirages ; le
   joueur lent perd une médaille (médiane 9 → 8). **Non retenu.** Cet ordre suit la croissance, que l'expert a de toute
   façon : le rendre coûteux demanderait une autre forme (G7 reste « en partie »).
+- Fluidité, suite : hors calme (juste après le remplissage), le 95ᵉ centile varie de 10 à 58 ms d'une mesure à l'autre
+  **avec l'ancien comme avec le nouveau code des âmes** : la décision des âmes à 30 i/s tient. Les redessins viennent
+  des rebonds des maisons qui montent de niveau ; limiter le fondu de lumière à 20 i/s n'y change rien (annulé).
+  TODO 48 corrigé. Les erreurs « RID … leaked at exit » de `mesure_perf.gd` existent aussi avec l'ancien code (l'outil
+  quitte en pleine image ; le jeu n'est pas concerné).
