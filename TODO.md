@@ -438,7 +438,8 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
     taxe la fait effacer en entier. À décider par Max ; piste : ne gracier que ce qui dépasse le trésor du mois précédent.
 42. **Mémoire de la couverture** (`ReglesRayons`, G10) : la copie rendue partage ses tableaux de cases avec la mémoire.
     Aucun appel ne les modifie aujourd'hui ; ne jamais modifier en place un tableau rendu par `couverture_de_la_ville`.
-43. **L'Aide montre les chiffres de « Normal »** (taxe, prix du Colosse) quelle que soit la difficulté de la partie.
+43. ~~**L'Aide montre les chiffres de « Normal »**~~ (28/11 : elle le dit maintenant, pour la taxe et pour les prix du
+    Colosse ; montrer ceux de la partie en cours demanderait de passer la difficulté à l'Aide).
 44. **Fluidité (G10)** : la pose est réglée (28 ms, étalée sur sept images). Reste **le passage d'un mois** : ~47 ms
     sur carte pleine, presque tout dans la simulation (`mesure_sim.gd` : imprévus 13 ms dont maladie 6, évolution des
     maisons 7,5, colère, quartiers…). Toute optimisation doit garder des parties identiques (comparer avec

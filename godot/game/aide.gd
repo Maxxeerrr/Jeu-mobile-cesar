@@ -223,7 +223,7 @@ De l'an %d à l'an %d, le Roi Sans-Tête donne un ordre chaque année : il est a
 Tenu : le Roi vous donne une médaille (elle vaut un étage du Colosse). Raté : il prend %d %% du trésor et la ville grogne (+%d de colère).
 
 LE COLOSSE DU ROI
-Chaque médaille permet de bâtir l'étage suivant de son Colosse, en payant en or quand vous le décidez (bouton dans le panneau des objectifs). Chaque étage donne un petit bonus pour toute la partie :
+Chaque médaille permet de bâtir l'étage suivant de son Colosse, en payant en or quand vous le décidez (bouton dans le panneau des objectifs). Chaque étage donne un petit bonus pour toute la partie (prix en Normal) :
 %s""" % [sc.AN_LIMITE, DonneesDecrets.PREMIER_AN, sc.AN_LIMITE, _milliers(sc.POINTS_PAR_PALIER), _milliers(sc.POINTS_PAR_ETAGE_DU_COLOSSE), _milliers(DonneesQuartiers.POINTS_PAR_QUARTIER),
 		" ; ".join(paliers), DonneesDecrets.PREMIER_AN, DonneesDecrets.DERNIER_AN, DonneesDecrets.MOIS_D_ANNONCE,
 		DonneesDecrets.MOIS_DU_JUGEMENT, roundi(DonneesDecrets.PENALITE_PART_DU_TRESOR * 100.0), DonneesDecrets.MECONTENTEMENT_D_UN_ECHEC,
