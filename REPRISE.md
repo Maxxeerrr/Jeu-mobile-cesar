@@ -9,7 +9,7 @@
 Session autonome (`SESSION_JOUABLE.md`), bilan en tête de `JOURNAL_JOUABLE.md`. Sur la branche **`jouable`** (partie de
 `termes-simples`, rien sur `main`) :
 - **Trois difficultés** (Doux, Normal, Exigeant), choisies dans « Nouvelle partie » ; record par carte et difficulté.
-- **L'or compte jusqu'au bout** : taxe du Roi qui grossit avec les années, Colosse beaucoup plus cher (802 000 or),
+- **L'or compte jusqu'au bout** : taxe du Roi qui grossit avec les années, Colosse beaucoup plus cher (702 000 or en Normal),
   grâce du Roi (une taxe impayable effacée une fois) ; colère de l'eau proportionnelle (fin des effondrements du joueur
   lent).
 - **Quartiers illuminés** (carrés de 5 × 5 dont toutes les maisons sont allumées : impôt +5 %, 300 points, un rayon de
@@ -17,7 +17,10 @@ Session autonome (`SESSION_JOUABLE.md`), bilan en tête de `JOURNAL_JOUABLE.md`.
 - **Premiers pas du règne** (8 petits objectifs avec un peu d'or, le prochain en tête du panneau) ; carte de début courte.
 - **Vue des services** (l'œil de la mini-carte, puis un bouton par service ou la touche V) ; alerte « Taxe du Roi : il
   manque N or » 3 mois avant ; difficulté rappelée dans la bulle de la date.
-- **Fluidité** : une pose sur carte pleine fige 28 ms (avant 93), un mois 38 ms (avant 45), parties identiques.
+- **Fluidité** : une pose sur carte pleine fige 28 ms (avant 93), un mois 35 ms (avant 45), image médiane au calme
+  3,7 ms (âmes redessinées 30 fois par seconde) ; parties identiques.
+- **Cartes à numéro** : le joueur automatique y joue avec `--carte N --symetrie S` ; l'expert s'en sort comme sur la
+  classique, le joueur lent moins bien en Normal, très bien en Doux (TODO 47).
 - Chaque règle changée : `REGLES.md` section 21 (mesure, « à relire »), un commit annulable chacune.
 
 ## Pivot PC en cours (branche `pc`)
