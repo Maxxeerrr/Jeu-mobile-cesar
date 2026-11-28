@@ -8,7 +8,7 @@
 - **Outils** : Godot (tests, joueurs automatiques, captures, mesures), un agent de relecture pour la revue de code (J5).
 - **Tests** : 993 passent (départ : 923, +70). Endurance : aucune erreur. Sauvegarde : identique après relance.
   Export Windows : `builds/jeu.exe` démarre sans erreur.
-- **Branche** `jouable`, tags `jouable-J0`, `jouable-J1`, `jouable-J2` ; chaque règle changée a son commit.
+- **Branche** `jouable`, tags `jouable-J0` à `jouable-J4` (fin de chaque phase) ; chaque règle changée a son commit.
 
 ### Grille de jouabilité (mesure finale du 28/11 : 10 parties par profil, Normal, `docs/mesures/fin2_*.txt`)
 | # | Critère | Départ | Arrivée | Cible | |
