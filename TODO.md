@@ -462,7 +462,9 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
     Analyse (carte 7) : la ville du joueur lent grandit moins vite (5 470 habitants à l'an 6 contre ~10 000 sur la
     classique) ; la taxe des ans 5 à 10 vide alors le trésor (grâce à l'an 7, dette à l'an 8, puis colère et refus de
     l'impôt). Cause probable : le plan retourné perd 17 % de ses cases sur l'eau et la roche (1 028 sur 1 230), donc
-    moins de maisons pour les mêmes services. Ce serait le plan, pas la carte : à confirmer en jouant à la main.
+    moins de maisons pour les mêmes services. Indice : plus le plan garde de cases, mieux le joueur lent s'en sort
+    (carte 1234 : 92 %, 3 villes sur 3 passent 5 000 ; carte 42 : 86 %, 2 sur 3 ; carte 7 : 84 %, dette). Ce serait le
+    plan, pas la carte : à confirmer en jouant à la main.
 48. **Rebonds des maisons coûteux (session « jouable », 28/11)** : quand des maisons montent de niveau (après un mois,
     une pose), elles rebondissent et le calque des bâtiments est redessiné à chaque image tant qu'un rebond dure
     (`effets_de_la_carte.gd`, `a_des_batiments_animes`) : sur une carte pleine, ces images prennent ~20 à 60 ms au lieu
