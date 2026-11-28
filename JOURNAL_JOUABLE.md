@@ -262,3 +262,4 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
   montée de niveau (1,5 s) à la place. Non écouté (à vérifier par Max).
 - Tentation de conclure à T+3 h 52 : refusée (ronde n° 10 : robustesse).
 - Tentation de conclure à T+3 h 52 (bis) : refusée (ronde n° 11 : revue de code).
+- Tentation de conclure à T+3 h 55 : refusée (ronde n° 12 : documentation).

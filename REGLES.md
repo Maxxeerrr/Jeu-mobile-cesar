@@ -1191,3 +1191,13 @@ le joueur lent (essais refusés : taxe 6 or les ans 8 à 10, prix des bâtiments
 - Pas dans la partie d'apprentissage. Une ancienne sauvegarde coche sans or ce que sa ville remplit déjà.
 - « Retour » sur la pose qui a fait cocher un premier pas le décoche et reprend son or (il se recochera quand la ville
   le remplira de nouveau). Un pas coché par le passage d'un mois ne se rattache à aucune action.
+
+### 21.8 Ce que le joueur voit en plus (affichage seul, aucune règle nouvelle)
+- **Alerte « Taxe du Roi dans N mois : il manque X or »** dans le bandeau, pendant les 3 mois d'avertissement, quand la
+  taxe prévue dépasse le trésor (avec quoi faire, et les grâces du Roi restantes). Mesure du 28/11 : la pire ville du
+  joueur lent tombait en dette à cause de la taxe de décembre alors qu'il restait à l'impôt bas ; en réagissant à
+  l'alerte, elle finit à 4 614 habitants au lieu de 909.
+- **Vue des services** : dans la vue des besoins (l'œil), un bouton par service ou la touche V : cases couvertes en
+  turquoise, maisons habitées qui ne l'ont pas cerclées de rouge.
+- La bulle de la date rappelle la difficulté et les grâces du Roi restantes.
+- Pendant « Deuil », le panneau conseille le lieu qui prive le moins de maisons (bouton « Voir ce lieu »).
