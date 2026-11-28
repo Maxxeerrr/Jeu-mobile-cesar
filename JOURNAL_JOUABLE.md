@@ -255,3 +255,4 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
   reculé (score médian 26 529, villes de 16 000 à 20 000 habitants) sans gain pour l'expert. **Annulé** : retour à la
   règle d'avant (le plus grand de 2/3/4 par habitant et la moitié de janvier). La taxe 3/4/6 est gardée (elle seule :
   lent 34 100, expert 160 000 or). Nouvelle mesure finale lancée (`fin2_*`).
+- Tentation de conclure à T+3 h 49 : refusée (ronde n° 8 : menus et clavier).

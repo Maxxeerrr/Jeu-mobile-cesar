@@ -1173,3 +1173,17 @@ func test_une_alerte_previent_quand_la_taxe_depassera_le_tresor() -> void:
 	ville.tresor = 1000000
 	cles = TableauDeBord.alertes(ville).map(func(a: Dictionary) -> String: return a["cle"])
 	assert_false(cles.has("taxe_trop_lourde"), "assez d'or : pas d'alerte")
+
+
+func test_nouvelle_partie_au_clavier_difficulte_atteignable_et_echap_ferme() -> void:
+	var ferme := [false]
+	var f := Menus.choix_de_la_carte(func(_n: int) -> void: pass, func() -> void: ferme[0] = true)
+	add_child_autofree(f)
+	var bouton := f.find_child("Difficulte", true, false) as Button
+	assert_eq(bouton.focus_mode, Control.FOCUS_ALL, "Tab atteint le bouton de difficulté")
+	var avant := SceneJeu.difficulte_voulue
+	bouton.pressed.emit()
+	assert_ne(SceneJeu.difficulte_voulue, avant, "un appui change la difficulté")
+	SceneJeu.difficulte_voulue = avant
+	f.retour_demande.emit()
+	assert_true(ferme[0], "Échap (retour) ferme la fenêtre")
