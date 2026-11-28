@@ -450,3 +450,8 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
     éclaircir le dessin du chemin dans le shader du sol (`shader_du_sol.gd`, couleurs du sable et des joints). Essai
     du 28/11 : donner de la lumière à un chemin vide (`LUMIERE_D_UN_CHEMIN_VIDE` 0 → 0,6) ne change rien à l'écran ;
     c'est le pavé lui-même qui est sombre la nuit. Annulé.
+47. **Cartes à numéro non mesurées (session « jouable », 28/11)** : le joueur automatique suit un plan de ville fixe
+    (`outils/plan_du_joueur.gd`) dessiné pour la carte classique. Sur les cartes 7, 42 et 1234 (`--carte N`), le joueur
+    lent s'effondre (carte 42 : disette dès l'an 1, 185 âmes au plus ; `docs/mesures/carte*_lent.txt`) parce que ses
+    fermes et maisons tombent hors des bonnes terres. On ne sait donc pas si ces cartes sont aussi jouables que la
+    classique : il faudrait un joueur qui lit la carte (rivière, terres fertiles) avant de bâtir, ou y jouer à la main.

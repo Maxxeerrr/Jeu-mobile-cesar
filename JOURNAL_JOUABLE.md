@@ -294,3 +294,7 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
   Redessinées une image sur deux : médiane 4,3 → 3,5-3,6 ms (4 mesures), mais 95ᵉ centile 21-58 ms contre 10-14 ms
   avec l'ancien code (2 mesures chacun, même machine, même heure). Plus d'à-coups visibles : **non retenu**.
   G10 reste « presque » : médiane ~4,2 ms.
+- Ronde 4 (débutant) sur trois cartes à numéro (nouvelle option `--carte N` du joueur automatique) : carte 7, 1 ville
+  sur 3 passe 10 000 âmes ; carte 1234, aucune ne passe 4 000 ; carte 42, disette dès l'an 1 et 185 âmes au plus.
+  Cause : le plan de ville du joueur automatique est fixe, dessiné pour la carte classique ; ses fermes tombent hors des
+  bonnes terres. Cela mesure le plan, pas le jeu : aucune règle changée, noté au TODO (n° 47).

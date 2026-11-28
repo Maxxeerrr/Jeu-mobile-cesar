@@ -31,6 +31,8 @@ extends SceneTree
 ##   … -- --prix 1.5   (essai : tous les prix sauf chemins et habitations multipliés)
 ##   … -- --regle cle=valeur   (essai : remplace un réglage de la difficulté, valeur en JSON, par exemple
 ##                              --regle taxe_par_habitant=[3,4,5] ; plusieurs --regle permis)
+##   … -- --carte 42   (joue la carte à numéro 42 ; attention : le plan de ville du joueur est dessiné pour la
+##                      carte classique, il s'effondre ailleurs : ne mesure pas le jeu, seulement le plan)
 
 const PlanDuJoueur := preload("res://outils/plan_du_joueur.gd")
 
@@ -100,6 +102,8 @@ const SURCOUT_D_UN_TERRAIN: int = 40
 ## La difficulté jouée et les réglages d'essai (REGLES.md, section 21).
 var _difficulte: String = DonneesDifficulte.DIFFICULTE_DE_DEPART
 var _reglages_d_essai: Dictionary = {}
+## --carte N : joue la carte à numéro N au lieu de la carte classique (ronde « débutant »).
+var _numero_de_carte: int = DonneesGeneration.NUMERO_CLASSIQUE
 
 
 func _initialize() -> void:
@@ -127,6 +131,10 @@ func _initialize() -> void:
 	if place >= 0 and place + 1 < arguments.size():
 		_gaspillage = clampi(int(arguments[place + 1]), 0, 90)
 	print("Profil : le joueur agit 1 mois sur %d et gaspille %d %% de ses impôts" % [_rythme, _gaspillage])
+	place = arguments.find("--carte")
+	if place >= 0 and place + 1 < arguments.size():
+		_numero_de_carte = clampi(int(arguments[place + 1]), 0, DonneesGeneration.NUMERO_MAXIMUM)
+		print("Carte n° %d" % _numero_de_carte)
 	place = arguments.find("--difficulte")
 	if place >= 0 and place + 1 < arguments.size():
 		_difficulte = ReglesDifficulte.difficulte_connue(arguments[place + 1])
@@ -226,7 +234,7 @@ static func _date(mois: int) -> String:
 ## Joue 10 ans et rend { "mois_de_victoire" (0 si jamais), "pic" }.
 func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 	seed(graine)
-	var ville := ReglesVille.creer_ville(DonneesGeneration.NUMERO_CLASSIQUE, _difficulte, _reglages_d_essai)
+	var ville := ReglesVille.creer_ville(_numero_de_carte, _difficulte, _reglages_d_essai)
 	var hasard := Hasard.du_jeu()
 	var plan: Array = _plan_etendu()
 	_terres_a_jardins = _terres_de_l_ouest(ville, plan)
