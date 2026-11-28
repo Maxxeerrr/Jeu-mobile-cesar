@@ -336,3 +336,4 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
 - TODO 43 : l'Aide précise « (prix en Normal) » pour les étages du Colosse (la taxe le disait déjà).
 - Textes : la grâce du Roi et l'écran de fin (score, habitants, record, trésor) séparent les milliers comme le reste du jeu ; écran de fin vérifié en 1280×720 ; un test (994 verts).
 - Textes (suite) : tous les montants d'or qui dépassent souvent 1 000 séparent les milliers (bilan de l'an, ordre raté, amende, taxe payée ou impayée, prix d'un étage, montant de la taxe, résumé de la sauvegarde, bulles du trésor et de la date). 994 tests verts ; HUD 1280×720 sans texte coupé.
+- **Revue n° 5** (changements depuis la revue 4 : textes, âmes, outils) : rien à corriger.
