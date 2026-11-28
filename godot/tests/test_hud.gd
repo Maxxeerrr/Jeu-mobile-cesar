@@ -707,7 +707,8 @@ func test_la_vue_des_besoins_montre_sa_legende() -> void:
 	mini.marquer_la_vue(true)
 	assert_true(mini.legende_visible())
 	var legende := mini.find_child("LegendeDesBesoins", true, false)
-	assert_eq(legende.find_children("", "Label", true, false).size(), VueDesBesoins.LIGNES_DE_LA_LEGENDE.size())
+	# Une ligne par état, plus le titre « Voir un service » (session « jouable »).
+	assert_eq(legende.find_children("", "Label", true, false).size(), VueDesBesoins.LIGNES_DE_LA_LEGENDE.size() + 1)
 	mini.marquer_la_vue(false)
 	assert_false(mini.legende_visible())
 
@@ -1136,3 +1137,17 @@ func test_entree_dans_nouvelle_partie_lance_la_carte_classique() -> void:
 	var focus := get_viewport().gui_get_focus_owner() as Button
 	assert_not_null(focus)
 	assert_eq(focus.text, "Carte classique", "session « jouable » : pas le bouton de difficulté")
+
+
+func test_la_vue_des_besoins_propose_un_bouton_par_service() -> void:
+	var mini := MiniCarte.new(AidesDeTest.ville_d_essai())
+	add_child_autofree(mini)
+	mini.marquer_la_vue(true)
+	watch_signals(mini)
+	for service in DonneesServices.SERVICES:
+		assert_not_null(mini.find_child("Service_" + service, true, false), service)
+	(mini.find_child("Service_eau", true, false) as Button).pressed.emit()
+	assert_signal_emitted_with_parameters(mini, "service_choisi", ["eau"])
+	mini.marquer_le_service("eau")
+	(mini.find_child("Service_eau", true, false) as Button).pressed.emit()
+	assert_signal_emitted_with_parameters(mini, "service_choisi", [""], 1)

@@ -35,6 +35,9 @@ var _boutons: Array[Bouton] = []
 var _glisse := false
 ## La légende de la vue des besoins (visible tant que la vue est montrée).
 var _legende: Panel
+## Session « jouable » (J2.3) : le joueur choisit un service à montrer ("" : aucun).
+signal service_choisi(service: String)
+var _boutons_des_services: Dictionary = {}
 ## Pour chaque pixel de l'image, l'indice de sa case (-1 : hors de la carte). Calculé une fois :
 ## refaire l'image ne coûte plus qu'une couleur par case et une copie par pixel.
 var _case_du_pixel := PackedInt32Array()
@@ -109,17 +112,50 @@ func _fabriquer_la_legende() -> Panel:
 		mots.text = ligne[1]
 		rangee.add_child(mots)
 		boite.add_child(rangee)
+	# Session « jouable » (J2.3) : un service à montrer sur la carte (touche V : le suivant).
+	var titre := ThemeHud.texte(Affichage.TEXTE_HUD_MIN, Affichage.HUD_TEXTE_DISCRET)
+	titre.text = "Voir un service (V) :"
+	boite.add_child(titre)
+	var grille := GridContainer.new()
+	grille.columns = 2
+	grille.add_theme_constant_override("h_separation", 2)
+	grille.add_theme_constant_override("v_separation", 2)
+	# Les services dans l'ordre de leurs noms (le comptage des services, lui, reste dans sim/ : audit A1).
+	for service: String in DonneesServices.NOM_DU_SERVICE:
+		var nom := String(DonneesServices.NOM_DU_SERVICE[service])
+		var s: String = service
+		var bouton := Bouton.new(nom.capitalize(), func() -> void:
+			service_choisi.emit("" if _service_marque == s else s)).serre()
+		bouton.add_theme_font_size_override("font_size", Affichage.TEXTE_HUD_MIN)
+		# Un bouton coupe son texte (clip_text) : sans largeur minimale, il resterait vide.
+		bouton.custom_minimum_size = Vector2(74, 14)
+		bouton.name = "Service_" + service
+		_boutons_des_services[service] = bouton
+		grille.add_child(bouton)
+	boite.add_child(grille)
 	return panneau
 
 
-## Juste à droite des boutons de la mini-carte, en bas.
+var _service_marque: String = ""
+
+
+## Allume le bouton du service montré.
+func marquer_le_service(service: String) -> void:
+	_service_marque = service
+	for s in _boutons_des_services:
+		(_boutons_des_services[s] as Bouton).marquer_choisi(s == service)
+
+
+## Au-dessus de la mini-carte.
 func _placer_la_legende() -> void:
 	if _legende == null:
 		return
 	# La taille se mesure une fois les lignes dans l'arbre (sinon elle vaut zéro).
 	var boite := _legende.get_child(0) as VBoxContainer
 	_legende.size = boite.get_combined_minimum_size() + Vector2(10, 6)
-	_legende.position = Vector2(ECART + LARGEUR + ECART + COTE_BOUTON + ECART, size.y - _legende.size.y - ECART)
+	# Session « jouable » : au-dessus de la mini-carte (à côté, elle passait sous la barre du bas en 1280 × 720 une fois
+	# les boutons des services ajoutés).
+	_legende.position = Vector2(ECART, size.y - HAUTEUR - ECART - _legende.size.y - ECART)
 
 
 func brancher(commandes: CommandesDeCamera) -> void:

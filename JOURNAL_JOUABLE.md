@@ -215,3 +215,8 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
 - Étages 5 et 6 du Colosse à 250 000 (essai `c250_*`) : l'expert le finit dans 6 parties sur 6, trésor médian an 10
   209 314 ; lent inchangé (score médian 35 110, expert 47 380 : +35 %).
 - Tests : 986 sur 986. Le verrou de durée est passé (plus de 6 h 30 depuis le début, le 26/11).
+
+### Reprise demandée par Max le 28/11 (« tu comptes en heures de travail et tu reprends »)
+- Travail réel jusqu'ici : environ **3 h** (26/11 13 h 35-14 h 33 et 15 h 21-17 h 16, plus 4 min le 28/11). Le verrou
+  comptait l'horloge depuis le 26/11 : il m'a laissé conclure trop tôt. Je l'ai recalé (`.claude/jouable_debut.txt` =
+  maintenant − 3 h) : il reste **4 h de travail**, conclusion permise à T+6 h 30.

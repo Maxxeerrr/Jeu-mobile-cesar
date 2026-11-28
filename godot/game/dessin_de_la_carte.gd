@@ -1215,7 +1215,34 @@ func _dessiner_la_malediction(calque: Node2D) -> void:
 func basculer_la_vue_des_besoins() -> void:
 	vue_des_besoins = not vue_des_besoins
 	_etats_des_maisons = VueDesBesoins.etats(_ville) if vue_des_besoins else {}
+	if not vue_des_besoins:
+		service_montre = ""
 	_marques.queue_redraw()
+
+
+## Session « jouable » (J2.3) : la vue d'un service. Les cases qu'il couvre sont teintées, les maisons habitées qui
+## ne l'ont pas sont cerclées de rouge. "" : aucun. Lecture seule de ReglesRayons.couverture_de_la_ville.
+var service_montre: String = ""
+
+
+func montrer_le_service(service: String) -> void:
+	service_montre = service
+	if service != "" and not vue_des_besoins:
+		basculer_la_vue_des_besoins()
+		service_montre = service
+	_marques.queue_redraw()
+
+
+func _dessiner_la_couverture_du_service(calque: Node2D) -> void:
+	var couverture: PackedByteArray = ReglesRayons.couverture_de_la_ville(_ville)[service_montre]
+	var largeur := _ville.carte.largeur
+	for index in couverture.size():
+		var p := Vector2i(index % largeur, index / largeur)
+		var c := _ville.carte.cases[index]
+		if couverture[index] != 0:
+			calque.draw_colored_polygon(Affichage.losange_retreci(p.x, p.y, 1.0), Color(Affichage.HUD_ACTIF, 0.16))
+		elif ReglesQuartiers.est_habitee(c):
+			_losange(calque, p, Color(Affichage.ETAT_DANGER, 0.22), Color(Affichage.ETAT_DANGER, 0.9), 1.5, 1.0)
 
 
 ## Une pastille de couleur au-dessus de chaque maison (vue des besoins).
@@ -1259,6 +1286,8 @@ func _dessiner_les_marques(calque: Node2D) -> void:
 	_dessiner_les_quartiers_presque_illumines(calque)
 	if not _zones_recentes.is_empty():
 		_dessiner_les_zones_recentes(calque)
+	if service_montre != "":
+		_dessiner_la_couverture_du_service(calque)
 	if vue_des_besoins:
 		_dessiner_les_pastilles_des_besoins(calque)
 	if case_choisie.x >= 0:

@@ -182,7 +182,9 @@ func _ready() -> void:
 	interface.add_child(mini_carte)
 	mini_carte.vue_demandee.connect(func() -> void:
 		dessin.basculer_la_vue_des_besoins()
-		mini_carte.marquer_la_vue(dessin.vue_des_besoins))
+		mini_carte.marquer_la_vue(dessin.vue_des_besoins)
+		mini_carte.marquer_le_service(dessin.service_montre))
+	mini_carte.service_choisi.connect(_montrer_le_service)
 	objectifs = PanneauObjectifs.new()
 	objectifs.fermeture_demandee.connect(basculer_les_objectifs)
 	objectifs.declaration_suivante_demandee.connect(passer_a_la_declaration_suivante)
@@ -534,12 +536,24 @@ func _touche_du_clavier(touche: InputEventKey) -> void:
 	elif touche.is_action_pressed(Raccourcis.RETOUR):
 		if ReglesVille.peut_annuler(ville):
 			defaire()
+	elif touche.pressed and not touche.echo and touche.physical_keycode == KEY_V:
+		# Session « jouable » (J2.3) : le service suivant (puis plus aucun).
+		var liste: Array = DonneesServices.NOM_DU_SERVICE.keys()
+		var i := liste.find(dessin.service_montre)
+		_montrer_le_service(liste[i + 1] if i + 1 < liste.size() else "")
 	elif touche.is_action_pressed(Raccourcis.ZOOM_PLUS, true):
 		commandes.zoomer_au_milieu(true)
 		_survoler(_position_souris)
 	elif touche.is_action_pressed(Raccourcis.ZOOM_MOINS, true):
 		commandes.zoomer_au_milieu(false)
 		_survoler(_position_souris)
+
+
+## Session « jouable » (J2.3) : montre un service sur la carte ("" : aucun), et allume la vue et son bouton.
+func _montrer_le_service(service: String) -> void:
+	dessin.montrer_le_service(service)
+	mini_carte.marquer_la_vue(dessin.vue_des_besoins)
+	mini_carte.marquer_le_service(dessin.service_montre)
 
 
 ## Espace : arrête le temps, ou le relance à la vitesse d'avant.
