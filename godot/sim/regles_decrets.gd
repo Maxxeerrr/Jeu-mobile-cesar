@@ -131,7 +131,7 @@ static func progression(ville: Ville, couverture: Dictionary = {}, tresor_du_jug
 				en_plus += nombre_de(ville, batiment) - int(ville.decret_depart.get(batiment, 0))
 			return {"valeur": maxi(0, en_plus), "cible": cible, "rempli": en_plus <= cible}
 		"batiments_par_habitations":
-			var habitations := ReglesMecontentement.habitations_occupees(ville).size()
+			var habitations := ReglesMecontentement.nombre_d_habitations_occupees(ville)
 			var par: Array = definition["habitations_par_batiment"]
 			var exige := maxi(int(definition["cible"]), ceili(habitations / float(par[mini(niveau_du_roi(ville.date.an), par.size() - 1)])))
 			var postes := nombre_de(ville, definition["batiment"])

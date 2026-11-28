@@ -62,8 +62,20 @@ static func habitations_sans_eau(ville: Ville, couverture: Dictionary = {}) -> i
 	var nombre := 0
 	# Les points d'eau de toute la ville, calculés une seule fois.
 	var eau: PackedByteArray = ReglesRayons.couverture_ou_calcul(ville, couverture)["eau"]
-	for m in habitations_occupees(ville):
-		if eau[int(m["y"]) * ville.carte.largeur + int(m["x"])] == 0:
+	# (Les cases lues directement : même résultat que la liste des habitations occupées, sans la fabriquer.)
+	var cases := ville.carte.cases
+	for index in cases.size():
+		var etat := cases[index].maison
+		if etat != null and etat.niveau != DonneesMaisons.NIVEAU_LE_PLUS_BAS and eau[index] == 0:
+			nombre += 1
+	return nombre
+
+
+## Le nombre d'habitations occupées (même compte que habitations_occupees(ville).size(), sans fabriquer la liste).
+static func nombre_d_habitations_occupees(ville: Ville) -> int:
+	var nombre := 0
+	for c in ville.carte.cases:
+		if c.maison != null and c.maison.niveau != DonneesMaisons.NIVEAU_LE_PLUS_BAS:
 			nombre += 1
 	return nombre
 
@@ -75,7 +87,7 @@ static func colere_du_manque_d_eau(ville: Ville, couverture: Dictionary = {}, sa
 	var nombre := sans_eau if sans_eau >= 0 else habitations_sans_eau(ville, couverture)
 	if nombre <= 0:
 		return 0
-	var occupees := maxi(1, habitations_occupees(ville).size())
+	var occupees := maxi(1, nombre_d_habitations_occupees(ville))
 	var par_la_part := ceili(nombre * 100.0 / occupees / DonneesEconomie.POURCENT_SANS_EAU_PAR_POINT)
 	return mini(DonneesEconomie.MECONTENTEMENT_SANS_EAU_AU_PLUS,
 			mini(nombre * DonneesEconomie.MECONTENTEMENT_PAR_HABITATION_SANS_EAU, par_la_part))
