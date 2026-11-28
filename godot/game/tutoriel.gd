@@ -296,6 +296,7 @@ static func titre_de_l_etape(id: String) -> String:
 		"vigiles": return "Le feu"
 		"quartiers": return "La maladie"
 		"roi": return "Le Roi"
+		"illumines": return "Les quartiers illuminés"
 		"conseils": return "À vous de jouer"
 	return id
 
@@ -360,10 +361,14 @@ static func action_de_l_etape(id: String) -> String:
 			return "Plus tard : quand %d habitations ou plus se serrent autour d'une autre, posez des %s à côté (menu « Santé »)." % [
 				DonneesImprevus.VOISINES_POUR_UN_QUARTIER_DENSE, b["thermes"]["nom"]]
 		"roi":
-			return "Dès l'an %d, le Roi prend une taxe en or au mois %d : gardez-en de côté. Il donne aussi un ordre chaque année." % [
+			return "Dès l'an %d, au mois %d, le Roi prend une taxe en or. Elle grossit avec les années : gardez de l'or de côté. Le Roi donne aussi un ordre chaque année." % [
 				DonneesEconomie.PREMIER_AN_DU_TRIBUT, DonneesEconomie.MOIS_DU_TRIBUT]
+		"illumines":
+			return "Plus tard : une habitation qui a %d services près d'elle (eau, nourriture, %s…) s'allume. Un carré de %d × %d cases avec au moins %d habitations, toutes allumées, devient un quartier illuminé : il brille." % [
+				DonneesMaisons.SERVICES_POUR_UNE_MAISON_ALLUMEE, String(b["temple"]["nom"]).to_lower(), DonneesQuartiers.COTE, DonneesQuartiers.COTE,
+				DonneesQuartiers.HABITATIONS_MINIMUM]
 		"conseils":
-			return "Bravo, le tutoriel est fini ! Lancez une vraie partie avec « Jouer », dans le menu."
+			return "Bravo, le tutoriel est fini ! Dans le menu, cliquez « Jouer ». Pour commencer, choisissez « %s » : c'est plus facile. Ensuite, suivez les « Premiers pas », à droite de l'écran." % DonneesDifficulte.NOMS[DonneesDifficulte.DOUX]
 	return ""
 
 
@@ -397,10 +402,17 @@ static func pourquoi_de_l_etape(id: String) -> String:
 		"quartiers":
 			return "Sinon, une maladie peut les vider. Un bandeau orange, en haut, vous prévient."
 		"roi":
-			return "Un ordre tenu donne une médaille : elle bâtit un étage du Colosse, sa statue. Chaque étage donne des points."
+			return "Un ordre réussi donne une médaille. Une médaille permet de bâtir un étage du Colosse, la statue du Roi. Chaque étage donne des points. En « %s », si vous n'avez pas assez d'or pour la taxe, le Roi l'annule %s." % [DonneesDifficulte.NOMS[DonneesDifficulte.NORMAL], _fois(int(DonneesDifficulte.REGLAGES[DonneesDifficulte.NORMAL]["graces_du_roi"]))]
+		"illumines":
+			return "Un quartier illuminé rapporte plus d'or et %d points. La touche V montre quel service manque, et où." % [DonneesQuartiers.POINTS_PAR_QUARTIER]
 		"conseils":
-			return "Votre score : vos habitants, plus des points pour le rang de la ville et le Colosse."
+			return "Votre score : vos habitants, plus des points pour le rang de la ville, les étages du Colosse et les quartiers illuminés."
 	return ""
+
+
+## « une fois », « 2 fois »…
+static func _fois(n: int) -> String:
+	return "une fois" if n == 1 else "%d fois" % n
 
 
 static func _etapes_par_id() -> Dictionary:

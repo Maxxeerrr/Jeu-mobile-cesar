@@ -56,7 +56,7 @@ func test_les_etapes_sont_dans_le_bon_ordre() -> void:
 	for e in DonneesTuto.ETAPES:
 		ids.append(e["id"])
 
-	assert_eq(ids, ["accueil", "barre", "camera", "route", "maisons", "arrivee", "eau", "ble", "patience", "marche", "fiche", "evoluer", "vigiles", "quartiers", "roi", "conseils"])
+	assert_eq(ids, ["accueil", "barre", "camera", "route", "maisons", "arrivee", "eau", "ble", "patience", "marche", "fiche", "evoluer", "vigiles", "quartiers", "roi", "illumines", "conseils"])
 
 
 func test_chaque_etape_a_un_titre_et_un_texte_complet() -> void:
@@ -235,6 +235,8 @@ func test_marche_vigiles_et_evolution() -> void:
 	assert_eq(_id(), "quartiers", "elle ne passe pas toute seule")
 	ReglesTuto.suivant(ville)
 	assert_eq(_id(), "roi")
+	ReglesTuto.suivant(ville)
+	assert_eq(_id(), "illumines")
 	ReglesTuto.suivant(ville)
 	assert_eq(_id(), "conseils")
 
@@ -579,3 +581,12 @@ func test_sans_tutoriel_signaler_ne_fait_rien() -> void:
 	assert_false(ReglesTuto.signaler(ville, "camera"))
 	assert_false(ReglesTuto.est_actif(ville))
 
+
+
+func test_l_etape_des_quartiers_illumines_donne_les_chiffres_de_data() -> void:
+	var texte := _texte("illumines")
+	assert_true(texte.contains("%d services" % DonneesMaisons.SERVICES_POUR_UNE_MAISON_ALLUMEE), texte)
+	assert_true(texte.contains("%d points" % DonneesQuartiers.POINTS_PAR_QUARTIER), texte)
+	assert_true(texte.contains("touche V"), texte)
+	assert_true(_texte("conseils").contains("quartiers illuminés"), "le score compte les quartiers")
+	assert_true(_texte("conseils").contains(DonneesDifficulte.NOMS[DonneesDifficulte.DOUX]), "la difficulté pour apprendre")
