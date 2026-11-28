@@ -112,3 +112,44 @@ partie | victoire  | pic d'âmes | âmes an 10 | trésor | bâtiments | gardiens
     an  6 m12 :  6175 âmes, trésor   5569, mécont.   6, arrêt  0, offrandes 1814, sans oubli   1, disette 0, impôt normal, sacrifice 23440, quartiers 7
     an  7 m12 : 10138 âmes, trésor  11288, mécont.   1, arrêt  0, offrandes 1430, sans oubli   3, disette 0, impôt normal, sacrifice 38784, quartiers 14
     an  8 m12 : 12675 âmes, trésor  26987, mécont.  13, arrêt  0, offrandes 1932, sans oubli   3, disette 0, impôt normal, sacrifice 76050, quartiers 14
+    an  9 m12 : 17915 âmes, trésor  10625, mécont.   0, arrêt  0, offrandes 1829, sans oubli   0, disette 0, impôt normal, sacrifice 106230, quartiers 17
+    an 10 m12 : 19746 âmes, trésor  24698, mécont.   0, arrêt  0, offrandes 2466, sans oubli   0, disette 0, impôt normal, sacrifice 115992, quartiers 22
+    10 | an 6 m8   |      19746 |      19746 |  24698 |      1086 |       88 | an 10 terminé
+
+Victoires : 10 sur 10
+Victoire la plus rapide : an 5 mois 9 ; médiane : an 6 mois 8 ; la plus lente : an 7 mois 5
+Pic d'âmes : de 7032 à 24060 (médiane 19464)
+
+Décrets (joués) : caprice | tenus | ratés
+  Plus d'autels  |    17 |     1
+  Assez de pompiers |    13 |     8
+  Garder de l'or |    18 |     0
+  Deuil          |    19 |     0
+  Plus d'habitants |    12 |     2
+  total          |    79 |    11
+Pénalités payées par partie : de 0 à 16886 oboles (médiane 3223) ; sceaux par partie : de 6 à 9 (médiane 8), sur 10 parties
+Colosse : étages bâtis par partie de 0 à 1 (médiane 1) ; score de 14838 à 37564 (médiane 30845), sur 10 parties
+Quartiers illuminés : an 8 de 13 à 18 (médiane 15) ; an 10 de 13 à 22 (médiane 21)
+  étage 1 : bâti dans 6 parties, an médian 6
+
+palier d'âmes | parties qui l'atteignent | la plus rapide | médiane | la plus lente
+         1500 |                10 sur 10 |    an 3 mois 7 | an 4 mois 4    | an 4 mois 10
+         2500 |                10 sur 10 |    an 4 mois 8 | an 5 mois 3    | an 5 mois 7
+         4000 |                10 sur 10 |    an 5 mois 4 | an 6 mois 2    | an 7 mois 1
+         5000 |                10 sur 10 |    an 5 mois 9 | an 6 mois 8    | an 7 mois 5
+         7000 |                10 sur 10 |    an 6 mois 5 | an 7 mois 4    | an 8 mois 6
+        10000 |                 9 sur 10 |    an 7 mois 3 | an 7 mois 11   | an 9 mois 7
+        15000 |                 8 sur 10 |    an 8 mois 4 | an 9 mois 7    | an 10 mois 10
+        20000 |                 3 sur 10 |    an 9 mois 8 | an 10 mois 3   | an 10 mois 10
+
+Trésor médian à la fin de chaque an (après le sacrifice) :
+  an  1 :   1215 oboles
+  an  2 :   1657 oboles
+  an  3 :   2803 oboles
+  an  4 :   3682 oboles
+  an  5 :   5338 oboles
+  an  6 :   7213 oboles
+  an  7 :  12986 oboles
+  an  8 :  16154 oboles
+  an  9 :  13342 oboles
+  an 10 :  18248 oboles

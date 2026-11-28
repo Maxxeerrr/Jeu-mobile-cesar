@@ -68,6 +68,9 @@ var _etages_bates_le_mois: Dictionary = {}
 ## Les quartiers illuminés (REGLES.md, 21.5) : par partie, combien à la fin de l'an 8 et de l'an 10.
 var _quartiers_an_8: Array[int] = []
 var _quartiers_an_10: Array[int] = []
+## Par partie : combien de mois un quartier illuminé s'est éteint (le journal le dit à chaque fois).
+var _mois_de_quartiers_eteints: Array[int] = []
+var _eteints_cette_partie: int = 0
 var _ans_des_etages: Dictionary = {}
 
 const Mesures := preload("res://outils/mesures_des_decrets.gd")
@@ -270,6 +273,8 @@ func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 			a_propager = _appliquer_la_limite_des_postes(ville, annee)
 		var rapport := ReglesTemps.passer_un_mois(ville, hasard)
 		impots_du_mois_dernier = int(rapport["impots"])
+		if int(rapport.get("quartiers_eteints", 0)) > 0:
+			_eteints_cette_partie += 1
 		var jugement: Dictionary = rapport["decret"]
 		if not jugement.is_empty():
 			var compte: Array = _bilan_des_decrets.get(jugement["decret"], [0, 0])
@@ -364,6 +369,8 @@ func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 	_etages_par_partie.append(ville.etages_du_colosse)
 	_scores_par_partie.append(ReglesScenario.score(ville))
 	_quartiers_an_10.append(ville.quartiers_illumines)
+	_mois_de_quartiers_eteints.append(_eteints_cette_partie)
+	_eteints_cette_partie = 0
 	for etage: int in _etages_bates_le_mois:
 		if not _ans_des_etages.has(etage):
 			_ans_des_etages[etage] = []
@@ -927,6 +934,9 @@ func _afficher_le_colosse_et_le_score(parties: int) -> void:
 	if not q8.is_empty():
 		print("Quartiers illuminés : an 8 de %d à %d (médiane %d) ; an 10 de %d à %d (médiane %d)" % [
 			q8[0], q8[-1], q8[q8.size() / 2], q10[0], q10[-1], q10[q10.size() / 2]])
+		var e := _mois_de_quartiers_eteints.duplicate()
+		e.sort()
+		print("Mois où un quartier illuminé s'éteint (message du journal), par partie : de %d à %d (médiane %d)" % [e[0], e[-1], e[e.size() / 2]])
 	for etage in range(1, ReglesColosse.nombre_d_etages() + 1):
 		var ans: Array = _ans_des_etages.get(etage, [])
 		ans.sort()

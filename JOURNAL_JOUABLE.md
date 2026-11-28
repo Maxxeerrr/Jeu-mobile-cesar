@@ -276,3 +276,5 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
   (`col_lent`) : il dépense son or plus tôt et s'en sort moins bien (une partie en dette à −24 743, une autre à 6 338
   habitants au lieu de 10 324). Non retenu. Le joueur lent ne bâtit donc pas de Colosse en Normal avec la taxe 3/4/6 :
   pour lui, le mode Doux (5 ou 6 étages).
+- Tentation de conclure à T+3 h 59 : refusée (ronde 17 : textes ; fréquence du message « quartier éteint »).
+  Message « quartier éteint » : 0 à 1 fois par partie (expert, 2 parties) : pas de répétition.
