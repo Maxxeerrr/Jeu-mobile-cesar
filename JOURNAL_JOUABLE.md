@@ -220,3 +220,9 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
 - Travail réel jusqu'ici : environ **3 h** (26/11 13 h 35-14 h 33 et 15 h 21-17 h 16, plus 4 min le 28/11). Le verrou
   comptait l'horloge depuis le 26/11 : il m'a laissé conclure trop tôt. Je l'ai recalé (`.claude/jouable_debut.txt` =
   maintenant − 3 h) : il reste **4 h de travail**, conclusion permise à T+6 h 30.
+- **Remesure de l'état réel** (28/11, 6 parties, `docs/mesures/v_*`) : expert 5 000 hab. an 4 m9, trésor an 5 / an 10
+  28 367 / 209 314, Colosse 6/6, score 47 380 ; lent 0 effondrement (1 partie finit à −82 942), score 35 110 (+35 %) ;
+  moyen 195 625 or, score 43 660 ; sans ordres : 4 médailles contre 9 ; **Doux lent** : 6 sur 6 au bout, carte
+  pleine ; **Exigeant expert** : trésor an 10 de 25 737 à 163 968, 4 étages.
+- **J2.3 vue des services** faite (capture `docs/jouable/vue_des_services/`). **Mois** : 45 → 40,5 ms (population,
+  montée des maisons, colère de l'eau sans listes ; parties identiques au chiffre près).
