@@ -45,7 +45,7 @@ const REGLAGES: Dictionary = {
 	},
 	NORMAL: {
 		"tresor_de_depart": DonneesBatiments.TRESOR_DE_DEPART,
-		"taxe_par_habitant": [3.0, 4.0, 5.0],
+		"taxe_par_habitant": [3.0, 4.0, 6.0],
 		"facteur_des_frais": 1.0,
 		"couts_des_etages": DonneesColosse.COUTS_DES_ETAGES,
 		"facteur_des_imprevus": 1.0,

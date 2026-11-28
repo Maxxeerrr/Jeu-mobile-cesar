@@ -1087,7 +1087,7 @@ carte classique : un peu moins de jardins au bord de l'eau (20 offrandes au lieu
 | Réglage | Doux | Normal | Exigeant |
 |---|---|---|---|
 | Or au départ (section 2) | 4 000 | 2 500 | 2 000 |
-| Taxe du Roi par habitant, ans 2-4 / 5-7 / 8-10 (10.3) | 2 / 3 / 3 | **3 / 4 / 5** | 3 / 6 / 10 |
+| Taxe du Roi par habitant, ans 2-4 / 5-7 / 8-10 (10.3) | 2 / 3 / 3 | **3 / 4 / 6** | 3 / 6 / 10 |
 | Frais des bâtiments (10.1) | ×1 | ×1 | ×1,25 |
 | Prix des étages du Colosse (17.3) | 1 000 / 4 000 / 15 000 / 50 000 / 120 000 / 250 000 | voir 21.4 | comme Normal |
 | Chance des imprévus (11 : incendie, malédiction, mauvaise récolte, maladie) | ×0,7 | ×1 | ×1,5 |
@@ -1120,7 +1120,8 @@ Mesures (6 parties, `docs/mesures/d_*`, `e*_exigeant`) :
 
 ### 21.4 L'or ne déborde plus en fin de partie
 - **Taxe du Roi qui grossit avec l'humeur du Roi** (mêmes tranches que les ordres, 17.6) : 3 or par habitant les
-  ans 2 à 4, **4** les ans 5 à 7, **5** les ans 8 à 10 (avant : 3 toute la partie). Le bonus du 3ᵉ étage (−10 %) et la
+  ans 2 à 4, **4** les ans 5 à 7, **6** les ans 8 à 10 (avant : 3 toute la partie ; 5 les ans 8 à 10 jusqu'au 28/11,
+  mesure `t6_*` : l'expert finit à 160 000 or au lieu de 209 000, le joueur lent ne finit plus jamais en dette). Le bonus du 3ᵉ étage (−10 %) et la
   déclaration (14) s'appliquent toujours.
 - **Le Colosse coûte beaucoup plus** : c'est la grande dépense choisie de la fin de partie. En Normal :
   **2 000 / 10 000 / 40 000 / 150 000 / 250 000 / 250 000** (702 000 en tout ; mesure `c250_*` : l'expert finit son
@@ -1166,8 +1167,9 @@ le joueur lent (essais refusés : taxe 6 or les ans 8 à 10, prix des bâtiments
 - **Ne sont plus tirés** : « Maisons bien servies » (ville_vivante) et « Pas de fontaine » (silence) : l'expert qui
   ignore les ordres les tenait 17 fois sur 17 et 10 fois sur 10. Leurs définitions restent (anciennes sauvegardes).
 - **Nouveaux** :
-  - **« Garder de l'or »** : au mois 12, avant la taxe, avoir au moins **2 / 3 / 4 or par habitant** du mois 1 (selon
-    l'humeur du Roi) **et** au moins **la moitié du trésor de janvier**. On renonce à bâtir (ou à un étage du Colosse).
+  - **« Garder de l'or »** : au mois 12, avant la taxe, avoir au moins **tout l'or de janvier, plus 1 / 2 / 3 or par
+    habitant** du mois 1 (selon l'humeur du Roi). On renonce à bâtir, ou à l'étage du Colosse de l'année (28/11 ;
+    avant : le plus grand de « 2 / 3 / 4 par habitant » et « la moitié de janvier »).
   - **« Deuil »** : au mois 12, avoir **un temple, un autel ou un théâtre de moins** qu'au mois 1 (tous les bâtiments de
     religion et de loisirs comptent, en marche ou non). On démolit un lieu aimé, et on n'en bâtit pas d'autre de l'année.
 - **« Plus d'habitants »** devient jouable pour un joueur lent : **+60 % / +40 %** (avant +80 % / +50 %).
@@ -1175,7 +1177,10 @@ le joueur lent (essais refusés : taxe 6 or les ans 8 à 10, prix des bâtiments
   « Deuil » : 3 tenus sur 14 en l'ignorant. **« Garder de l'or » reste tenu sans effort par l'expert riche** (10 sur
   10 en l'ignorant, avant même la règle de la moitié de janvier ; essai à **tout** l'or de janvier : encore 9 sur 9, car
   le trésor d'un joueur riche grossit chaque année de lui-même) ; « Plus d'habitants » aussi (5 sur 5) : à revoir. Ces
-  deux ordres coûtent au joueur qui grandit ou qui n'a pas de réserve, pas au joueur riche.
+  deux ordres coûtent au joueur qui grandit ou qui n'a pas de réserve, pas au joueur riche. Avec la règle du 28/11
+  (« tout janvier, plus »), l'expert qui ignore les ordres le tient encore 9 fois sur 9 : sans médailles il n'achète
+  presque pas d'étages, son or s'accumule de lui-même. L'ordre coûte à qui dépense (l'expert qui joue les ordres
+  renonce à un étage cette année-là).
 
 ### 21.7 Les premiers pas du règne
 - 8 petits objectifs pour les premières minutes, cochés dès qu'ils sont remplis (à la pose, sans attendre la fin du

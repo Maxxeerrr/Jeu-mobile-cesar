@@ -369,7 +369,7 @@ static func decret_affiche(ville: Ville, couverture: Dictionary = {}) -> Diction
 			condition = "%d %% des habitations servies par %d services" % [progression["cible"], definition["services"]]
 		# Session « jouable » (REGLES.md 21.6).
 		"or_garde":
-			condition = "Avoir au moins %s or au mois %d, avant la taxe" % [Aide._milliers(int(progression["cible"])), DonneesDecrets.MOIS_DU_JUGEMENT]
+			condition = "Avoir au moins %s or au mois %d, avant la taxe (votre or de janvier, et plus)" % [Aide._milliers(int(progression["cible"])), DonneesDecrets.MOIS_DU_JUGEMENT]
 		"perte_de_batiments":
 			condition = "Démolir %d temple, autel ou théâtre, sans le remplacer" % progression["cible"]
 		_:

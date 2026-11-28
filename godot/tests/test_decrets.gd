@@ -444,11 +444,12 @@ func test_le_deuil_est_sauvegarde() -> void:
 
 
 
-func test_garder_de_l_or_demande_aussi_la_moitie_du_tresor_de_janvier() -> void:
+func test_garder_de_l_or_ajoute_l_or_de_janvier() -> void:
 	ville.date = DateJeu.new(3, 6)
 	_decret("garder_l_or", {"ames": 100, ReglesDecrets.CLE_DU_TRESOR: 100000})
 	var part: float = DonneesDecrets.DEFINITIONS["garder_l_or"]["part_de_janvier"]
-	assert_eq(ReglesDecrets.progression(ville)["cible"], int(100000 * part), "un joueur riche doit garder la moitié de son or")
+	var par: int = DonneesDecrets.DEFINITIONS["garder_l_or"]["or_par_habitant"][0]
+	assert_eq(ReglesDecrets.progression(ville)["cible"], int(100000 * part) + 100 * par, "un joueur riche garde son or de janvier, et plus")
 
 
 

@@ -227,3 +227,7 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
 - **J2.3 vue des services** faite (capture `docs/jouable/vue_des_services/`). **Mois** : 45 → 40,5 ms (population,
   montée des maisons, colère de l'eau sans listes ; parties identiques au chiffre près).
 - Tentation de conclure à T+3 h 22 (compteur recalé) : refusée ; je travaille pendant les essais w (fleuve, mois).
+- **Taxe 3/4/6 et « Garder de l'or » = tout janvier + 1/2/3 par habitant** (mesures `t6_*`, `w_*`) : expert trésor an 10
+  médiane 171 479 (cible ≤ 150 000 : presque), Colosse 6 ; lent 0 effondrement, jamais en dette, score médian 31 812
+  (expert 47 400 : +49 %) ; moyen 213 747 ; G7 : « Garder de l'or » toujours tenu par l'expert qui ignore les ordres
+  (9/9), expliqué dans `REGLES.md` 21.6. Mois : 45 → 38,6 ms (fleuve calculé une fois, maladie, listes évitées).
