@@ -342,3 +342,4 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
 - Audit final : 10 parties expert et 10 parties lent rejouées sur le code de fin de session : identiques ligne pour ligne à `fin2_expert.txt` et `fin2_lent.txt` (129 lignes chacune).
 - Textes : « N habitants » sépare aussi les milliers dans les messages (`Affichage.ames`). 994 tests verts ; HUD 1280×720 sans texte coupé.
 - Carte 7, joueur lent en Normal, analysé : croissance plus lente (plan retourné qui perd 17 % de ses cases), puis taxe des ans 5-10 → grâce, dette, colère. Probablement le plan, pas la carte (TODO 47 complété).
+- TODO 49 fait : la barre du haut sépare les milliers (« 287 028 »). Essai avec un trésor de 287 028 en 1280×720 et 1920×1080 : rien de coupé ni de chevauché ; la date et les boutons sont calés à droite, seule la jauge de colère rétrécit (reste au-dessus de son minimum). 994 tests ; HUD vérifié aux 4 résolutions.

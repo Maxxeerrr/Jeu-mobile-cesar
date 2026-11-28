@@ -428,9 +428,9 @@ func zones_occupees() -> Array[Rect2]:
 ## `sacrifice_proche` (en couleur d'alerte), `impot` (le nom du taux).
 func mettre_a_jour(d: Dictionary) -> void:
 	var avec: bool = d.get("avec_variations", false)
-	_oboles.ecrire("%d" % d["oboles"], d.get("oboles_var", 0), avec)
-	_ames.ecrire("%d" % d["ames"], d.get("ames_var", 0), avec)
-	_offrandes.ecrire("%d" % d["offrandes"], d.get("offrandes_var", 0), avec)
+	_oboles.ecrire(Aide._milliers(int(d["oboles"])), d.get("oboles_var", 0), avec)
+	_ames.ecrire(Aide._milliers(int(d["ames"])), d.get("ames_var", 0), avec)
+	_offrandes.ecrire(Aide._milliers(int(d["offrandes"])), d.get("offrandes_var", 0), avec)
 	_oboles.details = d.get("details_oboles", "")
 	_ames.details = d.get("details_ames", "")
 	_offrandes.details = d.get("details_offrandes", "")
