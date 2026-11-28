@@ -1123,7 +1123,8 @@ Mesures (6 parties, `docs/mesures/d_*`, `e*_exigeant`) :
   ans 2 à 4, **4** les ans 5 à 7, **5** les ans 8 à 10 (avant : 3 toute la partie). Le bonus du 3ᵉ étage (−10 %) et la
   déclaration (14) s'appliquent toujours.
 - **Le Colosse coûte beaucoup plus** : c'est la grande dépense choisie de la fin de partie. En Normal :
-  **2 000 / 10 000 / 40 000 / 150 000 / 300 000 / 300 000** (802 000 en tout ; avant : 500 / 2 000 / 5 000 / 12 000 /
+  **2 000 / 10 000 / 40 000 / 150 000 / 250 000 / 250 000** (702 000 en tout ; mesure `c250_*` : l'expert finit son
+  Colosse dans 6 parties sur 6 avec un trésor médian de 209 000 à l'an 10, le joueur lent ne change pas ; avant : 500 / 2 000 / 5 000 / 12 000 /
   25 000 / 50 000 = 94 500).
 
 Mesure finale de cette partie (Normal, 6 parties par ligne, `docs/mesures/r2_*` et `r3_*`) :

@@ -14,7 +14,7 @@
 | # | Critère | Départ | Arrivée | Cible | |
 |---|---|---|---|---|---|
 | G1 | Expert : 5 000 habitants | an 4 m9 (médiane) | an 4 m9 | an 6 ou plus | **non** (freiner l'expert par l'or affame le lent) |
-| G2 | Expert : trésor an 5 / an 10 | 62 279 / 987 096 | 28 367 / 288 028 | < 25 000 / 20 000-150 000 | **en partie** (÷ 3,4 à l'an 10) |
+| G2 | Expert : trésor an 5 / an 10 | 62 279 / 987 096 | 28 367 / 209 314 (étages 5 et 6 à 250 000) | < 25 000 / 20 000-150 000 | **en partie** (÷ 4,7 à l'an 10) |
 | G3 | Expert : jamais de dette, an 10 atteint | 6 sur 6 | 10 sur 10 | ≥ 5 sur 6 | oui |
 | G4 | Lent : effondrements ; dette médiane an 10 | 2 sur 6 ; (médiane +148 843) | **0 sur 10** ; médiane +47 265 | ≤ 1 sur 6 ; > −2 000 | oui (1 partie sur 10 finit en dette) |
 | G5 | Écart de score expert / lent | +0,4 % | **+29,5 %** (45 480 / 35 110) | ≥ 20 % | oui |
@@ -208,3 +208,10 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
 - Tentation de conclure à T+3 h 36 : refusée (ronde n° 12 : documentation).
 - Tentation de conclure à T+3 h 36 (bis) : refusée (ronde n° 13 : mesure, en cours avec l'essai c250).
 - Tentation de conclure à T+3 h 37 : refusée (ronde n° 14 : premières minutes).
+- Tentation de conclure à T+3 h 39 : refusée (ronde n° 15 : lisibilité).
+
+### Reprise du 28/11 (10 h 23) après une coupure de la session
+- Maladie plus rapide (6,7 → 5,1 ms par mois), parties identiques ; « Premier pas ! +N or » au-dessus de la case posée.
+- Étages 5 et 6 du Colosse à 250 000 (essai `c250_*`) : l'expert le finit dans 6 parties sur 6, trésor médian an 10
+  209 314 ; lent inchangé (score médian 35 110, expert 47 380 : +35 %).
+- Tests : 986 sur 986. Le verrou de durée est passé (plus de 6 h 30 depuis le début, le 26/11).

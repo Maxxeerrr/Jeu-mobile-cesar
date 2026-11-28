@@ -9,7 +9,7 @@ func before_each() -> void:
 
 
 func test_les_valeurs_sont_celles_de_regles_md() -> void:
-	assert_eq(DonneesColosse.COUTS_DES_ETAGES, [2000, 10000, 40000, 150000, 300000, 300000] as Array[int])
+	assert_eq(DonneesColosse.COUTS_DES_ETAGES, [2000, 10000, 40000, 150000, 250000, 250000] as Array[int])
 	assert_eq(ReglesColosse.nombre_d_etages(), 6)
 	assert_eq(DonneesColosse.NOMS_DES_ETAGES.size(), 6)
 	assert_eq(DonneesColosse.BONUS_EXPLIQUES.size(), 6)
