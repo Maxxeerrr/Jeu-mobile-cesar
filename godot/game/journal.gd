@@ -445,8 +445,8 @@ static func messages_du_mois(rapport: Dictionary, ville: Ville) -> Array[Diction
 	# Session « jouable » : la grâce du Roi (REGLES.md, 21.3).
 	if int(rapport.get("grace_du_roi", 0)) > 0:
 		var restantes := maxi(0, int(ReglesDifficulte.valeur(ville, "graces_du_roi")) - ville.graces_utilisees)
-		liste.append({"texte": "Grâce du Roi : votre trésor ne suffisait pas, il efface les %d or qui manquaient. %s" % [
-				int(rapport["grace_du_roi"]), "Plus de grâce pour ce règne : gardez de quoi payer !" if restantes == 0 else
+		liste.append({"texte": "Grâce du Roi : votre trésor ne suffisait pas, il efface les %s or qui manquaient. %s" % [
+				Aide._milliers(int(rapport["grace_du_roi"])), "Plus de grâce pour ce règne : gardez de quoi payer !" if restantes == 0 else
 				"Il le fera encore %s." % accorde(restantes, "fois", "fois")], "gravite": GRAVITE_ATTENTION, "temps_fort": true, "sorte": "grace"})
 	# Un quartier illuminé qui s'éteint : le bonus et les points s'en vont, on le dit (session « jouable »).
 	var eteints: int = rapport.get("quartiers_eteints", 0)

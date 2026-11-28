@@ -334,3 +334,4 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
 - Audits (ronde 10) : sauvegarde identique après relance ; endurance sans erreur (seule la fuite de texture à la fermeture, déjà connue : TODO 24).
 - Ronde 6 (résolutions, état final) : `capture_hud.gd` à 1280×720, 1366×768, 1920×1080, 2560×1440 : aucun texte coupé, trop petit ou hors de l'écran. Vu sur la capture : « Révolte : Théâtre, Théâtre détruits » → un nom répété est écrit une fois avec son nombre (« Théâtre (×2) ») dans tous les messages de pertes ; un test (993 verts).
 - TODO 43 : l'Aide précise « (prix en Normal) » pour les étages du Colosse (la taxe le disait déjà).
+- Textes : la grâce du Roi et l'écran de fin (score, habitants, record, trésor) séparent les milliers comme le reste du jeu ; écran de fin vérifié en 1280×720 ; un test (994 verts).

@@ -1198,3 +1198,9 @@ func test_un_nom_repete_est_ecrit_une_fois_avec_son_nombre() -> void:
 		if m.get("sorte", "") == "troubles":
 			texte = m["texte"]
 	assert_eq(texte, "Révolte : Théâtre (×2), %s détruits." % DonneesBatiments.BATIMENTS["puits"]["nom"])
+
+
+func test_l_ecran_de_fin_separe_les_milliers() -> void:
+	var ville := AidesDeTest.ville_d_essai()
+	ville.tresor = 123456
+	assert_true(FinDePartie.texte_des_chiffres(ville).contains("Trésor : %s or" % Aide._milliers(123456)))

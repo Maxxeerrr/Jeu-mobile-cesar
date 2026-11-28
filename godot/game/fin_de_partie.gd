@@ -244,7 +244,7 @@ func cacher() -> void:
 static func texte_de_la_raison(ville: Ville) -> String:
 	match ville.fin:
 		DonneesScenario.FIN_VICTOIRE:
-			return "Les %d ans du règne sont achevés. Votre score : %d." % [DonneesScenario.AN_LIMITE, ReglesScenario.score(ville)]
+			return "Les %d ans du règne sont achevés. Votre score : %s." % [DonneesScenario.AN_LIMITE, Aide._milliers(ReglesScenario.score(ville))]
 		DonneesScenario.FIN_DEFAITE:
 			match ville.raison_de_la_fin:
 				DonneesScenario.RAISON_DETTE:
@@ -287,12 +287,13 @@ static func texte_des_chiffres(ville: Ville) -> String:
 	return "\n".join([
 		# Quatre lignes, cinq avec celle du record : la boîte ne grandit pas (les boutons sont dessous).
 		# Session « jouable » : quatre lignes qui tiennent dans la boîte (les médailles sont sur la frise, dessous).
-		"Score : %d   Rang : %s   Colosse : %d / %d" % [ReglesScenario.score(ville),
+		"Score : %s   Rang : %s   Colosse : %d / %d" % [Aide._milliers(ReglesScenario.score(ville)),
 				"aucun" if ville.palier == 0 else ReglesScenario.nom_du_palier(ville.palier),
 				ville.etages_du_colosse, ReglesColosse.nombre_d_etages()],
 		"%s   Difficulté : %s   Fin : an %d, mois %d" % [Stockage.nom_de_la_carte(ville.numero_de_carte),
 				ReglesDifficulte.nom(ville.difficulte), ville.fin_an, ville.fin_mois],
-		"Habitants : %d  (record : %d)   Trésor : %d or" % [ReglesMaisons.population(ville), ville.population_max, ville.tresor],
+		"Habitants : %s  (record : %s)   Trésor : %s or" % [Aide._milliers(ReglesMaisons.population(ville)),
+				Aide._milliers(ville.population_max), Aide._milliers(ville.tresor)],
 		ligne_des_habitations + "   Quartiers illuminés : %d" % ville.quartiers_illumines,
 	])
 
