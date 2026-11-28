@@ -374,6 +374,17 @@ static func messages_du_mois(rapport: Dictionary, ville: Ville) -> Array[Diction
 				n.append("un bâtiment")
 			else:
 				n.append(String(DonneesBatiments.BATIMENTS[perdu["batiment"]]["nom"]))
+		# Session « jouable » (textes) : un même nom n'est écrit qu'une fois, avec son nombre (« Théâtre (×2) » au lieu
+		# de « Théâtre, Théâtre »), dans l'ordre où il apparaît.
+		var combien := {}
+		var uniques: Array[String] = []
+		for nom in n:
+			if not combien.has(nom):
+				uniques.append(nom)
+			combien[nom] = int(combien.get(nom, 0)) + 1
+		n.clear()
+		for nom in uniques:
+			n.append(nom if combien[nom] == 1 else "%s (×%d)" % [nom, combien[nom]])
 		# Refonte du HUD : trois noms au plus (la pastille restait sur cinq lignes) ; la carte montre le reste.
 		if n.size() > 3:
 			return "%s et %d autres" % [", ".join(n.slice(0, 3)), n.size() - 3]

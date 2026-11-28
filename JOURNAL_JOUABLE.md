@@ -326,3 +326,4 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
   TODO 48 corrigé. Les erreurs « RID … leaked at exit » de `mesure_perf.gd` existent aussi avec l'ancien code (l'outil
   quitte en pleine image ; le jeu n'est pas concerné).
 - Audits (ronde 10) : sauvegarde identique après relance ; endurance sans erreur (seule la fuite de texture à la fermeture, déjà connue : TODO 24).
+- Ronde 6 (résolutions, état final) : `capture_hud.gd` à 1280×720, 1366×768, 1920×1080, 2560×1440 : aucun texte coupé, trop petit ou hors de l'écran. Vu sur la capture : « Révolte : Théâtre, Théâtre détruits » → un nom répété est écrit une fois avec son nombre (« Théâtre (×2) ») dans tous les messages de pertes ; un test (993 verts).

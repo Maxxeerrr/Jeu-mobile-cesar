@@ -1187,3 +1187,14 @@ func test_nouvelle_partie_au_clavier_difficulte_atteignable_et_echap_ferme() -> 
 	SceneJeu.difficulte_voulue = avant
 	f.retour_demande.emit()
 	assert_true(ferme[0], "Échap (retour) ferme la fenêtre")
+
+
+func test_un_nom_repete_est_ecrit_une_fois_avec_son_nombre() -> void:
+	var ville := AidesDeTest.ville_d_essai()
+	var rapport := _rapport_vide()
+	rapport["emeute"] = [{"batiment": "theatre"}, {"batiment": "puits"}, {"batiment": "theatre"}]
+	var texte := ""
+	for m in Journal.messages_du_mois(rapport, ville):
+		if m.get("sorte", "") == "troubles":
+			texte = m["texte"]
+	assert_eq(texte, "Révolte : Théâtre (×2), %s détruits." % DonneesBatiments.BATIMENTS["puits"]["nom"])
