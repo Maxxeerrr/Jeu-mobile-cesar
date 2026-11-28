@@ -266,3 +266,8 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
 - Tentation de conclure à T+3 h 55 (bis) : refusée (ronde n° 13 : mesure finale en cours).
 - Tentation de conclure à T+3 h 55 (ter) : refusée. Ronde 14 (premières minutes) : déjà faite deux fois aujourd'hui, rien de neuf depuis ; en attente des mesures fin2 et col_lent.
 - Tentation de conclure à T+3 h 56 : refusée (ronde n° 15 : lisibilité, quartier qui s'éteint).
+- Tentation de conclure à T+3 h 58 : refusée (ronde 16 : débutant, essai col_lent).
+- **Essai « premiers étages moins chers » (1 000 / 5 000) pour que le joueur lent bâtisse un peu de Colosse en Normal**
+  (`col_lent`) : il dépense son or plus tôt et s'en sort moins bien (une partie en dette à −24 743, une autre à 6 338
+  habitants au lieu de 10 324). Non retenu. Le joueur lent ne bâtit donc pas de Colosse en Normal avec la taxe 3/4/6 :
+  pour lui, le mode Doux (5 ou 6 étages).
