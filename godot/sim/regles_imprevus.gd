@@ -295,18 +295,23 @@ static func _propager_les_epidemies(ville: Ville, hasard: Callable) -> Array[Vec
 	# L'hygiène de toute la ville, calculée une seule fois (une maison qui se vide n'y change rien).
 	var hygiene: PackedByteArray = ReglesRayons.couverture_de_la_ville(ville)["hygiene"]
 
-	for maison in ReglesMecontentement.habitations_occupees(ville):
-		var etat: EtatMaison = maison["etat"]
-
-		# Déjà vidée par une épidémie plus haut sur la carte, ce mois-ci.
-		if etat.niveau == DonneesMaisons.NIVEAU_LE_PLUS_BAS:
+	# Session « jouable » (G10) : on parcourt les cases dans l'ordre de lecture, comme la liste des habitations
+	# occupées d'avant, mais sans fabriquer une fiche pour chacune (les maisons avec hygiène sont écartées tout de
+	# suite). Mêmes habitations, même ordre, mêmes tirages du hasard : même résultat (vérifié sur deux parties).
+	var largeur := ville.carte.largeur
+	var cases := ville.carte.cases
+	for index in cases.size():
+		var etat: EtatMaison = cases[index].maison
+		# Pas d'habitation, une habitation vide, ou déjà vidée par une épidémie plus haut sur la carte ce mois-ci.
+		if etat == null or etat.niveau == DonneesMaisons.NIVEAU_LE_PLUS_BAS or hygiene[index] != 0:
+			continue
+		var x := index % largeur
+		@warning_ignore("integer_division")
+		var y: int = index / largeur
+		if not est_dans_un_quartier_dense(ville, x, y) 				or not Hasard.arrive(hasard, DonneesImprevus.CHANCE_D_EPIDEMIE * ReglesDifficulte.facteur_des_imprevus(ville)):
 			continue
 
-		if not _sans_hygiene(ville, hygiene, maison) \
-				or not est_dans_un_quartier_dense(ville, maison["x"], maison["y"]) \
-				or not Hasard.arrive(hasard, DonneesImprevus.CHANCE_D_EPIDEMIE * ReglesDifficulte.facteur_des_imprevus(ville)):
-			continue
-
+		var maison := {"x": x, "y": y, "etat": etat}
 		var touchees: Array[Dictionary] = [maison]
 		touchees.append_array(_voisines_occupees(ville, maison["x"], maison["y"]))
 
