@@ -77,8 +77,11 @@ Détail et bulles : `docs/VOCABULAIRE.md` (section « Session jouable »).
    - vers l'an 3-4 : un quartier qui s'illumine (« Quartier illuminé ! », rayon de lumière), le conseil « Presque
      illuminé » et son bouton « Voir le quartier » ;
    - les ordres « Garder de l'or » et « Deuil » (avec « Voir ce lieu ») ;
-   - le Colosse : 2 000 / 10 000 / 40 000 / 150 000 / 300 000 / 300 000 or ;
+   - le Colosse : 2 000 / 10 000 / 40 000 / 150 000 / 250 000 / 250 000 or (Normal) ;
    - une pose sur une grande ville : elle ne doit plus faire « sauter » l'image.
+   - la touche V (vue des services) et l'alerte « Taxe du Roi : il manque N or » si l'impôt reste bas ;
+   - une partie sur une carte à numéro (pas la classique) en *Normal* : le joueur automatique lent y souffre plus
+     (TODO 47) ; est-ce vrai à la main ?
 3. Regarder `docs/jouable/` (avant / après, planche) et la grille de jouabilité ci-dessus.
 4. Les valeurs de règles « à relire » : `REGLES.md` §21 (chaque règle est un commit annulable). À décider : TODO 41
    (la grâce du Roi peut se provoquer exprès), TODO 45 (deux ordres encore gratuits pour un joueur riche).
