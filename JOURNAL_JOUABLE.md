@@ -338,3 +338,4 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
 - Textes (suite) : tous les montants d'or qui dépassent souvent 1 000 séparent les milliers (bilan de l'an, ordre raté, amende, taxe payée ou impayée, prix d'un étage, montant de la taxe, résumé de la sauvegarde, bulles du trésor et de la date). 994 tests verts ; HUD 1280×720 sans texte coupé.
 - **Revue n° 5** (changements depuis la revue 4 : textes, âmes, outils) : rien à corriger.
 - Audit final : 10 parties expert et 10 parties lent rejouées sur le code de fin de session : identiques ligne pour ligne à `fin2_expert.txt` et `fin2_lent.txt` (129 lignes chacune).
+- Textes : « N habitants » sépare aussi les milliers dans les messages (`Affichage.ames`). 994 tests verts ; HUD 1280×720 sans texte coupé.
