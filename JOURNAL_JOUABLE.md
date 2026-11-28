@@ -22,7 +22,7 @@
 | G7 | Médailles joue / ignore ; ordre gratuit | 9 / 6 ; 2 gratuits | 9 / 4 ; « Garder de l'or » 18/18 et « Plus d'habitants » 11/12 encore tenus sans effort | écart ≥ 2 ; aucun > 90 % | **en partie** |
 | G8 | Début : vie, quoi faire, objectif proche, ≤ 3 lignes | non | 4 sur 4 (`docs/jouable/apres/01_…`) | 4 sur 4 | oui |
 | G9 | Tests | 923 | **992** | tous verts, ≥ +25 | oui |
-| G10 | Image médiane ; figeage par pose ; mois | ~3,4 ms (4,08 mesuré le 26/11) ; 93 ms ; 65 ms | **4,1-4,2 ms** au calme, avec ou sans quartiers ; **27 ms** ; ~35-39 ms | ≤ 4 ms ; ≤ 30 ms | **presque** (pose oui ; médiane comme au départ ; mois = la simulation, 35 ms) |
+| G10 | Image médiane ; figeage par pose ; mois | ~3,4 ms (4,08 mesuré le 26/11) ; 93 ms ; 65 ms | **3,6-3,9 ms** au calme (âmes à 30 i/s ; 95ᵉ centile 8-9 ms) ; **27 ms** ; ~35-39 ms | ≤ 4 ms ; ≤ 30 ms | **oui** pour l'image et la pose (mois = la simulation, 35 ms) |
 | G11 | Ancienne sauvegarde, `verifier_sauvegarde.gd` | oui | oui | oui | oui |
 | G12 | Une bulle simple par terme du haut et du panneau | non | oui (`docs/VOCABULAIRE.md`) | oui | oui |
 | G13 | « Est-ce le même jeu ? » | — | voir plus bas | verdict | — |
@@ -311,3 +311,8 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
   5 000 habitants vers l'an 4 et 5-6 étages (8 parties sur 9) ; joueur lent sous 10 000 habitants 7 fois sur 9, en
   dette sur la carte 7. Aucune règle changée (le plan retourné reste grossier) ; TODO 47 mis à jour.
 - En **Doux**, joueur lent sur les cartes 7, 42 et 1234 : 9 parties sur 9 au bout, carte remplie, 5 ou 6 étages. Le mode Doux sert bien de filet sur toutes les cartes.
+- **Mesure au calme corrigée** (`mesure_perf.gd -- calme`) : la mesure démarrait pendant le fondu de lumière et les
+  rebonds qui suivent le remplissage de la carte (36 redessins du calque des bâtiments) ; d'où le 95ᵉ centile de 20 ms
+  et les pointes de 90 ms. Au vrai calme : 95ᵉ centile 9 ms, pire 10-13 ms. L'essai des âmes à 30 i/s, jugé ce matin
+  dans ces mauvaises conditions, est **refait** : médiane 3,6-3,9 ms contre 4,2-4,4, 95ᵉ centile 8,2-9,0 contre 9,0-9,4
+  (3 mesures contre 2). **Retenu** : G10 atteint pour l'image médiane.

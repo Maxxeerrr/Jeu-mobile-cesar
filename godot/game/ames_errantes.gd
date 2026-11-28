@@ -35,6 +35,9 @@ var lumiere: CarteDeLumiere = null
 ## Chaque âme : {depart, arrivee, avancement, phase, vitesse} ; un pèlerin a en plus
 ## {chemin (cases restantes), couleur, entree (secondes depuis qu'elle entre, ou -1)}.
 var _ames: Array[Dictionary] = []
+## Le temps avant le prochain dessin (voir _process).
+var _attente_du_dessin: float = 0.0
+
 ## Nuit 3 : une âme sur ce nombre est un pèlerin.
 const UN_PELERIN_SUR: int = 3
 ## Durée de l'entrée dans le service (l'âme s'efface dans un éclat).
@@ -247,7 +250,12 @@ func _process(delta: float) -> void:
 			if trainee.size() > LONGUEUR_DE_TRAINEE:
 				trainee.remove_at(0)
 			ame["trainee"] = trainee
-	queue_redraw()
+	# Session « jouable » (G10) : redessinées 30 fois par seconde (elles avancent de 0,6 case par seconde : l'œil ne voit
+	# pas la différence ; mesuré : ≈ 0,9 ms par image à 60 i/s sur une carte pleine).
+	_attente_du_dessin -= delta
+	if _attente_du_dessin <= 0.0:
+		_attente_du_dessin = 1.0 / 30.0
+		queue_redraw()
 
 
 ## La position d'une âme dans le monde (un peu au-dessus du sol : elle flotte).
