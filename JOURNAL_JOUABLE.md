@@ -316,3 +316,7 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
   et les pointes de 90 ms. Au vrai calme : 95ᵉ centile 9 ms, pire 10-13 ms. L'essai des âmes à 30 i/s, jugé ce matin
   dans ces mauvaises conditions, est **refait** : médiane 3,6-3,9 ms contre 4,2-4,4, 95ᵉ centile 8,2-9,0 contre 9,0-9,4
   (3 mesures contre 2). **Retenu** : G10 atteint pour l'image médiane.
+- **Essai « Plus d'habitants » à 80/50/50 %** (au lieu de 60/40/40, `docs/mesures/gv_*`, 6 parties) : l'expert qui
+  ignore les ordres le tient encore 6 fois sur 7 (avant 11 sur 12) : pas de vraie différence sur si peu de tirages ; le
+  joueur lent perd une médaille (médiane 9 → 8). **Non retenu.** Cet ordre suit la croissance, que l'expert a de toute
+  façon : le rendre coûteux demanderait une autre forme (G7 reste « en partie »).
