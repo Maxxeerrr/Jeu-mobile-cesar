@@ -192,6 +192,21 @@ static func alertes(ville: Ville, deja: Dictionary = {}) -> Array[Dictionary]:
 				"details": "Le trésor est négatif depuis %d mois. Au bout de %d mois, le règne s'arrête.\nMontez l'impôt, démolissez ou mettez en pause des bâtiments coûteux." % [
 					ville.mois_de_dette, eco.MOIS_DE_DETTE_AVANT_DEFAITE]})
 
+	# Session « jouable » (filet du débutant) : la taxe du Roi qui approche dépasse le trésor. Mesuré : c'est la taxe
+	# de décembre qui fait tomber en dette un joueur resté à l'impôt bas, et la dette empêche de rien réparer ensuite.
+	var taxe := ReglesDepenses.tribut_declare(ville, ville.declaration)
+	if ville.mois_de_dette == 0 and ReglesDepenses.tribut_en_approche(ville.date) 			and ville.date.an >= eco.PREMIER_AN_DU_TRIBUT and taxe > ville.tresor:
+		var graces := maxi(0, int(ReglesDifficulte.valeur(ville, "graces_du_roi")) - ville.graces_utilisees)
+		var mois_avant := ReglesDepenses.mois_avant_le_tribut(ville.date)
+		liste.append({"cle": "taxe_trop_lourde", "gravite": ALERTE_ATTENTION, "cases": vide,
+				"texte": "Taxe du Roi %s : il manque %s or" % ["ce mois-ci" if mois_avant == 0 else "dans %d mois" % mois_avant,
+						Aide._milliers(taxe - ville.tresor)],
+				"details": "Le Roi prendra %s or au mois %d ; le trésor n'en a que %s. Sans assez d'or, c'est la dette, et en dette on ne peut plus rien bâtir.
+Remontez l'impôt (balance, en haut), évitez les grosses dépenses, mettez en pause des bâtiments inutiles.%s" % [
+					Aide._milliers(taxe), eco.MOIS_DU_TRIBUT, Aide._milliers(maxi(ville.tresor, 0)),
+					"" if graces == 0 else "
+(Le Roi peut encore effacer une taxe impayée %s.)" % Journal.accorde(graces, "fois", "fois")]})
+
 	# Flammes errantes (11.1) : un mois pour poser des gardiens.
 	var en_feu: Array[Vector2i] = []
 	for i in ville.carte.cases.size():

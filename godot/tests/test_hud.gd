@@ -1159,3 +1159,17 @@ func test_la_bulle_de_la_date_rappelle_la_difficulte() -> void:
 	var texte := String(TableauDeBord.barre_du_haut(ville, {}, {})["details_date"])
 	assert_string_contains(texte, "Difficulté : Doux")
 	assert_string_contains(texte, "3 grâces du Roi restantes")
+
+
+
+func test_une_alerte_previent_quand_la_taxe_depassera_le_tresor() -> void:
+	var ville := AidesDeTest.ville_d_essai()
+	ReglesVille.construire(ville, "parcelle", 5, 5)
+	ReglesCarte.lire_case(ville.carte, 5, 5).maison.niveau = "palais"
+	ville.date = DateJeu.new(3, 10)
+	ville.tresor = 10
+	var cles: Array = TableauDeBord.alertes(ville).map(func(a: Dictionary) -> String: return a["cle"])
+	assert_true(cles.has("taxe_trop_lourde"))
+	ville.tresor = 1000000
+	cles = TableauDeBord.alertes(ville).map(func(a: Dictionary) -> String: return a["cle"])
+	assert_false(cles.has("taxe_trop_lourde"), "assez d'or : pas d'alerte")
