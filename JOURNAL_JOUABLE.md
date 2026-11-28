@@ -4,7 +4,8 @@
 - **Début** jeudi 26/11 à 13 h 35 ; reprises le 28/11 (Max : « tu comptes en heures de travail »). Trois coupures par la limite d'utilisation (26/11 14 h 33-15 h 21, 28/11 ~12 h 15-15 h 21, et la nuit) : rien n'a tourné, le décompte du verrou a été recalé pour ne compter que le travail (7 h).
 - **Phases** : J0, J1, J2, J3 faites ; J4 faite sauf les images (pose 93 → 28 ms, image médiane 3,7 ms, mois 35 ms ;
   aucune image Scenario) ; J5 faite (5 revues de code, audits, documentation, cartes à numéro mesurées).
-- **Fin** : 28/11 vers 17 h 45, après 7 h de travail comptées par le verrou.
+- **Fin** : 28/11 à 17 h 15 (T+6 h 30 de travail compté par le verrou) ; J5 faite dans la dernière demi-heure : audits,
+  mesures des quatre profils, synthèse, envoi. Rien de nouveau après.
 - **Crédits Scenario** : aucun dépensé (aucune génération, voir J4) : solde inchangé.
 - **Outils** : Godot (tests, joueurs automatiques, captures, mesures), un agent de relecture pour la revue de code (J5).
 - **Tests** : 994 passent (départ : 923, +71). Endurance : aucune erreur. Sauvegarde : identique après relance.
