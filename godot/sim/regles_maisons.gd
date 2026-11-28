@@ -73,7 +73,14 @@ static func _niveau_d_apres(couverture: Dictionary, route: bool, rang_permis: in
 		if DonneesMaisons.ROUTE_EXIGEE[niveau] and not route:
 			continue
 
-		if DonneesMaisons.SERVICES_EXIGES[niveau].all(func(service: String) -> bool: return couverture[service]):
+		# (Une boucle simple plutôt que `all` avec une fonction anonyme : même résultat, appelée pour chaque maison
+		# chaque mois, bien plus rapide.)
+		var tous := true
+		for service: String in DonneesMaisons.SERVICES_EXIGES[niveau]:
+			if not couverture[service]:
+				tous = false
+				break
+		if tous:
 			return niveau
 
 	return DonneesMaisons.NIVEAU_LE_PLUS_BAS
@@ -168,9 +175,12 @@ static func habitants_de(etat: EtatMaison) -> int:
 
 ## La population de toute la ville.
 static func population(ville: Ville) -> int:
+	# Session « jouable » (G10) : on lit les cases directement, sans fabriquer une fiche par maison (appelée souvent).
 	var total := 0
-	for placee in maisons_de_la_ville(ville):
-		total += habitants_de(placee["etat"])
+	var habitants := DonneesMaisons.HABITANTS_PAR_NIVEAU
+	for c in ville.carte.cases:
+		if c.maison != null:
+			total += int(habitants[c.maison.niveau])
 	return total
 
 
