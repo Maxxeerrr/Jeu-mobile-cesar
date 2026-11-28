@@ -1,12 +1,12 @@
 # Journal de la session « jouable »
 
-## Synthèse (mise à jour à 16 h 40 ; la session continue jusqu'à 20 h 05)
-- **Début** jeudi 26/11 à 13 h 35. Arrêt forcé par la limite d'utilisation de 14 h 33 à 15 h 21 (rien n'a tourné).
-- **Phases** : J0, J1, J2, J3 faites ; J4 en partie (fluidité de la pose atteinte, aucune image Scenario) ;
-  J5 en cours (revue de code faite et corrigée, audits faits, documentation à jour).
+## Synthèse (mise à jour le 28/11, fin de session ; durée comptée en heures de travail)
+- **Début** jeudi 26/11 à 13 h 35 ; reprises le 28/11 (Max : « tu comptes en heures de travail »). Trois coupures par la limite d'utilisation (26/11 14 h 33-15 h 21, 28/11 ~12 h 15-15 h 21, et la nuit) : rien n'a tourné, le décompte du verrou a été recalé pour ne compter que le travail (7 h).
+- **Phases** : J0, J1, J2, J3 faites ; J4 faite sauf les images (pose 93 → 28 ms, image médiane 3,7 ms, mois 35 ms ;
+  aucune image Scenario) ; J5 faite (4 revues de code, audits, documentation, cartes à numéro mesurées).
 - **Crédits Scenario** : aucun dépensé (aucune génération, voir J4).
 - **Outils** : Godot (tests, joueurs automatiques, captures, mesures), un agent de relecture pour la revue de code (J5).
-- **Tests** : 979 passent (départ : 923, +56). Endurance : aucune erreur. Sauvegarde : identique après relance.
+- **Tests** : 993 passent (départ : 923, +70). Endurance : aucune erreur. Sauvegarde : identique après relance.
   Export Windows : `builds/jeu.exe` démarre sans erreur.
 - **Branche** `jouable`, tags `jouable-J0`, `jouable-J1`, `jouable-J2` ; chaque règle changée a son commit.
 
@@ -21,7 +21,7 @@
 | G6 | Quartiers illuminés an 8 : expert / lent | — | 22 / 15 | ≥ 3 / ≥ 1 | oui |
 | G7 | Médailles joue / ignore ; ordre gratuit | 9 / 6 ; 2 gratuits | 9 / 4 ; « Garder de l'or » 18/18 et « Plus d'habitants » 11/12 encore tenus sans effort | écart ≥ 2 ; aucun > 90 % | **en partie** |
 | G8 | Début : vie, quoi faire, objectif proche, ≤ 3 lignes | non | 4 sur 4 (`docs/jouable/apres/01_…`) | 4 sur 4 | oui |
-| G9 | Tests | 923 | **992** | tous verts, ≥ +25 | oui |
+| G9 | Tests | 923 | **993** | tous verts, ≥ +25 | oui |
 | G10 | Image médiane ; figeage par pose ; mois | ~3,4 ms (4,08 mesuré le 26/11) ; 93 ms ; 65 ms | **3,6-3,9 ms** au calme (âmes à 30 i/s ; 95ᵉ centile 8-9 ms) ; **27 ms** ; ~35-39 ms | ≤ 4 ms ; ≤ 30 ms | **oui** pour l'image et la pose (mois = la simulation, 35 ms) |
 | G11 | Ancienne sauvegarde, `verifier_sauvegarde.gd` | oui | oui | oui | oui |
 | G12 | Une bulle simple par terme du haut et du panneau | non | oui (`docs/VOCABULAIRE.md`) | oui | oui |
@@ -44,7 +44,10 @@ les ordres coûtent, le joueur lent ne s'effondre plus, et il y a un but d'espac
 - Le joueur automatique sert parfaitement ses quartiers : à l'an 8 il en a 22 sur 22 possibles. Un humain en aura moins,
   mais la mesure ne le prouve pas.
 - « Garder de l'or » et « Plus d'habitants » ne coûtent rien à un joueur riche ou rapide.
-- Le passage d'un mois fige encore ~47 ms sur une carte pleine (toutes les 15 secondes en ×1) : c'est la simulation.
+- Le passage d'un mois fige encore ~35 ms sur une carte pleine (toutes les 15 secondes en ×1) : c'est la simulation ; et
+  les rebonds des maisons qui montent coûtent ~20 ms par image pendant 0,45 s (TODO 48).
+- Sur les cartes à numéro, le joueur lent s'en sort moins bien qu'en classique en Normal (très bien en Doux) : à vérifier
+  à la main (TODO 47).
 - Aucun nouveau dessin : la cohérence des bâtiments (7/10 du testeur) et les sons « trop IA » ne sont pas traités.
 
 ## Décisions prises sans Max (à relire) — une ligne par règle changée : avant → après → mesure
