@@ -290,3 +290,7 @@ La session s'est arrêtée bien avant les 7 heures prévues (limite d'utilisatio
 - Tentation de conclure à T+4 h 03 (bis) : refusée (ronde 21 : raccord des boucles).
   Raccords des boucles : ambiance saut 462 pour un pas ordinaire de 418, musique 0 : pas de clic au bouclage.
 - Tentation de conclure à T+4 h 04 : refusée (ronde 22 : robustesse déjà faite ; chantier : vitesse du mois).
+- **Essai « âmes errantes redessinées 30 fois par seconde »** (G10) : coupées, elles coûtent ~0,9 ms par image.
+  Redessinées une image sur deux : médiane 4,3 → 3,5-3,6 ms (4 mesures), mais 95ᵉ centile 21-58 ms contre 10-14 ms
+  avec l'ancien code (2 mesures chacun, même machine, même heure). Plus d'à-coups visibles : **non retenu**.
+  G10 reste « presque » : médiane ~4,2 ms.
