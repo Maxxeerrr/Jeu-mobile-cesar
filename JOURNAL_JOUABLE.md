@@ -28,6 +28,9 @@
 | G13 | « Est-ce le même jeu ? » | — | voir plus bas | verdict | — |
 
 Joueur moyen : trésor an 10 213 747, score 43 660, Colosse 4. Sans ordres : 4 médailles (2 à 5), score 41 600.
+**Doux** (joueur lent, 6 parties) : 6 sur 6 au bout, carte remplie, 5 ou 6 étages (cible : gagner 5 fois sur 6) : oui.
+**Exigeant** (expert, 6 parties) : frôle la dette dans les 6 (2 000 à 4 700 or après une taxe de 6 000 à 9 500), 4 étages
+(cible : au moins 1 sur 3) : oui. Mois sur carte pleine : 45 → 35 ms (`mesure_sim.gd`), parties identiques.
 
 **G13, verdict honnête** (captures `docs/jouable/avant/` et `apres/`, décrites comme un inconnu) : à l'œil, c'est le même
 jeu, même ville, même interface. On voit en plus des colonnes de lumière au-dessus des quartiers réussis (la ville pleine

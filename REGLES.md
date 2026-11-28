@@ -1093,7 +1093,11 @@ carte classique : un peu moins de jardins au bord de l'eau (20 offrandes au lieu
 | Chance des imprévus (11 : incendie, malédiction, mauvaise récolte, maladie) | ×0,7 | ×1 | ×1,5 |
 | Grâces du Roi par règne (21.3) | 3 | 1 | 0 |
 
-Mesures (6 parties, `docs/mesures/d_*`, `e*_exigeant`) :
+Mesure finale du 28/11 (6 parties, `docs/mesures/fin2_doux_lent.txt`, `fin2_exigeant_expert.txt`) : **Doux, joueur lent**
+6 sur 6 au bout, carte remplie, 5 ou 6 étages, score médian 47 075 ; **Exigeant, expert** : dans les 6 parties, une année où il
+ne lui reste après la taxe que 2 000 à 4 700 or (moins de la moitié d'une taxe) ; 4 étages ; trésor an 10 de 25 737 à 163 968.
+
+Mesures d'avant (6 parties, `docs/mesures/d_*`, `e*_exigeant`) :
 - **Doux, joueur lent** : 6 parties sur 6 vont au bout, carte remplie, 5 ou 6 étages, trésor an 10 de 67 000 à 307 000
   (cible : gagner 5 fois sur 6). Généreux, voulu pour apprendre.
 - **Exigeant, expert** : jamais de défaite, mais **5 parties sur 6 finissent une année avec moins d'un cinquième d'une
