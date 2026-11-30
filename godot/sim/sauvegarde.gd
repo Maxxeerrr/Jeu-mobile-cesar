@@ -122,6 +122,11 @@ static func vers_dictionnaire(ville: Ville) -> Dictionary:
 		"quartiers_record": ville.quartiers_record,
 		# Les premiers pas du règne (21.7), facultatifs : voir la lecture.
 		"jalons": ville.jalons,
+		# Les demandes du Roi (section 22, nuit 5), facultatives : une ancienne sauvegarde n'en a pas.
+		"demande": ville.demande,
+		"demande_depart": ville.demande_depart,
+		"derniere_demande": ville.derniere_demande,
+		"demandes_tenues": ville.demandes_tenues,
 	}
 
 
@@ -156,6 +161,17 @@ static func depuis_dictionnaire(donnees: Dictionary) -> Ville:
 			if (depart as Dictionary).has(cle):
 				ville.decret_depart[cle] = int((depart as Dictionary)[cle])
 	ville.sceaux = maxi(0, int(donnees.get("sceaux", 0)))
+	var demande: Variant = donnees.get("demande", DonneesDemandes.AUCUNE)
+	var depart_demande: Variant = donnees.get("demande_depart", {})
+	if demande is String and DonneesDemandes.DEFINITIONS.has(demande) and depart_demande is Dictionary:
+		ville.demande = demande
+		ville.demande_depart = {}
+		for cle in (depart_demande as Dictionary):
+			var v: Variant = (depart_demande as Dictionary)[cle]
+			ville.demande_depart[String(cle)] = v if v is String else int(v)
+	var derniere: Variant = donnees.get("derniere_demande", DonneesDemandes.AUCUNE)
+	ville.derniere_demande = derniere if derniere is String and DonneesDemandes.DEFINITIONS.has(derniere) else DonneesDemandes.AUCUNE
+	ville.demandes_tenues = maxi(0, int(donnees.get("demandes_tenues", 0)))
 	ville.jugements = _lire_les_jugements(donnees.get("jugements", []))
 	ville.ames_par_an = _lire_les_ames_par_an(donnees.get("ames_par_an", []))
 	ville.etages_du_colosse = clampi(int(donnees.get("etages_du_colosse", 0)), 0, ReglesColosse.nombre_d_etages())

@@ -126,6 +126,10 @@ static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
 	var decret := {}
 	if not ville.decrets_ignores and ReglesDecrets.est_le_mois_du_jugement(ville.date):
 		decret = ReglesDecrets.juger(ville, tresor_avant_le_prelevement)
+	# Les demandes du Roi (section 22, nuit 5) : jugées à la fin du mois 9.
+	var demande_jugee := {}
+	if not ville.decrets_ignores and ReglesDemandes.est_le_mois_du_verdict(ville.date):
+		demande_jugee = ReglesDemandes.juger(ville)
 
 	ReglesMecontentement.mettre_a_jour_le_mecontentement(ville, {"famine": famine, "tribut_impaye": tribut_impaye, "controle": controle})
 
@@ -148,6 +152,8 @@ static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
 	ville.historique.clear()
 	# Annoncé quand on entre au mois 1 (la ville est déjà celle du nouveau mois).
 	var decret_annonce := ReglesDecrets.annoncer(ville, hasard) if not ville.decrets_ignores and ReglesDecrets.est_le_mois_d_annonce(ville.date) else DonneesDecrets.AUCUN
+	var demande_annoncee := ReglesDemandes.annoncer(ville, hasard) \
+			if not ville.decrets_ignores and ville.fin == DonneesScenario.FIN_AUCUNE and ReglesDemandes.est_le_mois_d_annonce(ville.date) else DonneesDemandes.AUCUNE
 
 	ville.mois_de_dette = ville.mois_de_dette + 1 if ville.tresor < 0 else 0
 
@@ -175,6 +181,9 @@ static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
 		"declaration": declaration,
 		"decret": decret,
 		"decret_annonce": decret_annonce,
+		# Les demandes du Roi (section 22) : le verdict de ce mois ({} sinon) et la demande annoncée ("" sinon).
+		"demande_jugee": demande_jugee,
+		"demande_annoncee": demande_annoncee,
 		"famine": famine,
 		"habitations_abandonnees": habitations_abandonnees,
 		"mecontentement": ville.mecontentement,

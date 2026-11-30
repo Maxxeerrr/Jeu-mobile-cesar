@@ -102,7 +102,7 @@ les précédents, plus ce qui est écrit dans sa ligne.
 
 ## 5. Économie (par mois)
 - Impôt : 1 denier par âme
-- Production d'un jardin : 15 unités d'offrandes *(ajusté après checkpoint n°1, avant : 20)*
+- Production d'un jardin : **30** unités d'offrandes *(nuit 5, voir 22.1 ; avant : 15, et 20 avant le checkpoint n°1)*
 - Capacité du entrepôt : 400 unités
 - Consommation : 1 unité d'offrandes pour 10 âmes
 - Sans nourriture : les maisons perdent la condition « nourriture » (donc descendent)
@@ -122,7 +122,7 @@ les précédents, plus ce qui est écrit dans sa ligne.
 
 ## 6. Temps
 - 1 tick = 1 mois
-- Durée d'un mois en vitesse x1 : **15 secondes** *(2026-11-21, choisi par Claude en autonomie après le premier testeur :
+- Durée d'un mois en vitesse x1 : **12 secondes depuis la nuit 5 (22.1)** ; avant : **15 secondes** *(2026-11-21, choisi par Claude en autonomie après le premier testeur :
   « beaucoup trop vite » ; avant : 10 secondes, décidé par Max le 2026-11-16 ; avant encore : 5 secondes)*. Une partie de
   10 ans dure 30 minutes en ×1, 15 minutes en ×2, sans compter les pauses. **À relire par Max.**
 - Vitesses : pause, x1, x2
@@ -344,7 +344,7 @@ annuelle ». Avant : au mois 4, 20 % de chance que **tous** les jardins au bord 
 - Chaque bâtiment a un **âge** en mois, qui part de 0 à sa construction et
   augmente de 1 chaque mois. *(âge suivi : choix de Max)*
 - **Durée de vie : 60 mois** (5 ans), la même pour tous. Au-delà, le bâtiment
-  est **vieux** : il a **2 %** de chance par mois de s'ébouler.
+  est **vieux** : il a **1 %** de chance par mois de s'ébouler *(nuit 5, 22.1 ; avant : 2 %)*.
 - **Mal entretenu** : tant que le **trésor est négatif**, ce risque est
   **doublé** pour les vieux bâtiments (4 %), et les bâtiments **jeunes** ont
   aussi **2 %** de chance par mois de s'ébouler.
@@ -1205,3 +1205,42 @@ le joueur lent (essais refusés : taxe 6 or les ans 8 à 10, prix des bâtiments
   turquoise, maisons habitées qui ne l'ont pas cerclées de rouge.
 - La bulle de la date rappelle la difficulté et les grâces du Roi restantes.
 - Pendant « Deuil », le panneau conseille le lieu qui prive le moins de maisons (bouton « Voir ce lieu »).
+
+
+## 22. Nuit 5 (2026-11-30) — retours de Max après une partie complète, **à relire par Max**
+Proposé, mesuré et codé par Claude en autonomie (Max : « il faut que la partie dure 20-25 minutes et qu'il y ait plus
+d'enjeux ou d'événements » ; « trop de potagers » ; ennui à partir de l'an 7-8).
+
+### 22.1 Chiffres changés
+- **Un mois dure 12 secondes** en ×1 (avant : 15, section 6). Une partie de 10 ans dure 24 minutes en ×1, 12 en ×2.
+- **Un jardin produit 30** offrandes par mois (avant : 15, section 5) ; **40 au bord de l'eau** (avant : 20). Il en faut
+  deux fois moins : Max en avait couvert tout le bord du fleuve.
+- **Éboulement d'un vieux bâtiment : 1 % par mois** (avant : 2 %, section 11.5). Les ans 7 à 10, les bâtiments des
+  premières années vieillissaient tous en même temps et tombaient en série. Le doublement en dette ne change pas.
+
+### 22.2 Les demandes du Roi (nouvelle règle)
+- En plus de l'ordre de l'année, **chaque année des ans 3 à 10**, le Roi fait une **demande** quand on entre au
+  **mois 6**. Elle est jugée à la **fin du mois 9** (4 mois pour la tenir).
+- Quatre sortes, tirées au hasard (jamais la même deux ans de suite) ; le niveau suit l'humeur du Roi (17.6) :
+  - **De nouveaux bâtiments** : avoir 2 (ans 3-4), 3 (ans 5-7) ou 4 (ans 8-10) bâtiments de plus d'un service que la
+    ville a déjà (Temple, École, Théâtre, Bains, Vigiles, Marché, Fontaine, Petit autel ; tiré parmi ceux qu'elle a) ;
+  - **Plus d'habitants** : 10 % d'habitants de plus qu'à l'annonce (au moins 300 de plus) ;
+  - **Des réserves** : au verdict, assez de nourriture en réserve pour 3 mois de repas (comptés à l'annonce) ;
+  - **Une ville calme** : au verdict, la colère a baissé de 20 (tirée seulement si la colère est d'au moins 20).
+- **Tenue : +1 000 au score et −10 de colère. Ratée : rien** (c'est une chance, pas une menace : la ville est déjà
+  assez punie par ailleurs).
+- Le score (17.5) compte donc aussi **1 000 points par demande tenue**.
+- Pas de demande quand les ordres sont coupés (`decrets_ignores`), ni après la fin du règne.
+
+### 22.3 Ce que le joueur voit en plus (affichage seul)
+- **Les ordres du Roi, leurs jugements et les demandes arrivent sur un grand parchemin** qui met le jeu en pause jusqu'à
+  ce qu'on le ferme (signature et sceau du Roi). Les autres annonces restent de petites cartes.
+- **Fenêtre Finances** (bouton en haut, touche F, jeu en pause) : le bilan du mois, l'impôt (bas, normal, haut, avec
+  l'or estimé et la colère), la taxe du Roi et sa déclaration, le Colosse (prix, bouton « Bâtir »).
+- **Barre du haut refaite** : un bandeau continu en trois groupes (la ville, le temps, les fenêtres) ; la colère est
+  toujours visible ; la taxe n'y apparaît que pendant ses 3 mois d'avertissement.
+- **Nouvelles alertes** : « Nourriture : plus que N mois de réserve » (avant la famine), « N habitations sans eau »,
+  « N bâtiments détruits à reconstruire » avec un bouton **Reconstruire** (tout rebâtir au même endroit, au prix
+  normal). Un son quand un danger nouveau apparaît.
+- **Marques sur la carte, toujours visibles** : une goutte bleue sur les habitations sans eau, une croix violette sur
+  celles exposées à la maladie, un losange rouge sur les bâtiments détruits.

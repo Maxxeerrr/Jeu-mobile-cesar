@@ -427,6 +427,17 @@ static func messages_du_mois(rapport: Dictionary, ville: Ville) -> Array[Diction
 		# 2026-11-21, retour du testeur (« décrets pas compris ») : ce que rapporte et coûte un décret.
 		liste.append({"texte": "Le Roi ordonne pour l'année (ordre « %s ») : %s, d'ici le mois %d. Tenu : vous pouvez bâtir un étage de son Colosse. Raté : il prend %d %% du trésor." % [DonneesDecrets.DEFINITIONS[annonce]["nom"],
 				carte.get("condition", ""), DonneesDecrets.MOIS_DU_JUGEMENT, roundi(ReglesColosse.part_de_la_penalite(ville) * 100.0)], "gravite": GRAVITE_ATTENTION, "temps_fort": true, "sorte": "decret"})
+	# Nuit 5 : les demandes du Roi (REGLES.md, 22).
+	var verdict: Dictionary = rapport.get("demande_jugee", {})
+	if not verdict.is_empty():
+		var nom_de_la_demande := String(DonneesDemandes.DEFINITIONS[String(verdict["demande"])]["nom"])
+		liste.append({"texte": ("Demande « %s » tenue : +%s au score." % [nom_de_la_demande, Aide._milliers(DonneesDemandes.POINTS_D_UNE_DEMANDE_TENUE)]) if verdict["tenue"]
+				else "Demande « %s » ratée (rien de perdu)." % nom_de_la_demande,
+				"gravite": GRAVITE_BON if verdict["tenue"] else GRAVITE_INFO, "temps_fort": true, "sorte": "demande"})
+	if String(rapport.get("demande_annoncee", "")) != "":
+		liste.append({"texte": "Le Roi demande : %s, d'ici la fin du mois %d (+%s au score si c'est tenu)." % [
+				AnnoncesDuRegne.texte_de_la_demande(ville), DonneesDemandes.MOIS_DU_VERDICT, Aide._milliers(DonneesDemandes.POINTS_D_UNE_DEMANDE_TENUE)],
+				"gravite": GRAVITE_ATTENTION, "temps_fort": true, "sorte": "demande"})
 	var palier: int = rapport.get("palier_atteint", 0)
 	if palier > 0:
 		liste.append({"texte": "Nouveau rang : votre ville devient « %s » (+%d au score)." % [ReglesScenario.nom_du_palier(palier), DonneesScenario.POINTS_PAR_PALIER], "gravite": GRAVITE_BON, "temps_fort": true, "sorte": "palier"})

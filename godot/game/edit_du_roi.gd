@@ -155,7 +155,8 @@ func _remplir(carte: Dictionary) -> void:
 		_bouton_action.name = "Action"
 		_bouton_action.custom_minimum_size = Vector2(130, HAUTEUR_BOUTON)
 		boutons.add_child(_bouton_action)
-	var texte_lu := "J'obéis" if carte.get("genre", "") == AnnoncesDuRegne.GENRE_DECRET else "Fermer"
+	var annonce: bool = carte.get("genre", "") in [AnnoncesDuRegne.GENRE_DECRET, AnnoncesDuRegne.GENRE_DEMANDE] and String(carte.get("sceau", "")) == ""
+	var texte_lu := "J'obéis" if annonce else "Fermer"
 	if not _file.is_empty():
 		texte_lu += " (encore %d)" % _file.size()
 	_bouton_lu = Bouton.new(texte_lu, _lu).accepter_le_clavier()

@@ -1846,7 +1846,7 @@ func _annoncer_les_temps_forts() -> bool:
 			carte["texte_de_l_action"] = "Ouvrir les objectifs"
 		if carte["genre"] == AnnoncesDuRegne.GENRE_JUGEMENT and _moment_du_jugement_sonore >= 0:
 			carte["moment_du_sceau"] = _moment_du_jugement_sonore
-		if carte["genre"] in [AnnoncesDuRegne.GENRE_DECRET, AnnoncesDuRegne.GENRE_JUGEMENT]:
+		if carte["genre"] in [AnnoncesDuRegne.GENRE_DECRET, AnnoncesDuRegne.GENRE_JUGEMENT, AnnoncesDuRegne.GENRE_DEMANDE]:
 			montrer_le_parchemin(carte)
 		else:
 			proclamation.annoncer(carte)
@@ -1896,7 +1896,14 @@ func _ajouter_les_ruines(les_alertes: Array[Dictionary]) -> void:
 ## Rebâtit au même endroit tout ce qui a été détruit (tant que l'or suffit).
 func reconstruire_les_ruines() -> void:
 	var faites := 0
-	for p: Vector2i in _ruines.keys():
+	# Le plus urgent d'abord (nourriture, eau, pompiers), si l'or ne suffit pas pour tout.
+	var urgents := ["ferme", "grenier", "marche", "puits", "fontaine", "bassin", "vigiles"]
+	var ordre: Array = _ruines.keys()
+	ordre.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		var ra := urgents.find(_ruines[a])
+		var rb := urgents.find(_ruines[b])
+		return (ra if ra >= 0 else 99) < (rb if rb >= 0 else 99))
+	for p: Vector2i in ordre:
 		if ReglesVille.construire(ville, String(_ruines[p]), p.x, p.y).ok:
 			_ruines.erase(p)
 			faites += 1

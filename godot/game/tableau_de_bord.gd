@@ -302,6 +302,8 @@ static func objectifs(ville: Ville, deja: Dictionary = {}) -> Dictionary:
 		"score": p["score"],
 		"carte": Stockage.nom_de_la_carte(ville.numero_de_carte),
 		"decret": p["decret"] if p.has("decret") else decret_affiche(ville, p.get("couverture", {})),
+		"demande_texte": AnnoncesDuRegne.texte_de_la_demande(ville),
+		"demande_remplie": bool(ReglesDemandes.progression(ville).get("remplie", false)),
 		"colosse_etages": ville.etages_du_colosse, "colosse_total": ReglesColosse.nombre_d_etages(),
 		"colosse_en_attente": ReglesColosse.a_un_sceau_en_attente(ville),
 		"colosse_cout": cout_de_l_etage,

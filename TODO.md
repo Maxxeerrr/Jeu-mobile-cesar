@@ -473,3 +473,10 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
     petit calque à part, au-dessus, et ne redessiner que lui.
 49. ~~**Milliers dans la barre du haut**~~ (fait le 28/11 : « 287 028 » ; la date et les boutons sont calés à droite, seule
     la jauge de colère rétrécit, ~112 → ~72 px dans le pire cas en 1280 × 720, minimum 60 : elle reste visible).
+50. **Capture à 1920 × 1080 : la moitié droite de l'écran est bleue** (vu la nuit 5 avec `outils/capture_hud.gd`, pas
+    à 1280 × 720 ni dans les captures de Max). Sans doute un calque de l'outil ou un dessin hors écran ; à vérifier.
+51. **Les ruines à reconstruire (nuit 5) ne sont pas sauvegardées** : elles vivent dans l'affichage (`scene_jeu.gd`,
+    `_ruines`). Après un rechargement, l'alerte « à reconstruire » et les losanges rouges disparaissent. Si Max aime
+    la mécanique : les garder dans la ville (`sim/`), avec un test de sauvegarde.
+52. ~~**Le bouton « Reconstruire » rebâtit tout ou rien~~ (fait la nuit 5 : le plus urgent d'abord) de ce qui est abordable, dans l'ordre de la liste** : avec peu
+    d'or, il peut reconstruire un théâtre avant un potager. Piste : nourriture et eau d'abord.

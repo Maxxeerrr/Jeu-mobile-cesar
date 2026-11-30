@@ -197,8 +197,8 @@ func test_une_ferme_qui_touche_l_eau_produit_20_les_autres_15() -> void:
 	_construire("ferme", 2, 5)
 
 	assert_true(ReglesImprevus.au_bord_de_l_eau(ville, 1, 5))
-	assert_eq(ReglesImprevus.production_de_la_ferme(ville, 1, 5), 20)
-	assert_eq(ReglesImprevus.production_de_la_ferme(ville, 2, 5), 15)
+	assert_eq(ReglesImprevus.production_de_la_ferme(ville, 1, 5), 40)
+	assert_eq(ReglesImprevus.production_de_la_ferme(ville, 2, 5), 30)
 
 
 # ─── malédiction du Passeur (REGLES.md, 11.2, refaite le 2026-11-18) ───
@@ -229,7 +229,7 @@ func test_le_passeur_maudit_un_seul_batiment_tire_au_sort() -> void:
 	assert_eq(imprevus["fermes_inondees"], [Vector2i(1, 8)] as Array[Vector2i])
 	assert_eq(_case(1, 8).mois_d_inondation, DonneesImprevus.MOIS_D_INONDATION)
 	assert_eq(ReglesImprevus.production_de_la_ferme(ville, 1, 8), 0)
-	assert_eq(ReglesImprevus.production_de_la_ferme(ville, 1, 5), 20, "l'autre potager n'est pas touché")
+	assert_eq(ReglesImprevus.production_de_la_ferme(ville, 1, 5), 40, "l'autre potager n'est pas touché")
 
 
 func test_le_passeur_vise_d_abord_les_jardins() -> void:
@@ -307,7 +307,7 @@ func test_une_ferme_inondee_ne_produit_rien_pendant_3_mois_puis_repart() -> void
 	for i in 4:
 		productions.append(ReglesTemps.passer_un_mois(ville, Hasard.jamais())["ble_produit"])
 
-	assert_eq(productions, [0, 0, 0, 20])
+	assert_eq(productions, [0, 0, 0, 40])
 
 
 # ─── mauvaise récolte (REGLES.md, 11.3) ───
@@ -342,8 +342,8 @@ func test_divise_la_production_par_2_arrondi_vers_le_bas() -> void:
 	_construire("ferme", 3, 5)
 	ville.mauvaise_recolte = true
 
-	assert_eq(ReglesImprevus.production_de_la_ferme(ville, 3, 5), 7)
-	assert_eq(ReglesImprevus.production_de_la_ferme(ville, 1, 5), 10)
+	assert_eq(ReglesImprevus.production_de_la_ferme(ville, 3, 5), 15)
+	assert_eq(ReglesImprevus.production_de_la_ferme(ville, 1, 5), 20)
 
 
 # ─── épidémie (REGLES.md, 11.4) ───
@@ -428,7 +428,7 @@ func test_jeune_et_sans_dette_aucun_risque_vieux_2_pourcent() -> void:
 	assert_eq(ReglesImprevus.chance_d_effondrement(ville, temple), 0.0)
 
 	temple.age = 61
-	assert_eq(ReglesImprevus.chance_d_effondrement(ville, temple), 0.02)
+	assert_eq(ReglesImprevus.chance_d_effondrement(ville, temple), 0.01)
 
 
 func test_en_dette_2_pourcent_pour_un_jeune_4_pourcent_pour_un_vieux() -> void:
@@ -439,7 +439,7 @@ func test_en_dette_2_pourcent_pour_un_jeune_4_pourcent_pour_un_vieux() -> void:
 	assert_eq(ReglesImprevus.chance_d_effondrement(ville, temple), 0.02)
 
 	temple.age = 61
-	assert_eq(ReglesImprevus.chance_d_effondrement(ville, temple), 0.04)
+	assert_eq(ReglesImprevus.chance_d_effondrement(ville, temple), 0.02)
 
 
 func test_les_routes_et_les_habitations_ne_s_effondrent_jamais() -> void:
@@ -458,7 +458,7 @@ func test_un_effondrement_detruit_le_batiment() -> void:
 	_case(C, C).age = 61
 
 	# Le tirage de feu (raté), puis l'effondrement (réussi).
-	var imprevus := _imprevus(Hasard.tirages_fixes([0.99, 0.01]))
+	var imprevus := _imprevus(Hasard.tirages_fixes([0.99, 0.005]))
 
 	assert_eq_deep(imprevus["effondrements"], [{"x": C, "y": C, "batiment": "temple"}])
 	assert_eq(_case(C, C).batiment, Case.AUCUN_BATIMENT)

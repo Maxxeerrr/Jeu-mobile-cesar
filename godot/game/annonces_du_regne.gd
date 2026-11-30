@@ -27,6 +27,8 @@ const GENRE_JUGEMENT: String = "jugement"
 const GENRE_DECRET: String = "decret"
 const GENRE_PALIER: String = "palier"
 const GENRE_COLOSSE: String = "colosse"
+## Nuit 5 : une demande du Roi (annonce ou verdict, REGLES.md 22).
+const GENRE_DEMANDE: String = "demande"
 ## En cours d'année : le décret vient d'être rempli, ou ne l'est plus.
 const GENRE_AVANCEE: String = "avancee"
 ## Le premier sacrifice approche : la déclaration des âmes au Roi (REGLES.md, 14) expliquée une fois.
@@ -89,10 +91,66 @@ static func cartes_du_mois(rapport: Dictionary, ville: Ville, ames_au_debut_de_l
 	var annonce: String = rapport.get("decret_annonce", DonneesDecrets.AUCUN)
 	if annonce != DonneesDecrets.AUCUN:
 		cartes.append(nouveau_decret(annonce, ville, bilan))
+	# Nuit 5 : les demandes du Roi (REGLES.md, 22), sur le grand parchemin comme les ordres.
+	var verdict: Dictionary = rapport.get("demande_jugee", {})
+	if not verdict.is_empty():
+		cartes.append(verdict_de_la_demande(verdict, ville))
+	var demande: String = rapport.get("demande_annoncee", DonneesDemandes.AUCUNE)
+	if demande != DonneesDemandes.AUCUNE:
+		cartes.append(nouvelle_demande(ville))
 	var palier: int = rapport.get("palier_atteint", 0)
 	if palier > 0:
 		cartes.append(palier_atteint(palier, ville))
 	return cartes
+
+
+## Nuit 5 : ce que demande le Roi, en une phrase simple, avec où en est la ville.
+static func texte_de_la_demande(ville: Ville) -> String:
+	var depart := ville.demande_depart
+	var p := ReglesDemandes.progression(ville)
+	if p.is_empty():
+		return ""
+	match ville.demande:
+		"batir":
+			var nom := String(DonneesBatiments.BATIMENTS[String(depart["batiment"])]["nom"])
+			return "Avoir %d « %s » (vous en avez %d)" % [int(p["cible"]), nom, int(p["valeur"])]
+		"ames":
+			return "Atteindre %s habitants (vous en avez %s)" % [Aide._milliers(int(p["cible"])), Aide._milliers(int(p["valeur"]))]
+		"reserve":
+			return "Garder %s de nourriture en réserve (vous en avez %s)" % [Aide._milliers(int(p["cible"])), Aide._milliers(int(p["valeur"]))]
+		"calme":
+			return "Faire descendre la colère à %d ou moins (elle est à %d)" % [int(p["cible"]), int(p["valeur"])]
+	return ""
+
+
+static func nouvelle_demande(ville: Ville) -> Dictionary:
+	var lignes: Array[Dictionary] = []
+	lignes.append(_ligne("%s, d'ici la fin du mois %d." % [texte_de_la_demande(ville), DonneesDemandes.MOIS_DU_VERDICT], Journal.GRAVITE_ATTENTION))
+	lignes.append(_ligne("Tenue : +%s au score et −%d de colère." % [Aide._milliers(DonneesDemandes.POINTS_D_UNE_DEMANDE_TENUE),
+			DonneesDemandes.CALME_D_UNE_DEMANDE_TENUE], Journal.GRAVITE_BON))
+	lignes.append(_ligne("Ratée : rien de grave, le Roi oublie.", Journal.GRAVITE_INFO))
+	var carte := _carte(GENRE_DEMANDE, "AN %d, MOIS %d · DEMANDE DU ROI" % [ville.date.an, ville.date.mois],
+			"Le Roi demande : « %s »" % DonneesDemandes.DEFINITIONS[ville.demande]["nom"], lignes, EMBLEME_DU_ROI)
+	if ville.demande == "batir":
+		carte["batiment"] = String(ville.demande_depart["batiment"])
+	return carte
+
+
+static func verdict_de_la_demande(verdict: Dictionary, ville: Ville) -> Dictionary:
+	var nom := String(DonneesDemandes.DEFINITIONS[String(verdict["demande"])]["nom"])
+	var lignes: Array[Dictionary] = []
+	var carte: Dictionary
+	if verdict["tenue"]:
+		lignes.append(_ligne("Le Roi est content : +%s au score, −%d de colère." % [Aide._milliers(DonneesDemandes.POINTS_D_UNE_DEMANDE_TENUE),
+				DonneesDemandes.CALME_D_UNE_DEMANDE_TENUE], Journal.GRAVITE_BON))
+		lignes.append(_ligne("Demandes tenues ce règne : %d." % ville.demandes_tenues, Journal.GRAVITE_BON))
+		carte = _carte(GENRE_DEMANDE, "FIN DU MOIS %d · LE ROI JUGE" % DonneesDemandes.MOIS_DU_VERDICT, "Demande « %s » tenue !" % nom, lignes, EMBLEME_DU_ROI)
+		carte["sceau"] = SCEAU_TENU
+	else:
+		lignes.append(_ligne("Pas cette fois. Rien n'est perdu : une autre demande viendra l'an prochain.", Journal.GRAVITE_ATTENTION))
+		carte = _carte(GENRE_DEMANDE, "FIN DU MOIS %d · LE ROI JUGE" % DonneesDemandes.MOIS_DU_VERDICT, "Demande « %s » ratée" % nom, lignes, EMBLEME_DU_ROI)
+		carte["sceau"] = SCEAU_RATE
+	return carte
 
 
 ## Le bilan de l'année qui vient de finir, en une ligne : les âmes (et leur écart), le sacrifice, le trésor ;

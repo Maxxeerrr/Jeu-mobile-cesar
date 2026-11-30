@@ -278,13 +278,13 @@ Un rocher gêne ? Prenez « Démolir » et cliquez-le : il est déblayé pour " 
 
 Sans rien en main, passez la souris sur une case pour voir ce qu'il y a dessus, et cliquez (gauche ou droit) pour ouvrir sa fiche."},
 
-		{"titre": "La taxe du Roi et la dette", "texte": """À partir de l'an %d, le Roi Sans-Tête prend chaque année, au mois %d, une taxe par habitant déclaré qui grossit avec les années (%s ; %d %% de moins une fois le %s du Colosse bâti). En haut à droite, sous la date, le compte à rebours passe en ambre %d mois avant.
+		{"titre": "La taxe du Roi et la dette", "texte": """À partir de l'an %d, le Roi Sans-Tête prend chaque année, au mois %d, une taxe par habitant déclaré qui grossit avec les années (%s ; %d %% de moins une fois le %s du Colosse bâti). En haut, à côté de la date, le compte à rebours apparaît %d mois avant. Tout est aussi dans la fenêtre « Finances » (touche F).
 
 Chaque bâtiment coûte aussi des frais tous les mois. Le trésor peut passer sous zéro, mais après %d mois d'affilée en dette, la partie est perdue.
 
 Pour tenir : mettez de côté avant le mois %d, et n'empilez pas les bâtiments chers sans habitants pour payer.
 
-La déclaration : le Roi ne voit rien, c'est vous qui déclarez vos habitants. Pendant le compte à rebours en ambre, cliquez votre déclaration dans le panneau des objectifs. « %s » : vous payez tout, aucun contrôle. « %s » : vous payez pour %d %% des habitants, %d %% de chance de contrôle. « %s » : %d %% des habitants, %d %% de chance de contrôle.
+La déclaration : le Roi ne voit rien, c'est vous qui déclarez vos habitants. Pendant le compte à rebours, choisissez votre déclaration dans la fenêtre « Finances ». « %s » : vous payez tout, aucun contrôle. « %s » : vous payez pour %d %% des habitants, %d %% de chance de contrôle. « %s » : %d %% des habitants, %d %% de chance de contrôle.
 En cas de contrôle : vous payez la taxe complète, plus une amende de %d fois la somme cachée, et la colère monte de %d.""" % [
 			eco.PREMIER_AN_DU_TRIBUT, eco.MOIS_DU_TRIBUT, taxe_selon_les_annees(),
 			roundi(DonneesColosse.PART_DU_SACRIFICE_EN_MOINS * 100.0), DonneesColosse.NOMS_DES_ETAGES[DonneesColosse.ETAGE_SACRIFICE - 1].to_lower(),
@@ -349,21 +349,20 @@ Pour tenir : ne mettez pas tous vos potagers ni tous vos services importants au 
 			imp.DERNIERE_ANNEE_SANS_MALEDICTION + 1, pourcent.call(imp.CHANCE_DE_MALEDICTION), imp.DISTANCE_DE_LA_MALEDICTION,
 			imp.MOIS_D_INONDATION, imp.PRODUCTION_DUNE_FERME_AU_BORD_DE_L_EAU, eco.PRODUCTION_DUNE_FERME]},
 
-		{"titre": "L'écran", "texte": "En haut à gauche : votre or, vos habitants et votre nourriture, avec ce qu'ils ont gagné ou perdu le mois dernier ; passez la souris dessus pour les détails. Le bouton de la balance change l'impôt.
+		{"titre": "L'écran", "texte": "En haut à gauche : or, habitants, nourriture (et leur variation du mois), puis la colère. La souris dessus donne le détail. « Finances » (touche F) : l'impôt, la taxe du Roi et le Colosse, jeu en pause.
+En haut au milieu : la date et la vitesse. À droite : « Retour », objectifs, journal, aide, menu.
 
-En haut au milieu : la jauge du mécontentement (le trait clair marque le seuil où l'impôt est refusé) ; passez la souris dessus pour voir ce qui la fait monter.
+Dessous : les alertes, les dangers en cours. La souris dessus dit quoi faire, un clic montre l'endroit. « Reconstruire » rebâtit ce qui a été détruit.
 
-Juste dessous, au centre : le bandeau des alertes, les dangers en cours (disette et son compte à rebours, dette, feux, impôt refusé, habitations exposées à la contagion). Il reste tant que le danger dure ; la souris dessus dit quoi faire, un clic montre l'endroit sur la carte.
+Sur la carte : goutte bleue = sans eau, croix violette = maladie, losange rouge = bâtiment détruit.
 
-Sous les alertes : les grandes nouvelles du règne sur une carte (le début du règne, l'ordre du Roi de l'année, son jugement, un nouveau rang de la ville, un étage du Colosse). Elle s'efface seule ; un clic ou Échap la ferme. Les Options permettent de n'avoir que le journal.
+Les ordres et demandes du Roi arrivent sur un grand parchemin : le jeu attend que vous le fermiez.
 
-En haut à droite : la date et le compte à rebours du sacrifice, la vitesse du temps, « Retour » (défaire), puis les objectifs, le journal, cette aide et le menu.
+À droite : les objectifs. En bas à droite : les derniers événements (le journal les garde tous).
 
-À droite : les objectifs (âmes, décret, Colosse, sacrifice, travailleurs). Sous le Colosse, une pastille par année de décret : or, tenu ; rouge, raté ; anneau turquoise, en cours. En bas à droite : les derniers événements, qui s'effacent ; le bouton du journal les garde tous.
+En bas à gauche : la carte en petit (un clic y déplace la vue) ; l'œil montre les besoins des maisons (vert : monte, ambre : il manque un besoin, rouge : redescend), et la touche V un service.
 
-En bas à gauche : la carte entière en petit (un clic y déplace la vue) ; l'œil montre les besoins des maisons (vert : monte, ambre : il manque un besoin, rouge : redescend). Œil ouvert, la touche V (ou un bouton) montre un service : couvert en turquoise, manquant en rouge.
-
-En bas : les catégories de bâtiments ; cliquez-en une pour voir ses bâtiments (nom et prix). Passez la souris sur un bâtiment pour lire ce qu'il apporte."},
+En bas : les catégories de bâtiments ; la souris sur un bâtiment dit ce qu'il apporte."},
 
 		{"titre": "Souris et clavier", "texte": "Clic gauche : choisir, poser, ouvrir une fiche.
 Clic droit : annuler (tracé, bâtiment en main, fiche, menu).
@@ -391,6 +390,10 @@ Le jeu est en pause pendant que vous lisez.""" % [
 		chapitre["texte"] = String(chapitre["texte"]).replace("\r", "")
 	# Session « jouable » (REGLES.md, section 21) : à la fin, pour garder la place des autres chapitres.
 	liste.append({"titre": "Quartiers, ordres, difficulté", "texte": texte_de_la_session_jouable()})
+	# Nuit 5 : les demandes du Roi (REGLES.md, 22).
+	liste.append({"titre": "Les demandes du Roi", "texte": "Des ans %d à %d, au mois %d, le Roi fait aussi une petite demande : de nouveaux bâtiments, plus d'habitants, des réserves de nourriture ou une ville plus calme. Vous avez jusqu'à la fin du mois %d.\n\nTenue : +%s au score et −%d de colère. Ratée : rien de grave, le Roi oublie.\n\nLa demande en cours est dans le panneau des objectifs." % [
+			DonneesDemandes.PREMIER_AN, DonneesDemandes.DERNIER_AN, DonneesDemandes.MOIS_D_ANNONCE, DonneesDemandes.MOIS_DU_VERDICT,
+			Aide._milliers(DonneesDemandes.POINTS_D_UNE_DEMANDE_TENUE), DonneesDemandes.CALME_D_UNE_DEMANDE_TENUE]})
 	return liste
 
 

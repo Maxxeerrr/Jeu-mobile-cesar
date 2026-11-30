@@ -24,7 +24,8 @@ const CHANCE_DE_PROPAGATION: float = 0.25
 # ─── 11.2 Malédiction du Passeur (« crue » et « inondation » dans les noms internes) ───
 
 ## Production d'une ferme qui touche l'eau par l'un de ses 4 côtés.
-const PRODUCTION_DUNE_FERME_AU_BORD_DE_L_EAU: int = 20
+## Nuit 5 (à relire) : 40 (avant : 20), le double, comme le jardin ordinaire.
+const PRODUCTION_DUNE_FERME_AU_BORD_DE_L_EAU: int = 40
 
 ## Chance, chaque mois, que le Passeur maudisse un bâtiment près du fleuve (2026-11-18, ajusté de 8 à 20 % : « plus
 ## mordante », REGLES.md 11.7 ; avant la refonte : 20 % une fois
@@ -71,7 +72,8 @@ const CHANCE_D_EPIDEMIE: float = 0.02
 const DUREE_DE_VIE_EN_MOIS: int = 60
 
 ## Chance qu'un vieux bâtiment s'effondre.
-const CHANCE_D_EFFONDREMENT_VIEUX: float = 0.02
+## Nuit 5 (à relire) : 1 % (avant : 2 %). Les éboulements en série des ans 7 à 10 lassaient Max.
+const CHANCE_D_EFFONDREMENT_VIEUX: float = 0.01
 
 ## Avec un trésor négatif, le risque des vieux bâtiments est multiplié par ce nombre.
 const MULTIPLICATEUR_D_EFFONDREMENT_EN_DETTE: int = 2

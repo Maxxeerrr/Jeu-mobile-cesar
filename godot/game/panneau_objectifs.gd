@@ -191,6 +191,12 @@ func mettre_a_jour(d: Dictionary) -> void:
 			var voir := _petit_bouton("Voir ce lieu", func() -> void: quartier_demande.emit(lieu))
 			voir.name = "VoirLeLieuDuDeuil"
 
+	# Nuit 5 : la demande du Roi en cours (REGLES.md, 22).
+	if String(d.get("demande_texte", "")) != "":
+		_ligne("Demande du Roi", "tenue" if d["demande_remplie"] else "mois %d" % DonneesDemandes.MOIS_DU_VERDICT,
+				Affichage.ETAT_BON if d["demande_remplie"] else Affichage.ETAT_ATTENTION)
+		_note(String(d["demande_texte"]), Affichage.HUD_TEXTE)
+
 	# Le Colosse (17.3) : étages bâtis, et le bouton quand un sceau attend son étage.
 	if d.has("colosse_etages"):
 		_ligne("Colosse", "%d / %d" % [d["colosse_etages"], d["colosse_total"]], Affichage.ETAT_BON)

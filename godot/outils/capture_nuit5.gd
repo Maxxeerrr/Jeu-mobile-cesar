@@ -53,6 +53,14 @@ func _initialize() -> void:
 		func() -> void: _touche(KEY_ESCAPE),
 		func() -> void: _attendre(20),
 		func() -> void: print("vitesse après : ", _scene._vitesse),
+		func() -> void: if _scene.ville.demande == "": ReglesDemandes.annoncer(_scene.ville, _hasard),
+		func() -> void: _scene.montrer_le_parchemin(AnnoncesDuRegne.nouvelle_demande(_scene.ville)),
+		func() -> void: _attendre(30),
+		func() -> void: _capturer_et_verifier("parchemin_demande"),
+		func() -> void: _touche(KEY_ESCAPE),
+		func() -> void: _scene.rafraichir_l_interface(),
+		func() -> void: _attendre(20),
+		func() -> void: _capturer_et_verifier("objectifs_avec_demande"),
 		func() -> void: quit(),
 	]
 

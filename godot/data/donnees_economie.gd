@@ -3,7 +3,8 @@ extends RefCounted
 ## Économie mensuelle, recopiée de REGLES.md (section 5).
 
 ## Ce que produit une ferme chaque mois, en unités de blé.
-const PRODUCTION_DUNE_FERME: int = 15
+## Nuit 5 (2026-11-30, à relire) : 30 (avant : 15). Max devait couvrir le bord du fleuve de jardins.
+const PRODUCTION_DUNE_FERME: int = 30
 
 ## Ce que peut stocker **un** grenier. Sans grenier, le blé produit est perdu.
 const CAPACITE_DUN_GRENIER: int = 400

@@ -49,6 +49,12 @@ var decret: String = DonneesDecrets.AUCUN
 var decret_depart: Dictionary = {}
 var dernier_decret: String = DonneesDecrets.AUCUN
 var sceaux: int = 0
+## Les demandes du Roi (REGLES.md, section 22, nuit 5) : la sorte en cours ("" = aucune), ce que la ville était à
+## l'annonce (avec la cible), la dernière sorte tirée (jamais deux fois de suite) et combien ont été tenues.
+var demande: String = DonneesDemandes.AUCUNE
+var demande_depart: Dictionary = {}
+var derniere_demande: String = DonneesDemandes.AUCUNE
+var demandes_tenues: int = 0
 ## Les décrets déjà jugés, dans l'ordre : [{ "an", "decret", "respecte" }] (mission 2, 2026-11-22 : la frise des
 ## sceaux du règne). Ne sert qu'à raconter : aucune règle ne le lit.
 var jugements: Array[Dictionary] = []

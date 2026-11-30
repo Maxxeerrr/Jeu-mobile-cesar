@@ -63,7 +63,8 @@ static func score(ville: Ville, population: int = -1) -> int:
 	var ames := population if population >= 0 else ReglesMaisons.population(ville)
 	return ames + ville.palier * DonneesScenario.POINTS_PAR_PALIER \
 			+ ville.etages_du_colosse * DonneesScenario.POINTS_PAR_ETAGE_DU_COLOSSE \
-			+ ville.quartiers_illumines * DonneesQuartiers.POINTS_PAR_QUARTIER
+			+ ville.quartiers_illumines * DonneesQuartiers.POINTS_PAR_QUARTIER \
+			+ ville.demandes_tenues * DonneesDemandes.POINTS_D_UNE_DEMANDE_TENUE
 
 
 static func _terminer(ville: Ville, fin: String, raison: String, date_du_mois: DateJeu) -> void:

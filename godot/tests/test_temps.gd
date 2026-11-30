@@ -62,15 +62,15 @@ func test_ne_produit_rien_sans_ferme() -> void:
 	assert_eq(ReglesTemps.production_du_mois(ville), 0)
 
 
-func test_produit_15_unites_par_ferme() -> void:
-	assert_eq(DonneesEconomie.PRODUCTION_DUNE_FERME, 15)
+func test_produit_30_unites_par_ferme() -> void:
+	assert_eq(DonneesEconomie.PRODUCTION_DUNE_FERME, 30)
 
 	_construire("ferme", C, C)
-	assert_eq(ReglesTemps.production_du_mois(ville), 15)
+	assert_eq(ReglesTemps.production_du_mois(ville), 30)
 
 	_construire("ferme", C + 1, C)
 	_construire("ferme", C + 2, C)
-	assert_eq(ReglesTemps.production_du_mois(ville), 45)
+	assert_eq(ReglesTemps.production_du_mois(ville), 90)
 
 
 # ─── stockage au grenier ───
@@ -81,9 +81,9 @@ func test_sans_grenier_tout_le_ble_produit_est_perdu() -> void:
 	var rapport := _mois()
 
 	assert_eq(ReglesVille.capacite_de_stockage(ville), 0)
-	assert_eq(rapport["ble_produit"], 15)
+	assert_eq(rapport["ble_produit"], 30)
 	assert_eq(rapport["ble_stocke"], 0)
-	assert_eq(rapport["ble_perdu"], 15)
+	assert_eq(rapport["ble_perdu"], 30)
 	assert_eq(ville.ble, 0)
 
 
@@ -105,7 +105,7 @@ func test_jette_le_surplus_quand_le_grenier_est_plein() -> void:
 	var rapport := _mois()
 
 	assert_eq(rapport["ble_stocke"], 5)
-	assert_eq(rapport["ble_perdu"], 10)
+	assert_eq(rapport["ble_perdu"], 25)
 	assert_eq(ville.ble, 400)
 
 
@@ -258,8 +258,8 @@ func test_arrive_a_l_an_2_mois_1_avec_les_bons_compteurs() -> void:
 	# 8 mois d'impôts à 12 habitants, 2 mois à 5 : 875 + 96 + 10,
 	# moins 12 mois d'entretien (puits 1 + marché 2 + ferme 2 + grenier 3 = 8)
 	assert_eq(ville.tresor, 981 - 12 * 8)
-	# 12 × 15 produits, moins ce qui a été mangé
-	assert_eq(ville.ble, 162)
+	# 12 × 30 produits, moins ce qui a été mangé
+	assert_eq(ville.ble, 342)
 
 
 func test_ne_perd_rien_le_grenier_n_est_jamais_plein_en_12_mois() -> void:
