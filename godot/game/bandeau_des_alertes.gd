@@ -13,8 +13,12 @@ signal case_demandee(case_: Vector2i)
 ## La souris passe sur une alerte : le texte de la bulle, et où elle est.
 signal survol_commence(texte: String, rect: Rect2)
 signal survol_fini
+## Nuit 5 : le bouton d'une alerte (par exemple « Reconstruire »).
+signal action_demandee(cle: String)
+## Nuit 5 : un danger qui n'était pas là vient d'apparaître (la scène joue un son).
+signal nouveau_danger
 
-const ALERTES_MAX: int = 3
+const ALERTES_MAX: int = 4
 const LARGEUR_MAX: float = 300.0
 const ECART: float = 2.0
 
@@ -62,8 +66,10 @@ func mettre_a_jour(alertes: Array[Dictionary]) -> void:
 			for b in alertes.slice(ALERTES_MAX):
 				autres.append("• " + String(b["texte"]))
 			details += "\n\nAussi :\n" + "\n".join(autres)
-		var noeud := _fabriquer(String(a["texte"]), String(a["gravite"]), details, a["cle"], a["cases"])
+		var noeud := _fabriquer(String(a["texte"]), String(a["gravite"]), details, a["cle"], a["cases"], String(a.get("action", "")))
 		var eclat := 0.0 if cles_d_avant.has(String(a["cle"])) else 1.0
+		if eclat > 0.0 and a["gravite"] == TableauDeBord.ALERTE_DANGER:
+			nouveau_danger.emit()
 		_affichees.append({"cle": a["cle"], "noeud": noeud, "cases": a["cases"], "gravite": a["gravite"], "eclat": eclat})
 	_ranger()
 
@@ -71,7 +77,7 @@ func mettre_a_jour(alertes: Array[Dictionary]) -> void:
 func _signature(alertes: Array[Dictionary]) -> String:
 	var morceaux: Array[String] = []
 	for a in alertes:
-		morceaux.append("%s|%s|%s|%s|%s" % [a["cle"], a["texte"], a["gravite"], a["details"], a["cases"]])
+		morceaux.append("%s|%s|%s|%s|%s|%s" % [a["cle"], a["texte"], a["gravite"], a["details"], a["cases"], a.get("action", "")])
 	return "\n".join(morceaux)
 
 
@@ -83,7 +89,7 @@ func s_eclaire(cle: String) -> bool:
 	return false
 
 
-func _fabriquer(texte: String, gravite: String, details: String, cle: String, cases: Array) -> PanelContainer:
+func _fabriquer(texte: String, gravite: String, details: String, cle: String, cases: Array, action: String = "") -> PanelContainer:
 	var p := PanelContainer.new()
 	p.name = "Alerte_" + cle
 	var style := ThemeHud.bulle()
@@ -100,7 +106,22 @@ func _fabriquer(texte: String, gravite: String, details: String, cle: String, ca
 	# Une seule ligne si le texte tient, sinon il passe à la ligne à LARGEUR_MAX.
 	var largeur_du_texte := etiquette.get_theme_font("font").get_string_size(etiquette.text, HORIZONTAL_ALIGNMENT_LEFT, -1, Affichage.TEXTE_HUD).x
 	etiquette.custom_minimum_size = Vector2(minf(LARGEUR_MAX - 20.0, largeur_du_texte + 4.0), 0)
-	p.add_child(etiquette)
+	# Nuit 5 : « › » dit qu'un clic montre l'endroit ; une alerte peut aussi porter un bouton (reconstruire).
+	if not cases.is_empty():
+		etiquette.text += "  ›"
+	if action == "":
+		p.add_child(etiquette)
+	else:
+		var rangee := HBoxContainer.new()
+		rangee.add_theme_constant_override("separation", 6)
+		rangee.add_child(etiquette)
+		etiquette.autowrap_mode = TextServer.AUTOWRAP_OFF
+		var bouton := Bouton.new(action, func() -> void: action_demandee.emit(cle))
+		bouton.clip_text = false
+		var largeur_du_bouton := bouton.get_theme_font("font").get_string_size(action, HORIZONTAL_ALIGNMENT_LEFT, -1, Affichage.TEXTE_HUD).x + 16.0
+		bouton.custom_minimum_size = Vector2(largeur_du_bouton, 17)
+		rangee.add_child(bouton)
+		p.add_child(rangee)
 	p.draw.connect(func() -> void:
 		p.draw_rect(Rect2(3, 3, 3, p.size.y - 6), couleur)
 		p.draw_rect(Rect2(3, 3, 3, p.size.y - 6), Color(couleur, 0.35), false, 1.0))

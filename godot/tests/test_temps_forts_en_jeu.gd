@@ -38,11 +38,12 @@ func _finir_l_an_2() -> void:
 
 func test_une_fin_d_annee_montre_le_jugement_puis_le_decret() -> void:
 	await _finir_l_an_2()
-	assert_true(scene.proclamation.est_ouverte())
-	assert_eq(scene.proclamation.genre_affiche(), AnnoncesDuRegne.GENRE_JUGEMENT, "le jugement d'abord")
-	assert_eq(scene.proclamation.nombre_en_attente(), 1, "l'ordre de l'an 3 attend son tour")
+	# Nuit 5 : le jugement et l'ordre passent par le grand parchemin du Roi (EditDuRoi), plus par la petite carte.
+	assert_true(scene.edit_du_roi.est_ouverte())
+	assert_eq(scene.edit_du_roi.genre_affiche(), AnnoncesDuRegne.GENRE_JUGEMENT, "le jugement d'abord")
+	assert_eq(scene.edit_du_roi.nombre_en_attente(), 1, "l'ordre de l'an 3 attend son tour")
 	assert_eq(scene.ville.jugements.size(), 1, "le verdict est gardé pour la frise")
-	assert_not_null(scene.proclamation.find_child("Frise", true, false))
+	assert_false(scene.proclamation.est_ouverte(), "pas de petite carte en plus")
 
 
 func test_echap_ferme_la_carte_et_montre_la_suivante() -> void:
@@ -51,9 +52,20 @@ func test_echap_ferme_la_carte_et_montre_la_suivante() -> void:
 	echap.physical_keycode = KEY_ESCAPE
 	echap.pressed = true
 	scene._touche_du_clavier(echap)
-	await wait_seconds(Proclamation.DUREE_DE_DISPARITION + 0.15)
-	assert_eq(scene.proclamation.genre_affiche(), AnnoncesDuRegne.GENRE_DECRET)
-	assert_false(scene.menu_pause.visible, "Échap a fermé la carte, pas ouvert le menu")
+	await wait_process_frames(2)
+	assert_eq(scene.edit_du_roi.genre_affiche(), AnnoncesDuRegne.GENRE_DECRET)
+	assert_false(scene.menu_pause.visible, "Échap a fermé le parchemin, pas ouvert le menu")
+
+
+## Nuit 5 : le parchemin arrête le temps, et le rend quand le dernier est lu.
+func test_le_parchemin_arrete_le_temps_puis_le_rend() -> void:
+	scene.changer_la_vitesse("x1")
+	await _finir_l_an_2()
+	assert_eq(scene._vitesse, "pause", "le jeu attend que le joueur lise")
+	scene.edit_du_roi.retour_demande.emit()
+	assert_eq(scene._vitesse, "pause", "encore un parchemin à lire")
+	scene.edit_du_roi.retour_demande.emit()
+	assert_eq(scene._vitesse, "x1", "la vitesse d'avant revient")
 
 
 func test_journal_seul_coupe_les_cartes() -> void:
@@ -104,7 +116,7 @@ func test_le_mois_etale_de_l_horloge_montre_aussi_les_cartes() -> void:
 	ville.decret_depart = ReglesDecrets.photo_de_depart(ville)
 	scene.passer_un_mois(true)
 	await wait_process_frames(8)
-	assert_eq(scene.proclamation.genre_affiche(), AnnoncesDuRegne.GENRE_JUGEMENT)
+	assert_eq(scene.edit_du_roi.genre_affiche(), AnnoncesDuRegne.GENRE_JUGEMENT)
 
 
 ## La partie d'apprentissage a sa bulle de tutoriel : pas de carte d'annonce.
@@ -243,19 +255,6 @@ func test_l_etape_du_roi_montre_le_decret_puis_le_jugement() -> void:
 	assert_eq(scene.proclamation.nombre_en_attente(), 0, "les deux exemples s'en vont avec l'étape")
 
 
-## Panneau des objectifs fermé : la carte du décret propose de le rouvrir, et le bouton le rouvre.
-func test_la_carte_du_decret_rouvre_le_panneau_ferme() -> void:
-	scene.basculer_les_objectifs() # le joueur ferme le panneau
-	assert_false(scene.objectifs.visible)
-	await _finir_l_an_2()
-	scene.proclamation.fermer() # le jugement s'en va, le décret arrive
-	await wait_seconds(Proclamation.DUREE_DE_DISPARITION + 0.15)
-	assert_eq(scene.proclamation.genre_affiche(), AnnoncesDuRegne.GENRE_DECRET)
-	var bouton := scene.proclamation.find_child("Action", true, false) as Bouton
-	assert_not_null(bouton)
-	assert_eq(bouton.text, "Ouvrir les objectifs")
-	bouton.pressed.emit()
-	assert_true(scene.objectifs.visible, "le panneau est rouvert")
 
 
 ## Un étage du Colosse attend et se paie : panneau fermé, le bouton des objectifs pulse ; panneau ouvert, il s'arrête.
@@ -275,7 +274,7 @@ func test_le_bouton_des_objectifs_appelle_quand_un_etage_attend() -> void:
 func test_le_bouton_batir_de_la_carte_batit_l_etage() -> void:
 	scene.ville.tresor = 50000
 	await _finir_l_an_2()
-	var bouton := scene.proclamation.find_child("Action", true, false) as Bouton
+	var bouton := scene.edit_du_roi.find_child("Action", true, false) as Bouton
 	assert_string_contains(bouton.text, "Bâtir")
 	bouton.pressed.emit()
 	assert_eq(scene.ville.etages_du_colosse, 1, "l'étage est bâti")

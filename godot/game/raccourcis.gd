@@ -21,6 +21,8 @@ const VITESSE_2: StringName = &"vitesse_2"
 const ANNULER: StringName = &"annuler"
 const PLEIN_ECRAN: StringName = &"plein_ecran"
 const RETOUR: StringName = &"retour"
+## Nuit 5 : la fenêtre des finances (touche marquée « F »).
+const FINANCES: StringName = &"finances"
 
 
 ## Déclare toutes les actions (sans effet si c'est déjà fait).
@@ -44,6 +46,7 @@ static func installer() -> void:
 	_action(VITESSE_2, [_physique(KEY_2), _touche(KEY_KP_2)])
 	_action(ANNULER, [_physique(KEY_ESCAPE)])
 	_action(PLEIN_ECRAN, [_physique(KEY_F11)])
+	_action(FINANCES, [_touche(KEY_F)])
 	# Ctrl+Z : la touche marquée « Z », là où elle est sur le clavier.
 	var ctrl_z := _touche(KEY_Z)
 	ctrl_z.ctrl_pressed = true

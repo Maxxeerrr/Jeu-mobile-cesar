@@ -15,6 +15,7 @@ extends Control
 signal vitesse_choisie(vitesse: String)
 signal defaire_demande
 signal impot_change
+signal finances_demandees
 signal aide_demandee
 signal menu_demande
 signal objectifs_demandes
@@ -33,6 +34,11 @@ const COTE_ROND: float = 21.0
 const ECART: float = 3.0
 const LARGEUR_MAX_DE_LA_JAUGE: float = 130.0
 const LARGEUR_MIN_DE_LA_JAUGE: float = 60.0
+## Nuit 5 : la colère a toujours sa place (avant, elle disparaissait quand la barre manquait de place).
+const LARGEUR_DE_LA_JAUGE: float = 92.0
+const LARGEUR_MIN_PASTILLE: float = 68.0
+## Le bandeau sombre continu derrière toute la barre.
+const HAUTEUR_DU_BANDEAU: float = 28.0
 const VITESSES_AFFICHEES: Array = [["pause", "pause", "Pause (Espace)"], ["x1", "lecture", "Vitesse normale (1)"], ["x2", "rapide", "Vitesse ×2 (2)"]]
 
 
@@ -75,7 +81,8 @@ class Pastille:
 		var ld := variation.get_combined_minimum_size().x if variation.text != "" else 0.0
 		variation.position = Vector2(22 + lv + 3, 0.5)
 		variation.size = Vector2(ld, hauteur)
-		var largeur := 22.0 + lv + (ld + 3.0 if ld > 0 else 0.0) + 7.0
+		# Nuit 5 : une largeur minimale, pour que la barre ne saute pas à chaque mois.
+		var largeur := maxf(22.0 + lv + (ld + 3.0 if ld > 0 else 0.0) + 7.0, LARGEUR_MIN_PASTILLE)
 		position = Vector2(x, y)
 		size = Vector2(largeur, hauteur)
 		return largeur
@@ -188,6 +195,9 @@ class Embleme:
 		queue_redraw()
 
 
+var _bandeau: Panel
+## Les abscisses des fines séparations d'or entre les groupes du bandeau.
+var _separations: Array[float] = []
 var _embleme: Embleme
 var _oboles: Pastille
 var _ames: Pastille
@@ -219,6 +229,21 @@ var _non_lus: int = 0
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
+	# Nuit 5 : un seul bandeau continu, rangé en trois groupes (la ville à gauche, le temps au milieu, les
+	# fenêtres à droite), au lieu de plaques de tailles diverses qui flottaient sur la ville.
+	_bandeau = Panel.new()
+	_bandeau.mouse_filter = Control.MOUSE_FILTER_STOP
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(Affichage.HUD_ENCRE_PROFONDE, 0.93)
+	style.border_color = Color(Affichage.HUD_OR_SOMBRE, 0.9)
+	style.border_width_bottom = 1
+	style.shadow_color = Color(0, 0, 0, 0.35)
+	style.shadow_size = 4
+	style.shadow_offset = Vector2(0, 2)
+	_bandeau.add_theme_stylebox_override("panel", style)
+	_bandeau.draw.connect(_dessiner_les_separations)
+	add_child(_bandeau)
+
 	_embleme = Embleme.new()
 	_embleme.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_embleme)
@@ -232,7 +257,8 @@ func _init() -> void:
 		pastille.mouse_entered.connect(func() -> void: survol_commence.emit(pastille.details, pastille.get_global_rect()))
 		pastille.mouse_exited.connect(func() -> void: survol_fini.emit())
 
-	_bouton_impot = Bouton.new("", func() -> void: impot_change.emit())
+	# Nuit 5 : l'ancien bouton de l'impôt devient « Finances » (impôt, taxe du Roi, Colosse dans une fenêtre).
+	_bouton_impot = Bouton.new("Finances", func() -> void: finances_demandees.emit())
 	_bouton_impot.clip_text = false
 	# Comme les autres pastilles : l'icône (posée à la main) puis le texte, serrés à gauche.
 	_bouton_impot.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -241,7 +267,7 @@ func _init() -> void:
 	icone_impot.position = Vector2(3, 1.5)
 	_bouton_impot.add_child(icone_impot)
 	_bouton_impot.serre()
-	_brancher_la_bulle(_bouton_impot, "Impôt : un clic change le taux (bas, normal, haut).\nPlus haut rapporte plus, mais met les habitants en colère.")
+	_brancher_la_bulle(_bouton_impot, "Finances (F) : l'impôt, la taxe du Roi et le Colosse.")
 	add_child(_bouton_impot)
 
 	_mecontentement = JaugeDuMecontentement.new()
@@ -316,15 +342,25 @@ func placer(largeur_ecran: float) -> void:
 	position = Vector2.ZERO
 	size = Vector2(largeur_ecran, hauteur())
 
-	_embleme.position = Vector2(MARGE, MARGE - 1.0)
+	_bandeau.position = Vector2.ZERO
+	_bandeau.size = Vector2(largeur_ecran, HAUTEUR_DU_BANDEAU)
+	_separations.clear()
+	_embleme.position = Vector2(MARGE, (HAUTEUR_DU_BANDEAU - COTE_EMBLEME) / 2.0)
 	_embleme.size = Vector2(COTE_EMBLEME, COTE_EMBLEME)
-	var y := MARGE + (COTE_EMBLEME - HAUTEUR_PASTILLE) / 2.0 - 1.0
+	var y := (HAUTEUR_DU_BANDEAU - HAUTEUR_PASTILLE) / 2.0
 	var x := MARGE + COTE_EMBLEME + ECART + 1.0
+	# La ville : or, habitants, nourriture, puis la colère (toujours visible, largeur fixe).
 	for p in [_oboles, _ames, _offrandes]:
 		x += (p as Pastille).ranger(x, y, HAUTEUR_PASTILLE) + ECART
+	_mecontentement.visible = true
+	_mecontentement.ranger(x, y, LARGEUR_DE_LA_JAUGE, HAUTEUR_PASTILLE)
+	x += LARGEUR_DE_LA_JAUGE + ECART * 2.0
+	_separations.append(x - ECART)
+	x += ECART
 	_bouton_impot.size = Vector2.ZERO
 	var largeur_impot := _bouton_impot.get_combined_minimum_size().x + 3.0
 	_bouton_impot.deplacer(x, y, largeur_impot, HAUTEUR_PASTILLE)
+	var fin_de_la_gauche := x + largeur_impot
 
 	# À droite, de droite à gauche : menu, aide, journal, objectifs | retour | vitesses | date.
 	var droite := largeur_ecran - MARGE
@@ -333,46 +369,53 @@ func placer(largeur_ecran: float) -> void:
 		droite -= COTE_ROND
 		(b as Bouton).deplacer(droite, yr, COTE_ROND, COTE_ROND)
 		droite -= ECART
+	_separations.append(droite + ECART * 0.5)
 	droite -= ECART * 2.0
 	droite -= COTE_ROND
 	_bouton_defaire.deplacer(droite, yr, COTE_ROND, COTE_ROND)
-	droite -= ECART * 3.0
+	droite -= ECART * 2.0
 	if _compteur_du_journal.visible:
 		_placer_le_compteur()
 
-	# Les trois vitesses tiennent dans leur plaque (un point de marge tout autour).
+	# Le temps, au milieu de l'écran : la date (et la taxe qui approche), puis les trois vitesses.
 	var cote_vitesse := HAUTEUR_PASTILLE - 2.0
 	var largeur_vitesses := cote_vitesse * 3.0 + 2.0 * 2.0 + 4.0
-	droite -= largeur_vitesses
-	_plaque_vitesses.position = Vector2(droite, y)
-	_plaque_vitesses.size = Vector2(largeur_vitesses, HAUTEUR_PASTILLE)
-	var xv := droite + 2.0
-	for v in VITESSES_AFFICHEES:
-		(_boutons_vitesse[v[0]] as Bouton).deplacer(xv, y + 1.0, cote_vitesse, cote_vitesse)
-		xv += cote_vitesse + 2.0
-	droite -= ECART * 2.0
-
 	_texte_date.size = Vector2.ZERO
 	_texte_sacrifice.size = Vector2.ZERO
 	var ld := _texte_date.get_combined_minimum_size().x
-	var ls := _texte_sacrifice.get_combined_minimum_size().x
-	var largeur_date := 21.0 + ld + 6.0 + ls + 7.0
-	droite -= largeur_date
-	_plaque_date.position = Vector2(droite, y)
+	var ls := _texte_sacrifice.get_combined_minimum_size().x if _texte_sacrifice.text != "" else 0.0
+	var place_du_temps := droite - ECART * 2.0 - (fin_de_la_gauche + ECART * 4.0)
+	# Trop étroit pour la taxe qui approche : elle reste dans la bulle de la date (et l'alerte, et Finances).
+	_texte_sacrifice.visible = ls > 0.0 and 21.0 + ld + 6.0 + ls + 7.0 + ECART + largeur_vitesses <= place_du_temps
+	if not _texte_sacrifice.visible:
+		ls = 0.0
+	var largeur_date := 21.0 + ld + (6.0 + ls if ls > 0 else 0.0) + 7.0
+	var largeur_du_temps := largeur_date + ECART + largeur_vitesses
+	var gauche_du_temps := clampf((largeur_ecran - largeur_du_temps) / 2.0, fin_de_la_gauche + ECART * 4.0,
+			maxf(droite - ECART * 2.0 - largeur_du_temps, fin_de_la_gauche + ECART * 4.0))
+	_plaque_date.position = Vector2(gauche_du_temps, y)
 	_plaque_date.size = Vector2(largeur_date, HAUTEUR_PASTILLE)
 	_icone_date.position = Vector2(3, (HAUTEUR_PASTILLE - 15.0) / 2.0)
 	_texte_date.position = Vector2(20, 0)
 	_texte_date.size = Vector2(ld, HAUTEUR_PASTILLE)
 	_texte_sacrifice.position = Vector2(20 + ld + 6.0, 0.5)
 	_texte_sacrifice.size = Vector2(ls, HAUTEUR_PASTILLE)
+	var xv := gauche_du_temps + largeur_date + ECART
+	_plaque_vitesses.position = Vector2(xv, y)
+	_plaque_vitesses.size = Vector2(largeur_vitesses, HAUTEUR_PASTILLE)
+	xv += 2.0
+	for v in VITESSES_AFFICHEES:
+		(_boutons_vitesse[v[0]] as Bouton).deplacer(xv, y + 1.0, cote_vitesse, cote_vitesse)
+		xv += cote_vitesse + 2.0
+	_separations.append(gauche_du_temps - ECART * 2.0)
+	_separations.append(gauche_du_temps + largeur_du_temps + ECART * 2.0)
+	_bandeau.queue_redraw()
 
-	# La jauge de mécontentement prend la place libre entre l'impôt et la date (au plus 130 points).
-	var gauche_libre := x + largeur_impot + ECART * 2.0
-	var droite_libre := droite - ECART * 2.0
-	var largeur_jauge := minf(droite_libre - gauche_libre, LARGEUR_MAX_DE_LA_JAUGE)
-	_mecontentement.visible = largeur_jauge >= LARGEUR_MIN_DE_LA_JAUGE
-	if _mecontentement.visible:
-		_mecontentement.ranger(gauche_libre + (droite_libre - gauche_libre - largeur_jauge) / 2.0, y, largeur_jauge, HAUTEUR_PASTILLE)
+
+## Les fines séparations d'or entre les groupes du bandeau.
+func _dessiner_les_separations() -> void:
+	for xs in _separations:
+		_bandeau.draw_line(Vector2(xs, 6.0), Vector2(xs, HAUTEUR_DU_BANDEAU - 6.0), Color(Affichage.HUD_OR_SOMBRE, 0.7), 1.0)
 
 
 func _process(_delta: float) -> void:
@@ -409,12 +452,12 @@ func _ce_que_montre_le_tuto() -> Array[Control]:
 
 ## Hauteur occupée en haut de l'écran.
 func hauteur() -> float:
-	return HAUTEUR + MARGE
+	return HAUTEUR_DU_BANDEAU
 
 
-## Les rectangles qui arrêtent la souris (pour ne pas viser la carte dessous).
+## Les rectangles qui arrêtent la souris (pour ne pas viser la carte dessous) : tout le bandeau.
 func zones_occupees() -> Array[Rect2]:
-	var zones: Array[Rect2] = [_embleme.get_global_rect()]
+	var zones: Array[Rect2] = [_bandeau.get_global_rect(), _embleme.get_global_rect()]
 	for c in [_oboles, _ames, _offrandes, _bouton_impot, _plaque_date, _plaque_vitesses, _bouton_defaire,
 			_bouton_objectifs, _bouton_journal, _bouton_aide, _bouton_menu]:
 		zones.append((c as Control).get_global_rect())
@@ -443,7 +486,6 @@ func mettre_a_jour(d: Dictionary) -> void:
 	set_process(_sacrifice_ce_mois or _montree_par_le_tuto)
 	if not _sacrifice_ce_mois:
 		_texte_sacrifice.modulate = Color.WHITE
-	_bouton_impot.text = d["impot"]
 	_mecontentement.ecrire(d.get("mecontentement", 0), d.get("mecontentement_max", DonneesEconomie.MECONTENTEMENT_MAXIMUM),
 			d.get("mecontentement_seuil", DonneesEconomie.SEUIL_DE_REFUS_DE_L_IMPOT), d.get("details_mecontentement", ""))
 	placer(_largeur_ecran)

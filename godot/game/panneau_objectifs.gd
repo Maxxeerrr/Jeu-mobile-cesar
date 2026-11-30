@@ -222,12 +222,14 @@ func mettre_a_jour(d: Dictionary) -> void:
 				_note("attention : il ne resterait pas de quoi payer la taxe du Roi", Affichage.ETAT_ATTENTION)
 
 	var mois: int = d["sacrifice_mois"]
-	_ligne("Taxe du Roi", "ce mois-ci" if mois == 0 else "dans %d mois" % mois, Affichage.ETAT_ATTENTION if mois <= 2 else Affichage.ETAT_BON)
-	# 2026-11-22 : « 0 oboles » seul ne disait pas ce que c'est ; on dit comment le sacrifice se calcule.
-	# Mission 2 : le détail suit la déclaration et le bonus du Colosse (TableauDeBord.detail_du_sacrifice).
-	_note("%s or" % Aide._milliers(int(d["sacrifice_montant"])))
-	if String(d.get("sacrifice_detail", "")) != "":
-		_note(String(d["sacrifice_detail"]))
+	# Nuit 5 : la taxe ne prend place ici que quand elle approche (tout est dans la fenêtre Finances).
+	if mois <= DonneesEconomie.MOIS_D_AVERTISSEMENT_DU_TRIBUT:
+		_ligne("Taxe du Roi", "ce mois-ci" if mois == 0 else "dans %d mois" % mois, Affichage.ETAT_ATTENTION if mois <= 2 else Affichage.ETAT_BON)
+		# 2026-11-22 : « 0 oboles » seul ne disait pas ce que c'est ; on dit comment le sacrifice se calcule.
+		# Mission 2 : le détail suit la déclaration et le bonus du Colosse (TableauDeBord.detail_du_sacrifice).
+		_note("%s or" % Aide._milliers(int(d["sacrifice_montant"])))
+		if String(d.get("sacrifice_detail", "")) != "":
+			_note(String(d["sacrifice_detail"]))
 	# L'audit : pendant les mois d'avertissement, un clic change la déclaration.
 	if d.get("declaration_possible", false):
 		var bouton := _petit_bouton(String(d["declaration_nom"]), func() -> void: declaration_suivante_demandee.emit())
@@ -245,8 +247,6 @@ func mettre_a_jour(d: Dictionary) -> void:
 	_note("La moitié des habitants travaille. Un bâtiment sans assez de travailleurs s'arrête.")
 	if arret > 0:
 		_note("%d bâtiment%s à l'arrêt" % [arret, "s" if arret > 1 else ""], Affichage.ETAT_DANGER.lightened(0.3))
-	_ligne("Frais", "%d / mois" % d["entretien"], Affichage.HUD_TEXTE_DISCRET)
-	_note("Ce que coûtent vos bâtiments chaque mois (la moitié pour un bâtiment en pause).")
 	_dimensionner()
 
 

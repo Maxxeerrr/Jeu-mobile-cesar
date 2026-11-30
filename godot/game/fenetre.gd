@@ -150,6 +150,8 @@ func placer(ecran: Vector2) -> void:
 	position = Vector2.ZERO
 	size = ecran
 	voile.size = ecran
+	# Nuit 5 : la fenêtre s'élargit si son contenu est plus large qu'elle (les Options débordaient à droite).
+	largeur = maxf(largeur, contenu.get_combined_minimum_size().x + MARGE * 2.0)
 	titre.position = Vector2(MARGE, MARGE - 2.0)
 	titre.size = Vector2(largeur - MARGE * 2.0, 22.0)
 	var haut_du_contenu := MARGE + (30.0 if titre.text != "" else 0.0)

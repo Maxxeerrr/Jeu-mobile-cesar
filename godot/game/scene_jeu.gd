@@ -70,6 +70,10 @@ var journal: Journal
 var alertes: BandeauDesAlertes
 ## Mission 2 : la carte d'annonce des temps forts du règne (AnnoncesDuRegne pour les mots).
 var proclamation: Proclamation
+var edit_du_roi: EditDuRoi
+var _vitesse_avant_l_edit: String = ""
+var finances: FenetreDesFinances
+var _vitesse_avant_les_finances: String = ""
 ## Le joueur veut voir les objectifs (le bouton du haut les ouvre et les ferme).
 var _objectifs_voulus := true
 var _variations: Dictionary = {}
@@ -218,6 +222,10 @@ func _ready() -> void:
 	interface.add_child(barre_haut)
 	alertes = BandeauDesAlertes.new()
 	interface.add_child(alertes)
+	alertes.action_demandee.connect(func(cle: String) -> void:
+		if cle == "ruines":
+			reconstruire_les_ruines())
+	alertes.nouveau_danger.connect(func() -> void: sons.jouer("alerte"))
 
 	barre = BarreDeConstruction.new()
 	barre.outil_change.connect(func() -> void:
@@ -236,15 +244,16 @@ func _ready() -> void:
 
 	# Mission 2 : les temps forts du règne (début, décrets, paliers, Colosse) sur une carte d'annonce.
 	proclamation = Proclamation.new()
-	proclamation.action_demandee.connect(func(action: String) -> void:
-		if action in [AnnoncesDuRegne.ACTION_VOIR_LE_COLOSSE, AnnoncesDuRegne.ACTION_VOIR_L_ETAGE]:
-			_glisser_vers_le_colosse(action == AnnoncesDuRegne.ACTION_VOIR_L_ETAGE)
-		elif action == AnnoncesDuRegne.ACTION_OUVRIR_LES_OBJECTIFS and not _objectifs_voulus:
-			basculer_les_objectifs()
-		elif action == AnnoncesDuRegne.ACTION_BATIR_L_ETAGE:
-			# La même chose que le bouton « Bâtir » du panneau ; la carte de l'étage suit, avec « Voir le Colosse ».
-			batir_l_etage_du_colosse())
+	proclamation.action_demandee.connect(_agir_depuis_une_annonce)
 	interface.add_child(proclamation)
+	# Nuit 5 : l'ordre du Roi et son jugement arrivent sur un grand parchemin qui arrête le temps.
+	edit_du_roi = EditDuRoi.new()
+	edit_du_roi.action_demandee.connect(_agir_depuis_une_annonce)
+	edit_du_roi.tous_lus.connect(func() -> void:
+		if _vitesse_avant_l_edit != "":
+			changer_la_vitesse(_vitesse_avant_l_edit)
+			_vitesse_avant_l_edit = "")
+	interface.add_child(edit_du_roi)
 	# Refonte du HUD : la carte d'annonce affichée prend une place du plafond des pastilles (docs/HUD.md).
 	proclamation.affichage_change.connect(func() -> void:
 		journal.reserver_des_places(1 if proclamation.est_ouverte() else 0))
@@ -331,6 +340,23 @@ func _ready() -> void:
 	interface.add_child(options)
 	credits = Menus.credits(func() -> void: credits.fermer())
 	interface.add_child(credits)
+	# Nuit 5 : la fenêtre des finances (impôt, taxe du Roi, Colosse) ; le temps s'arrête tant qu'elle est ouverte.
+	finances = FenetreDesFinances.new()
+	finances.taux_choisi.connect(func(taux: String) -> void:
+		ReglesDepenses.changer_le_taux_d_impot(ville, taux)
+		sauvegarder()
+		rafraichir_l_interface())
+	finances.declaration_choisie.connect(func(declaration: String) -> void:
+		if ReglesDepenses.changer_la_declaration(ville, declaration):
+			sauvegarder()
+			_ecrire_les_finances())
+	finances.etage_demande.connect(batir_l_etage_du_colosse)
+	finances.visibility_changed.connect(func() -> void:
+		if not finances.visible and _vitesse_avant_les_finances != "":
+			changer_la_vitesse(_vitesse_avant_les_finances)
+			_vitesse_avant_les_finances = "")
+	interface.add_child(finances)
+	barre_haut.finances_demandees.connect(ouvrir_les_finances)
 	confirmation = Menus.confirmation("Effacer la partie en cours ?",
 			"La ville actuelle sera perdue pour de bon. Les réglages sont gardés.",
 			"Effacer et recommencer", _choisir_la_carte, "Garder ma partie", func() -> void: confirmation.fermer())
@@ -484,7 +510,7 @@ func _un_ecran_couvre_le_jeu() -> bool:
 func _fenetre_du_dessus() -> Fenetre:
 	if menu_pause == null:
 		return null
-	for f in [choix_de_la_carte, confirmation, options, credits, menu_pause]:
+	for f in [choix_de_la_carte, confirmation, options, credits, menu_pause, edit_du_roi, finances]:
 		if (f as Fenetre).est_ouverte():
 			return f
 	return null
@@ -500,6 +526,9 @@ func rien_a_annuler() -> bool:
 func _touche_du_clavier(touche: InputEventKey) -> void:
 	if touche.is_action_pressed(Raccourcis.PLEIN_ECRAN):
 		_basculer_le_plein_ecran()
+		return
+	if touche.is_action_pressed(Raccourcis.FINANCES) and (finances.est_ouverte() or _fenetre_du_dessus() == null):
+		ouvrir_les_finances()
 		return
 	# Échap, dans l'ordre : la fenêtre du dessus recule, puis l'aide se ferme, puis on annule ce qui
 	# est en cours (tracé, bâtiment en main, fiche, catégorie) ; s'il n'y a plus rien, le menu s'ouvre.
@@ -1025,6 +1054,9 @@ func _montrer_la_fin() -> void:
 	_cacher_l_infobulle()
 	if proclamation != null:
 		proclamation.tout_effacer()
+	if edit_du_roi != null:
+		edit_du_roi.tout_effacer()
+		_vitesse_avant_l_edit = ""
 	tutoriel.visible = false
 	abandonner_l_apercu()
 	fiche.cacher()
@@ -1460,6 +1492,10 @@ func passer_un_mois(etale: bool = false) -> void:
 			cases.append(Vector2i(perdu["x"], perdu["y"]))
 		dessin.effets.signaler_des_destructions(cases, cause[1])
 		detruites.append_array(cases)
+		# Nuit 5 : on se souvient de ce qui a été perdu, pour le montrer et proposer de le reconstruire.
+		if not ville.est_un_tutoriel:
+			for perdu in cause[0]:
+				_ruines[Vector2i(perdu["x"], perdu["y"])] = String(perdu["batiment"])
 	dessin.effets.signaler_des_feux_eteints(imprevus["feux_eteints"])
 	dessin.effets.signaler_une_contagion(imprevus["epidemie"])
 
@@ -1728,13 +1764,28 @@ func _ecrire_les_finances(photo: Dictionary = {}) -> void:
 	if photo.is_empty():
 		photo = TableauDeBord.photo(ville)
 	barre_haut.mettre_a_jour(TableauDeBord.barre_du_haut(ville, _dernier_rapport, _variations, photo))
+	if finances != null and finances.est_ouverte():
+		finances.remplir(ville, _dernier_rapport)
 	var donnees_des_objectifs := TableauDeBord.objectifs(ville, photo)
 	objectifs.mettre_a_jour(donnees_des_objectifs)
 	_appeler_vers_les_objectifs()
 	# Le décret affiché, gardé pour le suivi du décret (pas calculé deux fois : mesuré à 0,5 à 4 ms sur une grande ville).
 	_decret_affiche = donnees_des_objectifs.get("decret", {})
 	var les_alertes := TableauDeBord.alertes(ville, photo)
+	_ajouter_les_ruines(les_alertes)
 	alertes.mettre_a_jour(les_alertes)
+	# Nuit 5 : les dangers marqués sur la carte, sans ouvrir de vue (eau, maladie, ruines).
+	var marques := {}
+	for a in les_alertes:
+		var sorte := ""
+		match String(a["cle"]):
+			"sans_eau": sorte = DessinDeLaCarte.MARQUE_EAU
+			"contagion": sorte = DessinDeLaCarte.MARQUE_MALADIE
+			"ruines": sorte = DessinDeLaCarte.MARQUE_RUINE
+		if sorte != "":
+			for p in a["cases"]:
+				marques[p] = sorte
+	dessin.montrer_les_dangers(marques)
 	# Ce que le bandeau dit déjà ne refait pas de pastille au journal (docs/HUD.md).
 	journal.alertes_en_cours.clear()
 	for a in les_alertes:
@@ -1795,8 +1846,90 @@ func _annoncer_les_temps_forts() -> bool:
 			carte["texte_de_l_action"] = "Ouvrir les objectifs"
 		if carte["genre"] == AnnoncesDuRegne.GENRE_JUGEMENT and _moment_du_jugement_sonore >= 0:
 			carte["moment_du_sceau"] = _moment_du_jugement_sonore
-		proclamation.annoncer(carte)
+		if carte["genre"] in [AnnoncesDuRegne.GENRE_DECRET, AnnoncesDuRegne.GENRE_JUGEMENT]:
+			montrer_le_parchemin(carte)
+		else:
+			proclamation.annoncer(carte)
 	return not cartes.is_empty()
+
+
+## Nuit 5 : un ordre du Roi (ou son jugement) sur le grand parchemin ; le temps s'arrête jusqu'à sa lecture.
+func montrer_le_parchemin(carte: Dictionary) -> void:
+	if not edit_du_roi.est_ouverte() and _vitesse != "pause":
+		_vitesse_avant_l_edit = _vitesse
+		changer_la_vitesse("pause")
+	abandonner_l_apercu()
+	_cacher_l_infobulle()
+	_au_dessus(edit_du_roi)
+	edit_du_roi.annoncer(carte, get_viewport().get_visible_rect().size)
+
+
+## Nuit 5 : les bâtiments détruits par un imprévu ou une révolte, pas encore reconstruits : { case: bâtiment }.
+## Affichage seul (la simulation ne garde pas de ruines) : perdu si on recharge la partie.
+var _ruines: Dictionary = {}
+
+
+## L'alerte des ruines (avec « Reconstruire ») ; oublie les cases où quelque chose a été rebâti.
+func _ajouter_les_ruines(les_alertes: Array[Dictionary]) -> void:
+	for p: Vector2i in _ruines.keys():
+		if ReglesCarte.lire_case(ville.carte, p.x, p.y).batiment != Case.AUCUN_BATIMENT:
+			_ruines.erase(p)
+	if _ruines.is_empty():
+		return
+	var cout := 0
+	var noms := {}
+	for p in _ruines:
+		cout += ReglesVille.cout_de(_ruines[p])
+		var nom := String(DonneesBatiments.BATIMENTS[_ruines[p]]["nom"])
+		noms[nom] = int(noms.get(nom, 0)) + 1
+	var liste: Array[String] = []
+	for nom in noms:
+		liste.append("%s%s" % [nom, "" if noms[nom] == 1 else " (×%d)" % noms[nom]])
+	var cases: Array[Vector2i] = []
+	cases.assign(_ruines.keys())
+	les_alertes.append({"cle": "ruines", "gravite": TableauDeBord.ALERTE_ATTENTION, "cases": cases,
+			"texte": "%s à reconstruire" % Journal.accorde(_ruines.size(), "bâtiment détruit", "bâtiments détruits"),
+			"details": "Perdus : %s.\nIls sont cerclés de rouge sur la carte.\nClic : aller voir. « Reconstruire » les rebâtit tous (%s or)." % [", ".join(liste), Aide._milliers(cout)],
+			"action": "Reconstruire (%s or)" % Aide._milliers(cout)})
+
+
+## Rebâtit au même endroit tout ce qui a été détruit (tant que l'or suffit).
+func reconstruire_les_ruines() -> void:
+	var faites := 0
+	for p: Vector2i in _ruines.keys():
+		if ReglesVille.construire(ville, String(_ruines[p]), p.x, p.y).ok:
+			_ruines.erase(p)
+			faites += 1
+	if faites > 0:
+		sons.jouer("pose")
+		sauvegarder()
+	_rafraichir_en_trois_images()
+
+
+## Nuit 5 : ouvre (ou ferme) la fenêtre des finances ; le temps s'arrête tant qu'elle est ouverte.
+func ouvrir_les_finances() -> void:
+	if finances.est_ouverte():
+		finances.fermer()
+		return
+	if ecran_titre.visible or fin_de_partie.visible:
+		return
+	abandonner_l_apercu()
+	if _vitesse != "pause":
+		_vitesse_avant_les_finances = _vitesse
+		changer_la_vitesse("pause")
+	finances.remplir(ville, _dernier_rapport)
+	_ouvrir(finances)
+
+
+## Le bouton d'une carte d'annonce ou d'un parchemin du Roi.
+func _agir_depuis_une_annonce(action: String) -> void:
+	if action in [AnnoncesDuRegne.ACTION_VOIR_LE_COLOSSE, AnnoncesDuRegne.ACTION_VOIR_L_ETAGE]:
+		_glisser_vers_le_colosse(action == AnnoncesDuRegne.ACTION_VOIR_L_ETAGE)
+	elif action == AnnoncesDuRegne.ACTION_OUVRIR_LES_OBJECTIFS and not _objectifs_voulus:
+		basculer_les_objectifs()
+	elif action == AnnoncesDuRegne.ACTION_BATIR_L_ETAGE:
+		# La même chose que le bouton « Bâtir » du panneau ; la carte de l'étage suit, avec « Voir le Colosse ».
+		batir_l_etage_du_colosse()
 
 
 ## Le premier mois d'une dette, ou d'une ville qui se vide : une ligne au journal (une bulle seulement si les cartes

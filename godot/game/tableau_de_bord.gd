@@ -79,7 +79,9 @@ static func barre_du_haut(ville: Ville, rapport: Dictionary, variations: Diction
 		"oboles_var": variations.get("oboles", 0), "ames_var": variations.get("ames", 0), "offrandes_var": variations.get("offrandes", 0),
 		"details_oboles": "\n".join(details_oboles), "details_ames": "\n".join(details_ames), "details_offrandes": "\n".join(details_offrandes),
 		"date": texte_de_la_date(ville),
-		"sacrifice": ("Taxe du Roi : %d, ce mois-ci" % montant if mois == 0 else "Taxe du Roi dans %d mois" % mois),
+		# Nuit 5 : la barre du haut ne parle de la taxe que quand elle approche (le reste est dans Finances).
+		"sacrifice": ("Taxe ce mois-ci : %s or" % Aide._milliers(montant) if mois == 0 else
+				("Taxe dans %d mois" % mois if tribut_proche else "")),
 		"sacrifice_proche": tribut_proche,
 		"sacrifice_ce_mois": tribut_proche and mois == 0,
 		"details_date": "Un mois passe toutes les %d secondes (à ×1).\nTaxe du Roi %s : %s or.%s" % [
@@ -235,11 +237,49 @@ static func alertes(ville: Ville, deja: Dictionary = {}) -> Array[Dictionary]:
 				"details": "Quartier dense sans hygiène : chaque mois, une maladie peut y vider d'un coup une habitation et toutes ses voisines sans hygiène.\nBâtissez des « %s » ou des « %s » à portée.\nClic : aller voir." % [
 					DonneesBatiments.BATIMENTS["thermes"]["nom"], DonneesBatiments.BATIMENTS["bains"]["nom"]]})
 
+	# Nuit 5 : la nourriture qui va manquer, AVANT la famine (Max : « j'ai failli me faire avoir »).
+	if ville.mois_de_famine == 0:
+		var production := ReglesTemps.production_du_mois(ville)
+		var consommation := ReglesTemps.consommation_du_mois(ville)
+		if consommation > production:
+			var mois_de_reserve := ville.ble / maxi(consommation - production, 1)
+			if mois_de_reserve <= MOIS_DE_RESERVE_POUR_ALERTER:
+				liste.append({"cle": "reserve", "gravite": ALERTE_DANGER if mois_de_reserve <= 1 else ALERTE_ATTENTION, "cases": vide,
+						"texte": "Nourriture : %s" % ("plus rien en réserve le mois prochain !" if mois_de_reserve <= 1 else "plus que %d mois de réserve" % mois_de_reserve),
+						"details": "Vos « %s » produisent %d par mois, la ville mange %d. Il manque %d par mois.\nBâtissez des « %s » (et un « %s » pour stocker)." % [
+							DonneesBatiments.BATIMENTS["ferme"]["nom"], production, consommation, consommation - production,
+							DonneesBatiments.BATIMENTS["ferme"]["nom"], DonneesBatiments.BATIMENTS["grenier"]["nom"]]})
+
+	# Nuit 5 : les habitations sans eau, montrées sur la carte (avant, seule la bulle de la colère les comptait).
+	var sans_eau := habitations_sans_eau(ville, deja.get("couverture", {}))
+	if not sans_eau.is_empty():
+		liste.append({"cle": "sans_eau", "gravite": ALERTE_ATTENTION, "cases": sans_eau,
+				"texte": "%s sans eau" % Journal.accorde(sans_eau.size(), "habitation", "habitations"),
+				"details": "Sans eau, les habitants se mettent en colère et la maison ne monte plus.\nBâtissez un « %s » ou une « %s » à portée (la goutte bleue sur la carte).\nClic : aller voir." % [
+					DonneesBatiments.BATIMENTS["puits"]["nom"], DonneesBatiments.BATIMENTS["fontaine"]["nom"]]})
+
 	# Les dangers d'abord, sans changer l'ordre à l'intérieur de chaque gravité.
 	var triee: Array[Dictionary] = []
 	triee.assign(liste.filter(func(a: Dictionary) -> bool: return a["gravite"] == ALERTE_DANGER))
 	triee.append_array(liste.filter(func(a: Dictionary) -> bool: return a["gravite"] != ALERTE_DANGER))
 	return triee
+
+
+## Nuit 5 : l'alerte de la réserve de nourriture part quand il reste au plus ce nombre de mois (affichage seul).
+const MOIS_DE_RESERVE_POUR_ALERTER: int = 3
+
+
+## Nuit 5 : les cases des habitations occupées qu'aucun point d'eau ne couvre (même compte que
+## ReglesMecontentement.habitations_sans_eau, mais la liste, pour la carte).
+static func habitations_sans_eau(ville: Ville, couverture: Dictionary = {}) -> Array[Vector2i]:
+	var eau: PackedByteArray = ReglesRayons.couverture_ou_calcul(ville, couverture)["eau"]
+	var cases := ville.carte.cases
+	var liste: Array[Vector2i] = []
+	for index in cases.size():
+		var etat := cases[index].maison
+		if etat != null and etat.niveau != DonneesMaisons.NIVEAU_LE_PLUS_BAS and eau[index] == 0:
+			liste.append(Vector2i(index % ville.carte.largeur, index / ville.carte.largeur))
+	return liste
 
 
 ## Les données du panneau des objectifs.

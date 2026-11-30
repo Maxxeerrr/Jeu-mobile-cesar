@@ -1255,6 +1255,58 @@ func _dessiner_la_couverture_du_service(calque: Node2D) -> void:
 			_losange(calque, p, Color(Affichage.ETAT_DANGER, 0.22), Color(Affichage.ETAT_DANGER, 0.9), 1.5, 1.0)
 
 
+## Nuit 5 : les marques des dangers, toujours visibles (sans ouvrir de vue) : { case: sorte }.
+## Sortes : MARQUE_EAU (habitation sans eau), MARQUE_MALADIE (exposée à la maladie), MARQUE_RUINE (bâtiment détruit
+## à reconstruire). La scène les donne (lues dans la simulation) ; ici, seulement le dessin.
+const MARQUE_EAU: String = "eau"
+const MARQUE_MALADIE: String = "maladie"
+const MARQUE_RUINE: String = "ruine"
+var marques_des_dangers: Dictionary = {}
+
+
+func montrer_les_dangers(marques: Dictionary) -> void:
+	if marques == marques_des_dangers:
+		return
+	marques_des_dangers = marques
+	_marques.queue_redraw()
+
+
+func _dessiner_les_marques_des_dangers(calque: Node2D) -> void:
+	for p: Vector2i in marques_des_dangers:
+		var sorte := String(marques_des_dangers[p])
+		var c := ReglesCarte.lire_case(_ville.carte, p.x, p.y)
+		var centre: Vector2
+		if sorte == MARQUE_RUINE:
+			# Le sol de la ruine, cerné de rouge, et la marque juste au-dessus.
+			_losange(calque, p, Color(Affichage.ETAT_DANGER, 0.18), Color(Affichage.ETAT_DANGER, 0.85), 1.4, 1.0)
+			centre = Affichage.centre_sol(p.x, p.y) + Vector2(0, -9)
+		elif c.maison != null:
+			var rect := Affichage.rect_debout(p.x, p.y, Affichage.echelle_de_la_case(c, p))
+			var haut := Affichage.haut_visible_du_sprite(Affichage.dessin(c.maison.niveau, p.x, p.y))
+			centre = Vector2(rect.get_center().x, rect.position.y + rect.size.y * haut - 5.0)
+		else:
+			continue
+		var fond := Color("3d8fe0")
+		if sorte == MARQUE_MALADIE:
+			fond = Color("9a62e0")
+		elif sorte == MARQUE_RUINE:
+			fond = Affichage.ETAT_DANGER
+		calque.draw_circle(centre + Vector2(0, 0.7), 4.4, Color(0, 0, 0, 0.55))
+		calque.draw_circle(centre, 4.2, Color(1, 1, 1, 0.9))
+		calque.draw_circle(centre, 3.5, fond)
+		var blanc := Color(1, 1, 1, 0.95)
+		match sorte:
+			MARQUE_EAU:
+				calque.draw_colored_polygon(PackedVector2Array([centre + Vector2(0, -2.6), centre + Vector2(1.5, 0.2),
+						centre + Vector2(1.2, 1.4), centre + Vector2(0, 2.0), centre + Vector2(-1.2, 1.4), centre + Vector2(-1.5, 0.2)]), blanc)
+			MARQUE_MALADIE:
+				calque.draw_rect(Rect2(centre + Vector2(-0.6, -2.2), Vector2(1.2, 4.4)), blanc)
+				calque.draw_rect(Rect2(centre + Vector2(-2.2, -0.6), Vector2(4.4, 1.2)), blanc)
+			MARQUE_RUINE:
+				calque.draw_rect(Rect2(centre + Vector2(-0.6, -2.4), Vector2(1.2, 3.0)), blanc)
+				calque.draw_rect(Rect2(centre + Vector2(-0.6, 1.2), Vector2(1.2, 1.2)), blanc)
+
+
 ## Une pastille de couleur au-dessus de chaque maison (vue des besoins).
 func _dessiner_les_pastilles_des_besoins(calque: Node2D) -> void:
 	for p in _etats_des_maisons:
@@ -1300,6 +1352,8 @@ func _dessiner_les_marques(calque: Node2D) -> void:
 		_dessiner_la_couverture_du_service(calque)
 	if vue_des_besoins:
 		_dessiner_les_pastilles_des_besoins(calque)
+	elif not marques_des_dangers.is_empty():
+		_dessiner_les_marques_des_dangers(calque)
 	if case_choisie.x >= 0:
 		# La sélection pulse doucement.
 		var pouls := 0.65 + 0.35 * sin(Time.get_ticks_msec() / 1000.0 * 4.0)
@@ -1393,7 +1447,12 @@ func _dessiner_le_fantome(calque: Node2D) -> void:
 	if outil_apercu == "" or outil_apercu in Affichage.POSES_A_PLAT or not _images.has(outil_apercu):
 		return
 	var teinte := Color(0.8, 1.0, 0.86, 0.72) if couleur_apercu == Affichage.COULEUR_APERCU_POSSIBLE else Color(1.0, 0.5, 0.5, 0.62)
-	calque.draw_texture_rect(_images[outil_apercu], Affichage.rect_debout(case_visee.x, case_visee.y), false, teinte)
+	# Nuit 5 : la même image que le bâtiment aura une fois posé ici (sa variante dépend de la case), à la même
+	# taille ; avant, l'aperçu montrait toujours l'image de base (Max : « la fontaine n'est pas celle construite »).
+	var nom := Affichage.dessin(outil_apercu, case_visee.x, case_visee.y)
+	var image: Texture2D = _images[nom] if _images.has(nom) else _images[outil_apercu]
+	var taille := Affichage.echelle_du_dessin(outil_apercu)
+	calque.draw_texture_rect(image, Affichage.rect_debout(case_visee.x, case_visee.y, taille), false, teinte)
 
 
 ## L'image d'une case : le niveau pour une habitation, sinon le bâtiment.
@@ -1422,8 +1481,9 @@ func _dessiner_les_quartiers(calque: Node2D) -> void:
 		var ferme := coins.duplicate()
 		ferme.append(coins[0])
 		if q["illumine"]:
-			calque.draw_colored_polygon(coins, Color(Affichage.HUD_OR, 0.10))
-			calque.draw_polyline(ferme, Color(COULEUR_DU_PHARE, 0.85), 3.0, true)
+			# Nuit 5 : plus discret (Max : « le liseré est trop voyant, ça fait tache ») : un voile léger et un trait fin.
+			calque.draw_colored_polygon(coins, Color(Affichage.HUD_OR, 0.05))
+			calque.draw_polyline(ferme, Color(COULEUR_DU_PHARE, 0.35), 1.2, true)
 		elif ReglesQuartiers.est_presque_illumine(q):
 			# Presque : un liseré pointillé turquoise (la couleur de ce qu'on peut faire), au-dessus des toits.
 			pass

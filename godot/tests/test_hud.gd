@@ -173,7 +173,7 @@ func _rects_du_hud(ecran: Vector2) -> Array[Rect2]:
 	var haut := BarreDuHaut.new()
 	add_child_autofree(haut)
 	haut.mettre_a_jour({"oboles": 18567, "ames": 1240, "offrandes": 228, "date": "An 10, mois 12",
-			"sacrifice": "Taxe du Roi dans 12 mois", "impot": "Normal", "avec_variations": true, "oboles_var": -1234, "ames_var": 25, "offrandes_var": -8})
+			"sacrifice": "Taxe ce mois-ci : 128 450 or", "impot": "Normal", "avec_variations": true, "oboles_var": -1234, "ames_var": 25, "offrandes_var": -8})
 	haut.placer(ecran.x)
 	var bas := BarreDeConstruction.new()
 	add_child_autofree(bas)
@@ -452,8 +452,11 @@ func test_les_alertes_montrent_les_quartiers_exposes_a_la_contagion() -> void:
 			ReglesVille.construire(ville, "parcelle", x, y)
 			ReglesCarte.lire_case(ville.carte, x, y).maison.niveau = "tente"
 	var a := TableauDeBord.alertes(ville)
-	assert_eq(a.size(), 1)
+	# Nuit 5 : ces habitations n'ont pas d'eau non plus : une seconde alerte, après celle de la maladie.
+	assert_eq(a.size(), 2)
 	assert_eq(a[0]["cle"], "contagion")
+	assert_eq(a[1]["cle"], "sans_eau")
+	assert_eq((a[1]["cases"] as Array).size(), 9, "les habitations sans eau sont montrées sur la carte")
 	assert_eq((a[0]["cases"] as Array).size(), 9, "un clic montre ces habitations")
 	assert_true(String(a[0]["details"]).contains(String(DonneesBatiments.BATIMENTS["thermes"]["nom"])), "dit quoi bâtir")
 
@@ -469,7 +472,7 @@ func test_les_dangers_passent_avant_les_avertissements_et_le_bandeau_en_montre_t
 	ville.mecontentement = 90
 	ReglesCarte.lire_case(ville.carte, 0, 0).en_feu = true
 	var a := TableauDeBord.alertes(ville)
-	assert_eq(a.size(), 5)
+	assert_eq(a.size(), 6, "dont les habitations sans eau (nuit 5)")
 	assert_eq(a[0]["gravite"], TableauDeBord.ALERTE_DANGER)
 	assert_eq(a[a.size() - 1]["gravite"], TableauDeBord.ALERTE_ATTENTION)
 	var bandeau := BandeauDesAlertes.new()
@@ -896,7 +899,8 @@ func test_le_panneau_des_objectifs_ne_montre_pas_de_lignes_vides_au_debut() -> v
 	assert_true(tout.contains("Fin du règne"))
 	assert_true(tout.contains("habitants + %s par rang" % Aide._milliers(DonneesScenario.POINTS_PAR_PALIER)), "de quoi le score est fait")
 	assert_true(tout.contains("Tracer un chemin"), "session « jouable » : le premier pas à faire")
-	assert_true(tout.contains("or par habitant"), "la taxe du Roi dit comment il se calcule")
+	# Nuit 5 : la taxe du Roi n'est dans le panneau que quand elle approche (sinon, dans la fenêtre Finances).
+	assert_false(tout.contains("Taxe du Roi"), "la taxe est loin : elle n'encombre pas le panneau")
 	assert_false(tout.contains("déclarée"), "déclaration honnête : on paie pour toutes les habitants")
 	assert_false(tout.contains("Travailleurs"), "rien à dire tant que rien n'est bâti")
 	assert_false(tout.contains("Frais"))

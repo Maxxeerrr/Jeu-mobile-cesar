@@ -379,7 +379,7 @@ static func pourquoi_de_l_etape(id: String) -> String:
 		"accueil":
 			return "Plus votre ville a d'habitants, plus votre score monte."
 		"barre":
-			return "Tout coûte de l'or. Si la colère est trop forte, la ville se révolte. Le bouton avec la balance (« Normal ») change l'impôt : l'or que paient vos habitants."
+			return "Tout coûte de l'or. Si la colère est trop forte, la ville se révolte. Le bouton « Finances » (la balance) ouvre l'impôt, la taxe du Roi et le Colosse."
 		"route":
 			return "Les habitants ne viennent vivre que près d'un chemin."
 		"maisons":

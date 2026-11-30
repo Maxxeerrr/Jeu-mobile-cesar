@@ -1,0 +1,77 @@
+extends "res://outils/capture_hud.gd"
+## Outil de contrôle (pas une partie du jeu), nuit 5 : le HUD refait, le parchemin du Roi, la fenêtre des
+## finances et les alertes, en pleine partie (le joueur automatique joue jusqu'au mois 40). Rien n'est sauvegardé.
+##
+## Utilisation (depuis godot/, avec une fenêtre) :
+##   Godot_v4.7.1-stable_win64_console.exe --resolution 1280x720 -s outils/capture_nuit5.gd -- <dossier>
+
+
+func _initialize() -> void:
+	SceneJeu.sauvegarde_active = false
+	var arguments := OS.get_cmdline_user_args()
+	_dossier = arguments[0] if arguments.size() > 0 else "user://captures_nuit5"
+	DirAccess.make_dir_recursive_absolute(_dossier)
+	_scene = load("res://game/main.tscn").instantiate()
+	root.add_child(_scene)
+	_attente = 30
+	_plan = PlanDuJoueur.plan()
+	_hasard = Hasard.du_jeu()
+	seed(7)
+	_etapes = [
+		func() -> void: _cliquer_bouton(_scene.tutoriel._bouton_quitter),
+		func() -> void: _scene.changer_la_vitesse("pause"),
+		# Assez d'or pour que le joueur automatique ne fasse jamais faillite (les photos doivent montrer une partie).
+		func() -> void: _scene.ville.tresor += 30000,
+		func() -> void: _jouer_jusqu_a(40),
+		func() -> void: _scene.commandes.centrer_sur(Affichage.centre_sol(_centre_de_la_ville().x, _centre_de_la_ville().y)),
+		func() -> void: _scene.passer_un_mois(),
+		func() -> void: _attendre(30),
+		func() -> void: _ecarter_le_curseur(),
+		func() -> void: _capturer_et_verifier("hud"),
+		func() -> void: _faire_des_ruines(),
+		func() -> void: _attendre(20),
+		func() -> void: _capturer_et_verifier("ruines_et_marques"),
+		func() -> void: _scene.reconstruire_les_ruines(),
+		func() -> void: _attendre(10),
+		func() -> void: print("ruines après « Reconstruire » : ", _scene._ruines.size()),
+		func() -> void: _scene.changer_la_vitesse("x1"),
+		func() -> void: _touche(KEY_F),
+		func() -> void: _attendre(20),
+		func() -> void: _capturer_et_verifier("finances"),
+		func() -> void: print("vitesse pendant les finances : ", _scene._vitesse),
+		func() -> void: _touche(KEY_ESCAPE),
+		func() -> void: _attendre(20),
+		func() -> void: print("vitesse après les finances : ", _scene._vitesse),
+		func() -> void: _scene.montrer_le_parchemin(AnnoncesDuRegne.exemple_de_jugement()),
+		func() -> void: _scene.montrer_le_parchemin(AnnoncesDuRegne.nouveau_decret(_scene.ville.decret, _scene.ville)),
+		func() -> void: _attendre(30),
+		func() -> void: _capturer_et_verifier("parchemin_jugement"),
+		func() -> void: print("vitesse pendant le parchemin : ", _scene._vitesse),
+		func() -> void: _touche(KEY_ESCAPE),
+		func() -> void: _attendre(30),
+		func() -> void: _capturer_et_verifier("parchemin_decret"),
+		func() -> void: _touche(KEY_ESCAPE),
+		func() -> void: _attendre(20),
+		func() -> void: print("vitesse après : ", _scene._vitesse),
+		func() -> void: quit(),
+	]
+
+
+## Trois services près du centre disparaissent comme sous un imprévu (pour voir l'alerte et les marques rouges).
+func _faire_des_ruines() -> void:
+	var ville := _scene.ville
+	var centre := _centre_de_la_ville()
+	var faites := 0
+	for rayon in range(0, 12):
+		for dy in range(-rayon, rayon + 1):
+			for dx in range(-rayon, rayon + 1):
+				var p := centre + Vector2i(dx, dy)
+				var c := ReglesCarte.lire_case(ville.carte, p.x, p.y)
+				if faites < 3 and c != null and c.batiment not in [Case.AUCUN_BATIMENT, "route", "parcelle"] and not _scene._ruines.has(p):
+					var id := c.batiment
+					if ReglesVille.demolir(ville, p.x, p.y).ok:
+						_scene._ruines[p] = id
+						faites += 1
+	ville.historique.clear()
+	_scene.dessin.rafraichir()
+	_scene.rafraichir_l_interface()
