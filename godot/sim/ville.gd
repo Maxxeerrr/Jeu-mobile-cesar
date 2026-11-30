@@ -55,6 +55,8 @@ var demande: String = DonneesDemandes.AUCUNE
 var demande_depart: Dictionary = {}
 var derniere_demande: String = DonneesDemandes.AUCUNE
 var demandes_tenues: int = 0
+## Nuit 5 : les bâtiments détruits par un imprévu ou une révolte, pas encore rebâtis : { Vector2i: bâtiment }.
+var ruines: Dictionary = {}
 ## Les décrets déjà jugés, dans l'ordre : [{ "an", "decret", "respecte" }] (mission 2, 2026-11-22 : la frise des
 ## sceaux du règne). Ne sert qu'à raconter : aucune règle ne le lit.
 var jugements: Array[Dictionary] = []

@@ -21,8 +21,36 @@ Branche `nuit-5` (partie de `jouable`). Tout ce qui touche une règle est noté 
 
 ## Mesures
 
-(à compléter)
+Joueur automatique (`outils/simuler_partie_prudente.gd`, Normal, 4 parties de 10 ans par ligne). « Avant » = mesure
+finale de la session jouable (`REGLES.md` 21.4).
+
+| Profil | 5 000 habitants (médiane) | Étages du Colosse | Score médian | Effondrements |
+|---|---|---|---|---|
+| Expert, avant | an 4 m9 | 5 à 6 | 45 480 | 0 |
+| Expert, nuit 5 | an 4 m4 | 6 | 50 340 | 0 |
+| Lent, avant | an 6 m9 | 0 à 3 | 35 380 | 0 sur 6 |
+| Lent, nuit 5 | an 5 m8 | 1 à 3 | 42 364 | 0 sur 4 |
+
+Lecture : la nourriture moins pénible accélère un peu tout le monde, surtout le joueur lent (un an de gagné) ; personne
+ne s'effondre. Le score monte d'environ 5 000 points surtout grâce aux demandes du Roi (estimation d'après l'écart de score : environ 5 tenues sur 8 ; pas compté directement).
+L'or déborde toujours chez l'expert en fin de partie (TODO : ce n'est pas réglé cette nuit).
+
+Tests : tous passent (1 000 et plus), le projet s'ouvre sans erreur.
 
 ## Comment vérifier toi-même
 
-(à compléter)
+1. Ouvre `godot/project.godot` dans Godot (branche `nuit-5`), lance (F5), « Nouvelle partie ».
+2. Regarde la barre du haut : or, habitants, nourriture, **colère** toujours là, bouton **Finances** (ou touche **F**) :
+   le jeu s'arrête, change l'impôt, regarde la taxe et le Colosse.
+3. Joue jusqu'au mois 1 de l'an 2 : le **parchemin** de l'ordre du Roi s'ouvre et le temps s'arrête ; « J'obéis » le
+   relance. Au mois 6 de l'an 3, une **demande du Roi** arrive de la même façon (elle est ensuite dans les objectifs).
+4. Laisse quelques maisons sans eau : une **goutte bleue** apparaît sur elles, et l'alerte « habitations sans eau » ;
+   un clic sur l'alerte t'y emmène. Quand un bâtiment est détruit, l'alerte « à reconstruire » propose **Reconstruire**.
+5. Prends un bâtiment (par exemple la Fontaine) : l'aperçu sous la souris est le même dessin que le bâtiment posé.
+
+## À relire / à décider
+
+- Tous les chiffres de `REGLES.md` section 22 (mois de 12 s, potagers ×2, éboulements 1 %, demandes du Roi).
+- Le nom « demande du Roi » est nouveau (mots simples, pas dans `THEME_MORTS.md`) : à valider.
+- La décision du checkpoint de `jouable` (fusion) est toujours vide dans `ROADMAP.md` ; j'ai ajouté celle de `nuit-5`.
+- Crédits Scenario utilisés : **0** (parchemin, signature et sceau dessinés par le code).

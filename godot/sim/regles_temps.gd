@@ -134,6 +134,7 @@ static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
 	ReglesMecontentement.mettre_a_jour_le_mecontentement(ville, {"famine": famine, "tribut_impaye": tribut_impaye, "controle": controle})
 
 	var emeute := ReglesMecontentement.declencher_l_emeute(ville)
+	noter_les_ruines(ville, [imprevus["batiments_brules"], imprevus["effondrements"], emeute])
 
 	ReglesMaisons.faire_evoluer_les_maisons(ville, nourriture_distribuee)
 	# Une habitation qui monte peut ouvrir des cadenas (section 18).
@@ -205,6 +206,17 @@ static func passer_un_mois(ville: Ville, hasard: Callable) -> Dictionary:
 		# Le palier atteint ce mois-ci (17.2) ; 0 si aucun.
 		"palier_atteint": ville.palier if ville.palier > palier_avant else 0,
 	}
+
+
+## Nuit 5 (REGLES.md 22.3) : retient ce que le feu, un éboulement ou la révolte ont détruit ce mois-ci ({ case: bâtiment }),
+## et oublie les cases où quelque chose a été rebâti. Ne change aucune règle : l'affichage propose de reconstruire.
+static func noter_les_ruines(ville: Ville, listes: Array) -> void:
+	for p: Vector2i in ville.ruines.keys():
+		if ReglesCarte.lire_case(ville.carte, p.x, p.y).batiment != Case.AUCUN_BATIMENT:
+			ville.ruines.erase(p)
+	for liste in listes:
+		for perdu in liste:
+			ville.ruines[Vector2i(int(perdu["x"]), int(perdu["y"]))] = String(perdu["batiment"])
 
 
 ## Trop de mois d'affilée avec un trésor négatif : la partie est perdue.

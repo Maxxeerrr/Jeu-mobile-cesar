@@ -1492,10 +1492,6 @@ func passer_un_mois(etale: bool = false) -> void:
 			cases.append(Vector2i(perdu["x"], perdu["y"]))
 		dessin.effets.signaler_des_destructions(cases, cause[1])
 		detruites.append_array(cases)
-		# Nuit 5 : on se souvient de ce qui a été perdu, pour le montrer et proposer de le reconstruire.
-		if not ville.est_un_tutoriel:
-			for perdu in cause[0]:
-				_ruines[Vector2i(perdu["x"], perdu["y"])] = String(perdu["batiment"])
 	dessin.effets.signaler_des_feux_eteints(imprevus["feux_eteints"])
 	dessin.effets.signaler_une_contagion(imprevus["epidemie"])
 
@@ -1864,31 +1860,27 @@ func montrer_le_parchemin(carte: Dictionary) -> void:
 	edit_du_roi.annoncer(carte, get_viewport().get_visible_rect().size)
 
 
-## Nuit 5 : les bâtiments détruits par un imprévu ou une révolte, pas encore reconstruits : { case: bâtiment }.
-## Affichage seul (la simulation ne garde pas de ruines) : perdu si on recharge la partie.
-var _ruines: Dictionary = {}
-
 
 ## L'alerte des ruines (avec « Reconstruire ») ; oublie les cases où quelque chose a été rebâti.
 func _ajouter_les_ruines(les_alertes: Array[Dictionary]) -> void:
-	for p: Vector2i in _ruines.keys():
+	for p: Vector2i in ville.ruines.keys():
 		if ReglesCarte.lire_case(ville.carte, p.x, p.y).batiment != Case.AUCUN_BATIMENT:
-			_ruines.erase(p)
-	if _ruines.is_empty():
+			ville.ruines.erase(p)
+	if ville.ruines.is_empty():
 		return
 	var cout := 0
 	var noms := {}
-	for p in _ruines:
-		cout += ReglesVille.cout_de(_ruines[p])
-		var nom := String(DonneesBatiments.BATIMENTS[_ruines[p]]["nom"])
+	for p in ville.ruines:
+		cout += ReglesVille.cout_de(ville.ruines[p])
+		var nom := String(DonneesBatiments.BATIMENTS[ville.ruines[p]]["nom"])
 		noms[nom] = int(noms.get(nom, 0)) + 1
 	var liste: Array[String] = []
 	for nom in noms:
 		liste.append("%s%s" % [nom, "" if noms[nom] == 1 else " (×%d)" % noms[nom]])
 	var cases: Array[Vector2i] = []
-	cases.assign(_ruines.keys())
+	cases.assign(ville.ruines.keys())
 	les_alertes.append({"cle": "ruines", "gravite": TableauDeBord.ALERTE_ATTENTION, "cases": cases,
-			"texte": "%s à reconstruire" % Journal.accorde(_ruines.size(), "bâtiment détruit", "bâtiments détruits"),
+			"texte": "%s à reconstruire" % Journal.accorde(ville.ruines.size(), "bâtiment détruit", "bâtiments détruits"),
 			"details": "Perdus : %s.\nIls sont cerclés de rouge sur la carte.\nClic : aller voir. « Reconstruire » les rebâtit tous (%s or)." % [", ".join(liste), Aide._milliers(cout)],
 			"action": "Reconstruire (%s or)" % Aide._milliers(cout)})
 
@@ -1898,14 +1890,14 @@ func reconstruire_les_ruines() -> void:
 	var faites := 0
 	# Le plus urgent d'abord (nourriture, eau, pompiers), si l'or ne suffit pas pour tout.
 	var urgents := ["ferme", "grenier", "marche", "puits", "fontaine", "bassin", "vigiles"]
-	var ordre: Array = _ruines.keys()
+	var ordre: Array = ville.ruines.keys()
 	ordre.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
-		var ra := urgents.find(_ruines[a])
-		var rb := urgents.find(_ruines[b])
+		var ra := urgents.find(ville.ruines[a])
+		var rb := urgents.find(ville.ruines[b])
 		return (ra if ra >= 0 else 99) < (rb if rb >= 0 else 99))
 	for p: Vector2i in ordre:
-		if ReglesVille.construire(ville, String(_ruines[p]), p.x, p.y).ok:
-			_ruines.erase(p)
+		if ReglesVille.construire(ville, String(ville.ruines[p]), p.x, p.y).ok:
+			ville.ruines.erase(p)
 			faites += 1
 	if faites > 0:
 		sons.jouer("pose")

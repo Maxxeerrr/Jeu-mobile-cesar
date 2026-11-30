@@ -127,6 +127,8 @@ static func vers_dictionnaire(ville: Ville) -> Dictionary:
 		"demande_depart": ville.demande_depart,
 		"derniere_demande": ville.derniere_demande,
 		"demandes_tenues": ville.demandes_tenues,
+		# Les ruines à reconstruire (nuit 5), facultatives : [[x, y, bâtiment], …].
+		"ruines": ville.ruines.keys().map(func(p: Vector2i) -> Array: return [p.x, p.y, ville.ruines[p]]),
 	}
 
 
@@ -172,6 +174,11 @@ static func depuis_dictionnaire(donnees: Dictionary) -> Ville:
 	var derniere: Variant = donnees.get("derniere_demande", DonneesDemandes.AUCUNE)
 	ville.derniere_demande = derniere if derniere is String and DonneesDemandes.DEFINITIONS.has(derniere) else DonneesDemandes.AUCUNE
 	ville.demandes_tenues = maxi(0, int(donnees.get("demandes_tenues", 0)))
+	var ruines: Variant = donnees.get("ruines", [])
+	if ruines is Array:
+		for r in ruines:
+			if r is Array and (r as Array).size() == 3 and DonneesBatiments.BATIMENTS.has(String(r[2])):
+				ville.ruines[Vector2i(int(r[0]), int(r[1]))] = String(r[2])
 	ville.jugements = _lire_les_jugements(donnees.get("jugements", []))
 	ville.ames_par_an = _lire_les_ames_par_an(donnees.get("ames_par_an", []))
 	ville.etages_du_colosse = clampi(int(donnees.get("etages_du_colosse", 0)), 0, ReglesColosse.nombre_d_etages())

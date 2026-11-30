@@ -1,4 +1,4 @@
-extends "res://outils/capture_hud.gd"
+﻿extends "res://outils/capture_hud.gd"
 ## Outil de contrôle (pas une partie du jeu), nuit 5 : le HUD refait, le parchemin du Roi, la fenêtre des
 ## finances et les alertes, en pleine partie (le joueur automatique joue jusqu'au mois 40). Rien n'est sauvegardé.
 ##
@@ -33,7 +33,7 @@ func _initialize() -> void:
 		func() -> void: _capturer_et_verifier("ruines_et_marques"),
 		func() -> void: _scene.reconstruire_les_ruines(),
 		func() -> void: _attendre(10),
-		func() -> void: print("ruines après « Reconstruire » : ", _scene._ruines.size()),
+		func() -> void: print("ruines après « Reconstruire » : ", _scene.ville.ruines.size()),
 		func() -> void: _scene.changer_la_vitesse("x1"),
 		func() -> void: _touche(KEY_F),
 		func() -> void: _attendre(20),
@@ -75,10 +75,10 @@ func _faire_des_ruines() -> void:
 			for dx in range(-rayon, rayon + 1):
 				var p := centre + Vector2i(dx, dy)
 				var c := ReglesCarte.lire_case(ville.carte, p.x, p.y)
-				if faites < 3 and c != null and c.batiment not in [Case.AUCUN_BATIMENT, "route", "parcelle"] and not _scene._ruines.has(p):
+				if faites < 3 and c != null and c.batiment not in [Case.AUCUN_BATIMENT, "route", "parcelle"] and not _scene.ville.ruines.has(p):
 					var id := c.batiment
 					if ReglesVille.demolir(ville, p.x, p.y).ok:
-						_scene._ruines[p] = id
+						_scene.ville.ruines[p] = id
 						faites += 1
 	ville.historique.clear()
 	_scene.dessin.rafraichir()

@@ -706,3 +706,9 @@ Le testeur avait joué la version d'avant A-D (tuto, Comment jouer, Habitations 
   chemin peu visible au début noté en TODO 46
 - [x] **J5** revues de code (corrigées ou notées en `TODO.md` 40-49), audits, documentation ; cartes à numéro mesurées
 - [ ] 🔸 **Max joue** une partie en *Normal* et une en *Doux* sur `jouable`, puis décide de la fusion. Décision : ____
+
+## Nuit 5 (2026-11-30, branche `nuit-5`, lancée par Max après sa partie en Normal ; la décision de fusion ci-dessus reste à prendre)
+- [x] Parchemin des ordres du Roi (pause), fenêtre Finances, barre du haut en bandeau, alertes eau / nourriture / ruines,
+  marques sur la carte, aperçu fidèle, liseré adouci, Options qui ne débordent plus
+- [x] Équilibrage (à relire, `REGLES.md` 22) : potagers ×2, mois de 12 s, éboulements 1 %, demandes du Roi
+- [ ] 🔸 **Max teste** la branche `nuit-5` (voir `docs/NUIT_5_RAPPORT.md`). Décision : ____

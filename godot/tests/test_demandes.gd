@@ -107,3 +107,21 @@ func test_la_demande_est_sauvegardee() -> void:
 	assert_eq(relue.demande_depart["cible"], 4)
 	assert_eq(relue.derniere_demande, "batir")
 	assert_eq(relue.demandes_tenues, 3)
+
+
+## Nuit 5 : les ruines à reconstruire sont retenues par la ville, oubliées une fois rebâties, et sauvegardées.
+func test_les_ruines_sont_retenues_puis_oubliees_une_fois_rebaties() -> void:
+	var ville := _ville()
+	var q := AidesDeTest.positions_du_terrain(ville.carte, "herbe", true)[0]
+	ReglesTemps.noter_les_ruines(ville, [[{"x": q.x, "y": q.y, "batiment": "temple"}]])
+	assert_eq(ville.ruines, {q: "temple"})
+	assert_true(ReglesVille.construire(ville, "temple", q.x, q.y).ok)
+	ReglesTemps.noter_les_ruines(ville, [])
+	assert_true(ville.ruines.is_empty(), "rebâtie : la ruine est oubliée")
+
+
+func test_les_ruines_sont_sauvegardees() -> void:
+	var ville := _ville()
+	ville.ruines = {Vector2i(3, 4): "ferme"}
+	var relue := Sauvegarde.depuis_dictionnaire(JSON.parse_string(JSON.stringify(Sauvegarde.vers_dictionnaire(ville))))
+	assert_eq(relue.ruines, {Vector2i(3, 4): "ferme"})
