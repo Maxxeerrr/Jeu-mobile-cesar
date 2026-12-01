@@ -480,5 +480,5 @@ Rien de ce qui suit n'est codé : chaque point attend un oui, un non ou un chiff
     la mécanique : les garder dans la ville (`sim/`), avec un test de sauvegarde.
 52. ~~**Le bouton « Reconstruire » rebâtit tout ou rien~~ (fait la nuit 5 : le plus urgent d'abord) de ce qui est abordable, dans l'ordre de la liste** : avec peu
     d'or, il peut reconstruire un théâtre avant un potager. Piste : nourriture et eau d'abord.
-53. Fin de partie : la carte est pleine (24 060 habitants) dès l'an 5-6 pour un bon joueur ; l'or s'entasse. Choix à faire par Max : nouvelles terres, niveau de maison en plus, ou partie plus courte (docs/NUIT_5_RAPPORT.md).
+53. **Décidé le 2026-12-01 : nouvelles terres** (session à part). Fin de partie : la carte est pleine (24 060 habitants) dès l'an 5-6 pour un bon joueur ; l'or s'entasse. Choix à faire par Max : nouvelles terres, niveau de maison en plus, ou partie plus courte (docs/NUIT_5_RAPPORT.md).
 54. ~~Les grands nombres~~ (fait le 2026-12-01) (« 93 910 ») peuvent être coupés en fin de ligne (parchemin) : Aide._milliers met une espace normale. Piste : espace insécable, et mettre à jour les tests qui comparent ces textes.

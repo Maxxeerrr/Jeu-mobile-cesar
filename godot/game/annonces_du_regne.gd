@@ -150,11 +150,11 @@ static func nouvelle_demande(ville: Ville) -> Dictionary:
 	lignes.append(_ligne("%s, d'ici la fin du mois %d." % [texte_de_la_demande(ville), DonneesDemandes.MOIS_DU_VERDICT], Journal.GRAVITE_ATTENTION))
 	if ville.demande == "offrande":
 		lignes.append(_ligne("À la fin du mois %d, le Roi prendra cet or." % DonneesDemandes.MOIS_DU_VERDICT, Journal.GRAVITE_INFO))
-	lignes.append(_ligne("Tenue : +%s au score et −%d de colère." % [Aide._milliers(DonneesDemandes.POINTS_D_UNE_DEMANDE_TENUE),
+	lignes.append(_ligne("Tenu : +%s au score et −%d de colère." % [Aide._milliers(DonneesDemandes.POINTS_D_UNE_DEMANDE_TENUE),
 			DonneesDemandes.CALME_D_UNE_DEMANDE_TENUE], Journal.GRAVITE_BON))
-	lignes.append(_ligne("Ratée : rien de grave, le Roi oublie.", Journal.GRAVITE_INFO))
-	var carte := _carte(GENRE_DEMANDE, "AN %d, MOIS %d · DEMANDE DU ROI" % [ville.date.an, ville.date.mois],
-			"Le Roi demande : « %s »" % DonneesDemandes.DEFINITIONS[ville.demande]["nom"], lignes, EMBLEME_DU_ROI)
+	lignes.append(_ligne("Raté : rien de grave, le Roi oublie.", Journal.GRAVITE_INFO))
+	var carte := _carte(GENRE_DEMANDE, "AN %d, MOIS %d · CAPRICE DU ROI" % [ville.date.an, ville.date.mois],
+			"Caprice du Roi : « %s »" % DonneesDemandes.DEFINITIONS[ville.demande]["nom"], lignes, EMBLEME_DU_ROI)
 	if ville.demande == "batir":
 		carte["batiment"] = String(ville.demande_depart["batiment"])
 	return carte
@@ -169,12 +169,12 @@ static func verdict_de_la_demande(verdict: Dictionary, ville: Ville) -> Dictiona
 			lignes.append(_ligne("Le Roi a pris %s or au trésor." % Aide._milliers(int(verdict["cible"])), Journal.GRAVITE_INFO))
 		lignes.append(_ligne("Le Roi est content : +%s au score, −%d de colère." % [Aide._milliers(DonneesDemandes.POINTS_D_UNE_DEMANDE_TENUE),
 				DonneesDemandes.CALME_D_UNE_DEMANDE_TENUE], Journal.GRAVITE_BON))
-		lignes.append(_ligne("Demandes tenues ce règne : %d." % ville.demandes_tenues, Journal.GRAVITE_BON))
-		carte = _carte(GENRE_DEMANDE, "FIN DU MOIS %d · LE ROI JUGE" % DonneesDemandes.MOIS_DU_VERDICT, "Demande « %s » tenue !" % nom, lignes, EMBLEME_DU_ROI)
+		lignes.append(_ligne("Caprices tenus ce règne : %d." % ville.demandes_tenues, Journal.GRAVITE_BON))
+		carte = _carte(GENRE_DEMANDE, "FIN DU MOIS %d · LE ROI JUGE" % DonneesDemandes.MOIS_DU_VERDICT, "Caprice « %s » tenu !" % nom, lignes, EMBLEME_DU_ROI)
 		carte["sceau"] = SCEAU_TENU
 	else:
-		lignes.append(_ligne("Pas cette fois. Rien n'est perdu : une autre demande viendra l'an prochain.", Journal.GRAVITE_ATTENTION))
-		carte = _carte(GENRE_DEMANDE, "FIN DU MOIS %d · LE ROI JUGE" % DonneesDemandes.MOIS_DU_VERDICT, "Demande « %s » ratée" % nom, lignes, EMBLEME_DU_ROI)
+		lignes.append(_ligne("Pas cette fois. Rien n'est perdu : un autre caprice viendra l'an prochain.", Journal.GRAVITE_ATTENTION))
+		carte = _carte(GENRE_DEMANDE, "FIN DU MOIS %d · LE ROI JUGE" % DonneesDemandes.MOIS_DU_VERDICT, "Caprice « %s » raté" % nom, lignes, EMBLEME_DU_ROI)
 		carte["sceau"] = SCEAU_RATE
 	return carte
 

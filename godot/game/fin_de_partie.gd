@@ -296,7 +296,7 @@ static func texte_des_chiffres(ville: Ville) -> String:
 				Aide._milliers(ville.population_max), Aide._milliers(ville.tresor)],
 		ligne_des_habitations + "   Quartiers illuminés : %d" % ville.quartiers_illumines,
 		# Nuit 5 : les demandes du Roi tenues (REGLES.md, 22), qui comptent dans le score.
-		"Demandes du Roi tenues : %d  (+%s au score)" % [ville.demandes_tenues, Aide._milliers(ville.demandes_tenues * DonneesDemandes.POINTS_D_UNE_DEMANDE_TENUE)],
+		"Caprices du Roi tenus : %d  (+%s au score)" % [ville.demandes_tenues, Aide._milliers(ville.demandes_tenues * DonneesDemandes.POINTS_D_UNE_DEMANDE_TENUE)],
 	])
 
 

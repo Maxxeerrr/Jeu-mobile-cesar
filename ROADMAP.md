@@ -717,5 +717,9 @@ Le testeur avait joué la version d'avant A-D (tuto, Comment jouer, Habitations 
 - [x] Audit « héritage mobile » (2026-12-01, `docs/AUDIT_PC.md`) : taille d'interface, moins de pop-up, point « nouveau »,
   raccourcis clavier, Alt+Tab, mini-carte, confirmation ; révolte à 3 % des bâtiments (décision de Max)
 - [ ] 🔸 **Max teste** la branche `nuit-5` (voir `docs/NUIT_5_RAPPORT.md`). Décision : ____
-- [ ] 🔸 **Fin de partie** : la carte est pleine dès l'an 5-6 ; choix à faire (nouvelles terres, niveau de maison, partie
-  plus courte ; `TODO.md` 53). Décision : ____
+- [x] 🔸 **Fin de partie** : la carte est pleine dès l'an 5-6 ; choix à faire (nouvelles terres, niveau de maison, partie
+  plus courte ; `TODO.md` 53). Décision : **nouvelles terres** (Max, 2026-12-01) ; à préparer dans une session à part
+  (plan à valider : elle touche `sim/`, la carte et la sauvegarde)
+- Décisions du 2026-12-01 : chiffres de `REGLES.md` 22 validés ; nom affiché « caprice du Roi » ; interface Moyenne
+  gardée en attendant le test de Max ; pop-up, raccourcis et variation de l'or validés ; révolte à 3 % à revoir après
+  la prochaine partie ; fusion de `nuit-5` dans `main` après la prochaine partie de Max

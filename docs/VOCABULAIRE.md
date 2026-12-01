@@ -72,6 +72,7 @@ Ce fichier remplace la partie « Vocabulaire » de `THEME_MORTS.md` pour tout ce
 | Avant | Après | Ce que ça fait vraiment |
 |---|---|---|
 | décret | **ordre du Roi** (« ordre ») | chaque année dès l'an 2 : une condition à tenir jusqu'au mois 12 |
+| demande du Roi (nuit 5) | **caprice du Roi** (« caprice », masculin : tenu, raté) | chaque année des ans 3 à 10, au mois 6 : une petite demande à tenir avant la fin du mois 9 ; nom choisi par Max le 2026-12-01 |
 | sceau | **médaille** | gagnée quand l'ordre est tenu ; une médaille = le droit de bâtir un étage du Colosse |
 | palier (de la ville) | **rang** (de la ville) | un seuil d'habitants qui rapporte des points au score |
 | Hameau des ombres / Bourg des âmes / Cité des brumes / Grande nécropole / Capitale des morts | **Hameau / Village / Ville / Grande ville / Capitale des morts** | les 5 rangs |

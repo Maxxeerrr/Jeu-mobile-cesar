@@ -1209,7 +1209,7 @@ le joueur lent (essais refusés : taxe 6 or les ans 8 à 10, prix des bâtiments
 - Pendant « Deuil », le panneau conseille le lieu qui prive le moins de maisons (bouton « Voir ce lieu »).
 
 
-## 22. Nuit 5 (2026-11-30) — retours de Max après une partie complète, **à relire par Max**
+## 22. Nuit 5 (2026-11-30) — retours de Max après une partie complète (chiffres validés par Max le 2026-12-01)
 Proposé, mesuré et codé par Claude en autonomie (Max : « il faut que la partie dure 20-25 minutes et qu'il y ait plus
 d'enjeux ou d'événements » ; « trop de potagers » ; ennui à partir de l'an 7-8).
 
@@ -1220,17 +1220,17 @@ d'enjeux ou d'événements » ; « trop de potagers » ; ennui à partir de l'an
 - **Éboulement d'un vieux bâtiment : 1 % par mois** (avant : 2 %, section 11.5). Les ans 7 à 10, les bâtiments des
   premières années vieillissaient tous en même temps et tombaient en série. Le doublement en dette ne change pas.
 
-### 22.2 Les demandes du Roi (nouvelle règle)
+### 22.2 Les caprices du Roi (nouvelle règle ; « demande » dans le code, nom affiché choisi par Max le 2026-12-01)
 - En plus de l'ordre de l'année, **chaque année des ans 3 à 10**, le Roi fait une **demande** quand on entre au
   **mois 6**. Elle est jugée à la **fin du mois 9** (4 mois pour la tenir).
 - Cinq sortes, tirées au hasard (jamais la même deux ans de suite) ; le niveau suit l'humeur du Roi (17.6) :
   - **De nouveaux bâtiments** : avoir 2 (ans 3-4), 3 (ans 5-7) ou 4 (ans 8-10) bâtiments de plus d'un service que la
     ville a déjà (Temple, École, Théâtre, Bains, Vigiles, Marché, Fontaine, Petit autel ; tiré parmi ceux qu'elle a) ;
   - **Plus d'habitants** : 10 % d'habitants de plus qu'à l'annonce (au moins 300 de plus) ; **jusqu'à l'an 6
-    seulement** (ajouté le 2026-12-01, à relire : ensuite la carte est presque pleine, comme pour « Grande ville ») ;
+    seulement** (ajouté le 2026-12-01 : ensuite la carte est presque pleine, comme pour « Grande ville ») ;
   - **Des réserves** : au verdict, assez de nourriture en réserve pour 3 mois de repas (comptés à l'annonce) ;
   - **Une ville calme** : au verdict, la colère a baissé de 20 (tirée seulement si la colère est d'au moins 20) ;
-  - **Une offrande d'or** (ajoutée le 2026-12-01, à relire) : au verdict, le trésor a encore **le quart** de ce qu'il
+  - **Une offrande d'or** (ajoutée le 2026-12-01) : au verdict, le trésor a encore **le quart** de ce qu'il
     avait à l'annonce (arrondi à 500 en dessous) ; **le Roi prend cet or**. Tirée seulement si le trésor a au moins
     **20 000 or**. But : donner un usage à l'or qui s'entasse en fin de partie (voir les mesures 22.4).
 - **Tenue : +1 000 au score et −10 de colère. Ratée : rien** (c'est une chance, pas une menace : la ville est déjà
