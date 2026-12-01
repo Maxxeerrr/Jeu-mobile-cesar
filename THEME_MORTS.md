@@ -32,6 +32,18 @@ veillées pour qu'elles montent en rang, et tu offres son sacrifice au souverain
   *Nova Roma*, *Roman Triumph*. Notre différence : la boucle civique de Caesar III
   dans un au-delà **administratif et satirique**, pas un enfer de combats.
 - **Le souverain** : « le Roi Sans-Tête » (remplace l'Empereur et « Rome » ; choisi par Max le 2026-11-09, il remplace « Roi Pâle », trop proche du Pale King de Hollow Knight, et « Roi déchu », qui est le titre français de Viego dans LoL). Un roi qui ne voit rien, n'entend rien, mais réclame son sacrifice : couronne posée sur un col vide, jamais de crâne (règle de `STYLE.md`).
+  - **Son nom** : « **Polydegmon, le Roi Sans-Tête** » (choisi par Max le 2026-12-01). C'est un surnom grec
+    d'Hadès qui veut dire « celui qui reçoit beaucoup » : il reçoit les âmes et les sacrifices. Ce nom vient de la mythologie, il n'appartient donc à personne.
+    *À vérifier : qu'aucun jeu connu ne l'utilise déjà pour un personnage (la recherche en ligne n'a pas pu être faite le 2026-12-01).*
+  - **Sa signature** (validée le 2026-12-01) : dessinée à la main par Max (un grand P dont la boucle passe au-dessus du nom,
+    deux grands traits soulignés et « R.S.T » en petit), puis redessinée à la plume en calligraphie par Scenario
+    (version n°3, `asset_hhnfXaTUQnRfYN5c6vHtGGpu`), à l'encre brune. Fichiers dans `assets_ia/sceau_roi/` :
+    `signature_polydegmon.png` (celle qui est retenue) et `signature_main_de_max.png` (l'originale).
+  - **Son sceau** (validé le 2026-12-01) : un sceau de cire avec, en relief, une couronne, un visage aux yeux plissés
+    et un sourire carnassier plein de dents, barré d'une **croix complète** (un X). Le visage est **le nôtre**,
+    il ne copie pas l'emblème de One Piece (règle 8). Cire **rouge sang**, avec le relief plus sombre.
+    Image retenue par Max : le sceau n°3, peint par Scenario (`asset_hHWYp7MAodCzpBUVWHXhuvDS`). Dans le jeu
+    (`godot/assets/roi/`) : rouge (`sceau_polydegmon.png`), or quand l'ordre est tenu (`_tenu`), fêlé quand il est raté (`_rate`).
 - **Le fleuve** : « le fleuve d'Oubli » (remplace la rivière/le Tibre).
 
 ## 4. Vocabulaire (PROVISOIRE) — Rome → royaume des morts

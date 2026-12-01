@@ -12,13 +12,27 @@ signal action_demandee(action: String)
 ## Le dernier parchemin vient d'être fermé (la scène rend la vitesse d'avant).
 signal tous_lus
 
-const LARGEUR: float = 340.0
+## 2026-12-01 : 340 → 400, pour faire de la place au grand sceau et à la signature de Polydegmon.
+const LARGEUR: float = 400.0
 const ENCRE := Color("3a2414")
 const ENCRE_DOUCE := Color("6b4a2c")
 const ENCRE_ROUGE := Color("8a1f14")
 const ENCRE_VERTE := Color("2f5a22")
-const CIRE := Color("9c1c1c")
-const CIRE_TENUE := Color("b8862a")
+
+## 2026-12-01 (THEME_MORTS.md, § souverain) : le sceau de cire de Polydegmon, le Roi Sans-Tête, et sa signature.
+## Le sceau change selon le jugement : rouge (ordre en cours), or (tenu), fêlé (raté).
+const SCEAU := preload("res://assets/roi/sceau_polydegmon.png")
+const SCEAU_TENU := preload("res://assets/roi/sceau_polydegmon_tenu.png")
+const SCEAU_RATE := preload("res://assets/roi/sceau_polydegmon_rate.png")
+const SIGNATURE := preload("res://assets/roi/signature_polydegmon.png")
+## La bande du bas : sa hauteur, celle du sceau et celle de la signature (en points d'interface).
+const HAUTEUR_DE_LA_BANDE: float = 132.0
+const HAUTEUR_DU_SCEAU: float = 124.0
+const HAUTEUR_DE_LA_SIGNATURE: float = 118.0
+## La chute du sceau : il attend la fin du fondu d'ouverture, puis tombe et s'écrase avec un choc sourd.
+const ATTENTE_DE_LA_CHUTE: float = 0.22
+const DUREE_DE_LA_CHUTE: float = 0.26
+const ECHELLE_AU_DEPART: float = 1.7
 
 ## Le papier : fibres, taches et bords brûlés (le fond du panneau).
 const SHADER_DU_PAPIER := """
@@ -49,6 +63,9 @@ var _file: Array[Dictionary] = []
 var _carte: Dictionary = {}
 var _papier: ColorRect
 var _signature: Control
+## Avancée de la chute du sceau : 0 (pas encore tombé, invisible) → 1 (posé sur le papier).
+var _chute: float = 1.0
+var _tween_de_la_chute: Tween
 var _bouton_action: Bouton
 var _bouton_lu: Bouton
 
@@ -97,6 +114,7 @@ func _suivant(ecran: Vector2) -> void:
 	_carte = _file.pop_front()
 	_remplir(_carte)
 	ouvrir(ecran)
+	_faire_tomber_le_sceau()
 
 
 func _lu() -> void:
@@ -137,7 +155,8 @@ func _remplir(carte: Dictionary) -> void:
 				tenus += 1
 		_texte("Médailles du règne : %d sur %d" % [tenus, jugements.size()], Affichage.TEXTE_HUD, ENCRE_DOUCE)
 	_signature = Control.new()
-	_signature.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0, 46)
+	_signature.name = "SceauEtSignature"
+	_signature.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0, HAUTEUR_DE_LA_BANDE)
 	_signature.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_signature.draw.connect(_dessiner_la_signature)
 	contenu.add_child(_signature)
@@ -193,47 +212,50 @@ func _filet() -> Control:
 	return filet
 
 
-## La signature du Roi (un paraphe à la plume) et son sceau de cire, à droite.
+## Le sceau qui va avec le jugement de la carte : or si l'ordre a été tenu, fêlé s'il a été raté, rouge sinon.
+func texture_du_sceau() -> Texture2D:
+	match String(_carte.get("sceau", "")):
+		AnnoncesDuRegne.SCEAU_TENU: return SCEAU_TENU
+		AnnoncesDuRegne.SCEAU_RATE: return SCEAU_RATE
+	return SCEAU
+
+
+## Le grand sceau de cire à gauche, la signature de Polydegmon à droite (2026-12-01, images de assets/roi/).
 func _dessiner_la_signature() -> void:
 	var s := _signature
-	var droite := s.size.x - 20.0
-	# Le paraphe : des boucles serrées à la plume, puis un long ombre qui revient souligner le nom.
-	var points := PackedVector2Array()
-	var depart := Vector2(droite - 150.0, 22.0)
-	for i in 121:
-		var t := float(i) / 120.0
-		var x := depart.x + t * 105.0 + 11.0 * sin(t * TAU * 3.0)
-		var y := depart.y - 11.0 * sin(t * TAU * 3.0 + 1.3) * (1.0 - 0.45 * t) - 4.0 * t
-		points.append(Vector2(x, y))
-	var fin := points[points.size() - 1]
-	for i in 41:
-		var t := float(i) / 40.0
-		points.append(fin.lerp(Vector2(depart.x - 8.0, 31.0), t) + Vector2(0, sin(t * PI) * 7.0))
-	s.draw_polyline(points, Color(ENCRE, 0.92), 1.6, true)
-	var ombre := PackedVector2Array()
-	for p in points:
-		ombre.append(p + Vector2(0.6, 0.6))
-	s.draw_polyline(ombre, Color(ENCRE, 0.4), 0.9, true)
-	var police := s.get_theme_default_font()
-	var italique := FontVariation.new()
-	italique.base_font = police
-	italique.variation_transform = Transform2D(Vector2(1, 0), Vector2(0.28, 1), Vector2.ZERO)
-	s.draw_string(italique, Vector2(droite - 160.0, 44.0), "Le Roi Sans-Tête", HORIZONTAL_ALIGNMENT_RIGHT, 140.0, Affichage.TEXTE_HUD - 1, ENCRE_DOUCE)
-	# Le sceau de cire : or si l'ordre a été tenu, rouge sinon.
-	var centre := Vector2(28.0, 23.0)
-	var cire := CIRE_TENUE if String(_carte.get("sceau", "")) == AnnoncesDuRegne.SCEAU_TENU else CIRE
-	var bord := PackedVector2Array()
-	for i in 24:
-		var a := TAU * float(i) / 24.0
-		bord.append(centre + Vector2.from_angle(a) * (19.0 + (1.6 if i % 2 == 0 else 0.0)))
-	s.draw_colored_polygon(bord, cire.darkened(0.25))
-	s.draw_circle(centre, 15.0, cire)
-	s.draw_arc(centre, 11.5, 0, TAU, 32, cire.darkened(0.35), 1.2, true)
-	var couronne := PackedVector2Array([centre + Vector2(-7, 4), centre + Vector2(-7, -3), centre + Vector2(-3.5, 1),
-			centre + Vector2(0, -6), centre + Vector2(3.5, 1), centre + Vector2(7, -3), centre + Vector2(7, 4)])
-	s.draw_colored_polygon(couronne, cire.darkened(0.4))
-	if String(_carte.get("sceau", "")) == AnnoncesDuRegne.SCEAU_RATE:
-		s.draw_line(centre + Vector2(-12, -10), centre + Vector2(10, 12), Color(0.15, 0.05, 0.03), 1.6, true)
+	var h := s.size.y
+	# La signature : calée à droite, centrée en hauteur.
+	var taille_sig := Vector2(SIGNATURE.get_width() * HAUTEUR_DE_LA_SIGNATURE / SIGNATURE.get_height(), HAUTEUR_DE_LA_SIGNATURE)
+	s.draw_texture_rect(SIGNATURE, Rect2(Vector2(s.size.x - taille_sig.x - 6.0, (h - taille_sig.y) / 2.0), taille_sig), false)
+	# Le sceau : il tombe de haut (plus grand, transparent), puis s'écrase sur le papier.
+	if _chute <= 0.0:
+		return
+	var texture := texture_du_sceau()
+	var base := Vector2(texture.get_width() * HAUTEUR_DU_SCEAU / texture.get_height(), HAUTEUR_DU_SCEAU)
+	var echelle := lerpf(ECHELLE_AU_DEPART, 1.0, _chute)
+	var taille := base * echelle
+	var centre := Vector2(6.0 + base.x / 2.0, h / 2.0)
+	# Son ombre sur le papier, qui se resserre à mesure qu'il approche.
+	var ombre := Rect2(centre - taille / 2.0 + Vector2(4.0, 6.0) * echelle, taille)
+	s.draw_texture_rect(texture, ombre, false, Color(0.12, 0.05, 0.02, 0.35 * _chute))
+	s.draw_texture_rect(texture, Rect2(centre - taille / 2.0, taille), false, Color(1, 1, 1, clampf(_chute * 1.6, 0.0, 1.0)))
+
+
+func _regler_la_chute(valeur: float) -> void:
+	_chute = valeur
+	if is_instance_valid(_signature):
+		_signature.queue_redraw()
+
+
+## À chaque parchemin, le sceau tombe et s'écrase avec un choc sourd (le son de pose, joué grave).
+func _faire_tomber_le_sceau() -> void:
+	if _tween_de_la_chute != null:
+		_tween_de_la_chute.kill()
+	_regler_la_chute(0.0)
+	_tween_de_la_chute = create_tween()
+	_tween_de_la_chute.tween_interval(ATTENTE_DE_LA_CHUTE)
+	_tween_de_la_chute.tween_method(_regler_la_chute, 0.0, 1.0, DUREE_DE_LA_CHUTE).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_tween_de_la_chute.tween_callback(func() -> void: Sons.jouer_si_possible("pose", 0.55))
 
 
 func placer(ecran: Vector2) -> void:

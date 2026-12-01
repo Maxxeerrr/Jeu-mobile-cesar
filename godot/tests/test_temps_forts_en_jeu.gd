@@ -309,3 +309,22 @@ func test_la_dette_entre_au_journal() -> void:
 			if (etiquette as Label).text.contains("Le trésor est en dette"):
 				bulles += 1
 	assert_eq(bulles, 1, "Journal seul : une bulle, puisqu'il n'y a pas de carte")
+
+
+## 2026-12-01 : le parchemin porte le grand sceau et la signature de Polydegmon ; le sceau suit le jugement.
+func test_le_parchemin_porte_le_sceau_et_la_signature_du_roi() -> void:
+	await _finir_l_an_2()
+	var edit := scene.edit_du_roi
+	assert_not_null(edit.find_child("SceauEtSignature", true, false), "la bande du sceau et de la signature")
+	assert_eq(edit.texture_du_sceau(), EditDuRoi.SCEAU_TENU, "« Silence » tenu : la cire d'or")
+	edit.retour_demande.emit()
+	await wait_process_frames(2)
+	assert_eq(edit.genre_affiche(), AnnoncesDuRegne.GENRE_DECRET)
+	assert_eq(edit.texture_du_sceau(), EditDuRoi.SCEAU, "un nouvel ordre : la cire rouge")
+
+
+func test_le_sceau_tombe_puis_reste_pose() -> void:
+	await _finir_l_an_2()
+	assert_lt(scene.edit_du_roi._chute, 1.0, "le sceau n'est pas encore posé à l'ouverture")
+	await wait_seconds(EditDuRoi.ATTENTE_DE_LA_CHUTE + EditDuRoi.DUREE_DE_LA_CHUTE + 0.2)
+	assert_eq(scene.edit_du_roi._chute, 1.0, "il est posé sur le papier")
