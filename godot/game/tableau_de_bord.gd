@@ -304,6 +304,8 @@ static func objectifs(ville: Ville, deja: Dictionary = {}) -> Dictionary:
 		"decret": p["decret"] if p.has("decret") else decret_affiche(ville, p.get("couverture", {})),
 		"demande_texte": AnnoncesDuRegne.court_de_la_demande(ville),
 		"demande_remplie": bool(ReglesDemandes.progression(ville).get("remplie", false)),
+		# Nouvelles terres (REGLES.md, 23) : le prix d'une terre que l'on peut acheter maintenant (-1 : aucune).
+		"terre_a_vendre": prix_d_une_terre_achetable(ville),
 		"colosse_etages": ville.etages_du_colosse, "colosse_total": ReglesColosse.nombre_d_etages(),
 		"colosse_en_attente": ReglesColosse.a_un_sceau_en_attente(ville),
 		"colosse_cout": cout_de_l_etage,
@@ -459,3 +461,12 @@ static func _difficulte_en_mots(ville: Ville) -> Array:
 	var restantes := maxi(0, int(ReglesDifficulte.valeur(ville, "graces_du_roi")) - ville.graces_utilisees)
 	var s := "s" if restantes > 1 else ""
 	return [ReglesDifficulte.nom(ville.difficulte), restantes, s, s]
+
+
+## Nouvelles terres : le prix de la prochaine terre si l'on peut en acheter une tout de suite (le Roi la vend et l'or
+## suffit), sinon -1.
+static func prix_d_une_terre_achetable(ville: Ville) -> int:
+	for terre in DonneesTerres.TERRES:
+		if ReglesTerres.raison_du_refus(ville, terre) == ReglesTerres.ACHAT_POSSIBLE:
+			return ReglesTerres.prix_de_la_prochaine(ville)
+	return -1

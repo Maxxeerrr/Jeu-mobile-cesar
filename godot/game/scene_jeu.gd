@@ -218,6 +218,7 @@ func _ready() -> void:
 	objectifs.declaration_suivante_demandee.connect(passer_a_la_declaration_suivante)
 	objectifs.etage_du_colosse_demande.connect(batir_l_etage_du_colosse)
 	# Session « jouable » : « Voir le quartier » centre la vue sur le quartier presque illuminé.
+	objectifs.terres_demandees.connect(func() -> void: ouvrir_les_terres())
 	objectifs.quartier_demande.connect(func(case_: Vector2i) -> void:
 		commandes.centrer_sur(Affichage.centre_sol(case_.x, case_.y)))
 	interface.add_child(objectifs)
@@ -403,6 +404,9 @@ func _ready() -> void:
 	var complet := fenetre_des_objectifs.panneau_complet
 	complet.declaration_suivante_demandee.connect(passer_a_la_declaration_suivante)
 	complet.etage_du_colosse_demande.connect(batir_l_etage_du_colosse)
+	complet.terres_demandees.connect(func() -> void:
+		fenetre_des_objectifs.fermer()
+		ouvrir_les_terres())
 	complet.quartier_demande.connect(func(case_: Vector2i) -> void:
 		fenetre_des_objectifs.fermer()
 		commandes.centrer_sur(Affichage.centre_sol(case_.x, case_.y)))

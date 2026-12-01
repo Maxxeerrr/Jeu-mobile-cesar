@@ -244,3 +244,21 @@ func test_le_roi_annonce_une_terre_a_vendre_au_debut_de_l_an_4() -> void:
 		if String(m["texte"]).begins_with("Le Roi vend une nouvelle terre"):
 			vu = true
 	assert_true(vu)
+
+
+## Nouvelles terres : une terre à vendre et payable s'affiche dans le panneau en bref, avec son bouton.
+func test_le_panneau_montre_une_terre_a_vendre() -> void:
+	scene.ville.date = DateJeu.new(4, 2)
+	scene.ville.tresor = 50000
+	scene.rafraichir_l_interface()
+	await wait_process_frames(2)
+	var bouton := scene.objectifs.find_child("VoirLesTerres", true, false) as Bouton
+	assert_not_null(bouton)
+	bouton.pressed.emit()
+	await wait_process_frames(2)
+	assert_true(scene.fenetre_des_terres.est_ouverte())
+	scene.fenetre_des_terres.fermer()
+	scene.ville.tresor = 1000
+	scene.rafraichir_l_interface()
+	await wait_process_frames(2)
+	assert_null(scene.objectifs.find_child("VoirLesTerres", true, false), "pas assez d'or : rien ne s'affiche")

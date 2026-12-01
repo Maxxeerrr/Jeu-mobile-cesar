@@ -23,6 +23,8 @@ signal survol_commence(texte: String, rect: Rect2)
 signal survol_fini
 ## 2026-12-01 : le panneau résumé veut ouvrir la fenêtre des objectifs (tout le détail).
 signal tout_voir_demande
+## Nouvelles terres : le joueur veut la fenêtre des terres du Roi.
+signal terres_demandees
 
 ## 150 points (18 % de la largeur de l'écran) : à 102, chaque ligne se coupait en deux ou trois.
 const LARGEUR: float = 150.0
@@ -214,6 +216,12 @@ func mettre_a_jour(d: Dictionary) -> void:
 		_ligne("Caprice du Roi", "tenu" if d["demande_remplie"] else "mois %d" % DonneesDemandes.MOIS_DU_VERDICT,
 				Affichage.ETAT_BON if d["demande_remplie"] else Affichage.ETAT_ATTENTION)
 		_note(String(d["demande_texte"]), Affichage.HUD_TEXTE)
+
+	# Nouvelles terres (REGLES.md, 23) : une terre à vendre que l'on peut payer attend un clic (même dans le résumé).
+	if int(d.get("terre_a_vendre", -1)) > 0:
+		_ligne("Terre à vendre", "%s or" % Aide._milliers(int(d["terre_a_vendre"])), Affichage.ETAT_BON)
+		var voir_les_terres := _petit_bouton("Voir les terres (T)", func() -> void: terres_demandees.emit())
+		voir_les_terres.name = "VoirLesTerres"
 
 	# Le Colosse (17.3) : étages bâtis, et le bouton quand un sceau attend son étage.
 	if d.has("colosse_etages") and resume:
