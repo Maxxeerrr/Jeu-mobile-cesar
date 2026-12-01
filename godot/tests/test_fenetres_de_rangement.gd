@@ -109,3 +109,24 @@ func test_le_panneau_du_jeu_est_un_resume_et_tout_voir_ouvre_la_fenetre() -> voi
 	scene.fenetre_des_objectifs.fermer()
 	await wait_seconds(0.6)
 	assert_eq(scene._vitesse, "x1")
+
+
+## 2026-12-01 (Max) : chaque menu ouvert met le jeu en pause ; il reprend comme il était à la fermeture.
+func test_le_journal_ouvert_met_en_pause_et_le_temps_reprend_a_la_fermeture() -> void:
+	scene.changer_la_vitesse("x2")
+	scene.basculer_le_journal()
+	await wait_process_frames(2)
+	assert_true(scene.journal.fenetre_ouverte())
+	assert_eq(scene._vitesse, "pause")
+	scene.basculer_le_journal()
+	await wait_process_frames(2)
+	assert_eq(scene._vitesse, "x2", "reprend à la vitesse d'avant")
+
+
+func test_une_fenetre_ouverte_en_pause_laisse_le_jeu_en_pause() -> void:
+	scene.changer_la_vitesse("pause")
+	scene.ouvrir_les_finances()
+	await wait_process_frames(2)
+	scene.finances.fermer()
+	await wait_seconds(0.6)
+	assert_eq(scene._vitesse, "pause")

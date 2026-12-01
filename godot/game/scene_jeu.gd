@@ -503,6 +503,7 @@ func _input(evenement: InputEvent) -> void:
 func _process(delta: float) -> void:
 	# La sauvegarde demandée par une action est écrite ici, sur une image suivante (phase 2).
 	_sauvegarde.tic(Time.get_ticks_msec(), Engine.get_process_frames())
+	_pause_des_menus()
 	# Le temps du décor (âmes, brume, fleuve, ciel…) : il s'arrête en pause.
 	HorlogeDuDecor.avancer(delta)
 	# Le temps de jeu des effets (traces, feux qui grandissent) suit l'horloge : il ne bouge
@@ -540,6 +541,33 @@ func _un_ecran_couvre_le_jeu() -> bool:
 
 
 ## La fenêtre de menu ouverte la plus haute (confirmation, options, crédits, pause), ou null.
+## 2026-12-01 (Max) : à chaque menu ou fenêtre ouvert, le jeu se met en pause ; à la fermeture il reprend comme il
+## était à l'ouverture (en pause s'il l'était). Une seule règle pour toutes les fenêtres, l'aide et le journal.
+var _vitesse_avant_les_menus: String = ""
+var _menus_en_pause := false
+
+
+func _pause_des_menus() -> void:
+	if menu_pause == null or journal == null or ecran_titre == null or fin_de_partie == null:
+		return
+	if ecran_titre.visible or fin_de_partie.visible:
+		# L'écran de titre et la fin de partie ont leur propre pause.
+		_menus_en_pause = false
+		_vitesse_avant_les_menus = ""
+		return
+	var ouvert := _fenetre_du_dessus() != null or aide.visible or journal.fenetre_ouverte()
+	if ouvert and not _menus_en_pause:
+		_menus_en_pause = true
+		if _vitesse != "pause":
+			_vitesse_avant_les_menus = _vitesse
+			changer_la_vitesse("pause")
+	elif not ouvert and _menus_en_pause:
+		_menus_en_pause = false
+		if _vitesse_avant_les_menus != "" and _vitesse == "pause":
+			changer_la_vitesse(_vitesse_avant_les_menus)
+		_vitesse_avant_les_menus = ""
+
+
 func _fenetre_du_dessus() -> Fenetre:
 	if menu_pause == null:
 		return null

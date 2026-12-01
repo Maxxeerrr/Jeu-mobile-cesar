@@ -1248,6 +1248,10 @@ d'enjeux ou d'événements » ; « trop de potagers » ; ennui à partir de l'an
   « Bâtiments détruits » (2026-12-01, demande de Max) : une ligne par sorte (combien, « Voir », « Reconstruire » et son
   prix), puis « Tout reconstruire ». On rebâtit au même endroit, au prix normal ; le plus urgent d'abord : nourriture,
   eau, pompiers. Le temps s'arrête tant qu'elle est ouverte. La ville retient ces ruines (sauvegardées) jusqu'à ce qu'on rebâtisse à leur place. Un son quand un danger nouveau apparaît.
+- **Pause des menus** (2026-12-01, demande de Max) : dès qu'un menu ou une fenêtre est ouvert (menu, options,
+  aide, journal, Finances, Objectifs, Bâtiments détruits, parchemin du Roi…), le jeu se met en pause ; à la fermeture,
+  il reprend à la vitesse qu'il avait (il reste en pause s'il l'était). Les menus de construction du bas n'arrêtent
+  pas le temps (on y choisit un bâtiment à poser).
 - **Panneau des objectifs en bref** (2026-12-01, demande de Max : « toutes les infos sont à l'écran ») : à l'écran,
   seulement les habitants, l'ordre et la demande du Roi (et le Colosse quand un étage attend un clic) ; « Tout voir »
   ouvre la fenêtre « Objectifs » avec tout le détail et les explications. Le temps s'arrête tant qu'elle est ouverte.
