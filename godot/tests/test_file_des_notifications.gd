@@ -164,13 +164,17 @@ func test_ce_que_dit_une_alerte_ne_fait_pas_de_pastille() -> void:
 	assert_eq(j._pastilles.size(), 1, "sans alerte, la pastille revient")
 
 
-func test_le_journal_fusionne_les_destructions() -> void:
+## 2026-12-01 : les destructions ne font plus de pastille (l'alerte « à reconstruire » le dit déjà) ; elles restent
+## au journal. La fusion des messages semblables est vérifiée avec les mauvaises récoltes.
+func test_le_journal_fusionne_les_messages_semblables_et_garde_les_destructions_sans_pastille() -> void:
 	var j := _journal()
-	j.ajouter("L'incendie a détruit : Autel.", Journal.GRAVITE_DANGER, "An 3, mois 4", true, "destruction")
-	j.ajouter("L'incendie a détruit : Bains.", Journal.GRAVITE_DANGER, "An 3, mois 5", true, "destruction")
+	j.ajouter("Un incendie a tout pris.", Journal.GRAVITE_DANGER, "An 3, mois 4", true, "destruction")
+	assert_eq(j._pastilles.size(), 0, "déjà dit par l'alerte « à reconstruire »")
+	j.ajouter("Mauvaise récolte.", Journal.GRAVITE_ATTENTION, "An 3, mois 4", true, "recolte")
+	j.ajouter("Mauvaise récolte.", Journal.GRAVITE_ATTENTION, "An 3, mois 5", true, "recolte")
 	assert_eq(j._pastilles.size(), 1)
-	assert_eq(j.textes_proposes(), ["L'incendie a détruit : Bains. (2\u00a0fois)"] as Array[String])
-	assert_eq(j.messages.size(), 2, "les deux restent au journal")
+	assert_eq(j.textes_proposes(), ["Mauvaise récolte. (2 fois)"] as Array[String])
+	assert_eq(j.messages.size(), 3, "tout reste au journal")
 
 
 func test_les_infos_vont_au_journal_seul() -> void:

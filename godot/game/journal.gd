@@ -29,10 +29,10 @@ const PRIORITE_DES_SORTES: Dictionary = {
 	"controle": FileDesNotifications.CRITIQUE,
 	"dette": FileDesNotifications.CRITIQUE,
 	"ville_videe": FileDesNotifications.CRITIQUE,
-	"destruction": FileDesNotifications.IMPORTANTE,
-	"eboulement": FileDesNotifications.IMPORTANTE,
-	"contagion": FileDesNotifications.IMPORTANTE,
-	"arret": FileDesNotifications.IMPORTANTE,
+	"destruction": FileDesNotifications.INFO, # 2026-12-01 : déjà dit ailleurs (alerte, panneau ou parchemin)
+	"eboulement": FileDesNotifications.INFO, # 2026-12-01 : déjà dit ailleurs (alerte, panneau ou parchemin)
+	"contagion": FileDesNotifications.INFO, # 2026-12-01 : déjà dit ailleurs (alerte, panneau ou parchemin)
+	"arret": FileDesNotifications.INFO, # 2026-12-01 : déjà dit ailleurs (alerte, panneau ou parchemin)
 	"ouverture": FileDesNotifications.IMPORTANTE,
 	"recolte": FileDesNotifications.IMPORTANTE,
 	"ferme": FileDesNotifications.IMPORTANTE,
@@ -40,7 +40,7 @@ const PRIORITE_DES_SORTES: Dictionary = {
 	"sauvegarde": FileDesNotifications.IMPORTANTE,
 	"jugement": FileDesNotifications.IMPORTANTE,
 	"decret": FileDesNotifications.IMPORTANTE,
-	"avancee_decret": FileDesNotifications.IMPORTANTE,
+	"avancee_decret": FileDesNotifications.INFO, # 2026-12-01 : déjà dit ailleurs (alerte, panneau ou parchemin)
 	"palier": FileDesNotifications.IMPORTANTE,
 	"colosse": FileDesNotifications.IMPORTANTE,
 	"disette": FileDesNotifications.IMPORTANTE,
