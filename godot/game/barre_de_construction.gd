@@ -48,6 +48,9 @@ var _fermes: Dictionary = {}
 var _infobulles: Dictionary = {}
 ## Le petit cadenas dessiné de chaque carte (CadenasDessine), visible tant que le bâtiment est fermé.
 var _cadenas: Dictionary = {}
+## Audit PC : les bâtiments qui viennent de s'ouvrir et n'ont pas encore été survolés (un point d'or).
+var _nouveaux: Dictionary = {}
+var _points: Dictionary = {}
 var _fleche_gauche: Bouton
 var _fleche_droite: Bouton
 var _categorie_ouverte: String = ""
@@ -71,6 +74,9 @@ func _init() -> void:
 		var bouton := Bouton.new(DonneesBatiments.NOM_DE_LA_CATEGORIE[cat], func() -> void: _ouvrir_la_categorie(cat))
 		bouton.onglet().icone_a_gauche(ThemeHud.icone(cat), 14)
 		_boutons_categorie[cat] = bouton
+		var point_de_l_onglet := PointNouveau.new()
+		bouton.add_child(point_de_l_onglet)
+		_points[cat] = point_de_l_onglet
 		add_child(bouton)
 
 		for id in DonneesBatiments.batiments_de_la_categorie(cat):
@@ -108,6 +114,13 @@ func _init() -> void:
 			carte.add_child(cadenas)
 			_cadenas[batiment] = cadenas
 			_boutons_batiment[batiment] = carte
+			var point := PointNouveau.new()
+			carte.add_child(point)
+			_points[batiment] = point
+			# Survolé une fois : il n'est plus « nouveau ».
+			carte.mouse_entered.connect(func() -> void:
+				if _nouveaux.erase(batiment):
+					_montrer_les_points())
 			_brancher_l_infobulle(carte, description(batiment))
 			add_child(carte)
 
@@ -339,6 +352,29 @@ func surligner(categorie: String, batiments: Array[String]) -> void:
 				(_boutons_batiment[id] as Bouton).surligner(true)
 	elif _boutons_categorie.has(categorie):
 		(_boutons_categorie[categorie] as Bouton).surligner(true)
+
+
+## Audit PC : ces bâtiments viennent de s'ouvrir ; un point d'or les signale (et leur onglet) jusqu'au survol.
+func marquer_nouveaux(batiments: Array[String]) -> void:
+	for id in batiments:
+		if _boutons_batiment.has(id):
+			_nouveaux[id] = true
+	_montrer_les_points()
+
+
+func est_nouveau(batiment: String) -> bool:
+	return _nouveaux.has(batiment)
+
+
+func _montrer_les_points() -> void:
+	for id: String in _boutons_batiment:
+		(_points[id] as PointNouveau).visible = _nouveaux.has(id)
+	for categorie: String in _boutons_categorie:
+		var un_nouveau := false
+		for id in DonneesBatiments.batiments_de_la_categorie(categorie):
+			if _nouveaux.has(id):
+				un_nouveau = true
+		(_points[categorie] as PointNouveau).visible = un_nouveau
 
 
 ## Les rectangles qui arrêtent la souris (pour ne pas viser la carte dessous).

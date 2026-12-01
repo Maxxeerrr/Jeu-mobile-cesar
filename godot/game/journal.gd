@@ -33,9 +33,9 @@ const PRIORITE_DES_SORTES: Dictionary = {
 	"eboulement": FileDesNotifications.INFO, # 2026-12-01 : déjà dit ailleurs (alerte, panneau ou parchemin)
 	"contagion": FileDesNotifications.INFO, # 2026-12-01 : déjà dit ailleurs (alerte, panneau ou parchemin)
 	"arret": FileDesNotifications.INFO, # 2026-12-01 : déjà dit ailleurs (alerte, panneau ou parchemin)
-	"ouverture": FileDesNotifications.IMPORTANTE,
+	"ouverture": FileDesNotifications.INFO, # audit PC : un point d'or sur le menu de construction le dit
 	"recolte": FileDesNotifications.IMPORTANTE,
-	"ferme": FileDesNotifications.IMPORTANTE,
+	"ferme": FileDesNotifications.INFO, # audit PC : la bulle du bâtiment fermé le dit au survol
 	"debut": FileDesNotifications.IMPORTANTE,
 	"sauvegarde": FileDesNotifications.IMPORTANTE,
 	"jugement": FileDesNotifications.IMPORTANTE,
@@ -51,6 +51,7 @@ const PRIORITE_DES_SORTES: Dictionary = {
 	"controle_passe": FileDesNotifications.INFO,
 	"feux_eteints": FileDesNotifications.INFO,
 	"bilan": FileDesNotifications.INFO,
+	"quartier_eteint": FileDesNotifications.INFO, # audit PC : le panneau des objectifs et le journal le disent
 }
 ## Les sortes qu'une alerte du bandeau dit déjà tant qu'elle est là (sorte → clé de l'alerte,
 ## TableauDeBord.alertes) : elles vont au journal sans pastille.

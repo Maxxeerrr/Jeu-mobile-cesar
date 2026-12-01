@@ -1941,6 +1941,13 @@ func _annoncer_les_ouvertures() -> void:
 	if ville.cadenas_ouverts <= _ouverture_annoncee:
 		return
 	var texte := texte_des_ouvertures(_ouverture_annoncee + 1, ville.cadenas_ouverts)
+	# Audit PC : un point d'or sur les onglets et les bâtiments nouveaux (plus de pastille ; le journal le garde).
+	var nouveaux: Array[String] = []
+	for id: String in DonneesBatiments.BATIMENTS:
+		var ouverture := ReglesOuverture.ouverture_de(id)
+		if ouverture > _ouverture_annoncee and ouverture <= ville.cadenas_ouverts:
+			nouveaux.append(id)
+	barre.marquer_nouveaux(nouveaux)
 	_ouverture_annoncee = ville.cadenas_ouverts
 	journal.ajouter(texte, Journal.GRAVITE_BON, "An %d, mois %d" % [ville.date.an, ville.date.mois], true, "ouverture")
 	sons.jouer("evolution")

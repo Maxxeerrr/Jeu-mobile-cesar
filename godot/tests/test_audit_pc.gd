@@ -43,3 +43,21 @@ func test_les_options_proposent_la_taille_de_l_interface() -> void:
 	assert_eq(r.taille_interface, "petite")
 	assert_eq(Reglages.lire(CHEMIN_D_ESSAI).taille_interface, "petite", "enregistré tout de suite")
 	assert_not_null(f.find_child("PauseHorsFenetre", true, false))
+
+
+func test_un_batiment_nouveau_porte_un_point_d_or_jusqu_au_survol() -> void:
+	var barre := BarreDeConstruction.new()
+	add_child_autofree(barre)
+	barre.marquer_nouveaux(["puits"] as Array[String])
+	assert_true(barre.est_nouveau("puits"))
+	var carte: Bouton = barre._boutons_batiment["puits"]
+	assert_true((carte.find_child("PointNouveau", false, false) as Control).visible)
+	var categorie := String(DonneesBatiments.BATIMENTS["puits"]["categorie"])
+	assert_true((barre._boutons_categorie[categorie].find_child("PointNouveau", false, false) as Control).visible, "et son onglet")
+	carte.mouse_entered.emit()
+	assert_false(barre.est_nouveau("puits"))
+	assert_false((barre._boutons_categorie[categorie].find_child("PointNouveau", false, false) as Control).visible)
+
+
+func test_l_ouverture_de_batiments_ne_fait_plus_de_pastille() -> void:
+	assert_eq(Journal.PRIORITE_DES_SORTES["ouverture"], FileDesNotifications.INFO)
