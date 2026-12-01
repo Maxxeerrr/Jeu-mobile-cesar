@@ -1224,7 +1224,8 @@ d'enjeux ou d'événements » ; « trop de potagers » ; ennui à partir de l'an
 - Cinq sortes, tirées au hasard (jamais la même deux ans de suite) ; le niveau suit l'humeur du Roi (17.6) :
   - **De nouveaux bâtiments** : avoir 2 (ans 3-4), 3 (ans 5-7) ou 4 (ans 8-10) bâtiments de plus d'un service que la
     ville a déjà (Temple, École, Théâtre, Bains, Vigiles, Marché, Fontaine, Petit autel ; tiré parmi ceux qu'elle a) ;
-  - **Plus d'habitants** : 10 % d'habitants de plus qu'à l'annonce (au moins 300 de plus) ;
+  - **Plus d'habitants** : 10 % d'habitants de plus qu'à l'annonce (au moins 300 de plus) ; **jusqu'à l'an 6
+    seulement** (ajouté le 2026-12-01, à relire : ensuite la carte est presque pleine, comme pour « Grande ville ») ;
   - **Des réserves** : au verdict, assez de nourriture en réserve pour 3 mois de repas (comptés à l'annonce) ;
   - **Une ville calme** : au verdict, la colère a baissé de 20 (tirée seulement si la colère est d'au moins 20) ;
   - **Une offrande d'or** (ajoutée le 2026-12-01, à relire) : au verdict, le trésor a encore **le quart** de ce qu'il

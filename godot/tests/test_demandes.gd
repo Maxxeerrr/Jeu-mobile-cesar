@@ -157,3 +157,23 @@ func test_une_offrande_tenue_prend_l_or_et_une_ratee_ne_prend_rien() -> void:
 	ville.demande_depart = {"sorte": "offrande", "cible": 7500}
 	assert_false(ReglesDemandes.juger(ville)["tenue"])
 	assert_eq(ville.tresor, 5000)
+
+
+func test_l_offrande_se_lit_sur_le_parchemin_et_dans_le_panneau() -> void:
+	var ville := _ville()
+	ville.tresor = 40000
+	ville.demande = "offrande"
+	ville.demande_depart = {"sorte": "offrande", "cible": 10000}
+	assert_string_contains(AnnoncesDuRegne.texte_de_la_demande(ville), "10 000 or")
+	assert_eq(AnnoncesDuRegne.court_de_la_demande(ville), "Garder 10 000 or")
+	var verdict := ReglesDemandes.juger(ville)
+	var carte := AnnoncesDuRegne.verdict_de_la_demande(verdict, ville)
+	assert_string_contains(str(carte["lignes"]), "Le Roi a pris 10 000 or")
+
+
+func test_plus_d_habitants_n_est_plus_demande_apres_l_an_6() -> void:
+	var ville := _ville()
+	ville.date = DateJeu.new(6, 6)
+	assert_true(ReglesDemandes.sortes_possibles(ville).has("ames"))
+	ville.date = DateJeu.new(7, 6)
+	assert_false(ReglesDemandes.sortes_possibles(ville).has("ames"), "la carte est presque pleine")

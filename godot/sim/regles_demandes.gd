@@ -25,6 +25,8 @@ static func sortes_possibles(ville: Ville) -> Array[String]:
 			continue
 		if sorte == "batir" and batiments_possibles(ville).is_empty():
 			continue
+		if sorte == "ames" and ville.date.an > int(DonneesDemandes.DEFINITIONS["ames"]["dernier_an"]):
+			continue
 		if sorte == "offrande" and ville.tresor < int(DonneesDemandes.DEFINITIONS["offrande"]["tresor_minimum"]):
 			continue
 		possibles.append(sorte)

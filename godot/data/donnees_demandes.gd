@@ -18,7 +18,8 @@ const CALME_D_UNE_DEMANDE_TENUE: int = 10
 
 ## Les sortes de demandes :
 ##   batir   : `nombre[niveau]` bâtiments de plus d'un service que la ville a déjà (tiré parmi `batiments`) ;
-##   ames    : `part` d'habitants de plus qu'à l'annonce (au moins `au_moins`) ;
+##   ames    : `part` d'habitants de plus qu'à l'annonce (au moins `au_moins`) ; jusqu'à l'an `dernier_an` seulement
+##             (comme l'ordre « Grande ville » : ensuite la carte est presque pleine) ;
 ##   reserve : au verdict, assez de nourriture en réserve pour `mois` mois de repas ;
 ##   calme   : au verdict, la colère a baissé d'au moins `baisse` (tirée seulement si la colère est d'au moins `baisse`) ;
 ##   offrande: (nuit 5, suite) au verdict, le trésor a encore `part` de ce qu'il avait à l'annonce (arrondi à `arrondi`) ;
@@ -28,7 +29,7 @@ const SORTES: Array[String] = ["batir", "ames", "reserve", "calme", "offrande"]
 const DEFINITIONS: Dictionary = {
 	"batir": {"nom": "De nouveaux bâtiments", "nombre": [2, 3, 4],
 			"batiments": ["temple", "ecole", "theatre", "bains", "vigiles", "marche", "fontaine", "petitAutel"]},
-	"ames": {"nom": "Plus d'habitants", "part": 0.10, "au_moins": 300},
+	"ames": {"nom": "Plus d'habitants", "part": 0.10, "au_moins": 300, "dernier_an": 6},
 	"reserve": {"nom": "Des réserves", "mois": 3},
 	"calme": {"nom": "Une ville calme", "baisse": 20},
 	"offrande": {"nom": "Une offrande d'or", "part": 0.25, "tresor_minimum": 20000, "arrondi": 500},

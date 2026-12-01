@@ -65,3 +65,19 @@ Tests : tous passent (1 000 et plus), le projet s'ouvre sans erreur.
 - **Ruines sur la carte** : cadre rouge plus léger (la marque « ! » reste bien visible).
 - **Panneau des objectifs** : la demande tient sur une ligne (« 1 142 / 1 442 habitants »), le conseil du quartier
   presque illuminé est plus court.
+
+### Ce que montrent les mesures du matin (le vrai problème de la fin de partie)
+
+`docs/mesures/n5b_lent.txt` et `n5b_expert.txt` (offrande comprise) :
+- **La carte est pleine.** Toutes les parties s'arrêtent à **24 060 habitants**, le maximum de la carte. L'expert y
+  arrive dès l'**an 5 ou 6**, le joueur lent vers l'**an 8**. Après, il n'y a plus rien à faire grandir : c'est
+  l'ennui que tu as ressenti vers l'an 7-8.
+- **L'or s'entasse à cause de ça** : l'expert finit avec 60 000 à 317 000 or. L'offrande en prend un peu chaque
+  année, mais **elle ne suffit pas**. Les demandes du Roi rendent les dernières années moins vides, mais ne règlent
+  pas le fond.
+
+**À toi de choisir** (je n'ai rien fait de tout ça, c'est trop gros pour être décidé sans toi) :
+1. **Ouvrir de nouvelles terres vers l'an 5** (un nouveau quartier à acheter avec l'or) : la ville regrandit,
+   l'or sert, et ça fait un nouveau but. C'est ce que je conseille.
+2. **Un niveau de maison de plus** (plus d'habitants par case, demandant des services rares).
+3. **Une partie plus courte** (8 ans au lieu de 10) : plus simple, mais la fin reste vide pour un bon joueur.
