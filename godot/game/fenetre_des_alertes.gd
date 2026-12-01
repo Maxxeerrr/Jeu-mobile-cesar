@@ -7,6 +7,7 @@ extends Fenetre
 
 signal case_demandee(case_: Vector2i)
 signal action_demandee(cle: String)
+signal alerte_regardee(cle: String, secondes: float)
 
 const LARGEUR: float = 460.0
 const HAUTEUR_MAX_DE_LA_LISTE: float = 300.0
@@ -66,6 +67,7 @@ func _alerte(a: Dictionary) -> Control:
 		var voir := Bouton.new("Voir", func() -> void:
 			var k: int = int(_prochaine_case.get(cle, 0)) % cases.size()
 			_prochaine_case[cle] = k + 1
+			alerte_regardee.emit(cle, 10.0)
 			case_demandee.emit(cases[k]))
 		voir.custom_minimum_size = Vector2(52, 19)
 		rangee.add_child(voir)
@@ -78,12 +80,10 @@ func _alerte(a: Dictionary) -> Control:
 		rangee.add_child(bouton)
 	# « Clic : aller voir… » vaut pour le bandeau ; ici, le bouton « Voir » est à côté.
 	var gardees: Array[String] = []
-	for ligne in String(a.get("details", "")).split("
-"):
+	for ligne in String(a.get("details", "")).split("\n"):
 		if not ligne.begins_with("Clic"):
 			gardees.append(ligne)
-	var details := "
-".join(gardees).strip_edges()
+	var details := "\n".join(gardees).strip_edges()
 	if details != "":
 		var explication := ThemeHud.texte(Affichage.TEXTE_HUD_MIN, Affichage.HUD_TEXTE_DISCRET)
 		explication.text = details

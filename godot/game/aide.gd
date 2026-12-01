@@ -354,7 +354,7 @@ En haut au milieu : la date et la vitesse. À droite : « Retour », objectifs, 
 
 Dessous : les 2 alertes les plus graves (« +N » : toutes les autres). La souris dessus dit quoi faire, un clic montre l'endroit. « Reconstruire… » liste ce qui a été détruit, sorte par sorte.
 
-Sur la carte : goutte bleue = sans eau, croix violette = maladie, losange rouge = bâtiment détruit.
+Survolez ou cliquez une alerte : la carte montre où (goutte bleue = sans eau, croix violette = maladie, losange rouge = bâtiment détruit).
 
 Les ordres et demandes du Roi arrivent sur un grand parchemin : le jeu attend que vous le fermiez.
 

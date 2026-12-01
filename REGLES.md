@@ -1257,5 +1257,7 @@ d'enjeux ou d'événements » ; « trop de potagers » ; ennui à partir de l'an
 - **Panneau des objectifs en bref** (2026-12-01, demande de Max : « toutes les infos sont à l'écran ») : à l'écran,
   seulement les habitants, l'ordre et la demande du Roi (et le Colosse quand un étage attend un clic) ; « Tout voir »
   ouvre la fenêtre « Objectifs » avec tout le détail et les explications. Le temps s'arrête tant qu'elle est ouverte.
-- **Marques sur la carte, toujours visibles** : une goutte bleue sur les habitations sans eau, une croix violette sur
-  celles exposées à la maladie, un losange rouge sur les bâtiments détruits.
+- **Marques sur la carte** : une goutte bleue sur les habitations sans eau, une croix violette sur
+  celles exposées à la maladie, un losange rouge sur les bâtiments détruits. Depuis le 2026-12-01 (Max : « toutes les
+  infos sont à l'écran »), elles ne sont plus toujours visibles : seulement celles de l'alerte que l'on survole (3 s)
+  ou que l'on clique (« Voir », 10 s).

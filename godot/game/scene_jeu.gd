@@ -83,6 +83,10 @@ var _vitesse_avant_les_objectifs: String = ""
 ## 2026-12-01 : toutes les alertes (le bandeau n'en montre que 2), et la dernière liste reçue.
 var fenetre_des_alertes: FenetreDesAlertes
 var _dernieres_alertes: Array[Dictionary] = []
+## 2026-12-01 (Max : « toutes les infos sont à l'écran ») : les marques d'eau, de maladie et de ruines ne sont plus
+## toujours sur la carte ; seulement celles de l'alerte regardée (survol 3 s, clic ou « Voir » 10 s).
+var _alerte_regardee: String = ""
+var _regard_jusqu_a: int = 0
 ## Le joueur veut voir les objectifs (le bouton du haut les ouvre et les ferme).
 var _objectifs_voulus := true
 var _variations: Dictionary = {}
@@ -236,6 +240,7 @@ func _ready() -> void:
 	alertes.action_demandee.connect(func(cle: String) -> void:
 		_agir_depuis_une_alerte(cle))
 	alertes.toutes_demandees.connect(ouvrir_les_alertes)
+	alertes.alerte_regardee.connect(regarder_l_alerte)
 	alertes.nouveau_danger.connect(func() -> void: sons.jouer("alerte"))
 
 	barre = BarreDeConstruction.new()
@@ -371,6 +376,7 @@ func _ready() -> void:
 	ruines_a_rebatir.sorte_a_reconstruire.connect(reconstruire_les_ruines)
 	ruines_a_rebatir.tout_reconstruire.connect(func() -> void: reconstruire_les_ruines())
 	ruines_a_rebatir.case_demandee.connect(func(case_: Vector2i) -> void:
+		regarder_l_alerte("ruines", 10.0)
 		ruines_a_rebatir.fermer()
 		commandes.centrer_sur(Affichage.centre_sol(case_.x, case_.y))
 		var a_montrer: Array[Vector2i] = [case_]
@@ -398,6 +404,7 @@ func _ready() -> void:
 		commandes.centrer_sur(Affichage.centre_sol(case_.x, case_.y))
 		var a_montrer: Array[Vector2i] = [case_]
 		dessin.montrer_les_cases(a_montrer))
+	fenetre_des_alertes.alerte_regardee.connect(regarder_l_alerte)
 	fenetre_des_alertes.action_demandee.connect(func(cle: String) -> void:
 		fenetre_des_alertes.fermer()
 		_agir_depuis_une_alerte(cle))
@@ -517,6 +524,9 @@ func _process(delta: float) -> void:
 	# La sauvegarde demandée par une action est écrite ici, sur une image suivante (phase 2).
 	_sauvegarde.tic(Time.get_ticks_msec(), Engine.get_process_frames())
 	_pause_des_menus()
+	if _alerte_regardee != "" and Time.get_ticks_msec() > _regard_jusqu_a:
+		_alerte_regardee = ""
+		_montrer_les_marques()
 	# Le temps du décor (âmes, brume, fleuve, ciel…) : il s'arrête en pause.
 	HorlogeDuDecor.avancer(delta)
 	# Le temps de jeu des effets (traces, feux qui grandissent) suit l'horloge : il ne bouge
@@ -1849,9 +1859,33 @@ func _ecrire_les_finances(photo: Dictionary = {}) -> void:
 	_dernieres_alertes = les_alertes
 	if fenetre_des_alertes != null and fenetre_des_alertes.est_ouverte():
 		fenetre_des_alertes.remplir(les_alertes)
-	# Nuit 5 : les dangers marqués sur la carte, sans ouvrir de vue (eau, maladie, ruines).
-	var marques := {}
+	_montrer_les_marques()
+	# Ce que le bandeau dit déjà ne refait pas de pastille au journal (docs/HUD.md).
+	journal.alertes_en_cours.clear()
 	for a in les_alertes:
+		journal.alertes_en_cours.append(String(a["cle"]))
+	# Les alertes ont pu changer de nombre : la carte d'annonce se pose sous elles.
+	_placer_la_proclamation()
+
+
+## Le joueur regarde une alerte : ses marques restent sur la carte `secondes` secondes.
+func regarder_l_alerte(cle: String, secondes: float) -> void:
+	var fin := Time.get_ticks_msec() + int(secondes * 1000.0)
+	if cle == _alerte_regardee and fin <= _regard_jusqu_a:
+		return
+	_alerte_regardee = cle
+	_regard_jusqu_a = fin
+	_montrer_les_marques()
+
+
+## Nuit 5 : les dangers marqués sur la carte (eau, maladie, ruines) ; depuis le 2026-12-01, seulement l'alerte regardée.
+func _montrer_les_marques() -> void:
+	if dessin == null:
+		return
+	var marques := {}
+	for a in _dernieres_alertes:
+		if String(a["cle"]) != _alerte_regardee:
+			continue
 		var sorte := ""
 		match String(a["cle"]):
 			"sans_eau": sorte = DessinDeLaCarte.MARQUE_EAU
@@ -1861,12 +1895,6 @@ func _ecrire_les_finances(photo: Dictionary = {}) -> void:
 			for p in a["cases"]:
 				marques[p] = sorte
 	dessin.montrer_les_dangers(marques)
-	# Ce que le bandeau dit déjà ne refait pas de pastille au journal (docs/HUD.md).
-	journal.alertes_en_cours.clear()
-	for a in les_alertes:
-		journal.alertes_en_cours.append(String(a["cle"]))
-	# Les alertes ont pu changer de nombre : la carte d'annonce se pose sous elles.
-	_placer_la_proclamation()
 
 
 ## Les âmes au début de l'année en cours (pour le bilan annuel du journal). Affichage seul :
@@ -1964,7 +1992,7 @@ func _ajouter_les_ruines(les_alertes: Array[Dictionary]) -> void:
 		place += 1
 	les_alertes.insert(place, {"cle": "ruines", "gravite": TableauDeBord.ALERTE_ATTENTION, "cases": cases,
 			"texte": "%s à reconstruire" % Journal.accorde(ville.ruines.size(), "bâtiment détruit", "bâtiments détruits"),
-			"details": "Perdus : %s.\nIls sont cerclés de rouge sur la carte.\nClic : aller voir. « Reconstruire… » : la liste par sorte, avec les prix." % ", ".join(liste),
+			"details": "Perdus : %s.\nClic : aller voir (ils apparaissent en rouge sur la carte). « Reconstruire… » : la liste par sorte, avec les prix." % ", ".join(liste),
 			"action": "Reconstruire…"})
 
 

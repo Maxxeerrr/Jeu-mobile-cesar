@@ -150,3 +150,17 @@ func test_plus_de_deux_alertes_un_bouton_ouvre_la_fenetre_de_toutes_les_alertes(
 	(scene.fenetre_des_alertes.find_child("Alerte_ruines", true, false).find_child("Action", true, false) as Bouton).pressed.emit()
 	await wait_process_frames(2)
 	assert_true(scene.ruines_a_rebatir.est_ouverte())
+
+
+## 2026-12-01 : les marques de danger ne couvrent plus la carte ; seulement celles de l'alerte regardée, un moment.
+func test_les_marques_n_apparaissent_que_pour_l_alerte_regardee() -> void:
+	_des_ruines()
+	scene.rafraichir_l_interface()
+	await wait_process_frames(2)
+	assert_true(scene.dessin.marques_des_dangers.is_empty(), "rien tant qu'on ne regarde pas")
+	scene.regarder_l_alerte("ruines", 10.0)
+	assert_eq(scene.dessin.marques_des_dangers.size(), 3)
+	scene.regarder_l_alerte("ruines", 0.0)
+	scene._regard_jusqu_a = 0
+	await wait_process_frames(2)
+	assert_true(scene.dessin.marques_des_dangers.is_empty(), "le temps passé, elles s'effacent")

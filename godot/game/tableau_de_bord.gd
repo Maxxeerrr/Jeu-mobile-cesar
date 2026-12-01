@@ -255,7 +255,7 @@ static func alertes(ville: Ville, deja: Dictionary = {}) -> Array[Dictionary]:
 	if not sans_eau.is_empty():
 		liste.append({"cle": "sans_eau", "gravite": ALERTE_ATTENTION, "cases": sans_eau,
 				"texte": "%s sans eau" % Journal.accorde(sans_eau.size(), "habitation", "habitations"),
-				"details": "Sans eau, les habitants se mettent en colère et la maison ne monte plus.\nBâtissez un « %s » ou une « %s » à portée (la goutte bleue sur la carte).\nClic : aller voir." % [
+				"details": "Sans eau, les habitants se mettent en colère et la maison ne monte plus.\nBâtissez un « %s » ou une « %s » à portée.\nClic : aller voir (une goutte bleue sur chaque maison sans eau)." % [
 					DonneesBatiments.BATIMENTS["puits"]["nom"], DonneesBatiments.BATIMENTS["fontaine"]["nom"]]})
 
 	# Les dangers d'abord, sans changer l'ordre à l'intérieur de chaque gravité.

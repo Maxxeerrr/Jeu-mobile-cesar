@@ -19,6 +19,8 @@ signal action_demandee(cle: String)
 signal nouveau_danger
 ## 2026-12-01 : le bouton « +N » veut la fenêtre de toutes les alertes.
 signal toutes_demandees
+## 2026-12-01 : le joueur regarde une alerte (survol, ou clic plus long) : la scène montre ses marques sur la carte.
+signal alerte_regardee(cle: String, secondes: float)
 
 ## 2026-12-01 (Max : « toutes les infos sont à l'écran ») : 2 à l'écran ; les autres dans la fenêtre « Alertes ».
 const ALERTES_MAX: int = 2
@@ -148,6 +150,7 @@ func _fabriquer(texte: String, gravite: String, details: String, cle: String, ca
 		p.draw_rect(Rect2(3, 3, 3, p.size.y - 6), couleur)
 		p.draw_rect(Rect2(3, 3, 3, p.size.y - 6), Color(couleur, 0.35), false, 1.0))
 	p.mouse_entered.connect(func() -> void:
+		alerte_regardee.emit(cle, 3.0)
 		_survolee = true
 		survol_commence.emit(details, p.get_global_rect()))
 	p.mouse_exited.connect(func() -> void:
@@ -156,6 +159,7 @@ func _fabriquer(texte: String, gravite: String, details: String, cle: String, ca
 	p.gui_input.connect(func(evenement: InputEvent) -> void:
 		var clic := evenement as InputEventMouseButton
 		if clic != null and clic.pressed and clic.button_index == MOUSE_BUTTON_LEFT and not cases.is_empty():
+			alerte_regardee.emit(cle, 10.0)
 			var k: int = _prochaine_case.get(cle, 0) % cases.size()
 			_prochaine_case[cle] = k + 1
 			case_demandee.emit(cases[k]))
