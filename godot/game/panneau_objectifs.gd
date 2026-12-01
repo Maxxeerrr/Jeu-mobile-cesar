@@ -193,7 +193,7 @@ func mettre_a_jour(d: Dictionary) -> void:
 
 	# Nuit 5 : la demande du Roi en cours (REGLES.md, 22).
 	if String(d.get("demande_texte", "")) != "":
-		_ligne("Demande du Roi", "tenue" if d["demande_remplie"] else "avant mois %d" % DonneesDemandes.MOIS_DU_VERDICT,
+		_ligne("Demande du Roi", "tenue" if d["demande_remplie"] else "mois %d" % DonneesDemandes.MOIS_DU_VERDICT,
 				Affichage.ETAT_BON if d["demande_remplie"] else Affichage.ETAT_ATTENTION)
 		_note(String(d["demande_texte"]), Affichage.HUD_TEXTE)
 

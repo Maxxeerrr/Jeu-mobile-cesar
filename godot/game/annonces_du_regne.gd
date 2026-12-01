@@ -139,7 +139,7 @@ static func court_de_la_demande(ville: Ville) -> String:
 		"reserve":
 			return avoir + " de nourriture"
 		"calme":
-			return "Colère %d (viser %d ou moins)" % [int(p["valeur"]), int(p["cible"])]
+			return "Colère %d → %d ou moins" % [int(p["valeur"]), int(p["cible"])]
 		"offrande":
 			return "Garder %s or" % Aide._milliers(int(p["cible"]))
 	return ""
@@ -225,8 +225,8 @@ static func jugement_du_decret(jugement: Dictionary, ville: Ville, bilan: Array[
 			lignes.append(_ligne("Vous pouvez bâtir un étage de son Colosse (« %s », %s or) : %s." % [
 					String(DonneesColosse.NOMS_DES_ETAGES[ville.etages_du_colosse]),
 					Aide._milliers(ReglesColosse.cout_du_prochain_etage(ville)),
-					"bouton ci-dessous, ou dans le panneau des objectifs" if etage_batissable_sans_risque(ville) \
-							else "bouton dans le panneau des objectifs"], Journal.GRAVITE_BON))
+					"bouton ci-dessous, dans Finances ou dans les objectifs" if etage_batissable_sans_risque(ville) \
+							else "bouton dans Finances ou dans les objectifs"], Journal.GRAVITE_BON))
 		lignes.append_array(bilan)
 		carte = _carte(GENRE_JUGEMENT, "FIN DE L'AN %d · JUGEMENT DU ROI" % an, "Ordre « %s » tenu !" % nom, lignes, EMBLEME_DU_ROI)
 		carte["sceau"] = SCEAU_TENU
@@ -326,7 +326,7 @@ static func exemple_de_jugement() -> Dictionary:
 	var definition: Dictionary = DonneesDecrets.DEFINITIONS["veillees"]
 	var carte := _carte(GENRE_JUGEMENT, "EXEMPLE · À LA FIN DE L'ANNÉE, LE ROI JUGE", "Ordre « %s » tenu !" % definition["nom"], [
 		_ligne("Le Roi vous donne une médaille.", Journal.GRAVITE_BON),
-		_ligne("Vous pouvez bâtir un étage de son Colosse (« %s », %s or) : bouton dans le panneau des objectifs." % [
+		_ligne("Vous pouvez bâtir un étage de son Colosse (« %s », %s or) : bouton dans Finances ou dans les objectifs." % [
 				DonneesColosse.NOMS_DES_ETAGES[0], Aide._milliers(DonneesColosse.COUTS_DES_ETAGES[0])], Journal.GRAVITE_BON),
 		_ligne("Chaque étage rapporte %s au score et un petit bonus." % Aide._milliers(DonneesScenario.POINTS_PAR_ETAGE_DU_COLOSSE), Journal.GRAVITE_INFO),
 	], EMBLEME_DU_ROI)
