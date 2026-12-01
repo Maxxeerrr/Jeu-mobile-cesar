@@ -14,6 +14,8 @@ const BATIMENT_FERME: String = "batiment-ferme"
 const HORS_DU_TUTO: String = "hors-du-tuto"
 ## Partie d'apprentissage : on ne démolit pas (le tutoriel suit un plan qui marche).
 const DEMOLITION_DU_TUTO: String = "demolition-du-tuto"
+## Nouvelles terres (REGLES.md, 23) : une case d'une terre pas encore achetée.
+const TERRE_SCELLEE: String = "terre-scellee"
 
 const MESSAGES: Dictionary = {
 	HORS_CARTE: "Cette case est en dehors de la carte.",
@@ -24,6 +26,7 @@ const MESSAGES: Dictionary = {
 	BATIMENT_FERME: "Ce bâtiment n’est pas encore ouvert.",
 	HORS_DU_TUTO: "Tutoriel : posez seulement sur les cases qui brillent.",
 	DEMOLITION_DU_TUTO: "Tutoriel : on ne démolit pas pendant l’apprentissage.",
+	TERRE_SCELLEE: "Cette terre est encore sous la brume : achetez-la d’abord (Terres du Roi).",
 }
 
 var ok: bool

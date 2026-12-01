@@ -57,6 +57,8 @@ var derniere_demande: String = DonneesDemandes.AUCUNE
 var demandes_tenues: int = 0
 ## Nuit 5 : les bâtiments détruits par un imprévu ou une révolte, pas encore rebâtis : { Vector2i: bâtiment }.
 var ruines: Dictionary = {}
+## Les nouvelles terres achetées (REGLES.md, section 23), dans l'ordre d'achat (DonneesTerres.TERRES).
+var terres_achetees: Array[String] = []
 ## Les décrets déjà jugés, dans l'ordre : [{ "an", "decret", "respecte" }] (mission 2, 2026-11-22 : la frise des
 ## sceaux du règne). Ne sert qu'à raconter : aucune règle ne le lit.
 var jugements: Array[Dictionary] = []

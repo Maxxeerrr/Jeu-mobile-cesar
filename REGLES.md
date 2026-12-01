@@ -1266,3 +1266,25 @@ d'enjeux ou d'événements » ; « trop de potagers » ; ennui à partir de l'an
   celles exposées à la maladie, un losange rouge sur les bâtiments détruits. Depuis le 2026-12-01 (Max : « toutes les
   infos sont à l'écran »), elles ne sont plus toujours visibles : seulement celles de l'alerte que l'on survole (3 s)
   ou que l'on clique (« Voir », 10 s).
+
+## 23. Les nouvelles terres (décision de Max, 2026-12-01 ; `docs/PLAN_NOUVELLES_TERRES.md`)
+Le problème mesuré : la carte de 48 × 48 est pleine à 24 060 habitants dès l'an 5-6 pour un bon joueur ; ensuite la
+ville ne grandit plus et l'or s'entasse.
+
+### 23.1 La carte et les terres
+- La carte fait **64 × 64 cases**. Les **48 × 48 du milieu** sont ouvertes dès le début (comme avant).
+- Autour, un **anneau de 8 cases** de large est partagé en **4 terres de 448 cases** : Nord, Est, Sud, Ouest (en
+  moulinet : chacune prend un côté et un coin).
+- Une terre pas encore achetée est **sous la brume** : on n'y construit pas et on n'y déblaie pas de rocher.
+- Une ancienne partie (carte de 48 × 48) n'a pas de terres : elle se joue comme avant.
+
+### 23.2 Acheter une terre
+- La **1re terre** s'achète **dès l'an 4** ; le Roi en permet **une de plus chaque année** (an 5, an 6, an 7).
+- Le joueur choisit laquelle. Le prix dépend de l'**ordre d'achat**, pas de la terre : **15 000**, **30 000**,
+  **60 000** puis **100 000 or** (point de départ validé par Max, à ajuster après les mesures).
+- L'achat est payé tout de suite et ne se défait pas (« Retour » ne le reprend pas).
+
+### 23.3 Pas encore fait (étapes suivantes du plan)
+- La carte de départ et les cartes numérotées (section 19) en 64 × 64.
+- La brume à l'écran, la fenêtre « Terres du Roi », l'aide.
+- Les joueurs automatiques qui achètent, et les mesures.

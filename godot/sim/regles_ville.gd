@@ -63,6 +63,10 @@ static func _peut_poser(ville: Ville, x: int, y: int) -> Resultat:
 
 	var case_visee := ReglesCarte.lire_case(ville.carte, x, y)
 
+	# Nouvelles terres (REGLES.md, 23) : rien ne se pose sur une terre pas encore achetée.
+	if ReglesTerres.est_scellee(ville, x, y):
+		return Resultat.refus(Resultat.TERRE_SCELLEE)
+
 	if not DonneesCarte.TERRAIN_CONSTRUCTIBLE[case_visee.terrain]:
 		return Resultat.refus(Resultat.TERRAIN_INTERDIT)
 
@@ -148,6 +152,9 @@ static func peut_demolir(ville: Ville, x: int, y: int) -> Resultat:
 
 	if ReglesTuto.plan_impose(ville):
 		return Resultat.refus(Resultat.DEMOLITION_DU_TUTO)
+
+	if ReglesTerres.est_scellee(ville, x, y):
+		return Resultat.refus(Resultat.TERRE_SCELLEE)
 
 	if est_un_rocher_a_deblayer(ville, x, y):
 		if ville.tresor < DonneesCarte.COUT_DU_DEBLAIEMENT:
