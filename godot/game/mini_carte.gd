@@ -3,7 +3,7 @@ extends Control
 ## La mini-carte (nuit 3), en bas à gauche : toute la carte en petit, dessinée par le code à partir
 ## de la grille (sol, fleuve, rochers, et chaque bâtiment dans la couleur de sa catégorie), avec
 ## le cadre de ce que montre la caméra. Un clic (ou un glissé) dessus déplace la caméra.
-## À côté, trois boutons ronds : recentrer, zoomer, dézoomer.
+## À côté, deux boutons ronds : recentrer, et l'œil des besoins (audit PC : plus de « + » « − », la molette zoome).
 ##
 ## Elle ne décide rien : elle lit la ville et pousse la caméra.
 
@@ -57,8 +57,8 @@ func _init(ville: Ville) -> void:
 	_image = Image.create(RESOLUTION.x, RESOLUTION.y, false, Image.FORMAT_RGBA8)
 	_texture = ImageTexture.create_from_image(_image)
 
-	var reglages := [["centrer", "Recentrer sur la ville", _recentrer], ["plus", "Rapprocher (+ ou molette)", func() -> void: _zoomer(true)],
-			["moins", "Éloigner (- ou molette)", func() -> void: _zoomer(false)],
+	# Audit PC (2026-12-01) : plus de boutons « + » et « − » (utiles au doigt ; la molette et les touches + − zooment).
+	var reglages := [["centrer", "Recentrer sur la ville", _recentrer],
 			["vues", VueDesBesoins.LEGENDE, func() -> void: vue_demandee.emit()]]
 	for r in reglages:
 		var icone: Variant = ThemeHud.icone(r[0]) if r[0] in ["centrer", "vues"] else r[0]

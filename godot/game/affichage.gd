@@ -81,7 +81,9 @@ const ZOOM_MAXIMUM: float = TAILLE_CASE_MAXIMALE / TAILLE_CASE
 ## certitude. C'est ce qui fixe le zoom de départ.
 ## (52 depuis que les bâtiments sont dessinés plus petits dans leur case : ils gardent ainsi
 ## la même taille à l'écran au démarrage.)
-const TAILLE_CASE_CONFORTABLE: float = 52.0
+## Audit PC (2026-12-01) : à la souris, on vise bien plus petit qu'au doigt ; on démarre un peu plus loin (46),
+## pour voir plus de ville d'un coup.
+const TAILLE_CASE_CONFORTABLE: float = 46.0
 
 ## Au-delà de cette distance (points d'écran), un clic devient un glissé.
 const GLISSEMENT_MINIMAL: float = 8.0
