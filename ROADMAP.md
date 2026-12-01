@@ -714,6 +714,8 @@ Le testeur avait joué la version d'avant A-D (tuto, Comment jouer, Habitations 
 - [x] Matin du 2026-12-01 : offrande d'or, « Plus d'habitants » jusqu'à l'an 6, nombres jamais coupés
 - [x] Ranger l'écran (2026-12-01, demande de Max) : fenêtres Bâtiments détruits, Objectifs et Alertes, panneau en bref,
   2 alertes à l'écran, marques à la demande, moins de messages, pause à chaque menu ouvert
+- [x] Audit « héritage mobile » (2026-12-01, `docs/AUDIT_PC.md`) : taille d'interface, moins de pop-up, point « nouveau »,
+  raccourcis clavier, Alt+Tab, mini-carte, confirmation ; révolte à 3 % des bâtiments (décision de Max)
 - [ ] 🔸 **Max teste** la branche `nuit-5` (voir `docs/NUIT_5_RAPPORT.md`). Décision : ____
 - [ ] 🔸 **Fin de partie** : la carte est pleine dès l'an 5-6 ; choix à faire (nouvelles terres, niveau de maison, partie
   plus courte ; `TODO.md` 53). Décision : ____

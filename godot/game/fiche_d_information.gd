@@ -1,13 +1,13 @@
 class_name FicheDInformation
 extends Panel
-## La fiche d'info : toucher un bâtiment (sans outil en main) l'ouvre
+## La fiche d'info : cliquer un bâtiment (sans outil en main) l'ouvre
 ## (traduction de src/game/FicheDInformation.ts).
 ##
 ## Pour une habitation, elle dit ce qui est présent et ce qui manque pour
 ## monter d'un niveau. Elle ne calcule rien : tout vient de la simulation
 ## (`diagnostic_de_la_maison`), elle ne fait que mettre en mots.
 ##
-## Son fond arrête le doigt : un toucher sur la fiche ne vise pas la case
+## Son fond arrête la souris : un clic sur la fiche ne vise pas la case
 ## cachée dessous.
 
 signal fermee
@@ -73,7 +73,7 @@ func est_ouverte() -> bool:
 
 
 ## Ouvre la fiche sur une case. S'il n'y a rien à y voir (de l'herbe, de
-## l'eau), elle se ferme : toucher le vide referme la fiche.
+## l'eau), elle se ferme : cliquer le vide referme la fiche (le clic droit et Échap aussi).
 func montrer(x: int, y: int) -> void:
 	if not ReglesCarte.est_dans_la_carte(_ville.carte, x, y) \
 			or ReglesCarte.lire_case(_ville.carte, x, y).batiment == Case.AUCUN_BATIMENT:

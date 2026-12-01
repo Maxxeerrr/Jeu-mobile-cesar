@@ -2,7 +2,7 @@ class_name FinDePartie
 extends Control
 ## L'écran de victoire ou de défaite (REGLES.md, section 13.5).
 ##
-## Il couvre tout l'écran et arrête le doigt : on ne peut plus rien toucher
+## Il couvre tout l'écran et arrête la souris : on ne peut plus rien toucher
 ## dessous. Il ne décide rien : il lit la ville et met en mots.
 
 ## Le joueur choisit de continuer à jouer après une victoire.

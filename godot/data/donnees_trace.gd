@@ -1,6 +1,6 @@
 class_name DonneesTrace
 extends RefCounted
-## Les bâtiments qu'on pose en série, d'un glissé de doigt (S12.4).
+## Les bâtiments qu'on pose en série, d'un glissé de souris (S12.4).
 ## Choix de confort, pas une règle de jeu : chaque case coûte son prix normal.
 
 const FORME_LIGNE: String = "ligne"

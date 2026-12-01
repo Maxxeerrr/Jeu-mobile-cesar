@@ -53,3 +53,22 @@ Objectifs / Bâtiments détruits, pause à chaque menu.
     de lumière, mais il faudrait revérifier tous les shaders : à garder pour plus tard.
 12. Restes sans effet : l'imitation du clic par un toucher d'écran, la sauvegarde quand « l'appli passe à
     l'arrière-plan », des commentaires qui parlent encore du doigt. À nettoyer en passant.
+
+## Ce qui a été fait (2026-12-01, après-midi, en autonomie)
+
+| Point | Fait | Détail |
+|---|---|---|
+| 1. Taille de l'interface | ✅ | Options → « Interface » : Petite (1,5), **Moyenne (1,75, par défaut)**, Grande (2,25 = l'ancienne). Un point ne fait jamais moins de 1,5 pixel : en 1280 × 720, l'interface garde l'ancienne taille (sinon illisible). |
+| 2. Moins de messages qui surgissent | ✅ | Au journal seul : nouveaux bâtiments, bâtiment fermé, quartiers éteints (en plus de ce matin : destructions, éboulements, maladie, arrêts, avancées d'ordre). Restent à l'écran : les messages graves, la grâce du Roi, les paliers, le Colosse, le début de partie. |
+| 3. « Nouveaux bâtiments » | ✅ | Plus de pastille : un point d'or qui respire sur l'onglet de la catégorie et sur chaque bâtiment nouveau, jusqu'à ce que la souris passe dessus. |
+| 4. Zoom de départ | ✅ | 46 au lieu de 52 (et l'interface Moyenne montre déjà plus de carte). |
+| 5. Mini-carte | ✅ | Plus de « + » et « − » ; restent « recentrer » et l'œil. |
+| 6. « Nouvelle partie » dans l'aide | ✅ | La vraie fenêtre « Effacer la partie en cours ? ». |
+| 7. Fiche d'un bâtiment | — | Rien à changer : clic droit, Échap ou clic ailleurs la ferment, comme dans les jeux PC. |
+| 8. Survol | ✅ (en partie) | Barre du haut : seule la variation de l'or reste écrite ; celles des habitants et de la nourriture sont dans leur bulle. |
+| 9. Clavier | ✅ | B Base, N Nourriture, H Santé, C Culture, G Sécurité, X ou Suppr Démolir, O Objectifs, J Journal, F1 Aide (en plus de F, V, Espace, 1, 2, Ctrl+Z, F11). Listés dans l'aide. |
+| 10. Alt+Tab | ✅ | Options → « Alt+Tab » : Met en pause (par défaut) ou Le jeu continue. |
+| 11. Moteur de rendu | ⏸ | Gardé pour plus tard (gros chantier). |
+| 12. Nettoyage | ✅ | Les commentaires qui parlaient du doigt parlent de la souris. |
+
+Tests : 1 032, tous passent ; le projet s'ouvre sans erreur. Nouveau fichier de tests : `tests/test_audit_pc.gd`.

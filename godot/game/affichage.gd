@@ -77,8 +77,8 @@ const ZOOM_MAXIMUM: float = TAILLE_CASE_MAXIMALE / TAILLE_CASE
 
 ## Taille visée d'une case au démarrage, en points d'écran.
 ##
-## En dessous de 40 points environ, un doigt ne vise plus une case avec
-## certitude. C'est ce qui fixe le zoom de départ.
+## Au départ du projet (téléphone), en dessous de 40 points un doigt ne visait plus une case :
+## c'est ce qui fixait le zoom de départ.
 ## (52 depuis que les bâtiments sont dessinés plus petits dans leur case : ils gardent ainsi
 ## la même taille à l'écran au démarrage.)
 ## Audit PC (2026-12-01) : à la souris, on vise bien plus petit qu'au doigt ; on démarre un peu plus loin (46),

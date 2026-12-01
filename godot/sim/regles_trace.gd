@@ -1,9 +1,9 @@
 class_name ReglesTrace
 extends RefCounted
-## Les cases d'un tracé : le joueur glisse le doigt d'une case de départ à une
+## Les cases d'un tracé : le joueur glisse la souris d'une case de départ à une
 ## case d'arrivée, et on lui donne toutes les cases entre les deux.
 ##
-## - routes : une ligne droite, dans le sens où le doigt est allé le plus loin ;
+## - routes : une ligne droite, dans le sens où la souris est allée le plus loin ;
 ## - parcelles d'habitation : un rectangle plein.
 ##
 ## Les cases sont rangées en partant du départ : si l'argent manque, ce sont
