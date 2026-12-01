@@ -82,3 +82,48 @@ static func plan_du_coeur() -> Array:
 		if n == 1:
 			plan.append(["grenier", 0, 15])
 	return plan
+
+
+## Nouvelles terres (REGLES.md, 23) : le plan d'une terre achetée, en positions de la carte. Une terre est une bande
+## de 8 cases de large ; en travers de la bande, le même motif que le cœur : services (rang 0), maisons (2), rue (3),
+## maisons (4), services (6). Les services tournent le long de la bande. Par morceaux de 8 cases : la rue, l'eau et la
+## nourriture, les maisons, puis le reste.
+static func plan_d_une_terre(terre: String) -> Array:
+	var cases := ReglesTerres.cases_de(terre)
+	var mini_ := Vector2i(999, 999)
+	var maxi_ := Vector2i(-1, -1)
+	for c in cases:
+		mini_ = Vector2i(mini(mini_.x, c.x), mini(mini_.y, c.y))
+		maxi_ = Vector2i(maxi(maxi_.x, c.x), maxi(maxi_.y, c.y))
+	var en_largeur := (maxi_.x - mini_.x) > (maxi_.y - mini_.y)
+	var longueur := (maxi_.x - mini_.x + 1) if en_largeur else (maxi_.y - mini_.y + 1)
+	var ordre := ["puits", "marche", "thermes", "temple", "theatre", "ecole"]
+	# (le long de la bande, en travers) -> case de la carte.
+	var case_de := func(l: int, t: int) -> Vector2i:
+		return Vector2i(mini_.x + l, mini_.y + t) if en_largeur else Vector2i(mini_.x + t, mini_.y + l)
+	var plan: Array = []
+	var debut := 0
+	while debut < longueur:
+		var fin := mini(debut + 8, longueur)
+		var morceau := range(debut, fin)
+		for l in morceau:
+			var q: Vector2i = case_de.call(l, 3)
+			plan.append(["route", q.x, q.y])
+		for rang in [0, 6]:
+			for l in morceau:
+				var sorte: String = ordre[l % ordre.size()]
+				if sorte in ["puits", "marche", "thermes"]:
+					var q: Vector2i = case_de.call(l, rang)
+					plan.append([sorte, q.x, q.y])
+		for rang in [2, 4]:
+			for l in morceau:
+				var q: Vector2i = case_de.call(l, rang)
+				plan.append(["parcelle", q.x, q.y])
+		for rang in [0, 6]:
+			for l in morceau:
+				var sorte: String = ordre[l % ordre.size()]
+				if not sorte in ["puits", "marche", "thermes"]:
+					var q: Vector2i = case_de.call(l, rang)
+					plan.append([sorte, q.x, q.y])
+		debut = fin
+	return plan

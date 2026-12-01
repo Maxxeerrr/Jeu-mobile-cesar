@@ -53,3 +53,10 @@ l'or sert, et cela fait un nouveau but pour la deuxième moitié de la partie.
 - **Ouverture** : la 1re dès l'an 4, puis une de plus chaque année (an 5, an 6, an 7).
 - **Ce qu'on y trouve** : de la terre, un peu de rocher et le fleuve qui continue. Rien de spécial pour l'instant.
   Plus tard, on pourrait y mettre des ressources (par exemple de meilleurs potagers au bord de l'eau).
+
+## Avancement
+- Étape 1 (simulation) : faite le 2026-12-01 (`de57583`).
+- Étape 2 (cartes 64 × 64) : faite le 2026-12-01 (`4c03a7c`).
+- Étape 3 (brume, fenêtre « Terres du Roi », touche T, Finances, message, aide) : faite le 2026-12-01 (`e9efd88`).
+- Étape 4 (joueurs automatiques, mesures, fluidité) : faite le 2026-12-01 ; prix relevés à 15 000 / 40 000 / 100 000 /
+  200 000 or (à relire), mesures dans `REGLES.md` 23.5.

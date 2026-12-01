@@ -21,7 +21,8 @@ const NOM_DE_LA_TERRE: Dictionary = {
 
 ## Le prix de la 1re, 2e, 3e et 4e terre achetée (dans l'ordre d'achat, quelle que soit la terre) : proposé par
 ## Claude d'après les mesures (un bon joueur a 50 000 à 140 000 or vers les ans 5 à 7), validé par Max comme point
-## de départ le 2026-12-01, à ajuster après les mesures.
-const PRIX_DES_TERRES: Array[int] = [15000, 30000, 60000, 100000]
+## de départ le 2026-12-01 (15 000 / 30 000 / 60 000 / 100 000), puis ajusté après les mesures du même jour : l'expert
+## achetait tout dès l'an 7 et finissait avec 200 000 à 440 000 or ; les dernières terres coûtent donc plus (à relire).
+const PRIX_DES_TERRES: Array[int] = [15000, 40000, 100000, 200000]
 ## La 1re terre peut s'acheter dès le 1er mois de cette année ; une de plus chaque année ensuite.
 const PREMIER_AN: int = 4

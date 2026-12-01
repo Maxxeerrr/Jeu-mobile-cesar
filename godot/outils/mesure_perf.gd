@@ -32,6 +32,8 @@ func _remplir_la_carte() -> void:
 	var ville := _scene.ville
 	ville.cadenas_ignores = true # outil d'image : pas de cadenas (REGLES.md, 18)
 	ville.tresor = 100000000
+	# Nouvelles terres (REGLES.md, 23) : toute la carte de 64 × 64 est bâtie, le pire cas pour l'affichage.
+	ville.terres_achetees.assign(DonneesTerres.TERRES)
 	var niveaux := ["tente", "maison", "villa", "domus", "palais"]
 	var services := ["puits", "fontaine", "temple", "marche", "ferme", "grenier", "vigiles", "theatre"]
 	var compte := 0

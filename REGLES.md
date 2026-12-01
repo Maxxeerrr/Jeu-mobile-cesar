@@ -1280,8 +1280,9 @@ ville ne grandit plus et l'or s'entasse.
 
 ### 23.2 Acheter une terre
 - La **1re terre** s'achète **dès l'an 4** ; le Roi en permet **une de plus chaque année** (an 5, an 6, an 7).
-- Le joueur choisit laquelle. Le prix dépend de l'**ordre d'achat**, pas de la terre : **15 000**, **30 000**,
-  **60 000** puis **100 000 or** (point de départ validé par Max, à ajuster après les mesures).
+- Le joueur choisit laquelle. Le prix dépend de l'**ordre d'achat**, pas de la terre : **15 000**, **40 000**,
+  **100 000** puis **200 000 or** (à relire : point de départ validé par Max à 15 000 / 30 000 / 60 000 / 100 000,
+  relevé pour les dernières après les mesures de 23.5).
 - L'achat est payé tout de suite et ne se défait pas (« Retour » ne le reprend pas).
 
 ### 23.3 La carte de départ et les cartes à numéro (étape 2, faite)
@@ -1301,5 +1302,21 @@ ville ne grandit plus et l'or s'entasse.
 - Au début de chaque année où le Roi met une terre en vente, un message le dit (journal).
 - Une page « Les terres du Roi » dans l'aide.
 
-### 23.5 Pas encore fait (étape suivante du plan)
-- Les joueurs automatiques qui achètent, et les mesures.
+### 23.5 Mesures (étape 4, 2026-12-01 ; `docs/mesures/terres_*.txt`, 3 parties par ligne, Normal)
+Les joueurs automatiques achètent une terre quand le Roi la vend et qu'il leur reste de quoi payer la taxe et les frais
+(la même prudence que pour le Colosse), puis y bâtissent le même motif que dans le cœur.
+
+| Joueur | Prix | Ville au plus haut | Achats (ans) | Or en fin de partie | Colosse | Score médian |
+|---|---|---|---|---|---|---|
+| Expert, sans terres | — | 24 060 | — | 73 000 à 225 000 | 6 | 52 080 |
+| Expert | 15 / 30 / 60 / 100 k | 49 000 | 4 terres, ans 5 à 7 | 200 000 à 440 000 | 6 | 84 045 |
+| Expert | **15 / 40 / 100 / 200 k** | 49 000 | 4 terres, ans 5 à 9 | 160 000 à 370 000 (médiane 180 000) | 5 à 6 | 83 105 |
+| Lent | 15 / 30 / 60 / 100 k | 24 000 à 30 700 | 1 terre, an 8 à 10 | 45 000 à 108 000 | 2 à 3 | 45 440 |
+
+Lecture : la ville d'un bon joueur double et grandit jusqu'à l'an 9 au lieu de s'arrêter à l'an 5-6 ; les achats
+donnent un but chaque année des ans 5 à 9. L'or déborde moins, sans disparaître (une ville deux fois plus grande paie
+deux fois plus d'impôt). Le joueur lent automatique, très prudent, achète tard : c'est la 1re terre (15 000) qu'il
+faudra peut-être baisser si Max trouve aussi qu'elle arrive tard.
+
+Fluidité (`outils/mesure_perf.gd`, 1280 × 720, carte 64 × 64 entièrement bâtie, 3 626 cases) : 5,2 ms par image en
+médiane, 14,6 ms au 95e centile (plus de 60 images par seconde) ; 2,8 ms avant sur la carte de 48 × 48.

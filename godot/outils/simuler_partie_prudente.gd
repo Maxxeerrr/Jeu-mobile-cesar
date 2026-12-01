@@ -119,6 +119,7 @@ func _initialize() -> void:
 		_rythme = maxi(1, int(arguments[place + 1]))
 	_jubile = arguments.has("--jubile")
 	_joue_les_decrets = not arguments.has("--sans-decrets")
+	_sans_terres = arguments.has("--sans-terres")
 	print("Décrets du Roi : %s" % ("joués" if _joue_les_decrets else "ignorés"))
 	_jeune = arguments.has("--jeune")
 	_renfort = arguments.has("--renfort")
@@ -614,6 +615,10 @@ func _jouer_le_tour(ville: Ville, plan: Array, construit: Array[bool], prochaine
 				>= maxi(reserve, ReglesDepenses.tribut_prevu(ville) + ReglesDepenses.entretien_du_mois(ville)):
 		ReglesColosse.batir_l_etage(ville)
 		_etages_bates_le_mois[ville.etages_du_colosse] = ville.date.an
+	# Nouvelles terres (REGLES.md, 23) : il achète une terre dès que le Roi la vend et qu'il lui reste de quoi payer la
+	# taxe et les frais (la même prudence que pour le Colosse), puis ajoute son plan à la suite du sien.
+	if not _sans_terres:
+		_acheter_une_terre(ville, plan, construit, reserve)
 
 	# 1. L'urgence : un feu sans gardiens à portée (on a un mois pour réagir).
 	_proteger(ville, reserve, true)
@@ -629,6 +634,42 @@ func _jouer_le_tour(ville: Ville, plan: Array, construit: Array[bool], prochaine
 	# 5. La suite du plan.
 	_avancer_le_plan(ville, plan, construit, reserve)
 	return prochaine_ferme
+
+
+## --sans-terres : il n'achète jamais de terre (pour comparer avec avant).
+var _sans_terres := false
+## L'an de chaque terre achetée, pour les mesures.
+var _terres_achetees_l_an: Array[int] = []
+
+
+func _acheter_une_terre(ville: Ville, plan: Array, construit: Array[bool], reserve: int) -> void:
+	if not ReglesTerres.a_des_terres(ville):
+		return
+	var prix := ReglesTerres.prix_de_la_prochaine(ville)
+	if prix < 0 or ville.terres_achetees.size() >= ReglesTerres.nombre_permis(ville):
+		return
+	if ville.tresor - prix < maxi(reserve, ReglesDepenses.tribut_prevu(ville) + ReglesDepenses.entretien_du_mois(ville)):
+		return
+	# La terre où il y a le plus de terre constructible.
+	var meilleure := ""
+	var meilleure_place := -1
+	for terre in DonneesTerres.TERRES:
+		if ville.terres_achetees.has(terre):
+			continue
+		var place := 0
+		for c in ReglesTerres.cases_de(terre):
+			if ReglesCarte.lire_case(ville.carte, c.x, c.y).terrain == "herbe":
+				place += 1
+		if place > meilleure_place:
+			meilleure = terre
+			meilleure_place = place
+	if ReglesTerres.acheter(ville, meilleure) != ReglesTerres.ACHAT_POSSIBLE:
+		return
+	_terres_achetees_l_an.append(ville.date.an)
+	var ajout := PlanDuJoueur.plan_d_une_terre(meilleure)
+	plan.append_array(ajout)
+	for i in ajout.size():
+		construit.append(false)
 
 
 func _regler_l_impot(ville: Ville) -> void:
@@ -1029,6 +1070,10 @@ func _afficher_le_colosse_et_le_score(parties: int) -> void:
 	print("Colosse : étages bâtis par partie de %d à %d (médiane %d) ; score de %d à %d (médiane %d), sur %d parties" % [
 		_etages_par_partie[0], _etages_par_partie[-1], _etages_par_partie[_etages_par_partie.size() / 2],
 		_scores_par_partie[0], _scores_par_partie[-1], _scores_par_partie[_scores_par_partie.size() / 2], parties])
+	# Nouvelles terres (REGLES.md, 23) : l'an de chaque achat, toutes parties confondues.
+	var ans_des_terres := _terres_achetees_l_an.duplicate()
+	ans_des_terres.sort()
+	print("Terres achetées : %d en tout sur %d parties ; ans des achats : %s" % [ans_des_terres.size(), parties, str(ans_des_terres)])
 	var q8 := _quartiers_an_8.duplicate()
 	var q10 := _quartiers_an_10.duplicate()
 	q8.sort()
@@ -1041,7 +1086,7 @@ func _afficher_le_colosse_et_le_score(parties: int) -> void:
 		print("Mois où un quartier illuminé s'éteint (message du journal), par partie : de %d à %d (médiane %d)" % [e[0], e[-1], e[e.size() / 2]])
 	for etage in range(1, ReglesColosse.nombre_d_etages() + 1):
 		var ans: Array = _ans_des_etages.get(etage, [])
-		ans.sort()
+		ans_des_terres.sort()
 		if not ans.is_empty():
 			print("  étage %d : bâti dans %d parties, an médian %d" % [etage, ans.size(), ans[ans.size() / 2]])
 

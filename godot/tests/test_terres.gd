@@ -15,7 +15,7 @@ func _ville_de_64(an: int = 4) -> Ville:
 func test_les_valeurs_sont_celles_de_regles_md() -> void:
 	assert_eq(DonneesTerres.COTE_DE_LA_CARTE, 64)
 	assert_eq(DonneesTerres.LARGEUR_DE_L_ANNEAU, 8)
-	assert_eq(DonneesTerres.PRIX_DES_TERRES, [15000, 30000, 60000, 100000] as Array[int])
+	assert_eq(DonneesTerres.PRIX_DES_TERRES, [15000, 40000, 100000, 200000] as Array[int])
 	assert_eq(DonneesTerres.PREMIER_AN, 4)
 
 
@@ -72,11 +72,11 @@ func test_acheter_paie_le_prix_de_la_prochaine_et_ouvre_ses_cases() -> void:
 	assert_false(ReglesTerres.est_scellee(ville, 2, 30))
 	assert_true(ReglesVille.construire(ville, "route", 2, 30).ok)
 	assert_eq(ReglesTerres.acheter(ville, "ouest"), ReglesTerres.DEJA_ACHETEE)
-	assert_eq(ReglesTerres.prix_de_la_prochaine(ville), 30000)
+	assert_eq(ReglesTerres.prix_de_la_prochaine(ville), 40000)
 	ReglesTerres.acheter(ville, "nord")
 	ReglesTerres.acheter(ville, "sud")
 	ReglesTerres.acheter(ville, "est")
-	assert_eq(ville.tresor, tresor - 205000 - ReglesVille.cout_de("route"), "les 4 terres, et la route posée en chemin")
+	assert_eq(ville.tresor, tresor - 355000 - ReglesVille.cout_de("route"), "les 4 terres, et la route posée en chemin")
 	assert_eq(ReglesTerres.prix_de_la_prochaine(ville), -1)
 
 
