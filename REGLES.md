@@ -1293,6 +1293,13 @@ ville ne grandit plus et l'or s'entasse.
 - Les quartiers illuminés (carrés de 5 × 5 comptés depuis le coin de la carte) ne tombent plus au même endroit qu'avant
   sur le cœur : la carte en compte maintenant 12 × 12.
 
-### 23.4 Pas encore fait (étapes suivantes du plan)
-- La brume à l'écran, la fenêtre « Terres du Roi », l'aide.
+### 23.4 Ce que le joueur voit (étape 3, faite ; affichage seul)
+- Une **brume** froide couvre les terres pas encore achetées, plus épaisse vers le bord de la carte ; on devine le
+  fleuve et les rochers dessous. Sur la mini-carte, ces terres sont assombries.
+- La fenêtre **« Terres du Roi »** (touche **T**, ou « Voir les terres » dans Finances ; le temps s'arrête) : chaque
+  terre, son état (à vous, à vendre, à partir de l'an N), « Voir » et « Acheter » au prix de la prochaine terre.
+- Au début de chaque année où le Roi met une terre en vente, un message le dit (journal).
+- Une page « Les terres du Roi » dans l'aide.
+
+### 23.5 Pas encore fait (étape suivante du plan)
 - Les joueurs automatiques qui achètent, et les mesures.

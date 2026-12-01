@@ -10,6 +10,8 @@ extends Fenetre
 signal taux_choisi(taux: String)
 signal declaration_choisie(declaration: String)
 signal etage_demande
+## Nouvelles terres (REGLES.md, 23) : le joueur veut la fenêtre des terres.
+signal terres_demandees
 
 const LARGEUR: float = 580.0
 const LARGEUR_COLONNE: float = 272.0
@@ -39,6 +41,7 @@ func remplir(ville: Ville, rapport: Dictionary) -> void:
 	_cible = _colonne(colonnes)
 	_bilan()
 	_impot()
+	_terres()
 	_cible = _colonne(colonnes)
 	_taxe_du_roi()
 	_colosse()
@@ -87,6 +90,23 @@ func _impot() -> void:
 		var effet := ("colère %s%d / mois" % ["+" if colere > 0 else "", colere]) if colere != 0 else "colère stable"
 		_choix("%s : ≈ %s or / mois · %s" % [DonneesEconomie.NOM_DU_TAUX[t], Aide._milliers(estime), effet],
 				_ville.taux_d_impot == t, true, func() -> void: taux_choisi.emit(t))
+
+
+## Nouvelles terres : où en sont les terres du Roi, et le bouton de leur fenêtre.
+func _terres() -> void:
+	if not ReglesTerres.a_des_terres(_ville):
+		return
+	_titre_de_partie("Terres du Roi : %d sur %d achetée%s" % [_ville.terres_achetees.size(), DonneesTerres.TERRES.size(),
+			"s" if _ville.terres_achetees.size() > 1 else ""])
+	var prix := ReglesTerres.prix_de_la_prochaine(_ville)
+	if prix >= 0:
+		var a_vendre := _ville.terres_achetees.size() < ReglesTerres.nombre_permis(_ville)
+		_ligne("Prochaine terre", ("%s or" % Aide._milliers(prix)) if a_vendre else "an %d" % ReglesTerres.an_de_la_prochaine_permission(_ville),
+				Affichage.HUD_OR if a_vendre else Affichage.HUD_TEXTE_DISCRET)
+	var bouton := Bouton.new("Voir les terres (T)", func() -> void: terres_demandees.emit())
+	bouton.name = "VoirLesTerres"
+	bouton.custom_minimum_size = Vector2(LARGEUR_COLONNE, HAUTEUR_CHOIX)
+	_cible.add_child(bouton)
 
 
 func _taxe_du_roi() -> void:

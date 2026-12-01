@@ -83,6 +83,16 @@ func _initialize() -> void:
 		func() -> void: _capturer_et_verifier("fenetre_des_objectifs"),
 		func() -> void: _scene.fenetre_des_objectifs.fermer(),
 		func() -> void: _attendre(20),
+		# Nouvelles terres : la fenêtre, puis la carte vue de loin après un achat.
+		func() -> void: _scene.ouvrir_les_terres(),
+		func() -> void: _attendre(20),
+		func() -> void: _capturer_et_verifier("terres_du_roi"),
+		func() -> void: _scene.acheter_une_terre("est"),
+		func() -> void: _scene.fenetre_des_terres.fermer(),
+		func() -> void: _attendre(20),
+		func() -> void: _scene.commandes.zoomer_autour_de(_scene.commandes.zoom_pour_voir(Affichage.taille_du_monde(64, 64).y, 1.0), root.get_visible_rect().size / 2.0),
+		func() -> void: _attendre(20),
+		func() -> void: _capturer_et_verifier("carte_avec_une_terre"),
 		# La fenêtre des options (la même que sur l'écran de titre).
 		func() -> void: _scene._ouvrir_les_options(),
 		func() -> void: _attendre(20),

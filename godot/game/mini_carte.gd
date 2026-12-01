@@ -259,7 +259,11 @@ func rafraichir() -> void:
 	var couleurs: Array[Color] = []
 	for i in _ville.carte.cases.size():
 		var etat := "" if lumiere == null else lumiere.etat(Vector2i(i % largeur, i / largeur))
-		couleurs.append(couleur_de_la_case(_ville.carte.cases[i], etat))
+		var couleur := couleur_de_la_case(_ville.carte.cases[i], etat)
+		# Nouvelles terres (REGLES.md, 23) : une terre pas encore achetée est sous la brume, ici aussi.
+		if ReglesTerres.est_scellee(_ville, i % largeur, i / largeur):
+			couleur = couleur.darkened(0.6)
+		couleurs.append(couleur)
 	for i in _case_du_pixel.size():
 		var k := _case_du_pixel[i]
 		_image.set_pixel(i % RESOLUTION.x, i / RESOLUTION.x, COULEUR_VIDE if k < 0 else couleurs[k])

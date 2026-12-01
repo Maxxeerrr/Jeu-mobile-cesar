@@ -29,6 +29,8 @@ const JOURNAL: StringName = &"journal"
 const OBJECTIFS: StringName = &"objectifs"
 const AIDE: StringName = &"aide"
 const DEMOLIR: StringName = &"demolir"
+## Nouvelles terres : la fenêtre des terres du Roi.
+const TERRES: StringName = &"terres"
 ## Une touche par catégorie du menu de construction (DonneesBatiments.CATEGORIES).
 const TOUCHES_DES_CATEGORIES: Dictionary = {"base": KEY_B, "vivres": KEY_N, "sante": KEY_H, "culture": KEY_C, "securite": KEY_G}
 ## Ce qui est écrit sur ces touches (pour l'aide et les bulles).
@@ -66,6 +68,7 @@ static func installer() -> void:
 	_action(OBJECTIFS, [_touche(KEY_O)])
 	_action(AIDE, [_physique(KEY_F1)])
 	_action(DEMOLIR, [_touche(KEY_X), _physique(KEY_DELETE)])
+	_action(TERRES, [_touche(KEY_T)])
 	for nom: String in TOUCHES_DES_CATEGORIES:
 		_action(categorie(nom), [_touche(TOUCHES_DES_CATEGORIES[nom])])
 	# Ctrl+Z : la touche marquée « Z », là où elle est sur le clavier.

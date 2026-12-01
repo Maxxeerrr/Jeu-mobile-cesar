@@ -83,6 +83,10 @@ var _vitesse_avant_les_objectifs: String = ""
 ## 2026-12-01 : toutes les alertes (le bandeau n'en montre que 2), et la dernière liste reçue.
 var fenetre_des_alertes: FenetreDesAlertes
 var _dernieres_alertes: Array[Dictionary] = []
+## Nouvelles terres (REGLES.md, 23) : la fenêtre des terres du Roi, et combien de terres le Roi permettait au dernier
+## message (-1 : pas encore lu ; au chargement, on ne réannonce pas).
+var fenetre_des_terres: FenetreDesTerres
+var _terres_permises_annoncees: int = -1
 ## 2026-12-01 (Max : « toutes les infos sont à l'écran ») : les marques d'eau, de maladie et de ruines ne sont plus
 ## toujours sur la carte ; seulement celles de l'alerte regardée (survol 3 s, clic ou « Voir » 10 s).
 var _alerte_regardee: String = ""
@@ -373,6 +377,9 @@ func _ready() -> void:
 			sauvegarder()
 			_ecrire_les_finances())
 	finances.etage_demande.connect(batir_l_etage_du_colosse)
+	finances.terres_demandees.connect(func() -> void:
+		finances.fermer()
+		ouvrir_les_terres())
 	finances.visibility_changed.connect(func() -> void:
 		if not finances.visible and _vitesse_avant_les_finances != "":
 			changer_la_vitesse(_vitesse_avant_les_finances)
@@ -415,6 +422,17 @@ func _ready() -> void:
 		fenetre_des_alertes.fermer()
 		_agir_depuis_une_alerte(cle))
 	interface.add_child(fenetre_des_alertes)
+	fenetre_des_terres = FenetreDesTerres.new()
+	fenetre_des_terres.achat_demande.connect(acheter_une_terre)
+	fenetre_des_terres.terre_a_voir.connect(func(terre: String) -> void:
+		fenetre_des_terres.fermer()
+		var cases := ReglesTerres.cases_de(terre)
+		var milieu := Vector2.ZERO
+		for p in cases:
+			milieu += Vector2(p)
+		milieu /= maxf(1.0, cases.size())
+		commandes.centrer_sur(Affichage.centre_sol(roundi(milieu.x), roundi(milieu.y))))
+	interface.add_child(fenetre_des_terres)
 	barre_haut.finances_demandees.connect(ouvrir_les_finances)
 	confirmation = Menus.confirmation("Effacer la partie en cours ?",
 			"La ville actuelle sera perdue pour de bon. Les réglages sont gardés.",
@@ -608,7 +626,7 @@ func _pause_des_menus() -> void:
 func _fenetre_du_dessus() -> Fenetre:
 	if menu_pause == null:
 		return null
-	for f in [choix_de_la_carte, confirmation, options, credits, menu_pause, edit_du_roi, finances, ruines_a_rebatir, fenetre_des_objectifs, fenetre_des_alertes]:
+	for f in [choix_de_la_carte, confirmation, options, credits, menu_pause, edit_du_roi, finances, ruines_a_rebatir, fenetre_des_objectifs, fenetre_des_alertes, fenetre_des_terres]:
 		if (f as Fenetre).est_ouverte():
 			return f
 	return null
@@ -637,6 +655,13 @@ func _touche_du_clavier(touche: InputEventKey) -> void:
 		return
 	if touche.is_action_pressed(Raccourcis.FINANCES) and (finances.est_ouverte() or _fenetre_du_dessus() == null):
 		ouvrir_les_finances()
+		return
+	# Nouvelles terres : T ouvre ou ferme la fenêtre des terres du Roi.
+	if touche.is_action_pressed(Raccourcis.TERRES) and (fenetre_des_terres.est_ouverte() or _fenetre_du_dessus() == null):
+		if fenetre_des_terres.est_ouverte():
+			fenetre_des_terres.fermer()
+		else:
+			ouvrir_les_terres()
 		return
 	# Audit PC : O ouvre ou ferme la fenêtre des objectifs, J le journal, F1 l'aide.
 	if touche.is_action_pressed(Raccourcis.OBJECTIFS) and (fenetre_des_objectifs.est_ouverte() or _fenetre_du_dessus() == null):
@@ -1863,6 +1888,7 @@ func rafraichir_l_interface(avec_finances: bool = true) -> void:
 	barre.rafraichir_les_cadenas(ville)
 	barre.marquer_les_prix(ville.tresor)
 	_annoncer_les_ouvertures()
+	_annoncer_les_terres()
 	_ranger_le_cote_droit()
 
 
@@ -1903,6 +1929,8 @@ func _ecrire_les_finances(photo: Dictionary = {}) -> void:
 	objectifs.mettre_a_jour(donnees_des_objectifs)
 	if fenetre_des_objectifs != null and fenetre_des_objectifs.est_ouverte():
 		fenetre_des_objectifs.remplir(donnees_des_objectifs)
+	if fenetre_des_terres != null and fenetre_des_terres.est_ouverte():
+		fenetre_des_terres.remplir(ville)
 	_appeler_vers_les_objectifs()
 	# Le décret affiché, gardé pour le suivi du décret (pas calculé deux fois : mesuré à 0,5 à 4 ms sur une grande ville).
 	_decret_affiche = donnees_des_objectifs.get("decret", {})
@@ -2054,6 +2082,46 @@ func _ajouter_les_ruines(les_alertes: Array[Dictionary]) -> void:
 			"texte": "%s à reconstruire" % Journal.accorde(ville.ruines.size(), "bâtiment détruit", "bâtiments détruits"),
 			"details": "Perdus : %s.\nClic : aller voir (ils apparaissent en rouge sur la carte). « Reconstruire… » : la liste par sorte, avec les prix." % ", ".join(liste),
 			"action": "Reconstruire…"})
+
+
+## Nouvelles terres (REGLES.md, 23) : ouvre la fenêtre des terres du Roi (le temps s'arrête : pause des menus).
+func ouvrir_les_terres() -> void:
+	if ecran_titre.visible or fin_de_partie.visible or not ReglesTerres.a_des_terres(ville):
+		return
+	abandonner_l_apercu()
+	fenetre_des_terres.remplir(ville)
+	_ouvrir(fenetre_des_terres)
+
+
+## Achète une terre (bouton de la fenêtre) : la brume se lève, la partie est rangée.
+func acheter_une_terre(terre: String) -> void:
+	if ReglesTerres.acheter(ville, terre) != ReglesTerres.ACHAT_POSSIBLE:
+		return
+	sons.jouer("evolution")
+	journal.ajouter("%s achetées : la brume se lève, on peut y bâtir." % DonneesTerres.NOM_DE_LA_TERRE[terre], Journal.GRAVITE_BON,
+			"An %d, mois %d" % [ville.date.an, ville.date.mois], true, "terres")
+	dessin.rafraichir()
+	mini_carte.rafraichir()
+	sauvegarder()
+	rafraichir_l_interface()
+
+
+## Une nouvelle terre est à vendre (une de plus chaque année dès l'an 4) : un message au journal, une seule fois.
+func _annoncer_les_terres() -> void:
+	if not ReglesTerres.a_des_terres(ville):
+		return
+	var permises := ReglesTerres.nombre_permis(ville)
+	if _terres_permises_annoncees < 0:
+		_terres_permises_annoncees = permises
+		return
+	if permises <= _terres_permises_annoncees:
+		return
+	_terres_permises_annoncees = permises
+	var prix := ReglesTerres.prix_de_la_prochaine(ville)
+	if prix < 0 or ville.terres_achetees.size() >= permises:
+		return
+	journal.ajouter("Le Roi vend une nouvelle terre autour de la ville : %s or (Finances, ou touche T)." % Aide._milliers(prix),
+			Journal.GRAVITE_ATTENTION, "An %d, mois %d" % [ville.date.an, ville.date.mois], true, "terres")
 
 
 ## Le bouton d'une alerte (dans le bandeau ou dans la fenêtre des alertes).

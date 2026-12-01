@@ -198,3 +198,49 @@ func test_les_touches_ouvrent_les_categories_et_les_fenetres() -> void:
 	scene._touche_du_clavier(_appui(KEY_J))
 	await wait_process_frames(2)
 	assert_true(scene.journal.fenetre_ouverte(), "J ouvre le journal")
+
+
+## Nouvelles terres (REGLES.md, 23) : la touche T ouvre les terres du Roi ; « Acheter » lève la brume.
+func test_t_ouvre_les_terres_et_acheter_leve_la_brume() -> void:
+	scene.ville.date = DateJeu.new(4, 1)
+	scene.ville.tresor = 50000
+	scene.changer_la_vitesse("x1")
+	scene._touche_du_clavier(_appui(KEY_T))
+	await wait_process_frames(2)
+	assert_true(scene.fenetre_des_terres.est_ouverte())
+	assert_eq(scene._vitesse, "pause", "le temps s'arrête")
+	var ligne := scene.fenetre_des_terres.find_child("Terre_nord", true, false)
+	var acheter := ligne.find_child("Acheter", true, false) as Bouton
+	assert_true(acheter.est_disponible())
+	acheter.pressed.emit()
+	await wait_process_frames(2)
+	assert_eq(scene.ville.terres_achetees, ["nord"] as Array[String])
+	assert_eq(scene.ville.tresor, 35000)
+	assert_false(ReglesTerres.est_scellee(scene.ville, 20, 2))
+	# La 2e attend l'an 5 : son bouton est éteint.
+	var est := scene.fenetre_des_terres.find_child("Terre_est", true, false).find_child("Acheter", true, false) as Bouton
+	assert_false(est.est_disponible())
+
+
+func test_finances_mene_aux_terres() -> void:
+	scene.ouvrir_les_finances()
+	await wait_process_frames(2)
+	var bouton := scene.finances.find_child("VoirLesTerres", true, false) as Bouton
+	assert_not_null(bouton)
+	bouton.pressed.emit()
+	await wait_seconds(0.6)
+	assert_true(scene.fenetre_des_terres.est_ouverte())
+	assert_false(scene.finances.est_ouverte())
+
+
+func test_le_roi_annonce_une_terre_a_vendre_au_debut_de_l_an_4() -> void:
+	scene.ville.date = DateJeu.new(3, 12)
+	scene.ville.tresor = 50000
+	scene._annoncer_les_terres()
+	scene.passer_un_mois()
+	await wait_process_frames(3)
+	var vu := false
+	for m in scene.journal.messages:
+		if String(m["texte"]).begins_with("Le Roi vend une nouvelle terre"):
+			vu = true
+	assert_true(vu)

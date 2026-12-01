@@ -368,7 +368,7 @@ Espace : pause. 1 : vitesse ×1. 2 : vitesse ×2.
 Ctrl+Z : « Retour ».
 Échap : annuler ; s'il n'y a rien à annuler, ouvrir le menu.
 Construire : B Base, N Nourriture, H Santé, C Culture, G Sécurité ; X (ou Suppr) Démolir.
-F Finances, O Objectifs, J Journal, V un service sur la carte, F1 cette aide.
+F Finances, O Objectifs, J Journal, T Terres du Roi, V un service sur la carte, F1 cette aide.
 F11 : plein écran."},
 
 		{"titre": "Fin et sauvegarde", "texte": """La partie s'arrête à la fin de l'an %d, sur votre score. Vous pouvez alors « Continuer à jouer » (partie libre, le score ne bouge plus) ou recommencer pour faire mieux.
@@ -392,6 +392,12 @@ Le jeu est en pause pendant que vous lisez.""" % [
 	liste.append({"titre": "Les caprices du Roi", "texte": "Des ans %d à %d, au mois %d, le Roi a aussi un caprice : de nouveaux bâtiments, plus d'habitants, des réserves de nourriture, une ville plus calme, ou (si le trésor est riche) une offrande d'or qu'il prendra au verdict. Vous avez jusqu'à la fin du mois %d.\n\nTenu : +%s au score et −%d de colère. Raté : rien de grave, le Roi oublie.\n\nLe caprice en cours est dans le panneau des objectifs." % [
 			DonneesDemandes.PREMIER_AN, DonneesDemandes.DERNIER_AN, DonneesDemandes.MOIS_D_ANNONCE, DonneesDemandes.MOIS_DU_VERDICT,
 			Aide._milliers(DonneesDemandes.POINTS_D_UNE_DEMANDE_TENUE), DonneesDemandes.CALME_D_UNE_DEMANDE_TENUE]})
+	# Nouvelles terres (REGLES.md, 23).
+	var prix: Array[String] = []
+	for p in DonneesTerres.PRIX_DES_TERRES:
+		prix.append(Aide._milliers(p))
+	liste.append({"titre": "Les terres du Roi", "texte": "Autour de la ville, quatre terres dorment sous la brume : on n'y bâtit pas.\n\nLe Roi les vend : une dès l'an %d, puis une de plus chaque année. Vous choisissez laquelle. La 1re coûte %s or, puis %s, %s et %s.\n\nUne terre achetée s'ouvre tout de suite : la ville peut grandir à nouveau.\n\nOù les acheter : la fenêtre Finances, ou la touche T." % [
+			DonneesTerres.PREMIER_AN, prix[0], prix[1], prix[2], prix[3]]})
 	return liste
 
 

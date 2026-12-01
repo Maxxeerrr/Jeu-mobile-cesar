@@ -107,6 +107,10 @@ var meteo: Meteo
 var passeur: Passeur
 var arrivee_des_ames: ArriveeDesAmes
 var _marques: Node2D
+## Nouvelles terres (REGLES.md, 23) : la brume sur les terres pas encore achetées, et ce qu'elle couvrait au dernier
+## dessin (pour ne la refaire que quand une terre est achetée).
+var _brume_des_terres: Node2D
+var _terres_dessinees: String = "?"
 ## Session « jouable » : les quartiers illuminés de l'état affiché (ReglesQuartiers.bilan), leur calque au sol et
 ## leurs phares.
 var quartiers: Array[Dictionary] = []
@@ -270,6 +274,7 @@ func _init(ville: Ville) -> void:
 	_brume_haute.material = CarteDeLumiere.materiau_de_la_brume(_texture_de_lumiere, _brume_haute.position,
 			ville.carte.largeur, ville.carte.hauteur, 0.9, 0.3, 0.7, 1.2, Vector3(0.14, 0.18, 0.3))
 	add_child(_brume_haute)
+	_brume_des_terres = _calque(_dessiner_la_brume_des_terres)
 	_lucioles = _creer_les_lucioles()
 	add_child(_lucioles)
 	_placer_les_lucioles()
@@ -670,6 +675,24 @@ const UV_DU_LOSANGE := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 
 
 
 ## Un losange plein et son contour (aperçu, sélection…).
+## Nouvelles terres (REGLES.md, 23) : une brume sombre et froide sur chaque case d'une terre pas encore achetée, plus
+## épaisse loin de la ville (au bord de la carte) qu'au ras du cœur ; un léger grain la rend moins plate.
+func _dessiner_la_brume_des_terres(calque: Node2D) -> void:
+	if not ReglesTerres.a_des_terres(_ville):
+		return
+	var cote := _ville.carte.largeur
+	var anneau := DonneesTerres.LARGEUR_DE_L_ANNEAU
+	for y in cote:
+		for x in cote:
+			if not ReglesTerres.est_scellee(_ville, x, y):
+				continue
+			# 1 au ras du cœur, `anneau` au bord de la carte.
+			var profondeur := maxi(maxi(anneau - x, x - (cote - anneau - 1)), maxi(anneau - y, y - (cote - anneau - 1)))
+			var epaisseur := lerpf(0.40, 0.68, clampf(float(profondeur - 1) / float(anneau - 1), 0.0, 1.0))
+			var grain := float((x * 73 + y * 151) % 7) / 7.0 * 0.06
+			calque.draw_colored_polygon(Affichage.losange_retreci(x, y, -0.6), Color(0.13, 0.16, 0.18, epaisseur + grain))
+
+
 func _losange(calque: Node2D, p: Vector2i, remplissage: Color, contour: Color, epaisseur: float, marge: float = 0.0) -> void:
 	var points := Affichage.losange_retreci(p.x, p.y, marge)
 	if remplissage.a > 0.0:
@@ -705,6 +728,10 @@ var _batiments_a_preparer := false
 
 func rafraichir_debut_lumiere() -> void:
 	_batiments_a_preparer = true
+	var terres := ",".join(_ville.terres_achetees)
+	if terres != _terres_dessinees and _brume_des_terres != null:
+		_terres_dessinees = terres
+		_brume_des_terres.queue_redraw()
 	_couverture_du_service_montre = PackedByteArray()
 	colosse.changer(_ville.etages_du_colosse)
 	var maudites_avant := _cases_maudites.duplicate()
