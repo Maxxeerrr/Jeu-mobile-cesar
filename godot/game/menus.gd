@@ -104,6 +104,69 @@ static func options(reglages: Reglages, fenetre_du_jeu: Window, fermer: Callable
 		enregistrer.call())
 	f.contenu.add_child(ecran)
 
+	# Audit PC (2026-12-01) : la taille de l'interface (le téléphone imposait la plus grande).
+	var interface := HBoxContainer.new()
+	interface.add_theme_constant_override("separation", 5)
+	var nom_interface := ThemeHud.texte(Affichage.TEXTE_HUD, Affichage.HUD_TEXTE)
+	nom_interface.text = "Interface"
+	nom_interface.custom_minimum_size = Vector2(88, 0)
+	interface.add_child(nom_interface)
+	var boutons_de_taille: Dictionary = {}
+	for t in [["petite", "Petite"], ["moyenne", "Moyenne"], ["grande", "Grande"]]:
+		var taille: String = t[0]
+		var b := Bouton.new(t[1]).accepter_le_clavier()
+		b.name = "Interface_" + taille
+		b.clip_text = false
+		b.custom_minimum_size = Vector2(0, Fenetre.HAUTEUR_BOUTON)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		boutons_de_taille[taille] = b
+		interface.add_child(b)
+	var marquer_la_taille := func() -> void:
+		for taille: String in boutons_de_taille:
+			(boutons_de_taille[taille] as Bouton).marquer_choisi(reglages.taille_interface == taille)
+	for taille: String in boutons_de_taille:
+		(boutons_de_taille[taille] as Bouton).pressed.connect(func() -> void:
+			Sons.jouer_si_possible("clic")
+			reglages.taille_interface = taille
+			marquer_la_taille.call()
+			enregistrer.call()
+			if f.visible:
+				f.placer(f.get_viewport_rect().size))
+	marquer_la_taille.call()
+	f.contenu.add_child(interface)
+
+	# Audit PC : la pause quand on passe à une autre fenêtre (Alt+Tab).
+	var hors := HBoxContainer.new()
+	hors.add_theme_constant_override("separation", 5)
+	var nom_hors := ThemeHud.texte(Affichage.TEXTE_HUD, Affichage.HUD_TEXTE)
+	nom_hors.text = "Alt+Tab"
+	nom_hors.custom_minimum_size = Vector2(88, 0)
+	hors.add_child(nom_hors)
+	var met_en_pause := Bouton.new("Met en pause").accepter_le_clavier()
+	met_en_pause.name = "PauseHorsFenetre"
+	var continue_ := Bouton.new("Le jeu continue").accepter_le_clavier()
+	continue_.name = "ContinueHorsFenetre"
+	for b in [met_en_pause, continue_]:
+		(b as Bouton).clip_text = false
+		(b as Bouton).custom_minimum_size = Vector2(0, Fenetre.HAUTEUR_BOUTON)
+		(b as Bouton).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		hors.add_child(b)
+	var marquer_hors := func() -> void:
+		met_en_pause.marquer_choisi(reglages.pause_hors_fenetre)
+		continue_.marquer_choisi(not reglages.pause_hors_fenetre)
+	met_en_pause.pressed.connect(func() -> void:
+		Sons.jouer_si_possible("clic")
+		reglages.pause_hors_fenetre = true
+		marquer_hors.call()
+		enregistrer.call())
+	continue_.pressed.connect(func() -> void:
+		Sons.jouer_si_possible("clic")
+		reglages.pause_hors_fenetre = false
+		marquer_hors.call()
+		enregistrer.call())
+	marquer_hors.call()
+	f.contenu.add_child(hors)
+
 	# Mission 2 : les cartes d'annonce des temps forts du règne (sinon, le journal seul les raconte).
 	var annonces := HBoxContainer.new()
 	annonces.add_theme_constant_override("separation", 5)
@@ -123,6 +186,8 @@ static func options(reglages: Reglages, fenetre_du_jeu: Window, fermer: Callable
 	f.contenu.add_child(annonces)
 	var marquer_tout := func() -> void:
 		marquer.call()
+		marquer_la_taille.call()
+		marquer_hors.call()
 		cartes.marquer_choisi(reglages.annonces)
 		journal_seul.marquer_choisi(not reglages.annonces)
 	cartes.pressed.connect(func() -> void:

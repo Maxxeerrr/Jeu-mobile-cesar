@@ -14,6 +14,21 @@ extends RefCounted
 ## L'agrandissement de tout l'écran (voir plus haut). 3,0 = mise en page du
 ## téléphone ; une valeur plus petite laisse plus de place à la carte.
 const ECHELLE_INTERFACE: float = 2.25
+## Audit PC (2026-12-01) : 2,25 était la mise en page du téléphone (853 × 480 points en 1920 × 1080). Sur PC, le
+## joueur choisit la taille de l'interface dans les Options ; « grande » est l'ancienne taille.
+const ECHELLES_DE_L_INTERFACE: Dictionary = {"petite": 1.5, "moyenne": 1.75, "grande": 2.25}
+const TAILLE_D_INTERFACE_PAR_DEFAUT: String = "moyenne"
+## Un point d'interface ne fait jamais moins de ce nombre de pixels réels : un texte de 10 points reste ainsi à
+## 15 pixels au moins (le minimum lisible), même dans une petite fenêtre.
+const PIXELS_PAR_POINT_MINIMUM: float = 1.5
+
+
+## L'agrandissement à donner à la fenêtre pour cette taille d'interface et cette hauteur de fenêtre (pixels).
+## L'écran de base fait 1080 pixels de haut : une fenêtre plus petite rétrécit tout, d'où le plancher.
+static func echelle_pour(taille: String, hauteur_de_la_fenetre: float) -> float:
+	var voulue := float(ECHELLES_DE_L_INTERFACE.get(taille, ECHELLES_DE_L_INTERFACE[TAILLE_D_INTERFACE_PAR_DEFAUT]))
+	var reduction := clampf(hauteur_de_la_fenetre / 1080.0, 0.1, 10.0)
+	return maxf(voulue, PIXELS_PAR_POINT_MINIMUM / reduction)
 
 ## La plus petite fenêtre permise sur PC, en pixels.
 const TAILLE_FENETRE_MINIMALE := Vector2i(1280, 720)

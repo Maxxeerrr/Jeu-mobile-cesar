@@ -145,8 +145,13 @@ func _ready() -> void:
 
 	randomize()
 	RenderingServer.set_default_clear_color(Affichage.COULEUR_FOND)
-	# Tout l'écran (interface et carte) est agrandi d'un seul coup.
-	get_window().content_scale_factor = Affichage.ECHELLE_INTERFACE
+	# Tout l'écran (interface et carte) est agrandi d'un seul coup. Audit PC : selon la taille choisie dans les
+	# Options et la hauteur de la fenêtre ; les tests (sauvegarde coupée) gardent l'ancienne échelle de référence.
+	if sauvegarde_active:
+		Reglages.actuels.appliquer_l_echelle(get_window())
+		get_window().size_changed.connect(func() -> void: Reglages.actuels.appliquer_l_echelle(get_window()))
+	else:
+		get_window().content_scale_factor = Affichage.ECHELLE_INTERFACE
 	get_window().min_size = Affichage.TAILLE_FENETRE_MINIMALE
 	# Le titre de la fenêtre (le nom du projet, qui fixe le dossier de sauvegarde, ne change pas).
 	get_window().title = Affichage.NOM_DU_JEU
@@ -524,6 +529,10 @@ func _process(delta: float) -> void:
 	# La sauvegarde demandée par une action est écrite ici, sur une image suivante (phase 2).
 	_sauvegarde.tic(Time.get_ticks_msec(), Engine.get_process_frames())
 	_pause_des_menus()
+	# Audit PC : la taille de l'interface a changé (Options) : tout est replacé.
+	if not is_equal_approx(get_window().content_scale_factor, _echelle_rangee):
+		_echelle_rangee = get_window().content_scale_factor
+		ranger()
 	if _alerte_regardee != "" and Time.get_ticks_msec() > _regard_jusqu_a:
 		_alerte_regardee = ""
 		_montrer_les_marques()
@@ -567,6 +576,10 @@ func _un_ecran_couvre_le_jeu() -> bool:
 ## 2026-12-01 (Max) : à chaque menu ou fenêtre ouvert, le jeu se met en pause ; à la fermeture il reprend comme il
 ## était à l'ouverture (en pause s'il l'était). Une seule règle pour toutes les fenêtres, l'aide et le journal.
 var _vitesse_avant_les_menus: String = ""
+## Audit PC : la vitesse d'avant un Alt+Tab (voir _notification).
+var _vitesse_avant_le_focus: String = ""
+## L'échelle de l'interface quand l'écran a été rangé pour la dernière fois.
+var _echelle_rangee: float = 0.0
 var _menus_en_pause := false
 
 
@@ -1207,6 +1220,15 @@ func nouvelle_partie() -> void:
 ## Quand l'appli passe à l'arrière-plan ou se ferme (téléphone : on change
 ## d'appli, on éteint l'écran), on range la partie une dernière fois.
 func _notification(quoi: int) -> void:
+	# Audit PC (2026-12-01) : Alt+Tab met le jeu en pause (réglable) ; il reprend comme il était au retour.
+	if quoi == NOTIFICATION_APPLICATION_FOCUS_OUT and sauvegarde_active and Reglages.actuels != null \
+			and Reglages.actuels.pause_hors_fenetre and _vitesse != "pause" and ville != null:
+		_vitesse_avant_le_focus = _vitesse
+		changer_la_vitesse("pause")
+	elif quoi == NOTIFICATION_APPLICATION_FOCUS_IN and _vitesse_avant_le_focus != "":
+		if _vitesse == "pause":
+			changer_la_vitesse(_vitesse_avant_le_focus)
+		_vitesse_avant_le_focus = ""
 	if quoi == NOTIFICATION_APPLICATION_PAUSED or quoi == NOTIFICATION_WM_CLOSE_REQUEST \
 			or quoi == NOTIFICATION_APPLICATION_FOCUS_OUT or quoi == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		if ville != null:

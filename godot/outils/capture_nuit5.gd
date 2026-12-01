@@ -18,6 +18,9 @@ func _initialize() -> void:
 	_hasard = Hasard.du_jeu()
 	seed(7)
 	_etapes = [
+		# Audit PC : la taille de l'interface à photographier (2e argument : petite, moyenne, grande ; grande par défaut).
+		func() -> void: root.content_scale_factor = Affichage.echelle_pour(arguments[1] if arguments.size() > 1 else "grande", float(root.size.y)),
+		func() -> void: _scene.ranger(),
 		func() -> void: _cliquer_bouton(_scene.tutoriel._bouton_quitter),
 		func() -> void: _scene.changer_la_vitesse("pause"),
 		# Assez d'or pour que le joueur automatique ne fasse jamais faillite (les photos doivent montrer une partie).
