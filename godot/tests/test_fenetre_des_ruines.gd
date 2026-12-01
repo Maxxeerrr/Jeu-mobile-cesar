@@ -1,0 +1,89 @@
+extends GutTest
+## 2026-12-01 : la fenêtre des bâtiments détruits (Max : « trier les bâtiments par catégorie »), dans le vrai jeu
+## (game/main.tscn chargé en entier). Rien n'est sauvegardé (sauvegarde coupée).
+
+var _sauvegarde_avant: bool
+var scene: SceneJeu
+
+
+func before_all() -> void:
+	_sauvegarde_avant = SceneJeu.sauvegarde_active
+	SceneJeu.sauvegarde_active = false
+
+
+func after_all() -> void:
+	SceneJeu.sauvegarde_active = _sauvegarde_avant
+
+
+func before_each() -> void:
+	scene = load("res://game/main.tscn").instantiate()
+	add_child_autofree(scene)
+	await wait_process_frames(3)
+	scene.proclamation.tout_effacer()
+	scene.tutoriel.visible = false
+
+
+## Trois cases d'herbe libres, retenues comme ruines : deux habitations et un puits.
+func _des_ruines() -> Array[Vector2i]:
+	var cases := AidesDeTest.positions_du_terrain(scene.ville.carte, "herbe", true)
+	scene.ville.ruines = {cases[0]: "ferme", cases[5]: "parcelle", cases[10]: "parcelle"}
+	scene.ville.tresor = 100000
+	scene.ville.cadenas_ignores = true # une ruine vient toujours d'un bâtiment déjà ouvert
+	return [cases[0], cases[5], cases[10]]
+
+
+func test_les_ruines_sont_rangees_par_sorte_le_plus_urgent_d_abord() -> void:
+	_des_ruines()
+	var sortes := FenetreDesRuines.par_sorte(scene.ville)
+	assert_eq(sortes.size(), 2)
+	assert_eq(sortes[0]["batiment"], "ferme", "la nourriture avant les maisons")
+	assert_eq((sortes[1]["cases"] as Array).size(), 2)
+	assert_eq(sortes[1]["cout"], 2 * ReglesVille.cout_de("parcelle"))
+
+
+func test_le_bouton_de_l_alerte_ouvre_la_fenetre_et_arrete_le_temps() -> void:
+	_des_ruines()
+	scene.changer_la_vitesse("x1")
+	scene.alertes.action_demandee.emit("ruines")
+	await wait_process_frames(2)
+	assert_true(scene.ruines_a_rebatir.est_ouverte())
+	assert_eq(scene._vitesse, "pause")
+	scene.ruines_a_rebatir.fermer()
+	await wait_seconds(0.6)
+	assert_eq(scene._vitesse, "x1", "le temps reprend à la fermeture")
+
+
+func test_reconstruire_une_sorte_ne_rebatit_qu_elle() -> void:
+	var cases := _des_ruines()
+	scene.ouvrir_les_ruines()
+	scene.ruines_a_rebatir.sorte_a_reconstruire.emit("ferme")
+	await wait_process_frames(2)
+	assert_eq(ReglesCarte.lire_case(scene.ville.carte, cases[0].x, cases[0].y).batiment, "ferme")
+	assert_eq(scene.ville.ruines.size(), 2, "les habitations attendent")
+	assert_true(scene.ruines_a_rebatir.est_ouverte(), "la fenêtre reste ouverte pour la suite")
+	scene.ruines_a_rebatir.tout_reconstruire.emit()
+	await wait_seconds(0.6)
+	assert_true(scene.ville.ruines.is_empty())
+	assert_false(scene.ruines_a_rebatir.est_ouverte(), "plus rien à rebâtir : elle se ferme")
+
+
+func test_une_sorte_trop_chere_a_son_bouton_eteint() -> void:
+	_des_ruines()
+	scene.ville.tresor = 0
+	scene.ouvrir_les_ruines()
+	await wait_process_frames(1)
+	var bouton := scene.ruines_a_rebatir.find_child("Reconstruire_ferme", true, false) as Bouton
+	assert_not_null(bouton)
+	assert_false(bouton.est_disponible())
+
+
+func test_beaucoup_de_sortes_defilent_au_lieu_de_deborder() -> void:
+	var cases := AidesDeTest.positions_du_terrain(scene.ville.carte, "herbe", true)
+	var ids := ["parcelle", "ferme", "puits", "fontaine", "bassin", "marche", "grenier", "vigiles", "temple", "ecole", "theatre", "bains"]
+	scene.ville.ruines = {}
+	for i in ids.size():
+		scene.ville.ruines[cases[i * 3]] = ids[i]
+	scene.ouvrir_les_ruines()
+	await wait_process_frames(2)
+	assert_not_null(scene.ruines_a_rebatir.find_child("*ScrollContainer*", true, false))
+	assert_lte(scene.ruines_a_rebatir.panneau.size.y, 480.0, "tient dans un écran 1280 × 720")

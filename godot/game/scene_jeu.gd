@@ -74,6 +74,9 @@ var edit_du_roi: EditDuRoi
 var _vitesse_avant_l_edit: String = ""
 var finances: FenetreDesFinances
 var _vitesse_avant_les_finances: String = ""
+## 2026-12-01 : les bâtiments détruits, triés par sorte (le temps s'arrête tant qu'elle est ouverte).
+var ruines_a_rebatir: FenetreDesRuines
+var _vitesse_avant_les_ruines: String = ""
 ## Le joueur veut voir les objectifs (le bouton du haut les ouvre et les ferme).
 var _objectifs_voulus := true
 var _variations: Dictionary = {}
@@ -224,7 +227,7 @@ func _ready() -> void:
 	interface.add_child(alertes)
 	alertes.action_demandee.connect(func(cle: String) -> void:
 		if cle == "ruines":
-			reconstruire_les_ruines())
+			ouvrir_les_ruines())
 	alertes.nouveau_danger.connect(func() -> void: sons.jouer("alerte"))
 
 	barre = BarreDeConstruction.new()
@@ -356,6 +359,19 @@ func _ready() -> void:
 			changer_la_vitesse(_vitesse_avant_les_finances)
 			_vitesse_avant_les_finances = "")
 	interface.add_child(finances)
+	ruines_a_rebatir = FenetreDesRuines.new()
+	ruines_a_rebatir.sorte_a_reconstruire.connect(reconstruire_les_ruines)
+	ruines_a_rebatir.tout_reconstruire.connect(func() -> void: reconstruire_les_ruines())
+	ruines_a_rebatir.case_demandee.connect(func(case_: Vector2i) -> void:
+		ruines_a_rebatir.fermer()
+		commandes.centrer_sur(Affichage.centre_sol(case_.x, case_.y))
+		var a_montrer: Array[Vector2i] = [case_]
+		dessin.montrer_les_cases(a_montrer))
+	ruines_a_rebatir.visibility_changed.connect(func() -> void:
+		if not ruines_a_rebatir.visible and _vitesse_avant_les_ruines != "":
+			changer_la_vitesse(_vitesse_avant_les_ruines)
+			_vitesse_avant_les_ruines = "")
+	interface.add_child(ruines_a_rebatir)
 	barre_haut.finances_demandees.connect(ouvrir_les_finances)
 	confirmation = Menus.confirmation("Effacer la partie en cours ?",
 			"La ville actuelle sera perdue pour de bon. Les réglages sont gardés.",
@@ -510,7 +526,7 @@ func _un_ecran_couvre_le_jeu() -> bool:
 func _fenetre_du_dessus() -> Fenetre:
 	if menu_pause == null:
 		return null
-	for f in [choix_de_la_carte, confirmation, options, credits, menu_pause, edit_du_roi, finances]:
+	for f in [choix_de_la_carte, confirmation, options, credits, menu_pause, edit_du_roi, finances, ruines_a_rebatir]:
 		if (f as Fenetre).est_ouverte():
 			return f
 	return null
@@ -1885,12 +1901,24 @@ func _ajouter_les_ruines(les_alertes: Array[Dictionary]) -> void:
 		place += 1
 	les_alertes.insert(place, {"cle": "ruines", "gravite": TableauDeBord.ALERTE_ATTENTION, "cases": cases,
 			"texte": "%s à reconstruire" % Journal.accorde(ville.ruines.size(), "bâtiment détruit", "bâtiments détruits"),
-			"details": "Perdus : %s.\nIls sont cerclés de rouge sur la carte.\nClic : aller voir. « Reconstruire » les rebâtit tous (%s or)." % [", ".join(liste), Aide._milliers(cout)],
-			"action": "Reconstruire (%s or)" % Aide._milliers(cout)})
+			"details": "Perdus : %s.\nIls sont cerclés de rouge sur la carte.\nClic : aller voir. « Reconstruire… » : la liste par sorte, avec les prix." % ", ".join(liste),
+			"action": "Reconstruire…"})
 
 
-## Rebâtit au même endroit tout ce qui a été détruit (tant que l'or suffit).
-func reconstruire_les_ruines() -> void:
+## Ouvre la fenêtre des bâtiments détruits ; le temps s'arrête tant qu'elle est ouverte.
+func ouvrir_les_ruines() -> void:
+	if ecran_titre.visible or fin_de_partie.visible:
+		return
+	abandonner_l_apercu()
+	if _vitesse != "pause":
+		_vitesse_avant_les_ruines = _vitesse
+		changer_la_vitesse("pause")
+	ruines_a_rebatir.remplir(ville)
+	_ouvrir(ruines_a_rebatir)
+
+
+## Rebâtit au même endroit ce qui a été détruit (tant que l'or suffit) : une seule sorte (`sorte`), ou tout ("").
+func reconstruire_les_ruines(sorte: String = "") -> void:
 	var faites := 0
 	# Le plus urgent d'abord (nourriture, eau, pompiers), si l'or ne suffit pas pour tout.
 	var urgents := ["ferme", "grenier", "marche", "puits", "fontaine", "bassin", "vigiles"]
@@ -1900,12 +1928,19 @@ func reconstruire_les_ruines() -> void:
 		var rb := urgents.find(ville.ruines[b])
 		return (ra if ra >= 0 else 99) < (rb if rb >= 0 else 99))
 	for p: Vector2i in ordre:
+		if sorte != "" and String(ville.ruines[p]) != sorte:
+			continue
 		if ReglesVille.construire(ville, String(ville.ruines[p]), p.x, p.y).ok:
 			ville.ruines.erase(p)
 			faites += 1
 	if faites > 0:
 		sons.jouer("pose")
 		sauvegarder()
+	if ruines_a_rebatir.est_ouverte():
+		if ville.ruines.is_empty():
+			ruines_a_rebatir.fermer()
+		else:
+			ruines_a_rebatir.remplir(ville)
 	_rafraichir_en_trois_images()
 
 

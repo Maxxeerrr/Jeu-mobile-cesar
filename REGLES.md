@@ -1244,7 +1244,9 @@ d'enjeux ou d'événements » ; « trop de potagers » ; ennui à partir de l'an
 - **Barre du haut refaite** : un bandeau continu en trois groupes (la ville, le temps, les fenêtres) ; la colère est
   toujours visible ; la taxe n'y apparaît que pendant ses 3 mois d'avertissement.
 - **Nouvelles alertes** : « Nourriture : plus que N mois de réserve » (avant la famine), « N habitations sans eau »,
-  « N bâtiments détruits à reconstruire » avec un bouton **Reconstruire** (tout rebâtir au même endroit, au prix
-  normal ; le plus urgent d'abord : nourriture, eau, pompiers). La ville retient ces ruines (sauvegardées) jusqu'à ce qu'on rebâtisse à leur place. Un son quand un danger nouveau apparaît.
+  « N bâtiments détruits à reconstruire » avec un bouton **Reconstruire…** qui ouvre la fenêtre
+  « Bâtiments détruits » (2026-12-01, demande de Max) : une ligne par sorte (combien, « Voir », « Reconstruire » et son
+  prix), puis « Tout reconstruire ». On rebâtit au même endroit, au prix normal ; le plus urgent d'abord : nourriture,
+  eau, pompiers. Le temps s'arrête tant qu'elle est ouverte. La ville retient ces ruines (sauvegardées) jusqu'à ce qu'on rebâtisse à leur place. Un son quand un danger nouveau apparaît.
 - **Marques sur la carte, toujours visibles** : une goutte bleue sur les habitations sans eau, une croix violette sur
   celles exposées à la maladie, un losange rouge sur les bâtiments détruits.
