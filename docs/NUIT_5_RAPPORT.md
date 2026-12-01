@@ -87,3 +87,25 @@ encore **60 000 à 287 000 or** à la fin. L'offrande fait gagner environ une de
    l'or sert, et ça fait un nouveau but. C'est ce que je conseille.
 2. **Un niveau de maison de plus** (plus d'habitants par case, demandant des services rares).
 3. **Une partie plus courte** (8 ans au lieu de 10) : plus simple, mais la fin reste vide pour un bon joueur.
+
+## Matinée du 2026-12-01 : ranger l'écran (« toutes les infos sont à l'écran »)
+
+Ta remarque : le jeu est brouillon parce que tout est affiché en même temps ; il faut plus de fenêtres, comme le
+parchemin du Roi. Ce qui a changé :
+
+| Avant | Maintenant |
+|---|---|
+| « Reconstruire » rebâtissait tout d'un coup | **« Reconstruire… »** ouvre la fenêtre **Bâtiments détruits** : une ligne par sorte (combien, « Voir », « Reconstruire : prix »), puis « Tout reconstruire » |
+| Panneau des objectifs de 10 à 12 lignes | **5 lignes au plus** (habitants, ordre et demande du Roi, Colosse quand un étage attend) ; **« Tout voir »** ouvre la fenêtre **Objectifs** avec tout le détail |
+| Jusqu'à 4 alertes empilées | **2 alertes** ; au-delà, « **+N autres alertes : tout voir** » ouvre la fenêtre **Alertes** (explication, « Voir », bouton d'action) |
+| Gouttes, croix et « ! » partout sur la carte | Seulement les marques de l'alerte **survolée (3 s)** ou **cliquée / « Voir » (10 s)** |
+| Beaucoup de messages en bas à droite | Destructions, éboulements, maladie, arrêts, avancées d'ordre : **journal seul** (déjà dits ailleurs) |
+| Certains menus arrêtaient le temps, d'autres non | **Chaque menu ou fenêtre ouvert met le jeu en pause** ; à la fermeture il reprend à la vitesse d'avant (ou reste en pause s'il l'était). Les menus de construction du bas n'arrêtent pas le temps. |
+
+Tests : 1 022, tous passent ; le projet s'ouvre sans erreur. Nouveau fichier de tests : `tests/test_fenetres_de_rangement.gd`.
+
+### Pour vérifier toi-même
+1. Lance une partie : à droite, le panneau « Objectifs » ne fait plus que quelques lignes ; clique « Tout voir ».
+2. Ouvre n'importe quel menu (Finances, journal, aide, Échap) en vitesse ×2 : le temps s'arrête ; ferme : il repart en ×2.
+3. Quand plus de 2 dangers sont là, clique « +N autres alertes » ; essaie « Voir » : les marques apparaissent 10 s.
+4. Après un incendie, « Reconstruire… » : la liste par sorte.
