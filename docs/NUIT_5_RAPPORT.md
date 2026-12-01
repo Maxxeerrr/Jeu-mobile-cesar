@@ -79,6 +79,9 @@ Tests : tous passent (1 000 et plus), le projet s'ouvre sans erreur.
   année, mais **elle ne suffit pas**. Les demandes du Roi rendent les dernières années moins vides, mais ne règlent
   pas le fond.
 
+Expert avec l'offrande (`n5c_expert.txt`, 3 parties) : score médian **51 340** (50 340 avant), 6 étages du Colosse, mais
+encore **60 000 à 287 000 or** à la fin. L'offrande fait gagner environ une demande, sans vider le trésor.
+
 **À toi de choisir** (je n'ai rien fait de tout ça, c'est trop gros pour être décidé sans toi) :
 1. **Ouvrir de nouvelles terres vers l'an 5** (un nouveau quartier à acheter avec l'or) : la ville regrandit,
    l'or sert, et ça fait un nouveau but. C'est ce que je conseille.
