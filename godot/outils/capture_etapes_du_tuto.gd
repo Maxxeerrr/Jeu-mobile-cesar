@@ -28,7 +28,7 @@ func _initialize() -> void:
 		func() -> void: _capturer("titre_premier_lancement"),
 		func() -> void: _scene.ecran_titre.cacher(),
 	]
-	for id in ["accueil", "barre", "camera", "route", "maisons", "arrivee", "ble", "patience", "fiche", "quartiers", "roi", "illumines", "conseils"]:
+	for id in ["accueil", "barre", "camera", "route", "maisons", "arrivee", "ble", "patience", "fiche", "quartiers", "roi", "terres", "illumines", "conseils"]:
 		_etapes.append(_etape_du_tuto.bind(id))
 		_etapes.append(_capturer.bind("tuto_" + id))
 	_etapes.append(func() -> void: quit())
@@ -47,9 +47,13 @@ func _process(_delta: float) -> bool:
 
 
 func _etape_du_tuto(id: String) -> void:
+	# Le parchemin d'exemple de l'étape du Roi est lu (fermé) avant l'étape suivante.
+	_scene.edit_du_roi.tout_effacer()
 	for i in DonneesTuto.ETAPES.size():
 		if DonneesTuto.ETAPES[i]["id"] == id:
 			_scene.ville.tuto_etape = i
+	# Comme « Suivant » en jeu : l'étape du Roi montre ses exemples sur le parchemin (2026-12-01).
+	_scene._apres_un_changement_du_tuto()
 	_scene._rafraichir_le_tuto()
 
 

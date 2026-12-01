@@ -44,6 +44,8 @@ const ETAPES: Array = [
 	# 2026-11-18 (retour du test de Max) : la contagion d'oubli vidait des quartiers entiers sans prévenir.
 	{"id": "quartiers", "manuelle": true},
 	{"id": "roi", "manuelle": true},
+	# 2026-12-01 (nouvelles terres, REGLES.md 23) : la brume autour de la ville, et comment l'acheter.
+	{"id": "terres", "manuelle": true},
 	# 2026-11-28 (session « jouable ») : les quartiers illuminés, la grande nouveauté, sont présentés.
 	{"id": "illumines", "manuelle": true},
 	{"id": "conseils", "manuelle": true},

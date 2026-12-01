@@ -1470,6 +1470,12 @@ func _quitter_la_partie_de_tuto() -> void:
 	get_tree().reload_current_scene()
 
 
+## L'étape du Roi a-t-elle déjà montré ses exemples sur le parchemin ? (Une fois par partie de tutoriel.)
+var _exemples_du_roi_montres := false
+## L'étape des terres a-t-elle déjà reculé la vue ? (Une fois par partie de tutoriel.)
+var _terres_montrees := false
+
+
 ## L'étape a changé (le joueur a fait ce qu'on demandait, ou touché un bouton).
 func _apres_un_changement_du_tuto() -> void:
 	ReglesTuto.mettre_a_jour(ville)
@@ -1489,10 +1495,18 @@ func _apres_un_changement_du_tuto() -> void:
 	elif ReglesTuto.etape_actuelle(ville)["id"] in ["patience", "evoluer"] and _vitesse == "pause":
 		# On attend (les habitants, puis la première habitation qui grandit) : le temps repart (×2).
 		changer_la_vitesse("x2")
-	elif ReglesTuto.etape_actuelle(ville)["id"] == "roi" and proclamation != null and not proclamation.est_ouverte():
-		# Mission 2 : l'étape du Roi montre une carte d'exemple, celle du premier vrai décret, puis celle de son jugement.
-		proclamation.annoncer(AnnoncesDuRegne.exemple_de_decret())
-		proclamation.annoncer(AnnoncesDuRegne.exemple_de_jugement())
+	elif ReglesTuto.etape_actuelle(ville)["id"] == "roi" and not _exemples_du_roi_montres:
+		# Mission 2 : l'étape du Roi montre un exemple, celui du premier vrai décret, puis celui de son jugement.
+		# 2026-12-01 : sur le grand parchemin, comme en vraie partie (avant : la petite carte d'annonce).
+		_exemples_du_roi_montres = true
+		montrer_le_parchemin(AnnoncesDuRegne.exemple_de_decret())
+		montrer_le_parchemin(AnnoncesDuRegne.exemple_de_jugement())
+	elif ReglesTuto.etape_actuelle(ville)["id"] == "terres" and not _terres_montrees and ReglesTerres.a_des_terres(ville):
+		# 2026-12-01 : l'étape des terres recule la vue sur toute la carte, pour montrer la brume autour de la ville.
+		_terres_montrees = true
+		var monde := Affichage.taille_du_monde(ville.carte.largeur, ville.carte.hauteur)
+		commandes.centrer_sur(monde / 2.0)
+		commandes.zoomer_autour_de(commandes.zoom_pour_voir(monde.y, 0.9), get_viewport().get_visible_rect().size / 2.0)
 	# Audit du 2026-11-25 : une étape à lire arrête le temps, pour la lire tranquillement.
 	if ReglesTuto.est_actif(ville) and ReglesTuto.etape_actuelle(ville).get("manuelle", false) and _vitesse != "pause":
 		changer_la_vitesse("pause")

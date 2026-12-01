@@ -58,7 +58,7 @@ func test_les_etapes_sont_dans_le_bon_ordre() -> void:
 	for e in DonneesTuto.ETAPES:
 		ids.append(e["id"])
 
-	assert_eq(ids, ["accueil", "barre", "camera", "route", "maisons", "arrivee", "eau", "ble", "patience", "marche", "fiche", "evoluer", "vigiles", "quartiers", "roi", "illumines", "conseils"])
+	assert_eq(ids, ["accueil", "barre", "camera", "route", "maisons", "arrivee", "eau", "ble", "patience", "marche", "fiche", "evoluer", "vigiles", "quartiers", "roi", "terres", "illumines", "conseils"])
 
 
 func test_chaque_etape_a_un_titre_et_un_texte_complet() -> void:
@@ -237,6 +237,8 @@ func test_marche_vigiles_et_evolution() -> void:
 	assert_eq(_id(), "quartiers", "elle ne passe pas toute seule")
 	ReglesTuto.suivant(ville)
 	assert_eq(_id(), "roi")
+	ReglesTuto.suivant(ville)
+	assert_eq(_id(), "terres", "2026-12-01 : les nouvelles terres")
 	ReglesTuto.suivant(ville)
 	assert_eq(_id(), "illumines")
 	ReglesTuto.suivant(ville)
@@ -592,3 +594,12 @@ func test_l_etape_des_quartiers_illumines_donne_les_chiffres_de_data() -> void:
 	assert_true(texte.contains("touche V"), texte)
 	assert_true(_texte("conseils").contains("quartiers illuminés"), "le score compte les quartiers")
 	assert_true(_texte("conseils").contains(DonneesDifficulte.NOMS[DonneesDifficulte.DOUX]), "la difficulté pour apprendre")
+
+
+## 2026-12-01 : l'étape des terres dit les vrais chiffres (combien de terres, dès quel an, la touche).
+func test_l_etape_des_terres_donne_les_vrais_chiffres() -> void:
+	var texte := _texte("terres")
+	assert_true(texte.contains("%d terres" % DonneesTerres.TERRES.size()))
+	assert_true(texte.contains("l'an %d" % DonneesTerres.PREMIER_AN))
+	assert_true(texte.contains("Touche T"))
+

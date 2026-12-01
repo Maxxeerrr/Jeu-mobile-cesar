@@ -144,14 +144,13 @@ func test_le_premier_sacrifice_a_sa_carte_une_seule_fois() -> void:
 func test_l_etape_du_roi_du_tutoriel_montre_l_exemple() -> void:
 	var ville := scene.ville
 	ville.est_un_tutoriel = true
-	var rang := -1
 	for i in DonneesTuto.ETAPES.size():
 		if DonneesTuto.ETAPES[i]["id"] == "roi":
-			rang = i
-	ville.tuto_etape = rang
+			ville.tuto_etape = i
 	scene._apres_un_changement_du_tuto()
-	assert_eq(scene.proclamation.genre_affiche(), AnnoncesDuRegne.GENRE_DECRET)
-	assert_string_contains(AnnoncesDuRegne.texte_entier(scene.proclamation._carte), "EXEMPLE")
+	# 2026-12-01 : sur le grand parchemin, comme en vraie partie.
+	assert_true(scene.edit_du_roi.est_ouverte())
+	assert_eq(scene.edit_du_roi.genre_affiche(), AnnoncesDuRegne.GENRE_DECRET)
 	assert_eq(ville.decret, DonneesDecrets.AUCUN, "aucun vrai ordre n'est lancé")
 
 
@@ -162,11 +161,10 @@ func test_l_exemple_s_en_va_avec_l_etape_du_roi() -> void:
 		if DonneesTuto.ETAPES[i]["id"] == "roi":
 			ville.tuto_etape = i
 	scene._apres_un_changement_du_tuto()
-	assert_true(scene.proclamation.montre_un_exemple())
-	ville.tuto_etape += 1 # « Suivant »
+	# Le joueur lit les deux parchemins ; l'étape ne les remontre pas ensuite.
+	scene.edit_du_roi.tout_effacer()
 	scene._apres_un_changement_du_tuto()
-	await wait_seconds(Proclamation.DUREE_DE_DISPARITION + 0.15)
-	assert_false(scene.proclamation.est_ouverte(), "l'étape suivante : l'exemple s'en va")
+	assert_false(scene.edit_du_roi.est_ouverte(), "les exemples ne reviennent pas")
 
 
 ## Ce que dit la carte n'apparaît pas en double dans une bulle du journal ; le journal le garde quand même.
@@ -248,11 +246,8 @@ func test_l_etape_du_roi_montre_le_decret_puis_le_jugement() -> void:
 		if DonneesTuto.ETAPES[i]["id"] == "roi":
 			ville.tuto_etape = i
 	scene._apres_un_changement_du_tuto()
-	assert_eq(scene.proclamation.nombre_en_attente(), 1, "le jugement attend son tour")
-	ville.tuto_etape += 1
-	scene._apres_un_changement_du_tuto()
-	assert_false(scene.proclamation.est_ouverte())
-	assert_eq(scene.proclamation.nombre_en_attente(), 0, "les deux exemples s'en vont avec l'étape")
+	assert_eq(scene.edit_du_roi.genre_affiche(), AnnoncesDuRegne.GENRE_DECRET)
+	assert_eq(scene.edit_du_roi.nombre_en_attente(), 1, "le jugement attend son tour")
 
 
 

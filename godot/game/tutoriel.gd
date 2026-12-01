@@ -296,6 +296,7 @@ static func titre_de_l_etape(id: String) -> String:
 		"vigiles": return "Le feu"
 		"quartiers": return "La maladie"
 		"roi": return "Le Roi"
+		"terres": return "Les terres du Roi"
 		"illumines": return "Les quartiers illuminés"
 		"conseils": return "À vous de jouer"
 	return id
@@ -362,8 +363,11 @@ static func action_de_l_etape(id: String) -> String:
 			return "Plus tard : si %d habitations ou plus sont serrées autour d'une habitation, posez des %s juste à côté (menu « Santé »)." % [
 				DonneesImprevus.VOISINES_POUR_UN_QUARTIER_DENSE, b["thermes"]["nom"]]
 		"roi":
-			return "Dès l'an %d, au mois %d, le Roi prend de l'or : c'est la taxe. Elle augmente avec les années. Gardez de l'or de côté. Chaque année, le Roi donne aussi un ordre." % [
+			return "Dès l'an %d, au mois %d, le Roi prend de l'or : c'est la taxe. Elle augmente avec les années. Gardez de l'or de côté. Chaque année, le Roi donne aussi un ordre, puis un caprice. Ils arrivent sur un parchemin : le jeu attend que vous le lisiez." % [
 				DonneesEconomie.PREMIER_AN_DU_TRIBUT, DonneesEconomie.MOIS_DU_TRIBUT]
+		"terres":
+			return "Plus tard : autour de la ville, la brume cache %d terres. On n'y bâtit pas. Dès l'an %d, le Roi en vend une chaque année. Touche T pour les voir." % [
+				DonneesTerres.TERRES.size(), DonneesTerres.PREMIER_AN]
 		"illumines":
 			return "Plus tard : une habitation qui a %d services près d'elle (eau, nourriture, %s…) s'allume. Si un carré de %d × %d cases a au moins %d habitations, toutes allumées, ce carré brille : c'est un quartier illuminé." % [
 				DonneesMaisons.SERVICES_POUR_UNE_MAISON_ALLUMEE, String(b["temple"]["nom"]).to_lower(), DonneesQuartiers.COTE, DonneesQuartiers.COTE,
@@ -404,6 +408,8 @@ static func pourquoi_de_l_etape(id: String) -> String:
 			return "Sinon, une maladie peut vider ces habitations. Un bandeau orange, en haut de l'écran, vous prévient."
 		"roi":
 			return "Un ordre réussi donne une médaille. Avec une médaille, vous bâtissez un étage du Colosse, la statue du Roi. Chaque étage donne des points. En « %s », si vous n'avez pas assez d'or pour la taxe, le Roi l'annule %s." % [DonneesDifficulte.NOMS[DonneesDifficulte.NORMAL], _fois(int(DonneesDifficulte.REGLAGES[DonneesDifficulte.NORMAL]["graces_du_roi"]))]
+		"terres":
+			return "Quand votre ville est pleine, une terre achetée lui donne de la place pour grandir."
 		"illumines":
 			return "Un quartier illuminé rapporte plus d'or et %d points. La touche V montre où il manque un service." % [DonneesQuartiers.POINTS_PAR_QUARTIER]
 		"conseils":
