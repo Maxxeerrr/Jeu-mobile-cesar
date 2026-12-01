@@ -352,7 +352,7 @@ Pour tenir : ne mettez pas tous vos potagers ni tous vos services importants au 
 		{"titre": "L'écran", "texte": "En haut à gauche : or, habitants, nourriture (et leur variation du mois), puis la colère. La souris dessus donne le détail. « Finances » (touche F) : l'impôt, la taxe du Roi et le Colosse, jeu en pause.
 En haut au milieu : la date et la vitesse. À droite : « Retour », objectifs, journal, aide, menu.
 
-Dessous : les alertes, les dangers en cours. La souris dessus dit quoi faire, un clic montre l'endroit. « Reconstruire… » liste ce qui a été détruit, sorte par sorte.
+Dessous : les 2 alertes les plus graves (« +N » : toutes les autres). La souris dessus dit quoi faire, un clic montre l'endroit. « Reconstruire… » liste ce qui a été détruit, sorte par sorte.
 
 Sur la carte : goutte bleue = sans eau, croix violette = maladie, losange rouge = bâtiment détruit.
 

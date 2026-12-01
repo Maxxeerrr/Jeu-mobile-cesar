@@ -461,7 +461,7 @@ func test_les_alertes_montrent_les_quartiers_exposes_a_la_contagion() -> void:
 	assert_true(String(a[0]["details"]).contains(String(DonneesBatiments.BATIMENTS["thermes"]["nom"])), "dit quoi bâtir")
 
 
-func test_les_dangers_passent_avant_les_avertissements_et_le_bandeau_en_montre_trois() -> void:
+func test_les_dangers_passent_avant_les_avertissements_et_le_bandeau_en_montre_deux_et_plus() -> void:
 	var ville := AidesDeTest.ville_d_essai()
 	for y in 3:
 		for x in 3:
@@ -480,7 +480,9 @@ func test_les_dangers_passent_avant_les_avertissements_et_le_bandeau_en_montre_t
 	bandeau.placer(Vector2(853.33, 480), 29)
 	bandeau.mettre_a_jour(a)
 	await wait_frames(2)
-	assert_eq(bandeau.nombre(), BandeauDesAlertes.ALERTES_MAX)
+	# 2026-12-01 : 2 alertes, puis le bouton « +4 autres alertes : tout voir ».
+	assert_eq(bandeau.nombre(), BandeauDesAlertes.ALERTES_MAX + 1)
+	assert_not_null(bandeau.find_child("ToutesLesAlertes", true, false))
 	for r in bandeau.zones_occupees():
 		assert_true(Rect2(0, 29, 853.33, 200).encloses(r), "sous la barre du haut : %s" % r)
 		assert_true(r.size.x <= BandeauDesAlertes.LARGEUR_MAX + 0.01)

@@ -1248,6 +1248,8 @@ d'enjeux ou d'événements » ; « trop de potagers » ; ennui à partir de l'an
   « Bâtiments détruits » (2026-12-01, demande de Max) : une ligne par sorte (combien, « Voir », « Reconstruire » et son
   prix), puis « Tout reconstruire ». On rebâtit au même endroit, au prix normal ; le plus urgent d'abord : nourriture,
   eau, pompiers. Le temps s'arrête tant qu'elle est ouverte. La ville retient ces ruines (sauvegardées) jusqu'à ce qu'on rebâtisse à leur place. Un son quand un danger nouveau apparaît.
+- **Alertes : 2 à l'écran** (2026-12-01) : le bandeau ne montre que les 2 plus graves ; au-delà, un bouton « +N autres
+  alertes : tout voir » ouvre la fenêtre « Alertes » (chacune avec son explication, « Voir » et son bouton d'action).
 - **Pause des menus** (2026-12-01, demande de Max) : dès qu'un menu ou une fenêtre est ouvert (menu, options,
   aide, journal, Finances, Objectifs, Bâtiments détruits, parchemin du Roi…), le jeu se met en pause ; à la fermeture,
   il reprend à la vitesse qu'il avait (il reste en pause s'il l'était). Les menus de construction du bas n'arrêtent

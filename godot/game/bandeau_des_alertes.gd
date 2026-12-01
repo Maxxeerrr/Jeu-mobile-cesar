@@ -17,8 +17,11 @@ signal survol_fini
 signal action_demandee(cle: String)
 ## Nuit 5 : un danger qui n'était pas là vient d'apparaître (la scène joue un son).
 signal nouveau_danger
+## 2026-12-01 : le bouton « +N » veut la fenêtre de toutes les alertes.
+signal toutes_demandees
 
-const ALERTES_MAX: int = 4
+## 2026-12-01 (Max : « toutes les infos sont à l'écran ») : 2 à l'écran ; les autres dans la fenêtre « Alertes ».
+const ALERTES_MAX: int = 2
 const LARGEUR_MAX: float = 300.0
 const ECART: float = 2.0
 
@@ -31,6 +34,8 @@ var _haut: float = 29.0
 ## Ce qui est affiché (pour ne rien refaire si rien ne change), et si la souris est sur une alerte.
 var _signature_affichee: String = ""
 var _survolee := false
+## Les clés de toutes les alertes de la dernière liste (montrées ou non), pour ne sonner qu'une fois par danger.
+var _cles_connues: Array[String] = []
 ## Le temps qu'une alerte nouvelle met à s'apaiser (secondes).
 const DUREE_DE_L_ECLAT: float = 1.2
 
@@ -56,21 +61,38 @@ func mettre_a_jour(alertes: Array[Dictionary]) -> void:
 	if _survolee:
 		_survolee = false
 		survol_fini.emit()
+	# Un danger nouveau sonne, même s'il n'a pas de place à l'écran.
+	for a in alertes:
+		if a["gravite"] == TableauDeBord.ALERTE_DANGER and not cles_d_avant.has(String(a["cle"])) and not _cles_connues.has(String(a["cle"])):
+			nouveau_danger.emit()
+			break
+	_cles_connues.clear()
+	for a in alertes:
+		_cles_connues.append(String(a["cle"]))
 	var montrees := alertes.slice(0, ALERTES_MAX)
 	for i in montrees.size():
 		var a: Dictionary = montrees[i]
 		var details := String(a["details"])
-		# Les alertes qui ne tiennent pas sont résumées dans la bulle de la dernière.
-		if i == montrees.size() - 1 and alertes.size() > ALERTES_MAX:
-			var autres: Array[String] = []
-			for b in alertes.slice(ALERTES_MAX):
-				autres.append("• " + String(b["texte"]))
-			details += "\n\nAussi :\n" + "\n".join(autres)
 		var noeud := _fabriquer(String(a["texte"]), String(a["gravite"]), details, a["cle"], a["cases"], String(a.get("action", "")))
 		var eclat := 0.0 if cles_d_avant.has(String(a["cle"])) else 1.0
-		if eclat > 0.0 and a["gravite"] == TableauDeBord.ALERTE_DANGER:
-			nouveau_danger.emit()
 		_affichees.append({"cle": a["cle"], "noeud": noeud, "cases": a["cases"], "gravite": a["gravite"], "eclat": eclat})
+	if alertes.size() > ALERTES_MAX:
+		var reste := alertes.size() - ALERTES_MAX
+		var p := PanelContainer.new()
+		p.name = "Alerte_plus"
+		var style := ThemeHud.bulle()
+		style.content_margin_left = 4
+		style.content_margin_right = 4
+		style.content_margin_top = 1
+		style.content_margin_bottom = 1
+		p.add_theme_stylebox_override("panel", style)
+		var bouton := Bouton.new("+%d autre%s alerte%s : tout voir" % [reste, "s" if reste > 1 else "", "s" if reste > 1 else ""],
+				func() -> void: toutes_demandees.emit())
+		bouton.name = "ToutesLesAlertes"
+		bouton.custom_minimum_size.y = 16
+		p.add_child(bouton)
+		add_child(p)
+		_affichees.append({"cle": "_plus", "noeud": p, "cases": [], "gravite": TableauDeBord.ALERTE_ATTENTION, "eclat": 0.0})
 	_ranger()
 
 

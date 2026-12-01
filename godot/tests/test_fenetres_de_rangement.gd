@@ -130,3 +130,23 @@ func test_une_fenetre_ouverte_en_pause_laisse_le_jeu_en_pause() -> void:
 	scene.finances.fermer()
 	await wait_seconds(0.6)
 	assert_eq(scene._vitesse, "pause")
+
+
+func test_plus_de_deux_alertes_un_bouton_ouvre_la_fenetre_de_toutes_les_alertes() -> void:
+	_des_ruines()
+	scene.ville.mois_de_famine = 1
+	scene.ville.mois_de_dette = 2
+	scene.rafraichir_l_interface()
+	await wait_process_frames(2)
+	var bouton := scene.alertes.find_child("ToutesLesAlertes", true, false) as Bouton
+	assert_not_null(bouton, "plus de 2 alertes : le bouton « +N »")
+	scene.changer_la_vitesse("x1")
+	bouton.pressed.emit()
+	await wait_process_frames(2)
+	assert_true(scene.fenetre_des_alertes.est_ouverte())
+	assert_eq(scene._vitesse, "pause")
+	assert_not_null(scene.fenetre_des_alertes.find_child("Alerte_ruines", true, false))
+	# Le bouton « Reconstruire… » de la fenêtre ouvre la fenêtre des bâtiments détruits.
+	(scene.fenetre_des_alertes.find_child("Alerte_ruines", true, false).find_child("Action", true, false) as Bouton).pressed.emit()
+	await wait_process_frames(2)
+	assert_true(scene.ruines_a_rebatir.est_ouverte())

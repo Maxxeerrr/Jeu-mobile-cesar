@@ -80,6 +80,9 @@ var _vitesse_avant_les_ruines: String = ""
 ## 2026-12-01 : tous les objectifs, avec leurs explications (le panneau du jeu n'en montre qu'un résumé).
 var fenetre_des_objectifs: FenetreDesObjectifs
 var _vitesse_avant_les_objectifs: String = ""
+## 2026-12-01 : toutes les alertes (le bandeau n'en montre que 2), et la dernière liste reçue.
+var fenetre_des_alertes: FenetreDesAlertes
+var _dernieres_alertes: Array[Dictionary] = []
 ## Le joueur veut voir les objectifs (le bouton du haut les ouvre et les ferme).
 var _objectifs_voulus := true
 var _variations: Dictionary = {}
@@ -231,8 +234,8 @@ func _ready() -> void:
 	alertes = BandeauDesAlertes.new()
 	interface.add_child(alertes)
 	alertes.action_demandee.connect(func(cle: String) -> void:
-		if cle == "ruines":
-			ouvrir_les_ruines())
+		_agir_depuis_une_alerte(cle))
+	alertes.toutes_demandees.connect(ouvrir_les_alertes)
 	alertes.nouveau_danger.connect(func() -> void: sons.jouer("alerte"))
 
 	barre = BarreDeConstruction.new()
@@ -389,6 +392,16 @@ func _ready() -> void:
 			changer_la_vitesse(_vitesse_avant_les_objectifs)
 			_vitesse_avant_les_objectifs = "")
 	interface.add_child(fenetre_des_objectifs)
+	fenetre_des_alertes = FenetreDesAlertes.new()
+	fenetre_des_alertes.case_demandee.connect(func(case_: Vector2i) -> void:
+		fenetre_des_alertes.fermer()
+		commandes.centrer_sur(Affichage.centre_sol(case_.x, case_.y))
+		var a_montrer: Array[Vector2i] = [case_]
+		dessin.montrer_les_cases(a_montrer))
+	fenetre_des_alertes.action_demandee.connect(func(cle: String) -> void:
+		fenetre_des_alertes.fermer()
+		_agir_depuis_une_alerte(cle))
+	interface.add_child(fenetre_des_alertes)
 	barre_haut.finances_demandees.connect(ouvrir_les_finances)
 	confirmation = Menus.confirmation("Effacer la partie en cours ?",
 			"La ville actuelle sera perdue pour de bon. Les réglages sont gardés.",
@@ -571,7 +584,7 @@ func _pause_des_menus() -> void:
 func _fenetre_du_dessus() -> Fenetre:
 	if menu_pause == null:
 		return null
-	for f in [choix_de_la_carte, confirmation, options, credits, menu_pause, edit_du_roi, finances, ruines_a_rebatir, fenetre_des_objectifs]:
+	for f in [choix_de_la_carte, confirmation, options, credits, menu_pause, edit_du_roi, finances, ruines_a_rebatir, fenetre_des_objectifs, fenetre_des_alertes]:
 		if (f as Fenetre).est_ouverte():
 			return f
 	return null
@@ -1833,6 +1846,9 @@ func _ecrire_les_finances(photo: Dictionary = {}) -> void:
 	var les_alertes := TableauDeBord.alertes(ville, photo)
 	_ajouter_les_ruines(les_alertes)
 	alertes.mettre_a_jour(les_alertes)
+	_dernieres_alertes = les_alertes
+	if fenetre_des_alertes != null and fenetre_des_alertes.est_ouverte():
+		fenetre_des_alertes.remplir(les_alertes)
 	# Nuit 5 : les dangers marqués sur la carte, sans ouvrir de vue (eau, maladie, ruines).
 	var marques := {}
 	for a in les_alertes:
@@ -1950,6 +1966,21 @@ func _ajouter_les_ruines(les_alertes: Array[Dictionary]) -> void:
 			"texte": "%s à reconstruire" % Journal.accorde(ville.ruines.size(), "bâtiment détruit", "bâtiments détruits"),
 			"details": "Perdus : %s.\nIls sont cerclés de rouge sur la carte.\nClic : aller voir. « Reconstruire… » : la liste par sorte, avec les prix." % ", ".join(liste),
 			"action": "Reconstruire…"})
+
+
+## Le bouton d'une alerte (dans le bandeau ou dans la fenêtre des alertes).
+func _agir_depuis_une_alerte(cle: String) -> void:
+	if cle == "ruines":
+		ouvrir_les_ruines()
+
+
+## Ouvre la fenêtre de toutes les alertes (le temps s'arrête : pause des menus).
+func ouvrir_les_alertes() -> void:
+	if ecran_titre.visible or fin_de_partie.visible:
+		return
+	abandonner_l_apercu()
+	fenetre_des_alertes.remplir(_dernieres_alertes)
+	_ouvrir(fenetre_des_alertes)
 
 
 ## Ouvre la fenêtre de tous les objectifs ; le temps s'arrête tant qu'elle est ouverte.
