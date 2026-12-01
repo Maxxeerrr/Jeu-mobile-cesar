@@ -367,6 +367,8 @@ Zoomer : la molette (autour de la souris), ou + et -.
 Espace : pause. 1 : vitesse ×1. 2 : vitesse ×2.
 Ctrl+Z : « Retour ».
 Échap : annuler ; s'il n'y a rien à annuler, ouvrir le menu.
+Construire : B Base, N Nourriture, H Santé, C Culture, G Sécurité ; X (ou Suppr) Démolir.
+F Finances, O Objectifs, J Journal, V un service sur la carte, F1 cette aide.
 F11 : plein écran."},
 
 		{"titre": "Fin et sauvegarde", "texte": """La partie s'arrête à la fin de l'an %d, sur votre score. Vous pouvez alors « Continuer à jouer » (partie libre, le score ne bouge plus) ou recommencer pour faire mieux.

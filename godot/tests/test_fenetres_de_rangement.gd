@@ -174,3 +174,26 @@ func test_nouvelle_partie_dans_l_aide_demande_confirmation() -> void:
 	await wait_process_frames(2)
 	assert_true(scene.confirmation.est_ouverte(), "une fenêtre « Effacer la partie en cours ? »")
 	assert_eq(scene.aide._bouton_nouvelle_partie.text, "Nouvelle partie", "le bouton ne change plus de texte")
+
+
+func _appui(code: Key) -> InputEventKey:
+	var e := InputEventKey.new()
+	e.keycode = code
+	e.pressed = true
+	return e
+
+
+## Audit PC : les touches ouvrent les catégories, les objectifs et le journal.
+func test_les_touches_ouvrent_les_categories_et_les_fenetres() -> void:
+	scene._touche_du_clavier(_appui(KEY_N))
+	await wait_process_frames(1)
+	assert_true(scene.barre.a_une_categorie_ouverte(), "N ouvre la Nourriture")
+	scene._touche_du_clavier(_appui(KEY_O))
+	await wait_process_frames(2)
+	assert_true(scene.fenetre_des_objectifs.est_ouverte(), "O ouvre les objectifs")
+	scene._touche_du_clavier(_appui(KEY_O))
+	await wait_seconds(0.6)
+	assert_false(scene.fenetre_des_objectifs.est_ouverte(), "et les referme")
+	scene._touche_du_clavier(_appui(KEY_J))
+	await wait_process_frames(2)
+	assert_true(scene.journal.fenetre_ouverte(), "J ouvre le journal")

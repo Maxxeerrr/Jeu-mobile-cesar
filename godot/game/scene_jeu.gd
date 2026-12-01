@@ -614,6 +614,16 @@ func _fenetre_du_dessus() -> Fenetre:
 	return null
 
 
+## Audit PC : la catégorie de construction de cette touche (B, N, H, C, G), ou "".
+func _categorie_de_la_touche(touche: InputEventKey) -> String:
+	if touche.ctrl_pressed or touche.alt_pressed:
+		return ""
+	for nom: String in Raccourcis.TOUCHES_DES_CATEGORIES:
+		if touche.is_action_pressed(Raccourcis.categorie(nom)):
+			return nom
+	return ""
+
+
 ## Rien à annuler (pas de tracé, rien en main, pas de fiche, pas de catégorie ouverte) : Échap
 ## ouvre alors le menu de pause.
 func rien_a_annuler() -> bool:
@@ -627,6 +637,22 @@ func _touche_du_clavier(touche: InputEventKey) -> void:
 		return
 	if touche.is_action_pressed(Raccourcis.FINANCES) and (finances.est_ouverte() or _fenetre_du_dessus() == null):
 		ouvrir_les_finances()
+		return
+	# Audit PC : O ouvre ou ferme la fenêtre des objectifs, J le journal, F1 l'aide.
+	if touche.is_action_pressed(Raccourcis.OBJECTIFS) and (fenetre_des_objectifs.est_ouverte() or _fenetre_du_dessus() == null):
+		if fenetre_des_objectifs.est_ouverte():
+			fenetre_des_objectifs.fermer()
+		else:
+			ouvrir_les_objectifs()
+		return
+	if touche.is_action_pressed(Raccourcis.JOURNAL) and _fenetre_du_dessus() == null and not ecran_titre.visible:
+		basculer_le_journal()
+		return
+	if touche.is_action_pressed(Raccourcis.AIDE) and _fenetre_du_dessus() == null and not ecran_titre.visible:
+		if aide.visible:
+			aide.cacher()
+		else:
+			ouvrir_l_aide()
 		return
 	# Échap, dans l'ordre : la fenêtre du dessus recule, puis l'aide se ferme, puis on annule ce qui
 	# est en cours (tracé, bâtiment en main, fiche, catégorie) ; s'il n'y a plus rien, le menu s'ouvre.
@@ -663,6 +689,10 @@ func _touche_du_clavier(touche: InputEventKey) -> void:
 	elif touche.is_action_pressed(Raccourcis.RETOUR):
 		if ReglesVille.peut_annuler(ville):
 			defaire()
+	elif touche.is_action_pressed(Raccourcis.DEMOLIR):
+		barre._choisir(BarreDeConstruction.DEMOLIR)
+	elif _categorie_de_la_touche(touche) != "":
+		barre._ouvrir_la_categorie(_categorie_de_la_touche(touche))
 	elif touche.pressed and not touche.echo and touche.physical_keycode == KEY_V and not touche.ctrl_pressed:
 		# Session « jouable » (J2.3) : le service suivant (puis plus aucun).
 		var liste: Array = DonneesServices.NOM_DU_SERVICE.keys()

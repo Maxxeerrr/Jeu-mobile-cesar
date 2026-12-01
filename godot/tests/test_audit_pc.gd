@@ -67,3 +67,24 @@ func test_les_variations_des_habitants_et_de_la_nourriture_passent_dans_la_bulle
 	assert_eq(BarreDuHaut._avec_la_variation("Habitants : 1 200", 40, true), "Le mois dernier : +40\nHabitants : 1 200")
 	assert_eq(BarreDuHaut._avec_la_variation("", -12, true), "Le mois dernier : −12")
 	assert_eq(BarreDuHaut._avec_la_variation("x", 0, true), "x")
+
+
+func _appui(code: Key) -> InputEventKey:
+	var e := InputEventKey.new()
+	e.keycode = code
+	e.pressed = true
+	return e
+
+
+func test_chaque_categorie_et_chaque_fenetre_a_sa_touche() -> void:
+	Raccourcis.installer()
+	for nom in DonneesBatiments.CATEGORIES:
+		assert_true(InputMap.has_action(Raccourcis.categorie(nom)), nom)
+		assert_true(Raccourcis.NOM_DES_TOUCHES.has(nom))
+	assert_true(_appui(KEY_B).is_action_pressed(Raccourcis.categorie("base")))
+	assert_true(_appui(KEY_X).is_action_pressed(Raccourcis.DEMOLIR))
+	assert_true(_appui(KEY_J).is_action_pressed(Raccourcis.JOURNAL))
+	assert_true(_appui(KEY_O).is_action_pressed(Raccourcis.OBJECTIFS))
+	# Aucune lettre de construction ne tombe sur Z Q S D ni W A S D (elles déplacent la carte).
+	for nom: String in Raccourcis.TOUCHES_DES_CATEGORIES:
+		assert_false(Raccourcis.TOUCHES_DES_CATEGORIES[nom] in [KEY_Z, KEY_Q, KEY_S, KEY_D, KEY_W, KEY_A, KEY_V, KEY_F])

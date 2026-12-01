@@ -23,6 +23,21 @@ const PLEIN_ECRAN: StringName = &"plein_ecran"
 const RETOUR: StringName = &"retour"
 ## Nuit 5 : la fenêtre des finances (touche marquée « F »).
 const FINANCES: StringName = &"finances"
+## Audit PC (2026-12-01) : sur téléphone, tout passait par le doigt ; sur PC, chaque fenêtre et chaque catégorie de
+## construction a sa touche (lettres choisies loin de Z Q S D / W A S D, qui déplacent la carte).
+const JOURNAL: StringName = &"journal"
+const OBJECTIFS: StringName = &"objectifs"
+const AIDE: StringName = &"aide"
+const DEMOLIR: StringName = &"demolir"
+## Une touche par catégorie du menu de construction (DonneesBatiments.CATEGORIES).
+const TOUCHES_DES_CATEGORIES: Dictionary = {"base": KEY_B, "vivres": KEY_N, "sante": KEY_H, "culture": KEY_C, "securite": KEY_G}
+## Ce qui est écrit sur ces touches (pour l'aide et les bulles).
+const NOM_DES_TOUCHES: Dictionary = {"base": "B", "vivres": "N", "sante": "H", "culture": "C", "securite": "G", "demolir": "X"}
+
+
+## L'action d'une catégorie de construction.
+static func categorie(nom: String) -> StringName:
+	return StringName("categorie_" + nom)
 
 
 ## Déclare toutes les actions (sans effet si c'est déjà fait).
@@ -47,6 +62,12 @@ static func installer() -> void:
 	_action(ANNULER, [_physique(KEY_ESCAPE)])
 	_action(PLEIN_ECRAN, [_physique(KEY_F11)])
 	_action(FINANCES, [_touche(KEY_F)])
+	_action(JOURNAL, [_touche(KEY_J)])
+	_action(OBJECTIFS, [_touche(KEY_O)])
+	_action(AIDE, [_physique(KEY_F1)])
+	_action(DEMOLIR, [_touche(KEY_X), _physique(KEY_DELETE)])
+	for nom: String in TOUCHES_DES_CATEGORIES:
+		_action(categorie(nom), [_touche(TOUCHES_DES_CATEGORIES[nom])])
 	# Ctrl+Z : la touche marquée « Z », là où elle est sur le clavier.
 	var ctrl_z := _touche(KEY_Z)
 	ctrl_z.ctrl_pressed = true
