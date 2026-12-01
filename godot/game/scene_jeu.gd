@@ -282,7 +282,8 @@ func _ready() -> void:
 
 	aide = Aide.new()
 	aide.fermee.connect(_a_la_fermeture_de_l_aide)
-	aide.nouvelle_partie_demandee.connect(_choisir_la_carte)
+	# Audit PC : la vraie fenêtre de confirmation (« Effacer la partie en cours ? »), par-dessus l'aide.
+	aide.nouvelle_partie_demandee.connect(func() -> void: _ouvrir(confirmation))
 	aide.tutoriel_demande.connect(relancer_le_tutoriel)
 	interface.add_child(aide)
 

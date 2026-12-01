@@ -35,8 +35,8 @@ const LARGEUR_MAXIMALE: float = 720.0
 ## La colonne du sommaire.
 const LARGEUR_DU_SOMMAIRE: float = 168.0
 const HAUTEUR_D_UN_CHAPITRE: float = 18.0
-## « Nouvelle partie » demande une confirmation : un premier toucher arme le
-## bouton, un second le valide (on perd sinon toute la ville sans le vouloir).
+## « Nouvelle partie » : la scène demande confirmation dans sa fenêtre (audit PC ; avant, un premier toucher armait
+## le bouton et un second le validait).
 var _nouvelle_partie_armee := false
 
 
@@ -174,14 +174,10 @@ func montrer() -> void:
 	visible = true
 
 
+## Audit PC (2026-12-01) : plus de « Sûr ? Cliquer encore » sur le même bouton (habitude du téléphone) ; la scène
+## ouvre la vraie fenêtre de confirmation, comme depuis le menu principal.
 func _au_toucher_nouvelle_partie() -> void:
-	if _nouvelle_partie_armee:
-		_desarmer()
-		nouvelle_partie_demandee.emit()
-	else:
-		_nouvelle_partie_armee = true
-		_bouton_nouvelle_partie.text = "Sûr ? Cliquer encore"
-		_bouton_nouvelle_partie.marquer_choisi(true)
+	nouvelle_partie_demandee.emit()
 
 
 func _desarmer() -> void:

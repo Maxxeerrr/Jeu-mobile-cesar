@@ -164,3 +164,13 @@ func test_les_marques_n_apparaissent_que_pour_l_alerte_regardee() -> void:
 	scene._regard_jusqu_a = 0
 	await wait_process_frames(2)
 	assert_true(scene.dessin.marques_des_dangers.is_empty(), "le temps passé, elles s'effacent")
+
+
+## Audit PC (2026-12-01) : « Nouvelle partie » dans l'aide ouvre la vraie fenêtre de confirmation.
+func test_nouvelle_partie_dans_l_aide_demande_confirmation() -> void:
+	scene.ouvrir_l_aide()
+	await wait_process_frames(2)
+	scene.aide._bouton_nouvelle_partie.pressed.emit()
+	await wait_process_frames(2)
+	assert_true(scene.confirmation.est_ouverte(), "une fenêtre « Effacer la partie en cours ? »")
+	assert_eq(scene.aide._bouton_nouvelle_partie.text, "Nouvelle partie", "le bouton ne change plus de texte")
