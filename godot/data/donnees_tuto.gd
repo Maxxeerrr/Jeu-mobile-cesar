@@ -15,13 +15,13 @@ extends RefCounted
 ##   pendant les étapes sans « cases », rien ne se pose. Ce sont les cases de l'ouverture vérifiée.
 
 ## L'ouverture enseignée, sur la carte du tutoriel (la carte classique).
-const CHEMINS: Array[Vector2i] = [Vector2i(14, 15), Vector2i(15, 15), Vector2i(16, 15), Vector2i(17, 15), Vector2i(18, 15), Vector2i(19, 15)]
-const HABITATIONS: Array[Vector2i] = [Vector2i(14, 14), Vector2i(15, 14), Vector2i(16, 14), Vector2i(17, 14), Vector2i(18, 14), Vector2i(19, 14)]
-const PUITS: Vector2i = Vector2i(16, 12)
-const POTAGER: Vector2i = Vector2i(11, 11)
-const GRENIER: Vector2i = Vector2i(11, 9)
-const MARCHE: Vector2i = Vector2i(18, 12)
-const POMPIERS: Vector2i = Vector2i(14, 11)
+const CHEMINS: Array[Vector2i] = [Vector2i(14, 15) + DonneesCarte.DECALAGE, Vector2i(15, 15) + DonneesCarte.DECALAGE, Vector2i(16, 15) + DonneesCarte.DECALAGE, Vector2i(17, 15) + DonneesCarte.DECALAGE, Vector2i(18, 15) + DonneesCarte.DECALAGE, Vector2i(19, 15) + DonneesCarte.DECALAGE]
+const HABITATIONS: Array[Vector2i] = [Vector2i(14, 14) + DonneesCarte.DECALAGE, Vector2i(15, 14) + DonneesCarte.DECALAGE, Vector2i(16, 14) + DonneesCarte.DECALAGE, Vector2i(17, 14) + DonneesCarte.DECALAGE, Vector2i(18, 14) + DonneesCarte.DECALAGE, Vector2i(19, 14) + DonneesCarte.DECALAGE]
+const PUITS: Vector2i = Vector2i(16, 12) + DonneesCarte.DECALAGE
+const POTAGER: Vector2i = Vector2i(11, 11) + DonneesCarte.DECALAGE
+const GRENIER: Vector2i = Vector2i(11, 9) + DonneesCarte.DECALAGE
+const MARCHE: Vector2i = Vector2i(18, 12) + DonneesCarte.DECALAGE
+const POMPIERS: Vector2i = Vector2i(14, 11) + DonneesCarte.DECALAGE
 
 const ETAPES: Array = [
 	{"id": "accueil", "manuelle": true},

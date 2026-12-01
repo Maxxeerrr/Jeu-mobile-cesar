@@ -34,7 +34,7 @@ func test_les_nouvelles_mecaniques_tiennent_sur_les_cartes_a_numero() -> void:
 		var attente: AmesEnAttente = autofree(AmesEnAttente.new(ville))
 		var p := attente._case_de_terre_au_milieu()
 		assert_true(ReglesVille._peut_poser(ville, p.x, p.y).ok, "carte %d : elles attendent sur une case libre" % numero)
-		assert_eq(ReglesQuartiers.bilan(ville).size(), 81, "carte %d : 81 quartiers" % numero)
+		assert_eq(ReglesQuartiers.bilan(ville).size(), 144, "carte %d : 144 quartiers (64 × 64)" % numero)
 		assert_eq(ReglesImprevus.cases_pres_de_la_riviere(ville).size(), ville.carte.cases.size())
 		assert_eq(ReglesJalons.prochain(ville)["id"], "chemin")
 		for mois in 14:

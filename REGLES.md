@@ -1284,7 +1284,15 @@ ville ne grandit plus et l'or s'entasse.
   **60 000** puis **100 000 or** (point de départ validé par Max, à ajuster après les mesures).
 - L'achat est payé tout de suite et ne se défait pas (« Retour » ne le reprend pas).
 
-### 23.3 Pas encore fait (étapes suivantes du plan)
-- La carte de départ et les cartes numérotées (section 19) en 64 × 64.
+### 23.3 La carte de départ et les cartes à numéro (étape 2, faite)
+- Le **cœur** est le dessin d'avant (la carte classique, ou la carte du numéro, garanties de la section 19 comprises),
+  posé au milieu, décalé de 8 cases. Toutes les positions écrites à la main (tutoriel, plan des joueurs
+  automatiques) le sont aussi.
+- Dans l'anneau, **le fleuve continue tout droit** jusqu'au bord, et **4 à 7 massifs de rochers** (de 1 à 11 cases)
+  sont posés, jamais sur l'eau ni contre elle. Le même numéro donne toujours le même anneau.
+- Les quartiers illuminés (carrés de 5 × 5 comptés depuis le coin de la carte) ne tombent plus au même endroit qu'avant
+  sur le cœur : la carte en compte maintenant 12 × 12.
+
+### 23.4 Pas encore fait (étapes suivantes du plan)
 - La brume à l'écran, la fenêtre « Terres du Roi », l'aide.
 - Les joueurs automatiques qui achètent, et les mesures.

@@ -4,7 +4,7 @@ extends GutTest
 ## si la maison disparaît, la lampe disparaît avec elle.
 
 var ville: Ville
-const Y: int = 15
+const Y: int = 23 # 15 sur le cœur, décalé de 8 (nouvelles terres)
 
 
 func before_each() -> void:
@@ -33,59 +33,59 @@ func _lampes() -> Array[Vector2i]:
 
 
 func test_un_chemin_sans_habitation_n_a_aucune_lampe() -> void:
-	_route(13, 26, Y)
+	_route(21, 34, Y)
 	assert_eq(_lampes().size(), 0)
 
 
 func test_un_chemin_avec_une_maison_a_une_lampe_toutes_les_trois_cases() -> void:
-	_route(13, 26, Y)
-	_maison(18, Y + 1)
-	assert_not_null(ReglesCarte.lire_case(ville.carte, 18, Y + 1).maison)
+	_route(21, 34, Y)
+	_maison(26, Y + 1)
+	assert_not_null(ReglesCarte.lire_case(ville.carte, 26, Y + 1).maison)
 	var lampes := _lampes()
 	assert_gt(lampes.size(), 0, "une maison à côté éclaire son chemin")
 	for p in lampes:
 		assert_eq((p.x + p.y) % DecorDeLaVille.PAS_DES_LAMPES_DE_CHEMIN, 0, "une lampe toutes les trois cases")
-		assert_lte(absi(p.x - 18), 1, "seulement près de la maison")
+		assert_lte(absi(p.x - 26), 1, "seulement près de la maison")
 		assert_lte(absi(p.y - (Y + 1)), 1)
 
 
 func test_plusieurs_maisons_eclairent_plus_de_chemin() -> void:
-	_route(13, 26, Y)
-	_maison(15, Y + 1)
+	_route(21, 34, Y)
+	_maison(23, Y + 1)
 	var une := _lampes().size()
-	for x in range(19, 25):
+	for x in range(27, 33):
 		_maison(x, Y - 1)
 	assert_gt(_lampes().size(), une)
 
 
 func test_une_maison_loin_du_chemin_n_eclaire_rien() -> void:
-	_route(13, 26, Y)
-	_maison(18, Y + 4)
+	_route(21, 34, Y)
+	_maison(26, Y + 4)
 	assert_eq(_lampes().size(), 0)
 
 
 func test_un_terrain_nu_sans_ame_n_eclaire_pas() -> void:
-	_route(13, 26, Y)
-	ReglesVille.construire(ville, "parcelle", 18, Y + 1)
-	assert_eq(ReglesCarte.lire_case(ville.carte, 18, Y + 1).maison.niveau, "parcelle")
+	_route(21, 34, Y)
+	ReglesVille.construire(ville, "parcelle", 26, Y + 1)
+	assert_eq(ReglesCarte.lire_case(ville.carte, 26, Y + 1).maison.niveau, "parcelle")
 	assert_eq(_lampes().size(), 0, "D6 : « habité » veut dire que des habitants y vivent")
 
 
 func test_la_lampe_disparait_avec_la_maison() -> void:
-	_route(13, 26, Y)
-	_maison(18, Y + 1)
+	_route(21, 34, Y)
+	_maison(26, Y + 1)
 	assert_gt(_lampes().size(), 0)
-	ReglesVille.demolir(ville, 18, Y + 1)
+	ReglesVille.demolir(ville, 26, Y + 1)
 	assert_eq(_lampes().size(), 0, "plus de maison, plus de lampe")
 
 
 func test_les_lanternes_au_hasard_ont_quitte_les_chemins_vides() -> void:
-	_route(13, 26, Y)
+	_route(21, 34, Y)
 	for nom in DecorDeLaVille.CHOIX_PAR_CATEGORIE["chemin"]:
 		assert_false(DecorDeLaVille.ELEMENTS[nom]["lumiere"].a > 0.0, "%s éclaire : interdit sur un chemin sans habitation" % nom)
 
 
 func test_les_lampes_sont_les_memes_a_chaque_calcul() -> void:
-	_route(13, 26, Y)
-	_maison(18, Y + 1)
+	_route(21, 34, Y)
+	_maison(26, Y + 1)
 	assert_eq(_lampes(), _lampes())

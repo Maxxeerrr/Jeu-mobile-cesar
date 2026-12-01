@@ -13,7 +13,7 @@ extends SceneTree
 ## pour le tribut) : un bon joueur peut faire mieux, un débutant moins bien.
 
 const PlanDuJoueur := preload("res://outils/plan_du_joueur.gd")
-const FERMES: Array = PlanDuJoueur.FERMES
+var FERMES: Array = PlanDuJoueur.fermes()
 
 
 func _initialize() -> void:

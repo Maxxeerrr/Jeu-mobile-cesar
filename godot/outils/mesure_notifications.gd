@@ -87,9 +87,9 @@ func _jouer_un_mois() -> void:
 	var reserve := ReglesDepenses.entretien_du_mois(ville) + 30
 	var cout_ferme := ReglesVille.cout_de("ferme")
 	var assez_de_bras: bool = ReglesMainDOeuvre.travailleurs_disponibles(ville) >= 6 + ReglesMainDOeuvre.bilan(ville)["utilises"]
-	while _prochaine_ferme < PlanDuJoueur.FERMES.size() and ville.tresor > cout_ferme + reserve and assez_de_bras \
+	while _prochaine_ferme < PlanDuJoueur.fermes().size() and ville.tresor > cout_ferme + reserve and assez_de_bras \
 			and ReglesTemps.production_du_mois(ville) < ReglesTemps.consommation_du_mois(ville) * 1.25 + 10:
-		var f: Array = PlanDuJoueur.FERMES[_prochaine_ferme]
+		var f: Array = PlanDuJoueur.fermes()[_prochaine_ferme]
 		_prochaine_ferme += 1
 		if ReglesVille.construire(ville, "ferme", f[0], f[1]).ok:
 			ReglesMainDOeuvre.repartir(ville)

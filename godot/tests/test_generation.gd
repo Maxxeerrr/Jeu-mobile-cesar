@@ -20,8 +20,9 @@ func test_le_meme_numero_donne_toujours_la_meme_carte() -> void:
 func test_une_carte_a_la_bonne_taille_et_tient_les_garanties() -> void:
 	for numero in [1, 2, 77, 4213, 99999]:
 		var dessin := ReglesGeneration.dessin_retenu(numero)
-		assert_eq(dessin.size(), DonneesCarte.HAUTEUR_CARTE)
-		assert_eq(dessin[0].length(), DonneesCarte.LARGEUR_CARTE)
+		# Le dessin d'un numéro est le cœur (48 × 48) ; la carte entière est agrandie à 64 × 64 (REGLES.md, 23).
+		assert_eq(dessin.size(), DonneesCarte.COTE_DU_COEUR)
+		assert_eq(dessin[0].length(), DonneesCarte.COTE_DU_COEUR)
 		assert_true(ReglesGeneration.tient_les_garanties(dessin), "carte %d" % numero)
 
 

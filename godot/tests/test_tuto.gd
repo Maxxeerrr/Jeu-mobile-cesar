@@ -17,8 +17,10 @@ func after_each() -> void:
 	Stockage.oublier_le_tuto(FICHIER_TUTO_DE_TEST)
 
 
+## Les positions de ces tests sont écrites sur le cœur de la carte (48 × 48) ; nouvelles terres : décalées de 8.
 func _c(batiment: String, x: int, y: int) -> void:
-	assert_true(ReglesVille.construire(ville, batiment, x, y).ok, "%s en (%d, %d)" % [batiment, x, y])
+	var p := Vector2i(x, y) + DonneesCarte.DECALAGE
+	assert_true(ReglesVille.construire(ville, batiment, p.x, p.y).ok, "%s en (%d, %d)" % [batiment, x, y])
 
 
 ## Le texte d'une étape, espaces insécables remis en espaces simples (pour comparer).
@@ -146,7 +148,7 @@ func test_l_arrivee_attend_un_premier_abri_de_brume() -> void:
 	ReglesTuto.mettre_a_jour(ville)
 	assert_eq(_id(), "arrivee", "une habitation vide ne suffit pas")
 
-	ReglesCarte.lire_case(ville.carte, 14, 14).maison.niveau = "tente"
+	ReglesCarte.lire_case(ville.carte, 22, 22).maison.niveau = "tente"
 	ReglesTuto.mettre_a_jour(ville)
 	assert_eq(_id(), "eau")
 
@@ -219,11 +221,11 @@ func test_marche_vigiles_et_evolution() -> void:
 	assert_eq(_id(), "evoluer")
 
 	_c("parcelle", 14, 14)
-	ReglesCarte.lire_case(ville.carte, 14, 14).maison.niveau = "tente"
+	ReglesCarte.lire_case(ville.carte, 22, 22).maison.niveau = "tente"
 	ReglesTuto.mettre_a_jour(ville)
 	assert_eq(_id(), "evoluer", "une tente ne suffit pas")
 
-	ReglesCarte.lire_case(ville.carte, 14, 14).maison.niveau = "maison"
+	ReglesCarte.lire_case(ville.carte, 22, 22).maison.niveau = "maison"
 	ReglesTuto.mettre_a_jour(ville)
 	assert_eq(_id(), "vigiles")
 
@@ -255,7 +257,7 @@ func test_plusieurs_etapes_deja_faites_sont_sautees_d_un_coup() -> void:
 		_c("parcelle", x, 14)
 	_c("puits", 16, 12)
 	for x in range(14, 20):
-		ReglesCarte.lire_case(ville.carte, x, 14).maison.niveau = "tente"
+		ReglesCarte.lire_case(ville.carte, x + 8, 22).maison.niveau = "tente"
 
 	ReglesTuto.mettre_a_jour(ville)
 
@@ -319,7 +321,7 @@ func test_la_partie_de_tuto_est_neuve_et_commence_a_l_accueil() -> void:
 
 func test_la_partie_de_tuto_se_relance_a_neuf() -> void:
 	var premiere := _tuto_a("route")
-	assert_true(ReglesVille.construire(premiere, "route", 14, 15).ok)
+	assert_true(ReglesVille.construire(premiere, "route", 22, 23).ok)
 	var seconde := ReglesTuto.creer_partie_de_tuto()
 	assert_eq(ReglesVille.compter_batiments(seconde, "route"), 0, "chaque relance repart d'une ville vide")
 
@@ -355,7 +357,7 @@ func test_hors_du_tuto_rien_n_est_impose() -> void:
 func test_dans_le_tuto_on_ne_pose_rien_pendant_une_etape_de_lecture() -> void:
 	var tuto := ReglesTuto.creer_partie_de_tuto()
 	assert_eq(ReglesTuto.etape_actuelle(tuto)["id"], "accueil")
-	var verdict := ReglesVille.peut_construire(tuto, "route", 14, 15)
+	var verdict := ReglesVille.peut_construire(tuto, "route", 22, 23)
 	assert_false(verdict.ok)
 	assert_eq(verdict.raison, Resultat.HORS_DU_TUTO)
 
@@ -363,23 +365,23 @@ func test_dans_le_tuto_on_ne_pose_rien_pendant_une_etape_de_lecture() -> void:
 func test_dans_le_tuto_on_pose_exactement_les_6_chemins_prevus() -> void:
 	var tuto := _tuto_a("route")
 	assert_eq(ReglesTuto.cases_a_poser(tuto).size(), 6)
-	assert_false(ReglesVille.construire(tuto, "route", 14, 16).ok, "à côté du tracé : refusé")
-	assert_false(ReglesVille.construire(tuto, "parcelle", 14, 14).ok, "pas encore les habitations")
+	assert_false(ReglesVille.construire(tuto, "route", 22, 24).ok, "à côté du tracé : refusé")
+	assert_false(ReglesVille.construire(tuto, "parcelle", 22, 22).ok, "pas encore les habitations")
 	# Un long tracé ne pose que les cases prévues.
 	var trace: Array[Vector2i] = []
 	for x in range(10, 24):
-		trace.append(Vector2i(x, 15))
+		trace.append(Vector2i(x, 15) + DonneesCarte.DECALAGE)
 	assert_eq(ReglesVille.construire_en_serie(tuto, "route", trace), 6, "6 chemins, pas un de plus")
 	assert_eq(ReglesVille.compter_batiments(tuto, "route"), 6)
 	assert_true(ReglesTuto.mettre_a_jour(tuto))
 	assert_eq(ReglesTuto.etape_actuelle(tuto)["id"], "maisons")
-	assert_false(ReglesVille.construire(tuto, "route", 20, 15).ok, "l'étape des chemins est finie")
+	assert_false(ReglesVille.construire(tuto, "route", 28, 23).ok, "l'étape des chemins est finie")
 
 
 func test_dans_le_tuto_on_ne_demolit_ni_ne_defait() -> void:
 	var tuto := _tuto_a("route")
-	assert_true(ReglesVille.construire(tuto, "route", 14, 15).ok)
-	assert_eq(ReglesVille.peut_demolir(tuto, 14, 15).raison, Resultat.DEMOLITION_DU_TUTO)
+	assert_true(ReglesVille.construire(tuto, "route", 22, 23).ok)
+	assert_eq(ReglesVille.peut_demolir(tuto, 22, 23).raison, Resultat.DEMOLITION_DU_TUTO)
 	assert_false(ReglesVille.peut_annuler(tuto))
 	assert_false(ReglesVille.annuler_la_derniere_action(tuto))
 	assert_eq(ReglesVille.compter_batiments(tuto, "route"), 1)
@@ -389,7 +391,7 @@ func test_apres_le_tuto_tout_redevient_libre() -> void:
 	var tuto := _tuto_a("conseils")
 	ReglesTuto.suivant(tuto)
 	assert_false(ReglesTuto.plan_impose(tuto))
-	assert_true(ReglesVille.peut_construire(tuto, "route", 14, 16).ok)
+	assert_true(ReglesVille.peut_construire(tuto, "route", 22, 24).ok)
 
 
 func test_la_bulle_dit_ce_qui_bloque_pendant_l_attente() -> void:
@@ -511,24 +513,24 @@ func test_le_tutoriel_vu_se_retient() -> void:
 func _jouer_l_ouverture(hasard: Callable) -> Dictionary:
 	var v := ReglesVille.creer_ville()
 	for x in range(14, 20):
-		ReglesVille.construire(v, "route", x, 15)
+		ReglesVille.construire(v, "route", x + 8, 23)
 	for x in range(14, 20):
-		ReglesVille.construire(v, "parcelle", x, 14)
-	ReglesVille.construire(v, "puits", 16, 12)
-	ReglesVille.construire(v, "ferme", 11, 11)
-	ReglesVille.construire(v, "grenier", 11, 9)
+		ReglesVille.construire(v, "parcelle", x + 8, 22)
+	ReglesVille.construire(v, "puits", 24, 20)
+	ReglesVille.construire(v, "ferme", 19, 19)
+	ReglesVille.construire(v, "grenier", 19, 17)
 
 	var marche_pose := false
 	var emeutes := 0
 	for mois in 36:
 		var rapport := ReglesTemps.passer_un_mois(v, hasard)
 		emeutes += rapport["emeute"].size()
-		var ferme := ReglesCarte.lire_case(v.carte, 11, 11)
-		var grenier := ReglesCarte.lire_case(v.carte, 11, 9)
+		var ferme := ReglesCarte.lire_case(v.carte, 19, 19)
+		var grenier := ReglesCarte.lire_case(v.carte, 19, 17)
 		if not marche_pose and ferme.batiment == "ferme" and grenier.batiment == "grenier" \
 				and ferme.age >= 1 and not ferme.est_a_l_arret() and not grenier.est_a_l_arret():
-			ReglesVille.construire(v, "marche", 18, 12)
-			ReglesVille.construire(v, "vigiles", 14, 11)
+			ReglesVille.construire(v, "marche", 26, 20)
+			ReglesVille.construire(v, "vigiles", 22, 19)
 			marche_pose = true
 
 	return {"ville": v, "emeutes": emeutes, "marche_pose": marche_pose}

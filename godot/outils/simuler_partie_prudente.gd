@@ -750,7 +750,7 @@ func _plan_etendu() -> Array:
 
 ## Le plan tel qu'il est dessiné pour la carte classique (avant la symétrie).
 func _plan_d_origine() -> Array:
-	var plan: Array = PlanDuJoueur.plan()
+	var plan: Array = PlanDuJoueur.plan_du_coeur()
 	for y0: int in [30, 36]:
 		_ajouter_un_quartier(plan, [[13, 20], [21, 29]], y0)
 	for y0: int in [0, 6, 12, 18, 24, 30, 36]:
@@ -769,7 +769,11 @@ var _symetrie_forcee: int = -1
 
 ## La case de la carte où va la case (x, y) du plan.
 func _t(x: int, y: int) -> Vector2i:
+	# Nouvelles terres : le plan est écrit sur le cœur ; il est d'abord décalé sur la carte (le cœur est au milieu,
+	# donc les symétries de la carte restent celles du cœur).
 	var cote := DonneesCarte.LARGEUR_CARTE
+	x += DonneesCarte.DECALAGE_DU_COEUR
+	y += DonneesCarte.DECALAGE_DU_COEUR
 	var p := Vector2i(y, x) if _symetrie & 4 else Vector2i(x, y)
 	if _symetrie & 1:
 		p.x = cote - 1 - p.x

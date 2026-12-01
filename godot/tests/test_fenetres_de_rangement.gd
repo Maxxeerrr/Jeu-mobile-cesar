@@ -29,6 +29,7 @@ func _des_ruines() -> Array[Vector2i]:
 	scene.ville.ruines = {cases[0]: "ferme", cases[5]: "parcelle", cases[10]: "parcelle"}
 	scene.ville.tresor = 100000
 	scene.ville.cadenas_ignores = true # une ruine vient toujours d'un bâtiment déjà ouvert
+	scene.ville.terres_achetees.assign(DonneesTerres.TERRES)
 	return [cases[0], cases[5], cases[10]]
 
 

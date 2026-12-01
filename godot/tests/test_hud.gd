@@ -367,7 +367,7 @@ func test_seuls_vivres_culture_et_bains_fument() -> void:
 	var ville := AidesDeTest.ville_neuve()
 	ville.tresor = 100000
 	ville.main_d_oeuvre_ignoree = true
-	for b in [["temple", 10, 10], ["puits", 12, 10], ["ferme", 14, 10], ["thermes", 16, 10], ["vigiles", 18, 10]]:
+	for b in [["temple", 18, 18], ["puits", 20, 18], ["ferme", 22, 18], ["thermes", 24, 18], ["vigiles", 26, 18]]:
 		ReglesVille.construire(ville, b[0], b[1], b[2])
 	var sortes: Array[String] = []
 	for s in Fumees.sources_de(ville):
@@ -591,14 +591,14 @@ func test_espace_ne_valide_jamais_un_bouton() -> void:
 func test_la_mini_carte_colore_chaque_case_a_sa_place() -> void:
 	var ville := AidesDeTest.ville_neuve()
 	ville.tresor = 100000
-	ReglesVille.construire(ville, "temple", 16, 16)
+	ReglesVille.construire(ville, "temple", 24, 24)
 	var carte := MiniCarte.new(ville)
 	add_child_autofree(carte)
 	var commandes := CommandesDeCamera.new(Node2D.new(), Affichage.taille_du_monde(32, 32).x, Affichage.taille_du_monde(32, 32).y)
 	carte.brancher(commandes)
 	carte.rafraichir()
 	var monde := commandes.taille_du_monde()
-	var p := Affichage.centre_sol(16, 16) / monde * Vector2(MiniCarte.RESOLUTION)
+	var p := Affichage.centre_sol(24, 24) / monde * Vector2(MiniCarte.RESOLUTION)
 	assert_eq(carte._image.get_pixel(int(p.x), int(p.y)), Affichage.COULEUR_DE_CATEGORIE["culture"])
 	assert_eq(carte._image.get_pixel(0, 0).a, 0.0, "le coin est hors de la carte")
 

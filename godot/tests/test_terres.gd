@@ -96,3 +96,42 @@ func test_les_terres_achetees_sont_sauvegardees() -> void:
 	assert_eq(relue.terres_achetees, ["sud", "nord"] as Array[String])
 	assert_false(ReglesTerres.est_scellee(relue, 30, 60))
 	assert_true(ReglesTerres.est_scellee(relue, 60, 30))
+
+
+## Étape 2 : la carte de départ et les cartes à numéro sont agrandies à 64 × 64 autour du même cœur.
+func test_le_coeur_est_l_ancienne_carte_au_milieu() -> void:
+	var carte := ReglesCarte.creer_carte_de_depart()
+	assert_eq(carte.largeur, 64)
+	for y in DonneesCarte.COTE_DU_COEUR:
+		for x in DonneesCarte.COTE_DU_COEUR:
+			var attendu: String = DonneesCarte.SYMBOLE_TERRAIN[DonneesCarte.DESSIN_CARTE_DE_DEPART[y][x]]
+			if ReglesCarte.lire_case(carte, x + 8, y + 8).terrain != attendu:
+				fail_test("case (%d, %d) du cœur changée" % [x, y])
+				return
+	pass_test("le cœur est intact")
+
+
+func test_le_fleuve_continue_jusqu_au_bord_et_les_rochers_restent_dans_l_anneau() -> void:
+	for numero in [0, 1, 42, 777]:
+		var coeur: Array[String] = DonneesCarte.DESSIN_CARTE_DE_DEPART if numero == 0 else ReglesGeneration.dessin_retenu(numero)
+		var dessin := ReglesGeneration.agrandir(coeur, numero)
+		assert_eq(dessin.size(), 64)
+		# Le fleuve qui touche le haut du cœur touche aussi le haut de la carte, à la même colonne.
+		for x in DonneesCarte.COTE_DU_COEUR:
+			if coeur[0][x] == "~":
+				assert_eq(dessin[0][x + 8], "~", "carte %d : le fleuve sort par le haut" % numero)
+		var rochers_de_l_anneau := 0
+		for y in 64:
+			for x in 64:
+				if dessin[y][x] == "#" and ReglesTerres.terre_de(x, y) != "":
+					rochers_de_l_anneau += 1
+		assert_gt(rochers_de_l_anneau, 0, "carte %d : des rochers dans les nouvelles terres" % numero)
+		assert_eq(ReglesGeneration.agrandir(coeur, numero), dessin, "le même numéro donne le même anneau")
+
+
+func test_une_ville_neuve_a_ses_4_terres_scellees() -> void:
+	var ville := ReglesVille.creer_ville()
+	assert_true(ReglesTerres.a_des_terres(ville))
+	assert_true(ville.terres_achetees.is_empty())
+	assert_true(ReglesTerres.est_scellee(ville, 2, 2))
+	assert_false(ReglesTerres.est_scellee(ville, 30, 30))

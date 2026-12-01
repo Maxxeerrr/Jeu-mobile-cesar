@@ -32,3 +32,6 @@ const EAU_MAXIMUM: float = 0.18
 const BERGES_MINIMUM: int = 140
 const PLUS_GRAND_MORCEAU_MINIMUM: float = 0.40
 const ESSAIS_MAXIMUM: int = 50
+## Nouvelles terres (REGLES.md, 23) : dans l'anneau, le fleuve continue tout droit jusqu'au bord, et quelques massifs
+## de rochers (de TAILLE_D_UN_MASSIF cases) sont posés, jamais sur l'eau ni contre elle.
+const MASSIFS_DE_L_ANNEAU: Vector2i = Vector2i(4, 7)

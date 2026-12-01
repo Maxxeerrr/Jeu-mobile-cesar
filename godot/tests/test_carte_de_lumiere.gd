@@ -40,19 +40,19 @@ func test_une_case_sans_habitation_n_a_pas_d_etat() -> void:
 
 
 func test_un_quartier_servi_est_plus_lumineux_qu_un_quartier_oublie() -> void:
-	for x in range(12, 17):
-		ReglesVille.construire(ville, "route", x, 15)
-		ReglesVille.construire(ville, "route", x, 25)
-		_maison(x, 16)
-		_maison(x, 26)
-	for p: Vector2i in [Vector2i(13, 17), Vector2i(15, 17)]:
+	for x in range(20, 25):
+		ReglesVille.construire(ville, "route", x, 23)
+		ReglesVille.construire(ville, "route", x, 33)
+		_maison(x, 24)
+		_maison(x, 34)
+	for p: Vector2i in [Vector2i(21, 25), Vector2i(23, 25)]:
 		ReglesVille.construire(ville, "puits", p.x, p.y)
-	ReglesVille.construire(ville, "petitAutel", 14, 14)
-	ReglesVille.construire(ville, "bassin", 16, 17)
+	ReglesVille.construire(ville, "petitAutel", 22, 22)
+	ReglesVille.construire(ville, "bassin", 24, 25)
 	var carte := CarteDeLumiere.calculer(ville)
-	assert_eq(carte.etat(Vector2i(14, 16)), CarteDeLumiere.TIEDE, "eau + souvenir : 2 services")
-	assert_eq(carte.etat(Vector2i(14, 26)), CarteDeLumiere.FROIDE, "aucun service")
-	assert_gt(carte.lumiere_de(Vector2i(14, 16)), carte.lumiere_de(Vector2i(14, 26)) + 0.2)
+	assert_eq(carte.etat(Vector2i(22, 24)), CarteDeLumiere.TIEDE, "eau + souvenir : 2 services")
+	assert_eq(carte.etat(Vector2i(22, 34)), CarteDeLumiere.FROIDE, "aucun service")
+	assert_gt(carte.lumiere_de(Vector2i(22, 24)), carte.lumiere_de(Vector2i(22, 34)) + 0.2)
 
 
 func test_la_lumiere_reste_entre_0_et_1_et_la_lande_vide_est_noire() -> void:

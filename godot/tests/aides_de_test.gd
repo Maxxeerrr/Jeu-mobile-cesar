@@ -64,4 +64,6 @@ static func premiere_case(carte: Carte, terrain: String) -> Vector2i:
 static func ville_neuve() -> Ville:
 	var ville := ReglesVille.creer_ville()
 	ville.cadenas_ignores = true
+	# Nouvelles terres (REGLES.md, 23) : toute la carte est ouverte, comme les cadenas (test_terres.gd les teste).
+	ville.terres_achetees.assign(DonneesTerres.TERRES)
 	return ville

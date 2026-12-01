@@ -20,8 +20,20 @@ const FERMES: Array = [[2, 14], [2, 15], [2, 16], [2, 17], [3, 18], [3, 19], [4,
 	[0, 20], [0, 22], [0, 24], [0, 26], [0, 28], [1, 20], [1, 22], [1, 24], [1, 26], [1, 28]]
 
 
-## La liste des choses à construire, dans l'ordre où le joueur les paie.
+## Nouvelles terres : le plan est écrit sur le cœur (48 × 48) ; sur la carte, tout est décalé de 8 cases.
 static func plan() -> Array:
+	return plan_du_coeur().map(func(e: Array) -> Array:
+		return [e[0], int(e[1]) + DonneesCarte.DECALAGE_DU_COEUR, int(e[2]) + DonneesCarte.DECALAGE_DU_COEUR])
+
+
+## Les fermes, sur la carte (décalées comme le plan).
+static func fermes() -> Array:
+	return FERMES.map(func(f: Array) -> Array:
+		return [int(f[0]) + DonneesCarte.DECALAGE_DU_COEUR, int(f[1]) + DonneesCarte.DECALAGE_DU_COEUR])
+
+
+## La liste des choses à construire, dans l'ordre où le joueur les paie (positions du cœur).
+static func plan_du_coeur() -> Array:
 	var plan: Array = []
 	var ordre := ["puits", "marche", "thermes", "temple", "theatre", "ecole"]
 	var morceaux := [[13, 20], [21, 29]]

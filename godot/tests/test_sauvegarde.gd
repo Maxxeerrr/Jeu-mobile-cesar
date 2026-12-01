@@ -101,8 +101,8 @@ func test_la_carte_de_depart_garde_son_terrain() -> void:
 
 	var relue := Sauvegarde.depuis_texte(Sauvegarde.vers_texte(ville))
 
-	assert_eq(relue.carte.largeur, 48)
-	assert_eq(relue.carte.hauteur, 48)
+	assert_eq(relue.carte.largeur, 64)
+	assert_eq(relue.carte.hauteur, 64)
 	for i in ville.carte.cases.size():
 		assert_eq(relue.carte.cases[i].terrain, ville.carte.cases[i].terrain)
 	assert_eq(ReglesCarte.lire_case(relue.carte, 20, 20).batiment, "route")
@@ -113,8 +113,8 @@ func test_une_ville_neuve_fait_une_petite_sauvegarde() -> void:
 	# Seules les cases occupées sont écrites : une carte vide reste légère.
 	var texte := Sauvegarde.vers_texte(AidesDeTest.ville_neuve())
 
-	# Le terrain seul fait 48 × 48 = 2304 caractères (carte agrandie le 2026-11-11).
-	assert_lt(texte.length(), 3500)
+	# Le terrain seul fait 64 × 64 = 4096 caractères (nouvelles terres, 2026-12-01 ; 48 × 48 avant).
+	assert_lt(texte.length(), 5600)
 
 
 func test_le_bouton_retour_n_est_pas_garde() -> void:

@@ -6,9 +6,9 @@ extends RefCounted
 ## brume tant que le joueur ne les a pas achetées.
 
 ## Le côté d'une carte qui a des terres à acheter (une ancienne partie en 48 × 48 n'en a pas).
-const COTE_DE_LA_CARTE: int = 64
+const COTE_DE_LA_CARTE: int = DonneesCarte.LARGEUR_CARTE
 ## La largeur de l'anneau des terres, autour du cœur de 48 × 48.
-const LARGEUR_DE_L_ANNEAU: int = 8
+const LARGEUR_DE_L_ANNEAU: int = DonneesCarte.DECALAGE_DU_COEUR
 
 const TERRES: Array[String] = ["nord", "est", "sud", "ouest"]
 ## Le nom montré au joueur (mots simples).

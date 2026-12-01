@@ -10,8 +10,14 @@ const TERRAIN_EAU: String = "eau"
 
 ## Taille de la carte : 48 × 48 cases (32 × 32 jusqu'au 2026-11-11 ; l'ancienne carte est
 ## restée telle quelle dans le coin en haut à gauche, la nouvelle terre s'étend à l'est et au sud).
-const LARGEUR_CARTE: int = 48
-const HAUTEUR_CARTE: int = 48
+## Nouvelles terres (REGLES.md, 23, 2026-12-01) : la carte fait 64 × 64 ; le cœur de 48 × 48 (l'ancienne carte, et
+## le dessin ci-dessous) est au milieu, décalé de 8 cases ; autour, l'anneau des terres à acheter.
+const LARGEUR_CARTE: int = 64
+const HAUTEUR_CARTE: int = 64
+const COTE_DU_COEUR: int = 48
+const DECALAGE_DU_COEUR: int = 8
+## Le même décalage, pour les positions écrites à la main (tutoriel, plan des joueurs automatiques).
+const DECALAGE: Vector2i = Vector2i(8, 8)
 
 ## Le nom de chaque terrain, montré au joueur (royaume des morts, THEME_MORTS.md).
 const NOM_DU_TERRAIN: Dictionary = {
@@ -41,7 +47,8 @@ const SYMBOLE_TERRAIN: Dictionary = {
 	"#": "rocher",
 }
 
-## La carte de départ, **fixe** : c'est toujours la même partie qui commence.
+## La carte de départ, **fixe** : c'est toujours la même partie qui commence. Depuis les nouvelles terres, ce dessin
+## est le **cœur** (48 × 48) : ReglesGeneration.agrandir l'entoure de l'anneau.
 ##
 ## Elle est écrite comme un dessin pour rester lisible et modifiable à la main :
 ##   `.` herbe   `~` eau (rivière)   `#` rocher

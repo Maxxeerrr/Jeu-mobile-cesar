@@ -73,7 +73,7 @@ static func creer_carte_depuis_dessin(dessin: Array[String]) -> Carte:
 
 ## Crée la carte de départ décrite dans REGLES.md : toujours la même.
 static func creer_carte_de_depart() -> Carte:
-	var carte := creer_carte_depuis_dessin(DonneesCarte.DESSIN_CARTE_DE_DEPART)
+	var carte := creer_carte_depuis_dessin(ReglesGeneration.agrandir(DonneesCarte.DESSIN_CARTE_DE_DEPART, DonneesGeneration.NUMERO_CLASSIQUE))
 
 	if carte.largeur != DonneesCarte.LARGEUR_CARTE or carte.hauteur != DonneesCarte.HAUTEUR_CARTE:
 		push_error("La carte de départ fait %d × %d au lieu de %d × %d." % [carte.largeur, carte.hauteur, DonneesCarte.LARGEUR_CARTE, DonneesCarte.HAUTEUR_CARTE])

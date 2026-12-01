@@ -11,7 +11,7 @@ const _COTES: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1)
 static func carte_du_numero(numero: int) -> Carte:
 	if numero == DonneesGeneration.NUMERO_CLASSIQUE:
 		return ReglesCarte.creer_carte_de_depart()
-	return ReglesCarte.creer_carte_depuis_dessin(dessin_retenu(numero))
+	return ReglesCarte.creer_carte_depuis_dessin(agrandir(dessin_retenu(numero), numero))
 
 
 ## Le dessin retenu pour ce numéro : le premier essai qui tient les garanties (19.3).
@@ -33,8 +33,9 @@ static func numero_au_hasard(hasard: RandomNumberGenerator) -> int:
 static func dessin_du_numero(numero: int, essai: int) -> Array[String]:
 	var hasard := RandomNumberGenerator.new()
 	hasard.seed = numero * 1000 + essai
-	var largeur := DonneesCarte.LARGEUR_CARTE
-	var hauteur := DonneesCarte.HAUTEUR_CARTE
+	# Le cœur de la carte (48 × 48) ; l'anneau des nouvelles terres est ajouté ensuite (agrandir).
+	var largeur := DonneesCarte.COTE_DU_COEUR
+	var hauteur := DonneesCarte.COTE_DU_COEUR
 	var g: Array = []
 	for y in hauteur:
 		var rangee: Array[String] = []
@@ -123,6 +124,65 @@ static func dessin_du_numero(numero: int, essai: int) -> Array[String]:
 		for x in largeur:
 			ligne += String(g[x][y]) if couchee else String(g[y][x])
 		dessin.append(ligne)
+	return dessin
+
+
+## Nouvelles terres (REGLES.md, 23) : entoure un cœur de 48 × 48 de l'anneau (64 × 64 en tout). Le fleuve qui touche
+## un bord du cœur continue tout droit jusqu'au bord de la carte ; quelques massifs de rochers sont posés dans
+## l'anneau. Le même numéro donne toujours le même anneau.
+static func agrandir(coeur: Array[String], numero: int) -> Array[String]:
+	var d := DonneesCarte.DECALAGE_DU_COEUR
+	var c := DonneesCarte.COTE_DU_COEUR
+	var n := DonneesCarte.LARGEUR_CARTE
+	var g: Array = []
+	for y in n:
+		var rangee: Array[String] = []
+		rangee.resize(n)
+		rangee.fill(".")
+		g.append(rangee)
+	for y in c:
+		for x in c:
+			g[y + d][x + d] = coeur[y][x]
+	# Le fleuve continue hors du cœur, tout droit.
+	for i in c:
+		if coeur[0][i] == "~":
+			for y in d:
+				g[y][i + d] = "~"
+		if coeur[c - 1][i] == "~":
+			for y in range(d + c, n):
+				g[y][i + d] = "~"
+		if coeur[i][0] == "~":
+			for x in d:
+				g[i + d][x] = "~"
+		if coeur[i][c - 1] == "~":
+			for x in range(d + c, n):
+				g[i + d][x] = "~"
+	# Des rochers dans l'anneau.
+	var hasard := RandomNumberGenerator.new()
+	hasard.seed = numero * 1000 + 999
+	var massifs := hasard.randi_range(DonneesGeneration.MASSIFS_DE_L_ANNEAU.x, DonneesGeneration.MASSIFS_DE_L_ANNEAU.y)
+	for m in massifs:
+		var taille := hasard.randi_range(DonneesGeneration.TAILLE_D_UN_MASSIF.x, DonneesGeneration.TAILLE_D_UN_MASSIF.y)
+		var depart := Vector2i(-1, -1)
+		for tentative in 40:
+			var p := Vector2i(hasard.randi_range(0, n - 1), hasard.randi_range(0, n - 1))
+			if ReglesTerres.terre_de(p.x, p.y) != "" and _rocher_possible(g, p.x, p.y):
+				depart = p
+				break
+		if depart.x < 0:
+			continue
+		var massif: Array[Vector2i] = [depart]
+		g[depart.y][depart.x] = "#"
+		for tentative in taille * 6:
+			if massif.size() >= taille:
+				break
+			var p: Vector2i = massif[hasard.randi_range(0, massif.size() - 1)] + _COTES[hasard.randi_range(0, 3)]
+			if ReglesTerres.terre_de(p.x, p.y) != "" and _rocher_possible(g, p.x, p.y):
+				g[p.y][p.x] = "#"
+				massif.append(p)
+	var dessin: Array[String] = []
+	for y in n:
+		dessin.append("".join(g[y]))
 	return dessin
 
 
