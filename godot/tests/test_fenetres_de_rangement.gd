@@ -1,5 +1,5 @@
 extends GutTest
-## 2026-12-01 : la fenêtre des bâtiments détruits (Max : « trier les bâtiments par catégorie »), dans le vrai jeu
+## 2026-12-01 : les fenêtres qui rangent l'information (Max : « toutes les infos sont à l'écran »), dans le vrai jeu
 ## (game/main.tscn chargé en entier). Rien n'est sauvegardé (sauvegarde coupée).
 
 var _sauvegarde_avant: bool
@@ -87,3 +87,25 @@ func test_beaucoup_de_sortes_defilent_au_lieu_de_deborder() -> void:
 	await wait_process_frames(2)
 	assert_not_null(scene.ruines_a_rebatir.find_child("*ScrollContainer*", true, false))
 	assert_lte(scene.ruines_a_rebatir.panneau.size.y, 480.0, "tient dans un écran 1280 × 720")
+
+
+## 2026-12-01 : le panneau des objectifs du jeu n'est qu'un résumé ; « Tout voir » ouvre la fenêtre complète.
+func test_le_panneau_du_jeu_est_un_resume_et_tout_voir_ouvre_la_fenetre() -> void:
+	scene.ville.date = DateJeu.new(3, 2)
+	scene.rafraichir_l_interface()
+	await wait_process_frames(2)
+	assert_true(scene.objectifs.resume)
+	assert_null(scene.objectifs.find_child("FriseDesSceaux", true, false), "le Colosse n'est pas dans le résumé")
+	var tout_voir := scene.objectifs.find_child("ToutVoir", true, false) as Bouton
+	assert_not_null(tout_voir)
+	scene.changer_la_vitesse("x1")
+	tout_voir.pressed.emit()
+	await wait_process_frames(2)
+	assert_true(scene.fenetre_des_objectifs.est_ouverte())
+	assert_eq(scene._vitesse, "pause")
+	var complet := scene.fenetre_des_objectifs.panneau_complet
+	assert_true(complet.dans_une_fenetre)
+	assert_null(complet.find_child("ToutVoir", true, false))
+	scene.fenetre_des_objectifs.fermer()
+	await wait_seconds(0.6)
+	assert_eq(scene._vitesse, "x1")
