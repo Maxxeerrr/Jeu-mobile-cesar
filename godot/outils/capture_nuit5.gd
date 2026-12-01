@@ -70,6 +70,11 @@ func _initialize() -> void:
 		func() -> void: _scene.rafraichir_l_interface(),
 		func() -> void: _attendre(20),
 		func() -> void: _capturer_et_verifier("objectifs_avec_demande"),
+		func() -> void: _scene.ouvrir_les_objectifs(),
+		func() -> void: _attendre(20),
+		func() -> void: _capturer_et_verifier("fenetre_des_objectifs"),
+		func() -> void: _scene.fenetre_des_objectifs.fermer(),
+		func() -> void: _attendre(20),
 		# La fenêtre des options (la même que sur l'écran de titre).
 		func() -> void: _scene._ouvrir_les_options(),
 		func() -> void: _attendre(20),

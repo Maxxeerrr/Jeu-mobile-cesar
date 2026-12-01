@@ -77,6 +77,9 @@ var _vitesse_avant_les_finances: String = ""
 ## 2026-12-01 : les bâtiments détruits, triés par sorte (le temps s'arrête tant qu'elle est ouverte).
 var ruines_a_rebatir: FenetreDesRuines
 var _vitesse_avant_les_ruines: String = ""
+## 2026-12-01 : tous les objectifs, avec leurs explications (le panneau du jeu n'en montre qu'un résumé).
+var fenetre_des_objectifs: FenetreDesObjectifs
+var _vitesse_avant_les_objectifs: String = ""
 ## Le joueur veut voir les objectifs (le bouton du haut les ouvre et les ferme).
 var _objectifs_voulus := true
 var _variations: Dictionary = {}
@@ -193,6 +196,8 @@ func _ready() -> void:
 		mini_carte.marquer_le_service(dessin.service_montre))
 	mini_carte.service_choisi.connect(_montrer_le_service)
 	objectifs = PanneauObjectifs.new()
+	objectifs.resume = true
+	objectifs.tout_voir_demande.connect(ouvrir_les_objectifs)
 	objectifs.fermeture_demandee.connect(basculer_les_objectifs)
 	objectifs.declaration_suivante_demandee.connect(passer_a_la_declaration_suivante)
 	objectifs.etage_du_colosse_demande.connect(batir_l_etage_du_colosse)
@@ -372,6 +377,18 @@ func _ready() -> void:
 			changer_la_vitesse(_vitesse_avant_les_ruines)
 			_vitesse_avant_les_ruines = "")
 	interface.add_child(ruines_a_rebatir)
+	fenetre_des_objectifs = FenetreDesObjectifs.new()
+	var complet := fenetre_des_objectifs.panneau_complet
+	complet.declaration_suivante_demandee.connect(passer_a_la_declaration_suivante)
+	complet.etage_du_colosse_demande.connect(batir_l_etage_du_colosse)
+	complet.quartier_demande.connect(func(case_: Vector2i) -> void:
+		fenetre_des_objectifs.fermer()
+		commandes.centrer_sur(Affichage.centre_sol(case_.x, case_.y)))
+	fenetre_des_objectifs.visibility_changed.connect(func() -> void:
+		if not fenetre_des_objectifs.visible and _vitesse_avant_les_objectifs != "":
+			changer_la_vitesse(_vitesse_avant_les_objectifs)
+			_vitesse_avant_les_objectifs = "")
+	interface.add_child(fenetre_des_objectifs)
 	barre_haut.finances_demandees.connect(ouvrir_les_finances)
 	confirmation = Menus.confirmation("Effacer la partie en cours ?",
 			"La ville actuelle sera perdue pour de bon. Les réglages sont gardés.",
@@ -526,7 +543,7 @@ func _un_ecran_couvre_le_jeu() -> bool:
 func _fenetre_du_dessus() -> Fenetre:
 	if menu_pause == null:
 		return null
-	for f in [choix_de_la_carte, confirmation, options, credits, menu_pause, edit_du_roi, finances, ruines_a_rebatir]:
+	for f in [choix_de_la_carte, confirmation, options, credits, menu_pause, edit_du_roi, finances, ruines_a_rebatir, fenetre_des_objectifs]:
 		if (f as Fenetre).est_ouverte():
 			return f
 	return null
@@ -1780,6 +1797,8 @@ func _ecrire_les_finances(photo: Dictionary = {}) -> void:
 		finances.remplir(ville, _dernier_rapport)
 	var donnees_des_objectifs := TableauDeBord.objectifs(ville, photo)
 	objectifs.mettre_a_jour(donnees_des_objectifs)
+	if fenetre_des_objectifs != null and fenetre_des_objectifs.est_ouverte():
+		fenetre_des_objectifs.remplir(donnees_des_objectifs)
 	_appeler_vers_les_objectifs()
 	# Le décret affiché, gardé pour le suivi du décret (pas calculé deux fois : mesuré à 0,5 à 4 ms sur une grande ville).
 	_decret_affiche = donnees_des_objectifs.get("decret", {})
@@ -1903,6 +1922,18 @@ func _ajouter_les_ruines(les_alertes: Array[Dictionary]) -> void:
 			"texte": "%s à reconstruire" % Journal.accorde(ville.ruines.size(), "bâtiment détruit", "bâtiments détruits"),
 			"details": "Perdus : %s.\nIls sont cerclés de rouge sur la carte.\nClic : aller voir. « Reconstruire… » : la liste par sorte, avec les prix." % ", ".join(liste),
 			"action": "Reconstruire…"})
+
+
+## Ouvre la fenêtre de tous les objectifs ; le temps s'arrête tant qu'elle est ouverte.
+func ouvrir_les_objectifs() -> void:
+	if ecran_titre.visible or fin_de_partie.visible:
+		return
+	abandonner_l_apercu()
+	if _vitesse != "pause":
+		_vitesse_avant_les_objectifs = _vitesse
+		changer_la_vitesse("pause")
+	fenetre_des_objectifs.remplir(TableauDeBord.objectifs(ville))
+	_ouvrir(fenetre_des_objectifs)
 
 
 ## Ouvre la fenêtre des bâtiments détruits ; le temps s'arrête tant qu'elle est ouverte.

@@ -358,7 +358,7 @@ Sur la carte : goutte bleue = sans eau, croix violette = maladie, losange rouge 
 
 Les ordres et demandes du Roi arrivent sur un grand parchemin : le jeu attend que vous le fermiez.
 
-À droite : les objectifs. En bas à droite : les derniers événements (le journal les garde tous).
+À droite : les objectifs en bref ; « Tout voir » ouvre le détail. En bas à droite : les derniers événements (le journal les garde tous).
 
 En bas à gauche : la carte en petit (un clic y déplace la vue) ; l'œil montre les besoins des maisons (vert : monte, ambre : il manque un besoin, rouge : redescend), et la touche V un service.
 

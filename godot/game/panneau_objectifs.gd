@@ -21,6 +21,8 @@ signal quartier_demande(case_: Vector2i)
 ## Mission 2 : la souris passe sur une pastille de la frise des sceaux (texte de la bulle, et où).
 signal survol_commence(texte: String, rect: Rect2)
 signal survol_fini
+## 2026-12-01 : le panneau résumé veut ouvrir la fenêtre des objectifs (tout le détail).
+signal tout_voir_demande
 
 ## 150 points (18 % de la largeur de l'écran) : à 102, chaque ligne se coupait en deux ou trois.
 const LARGEUR: float = 150.0
@@ -65,6 +67,13 @@ var _bouton_details: Bouton
 var _notes_de_la_ligne: Array[String] = []
 var _ligne_en_cours: Control
 var _ligne_survolee := false
+## 2026-12-01 (Max : « toutes les infos sont à l'écran ») : le panneau du jeu est un **résumé** (habitants, ordre et
+## demande du Roi, et ce qui attend un clic) ; « Tout voir » ouvre la fenêtre des objectifs, où le même panneau
+## (`dans_une_fenetre`) montre tout, explications comprises.
+var resume := false
+## Plus large dans la fenêtre des objectifs.
+var _largeur: float = LARGEUR
+var dans_une_fenetre := false
 
 
 func _init() -> void:
@@ -77,7 +86,7 @@ func _init() -> void:
 	_boite = VBoxContainer.new()
 	_boite.add_theme_constant_override("separation", 1)
 	_boite.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_boite.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0, 0)
+	_boite.custom_minimum_size = Vector2(_largeur - MARGE * 2.0, 0)
 	_defilement.add_child(_boite)
 	_titre = ThemeHud.texte(Affichage.TEXTE_HUD, Affichage.HUD_TITRE)
 	_titre.text = "Objectifs"
@@ -92,6 +101,15 @@ func _init() -> void:
 
 
 var _dernieres_donnees: Dictionary = {}
+
+
+## Pour la fenêtre des objectifs : tout montrer, plus large, sans titre ni boutons à soi.
+func mettre_dans_une_fenetre(largeur_voulue: float) -> void:
+	dans_une_fenetre = true
+	_largeur = largeur_voulue
+	_boite.custom_minimum_size = Vector2(_largeur - MARGE * 2.0, 0)
+	remove_theme_stylebox_override("panel")
+	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 
 
 ## Déplie ou replie les explications de toutes les lignes.
@@ -134,7 +152,7 @@ func mettre_a_jour(d: Dictionary) -> void:
 		var etat := Affichage.ETAT_BON if ames >= objectif else (Affichage.ETAT_DANGER if d.get("objectif_en_alerte", false) else Affichage.ETAT_ATTENTION)
 		_ligne("Habitants", "%s / %s" % [Aide._milliers(ames), Aide._milliers(objectif)], etat)
 		var barre := Jauge.new()
-		barre.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - RETRAIT - 2.0, 4.0)
+		barre.custom_minimum_size = Vector2(_largeur - MARGE * 2.0 - RETRAIT - 2.0, 4.0)
 		barre.rapport = clampf(float(ames) / float(maxi(objectif, 1)), 0.0, 1.0)
 		# La jauge de l'objectif se remplit en turquoise, pas en couleur de danger.
 		barre.couleur = Affichage.HUD_ACTIF
@@ -146,7 +164,7 @@ func mettre_a_jour(d: Dictionary) -> void:
 		else:
 			_note("Rang : « %s »" % String(d.get("palier_nom", "")))
 		_note("Fin du règne : an %d" % d["an_limite"])
-	if d.has("score"):
+	if d.has("score") and not resume:
 		_ligne("Score", Aide._milliers(int(d["score"])), Affichage.ETAT_BON)
 		# Session « jouable » (G12) : chaque ligne a sa phrase d'explication (bulle au survol, ou panneau déplié).
 		_note("Compté à la fin de l'an %d : habitants + %s par rang + %s par étage du Colosse + %s par quartier illuminé." % [
@@ -156,7 +174,7 @@ func mettre_a_jour(d: Dictionary) -> void:
 	# Session « jouable » : les quartiers illuminés (REGLES.md, 21.5), dès qu'il y en a un ou presque.
 	var illumines: int = d.get("quartiers_illumines", 0)
 	var conseil := String(d.get("quartier_conseil", ""))
-	if illumines > 0 or conseil != "":
+	if (illumines > 0 or conseil != "") and not resume:
 		_ligne("Quartiers illuminés", "%d" % illumines, Affichage.ETAT_BON if illumines > 0 else Affichage.ETAT_ATTENTION)
 		_note("Un carré de %d × %d cases dont toutes les maisons (%d au moins) sont allumées : 4 services ou plus." % [
 				DonneesQuartiers.COTE, DonneesQuartiers.COTE, DonneesQuartiers.HABITATIONS_MINIMUM])
@@ -198,7 +216,15 @@ func mettre_a_jour(d: Dictionary) -> void:
 		_note(String(d["demande_texte"]), Affichage.HUD_TEXTE)
 
 	# Le Colosse (17.3) : étages bâtis, et le bouton quand un sceau attend son étage.
-	if d.has("colosse_etages"):
+	if d.has("colosse_etages") and resume:
+		# Résumé : le Colosse n'apparaît que quand un étage attend un clic.
+		if d.get("colosse_en_attente", false) and d.get("colosse_possible", false):
+			_ligne("Colosse", "%d / %d" % [d["colosse_etages"], d["colosse_total"]], Affichage.ETAT_BON)
+			var bouton_resume := _petit_bouton("Bâtir : %s or" % Aide._milliers(int(d["colosse_cout"])), func() -> void: etage_du_colosse_demande.emit())
+			bouton_resume.name = "EtageDuColosse"
+			if bouton_resume.is_inside_tree():
+				bouton_resume.surligner(true)
+	elif d.has("colosse_etages"):
 		_ligne("Colosse", "%d / %d" % [d["colosse_etages"], d["colosse_total"]], Affichage.ETAT_BON)
 		_note("La statue du Roi : chaque ordre tenu permet d'en bâtir un étage, payé en or. Un étage : un petit bonus et %s points." % Aide._milliers(DonneesScenario.POINTS_PAR_ETAGE_DU_COLOSSE))
 		if decret.is_empty() and d["colosse_etages"] == 0:
@@ -211,7 +237,7 @@ func mettre_a_jour(d: Dictionary) -> void:
 			frise.activer_les_bulles(String(decret.get("nom", "")))
 			frise.survol_commence.connect(func(texte: String, rect: Rect2) -> void: survol_commence.emit(texte, rect))
 			frise.survol_fini.connect(func() -> void: survol_fini.emit())
-			frise.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - RETRAIT - 2.0, 11.0)
+			frise.custom_minimum_size = Vector2(_largeur - MARGE * 2.0 - RETRAIT - 2.0, 11.0)
 			_en_retrait(frise)
 		if d.get("colosse_en_attente", false):
 			# Mission 2 : « Bâtir l'étage : 12000 oboles » était coupé dans le bouton ; le prix est écrit en milliers.
@@ -229,7 +255,7 @@ func mettre_a_jour(d: Dictionary) -> void:
 
 	var mois: int = d["sacrifice_mois"]
 	# Nuit 5 : la taxe ne prend place ici que quand elle approche (tout est dans la fenêtre Finances).
-	if mois <= DonneesEconomie.MOIS_D_AVERTISSEMENT_DU_TRIBUT:
+	if mois <= DonneesEconomie.MOIS_D_AVERTISSEMENT_DU_TRIBUT and (not resume or mois <= 1):
 		_ligne("Taxe du Roi", "ce mois-ci" if mois == 0 else "dans %d mois" % mois, Affichage.ETAT_ATTENTION if mois <= 2 else Affichage.ETAT_BON)
 		# 2026-11-22 : « 0 oboles » seul ne disait pas ce que c'est ; on dit comment le sacrifice se calcule.
 		# Mission 2 : le détail suit la déclaration et le bonus du Colosse (TableauDeBord.detail_du_sacrifice).
@@ -237,7 +263,7 @@ func mettre_a_jour(d: Dictionary) -> void:
 		if String(d.get("sacrifice_detail", "")) != "":
 			_note(String(d["sacrifice_detail"]))
 	# L'audit : pendant les mois d'avertissement, un clic change la déclaration.
-	if d.get("declaration_possible", false):
+	if d.get("declaration_possible", false) and not resume:
 		var bouton := _petit_bouton(String(d["declaration_nom"]), func() -> void: declaration_suivante_demandee.emit())
 		bouton.name = "Declaration"
 		bouton.tooltip_text = "Votre déclaration d'habitants au Roi Sans-Tête. Clic : changer."
@@ -246,13 +272,23 @@ func mettre_a_jour(d: Dictionary) -> void:
 
 	var arret: int = d["a_l_arret"]
 	# Rien à dire tant que rien n'est bâti : pas de « Travailleurs 0 / 0 » ni d'« Entretien 0 / mois ».
-	if d["travailleurs_disponibles"] == 0 and d["travailleurs_utilises"] == 0 and d["entretien"] == 0 and arret == 0:
-		_dimensionner()
+	if (d["travailleurs_disponibles"] == 0 and d["travailleurs_utilises"] == 0 and d["entretien"] == 0 and arret == 0) \
+			or (resume and arret == 0):
+		_finir()
 		return
 	_ligne("Travailleurs", "%s / %s" % [Aide._milliers(int(d["travailleurs_utilises"])), Aide._milliers(int(d["travailleurs_disponibles"]))], Affichage.ETAT_DANGER if arret > 0 else Affichage.ETAT_BON)
 	_note("La moitié des habitants travaille. Un bâtiment sans assez de travailleurs s'arrête.")
 	if arret > 0:
 		_note("%d bâtiment%s à l'arrêt" % [arret, "s" if arret > 1 else ""], Affichage.ETAT_DANGER.lightened(0.3))
+	_finir()
+
+
+func _finir() -> void:
+	if resume:
+		var tout := _petit_bouton("Tout voir", func() -> void: tout_voir_demande.emit())
+		tout.name = "ToutVoir"
+		(tout.get_parent() as MarginContainer).add_theme_constant_override("margin_left", 0)
+		tout.custom_minimum_size.x = _largeur - MARGE * 2.0 - 2.0
 	_dimensionner()
 
 
@@ -267,7 +303,7 @@ func _en_retrait(controle: Control) -> void:
 func _petit_bouton(texte: String, action: Callable) -> Bouton:
 	var bouton := Bouton.new(texte, action).serre()
 	bouton.add_theme_font_size_override("font_size", Affichage.TEXTE_HUD_MIN)
-	bouton.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - RETRAIT - 2.0, 14.0)
+	bouton.custom_minimum_size = Vector2(_largeur - MARGE * 2.0 - RETRAIT - 2.0, 14.0)
 	_en_retrait(bouton)
 	return bouton
 
@@ -317,28 +353,39 @@ func _note(texte: String, couleur: Color = Affichage.HUD_TEXTE_DISCRET) -> void:
 	var etiquette := ThemeHud.texte(Affichage.TEXTE_HUD_MIN, couleur)
 	etiquette.text = texte
 	etiquette.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	etiquette.custom_minimum_size = Vector2(LARGEUR - MARGE * 2.0 - RETRAIT - 2.0, 0)
+	etiquette.custom_minimum_size = Vector2(_largeur - MARGE * 2.0 - RETRAIT - 2.0, 0)
 	_en_retrait(etiquette)
 	# Une explication discrète va dans la bulle de sa ligne, et ne s'affiche que panneau déplié ; une note en
 	# couleur (un risque) reste toujours visible.
 	if couleur == Affichage.HUD_TEXTE_DISCRET:
 		_notes_de_la_ligne.append(texte)
-		etiquette.get_parent().visible = details_ouverts
+		etiquette.get_parent().visible = details_ouverts or dans_une_fenetre
 
 
 func _dimensionner() -> void:
 	_boite.size = Vector2.ZERO
+	_bouton_details.visible = not resume and not dans_une_fenetre
+	if dans_une_fenetre:
+		# Dans la fenêtre des objectifs : pas de titre ni de boutons à soi, la fenêtre décide de la place.
+		_titre.visible = false
+		_bouton_fermer.visible = false
+		var hauteur_du_contenu := _boite.get_combined_minimum_size().y
+		_defilement.position = Vector2.ZERO
+		_defilement.size = Vector2(_boite.custom_minimum_size.x + 4.0, minf(hauteur_du_contenu, 340.0))
+		custom_minimum_size = _defilement.size
+		size = custom_minimum_size
+		return
 	var contenu := _boite.get_combined_minimum_size().y
 	var hauteur_max := maxf(_bas_max - _haut - 3.0, 60.0)
 	var hauteur := minf(contenu + HAUTEUR_TITRE + MARGE * 2.0, hauteur_max)
-	size = Vector2(LARGEUR, hauteur)
+	size = Vector2(_largeur, hauteur)
 	_titre.position = Vector2(MARGE + 2.0, MARGE - 2.0)
-	_titre.size = Vector2(LARGEUR - 42.0, 14.0)
-	_bouton_fermer.deplacer(LARGEUR - 18.0, 3.0, 15.0, 15.0)
-	_bouton_details.deplacer(LARGEUR - 35.0, 3.0, 15.0, 15.0)
+	_titre.size = Vector2(_largeur - 42.0, 14.0)
+	_bouton_fermer.deplacer(_largeur - 18.0, 3.0, 15.0, 15.0)
+	_bouton_details.deplacer(_largeur - 35.0, 3.0, 15.0, 15.0)
 	_defilement.position = Vector2(MARGE, MARGE + HAUTEUR_TITRE)
-	_defilement.size = Vector2(LARGEUR - MARGE * 2.0 + 2.0, hauteur - HAUTEUR_TITRE - MARGE * 2.0)
-	position = Vector2(_ecran.x - LARGEUR - 3.0, _haut + 3.0)
+	_defilement.size = Vector2(_largeur - MARGE * 2.0 + 2.0, hauteur - HAUTEUR_TITRE - MARGE * 2.0)
+	position = Vector2(_ecran.x - _largeur - 3.0, _haut + 3.0)
 
 
 ## À droite, juste sous la barre du haut ; jamais plus bas que `bas_max` (le haut de la barre du bas).

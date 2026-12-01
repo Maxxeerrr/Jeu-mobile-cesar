@@ -1248,5 +1248,8 @@ d'enjeux ou d'événements » ; « trop de potagers » ; ennui à partir de l'an
   « Bâtiments détruits » (2026-12-01, demande de Max) : une ligne par sorte (combien, « Voir », « Reconstruire » et son
   prix), puis « Tout reconstruire ». On rebâtit au même endroit, au prix normal ; le plus urgent d'abord : nourriture,
   eau, pompiers. Le temps s'arrête tant qu'elle est ouverte. La ville retient ces ruines (sauvegardées) jusqu'à ce qu'on rebâtisse à leur place. Un son quand un danger nouveau apparaît.
+- **Panneau des objectifs en bref** (2026-12-01, demande de Max : « toutes les infos sont à l'écran ») : à l'écran,
+  seulement les habitants, l'ordre et la demande du Roi (et le Colosse quand un étage attend un clic) ; « Tout voir »
+  ouvre la fenêtre « Objectifs » avec tout le détail et les explications. Le temps s'arrête tant qu'elle est ouverte.
 - **Marques sur la carte, toujours visibles** : une goutte bleue sur les habitations sans eau, une croix violette sur
   celles exposées à la maladie, un losange rouge sur les bâtiments détruits.
