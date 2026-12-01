@@ -144,7 +144,7 @@ static func details_du_mecontentement(ville: Ville, deja: Dictionary = {}) -> St
 			else ReglesMecontentement.variation_du_mecontentement(ville, _causes_du_mois_en_cours(ville), couverture)
 	lignes.append("Le mois prochain : %+d (si rien ne change)" % variation)
 	lignes.append("À %d : les habitants refusent l'impôt. À %d : révolte (%d bâtiments détruits)." % [
-			eco.SEUIL_DE_REFUS_DE_L_IMPOT, eco.SEUIL_D_EMEUTE, eco.BATIMENTS_DETRUITS_PAR_EMEUTE])
+			eco.SEUIL_DE_REFUS_DE_L_IMPOT, eco.SEUIL_D_EMEUTE, ReglesMecontentement.batiments_detruits_par_l_emeute(ville)])
 	return "\n".join(lignes)
 
 

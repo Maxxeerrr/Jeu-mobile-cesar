@@ -298,13 +298,13 @@ En cas de contrôle : vous payez la taxe complète, plus une amende de %d fois l
 		{"titre": "La colère", "texte": """La jauge monte chaque mois avec : la famine (+%d), l'impôt haut (+%d), un trésor négatif (+%d), chaque habitation sans eau (+%d, au plus +%d ; dans une grande ville, +1 seulement par %d %% des habitations sans eau), une taxe du Roi impayée (+%d).
 Elle baisse de %d par mois s'il n'y a aucune de ces causes, et l'impôt bas la fait baisser de %d de plus.
 
-À %d, les habitants refusent l'impôt. À %d, c'est la révolte : les %d bâtiments les plus chers sont détruits, puis la jauge retombe à %d.
+À %d, les habitants refusent l'impôt. À %d, c'est la révolte : les bâtiments les plus chers sont détruits (%d au moins, %d %% des bâtiments dans une grande ville), puis la jauge retombe à %d.
 
 Pour la calmer : passez l'impôt sur « Bas », amenez l'eau partout, apportez de la nourriture à la ville et gardez de quoi payer la taxe du Roi.""" % [
 			eco.MECONTENTEMENT_FAMINE, eco.MECONTENTEMENT_DU_TAUX["haut"], eco.MECONTENTEMENT_TRESOR_NEGATIF,
 			eco.MECONTENTEMENT_PAR_HABITATION_SANS_EAU, eco.MECONTENTEMENT_SANS_EAU_AU_PLUS, eco.POURCENT_SANS_EAU_PAR_POINT, eco.MECONTENTEMENT_TRIBUT_IMPAYE,
 			-eco.MECONTENTEMENT_CALME, -eco.MECONTENTEMENT_DU_TAUX["bas"],
-			eco.SEUIL_DE_REFUS_DE_L_IMPOT, eco.SEUIL_D_EMEUTE, eco.BATIMENTS_DETRUITS_PAR_EMEUTE, eco.MECONTENTEMENT_APRES_EMEUTE]},
+			eco.SEUIL_DE_REFUS_DE_L_IMPOT, eco.SEUIL_D_EMEUTE, eco.BATIMENTS_DETRUITS_PAR_EMEUTE, roundi(eco.PART_DETRUITE_PAR_EMEUTE * 100.0), eco.MECONTENTEMENT_APRES_EMEUTE]},
 
 		{"titre": "Nourriture et famine", "texte": """Une part de nourriture nourrit %d habitants par mois. Sans grenier, la nourriture récoltée est perdue ; sans nourriture, les marchés ne servent personne et les habitations redescendent.
 Après %d mois de famine d'affilée, %s des habitations sont abandonnées chaque mois.

@@ -245,9 +245,11 @@ La jauge reste toujours entre 0 et 100.
 ### 10.7 Troubles des ombres
 - **À partir de 80** : les âmes refusent de payer. **Aucun impôt n'est
   encaissé** ce mois-ci (l'entretien, lui, reste dû).
-- **À 100** : troubles des ombres. Chaque mois, **les 2 bâtiments les plus chers** de la
+- **À 100** : troubles des ombres. Chaque mois, **les bâtiments les plus chers** de la
   ville (hors routes et habitations) sont **détruits**, et la jauge retombe à
-  **60**.
+  **60**. Combien : **3 % des bâtiments de la ville** (routes exceptées, maisons comprises), arrondi
+  au-dessus, et **au moins 2** (2026-12-01, décision de Max : « 2 bâtiments quand on a 10 000 âmes, c'est peu » ;
+  avant, toujours 2 ; à relire).
 - Le choix est **sans hasard** exprès : le hasard n'arrive qu'avec les
   imprévus de la session S10.2.
 

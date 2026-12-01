@@ -132,6 +132,16 @@ static func refus_de_l_impot(ville: Ville) -> bool:
 
 ## Les bâtiments que viserait une émeute : les plus chers, hors routes et
 ## habitations. À prix égal, le premier dans l'ordre de lecture de la carte.
+## Combien de bâtiments une révolte détruit : au moins BATIMENTS_DETRUITS_PAR_EMEUTE, et PART_DETRUITE_PAR_EMEUTE des
+## bâtiments de la ville (routes exceptées, maisons comprises), arrondi au-dessus (2026-12-01, REGLES.md 10.7).
+static func batiments_detruits_par_l_emeute(ville: Ville) -> int:
+	var batiments := 0
+	for c in ville.carte.cases:
+		if c.batiment != Case.AUCUN_BATIMENT and c.batiment != DonneesBatiments.BATIMENT_ROUTE:
+			batiments += 1
+	return maxi(DonneesEconomie.BATIMENTS_DETRUITS_PAR_EMEUTE, ceili(batiments * DonneesEconomie.PART_DETRUITE_PAR_EMEUTE))
+
+
 static func cibles_de_l_emeute(ville: Ville) -> Array[Dictionary]:
 	var largeur := ville.carte.largeur
 	var cibles: Array[Dictionary] = []
@@ -156,7 +166,7 @@ static func cibles_de_l_emeute(ville: Ville) -> Array[Dictionary]:
 	)
 
 	var retenues: Array[Dictionary] = []
-	for cible in cibles.slice(0, DonneesEconomie.BATIMENTS_DETRUITS_PAR_EMEUTE):
+	for cible in cibles.slice(0, batiments_detruits_par_l_emeute(ville)):
 		retenues.append({"x": cible["x"], "y": cible["y"], "batiment": cible["batiment"]})
 	return retenues
 

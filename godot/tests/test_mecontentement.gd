@@ -328,3 +328,17 @@ func test_dans_une_grande_ville_quelques_maisons_sans_eau_ne_font_pas_le_maximum
 func test_dans_une_petite_ville_la_regle_d_avant_ne_change_pas() -> void:
 	_poser_des_tentes(4)
 	assert_eq(ReglesMecontentement.colere_du_manque_d_eau(ville), 4)
+
+
+## 2026-12-01 (décision de Max) : une révolte détruit 3 % des bâtiments de la ville (routes exceptées, maisons
+## comprises), arrondi au-dessus, et au moins 2.
+func test_la_revolte_detruit_3_pourcent_des_batiments_et_au_moins_2() -> void:
+	assert_eq(DonneesEconomie.PART_DETRUITE_PAR_EMEUTE, 0.03)
+	assert_eq(ReglesMecontentement.batiments_detruits_par_l_emeute(ville), 2, "une ville vide : au moins 2")
+	var libres := AidesDeTest.positions_du_terrain(ville.carte, "herbe", true)
+	for i in 101:
+		ReglesCarte.lire_case(ville.carte, libres[i].x, libres[i].y).batiment = "temple"
+	for i in range(101, 131):
+		ReglesCarte.lire_case(ville.carte, libres[i].x, libres[i].y).batiment = DonneesBatiments.BATIMENT_ROUTE
+	assert_eq(ReglesMecontentement.batiments_detruits_par_l_emeute(ville), 4, "101 bâtiments (routes exceptées) : 3,03 → 4")
+	assert_eq(ReglesMecontentement.cibles_de_l_emeute(ville).size(), 4)

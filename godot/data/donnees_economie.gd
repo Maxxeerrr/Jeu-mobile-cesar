@@ -92,7 +92,11 @@ const MECONTENTEMENT_CALME: int = -3
 const SEUIL_DE_REFUS_DE_L_IMPOT: int = 80
 const SEUIL_D_EMEUTE: int = 100
 const MECONTENTEMENT_APRES_EMEUTE: int = 60
+## Au moins ce nombre de bâtiments détruits par une révolte…
 const BATIMENTS_DETRUITS_PAR_EMEUTE: int = 2
+## … et, dans une grande ville, cette part de ses bâtiments (routes exceptées, maisons comprises), arrondie au-dessus
+## (2026-12-01, décision de Max : « 2 bâtiments quand on a 10 000 âmes, c'est peu » ; à relire, REGLES.md 10.7).
+const PART_DETRUITE_PAR_EMEUTE: float = 0.03
 
 ## Main-d'œuvre (section 12.2) : la part des habitants qui travaille,
 ## arrondie vers le bas pour la ville entière.

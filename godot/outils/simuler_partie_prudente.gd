@@ -353,6 +353,10 @@ func _jouer_une_partie(graine: int, detail: bool) -> Dictionary:
 				paliers[palier] = mois
 		if mois % 12 == 0:
 			tresors[mois / 12] = ville.tresor
+			# 2026-12-01 : combien une révolte détruirait à cette taille de ville (REGLES.md 10.7).
+			if OS.get_cmdline_user_args().has("--revolte"):
+				print("    an %2d : %5d âmes, une révolte détruirait %d bâtiments" % [mois / 12, population,
+						ReglesMecontentement.batiments_detruits_par_l_emeute(ville)])
 		if mois == 96:
 			_quartiers_an_8.append(ville.quartiers_illumines)
 			if OS.get_cmdline_user_args().has("--analyse-quartiers"):
