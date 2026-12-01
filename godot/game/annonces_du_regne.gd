@@ -120,6 +120,28 @@ static func texte_de_la_demande(ville: Ville) -> String:
 			return "Garder %s de nourriture en réserve (vous en avez %s)" % [Aide._milliers(int(p["cible"])), Aide._milliers(int(p["valeur"]))]
 		"calme":
 			return "Faire descendre la colère à %d ou moins (elle est à %d)" % [int(p["cible"]), int(p["valeur"])]
+		"offrande":
+			return "Garder %s or au trésor jusqu'au verdict : le Roi les prendra (vous en avez %s)" % [Aide._milliers(int(p["cible"])), Aide._milliers(int(p["valeur"]))]
+	return ""
+
+
+## La même demande en quelques mots, pour le panneau des objectifs : « 1 142 / 1 442 habitants ».
+static func court_de_la_demande(ville: Ville) -> String:
+	var p := ReglesDemandes.progression(ville)
+	if p.is_empty():
+		return ""
+	var avoir := "%s / %s" % [Aide._milliers(int(p["valeur"])), Aide._milliers(int(p["cible"]))]
+	match ville.demande:
+		"batir":
+			return "%s « %s »" % [avoir, String(DonneesBatiments.BATIMENTS[String(ville.demande_depart["batiment"])]["nom"])]
+		"ames":
+			return avoir + " habitants"
+		"reserve":
+			return avoir + " de nourriture"
+		"calme":
+			return "Colère %d (viser %d ou moins)" % [int(p["valeur"]), int(p["cible"])]
+		"offrande":
+			return "Garder %s or" % Aide._milliers(int(p["cible"]))
 	return ""
 
 
@@ -141,6 +163,8 @@ static func verdict_de_la_demande(verdict: Dictionary, ville: Ville) -> Dictiona
 	var lignes: Array[Dictionary] = []
 	var carte: Dictionary
 	if verdict["tenue"]:
+		if String(verdict["demande"]) == "offrande":
+			lignes.append(_ligne("Le Roi a pris %s or au trésor." % Aide._milliers(int(verdict["cible"])), Journal.GRAVITE_INFO))
 		lignes.append(_ligne("Le Roi est content : +%s au score, −%d de colère." % [Aide._milliers(DonneesDemandes.POINTS_D_UNE_DEMANDE_TENUE),
 				DonneesDemandes.CALME_D_UNE_DEMANDE_TENUE], Journal.GRAVITE_BON))
 		lignes.append(_ligne("Demandes tenues ce règne : %d." % ville.demandes_tenues, Journal.GRAVITE_BON))

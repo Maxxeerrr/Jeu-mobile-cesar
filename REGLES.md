@@ -1221,12 +1221,15 @@ d'enjeux ou d'événements » ; « trop de potagers » ; ennui à partir de l'an
 ### 22.2 Les demandes du Roi (nouvelle règle)
 - En plus de l'ordre de l'année, **chaque année des ans 3 à 10**, le Roi fait une **demande** quand on entre au
   **mois 6**. Elle est jugée à la **fin du mois 9** (4 mois pour la tenir).
-- Quatre sortes, tirées au hasard (jamais la même deux ans de suite) ; le niveau suit l'humeur du Roi (17.6) :
+- Cinq sortes, tirées au hasard (jamais la même deux ans de suite) ; le niveau suit l'humeur du Roi (17.6) :
   - **De nouveaux bâtiments** : avoir 2 (ans 3-4), 3 (ans 5-7) ou 4 (ans 8-10) bâtiments de plus d'un service que la
     ville a déjà (Temple, École, Théâtre, Bains, Vigiles, Marché, Fontaine, Petit autel ; tiré parmi ceux qu'elle a) ;
   - **Plus d'habitants** : 10 % d'habitants de plus qu'à l'annonce (au moins 300 de plus) ;
   - **Des réserves** : au verdict, assez de nourriture en réserve pour 3 mois de repas (comptés à l'annonce) ;
-  - **Une ville calme** : au verdict, la colère a baissé de 20 (tirée seulement si la colère est d'au moins 20).
+  - **Une ville calme** : au verdict, la colère a baissé de 20 (tirée seulement si la colère est d'au moins 20) ;
+  - **Une offrande d'or** (ajoutée le 2026-12-01, à relire) : au verdict, le trésor a encore **le quart** de ce qu'il
+    avait à l'annonce (arrondi à 500 en dessous) ; **le Roi prend cet or**. Tirée seulement si le trésor a au moins
+    **20 000 or**. But : donner un usage à l'or qui s'entasse en fin de partie (voir les mesures 22.4).
 - **Tenue : +1 000 au score et −10 de colère. Ratée : rien** (c'est une chance, pas une menace : la ville est déjà
   assez punie par ailleurs).
 - Le score (17.5) compte donc aussi **1 000 points par demande tenue**.

@@ -1879,7 +1879,11 @@ func _ajouter_les_ruines(les_alertes: Array[Dictionary]) -> void:
 		liste.append("%s%s" % [nom, "" if noms[nom] == 1 else " (×%d)" % noms[nom]])
 	var cases: Array[Vector2i] = []
 	cases.assign(ville.ruines.keys())
-	les_alertes.append({"cle": "ruines", "gravite": TableauDeBord.ALERTE_ATTENTION, "cases": cases,
+	# Juste après les dangers : la seule alerte qui se règle d'un clic ne doit pas passer sous la limite d'affichage.
+	var place := 0
+	while place < les_alertes.size() and les_alertes[place]["gravite"] == TableauDeBord.ALERTE_DANGER:
+		place += 1
+	les_alertes.insert(place, {"cle": "ruines", "gravite": TableauDeBord.ALERTE_ATTENTION, "cases": cases,
 			"texte": "%s à reconstruire" % Journal.accorde(ville.ruines.size(), "bâtiment détruit", "bâtiments détruits"),
 			"details": "Perdus : %s.\nIls sont cerclés de rouge sur la carte.\nClic : aller voir. « Reconstruire » les rebâtit tous (%s or)." % [", ".join(liste), Aide._milliers(cout)],
 			"action": "Reconstruire (%s or)" % Aide._milliers(cout)})

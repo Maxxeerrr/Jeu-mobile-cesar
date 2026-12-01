@@ -125,3 +125,35 @@ func test_les_ruines_sont_sauvegardees() -> void:
 	ville.ruines = {Vector2i(3, 4): "ferme"}
 	var relue := Sauvegarde.depuis_dictionnaire(JSON.parse_string(JSON.stringify(Sauvegarde.vers_dictionnaire(ville))))
 	assert_eq(relue.ruines, {Vector2i(3, 4): "ferme"})
+
+
+## Nuit 5, suite : l'offrande d'or, pour l'or qui dort en fin de partie.
+func test_l_offrande_n_est_demandee_qu_a_un_tresor_bien_rempli() -> void:
+	var ville := _ville()
+	ville.tresor = 19999
+	assert_false(ReglesDemandes.sortes_possibles(ville).has("offrande"))
+	ville.tresor = 20000
+	assert_true(ReglesDemandes.sortes_possibles(ville).has("offrande"))
+
+
+func test_l_offrande_vaut_le_quart_du_tresor_arrondi() -> void:
+	var ville := _ville()
+	ville.tresor = 41234
+	ville.derniere_demande = ""
+	# Le hasard tombe sur la dernière sorte possible : l'offrande.
+	assert_eq(ReglesDemandes.annoncer(ville, func() -> float: return 0.999), "offrande")
+	assert_eq(ville.demande_depart["cible"], 10000)
+
+
+func test_une_offrande_tenue_prend_l_or_et_une_ratee_ne_prend_rien() -> void:
+	var ville := _ville()
+	ville.tresor = 30000
+	ville.demande = "offrande"
+	ville.demande_depart = {"sorte": "offrande", "cible": 7500}
+	assert_true(ReglesDemandes.juger(ville)["tenue"])
+	assert_eq(ville.tresor, 22500)
+	ville.tresor = 5000
+	ville.demande = "offrande"
+	ville.demande_depart = {"sorte": "offrande", "cible": 7500}
+	assert_false(ReglesDemandes.juger(ville)["tenue"])
+	assert_eq(ville.tresor, 5000)

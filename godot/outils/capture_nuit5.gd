@@ -25,6 +25,9 @@ func _initialize() -> void:
 		func() -> void: _jouer_jusqu_a(40),
 		func() -> void: _scene.commandes.centrer_sur(Affichage.centre_sol(_centre_de_la_ville().x, _centre_de_la_ville().y)),
 		func() -> void: _scene.passer_un_mois(),
+		# Le vrai parchemin de l'année (s'il s'est ouvert) cacherait les photos suivantes.
+		func() -> void: _scene.edit_du_roi.tout_effacer(),
+		func() -> void: _scene.changer_la_vitesse("pause"),
 		func() -> void: _attendre(30),
 		func() -> void: _ecarter_le_curseur(),
 		func() -> void: _capturer_et_verifier("hud"),

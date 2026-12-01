@@ -25,6 +25,8 @@ static func sortes_possibles(ville: Ville) -> Array[String]:
 			continue
 		if sorte == "batir" and batiments_possibles(ville).is_empty():
 			continue
+		if sorte == "offrande" and ville.tresor < int(DonneesDemandes.DEFINITIONS["offrande"]["tresor_minimum"]):
+			continue
 		possibles.append(sorte)
 	return possibles
 
@@ -71,6 +73,9 @@ static func annoncer(ville: Ville, hasard: Callable) -> String:
 			depart["cible"] = ReglesTemps.consommation_du_mois(ville) * int(definition["mois"])
 		"calme":
 			depart["cible"] = maxi(0, ville.mecontentement - int(definition["baisse"]))
+		"offrande":
+			var arrondi := int(definition["arrondi"])
+			depart["cible"] = maxi(arrondi, int(ville.tresor * float(definition["part"])) / arrondi * arrondi)
 	ville.demande = sorte
 	ville.demande_depart = depart
 	ville.derniere_demande = sorte
@@ -97,10 +102,13 @@ static func progression(ville: Ville) -> Dictionary:
 		"calme":
 			valeur = ville.mecontentement
 			remplie = valeur <= cible
+		"offrande":
+			valeur = ville.tresor
+			remplie = valeur >= cible
 	return {"valeur": valeur, "cible": cible, "remplie": remplie}
 
 
-## Juge la demande (fin du mois 9) : tenue, des points et du calme. Renvoie { "demande", "tenue", "valeur", "cible" },
+## Juge la demande (fin du mois 9) : tenue, des points et du calme (et, pour une offrande, le Roi prend l'or). Renvoie { "demande", "tenue", "valeur", "cible" },
 ## ou {} s'il n'y en avait pas. La demande est oubliée ensuite.
 static func juger(ville: Ville) -> Dictionary:
 	if ville.demande == DonneesDemandes.AUCUNE:
@@ -109,6 +117,8 @@ static func juger(ville: Ville) -> Dictionary:
 	var tenue := bool(p["remplie"])
 	if tenue:
 		ville.demandes_tenues += 1
+		if ville.demande == "offrande":
+			ville.tresor -= int(p["cible"])
 		ville.mecontentement = maxi(DonneesEconomie.MECONTENTEMENT_MINIMUM, ville.mecontentement - DonneesDemandes.CALME_D_UNE_DEMANDE_TENUE)
 	var verdict := {"demande": ville.demande, "tenue": tenue, "valeur": p["valeur"], "cible": p["cible"],
 			"batiment": String(ville.demande_depart.get("batiment", ""))}

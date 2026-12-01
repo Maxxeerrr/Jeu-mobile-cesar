@@ -302,7 +302,7 @@ static func objectifs(ville: Ville, deja: Dictionary = {}) -> Dictionary:
 		"score": p["score"],
 		"carte": Stockage.nom_de_la_carte(ville.numero_de_carte),
 		"decret": p["decret"] if p.has("decret") else decret_affiche(ville, p.get("couverture", {})),
-		"demande_texte": AnnoncesDuRegne.texte_de_la_demande(ville),
+		"demande_texte": AnnoncesDuRegne.court_de_la_demande(ville),
 		"demande_remplie": bool(ReglesDemandes.progression(ville).get("remplie", false)),
 		"colosse_etages": ville.etages_du_colosse, "colosse_total": ReglesColosse.nombre_d_etages(),
 		"colosse_en_attente": ReglesColosse.a_un_sceau_en_attente(ville),
@@ -367,7 +367,7 @@ static func conseil_du_quartier(q: Dictionary) -> String:
 		return "Presque illuminé : encore un peu de patience"
 	var combien: int = int(q["sans_nourriture"]) if service == DonneesServices.SERVICE_NOURRITURE \
 			else int((q["manques"] as Dictionary).get(service, 0))
-	return "Presque illuminé : il manque %s à %s" % [_article(service), Journal.accorde(combien, "habitation", "habitations")]
+	return "Presque : il manque %s à %s" % [_article(service), Journal.accorde(combien, "habitation", "habitations")]
 
 
 ## « l'eau », « la nourriture », « les loisirs »… (le nom simple du service, avec son article).

@@ -54,3 +54,14 @@ Tests : tous passent (1 000 et plus), le projet s'ouvre sans erreur.
 - Le nom « demande du Roi » est nouveau (mots simples, pas dans `THEME_MORTS.md`) : à valider.
 - La décision du checkpoint de `jouable` (fusion) est toujours vide dans `ROADMAP.md` ; j'ai ajouté celle de `nuit-5`.
 - Crédits Scenario utilisés : **0** (parchemin, signature et sceau dessinés par le code).
+
+## Suite du matin (2026-12-01, 1 h)
+
+- **Nouvelle demande du Roi : « Une offrande d'or »** (à relire, `REGLES.md` 22.2). Tirée seulement si le trésor a au
+  moins 20 000 or. Au verdict (fin du mois 9), si le trésor a encore le quart de ce qu'il avait à l'annonce, le Roi
+  prend cet or : +1 000 au score, −10 de colère. Elle donne un usage à l'or qui s'entasse en fin de partie.
+- **Alerte « à reconstruire »** : elle passe juste après les dangers, au lieu d'être coupée quand il y a déjà 4 alertes.
+- **Alertes courtes** : « 3 bâtiments en feu › » ne passe plus sur deux lignes.
+- **Ruines sur la carte** : cadre rouge plus léger (la marque « ! » reste bien visible).
+- **Panneau des objectifs** : la demande tient sur une ligne (« 1 142 / 1 442 habitants »), le conseil du quartier
+  presque illuminé est plus court.

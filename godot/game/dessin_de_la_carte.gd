@@ -1278,7 +1278,7 @@ func _dessiner_les_marques_des_dangers(calque: Node2D) -> void:
 		var centre: Vector2
 		if sorte == MARQUE_RUINE:
 			# Le sol de la ruine, cerné de rouge, et la marque juste au-dessus.
-			_losange(calque, p, Color(Affichage.ETAT_DANGER, 0.18), Color(Affichage.ETAT_DANGER, 0.85), 1.4, 1.0)
+			_losange(calque, p, Color(Affichage.ETAT_DANGER, 0.12), Color(Affichage.ETAT_DANGER, 0.5), 1.0, 1.0)
 			centre = Affichage.centre_sol(p.x, p.y) + Vector2(0, -9)
 		elif c.maison != null:
 			var rect := Affichage.rect_debout(p.x, p.y, Affichage.echelle_de_la_case(c, p))

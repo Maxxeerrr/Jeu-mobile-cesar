@@ -103,12 +103,12 @@ func _fabriquer(texte: String, gravite: String, details: String, cle: String, ca
 	var etiquette := ThemeHud.texte(Affichage.TEXTE_HUD, couleur.lightened(0.45))
 	etiquette.text = texte
 	etiquette.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	# Une seule ligne si le texte tient, sinon il passe à la ligne à LARGEUR_MAX.
-	var largeur_du_texte := etiquette.get_theme_font("font").get_string_size(etiquette.text, HORIZONTAL_ALIGNMENT_LEFT, -1, Affichage.TEXTE_HUD).x
-	etiquette.custom_minimum_size = Vector2(minf(LARGEUR_MAX - 20.0, largeur_du_texte + 4.0), 0)
 	# Nuit 5 : « › » dit qu'un clic montre l'endroit ; une alerte peut aussi porter un bouton (reconstruire).
 	if not cases.is_empty():
 		etiquette.text += "  ›"
+	# Une seule ligne si le texte tient, sinon il passe à la ligne à LARGEUR_MAX (mesuré avec le « › »).
+	var largeur_du_texte := etiquette.get_theme_font("font").get_string_size(etiquette.text, HORIZONTAL_ALIGNMENT_LEFT, -1, Affichage.TEXTE_HUD).x
+	etiquette.custom_minimum_size = Vector2(minf(LARGEUR_MAX - 20.0, largeur_du_texte + 6.0), 0)
 	if action == "":
 		p.add_child(etiquette)
 	else:

@@ -20,13 +20,16 @@ const CALME_D_UNE_DEMANDE_TENUE: int = 10
 ##   batir   : `nombre[niveau]` bâtiments de plus d'un service que la ville a déjà (tiré parmi `batiments`) ;
 ##   ames    : `part` d'habitants de plus qu'à l'annonce (au moins `au_moins`) ;
 ##   reserve : au verdict, assez de nourriture en réserve pour `mois` mois de repas ;
-##   calme   : au verdict, la colère a baissé d'au moins `baisse` (tirée seulement si la colère est d'au moins `baisse`).
+##   calme   : au verdict, la colère a baissé d'au moins `baisse` (tirée seulement si la colère est d'au moins `baisse`) ;
+##   offrande: (nuit 5, suite) au verdict, le trésor a encore `part` de ce qu'il avait à l'annonce (arrondi à `arrondi`) ;
+##             le Roi prend cet or. Tirée seulement si le trésor a au moins `tresor_minimum` (l'or qui dort en fin de partie).
 ## Le niveau suit l'humeur du Roi, comme les ordres (ReglesDecrets.niveau_du_roi : 0, 1 ou 2).
-const SORTES: Array[String] = ["batir", "ames", "reserve", "calme"]
+const SORTES: Array[String] = ["batir", "ames", "reserve", "calme", "offrande"]
 const DEFINITIONS: Dictionary = {
 	"batir": {"nom": "De nouveaux bâtiments", "nombre": [2, 3, 4],
 			"batiments": ["temple", "ecole", "theatre", "bains", "vigiles", "marche", "fontaine", "petitAutel"]},
 	"ames": {"nom": "Plus d'habitants", "part": 0.10, "au_moins": 300},
 	"reserve": {"nom": "Des réserves", "mois": 3},
 	"calme": {"nom": "Une ville calme", "baisse": 20},
+	"offrande": {"nom": "Une offrande d'or", "part": 0.25, "tresor_minimum": 20000, "arrondi": 500},
 }
