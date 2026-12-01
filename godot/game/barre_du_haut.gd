@@ -472,11 +472,13 @@ func zones_occupees() -> Array[Rect2]:
 func mettre_a_jour(d: Dictionary) -> void:
 	var avec: bool = d.get("avec_variations", false)
 	_oboles.ecrire(Aide._milliers(int(d["oboles"])), d.get("oboles_var", 0), avec)
-	_ames.ecrire(Aide._milliers(int(d["ames"])), d.get("ames_var", 0), avec)
-	_offrandes.ecrire(Aide._milliers(int(d["offrandes"])), d.get("offrandes_var", 0), avec)
+	# Audit PC (2026-12-01) : seule la variation de l'or reste écrite (le revenu du mois) ; celles des habitants et
+	# de la nourriture passent dans la bulle, au survol (sur téléphone, il n'y avait pas de survol).
+	_ames.ecrire(Aide._milliers(int(d["ames"])), 0, false)
+	_offrandes.ecrire(Aide._milliers(int(d["offrandes"])), 0, false)
 	_oboles.details = d.get("details_oboles", "")
-	_ames.details = d.get("details_ames", "")
-	_offrandes.details = d.get("details_offrandes", "")
+	_ames.details = _avec_la_variation(String(d.get("details_ames", "")), int(d.get("ames_var", 0)), avec)
+	_offrandes.details = _avec_la_variation(String(d.get("details_offrandes", "")), int(d.get("offrandes_var", 0)), avec)
 	_oboles.valeur.add_theme_color_override("font_color", Affichage.ETAT_DANGER if int(d["oboles"]) < 0 else Affichage.HUD_OR)
 	_texte_date.text = d["date"]
 	_texte_sacrifice.text = d["sacrifice"]
@@ -489,6 +491,15 @@ func mettre_a_jour(d: Dictionary) -> void:
 	_mecontentement.ecrire(d.get("mecontentement", 0), d.get("mecontentement_max", DonneesEconomie.MECONTENTEMENT_MAXIMUM),
 			d.get("mecontentement_seuil", DonneesEconomie.SEUIL_DE_REFUS_DE_L_IMPOT), d.get("details_mecontentement", ""))
 	placer(_largeur_ecran)
+
+
+## La bulle d'une pastille, avec sa variation du dernier mois en tête (« Le mois dernier : +40 »).
+static func _avec_la_variation(details: String, variation: int, avec: bool) -> String:
+	if not avec or variation == 0:
+		return details
+	var ligne := "Le mois dernier : %s" % (("+%s" if variation > 0 else "−%s") % Aide._milliers(absi(variation)))
+	return ligne if details == "" else "%s
+%s" % [ligne, details]
 
 
 ## Nuit 3 : un nouveau mois a changé les oboles : la variation écrite dans la pastille s'allume puis

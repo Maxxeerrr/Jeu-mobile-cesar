@@ -61,3 +61,9 @@ func test_un_batiment_nouveau_porte_un_point_d_or_jusqu_au_survol() -> void:
 
 func test_l_ouverture_de_batiments_ne_fait_plus_de_pastille() -> void:
 	assert_eq(Journal.PRIORITE_DES_SORTES["ouverture"], FileDesNotifications.INFO)
+
+
+func test_les_variations_des_habitants_et_de_la_nourriture_passent_dans_la_bulle() -> void:
+	assert_eq(BarreDuHaut._avec_la_variation("Habitants : 1 200", 40, true), "Le mois dernier : +40\nHabitants : 1 200")
+	assert_eq(BarreDuHaut._avec_la_variation("", -12, true), "Le mois dernier : −12")
+	assert_eq(BarreDuHaut._avec_la_variation("x", 0, true), "x")
