@@ -507,7 +507,8 @@ static func _milliers(n: int) -> String:
 	var texte := str(absi(n))
 	var resultat := ""
 	while texte.length() > 3:
-		resultat = " " + texte.substr(texte.length() - 3) + resultat
+		# Espace insécable : un nombre n'est jamais coupé en fin de ligne (« 93 910 »).
+		resultat = " " + texte.substr(texte.length() - 3) + resultat
 		texte = texte.substr(0, texte.length() - 3)
 	return ("-" if n < 0 else "") + texte + resultat
 

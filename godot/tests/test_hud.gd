@@ -173,7 +173,7 @@ func _rects_du_hud(ecran: Vector2) -> Array[Rect2]:
 	var haut := BarreDuHaut.new()
 	add_child_autofree(haut)
 	haut.mettre_a_jour({"oboles": 18567, "ames": 1240, "offrandes": 228, "date": "An 10, mois 12",
-			"sacrifice": "Taxe ce mois-ci : 128 450 or", "impot": "Normal", "avec_variations": true, "oboles_var": -1234, "ames_var": 25, "offrandes_var": -8})
+			"sacrifice": "Taxe ce mois-ci : 128 450 or", "impot": "Normal", "avec_variations": true, "oboles_var": -1234, "ames_var": 25, "offrandes_var": -8})
 	haut.placer(ecran.x)
 	var bas := BarreDeConstruction.new()
 	add_child_autofree(bas)
@@ -778,7 +778,7 @@ func test_la_fiche_nomme_ce_qui_manque_a_une_habitation_qui_va_redescendre() -> 
 func test_l_aide_explique_le_but_du_jeu() -> void:
 	var texte := Aide.texte_du_but_du_jeu()
 	assert_true(texte.contains("10 ANS"))
-	assert_true(texte.contains("Capitale des morts (20 000 habitants)"))
+	assert_true(texte.contains("Capitale des morts (20 000 habitants)"))
 	assert_true(texte.contains("6. Couronne, %s or" % Aide._milliers(DonneesColosse.COUTS_DES_ETAGES[5])))
 	assert_true(Aide.texte_de_l_aide().begins_with("LE BUT DU JEU"))
 	assert_eq(Aide.chapitres()[0]["titre"], "Le but du jeu", "le premier chapitre ouvert")
@@ -1087,9 +1087,9 @@ func test_le_journal_ne_plante_pas_si_le_batiment_maudit_a_disparu() -> void:
 ## Mission 2 : avec le score, le bilan de l'année dit ce que l'année a rapporté (comme la carte du jugement).
 func test_le_bilan_de_l_annee_du_journal_dit_le_score() -> void:
 	var bilan := Journal.bilan_de_l_an(3, 1200, 800, 950, 4200, 1800)
-	assert_string_contains(String(bilan["texte"]), "score 4 200 (+2 400)")
+	assert_string_contains(String(bilan["texte"]), "score 4 200 (+2 400)")
 	assert_false(String(Journal.bilan_de_l_an(3, 1200, 800, 950)["texte"]).contains("score"), "sans score : comme avant")
-	assert_string_contains(String(Journal.bilan_de_l_an(4, 700, 1200, 50, 2700, 3200)["texte"]), "score 2 700 (−500)", "une année qui recule le dit")
+	assert_string_contains(String(Journal.bilan_de_l_an(4, 700, 1200, 50, 2700, 3200)["texte"]), "score 2 700 (−500)", "une année qui recule le dit")
 
 
 func test_le_panneau_propose_de_voir_le_quartier_presque_illumine() -> void:

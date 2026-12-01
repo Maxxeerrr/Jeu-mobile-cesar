@@ -63,6 +63,9 @@ Tests : tous passent (1 000 et plus), le projet s'ouvre sans erreur.
 - **Alerte « à reconstruire »** : elle passe juste après les dangers, au lieu d'être coupée quand il y a déjà 4 alertes.
 - **Alertes courtes** : « 3 bâtiments en feu › » ne passe plus sur deux lignes.
 - **Ruines sur la carte** : cadre rouge plus léger (la marque « ! » reste bien visible).
+- **« Plus d'habitants »** n'est plus demandé après l'an 6 (la carte est presque pleine), comme l'ordre « Grande ville ».
+- **Les grands nombres ne sont plus coupés** en fin de ligne (« 93 910 ») : espace insécable partout.
+- **Le parchemin du Colosse** dit maintenant que le bouton est aussi dans Finances.
 - **Panneau des objectifs** : la demande tient sur une ligne (« 1 142 / 1 442 habitants »), le conseil du quartier
   presque illuminé est plus court.
 

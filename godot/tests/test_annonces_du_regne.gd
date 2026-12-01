@@ -505,7 +505,7 @@ func test_l_exemple_du_tutoriel_montre_un_decret_sans_en_lancer() -> void:
 	assert_eq(ville.decret, DonneesDecrets.AUCUN)
 
 
-## Le bouton « Bâtir » du Colosse tient dans le panneau, même pour la Couronne (50 000 oboles).
+## Le bouton « Bâtir » du Colosse tient dans le panneau, même pour la Couronne (50 000 oboles).
 func test_le_bouton_du_colosse_n_est_jamais_coupe() -> void:
 	var panneau: PanneauObjectifs = autofree(PanneauObjectifs.new())
 	add_child(panneau)
@@ -545,7 +545,7 @@ func test_le_bilan_de_l_an_dit_le_gain_de_score() -> void:
 	var score := ReglesScenario.score(ville)
 	var lignes := AnnoncesDuRegne.bilan_de_l_an({"tribut": 0}, ville, 0, score - 1200)
 	assert_eq(lignes.size(), 2)
-	assert_eq(String(lignes[1]["texte"]), "Score : %s (+1 200 cette année)." % Aide._milliers(score))
+	assert_eq(String(lignes[1]["texte"]), "Score : %s (+1 200 cette année)." % Aide._milliers(score))
 	assert_eq(AnnoncesDuRegne.bilan_de_l_an({"tribut": 0}, ville, 0).size(), 1, "sans score de départ : pas de ligne")
 
 
@@ -672,13 +672,13 @@ func test_la_ville_qui_se_vide_est_annoncee() -> void:
 		assert_ne(String(a["cle"]), "ville_videe", "plus de danger : plus d'alerte")
 
 
-## Les grands nombres des cartes s'écrivent à la française (« 617 388 oboles »), pour se lire d'un coup d'œil.
+## Les grands nombres des cartes s'écrivent à la française (« 617 388 oboles »), pour se lire d'un coup d'œil.
 func test_les_grands_nombres_des_cartes_sont_lisibles() -> void:
 	ville.date = DateJeu.new(9, 1)
 	ville.tresor = 617388
 	var lignes := AnnoncesDuRegne.bilan_de_l_an({"tribut": 12345}, ville, 0)
-	assert_string_contains(String(lignes[0]["texte"]), "Taxe du Roi payée : 12 345")
-	assert_string_contains(String(lignes[0]["texte"]), "Trésor : 617 388 or")
+	assert_string_contains(String(lignes[0]["texte"]), "Taxe du Roi payée : 12 345")
+	assert_string_contains(String(lignes[0]["texte"]), "Trésor : 617 388 or")
 
 
 ## À l'annonce, un décret qui compte l'existant dit où en est la ville ; les autres non.
@@ -776,7 +776,7 @@ func test_l_ecran_de_fin_trace_la_courbe_du_regne() -> void:
 	fin.montrer(ville, Vector2(1920, 1080) / Affichage.ECHELLE_INTERFACE)
 	var courbe := fin.find_child("CourbeDuRegne", true, false) as CourbeDuRegne
 	assert_true(courbe.visible)
-	assert_eq((fin.find_child("TexteDeLaCourbe", true, false) as Label).text, "Habitants, an 1 → an 10 : 12 → 5 994")
+	assert_eq((fin.find_child("TexteDeLaCourbe", true, false) as Label).text, "Habitants, an 1 → an 10 : 12 → 5 994")
 	# Le point le plus haut est en haut du dessin, le plus bas en bas.
 	assert_lt(courbe.point_de(9).y, courbe.point_de(0).y)
 	ville.ames_par_an.assign([40])
@@ -809,7 +809,7 @@ func test_le_nom_du_decret_n_est_pas_coupe_dans_le_panneau() -> void:
 ## Une partie reprise d'une ancienne sauvegarde (an 5) : la courbe ne commence pas à l'an 1, la légende le dit.
 func test_la_legende_de_la_courbe_suit_les_vraies_annees() -> void:
 	var ames: Array[int] = [800, 1200, 2000]
-	assert_eq(FinDePartie.texte_de_la_courbe(ames, 10), "Habitants, an 8 → an 10 : 800 → 2 000")
+	assert_eq(FinDePartie.texte_de_la_courbe(ames, 10), "Habitants, an 8 → an 10 : 800 → 2 000")
 	assert_eq(FinDePartie.texte_de_la_courbe([5] as Array[int], 10), "", "une seule année : rien")
 
 
