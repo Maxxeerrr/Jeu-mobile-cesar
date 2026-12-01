@@ -720,6 +720,10 @@ Le testeur avait joué la version d'avant A-D (tuto, Comment jouer, Habitations 
 - [x] 🔸 **Fin de partie** : la carte est pleine dès l'an 5-6 ; choix à faire (nouvelles terres, niveau de maison, partie
   plus courte ; `TODO.md` 53). Décision : **nouvelles terres** (Max, 2026-12-01) ; à préparer dans une session à part
   (plan à valider : elle touche `sim/`, la carte et la sauvegarde)
+- [x] Nouvelles terres (branche `nouvelles-terres`, 4 étapes, `docs/PLAN_NOUVELLES_TERRES.md`, `REGLES.md` 23) : carte
+  64 × 64, 4 terres à acheter dès l'an 4 (15 000 / 40 000 / 100 000 / 200 000 or, à relire), brume, fenêtre « Terres du
+  Roi » (T), mesures
+- [ ] 🔸 **Max teste** les nouvelles terres (branche `nouvelles-terres`, qui contient `nuit-5`). Décision : ____
 - Décisions du 2026-12-01 : chiffres de `REGLES.md` 22 validés ; nom affiché « caprice du Roi » ; interface Moyenne
   gardée en attendant le test de Max ; pop-up, raccourcis et variation de l'or validés ; révolte à 3 % à revoir après
   la prochaine partie ; fusion de `nuit-5` dans `main` après la prochaine partie de Max
