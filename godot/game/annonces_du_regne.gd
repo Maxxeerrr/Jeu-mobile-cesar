@@ -121,7 +121,7 @@ static func texte_de_la_demande(ville: Ville) -> String:
 		"calme":
 			return "Faire descendre la colère à %d ou moins (elle est à %d)" % [int(p["cible"]), int(p["valeur"])]
 		"offrande":
-			return "Garder %s or au trésor jusqu'au verdict : le Roi les prendra (vous en avez %s)" % [Aide._milliers(int(p["cible"])), Aide._milliers(int(p["valeur"]))]
+			return "Avoir encore %s or au trésor (vous en avez %s)" % [Aide._milliers(int(p["cible"])), Aide._milliers(int(p["valeur"]))]
 	return ""
 
 
@@ -148,6 +148,8 @@ static func court_de_la_demande(ville: Ville) -> String:
 static func nouvelle_demande(ville: Ville) -> Dictionary:
 	var lignes: Array[Dictionary] = []
 	lignes.append(_ligne("%s, d'ici la fin du mois %d." % [texte_de_la_demande(ville), DonneesDemandes.MOIS_DU_VERDICT], Journal.GRAVITE_ATTENTION))
+	if ville.demande == "offrande":
+		lignes.append(_ligne("À la fin du mois %d, le Roi prendra cet or." % DonneesDemandes.MOIS_DU_VERDICT, Journal.GRAVITE_INFO))
 	lignes.append(_ligne("Tenue : +%s au score et −%d de colère." % [Aide._milliers(DonneesDemandes.POINTS_D_UNE_DEMANDE_TENUE),
 			DonneesDemandes.CALME_D_UNE_DEMANDE_TENUE], Journal.GRAVITE_BON))
 	lignes.append(_ligne("Ratée : rien de grave, le Roi oublie.", Journal.GRAVITE_INFO))

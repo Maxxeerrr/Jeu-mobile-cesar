@@ -56,7 +56,9 @@ func _initialize() -> void:
 		func() -> void: _touche(KEY_ESCAPE),
 		func() -> void: _attendre(20),
 		func() -> void: print("vitesse après : ", _scene._vitesse),
-		func() -> void: if _scene.ville.demande == "": ReglesDemandes.annoncer(_scene.ville, _hasard),
+		# L'offrande d'or (le trésor est gonflé plus haut : elle est toujours possible ici).
+		func() -> void: _scene.ville.derniere_demande = "",
+		func() -> void: ReglesDemandes.annoncer(_scene.ville, func() -> float: return 0.999),
 		func() -> void: _scene.montrer_le_parchemin(AnnoncesDuRegne.nouvelle_demande(_scene.ville)),
 		func() -> void: _attendre(30),
 		func() -> void: _capturer_et_verifier("parchemin_demande"),
@@ -64,6 +66,10 @@ func _initialize() -> void:
 		func() -> void: _scene.rafraichir_l_interface(),
 		func() -> void: _attendre(20),
 		func() -> void: _capturer_et_verifier("objectifs_avec_demande"),
+		# La fenêtre des options (la même que sur l'écran de titre).
+		func() -> void: _scene._ouvrir_les_options(),
+		func() -> void: _attendre(20),
+		func() -> void: _capturer_et_verifier("options"),
 		func() -> void: quit(),
 	]
 
