@@ -391,7 +391,7 @@ Le jeu est en pause pendant que vous lisez.""" % [
 	# Session « jouable » (REGLES.md, section 21) : à la fin, pour garder la place des autres chapitres.
 	liste.append({"titre": "Quartiers, ordres, difficulté", "texte": texte_de_la_session_jouable()})
 	# Nuit 5 : les demandes du Roi (REGLES.md, 22).
-	liste.append({"titre": "Les demandes du Roi", "texte": "Des ans %d à %d, au mois %d, le Roi fait aussi une petite demande : de nouveaux bâtiments, plus d'habitants, des réserves de nourriture ou une ville plus calme. Vous avez jusqu'à la fin du mois %d.\n\nTenue : +%s au score et −%d de colère. Ratée : rien de grave, le Roi oublie.\n\nLa demande en cours est dans le panneau des objectifs." % [
+	liste.append({"titre": "Les demandes du Roi", "texte": "Des ans %d à %d, au mois %d, le Roi fait aussi une petite demande : de nouveaux bâtiments, plus d'habitants, des réserves de nourriture, une ville plus calme, ou (si le trésor est riche) une offrande d'or qu'il prendra au verdict. Vous avez jusqu'à la fin du mois %d.\n\nTenue : +%s au score et −%d de colère. Ratée : rien de grave, le Roi oublie.\n\nLa demande en cours est dans le panneau des objectifs." % [
 			DonneesDemandes.PREMIER_AN, DonneesDemandes.DERNIER_AN, DonneesDemandes.MOIS_D_ANNONCE, DonneesDemandes.MOIS_DU_VERDICT,
 			Aide._milliers(DonneesDemandes.POINTS_D_UNE_DEMANDE_TENUE), DonneesDemandes.CALME_D_UNE_DEMANDE_TENUE]})
 	return liste
