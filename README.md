@@ -1,91 +1,90 @@
-# Asphodèle — city-builder du royaume des morts (titre provisoire)
+<div align="center">
 
-> Le titre affiché est « Asphodèle » (choisi par Max le 2026-11-09). Le nom du projet Godot reste « Royaume des
-> morts » : il fixe le dossier de sauvegarde. Refonte visuelle de la nuit 3 : `DESIGN_REFONTE.md`, `docs/refonte/`.
+# Asphodèle
 
-> **Pivot PC en cours (branche `pc`, depuis le 2026-11-05) :** le jeu passe de
-> « téléphone » à « PC Windows » (souris + clavier, 1920×1080), en vraie isométrie,
-> et dans un nouveau monde : **le royaume des morts**, en style gravure (décidé le
-> 2026-11-06, voir [`THEME_MORTS.md`](THEME_MORTS.md) et [`STYLE.md`](STYLE.md)). L'état mobile reste disponible sous
-> l'étiquette git `mobile-final`. Plan : section « Pivot PC » de [`ROADMAP.md`](ROADMAP.md).
+**A city-builder in the realm of the dead**
 
-Un petit city-builder **sur PC**, en parties courtes : on pose des routes et des
-logements, on amène l'eau d'oubli et les offrandes, et les habitations montent en
-niveau. Il faut aussi payer l'entretien et le tribut au souverain, garder la ville
-contente, et réagir aux imprévus (flammes errantes, débordement du fleuve, offrandes
-gâtées, contagion d'oubli).
+*Godot 4.7 · PC (Windows) · solo indie project · built with [Claude Code](https://claude.com/claude-code)*
 
-> **Sur `pc` :** les textes du royaume des morts (session T1, nuit du 2026-11-06).
-> **Sur `pc-gravure` :** en plus, les images en gravure, le sol dessiné par le code et un gros
-> « glow up » visuel (voir [`JOURNAL_NUIT_2.md`](JOURNAL_NUIT_2.md)). Quelques images du résultat :
-> [`docs/apercu/`](docs/apercu/).
+![Asphodèle title screen](docs/jouable/apres/00_ecran_titre.jpg)
 
-![Une ville du royaume des morts](docs/apercu/02_ville_moyenne.png)
+</div>
 
-Projet solo, construit session par session en suivant [`ROADMAP.md`](ROADMAP.md).
-Tout est en français : le code, les tests et les règles.
+---
 
-> 🎮 **Le jeu est jouable** sur PC et en appli Android. Il tourne sous
-> **Godot 4.7.1** depuis la migration (sessions M0 à M10).
+## The game
 
-## Avancement
+Asphodèle is a city-builder in the spirit of the classics (Caesar III, Pharaoh), set
+in the kingdom of the dead. You build a city for wandering souls on floating
+islands along the river of Oblivion, under the rule of **Polydegmon, the Headless
+King**.
 
-> **2026-11-26** : la branche `jouable` ajoute trois difficultés, les quartiers illuminés, des ordres du Roi qui
-> coûtent, les premiers pas du règne et une économie où l'or compte jusqu'à la fin (`REGLES.md` section 21,
-> `JOURNAL_JOUABLE.md`). La liste ci-dessous date de l'époque mobile ; l'état à jour est dans `REPRISE.md`.
+- **Build and grow**: lay roads and dwellings, bring the water of Oblivion and
+  offerings, and watch homes evolve level by level as their needs are met.
+- **Keep the King pleased**: pay his yearly tax, which grows over time, follow his
+  orders and his whims, and raise the **Colossus** before the reign ends.
+- **Survive the unexpected**: wandering flames, river floods, spoiled offerings,
+  plagues of oblivion, collapses and revolts.
+- **Light up your districts**: fully lit 5 × 5 blocks pay more and shine over the city.
+- **Expand**: buy the King's sealed lands around your starting core as your city grows.
+- **Three difficulty levels**, a full tutorial, saves, scores and records per map.
 
-- [x] **S1 à S10.2** — carte, construction, évolution des maisons, temps,
-  caméra tactile, interface, dépenses et révolte, imprévus
-- [x] **M0 à M10** — passage de Phaser à Godot, appli Android native
-- [ ] S10.3 — Nuisances et main-d'œuvre
-- [ ] S11 et S12 — Sauvegarde, victoire et défaite
-- [ ] S13 à S15 — Graphismes, sons, écran titre
-- [ ] S16 — Appli Android finale
+![A grown city at night](docs/jouable/apres/04_ville_pleine.jpg)
 
-Le détail de chaque session est dans [`ROADMAP.md`](ROADMAP.md).
+## Under the hood
 
-## Démarrer
+| | |
+| --- | --- |
+| **Engine** | Godot 4.7.1, GDScript, true isometric view, mouse + keyboard, 1920 × 1080 |
+| **Architecture** | Pure simulation in `godot/sim/`, with no rendering code at all. Every game number lives in `godot/data/`. The display in `godot/game/` reads the simulation and never decides anything. An automated test enforces this split. |
+| **Tests** | 1,000+ GUT unit tests, plus scripted AI players that run full 10-year games to measure balance |
+| **Game design** | Every rule and number is written down first in [`REGLES.md`](REGLES.md), then implemented |
+| **Art & sound** | Engraving-style buildings, interface and sound effects generated with Scenario. The ground, light, fog, souls and particles are drawn by code. See [`CREDITS.md`](CREDITS.md). |
 
-- **Sur PC :** ouvrir `godot/project.godot` dans Godot 4.7.1 (version standard,
-  pas .NET), puis appuyer sur ▶ (F5).
-- **Sur le téléphone :** fabriquer l'APK (commande dans [`CLAUDE.md`](CLAUDE.md)),
-  la copier sur le téléphone et l'installer.
+## How it's made
 
-Les commandes exactes (tests, APK, captures d'écran de contrôle) sont dans
-la section « Commandes » de [`CLAUDE.md`](CLAUDE.md).
+I'm an accountant, not a professional developer. Asphodèle is built session by
+session with **Claude Code** as my engineering partner: I decide the game design
+and the rules, and Claude writes the code, the tests and the tools, then reports back
+in the session journals (`JOURNAL_*.md`). The project started as a Phaser web
+prototype, moved to Godot and Android, then became a PC game with a new world
+and art style.
 
-## Comment le projet est rangé
+## Run it
+
+1. Install [Godot 4.7.1](https://godotengine.org/download) (standard version, not .NET).
+2. Open `godot/project.godot`.
+3. Press **F5**.
+
+Test, build and screenshot commands are in the "Commandes" section of [`CLAUDE.md`](CLAUDE.md).
+
+## Project map
 
 ```
 godot/
-  sim/    logique pure du jeu — aucun affichage ici, tout est testé
-  data/   les chiffres du jeu, recopiés de REGLES.md
-  game/   l'affichage — il lit sim/ et le dessine, il ne décide rien
-  tests/  les tests GUT
-  outils/ outils de contrôle (captures d'écran avec gestes simulés)
+  sim/     pure game logic (no display, fully tested)
+  data/    every game number, copied from REGLES.md
+  game/    display: reads sim/ and draws it
+  tests/   GUT tests
+  outils/  dev tools: screenshots, automated players, asset pipelines
+docs/      screenshots, design notes, reports
 ```
 
-La règle qui tient tout : **la simulation ne sait pas qu'elle est affichée, et
-l'affichage ne décide rien.** Aucun chiffre de jeu n'est écrit en dur ailleurs
-que dans `godot/data/`. Ce rangement est vérifié automatiquement par
-`godot/tests/test_architecture.gd`.
-
-## Les fichiers à connaître
-
-| Fichier | Contenu |
+| File | What's inside |
 | --- | --- |
-| [`REPRISE.md`](REPRISE.md) | **à lire en premier** : où on en est |
-| [`REGLES.md`](REGLES.md) | les règles du jeu — la seule source des chiffres |
-| [`ROADMAP.md`](ROADMAP.md) | le plan des sessions, dans l'ordre |
-| [`CLAUDE.md`](CLAUDE.md) | les règles de travail du projet |
-| [`TODO.md`](TODO.md) | les idées et bugs repérés hors sujet, gardés pour plus tard |
-| [`THEME_MORTS.md`](THEME_MORTS.md) | le monde du jeu et son vocabulaire |
-| [`STYLE.md`](STYLE.md) | le style des images (gravure du royaume des morts) |
-| [`IDEES_MECANIQUES.md`](IDEES_MECANIQUES.md) | idées de mécaniques originales, en réserve |
+| [`REPRISE.md`](REPRISE.md) | Current state of the project (read first) |
+| [`REGLES.md`](REGLES.md) | Game rules, the single source of every number |
+| [`ROADMAP.md`](ROADMAP.md) | Development plan, session by session |
+| [`THEME_MORTS.md`](THEME_MORTS.md) · [`STYLE.md`](STYLE.md) | The world, its vocabulary and art direction |
+| [`CLAUDE.md`](CLAUDE.md) | Working rules for Claude Code on this project |
 
-## Fabriqué avec
+## Status
 
-[Godot 4.7.1](https://godotengine.org) · GDScript · [GUT](https://github.com/bitwes/Gut)
-pour les tests · images générées avec Scenario (pixel art PixelLab pour l'ancien style).
+Playable from start to finish, currently in playtesting with friends. Target: a
+public release on **Steam**.
 
-Aucun nom, aucune image et aucun son ne provient d'un jeu existant.
+---
+
+<sub>🇫🇷 Le jeu, le code, les règles et la documentation sont en français. *Asphodèle — cité du
+royaume des morts* : un city-builder sur PC, en Godot, développé en solo avec Claude Code. Aucun
+nom, aucune image et aucun son ne vient d'un jeu existant.</sub>
