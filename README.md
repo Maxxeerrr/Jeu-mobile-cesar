@@ -1,93 +1,92 @@
+<div align="center">
+
 # Asphodèle
 
-*Working title. Solo indie city-builder, built with [Claude Code](https://claude.com/claude-code).*
+**A city-builder in the realm of the dead**
 
-**English summary** (the rest of this README and the codebase are in French):
+*Godot 4.7 · PC (Windows) · solo indie project · built with [Claude Code](https://claude.com/claude-code)*
 
-Asphodèle is a small city-builder inspired by classics like Caesar III, playable
-on PC and as a native Android app. You lay roads and houses, bring water and
-food, and watch homes evolve from tents to palaces, while paying upkeep and
-tribute, keeping citizens happy, and reacting to fires, floods, failed harvests
-and epidemics. The setting started as ancient Rome and is being reworked toward
-the realm of the dead.
+![Asphodèle title screen](https://raw.githubusercontent.com/Maxxeerrr/jeu-mobile-cesar/nouvelles-terres/docs/jouable/apres/00_ecran_titre.jpg)
 
-- **Engine:** Godot 4.7.1 (GDScript), migrated from an earlier TypeScript + Phaser version
-- **Architecture:** pure, display-free simulation (`godot/sim/`), all game numbers
-  in `godot/data/`, rendering in `godot/game/` — enforced by an automated architecture test
-- **Tests:** 225 GUT tests, including a parity check replaying 24 in-game months
-  against the old version
-- **How it's built:** I'm an accountant, not a professional developer. The game is
-  developed session by session with Claude Code, following [`ROADMAP.md`](ROADMAP.md),
-  with project rules in [`CLAUDE.md`](CLAUDE.md)
-- **Goal:** a public release on Steam
+</div>
+
+> **The current PC version is on the [`nouvelles-terres`](https://github.com/Maxxeerrr/jeu-mobile-cesar/tree/nouvelles-terres) branch.** `main` holds an older prototype.
 
 ---
 
-## Présentation (français)
+## The game
 
-Un petit city-builder romain qui se joue **sur téléphone, à l'horizontale**, en
-parties courtes : on pose des routes et des maisons, on amène l'eau et la
-nourriture, et les habitations montent en niveau, de la tente au palais. Il
-faut aussi payer l'entretien et le tribut à Rome, garder la ville contente, et
-réagir aux imprévus : incendies, crues, mauvaises récoltes, épidémies.
+Asphodèle is a city-builder in the spirit of the classics (Caesar III, Pharaoh), set
+in the kingdom of the dead. You build a city for wandering souls on floating
+islands along the river of Oblivion, under the rule of **Polydegmon, the Headless
+King**.
 
-Projet solo, construit session par session en suivant [`ROADMAP.md`](ROADMAP.md).
-Tout est en français : le code, les tests et les règles.
+- **Build and grow**: lay roads and dwellings, bring the water of Oblivion and
+  offerings, and watch homes evolve level by level as their needs are met.
+- **Keep the King pleased**: pay his yearly tax, which grows over time, follow his
+  orders and his whims, and raise the **Colossus** before the reign ends.
+- **Survive the unexpected**: wandering flames, river floods, spoiled offerings,
+  plagues of oblivion, collapses and revolts.
+- **Light up your districts**: fully lit 5 × 5 blocks pay more and shine over the city.
+- **Expand**: buy the King's sealed lands around your starting core as your city grows.
+- **Three difficulty levels**, a full tutorial, saves, scores and records per map.
 
-> 🎮 **Le jeu est jouable** sur PC et en appli Android. Il tourne sous
-> **Godot 4.7.1** depuis la migration (sessions M0 à M10).
+![A grown city at night](https://raw.githubusercontent.com/Maxxeerrr/jeu-mobile-cesar/nouvelles-terres/docs/jouable/apres/04_ville_pleine.jpg)
 
-## Avancement
+## Under the hood
 
-- [x] **S1 à S10.2** — carte, construction, évolution des maisons, temps,
-  caméra tactile, interface, dépenses et révolte, imprévus
-- [x] **M0 à M10** — passage de Phaser à Godot, appli Android native
-- [ ] S10.3 — Nuisances et main-d'œuvre
-- [ ] S11 et S12 — Sauvegarde, victoire et défaite
-- [ ] S13 à S15 — Graphismes, sons, écran titre
-- [ ] S16 — Appli Android finale
+| | |
+| --- | --- |
+| **Engine** | Godot 4.7.1, GDScript, true isometric view, mouse + keyboard, 1920 × 1080 |
+| **Architecture** | Pure simulation in `godot/sim/`, with no rendering code at all. Every game number lives in `godot/data/`. The display in `godot/game/` reads the simulation and never decides anything. An automated test enforces this split. |
+| **Tests** | 1,000+ GUT unit tests, plus scripted AI players that run full 10-year games to measure balance |
+| **Game design** | Every rule and number is written down first in [`REGLES.md`](https://github.com/Maxxeerrr/jeu-mobile-cesar/blob/nouvelles-terres/REGLES.md), then implemented |
+| **Art & sound** | Engraving-style buildings, interface and sound effects generated with Scenario. The ground, light, fog, souls and particles are drawn by code. See [`CREDITS.md`](https://github.com/Maxxeerrr/jeu-mobile-cesar/blob/nouvelles-terres/CREDITS.md). |
 
-Le détail de chaque session est dans [`ROADMAP.md`](ROADMAP.md).
+## How it's made
 
-## Démarrer
+I'm an accountant, not a professional developer. Asphodèle is built session by
+session with **Claude Code** as my engineering partner: I decide the game design
+and the rules, and Claude writes the code, the tests and the tools, then reports back
+in the session journals (`JOURNAL_*.md`). The project started as a small web
+prototype and grew into a full PC game made with Godot, with its own world and
+art style.
 
-- **Sur PC :** ouvrir `godot/project.godot` dans Godot 4.7.1 (version standard,
-  pas .NET), puis appuyer sur ▶ (F5).
-- **Sur le téléphone :** fabriquer l'APK (commande dans [`CLAUDE.md`](CLAUDE.md)),
-  la copier sur le téléphone et l'installer.
+## Run it
 
-Les commandes exactes (tests, APK, captures d'écran de contrôle) sont dans
-la section « Commandes » de [`CLAUDE.md`](CLAUDE.md).
+1. Install [Godot 4.7.1](https://godotengine.org/download) (standard version, not .NET).
+2. Open `godot/project.godot`.
+3. Press **F5**.
 
-## Comment le projet est rangé
+Test, build and screenshot commands are in the "Commandes" section of [`CLAUDE.md`](https://github.com/Maxxeerrr/jeu-mobile-cesar/blob/nouvelles-terres/CLAUDE.md).
+
+## Project map
 
 ```
 godot/
-  sim/    logique pure du jeu — aucun affichage ici, tout est testé
-  data/   les chiffres du jeu, recopiés de REGLES.md
-  game/   l'affichage — il lit sim/ et le dessine, il ne décide rien
-  tests/  les tests GUT
-  outils/ outils de contrôle (captures d'écran avec gestes simulés)
+  sim/     pure game logic (no display, fully tested)
+  data/    every game number, copied from REGLES.md
+  game/    display: reads sim/ and draws it
+  tests/   GUT tests
+  outils/  dev tools: screenshots, automated players, asset pipelines
+docs/      screenshots, design notes, reports
 ```
 
-La règle qui tient tout : **la simulation ne sait pas qu'elle est affichée, et
-l'affichage ne décide rien.** Aucun chiffre de jeu n'est écrit en dur ailleurs
-que dans `godot/data/`. Ce rangement est vérifié automatiquement par
-`godot/tests/test_architecture.gd`.
-
-## Les fichiers à connaître
-
-| Fichier | Contenu |
+| File | What's inside |
 | --- | --- |
-| [`REPRISE.md`](REPRISE.md) | **à lire en premier** : où on en est |
-| [`REGLES.md`](REGLES.md) | les règles du jeu — la seule source des chiffres |
-| [`ROADMAP.md`](ROADMAP.md) | le plan des sessions, dans l'ordre |
-| [`CLAUDE.md`](CLAUDE.md) | les règles de travail du projet |
-| [`TODO.md`](TODO.md) | les idées et bugs repérés hors sujet, gardés pour plus tard |
+| [`REPRISE.md`](https://github.com/Maxxeerrr/jeu-mobile-cesar/blob/nouvelles-terres/REPRISE.md) | Current state of the project (read first) |
+| [`REGLES.md`](https://github.com/Maxxeerrr/jeu-mobile-cesar/blob/nouvelles-terres/REGLES.md) | Game rules, the single source of every number |
+| [`ROADMAP.md`](https://github.com/Maxxeerrr/jeu-mobile-cesar/blob/nouvelles-terres/ROADMAP.md) | Development plan, session by session |
+| [`THEME_MORTS.md`](https://github.com/Maxxeerrr/jeu-mobile-cesar/blob/nouvelles-terres/THEME_MORTS.md) · [`STYLE.md`](https://github.com/Maxxeerrr/jeu-mobile-cesar/blob/nouvelles-terres/STYLE.md) | The world, its vocabulary and art direction |
+| [`CLAUDE.md`](https://github.com/Maxxeerrr/jeu-mobile-cesar/blob/nouvelles-terres/CLAUDE.md) | Working rules for Claude Code on this project |
 
-## Fabriqué avec
+## Status
 
-[Godot 4.7.1](https://godotengine.org) · GDScript · [GUT](https://github.com/bitwes/Gut)
-pour les tests · images générées avec PixelLab.
+Playable from start to finish, currently in playtesting with friends. Target: a
+public release on **Steam**.
 
-Aucun nom, aucune image et aucun son ne provient d'un jeu existant.
+---
+
+<sub>🇫🇷 Le jeu, le code, les règles et la documentation sont en français. *Asphodèle — cité du
+royaume des morts* : un city-builder sur PC, en Godot, développé en solo avec Claude Code. Aucun
+nom, aucune image et aucun son ne vient d'un jeu existant.</sub>
