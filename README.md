@@ -46,9 +46,9 @@ King**.
 I'm an accountant, not a professional developer. Asphodèle is built session by
 session with **Claude Code** as my engineering partner: I decide the game design
 and the rules, and Claude writes the code, the tests and the tools, then reports back
-in the session journals (`JOURNAL_*.md`). The project started as a Phaser web
-prototype, moved to Godot and Android, then became a PC game with a new world
-and art style.
+in the session journals (`JOURNAL_*.md`). The project started as a small web
+prototype and grew into a full PC game made with Godot, with its own world and
+art style.
 
 ## Run it
 
