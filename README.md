@@ -1,4 +1,29 @@
-# Jeu mobile — city-builder romain
+# Asphodèle
+
+*Working title. Solo indie city-builder, built with [Claude Code](https://claude.com/claude-code).*
+
+**English summary** (the rest of this README and the codebase are in French):
+
+Asphodèle is a small city-builder inspired by classics like Caesar III, playable
+on PC and as a native Android app. You lay roads and houses, bring water and
+food, and watch homes evolve from tents to palaces, while paying upkeep and
+tribute, keeping citizens happy, and reacting to fires, floods, failed harvests
+and epidemics. The setting started as ancient Rome and is being reworked toward
+the realm of the dead.
+
+- **Engine:** Godot 4.7.1 (GDScript), migrated from an earlier TypeScript + Phaser version
+- **Architecture:** pure, display-free simulation (`godot/sim/`), all game numbers
+  in `godot/data/`, rendering in `godot/game/` — enforced by an automated architecture test
+- **Tests:** 225 GUT tests, including a parity check replaying 24 in-game months
+  against the old version
+- **How it's built:** I'm an accountant, not a professional developer. The game is
+  developed session by session with Claude Code, following [`ROADMAP.md`](ROADMAP.md),
+  with project rules in [`CLAUDE.md`](CLAUDE.md)
+- **Goal:** a public release on Steam
+
+---
+
+## Présentation (français)
 
 Un petit city-builder romain qui se joue **sur téléphone, à l'horizontale**, en
 parties courtes : on pose des routes et des maisons, on amène l'eau et la
